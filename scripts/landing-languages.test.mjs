@@ -27,9 +27,17 @@ test("all landing languages translate content, metadata, and accessible names wi
         assert.ok(document.querySelector(".mobile-nav .guide-languages"));
         assert.equal(document.querySelectorAll("link[hreflang]").length, 12);
         assert.equal(document.querySelectorAll(".feature-card").length, 6);
-        assert.equal(document.querySelector(".river-passage p:last-child").textContent, catalog.riverOriginal);
-        assert.equal(document.querySelector(".river-final").textContent, catalog.riverFinal);
+        assert.equal(document.querySelector(".river-passage p:last-child").innerHTML, catalog.riverOriginal);
+        assert.equal(document.querySelector(".river-final").innerHTML, catalog.riverFinal);
+        assert.equal(document.querySelectorAll(".river-example mark.river-moved").length, 3);
+        assert.equal(document.querySelectorAll(".river-final mark.river-restored").length, 1);
+        assert.equal(document.querySelector('[data-message="movedLabel"]').textContent, catalog.movedLabel);
+        assert.equal(document.querySelector('[data-message="restoredLabel"]').textContent, catalog.restoredLabel);
         assert.equal(document.querySelector(".river-acceptance").textContent, catalog.acceptance);
+        assert.equal(document.querySelector('[data-message="authorRequestLabel"]').textContent, catalog.authorRequestLabel);
+        assert.equal(document.querySelector('[data-message="revisedProposalLabel"]').textContent, catalog.revisedProposalLabel);
+        assert.equal(document.querySelector('[data-message="assistantProposalLabel"]').textContent, catalog.assistantProposalLabel);
+        assert.equal(document.querySelector(".river-proposal").innerHTML, catalog.riverProposal);
         assert.equal(document.querySelector(".fine-print").textContent, catalog.setupNote);
         assert.equal(document.querySelector(".workspace-evidence img").getAttribute("src"),
             "/docs/images/editorial-assistant-example.png");

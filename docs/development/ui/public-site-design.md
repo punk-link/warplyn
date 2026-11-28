@@ -25,7 +25,9 @@ The landing page follows this sequence:
 5. A centered model-choice section with an open row of provider names.
 6. A large closing statement beside download actions; center this composition on narrow screens.
 
-The essay occupies one substantial section. Show a clearer argument, an imperfect suggestion that loses distinctive wording, and the Author requesting that wording back. Acceptance remains the Author's decision. Keep the example visible in reading order without clicks, playback, simulated typing, or guided sequences.
+The essay occupies one substantial section. Retain the original revision story: the Author's draft and request, an Assistant proposal that clarifies the argument but loses distinctive wording, the Author's assessment and follow-up, and the Assistant's revised proposal. Clearly label who wrote each passage and who is speaking; never place an Author's request beneath an Assistant label. Keep the Author's sentence about city spaces visibly present in the original draft so its reuse in a proposal does not imply the Assistant invented it. Acceptance remains the Author's decision. Keep the example visible in reading order without clicks, playback, simulated typing, or guided sequences.
+
+Use restrained highlights to connect the examples: mark the moved sentence consistently in the draft and both proposals, and mark restored imagery in the revised proposal. Provide a localized key. Distinguish moved and restored text through dashed and solid underlines as well as color; preserve the exact words and punctuation.
 
 The screenshot is product evidence. Use an actual capture without an invented window frame, preserve its proportions, provide descriptive alternative text, and allow enlargement. Distinguish explanatory examples from actual interface captures.
 
@@ -87,7 +89,7 @@ The numeric motion values are the current baseline. Adjust them through visual r
 | --- | --- |
 | Page structure | [landing template](../../../site/index.html), [Plans template](../../../site/plans.html) |
 | Shared base styles and tokens | [site styles](../../../site/styles.css), [site tokens](../../../site/tokens.css) |
-| Landing typography and essay | [editorial styles](../../../site/landing-editorial.css) |
+| Landing typography and essay | [editorial styles](../../../site/landing-editorial.css), [example highlights](../../../site/river-highlights.css) |
 | Capability hierarchy | [capability styles](../../../site/landing-capabilities.css) |
 | Privacy, providers, and closing layout | [closing styles](../../../site/landing-closing.css) |
 | Shared link and button feedback | [interaction styles](../../../site/landing-interactions.css) |

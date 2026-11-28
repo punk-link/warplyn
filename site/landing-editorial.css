@@ -100,11 +100,7 @@
 .river-notes .river-proposal {
   padding: 16px 0;
   border-block: 1px solid var(--editorial-rule);
-  font-family: var(--serif);
-  font-size: 19px;
-}
-.river-observation {
-  color: var(--teal-dark);
+  font: 19px/1.6 var(--serif);
 }
 .river-resolution {
   display: grid;
@@ -115,6 +111,13 @@
 }
 .river-resolution > div:first-child {
   max-width: 36ch;
+  padding: 20px 24px;
+  border-left: 3px solid var(--teal);
+  background: var(--sage);
+}
+.river-resolution .river-observation {
+  color: var(--muted);
+  font-size: 15px;
 }
 .river-acceptance {
   color: var(--teal-dark);

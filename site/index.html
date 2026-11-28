@@ -56,6 +56,7 @@
     <link rel="stylesheet" href="/tokens.css" />
     <link rel="stylesheet" href="/styles.css" />
     <link rel="stylesheet" href="/landing-editorial.css" />
+    <link rel="stylesheet" href="/river-highlights.css" />
     <link rel="stylesheet" href="/landing-capabilities.css" />
     <link rel="stylesheet" href="/landing-closing.css" />
     <link rel="stylesheet" href="/landing-interactions.css" />
@@ -186,28 +187,30 @@
           <header class="river-heading">
             <p class="eyebrow" data-message="exampleLabel">An editorial example · The River at Dusk</p>
             <h2 data-message="exampleTitle">A clearer argument. Still your words.</h2>
+            <p class="river-key"><span class="river-moved" data-message="movedLabel">Moved</span><span class="river-restored" data-message="restoredLabel">Restored</span></p>
           </header>
           <div class="river-layout">
             <article class="river-passage">
-              <p class="eyebrow">Original</p>
+              <p class="eyebrow" data-message="authorDraftLabel">The Author’s draft</p>
               <h3>The River at Dusk</h3>
-              <p data-message="riverOriginal">The river carried its own light that evening, a slow silver threading through the willows. I stopped on the bank while traffic hurried across the bridge. We need places in a city where nobody expects us to buy anything. The riverbank is one of them.</p>
+              <p data-message="riverOriginal">The river carried its own light that evening, a slow silver threading through the willows. I stopped on the bank while traffic hurried across the bridge. <mark class="river-moved">We need places in a city where nobody expects us to buy anything.</mark> The riverbank is one of them.</p>
             </article>
             <aside class="river-notes">
-              <p class="eyebrow">Editorial Assistant</p>
+              <p class="eyebrow" data-message="authorRequestLabel">The Author’s request</p>
               <p data-message="riverRequest">“Bring the argument forward. Keep the atmosphere.”</p>
-              <p class="river-proposal" data-message="riverProposal">We need places in a city where nobody expects us to buy anything. That evening, I paused beside the peaceful river while traffic crossed the bridge.</p>
-              <p class="river-observation" data-message="riverObservation">The point is clearer. The river has lost its own light.</p>
+              <p class="eyebrow" data-message="assistantProposalLabel">The Assistant’s proposal</p>
+              <p class="river-proposal" data-message="riverProposal"><mark class="river-moved">We need places in a city where nobody expects us to buy anything.</mark> That evening, I paused beside the peaceful river while traffic crossed the bridge.</p>
             </aside>
           </div>
           <div class="river-resolution">
             <div>
               <p class="eyebrow" data-message="authorLabel">The Author's decision</p>
+              <p class="river-observation" data-message="riverObservation">The point is clearer. The river has lost its own light.</p>
               <p data-message="riverFollowup">“Keep the new structure. Restore ‘a slow silver threading through the willows.’”</p>
             </div>
             <div>
-              <p class="eyebrow">Proposed</p>
-              <p class="river-final" data-message="riverFinal">We need places in a city where nobody expects us to buy anything. The riverbank is one of them. The river carried its own light that evening, a slow silver threading through the willows. I stopped on the bank while traffic hurried across the bridge.</p>
+              <p class="eyebrow" data-message="revisedProposalLabel">The Assistant’s revised proposal</p>
+              <p class="river-final" data-message="riverFinal"><mark class="river-moved">We need places in a city where nobody expects us to buy anything.</mark> The riverbank is one of them. The river carried its own light that evening, <mark class="river-restored">a slow silver threading through the willows</mark>. I stopped on the bank while traffic hurried across the bridge.</p>
               <p class="river-acceptance">Nothing changes until you accept.</p>
             </div>
           </div>
@@ -321,9 +324,7 @@
             <p class="eyebrow">LOCAL-FIRST</p>
             <h2>Your writing stays<br />on your computer.</h2>
             <p>
-              Articles, drafts, and Revision history live in Warplyn’s local
-              SQLite database. Warplyn doesn’t run a sync service or upload your
-              writing.
+              Your Articles, drafts, and revision history are saved on your computer.
             </p>
             <p>
               When you ask the Editorial Assistant for help, Warplyn sends the

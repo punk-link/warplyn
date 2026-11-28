@@ -1,0 +1,25 @@
+.river-moved,
+.river-restored {
+  color: inherit;
+  padding: 0.03em 0.12em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+.river-moved {
+  background: var(--color-brand-soft);
+  text-decoration: underline dashed var(--teal);
+}
+.river-restored {
+  background: var(--color-success-soft);
+  text-decoration: underline solid var(--color-success);
+}
+.river-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 20px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
