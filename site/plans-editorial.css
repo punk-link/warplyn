@@ -110,6 +110,8 @@
   background: var(--sage);
 }
 .editorial-plans .plans-cta .section-wrap {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 1.2fr 1fr;
   gap: 24px 64px;

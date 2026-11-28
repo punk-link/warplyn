@@ -56,6 +56,7 @@ Use a bold literary masthead above quieter reading text. Keep the established se
 | Essay passages | Regular-weight serif with comfortable line length and leading. |
 | Labels and annotations | Crisp sans serif with restrained letter spacing; avoid tiny, widely spaced labels. |
 | Body and controls | Readable sans serif, including supporting copy on mobile. |
+| Decorative background title | An oversized, light-weight “Warplyn” wordmark behind the closing sections on Landing and Plans. Keep it faint, static, non-interactive, clipped within the section, and hidden from assistive technology. Foreground copy retains normal size and full contrast. |
 
 Current sizing references are 64–104px for the desktop landing masthead, 40–64px on narrow screens, approximately 34–52px for major section headings, and 20–24px for the essay. These are tuning values, not dimensions to force onto translations.
 
@@ -94,6 +95,7 @@ The numeric motion values are the current baseline. Adjust them through visual r
 | Landing typography and essay | [editorial styles](../../../site/landing-editorial.css), [example highlights](../../../site/river-highlights.css) |
 | Capability hierarchy | [capability styles](../../../site/landing-capabilities.css) |
 | Privacy, providers, and closing layout | [closing styles](../../../site/landing-closing.css) |
+| Shared decorative closing title | [wordmark styles](../../../site/closing-wordmark.css) |
 | Shared link and button feedback | [interaction styles](../../../site/landing-interactions.css) |
 | Screenshot motion and enlargement | [screenshot styles](../../../site/workspace-screenshot.css), [screenshot behavior](../../../site/workspace-screenshot.mjs) |
 | Plans composition | [Plans styles](../../../site/plans-editorial.css) |

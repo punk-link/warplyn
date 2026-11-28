@@ -1,0 +1,19 @@
+.closing-cta,
+.plans-cta {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.closing-wordmark {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  bottom: -0.22em;
+  transform: translateX(-50%);
+  color: color-mix(in srgb, var(--teal-dark) 12%, transparent);
+  font: 200 clamp(140px, 24vw, 420px)/0.85 var(--sans);
+  letter-spacing: -0.065em;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}

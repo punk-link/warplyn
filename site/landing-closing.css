@@ -64,6 +64,8 @@
   gap: 0 72px;
   align-items: start;
   text-align: left;
+  position: relative;
+  z-index: 1;
 }
 .editorial-landing .closing-cta .eyebrow {
   grid-column: 1 / -1;
