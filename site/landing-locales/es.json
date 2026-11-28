@@ -150,5 +150,6 @@
   "revisedProposalLabel": "La propuesta revisada del Asistente",
   "assistantProposalLabel": "La propuesta del Asistente",
   "movedLabel": "Movido",
-  "restoredLabel": "Restaurado"
+  "restoredLabel": "Restaurado",
+  "interfaceLanguages": "Interfaz disponible en español y otros 10 idiomas"
 }

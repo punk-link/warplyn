@@ -150,5 +150,6 @@
   "revisedProposalLabel": "助手修改后的建议稿",
   "assistantProposalLabel": "助手的建议稿",
   "movedLabel": "已移动",
-  "restoredLabel": "已恢复"
+  "restoredLabel": "已恢复",
+  "interfaceLanguages": "界面支持简体中文及其他10种语言"
 }

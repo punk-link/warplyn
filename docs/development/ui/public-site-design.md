@@ -10,6 +10,8 @@ AI is prominent across Warplyn's tools. Show the Editorial Assistant participati
 
 Explain that AI tools require selecting a supported provider and entering an API key. Separate provider charges from Warplyn's pricing. Distinguish local Article storage from context sent to the chosen provider for an explicit operation.
 
+Make interface languages discoverable near the landing download action: name the current page's language and ten more languages, with a native disclosure listing their native names. Include the same claim on Plans. Reuse the FAQ's plus/minus disclosure, focus, hover, and animation treatment rather than a browser-default triangle. Distinguish interface language from Article language. Verify the claim against installed application catalogs when support changes.
+
 Show capabilities available today. Do not use planned features as download evidence or make development status the page's main message.
 
 ## Composition
@@ -94,7 +96,8 @@ The numeric motion values are the current baseline. Adjust them through visual r
 | Privacy, providers, and closing layout | [closing styles](../../../site/landing-closing.css) |
 | Shared link and button feedback | [interaction styles](../../../site/landing-interactions.css) |
 | Screenshot motion and enlargement | [screenshot styles](../../../site/workspace-screenshot.css), [screenshot behavior](../../../site/workspace-screenshot.mjs) |
-| Plans composition and FAQ motion | [Plans styles](../../../site/plans-editorial.css), [FAQ styles](../../../site/plans-faq.css) |
+| Plans composition | [Plans styles](../../../site/plans-editorial.css) |
+| FAQ and interface-language disclosure | [shared disclosure styles](../../../site/site-disclosure.css) |
 | Localized content | [landing catalogs](../../../site/landing-locales), [Plans catalogs](../../../site/plans-locales), [localizer](../../../site/localize-landing-page.mjs) |
 
 Scope page-specific styles to their page. Reuse shared interaction rules across Landing and Plans. Keep the site statically deployable; the example must not call a model or require a backend. Introduce no dependency solely for a small effect.

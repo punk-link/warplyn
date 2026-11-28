@@ -150,5 +150,6 @@
   "revisedProposalLabel": "도우미의 수정 제안",
   "assistantProposalLabel": "도우미의 제안",
   "movedLabel": "이동",
-  "restoredLabel": "복원"
+  "restoredLabel": "복원",
+  "interfaceLanguages": "한국어 외 10개 언어로 제공되는 인터페이스"
 }

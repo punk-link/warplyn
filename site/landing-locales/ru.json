@@ -150,5 +150,6 @@
   "revisedProposalLabel": "Уточнённое предложение Ассистента",
   "assistantProposalLabel": "Предложение Ассистента",
   "movedLabel": "Перенесено",
-  "restoredLabel": "Возвращено"
+  "restoredLabel": "Возвращено",
+  "interfaceLanguages": "Интерфейс доступен на русском и ещё 10 языках"
 }

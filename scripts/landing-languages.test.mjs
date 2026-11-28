@@ -39,6 +39,9 @@ test("all landing languages translate content, metadata, and accessible names wi
         assert.equal(document.querySelector('[data-message="assistantProposalLabel"]').textContent, catalog.assistantProposalLabel);
         assert.equal(document.querySelector(".river-proposal").innerHTML, catalog.riverProposal);
         assert.equal(document.querySelector(".fine-print").textContent, catalog.setupNote);
+        assert.equal(document.querySelector(".interface-languages summary").textContent, catalog.interfaceLanguages);
+        assert.ok(document.querySelector(".interface-languages.site-disclosure"));
+        assert.deepEqual([...document.querySelectorAll(".interface-languages li")].map((item) => item.lang), landingLanguages);
         assert.equal(document.querySelector(".workspace-evidence img").getAttribute("src"),
             "/docs/images/editorial-assistant-example.png");
         assert.equal(document.querySelector(".workspace-evidence img").alt, catalog.socialImage);
@@ -82,6 +85,7 @@ test("plans have their own language selector and keep the selected language thro
         assert.equal(document.querySelector(".lede").textContent.trim(), catalog.plansIntro);
         assert.equal(document.querySelector('link[rel="canonical"]').href, `https://warplyn.com${prefix}plans.html`);
         assert.equal(document.querySelectorAll(".faq-list details").length, 5);
+        assert.equal(document.querySelectorAll(".faq-list details.site-disclosure").length, 5);
         assert.equal(document.querySelector(".price-tag").textContent.trim(), `$0 ${catalog.plansToday}`);
         assert.ok(document.querySelector(`a[href="${prefix}#providers"]`));
         assert.ok(document.querySelector(`a[href="${prefix}#privacy"]`));

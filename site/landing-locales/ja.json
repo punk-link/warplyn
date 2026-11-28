@@ -150,5 +150,6 @@
   "revisedProposalLabel": "アシスタントの修正案",
   "assistantProposalLabel": "アシスタントの提案",
   "movedLabel": "移動",
-  "restoredLabel": "復元"
+  "restoredLabel": "復元",
+  "interfaceLanguages": "インターフェースは日本語とほか10言語に対応"
 }
