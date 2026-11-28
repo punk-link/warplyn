@@ -55,9 +55,16 @@
     </script>
     <link rel="stylesheet" href="/tokens.css" />
     <link rel="stylesheet" href="/styles.css" />
-    <link rel="stylesheet" href="/revision-demo.css" />
+    <link rel="stylesheet" href="/landing-editorial.css" />
+    <link rel="stylesheet" href="/site-disclosure.css" />
+    <link rel="stylesheet" href="/river-highlights.css" />
+    <link rel="stylesheet" href="/landing-capabilities.css" />
+    <link rel="stylesheet" href="/landing-closing.css" />
+    <link rel="stylesheet" href="/closing-wordmark.css" />
+    <link rel="stylesheet" href="/landing-interactions.css" />
+    <link rel="stylesheet" href="/workspace-screenshot.css" />
   </head>
-  <body>
+  <body class="editorial-landing">
     <svg class="icon-sprite" aria-hidden="true" focusable="false">
       <symbol
         id="download-icon"
@@ -154,10 +161,10 @@
       <section class="hero section-wrap">
         <div class="hero-copy">
           <p class="eyebrow">
-            <span class="eyebrow-dot"></span> Open source · Local-first ·
+            Open source · Local-first ·
             Windows · Linux
           </p>
-          <h1>Your writing.<br />Your voice.<br /><em>Your agent.</em></h1>
+          <h1>Your writing.<br />Your voice. <em>Your agent.</em></h1>
           <p class="lede">
             Warplyn is an open-source, local-first writing workspace for Windows and Linux.
             Write and revise your Articles, with an AI Editorial Assistant when you want help.
@@ -175,90 +182,50 @@
               >Read the docs <span aria-hidden="true">→</span></a
             >
           </div>
-          <p class="fine-print">
-            Always open source · Free features stay free
-          </p>
+          <p class="fine-print" data-message="setupNote">AI tools require a supported provider’s API key.</p>
+          <details class="interface-languages site-disclosure">
+            <summary data-message="interfaceLanguages">Interface available in English and 10 more languages</summary>
+            <ul>
+              <li lang="en">English</li><li lang="de">Deutsch</li><li lang="es">Español</li>
+              <li lang="fr">Français</li><li lang="it">Italiano</li><li lang="ja">日本語</li>
+              <li lang="ko">한국어</li><li lang="pl">Polski</li><li lang="pt-BR">Português (Brasil)</li>
+              <li lang="ru">Русский</li><li lang="zh-CN">简体中文</li>
+            </ul>
+          </details>
         </div>
 
-        <div
-          class="editor-scene"
-          aria-label="Illustration of Warplyn's article editor and proposal review"
-        >
-          <div class="scene-label">
-            A writing space that leaves the last word to you
+        <section class="river-example editor-scene" aria-label="Illustration of Warplyn's article editor and proposal review">
+          <header class="river-heading">
+            <p class="eyebrow" data-message="exampleLabel">An editorial example · The River at Dusk</p>
+            <h2 data-message="exampleTitle">A clearer argument. Still your words.</h2>
+            <p class="river-key"><span class="river-moved" data-message="movedLabel">Moved</span><span class="river-restored" data-message="restoredLabel">Restored</span></p>
+          </header>
+          <div class="river-layout">
+            <article class="river-passage">
+              <p class="eyebrow" data-message="authorDraftLabel">The Author’s draft</p>
+              <h3>The River at Dusk</h3>
+              <p data-message="riverOriginal">The river carried its own light that evening, a slow silver threading through the willows. I stopped on the bank while traffic hurried across the bridge. <mark class="river-moved">We need places in a city where nobody expects us to buy anything.</mark> The riverbank is one of them.</p>
+            </article>
+            <aside class="river-notes">
+              <p class="eyebrow" data-message="authorRequestLabel">The Author’s request</p>
+              <p data-message="riverRequest">“Bring the argument forward. Keep the atmosphere.”</p>
+              <p class="eyebrow" data-message="assistantProposalLabel">The Assistant’s proposal</p>
+              <p class="river-proposal" data-message="riverProposal"><mark class="river-moved">We need places in a city where nobody expects us to buy anything.</mark> That evening, I paused beside the peaceful river while traffic crossed the bridge.</p>
+            </aside>
           </div>
-          <div class="app-window">
-            <div class="app-topbar">
-              <div class="window-dots"><i></i><i></i><i></i></div>
-              <span>Warplyn <span class="slash">/</span> The River at Dusk</span
-              ><span class="save-state">Saved</span>
+          <div class="river-resolution">
+            <div>
+              <p class="eyebrow" data-message="authorLabel">The Author's decision</p>
+              <p class="river-observation" data-message="riverObservation">The point is clearer. The river has lost its own light.</p>
+              <p data-message="riverFollowup">“Keep the new structure. Restore ‘a slow silver threading through the willows.’”</p>
             </div>
-            <div class="app-layout">
-              <aside class="app-rail" aria-hidden="true">
-                <span class="rail-active">▤</span><span>◷</span><span>✳</span>
-              </aside>
-              <article class="sample-article">
-                <div class="format-bar" aria-hidden="true">
-                  <b>B</b><i>I</i><span>H₁</span><span>H₂</span><span>“</span
-                  ><span>—</span>
-                </div>
-                <p class="sample-kicker">CHAPTER THREE</p>
-                <h2>The River at Dusk</h2>
-                <p>
-                  The river carried its own light that evening—a slow silver
-                  threading through the willows.
-                </p>
-                <p>
-                  Ana had walked this path a hundred times, but tonight the
-                  current seemed deliberate, as though it recognized her
-                  watching.
-                </p>
-                <p class="selected-sentence">
-                  She sat on the bank and opened her notebook.
-                </p>
-                <p>
-                  The page stayed blank. Sometimes the right word does not come
-                  with patience.
-                </p>
-                <div class="article-footer">
-                  342 words <span>·</span> 2 min read
-                </div>
-              </article>
-              <aside class="assistant-card">
-                <div class="assistant-heading">
-                  <span class="spark">✳</span>
-                  <div>
-                    <b>Editorial Assistant</b><small>Improve flow</small>
-                  </div>
-                  <span class="more">···</span>
-                </div>
-                <p class="assistant-note">
-                  A small suggestion for this passage.
-                </p>
-                <div class="proposal">
-                  <small>PROPOSED REVISION</small>
-                  <p>She settled on the riverbank and opened her notebook.</p>
-                </div>
-                <div class="assistant-actions">
-                  <span>Review proposal</span><span class="accept-mark">✓</span>
-                </div>
-                <div class="control-note">
-                  Nothing changes until you accept.
-                </div>
-              </aside>
+            <div>
+              <p class="eyebrow" data-message="revisedProposalLabel">The Assistant’s revised proposal</p>
+              <p class="river-final" data-message="riverFinal"><mark class="river-moved">We need places in a city where nobody expects us to buy anything.</mark> The riverbank is one of them. The river carried its own light that evening, <mark class="river-restored">a slow silver threading through the willows</mark>. I stopped on the bank while traffic hurried across the bridge.</p>
+              <p class="river-acceptance">Nothing changes until you accept.</p>
             </div>
           </div>
-          <div class="scene-caption">
-            <span>01</span> The original stays yours. Keep only the edits you
-            want.
-          </div>
-        </div>
-      </section>
-
-      <section class="proof-strip section-wrap" aria-label="At a glance">
-        <p>Your Articles stay on this computer</p>
-        <p>You choose which edits to accept</p>
-        <p>Open source, always</p>
+        </section>
       </section>
 
       <section class="features section-wrap" id="features">
@@ -270,75 +237,16 @@
             stay at the center.
           </p>
         </div>
+        <figure class="workspace-evidence">
+          <a href="/docs/images/editorial-assistant-example.png">
+            <img src="/docs/images/editorial-assistant-example.png" width="2506" height="1571"
+              loading="lazy" alt="Warplyn desktop workspace with an Article and an Editorial Assistant revision request." />
+          </a>
+          <figcaption><p data-message="workspaceCaption">Inside Warplyn. The Article, its history, and the Editorial Assistant share one workspace. Open the screenshot to look closer.</p></figcaption>
+        </figure>
         <div class="feature-grid">
-          <section class="revision-demo" aria-label="Article revision demo">
-            <div class="app-window">
-              <div class="app-topbar">The River at Dusk</div>
-              <div class="revision-demo-stage">
-                <div data-revision-scene hidden>
-                  <p>The river carried its own light that evening—a slow silver threading through the willows.</p>
-                  <p>She sat on the bank and opened her notebook.</p>
-                </div>
-                <div data-revision-scene hidden>
-                  <p><mark>She sat on the bank and opened her notebook.</mark></p>
-                  <div class="revision-demo-panel">
-                    <strong>Editorial Assistant</strong>
-                    <p>Improve the flow. Keep the quiet mood.</p>
-                    <span class="revision-demo-action" data-demo-send>Send editorial request</span>
-                  </div>
-                </div>
-                <div data-revision-scene hidden>
-                  <p><mark>She sat on the bank and opened her notebook.</mark></p>
-                  <div class="revision-demo-panel">
-                    <strong>Editorial Assistant</strong>
-                    <p>Proposal ready to review</p>
-                    <span class="revision-demo-action" data-demo-open>Review proposal</span>
-                  </div>
-                </div>
-                <div data-revision-scene>
-                  <strong>Proposal Review</strong>
-                  <div class="revision-demo-comparison">
-                    <div class="revision-demo-panel">
-                      <strong>Original</strong>
-                      <p data-message="demoOriginalDiff">She <del>sat on the bank</del> and opened her notebook.</p>
-                    </div>
-                    <div class="revision-demo-panel">
-                      <strong>Proposed</strong>
-                      <p data-message="demoProposedDiff">She <ins>settled on the riverbank</ins> and opened her notebook.</p>
-                    </div>
-                  </div>
-                  <div class="revision-demo-decisions" hidden>
-                    <span class="revision-demo-action" data-demo-accept>Accept</span>
-                    <span class="revision-demo-action">Reject</span>
-                    <span class="revision-demo-action" data-demo-apply>Apply</span>
-                  </div>
-                </div>
-                <div data-revision-scene hidden>
-                  <strong>Saved Revision</strong>
-                  <p data-message="demoProposedDiff">She <ins>settled on the riverbank</ins> and opened her notebook.</p>
-                </div>
-              </div>
-              <div class="revision-demo-footer">
-                <p data-revision-caption>Review the proposal, accept the change, then apply it to your Article.</p>
-                <button class="button button-small" type="button" data-revision-playback hidden>Pause</button>
-              </div>
-            </div>
-            <div data-demo-copy hidden>
-              <span data-message="demoWrite">Write in your own voice.</span>
-              <span data-message="demoAsk">Ask for help with a passage.</span>
-              <span data-message="demoOpen">Open the completed proposal.</span>
-              <span data-message="demoCompare">Compare the proposed edit.</span>
-              <span data-message="demoDecide">You decide what changes.</span>
-              <span data-message="demoSaved">The accepted edit is now in your Article.</span>
-              <span data-message="demoResume">Resume</span>
-              <span data-message="demoApplied">Applied</span>
-            </div>
-          </section>
           <article class="feature-card feature-card-draft">
             <span class="feature-number">01 / DRAFT</span>
-            <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="m5 19 3.2-.8L18.5 7.9a2.1 2.1 0 0 0-3-3L5.2 15.2zM13.8 6.6l3 3" />
-            </svg>
             <h3>Find a first draft</h3>
             <p>
               Bring a few points, a premise, or a rough outline. Ask the
@@ -349,11 +257,8 @@
               >How the Assistant works <span>→</span></a
             >
           </article>
-          <article class="feature-card">
+          <article class="feature-card feature-card-revise">
             <span class="feature-number">02 / REVISE</span>
-            <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M7 17 17 7M9 7h8v8" />
-            </svg>
             <h3>Make the next pass</h3>
             <p>
               Work on flow, structure, or style. Review proposed edits before
@@ -363,13 +268,19 @@
               href="/docs/editorial-assistant.html"
               >Reviewing proposals <span>→</span></a
             >
+            <div class="feature-revision-example">
+              <div>
+                <span class="eyebrow">Original</span>
+                <p data-message="demoOriginalDiff">She <del>sat on the bank</del> and opened her notebook.</p>
+              </div>
+              <div>
+                <span class="eyebrow">Proposed</span>
+                <p data-message="demoProposedDiff">She <ins>settled on the riverbank</ins> and opened her notebook.</p>
+              </div>
+            </div>
           </article>
-          <article class="feature-card">
+          <article class="feature-card feature-card-check">
             <span class="feature-number">03 / CHECK</span>
-            <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <circle cx="11" cy="11" r="5.5" />
-              <path d="m15.25 15.25 4 4" />
-            </svg>
             <h3>Look closer at claims</h3>
             <p>
               Get sourced Findings to help you assess claims. Fact checks are
@@ -380,11 +291,8 @@
               >About fact checks <span>→</span></a
             >
           </article>
-          <article class="feature-card">
+          <article class="feature-card feature-card-translate">
             <span class="feature-number">04 / TRANSLATE</span>
-            <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="m5 8 6 6M4 14l6-6 2-3M2 5h13M7 2v3M22 22l-4.5-10L13 22M15 18h5" />
-            </svg>
             <h3>Reach another reader</h3>
             <p>
               Prepare a translation as a separate linked Article. Your original
@@ -395,12 +303,8 @@
               >About translations <span>→</span></a
             >
           </article>
-          <article class="feature-card">
+          <article class="feature-card feature-card-remember">
             <span class="feature-number">05 / REMEMBER</span>
-            <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <circle cx="12" cy="12" r="8.5" />
-              <path d="M12 7v5l4 2" />
-            </svg>
             <h3>Keep the whole story</h3>
             <p>
               Save Revisions, return to earlier work, and keep the history that
@@ -411,11 +315,8 @@
               >Backups and recovery <span>→</span></a
             >
           </article>
-          <article class="feature-card">
+          <article class="feature-card feature-card-share">
             <span class="feature-number">06 / SHARE</span>
-            <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M7 17 17 7M9 7h8v8" />
-            </svg>
             <h3>Prepare to publish</h3>
             <p>
               Check your Article against length guidance, then copy it as
@@ -434,9 +335,7 @@
             <p class="eyebrow">LOCAL-FIRST</p>
             <h2>Your writing stays<br />on your computer.</h2>
             <p>
-              Articles, drafts, and Revision history live in Warplyn’s local
-              SQLite database. Warplyn doesn’t run a sync service or upload your
-              writing.
+              Your Articles, drafts, and revision history are saved on your computer.
             </p>
             <p>
               When you ask the Editorial Assistant for help, Warplyn sends the
@@ -449,43 +348,13 @@
               >Read about backups <span>→</span></a
             >
           </div>
-          <div class="data-card">
-            <div class="data-card-head">
-              <span class="folder-icon">▰</span>
-              <div>
-                <small>YOUR LOCAL WORKSPACE</small><b>My Writing Project</b>
-              </div>
-              <span class="local-pill"><i></i> On this computer</span>
-            </div>
-            <div class="data-file">
-              <span class="file-icon">A</span>
-              <div><b>Chapter 1</b><small>Article · saved locally</small></div>
-              <span>•••</span>
-            </div>
-            <div class="data-file">
-              <span class="file-icon">A</span>
-              <div><b>Chapter 2</b><small>Article · saved locally</small></div>
-              <span>•••</span>
-            </div>
-            <div class="data-file">
-              <span class="file-icon revision-icon">◷</span>
-              <div>
-                <b>Revision history</b
-                ><small>Earlier versions stay available</small>
-              </div>
-              <span>↗</span>
-            </div>
-            <div class="data-card-foot">
-              <span>●</span> Your data stays in your local Warplyn database.
-            </div>
-          </div>
         </div>
       </section>
 
       <section class="providers section-wrap" id="providers">
         <div>
           <p class="eyebrow">YOUR TOOLS, YOUR CHOICE</p>
-          <h2>Bring the provider<br />that works for you.</h2>
+          <h2><span data-message="setupTitle">Choose your model. Connect it once.</span></h2>
           <p>
             Connect a supported AI provider with your API key. Choose a model
             that fits your work and budget; available operations depend on its
@@ -508,6 +377,7 @@
       </section>
 
       <section class="closing-cta">
+        <span class="closing-wordmark" aria-hidden="true">Warplyn</span>
         <div class="section-wrap cta-inner">
           <p class="eyebrow">YOUR NEXT GOOD SENTENCE</p>
           <h2>Start with what<br />you have.</h2>
@@ -528,6 +398,15 @@
       </section>
     </main>
 
+    <dialog class="screenshot-dialog" aria-label="Warplyn desktop workspace with an Article and an Editorial Assistant revision request.">
+      <form method="dialog" class="screenshot-dialog-toolbar">
+        <button class="button button-small" autofocus type="submit" data-message="closeScreenshot">Close screenshot</button>
+      </form>
+      <div class="screenshot-viewport" role="region" tabindex="0" aria-label="Warplyn desktop workspace with an Article and an Editorial Assistant revision request.">
+        <img src="/docs/images/editorial-assistant-example.png" width="2506" height="1571"
+          loading="lazy" alt="Warplyn desktop workspace with an Article and an Editorial Assistant revision request." />
+      </div>
+    </dialog>
     <footer class="site-footer">
       <div class="footer-main section-wrap">
         <div class="footer-brand">
@@ -569,7 +448,7 @@
       </div>
     </footer>
     <script type="module" src="/language-menu.mjs"></script>
-    <script type="module" src="/revision-demo.mjs"></script>
+    <script type="module" src="/workspace-screenshot.mjs"></script>
     <script>
       const sectionLinks = [...document.querySelectorAll('.site-header nav a[href^="#"]')];
       const sections = sectionLinks

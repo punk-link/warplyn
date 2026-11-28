@@ -27,6 +27,26 @@ test("all landing languages translate content, metadata, and accessible names wi
         assert.ok(document.querySelector(".mobile-nav .guide-languages"));
         assert.equal(document.querySelectorAll("link[hreflang]").length, 12);
         assert.equal(document.querySelectorAll(".feature-card").length, 6);
+        assert.equal(document.querySelector(".river-passage p:last-child").innerHTML, catalog.riverOriginal);
+        assert.equal(document.querySelector(".river-final").innerHTML, catalog.riverFinal);
+        assert.equal(document.querySelectorAll(".river-example mark.river-moved").length, 3);
+        assert.equal(document.querySelectorAll(".river-final mark.river-restored").length, 1);
+        assert.equal(document.querySelector('[data-message="movedLabel"]').textContent, catalog.movedLabel);
+        assert.equal(document.querySelector('[data-message="restoredLabel"]').textContent, catalog.restoredLabel);
+        assert.equal(document.querySelector(".river-acceptance").textContent, catalog.acceptance);
+        assert.equal(document.querySelector('[data-message="authorRequestLabel"]').textContent, catalog.authorRequestLabel);
+        assert.equal(document.querySelector('[data-message="revisedProposalLabel"]').textContent, catalog.revisedProposalLabel);
+        assert.equal(document.querySelector('[data-message="assistantProposalLabel"]').textContent, catalog.assistantProposalLabel);
+        assert.equal(document.querySelector(".river-proposal").innerHTML, catalog.riverProposal);
+        assert.equal(document.querySelector(".fine-print").textContent, catalog.setupNote);
+        assert.equal(document.querySelector(".interface-languages summary").textContent, catalog.interfaceLanguages);
+        assert.ok(document.querySelector(".interface-languages.site-disclosure"));
+        assert.deepEqual([...document.querySelectorAll(".interface-languages li")].map((item) => item.lang), landingLanguages);
+        assert.equal(document.querySelector(".workspace-evidence img").getAttribute("src"),
+            "/docs/images/editorial-assistant-example.png");
+        assert.equal(document.querySelector(".workspace-evidence img").alt, catalog.socialImage);
+        assert.equal(document.querySelectorAll("[data-revision-scene], [data-revision-playback]").length, 0);
+        assert.ok(![...document.scripts].some((script) => script.src.endsWith("/revision-demo.mjs")));
         const plansPath = language === "en" ? "/plans.html" : `/${language}/plans.html`;
         assert.equal(document.querySelector(`a[href="${plansPath}"]`).textContent, catalog.plans);
         for (const target of landingLanguages) {
@@ -65,6 +85,7 @@ test("plans have their own language selector and keep the selected language thro
         assert.equal(document.querySelector(".lede").textContent.trim(), catalog.plansIntro);
         assert.equal(document.querySelector('link[rel="canonical"]').href, `https://warplyn.com${prefix}plans.html`);
         assert.equal(document.querySelectorAll(".faq-list details").length, 5);
+        assert.equal(document.querySelectorAll(".faq-list details.site-disclosure").length, 5);
         assert.equal(document.querySelector(".price-tag").textContent.trim(), `$0 ${catalog.plansToday}`);
         assert.ok(document.querySelector(`a[href="${prefix}#providers"]`));
         assert.ok(document.querySelector(`a[href="${prefix}#privacy"]`));

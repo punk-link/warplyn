@@ -1,0 +1,115 @@
+.editorial-landing .privacy-copy {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 72px;
+  max-width: none;
+}
+.editorial-landing .privacy-copy > .eyebrow {
+  grid-column: 1 / -1;
+}
+.editorial-landing .privacy-copy h2 {
+  grid-column: 1;
+  grid-row: 2 / 5;
+  margin: 0;
+}
+.editorial-landing .privacy-copy > p:not(.eyebrow),
+.editorial-landing .privacy-copy > a {
+  grid-column: 2;
+}
+.editorial-landing .privacy-copy > a {
+  margin-top: 12px;
+}
+.editorial-landing .providers {
+  display: block;
+  padding-block: 80px;
+  text-align: center;
+}
+.editorial-landing .providers > div {
+  max-width: 760px;
+  margin-inline: auto;
+}
+.editorial-landing .providers h2 {
+  max-width: 22ch;
+  margin-inline: auto;
+  text-wrap: balance;
+}
+.editorial-landing .providers > div > p:last-child {
+  max-width: 62ch;
+  margin-inline: auto;
+}
+.editorial-landing .provider-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 36px;
+  margin: 36px 0 28px;
+  padding: 24px 0;
+  border-block: 1px solid var(--editorial-rule);
+}
+.editorial-landing .provider-list li {
+  display: block;
+  padding: 8px 0;
+  border: 0;
+  min-height: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+.editorial-landing .provider-note {
+  max-width: 78ch;
+  margin-inline: auto;
+}
+.editorial-landing .closing-cta .cta-inner {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 0 72px;
+  align-items: start;
+  text-align: left;
+  position: relative;
+  z-index: 1;
+}
+.editorial-landing .closing-cta .eyebrow {
+  grid-column: 1 / -1;
+}
+.editorial-landing .closing-cta h2 {
+  grid-column: 1;
+  grid-row: 2 / 5;
+  margin: 0;
+  font-size: clamp(42px, 5vw, 68px);
+}
+.editorial-landing .closing-cta .cta-inner > p:not(.eyebrow),
+.editorial-landing .closing-cta .button-row,
+.editorial-landing .closing-cta small {
+  grid-column: 2;
+}
+.editorial-landing .closing-cta .cta-inner > p:not(.eyebrow) {
+  font-size: 18px;
+}
+.editorial-landing .closing-cta .button-row {
+  justify-content: flex-start;
+  margin-block: 8px 20px;
+}
+@media (max-width: 800px) {
+  .editorial-landing .privacy-copy,
+  .editorial-landing .closing-cta .cta-inner {
+    display: block;
+  }
+  .editorial-landing .privacy-copy h2 {
+    margin-bottom: 28px;
+  }
+  .editorial-landing .providers {
+    padding-block: 56px;
+  }
+  .editorial-landing .provider-list {
+    gap: 8px 24px;
+  }
+  .editorial-landing .closing-cta .cta-inner {
+    text-align: center;
+  }
+  .editorial-landing .closing-cta h2 {
+    margin-bottom: 24px;
+  }
+  .editorial-landing .closing-cta .button-row {
+    justify-content: center;
+    align-items: center;
+  }
+}
