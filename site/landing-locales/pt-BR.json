@@ -131,5 +131,18 @@
   "demoReject": "Rejeitar",
   "demoRevision": "Versão salva",
   "demoOriginalDiff": "Ela <del>se sentou na margem</del> e abriu o caderno.",
-  "demoProposedDiff": "Ela <ins>se acomodou na margem do rio</ins> e abriu o caderno."
+  "demoProposedDiff": "Ela <ins>se acomodou na margem do rio</ins> e abriu o caderno.",
+  "exampleLabel": "Um exemplo editorial · O rio ao anoitecer",
+  "exampleTitle": "Um argumento mais claro. Suas palavras.",
+  "riverOriginal": "O rio carregava sua própria luz naquela tarde, um lento fio de prata entre os salgueiros. Parei na margem enquanto o trânsito atravessava a ponte às pressas. Precisamos de lugares na cidade onde ninguém espere que compremos algo. A margem do rio é um deles.",
+  "riverRequest": "“Antecipe o argumento. Preserve a atmosfera.”",
+  "riverProposal": "Precisamos de lugares na cidade onde ninguém espere que compremos algo. Naquela tarde, parei junto ao rio tranquilo enquanto o trânsito atravessava a ponte.",
+  "riverObservation": "A ideia está mais clara. O rio perdeu sua própria luz.",
+  "authorLabel": "A decisão do Autor",
+  "riverFollowup": "“Mantenha a nova estrutura. Restaure ‘um lento fio de prata entre os salgueiros’.”",
+  "riverFinal": "Precisamos de lugares na cidade onde ninguém espere que compremos algo. A margem do rio é um deles. O rio carregava sua própria luz naquela tarde, um lento fio de prata entre os salgueiros. Parei na margem enquanto o trânsito atravessava a ponte às pressas.",
+  "setupNote": "As ferramentas de IA exigem uma chave de API de um provedor compatível.",
+  "workspaceCaption": "Dentro do Warplyn. O Artigo, seu histórico e o Assistente Editorial compartilham um espaço de trabalho. Abra a captura para ver os detalhes.",
+  "setupTitle": "Escolha seu modelo. Conecte uma vez.",
+  "closeScreenshot": "Fechar captura"
 }

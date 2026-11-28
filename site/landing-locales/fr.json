@@ -131,5 +131,18 @@
   "demoReject": "Rejeter",
   "demoRevision": "Version enregistrée",
   "demoOriginalDiff": "Elle <del>s’assit sur la berge</del> et ouvrit son carnet.",
-  "demoProposedDiff": "Elle <ins>s’installa au bord de la rivière</ins> et ouvrit son carnet."
+  "demoProposedDiff": "Elle <ins>s’installa au bord de la rivière</ins> et ouvrit son carnet.",
+  "exampleLabel": "Un exemple éditorial · La rivière au crépuscule",
+  "exampleTitle": "Un argument plus clair. Toujours vos mots.",
+  "riverOriginal": "La rivière portait sa propre lumière ce soir-là, un lent fil d’argent entre les saules. Je me suis arrêté sur la berge tandis que la circulation se pressait sur le pont. Nous avons besoin de lieux en ville où personne ne nous demande d’acheter quoi que ce soit. La berge en fait partie.",
+  "riverRequest": "« Place l’argument plus tôt. Garde l’atmosphère. »",
+  "riverProposal": "Nous avons besoin de lieux en ville où personne ne nous demande d’acheter quoi que ce soit. Ce soir-là, je me suis arrêté au bord de la rivière paisible tandis que la circulation traversait le pont.",
+  "riverObservation": "L’idée est plus claire. La rivière a perdu sa propre lumière.",
+  "authorLabel": "La décision de l’Auteur",
+  "riverFollowup": "« Garde la nouvelle structure. Rétablis “un lent fil d’argent entre les saules”. »",
+  "riverFinal": "Nous avons besoin de lieux en ville où personne ne nous demande d’acheter quoi que ce soit. La berge en fait partie. La rivière portait sa propre lumière ce soir-là, un lent fil d’argent entre les saules. Je me suis arrêté sur la berge tandis que la circulation se pressait sur le pont.",
+  "setupNote": "Les outils d’IA nécessitent une clé API d’un fournisseur pris en charge.",
+  "workspaceCaption": "Dans Warplyn. L’Article, son historique et l’Assistant éditorial partagent un espace de travail. Ouvrez la capture pour voir les détails.",
+  "setupTitle": "Choisissez votre modèle. Connectez-le une fois.",
+  "closeScreenshot": "Fermer la capture"
 }

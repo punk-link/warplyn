@@ -131,5 +131,18 @@
   "demoReject": "拒绝",
   "demoRevision": "已保存版本",
   "demoOriginalDiff": "她<del>坐在岸边</del>，打开了笔记本。",
-  "demoProposedDiff": "她<ins>在河岸边安顿下来</ins>，打开了笔记本。"
+  "demoProposedDiff": "她<ins>在河岸边安顿下来</ins>，打开了笔记本。",
+  "exampleLabel": "编辑示例 · 暮色中的河流",
+  "exampleTitle": "论点更清楚，文字仍是你的。",
+  "riverOriginal": "那天傍晚，河流带着自己的光，如一缕银线缓缓穿过柳树。我在岸边停下，桥上的车辆匆匆驶过。城市需要一些不要求我们消费的地方。河岸就是其中之一。",
+  "riverRequest": "“把论点提前。保留氛围。”",
+  "riverProposal": "城市需要一些不要求我们消费的地方。那天傍晚，桥上的车辆驶过，我在宁静的河边停下。",
+  "riverObservation": "论点更清楚了。河流却失去了自己的光。",
+  "authorLabel": "作者的决定",
+  "riverFollowup": "“保留新结构。恢复‘一缕银线缓缓穿过柳树’。”",
+  "riverFinal": "城市需要一些不要求我们消费的地方。河岸就是其中之一。那天傍晚，河流带着自己的光，如一缕银线缓缓穿过柳树。我在岸边停下，桥上的车辆匆匆驶过。",
+  "setupNote": "AI工具需要受支持提供商的API密钥。",
+  "workspaceCaption": "Warplyn实景。文章、历史记录和编辑助手位于同一个工作区。打开截图可查看细节。",
+  "setupTitle": "选择模型，连接一次即可。",
+  "closeScreenshot": "关闭截图"
 }

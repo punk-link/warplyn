@@ -1,5 +1,7 @@
 # Warplyn UI foundation
 
+For the public landing and Plans pages, also follow [public-site design](public-site-design.md) for composition, typography, interactions, and motion.
+
 Use the shared tokens in `packages/web/src/design-tokens.css`, loaded by `packages/web/src/styles.css`, and the shared components in `packages/web/src/ui/primitives.tsx`. Feature code must not introduce raw palette, radius, focus, elevation, font-size, or tracking values.
 
 Every Author-facing UI change must regenerate and verify the [UI terminology reference](../i18n/ui-terminology.md), including changes without catalog edits. Follow the commands in the [internationalization guide](../guides/internationalization.md#command-labels) before handoff.

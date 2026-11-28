@@ -131,5 +131,18 @@
   "demoReject": "Rechazar",
   "demoRevision": "Versión guardada",
   "demoOriginalDiff": "<del>Se sentó en la orilla</del> y abrió su cuaderno.",
-  "demoProposedDiff": "<ins>Se acomodó en la orilla del río</ins> y abrió su cuaderno."
+  "demoProposedDiff": "<ins>Se acomodó en la orilla del río</ins> y abrió su cuaderno.",
+  "exampleLabel": "Un ejemplo editorial · El río al anochecer",
+  "exampleTitle": "Un argumento más claro. Tus palabras.",
+  "riverOriginal": "El río llevaba su propia luz aquella tarde, una lenta hebra de plata entre los sauces. Me detuve en la orilla mientras el tráfico cruzaba apresurado el puente. Necesitamos lugares en la ciudad donde nadie espere que compremos nada. La ribera es uno de ellos.",
+  "riverRequest": "«Adelanta el argumento. Conserva la atmósfera.»",
+  "riverProposal": "Necesitamos lugares en la ciudad donde nadie espere que compremos nada. Aquella tarde, me detuve junto al tranquilo río mientras el tráfico cruzaba el puente.",
+  "riverObservation": "La idea es más clara. El río ha perdido su propia luz.",
+  "authorLabel": "La decisión del Autor",
+  "riverFollowup": "«Conserva la nueva estructura. Recupera ‘una lenta hebra de plata entre los sauces’.»",
+  "riverFinal": "Necesitamos lugares en la ciudad donde nadie espere que compremos nada. La ribera es uno de ellos. El río llevaba su propia luz aquella tarde, una lenta hebra de plata entre los sauces. Me detuve en la orilla mientras el tráfico cruzaba apresurado el puente.",
+  "setupNote": "Las herramientas de IA requieren una clave API de un proveedor compatible.",
+  "workspaceCaption": "Dentro de Warplyn. El Artículo, su historial y el Asistente Editorial comparten un espacio de trabajo. Abre la captura para verla con más detalle.",
+  "setupTitle": "Elige tu modelo. Conéctalo una vez.",
+  "closeScreenshot": "Cerrar captura"
 }

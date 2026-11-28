@@ -27,6 +27,15 @@ test("all landing languages translate content, metadata, and accessible names wi
         assert.ok(document.querySelector(".mobile-nav .guide-languages"));
         assert.equal(document.querySelectorAll("link[hreflang]").length, 12);
         assert.equal(document.querySelectorAll(".feature-card").length, 6);
+        assert.equal(document.querySelector(".river-passage p:last-child").textContent, catalog.riverOriginal);
+        assert.equal(document.querySelector(".river-final").textContent, catalog.riverFinal);
+        assert.equal(document.querySelector(".river-acceptance").textContent, catalog.acceptance);
+        assert.equal(document.querySelector(".fine-print").textContent, catalog.setupNote);
+        assert.equal(document.querySelector(".workspace-evidence img").getAttribute("src"),
+            "/docs/images/editorial-assistant-example.png");
+        assert.equal(document.querySelector(".workspace-evidence img").alt, catalog.socialImage);
+        assert.equal(document.querySelectorAll("[data-revision-scene], [data-revision-playback]").length, 0);
+        assert.ok(![...document.scripts].some((script) => script.src.endsWith("/revision-demo.mjs")));
         const plansPath = language === "en" ? "/plans.html" : `/${language}/plans.html`;
         assert.equal(document.querySelector(`a[href="${plansPath}"]`).textContent, catalog.plans);
         for (const target of landingLanguages) {

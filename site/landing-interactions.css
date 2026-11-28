@@ -1,0 +1,32 @@
+:is(.editorial-landing, .editorial-plans) .button {
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease;
+}
+:is(.editorial-landing, .editorial-plans) .button:is(:hover, :focus-visible) {
+  background: var(--teal-dark);
+  border-color: var(--teal-dark);
+  transform: translateY(-2px);
+}
+:is(.editorial-landing, .editorial-plans) .button:active {
+  transform: translateY(0);
+}
+:is(.editorial-landing, .editorial-plans) :is(.text-link, .cta-link, .feature-card > a, .footer-links a) {
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition:
+    color 180ms ease,
+    text-decoration-color 180ms ease;
+}
+:is(.editorial-landing, .editorial-plans) :is(.text-link, .cta-link, .feature-card > a, .footer-links a):is(:hover, :focus-visible) {
+  color: var(--teal-dark);
+  text-decoration-color: currentColor;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.editorial-landing, .editorial-plans) .button:is(:hover, :focus-visible, :active) {
+    transform: none;
+  }
+}

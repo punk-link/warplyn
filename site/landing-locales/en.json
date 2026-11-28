@@ -131,5 +131,18 @@
   "demoReject": "Reject",
   "demoRevision": "Saved Revision",
   "demoOriginalDiff": "She <del>sat on the bank</del> and opened her notebook.",
-  "demoProposedDiff": "She <ins>settled on the riverbank</ins> and opened her notebook."
+  "demoProposedDiff": "She <ins>settled on the riverbank</ins> and opened her notebook.",
+  "exampleLabel": "An editorial example · The River at Dusk",
+  "exampleTitle": "A clearer argument. Still your words.",
+  "riverOriginal": "The river carried its own light that evening, a slow silver threading through the willows. I stopped on the bank while traffic hurried across the bridge. We need places in a city where nobody expects us to buy anything. The riverbank is one of them.",
+  "riverRequest": "“Bring the argument forward. Keep the atmosphere.”",
+  "riverProposal": "We need places in a city where nobody expects us to buy anything. That evening, I paused beside the peaceful river while traffic crossed the bridge.",
+  "riverObservation": "The point is clearer. The river has lost its own light.",
+  "authorLabel": "The Author's decision",
+  "riverFollowup": "“Keep the new structure. Restore ‘a slow silver threading through the willows.’”",
+  "riverFinal": "We need places in a city where nobody expects us to buy anything. The riverbank is one of them. The river carried its own light that evening, a slow silver threading through the willows. I stopped on the bank while traffic hurried across the bridge.",
+  "setupNote": "AI tools require a supported provider’s API key.",
+  "workspaceCaption": "Inside Warplyn. The Article, its history, and the Editorial Assistant share one workspace. Open the screenshot to look closer.",
+  "setupTitle": "Choose your model. Connect it once.",
+  "closeScreenshot": "Close screenshot"
 }

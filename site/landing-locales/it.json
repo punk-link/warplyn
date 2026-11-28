@@ -131,5 +131,18 @@
   "demoReject": "Rifiuta",
   "demoRevision": "Versione salvata",
   "demoOriginalDiff": "<del>Si sedette sulla riva</del> e aprì il taccuino.",
-  "demoProposedDiff": "<ins>Si sistemò sulla riva del fiume</ins> e aprì il taccuino."
+  "demoProposedDiff": "<ins>Si sistemò sulla riva del fiume</ins> e aprì il taccuino.",
+  "exampleLabel": "Un esempio editoriale · Il fiume al crepuscolo",
+  "exampleTitle": "Un argomento più chiaro. Sempre parole tue.",
+  "riverOriginal": "Il fiume portava la propria luce quella sera, un lento filo d’argento tra i salici. Mi fermai sulla riva mentre il traffico correva sul ponte. Abbiamo bisogno di luoghi in città dove nessuno si aspetti che compriamo qualcosa. La riva del fiume è uno di questi.",
+  "riverRequest": "«Porta avanti l’argomento. Mantieni l’atmosfera.»",
+  "riverProposal": "Abbiamo bisogno di luoghi in città dove nessuno si aspetti che compriamo qualcosa. Quella sera, mi fermai accanto al fiume tranquillo mentre il traffico attraversava il ponte.",
+  "riverObservation": "Il punto è più chiaro. Il fiume ha perso la propria luce.",
+  "authorLabel": "La decisione dell’Autore",
+  "riverFollowup": "«Mantieni la nuova struttura. Ripristina ‘un lento filo d’argento tra i salici’.»",
+  "riverFinal": "Abbiamo bisogno di luoghi in città dove nessuno si aspetti che compriamo qualcosa. La riva del fiume è uno di questi. Il fiume portava la propria luce quella sera, un lento filo d’argento tra i salici. Mi fermai sulla riva mentre il traffico correva sul ponte.",
+  "setupNote": "Gli strumenti di IA richiedono una chiave API di un fornitore supportato.",
+  "workspaceCaption": "Dentro Warplyn. L’Articolo, la sua cronologia e l’Assistente editoriale condividono uno spazio di lavoro. Apri la schermata per vedere i dettagli.",
+  "setupTitle": "Scegli il tuo modello. Collegalo una volta.",
+  "closeScreenshot": "Chiudi schermata"
 }

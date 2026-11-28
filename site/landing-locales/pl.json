@@ -131,5 +131,18 @@
   "demoReject": "Odrzuć",
   "demoRevision": "Zapisana wersja",
   "demoOriginalDiff": "<del>Usiadła na brzegu</del> i otworzyła notes.",
-  "demoProposedDiff": "<ins>Usadowiła się nad brzegiem rzeki</ins> i otworzyła notes."
+  "demoProposedDiff": "<ins>Usadowiła się nad brzegiem rzeki</ins> i otworzyła notes.",
+  "exampleLabel": "Przykład redakcyjny · Rzeka o zmierzchu",
+  "exampleTitle": "Jaśniejszy argument. Wciąż Twoje słowa.",
+  "riverOriginal": "Rzeka niosła tego wieczoru własne światło, powolną srebrną nić między wierzbami. Zatrzymałem się na brzegu, gdy samochody pędziły przez most. Potrzebujemy w mieście miejsc, w których nikt nie oczekuje od nas zakupów. Brzeg rzeki jest jednym z nich.",
+  "riverRequest": "„Przesuń argument na początek. Zachowaj atmosferę.”",
+  "riverProposal": "Potrzebujemy w mieście miejsc, w których nikt nie oczekuje od nas zakupów. Tego wieczoru zatrzymałem się nad spokojną rzeką, gdy samochody przejeżdżały przez most.",
+  "riverObservation": "Myśl jest jaśniejsza. Rzeka straciła własne światło.",
+  "authorLabel": "Decyzja Autora",
+  "riverFollowup": "„Zachowaj nową strukturę. Przywróć «powolną srebrną nić między wierzbami».”",
+  "riverFinal": "Potrzebujemy w mieście miejsc, w których nikt nie oczekuje od nas zakupów. Brzeg rzeki jest jednym z nich. Rzeka niosła tego wieczoru własne światło, powolną srebrną nić między wierzbami. Zatrzymałem się na brzegu, gdy samochody pędziły przez most.",
+  "setupNote": "Narzędzia AI wymagają klucza API obsługiwanego dostawcy.",
+  "workspaceCaption": "W Warplyn. Artykuł, jego historia i Asystent redakcyjny dzielą jedną przestrzeń pracy. Otwórz zrzut ekranu, aby zobaczyć szczegóły.",
+  "setupTitle": "Wybierz model. Połącz go raz.",
+  "closeScreenshot": "Zamknij zrzut ekranu"
 }

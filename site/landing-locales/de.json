@@ -131,5 +131,18 @@
   "demoReject": "Ablehnen",
   "demoRevision": "Gespeicherte Fassung",
   "demoOriginalDiff": "Sie <del>setzte sich ans Ufer</del> und schlug ihr Notizbuch auf.",
-  "demoProposedDiff": "Sie <ins>ließ sich am Flussufer nieder</ins> und schlug ihr Notizbuch auf."
+  "demoProposedDiff": "Sie <ins>ließ sich am Flussufer nieder</ins> und schlug ihr Notizbuch auf.",
+  "exampleLabel": "Ein redaktionelles Beispiel · Der Fluss in der Dämmerung",
+  "exampleTitle": "Ein klareres Argument. Noch immer Ihre Worte.",
+  "riverOriginal": "Der Fluss trug an diesem Abend sein eigenes Licht, einen langsamen Silberfaden zwischen den Weiden. Ich blieb am Ufer stehen, während der Verkehr über die Brücke eilte. Wir brauchen Orte in der Stadt, an denen niemand erwartet, dass wir etwas kaufen. Das Flussufer ist einer davon.",
+  "riverRequest": "„Stelle das Argument voran. Bewahre die Atmosphäre.“",
+  "riverProposal": "Wir brauchen Orte in der Stadt, an denen niemand erwartet, dass wir etwas kaufen. An diesem Abend hielt ich am ruhigen Fluss inne, während der Verkehr die Brücke überquerte.",
+  "riverObservation": "Der Gedanke ist klarer. Der Fluss hat sein eigenes Licht verloren.",
+  "authorLabel": "Die Entscheidung des Autors",
+  "riverFollowup": "„Behalte die neue Struktur. Stelle ‚einen langsamen Silberfaden zwischen den Weiden‘ wieder her.“",
+  "riverFinal": "Wir brauchen Orte in der Stadt, an denen niemand erwartet, dass wir etwas kaufen. Das Flussufer ist einer davon. Der Fluss trug an diesem Abend sein eigenes Licht, einen langsamen Silberfaden zwischen den Weiden. Ich blieb am Ufer stehen, während der Verkehr über die Brücke eilte.",
+  "setupNote": "KI-Werkzeuge benötigen einen API-Schlüssel eines unterstützten Anbieters.",
+  "workspaceCaption": "In Warplyn. Artikel, Verlauf und Redaktionsassistent teilen sich einen Arbeitsbereich. Öffnen Sie das Bildschirmfoto für eine genauere Ansicht.",
+  "setupTitle": "Wählen Sie Ihr Modell. Einmal verbinden.",
+  "closeScreenshot": "Screenshot schließen"
 }
