@@ -36,6 +36,9 @@ import { workspaceMessages } from "./workspace.js";
 
 export const fr: Record<MessageId, string> = {
     "alternatives.action": "Explorer des alternatives",
+    "alternatives.styleGuidance": "Les consignes enregistrées guident aussi les titres, introductions et questions proposés dans le chat " +
+        "et le dialogue. Par exemple : titres courts et factuels, introductions naturelles et questions " +
+        "ouvertes.",
     "alternatives.title": "Titres",
     "alternatives.opening": "Premier paragraphe",
     "alternatives.discussion": "Question de discussion",

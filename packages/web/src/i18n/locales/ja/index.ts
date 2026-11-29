@@ -36,6 +36,7 @@ import { workspaceMessages } from "./workspace.js";
 
 export const ja: Record<MessageId, string> = {
     "alternatives.action": "別の表現を検討",
+    "alternatives.styleGuidance": "保存した指示は、チャットとダイアログのタイトル、冒頭、議論の問いの候補にも適用されます。種類ごとに、短く事実に即したタイトル、会話調の冒頭、自由に答えられる問いなどを指定できます。",
     "alternatives.title": "タイトル",
     "alternatives.opening": "冒頭の段落",
     "alternatives.discussion": "議論の問い",

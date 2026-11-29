@@ -36,6 +36,7 @@ import { workspaceMessages } from "./workspace.js";
 
 export const ko: Record<MessageId, string> = {
     "alternatives.action": "다른 표현 살펴보기",
+    "alternatives.styleGuidance": "저장한 지침은 채팅과 대화 상자의 제목, 도입부, 토론 질문 제안에도 적용됩니다. 짧고 사실적인 제목, 대화체 도입부, 열린 질문처럼 유형별 규칙을 지정할 수 있습니다.",
     "alternatives.title": "제목",
     "alternatives.opening": "첫 문단",
     "alternatives.discussion": "토론 질문",

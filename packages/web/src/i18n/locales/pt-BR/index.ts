@@ -36,6 +36,8 @@ import { workspaceMessages } from "./workspace.js";
 
 export const ptBR: Record<MessageId, string> = {
     "alternatives.action": "Explorar alternativas",
+    "alternatives.styleGuidance": "As orientações salvas também guiam títulos, aberturas e perguntas no chat e na janela. Você pode " +
+        "definir regras por tipo: títulos curtos e factuais, aberturas informais e perguntas abertas.",
     "alternatives.title": "Títulos",
     "alternatives.opening": "Parágrafo inicial",
     "alternatives.discussion": "Pergunta para discussão",

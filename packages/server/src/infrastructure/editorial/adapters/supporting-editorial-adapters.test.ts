@@ -47,6 +47,30 @@ test("alternatives require three complete validated suggestions", async () => {
 });
 
 
+test("alternatives send saved style guidance and current Author instructions to the provider", async () => {
+    const model = new MockLanguageModelV3({
+        doGenerate: generated('{"suggestions":["One","Two","Three"]}', { unified: "stop", raw: undefined }),
+    });
+    const style = { globalRules: "Factual titles", articleRules: "Short titles", learnedTraits: ["Conversational"], phrasesToAvoid: ["Click here"] };
+    await new AiSdkArticleTitleGeneratorAdapter(model).alternatives({
+        kind: "title", baseRevisionId: "revision", content: "Source writing", title: "Original", style, authorInstructions: "Use a question",
+    }, new AbortController().signal);
+    const prompt = model.doGenerateCalls[0]?.prompt;
+    const message = prompt?.find((entry) => entry.role === "user");
+    assert.equal(message?.role, "user");
+    if (message?.role !== "user")
+        throw new Error("Expected provider input");
+
+    const text = message.content.find((part) => part.type === "text");
+    assert.equal(text?.type, "text");
+    if (text?.type === "text") {
+        const payload = JSON.parse(text.text);
+        assert.deepEqual(payload.style, style);
+        assert.equal(payload.authorInstructions, "Use a question");
+    }
+});
+
+
 test("title generation validates confidence, structured output, language and cancellation", async () => {
     for (const output of ['{"title":"Community gardens","confident":true}', '{"title":"Guess","confident":false}', '{"title":"","confident":true}', "malformed"]) {
         const model = new MockLanguageModelV3({ doGenerate: generated(output, { unified: "stop", raw: undefined }) });

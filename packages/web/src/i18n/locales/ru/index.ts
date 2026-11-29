@@ -36,6 +36,9 @@ import { workspaceMessages } from "./workspace.js";
 
 export const ru: Record<MessageId, string> = {
     "alternatives.action": "Варианты формулировок",
+    "alternatives.styleGuidance": "Сохранённые указания действуют и для вариантов заголовков, вступлений и вопросов в чате и диалоге. " +
+        "Можно задать правила для каждого типа: короткие точные заголовки, разговорные вступления, открытые " +
+        "вопросы.",
     "alternatives.title": "Заголовки",
     "alternatives.opening": "Первый абзац",
     "alternatives.discussion": "Вопрос для обсуждения",

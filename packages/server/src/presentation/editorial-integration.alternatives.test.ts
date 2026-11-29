@@ -44,6 +44,8 @@ for (const kind of ["title", "opening", "discussion"] as const) {
         const engine = new RoutedAlternativesEngine(kind);
         await withService(engine, async (_url, persistence, services) => {
             const article = services.articles.createArticle({ title: "Original", content: "Original writing." });
+            services.styleCorpus.setRules("For alternatives, prefer a conversational style.");
+            services.styleCorpus.setArticleRules(article.id, "Keep this Article concise.");
             const request = services.assistant.prepare({ kind: "new", requestId: "alternatives", articleId: article.id,
                 authorMessage: `Suggest alternative ${kind} wording`, scope: { kind: "article", baseRevisionId: article.currentRevisionId } });
             const events: AssistantEvent[] = [];
@@ -60,10 +62,17 @@ for (const kind of ["title", "opening", "discussion"] as const) {
             assert.equal(services.articles.getArticle(article.id)?.title, "Original");
             assert.equal(persistence.editorialArtifacts.listEditorialArtifacts(article.id).length, 0);
             assert.ok(persistence.assistant.listMessages(article.id).some((message) => message.content?.includes("One")));
+            assert.deepEqual(await services.articles.generateAlternatives(article.id,
+                { kind, content: article.currentRevision.content, baseRevisionId: article.currentRevisionId }), ["One", "Two", "Three"]);
         }, false, undefined, undefined, undefined, {
             generate: async () => "Unused",
             alternatives: async (input) => {
                 assert.equal(input.content, "Original writing.");
+                assert.equal(input.style?.globalRules, "For alternatives, prefer a conversational style.");
+                assert.equal(input.style?.articleRules, "Keep this Article concise.");
+                if (input.authorInstructions)
+                    assert.equal(input.authorInstructions, `Suggest alternative ${kind} wording`);
+
                 return ["One", "Two", "Three"];
             },
         });

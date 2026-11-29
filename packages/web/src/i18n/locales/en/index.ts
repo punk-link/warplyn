@@ -35,6 +35,9 @@ import { workspaceMessages } from "./workspace.js";
 
 export const en = {
     "alternatives.action": "Explore alternatives",
+    "alternatives.styleGuidance": "Saved guidance also shapes alternative titles, openings, and discussion prompts in chat and the " +
+        "dialog. You can write rules for each type, for example: short factual titles, conversational " +
+        "openings, and open-ended questions.",
     "alternatives.title": "Titles",
     "alternatives.opening": "Opening paragraph",
     "alternatives.discussion": "Discussion prompt",

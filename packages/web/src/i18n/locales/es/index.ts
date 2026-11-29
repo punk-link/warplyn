@@ -36,6 +36,9 @@ import { workspaceMessages } from "./workspace.js";
 
 export const es: Record<MessageId, string> = {
     "alternatives.action": "Explorar alternativas",
+    "alternatives.styleGuidance": "Las indicaciones guardadas también se usan para los títulos, comienzos y preguntas del chat y del " +
+        "diálogo. Podés indicar reglas por tipo: títulos breves y precisos, comienzos conversacionales y " +
+        "preguntas abiertas.",
     "alternatives.title": "Títulos",
     "alternatives.opening": "Párrafo inicial",
     "alternatives.discussion": "Pregunta para debatir",

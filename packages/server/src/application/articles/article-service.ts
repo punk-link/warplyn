@@ -8,6 +8,7 @@ import type { TelemetryObserver } from "../telemetry/telemetry-observer.js";
 import type { RevisionDescriptionGenerator } from "../editorial/revision-description-generator.js";
 import type { ArticleTitleGenerator } from "../editorial/article-title-generator.js";
 import { ArticleTitleService } from "./article-title-service.js";
+import { getAlternativeStyleGuidance } from "../editorial/alternative-style-guidance.js";
 import { runArticleOperation, unwrapArticleOperation, type ArticleOperationResult } from "./article-operation-result.js";
 
 
@@ -21,6 +22,8 @@ export class ArticleService {
         private readonly telemetry?: TelemetryObserver,
         private readonly revisionDescriptionGenerator?: () => RevisionDescriptionGenerator | undefined,
         private readonly articleTitleGenerator: () => ArticleTitleGenerator | undefined = () => undefined,
+        private readonly alternativeStyle?: Pick<import("../editorial/style/style-corpus-store.js").StyleCorpusStore,
+            "getStyleCorpus" | "getArticleStyleRules">,
     ) {
         this.titles = new ArticleTitleService(store, articleTitleGenerator);
     }
@@ -31,7 +34,8 @@ export class ArticleService {
     }
 
 
-    async generateAlternatives(articleId: string, input: unknown, signal = new AbortController().signal): Promise<string[]> {
+    async generateAlternatives(articleId: string, input: unknown, signal = new AbortController().signal,
+        authorInstructions?: string): Promise<string[]> {
         if (!isArticleAlternativesInput(input))
             throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.BAD_REQUEST);
 
@@ -48,7 +52,8 @@ export class ArticleService {
 
         const bounded = AbortSignal.any([signal, AbortSignal.timeout(30000)]);
         bounded.throwIfAborted();
-        const suggestions = await generator.alternatives({ ...input, title: article.title, language: article.language }, bounded);
+        const style = this.alternativeStyle ? getAlternativeStyleGuidance(this.alternativeStyle, articleId) : undefined;
+        const suggestions = await generator.alternatives({ ...input, title: article.title, language: article.language, style, authorInstructions }, bounded);
         bounded.throwIfAborted();
         return suggestions;
     }

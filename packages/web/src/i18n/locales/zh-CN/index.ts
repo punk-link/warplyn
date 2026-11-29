@@ -36,6 +36,7 @@ import { workspaceMessages } from "./workspace.js";
 
 export const zhCN: Record<MessageId, string> = {
     "alternatives.action": "探索其他表达",
+    "alternatives.styleGuidance": "保存的指导也适用于聊天和对话框中的标题、开头和讨论问题建议。您可以为每种类型制定规则，例如简短准确的标题、自然的开头和开放式问题。",
     "alternatives.title": "标题",
     "alternatives.opening": "开头段落",
     "alternatives.discussion": "讨论问题",

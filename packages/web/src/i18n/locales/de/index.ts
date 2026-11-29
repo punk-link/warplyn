@@ -36,6 +36,8 @@ import { workspaceMessages } from "./workspace.js";
 
 export const de: Record<MessageId, string> = {
     "alternatives.action": "Alternativen erkunden",
+    "alternatives.styleGuidance": "Gespeicherte Vorgaben gelten auch für alternative Titel, Einleitungen und Diskussionsfragen im Chat " +
+        "und Dialog. Zum Beispiel: kurze sachliche Titel, persönliche Einleitungen und offene Fragen.",
     "alternatives.title": "Titel",
     "alternatives.opening": "Einleitungsabsatz",
     "alternatives.discussion": "Diskussionsfrage",

@@ -36,6 +36,8 @@ import { workspaceMessages } from "./workspace.js";
 
 export const pl: Record<MessageId, string> = {
     "alternatives.action": "Przeglądaj alternatywy",
+    "alternatives.styleGuidance": "Zapisane wskazówki dotyczą też alternatywnych tytułów, wstępów i pytań w czacie i oknie. Możesz " +
+        "określić reguły dla każdego typu, np. krótkie rzeczowe tytuły, swobodne wstępy i pytania otwarte.",
     "alternatives.title": "Tytuły",
     "alternatives.opening": "Pierwszy akapit",
     "alternatives.discussion": "Pytanie do dyskusji",

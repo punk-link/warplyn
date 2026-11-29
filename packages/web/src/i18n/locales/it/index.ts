@@ -36,6 +36,8 @@ import { workspaceMessages } from "./workspace.js";
 
 export const it: Record<MessageId, string> = {
     "alternatives.action": "Esplora alternative",
+    "alternatives.styleGuidance": "Le indicazioni salvate guidano anche titoli, aperture e domande nella chat e nella finestra. Puoi " +
+        "specificare regole per ogni tipo: titoli brevi e accurati, aperture colloquiali e domande aperte.",
     "alternatives.title": "Titoli",
     "alternatives.opening": "Paragrafo iniziale",
     "alternatives.discussion": "Domanda per la discussione",

@@ -151,13 +151,13 @@ export class EditorialCapabilityCatalog {
 
 
     async generateAlternatives(context: EditorialCapabilityContext, type: string, content: string,
-        signal: AbortSignal): Promise<import("@skladno/shared").ArticleAlternativeReview> {
+        signal: AbortSignal, authorInstructions?: string): Promise<import("@skladno/shared").ArticleAlternativeReview> {
         const article = unwrapApplicationResult(getCurrentArticle(this.articles, context));
         if (type !== "title" && type !== "opening" && type !== "discussion")
             return unwrapApplicationResult(failure(APPLICATION_ERROR.INVALID_REQUEST));
 
         const input: import("@skladno/shared").ArticleAlternativesInput = { kind: type, baseRevisionId: context.baseRevisionId, content };
-        const suggestions = await this.articles.generateAlternatives(context.articleId, input, signal);
+        const suggestions = await this.articles.generateAlternatives(context.articleId, input, signal, authorInstructions);
         return { ...input, title: article.title, language: article.language, suggestions };
     }
 
