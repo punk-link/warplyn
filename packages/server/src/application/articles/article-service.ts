@@ -1,4 +1,5 @@
-import { success } from "@skladno/shared";
+import { success, isArticleAlternativesInput, APPLICATION_ERROR, HTTP_STATUS } from "@skladno/shared";
+import { ApplicationServiceError } from "../errors/application-service-error.js";
 import { beginTelemetryCapture, defaultInterfaceLocale, type AcceptedChange, type AcceptProposalInput, Article, ArticleDraft, ArticleRevision, CreateArticleInput, SaveArticleDraftInput, SaveArticleRevisionInput, UpdateArticleInput } from "@skladno/shared";
 
 import type { ArticleStore } from "./article-store.js";
@@ -19,7 +20,7 @@ export class ArticleService {
         private readonly assistant: AssistantGreetingStore,
         private readonly telemetry?: TelemetryObserver,
         private readonly revisionDescriptionGenerator?: () => RevisionDescriptionGenerator | undefined,
-        articleTitleGenerator: () => ArticleTitleGenerator | undefined = () => undefined,
+        private readonly articleTitleGenerator: () => ArticleTitleGenerator | undefined = () => undefined,
     ) {
         this.titles = new ArticleTitleService(store, articleTitleGenerator);
     }
@@ -27,6 +28,25 @@ export class ArticleService {
 
     listArticles(): Article[] {
         return this.store.listArticles();
+    }
+
+
+    async generateAlternatives(articleId: string, input: unknown): Promise<string[]> {
+        if (!isArticleAlternativesInput(input))
+            throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.BAD_REQUEST);
+
+        const article = this.store.getArticle(articleId);
+        if (!article)
+            throw new ApplicationServiceError(APPLICATION_ERROR.ARTICLE_NOT_FOUND, HTTP_STATUS.NOT_FOUND);
+
+        if (article.currentRevisionId !== input.baseRevisionId)
+            throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.CONFLICT);
+
+        const generator = this.articleTitleGenerator();
+        if (!generator?.alternatives)
+            throw new ApplicationServiceError(APPLICATION_ERROR.EDITORIAL_CONFIGURATION_MISSING, HTTP_STATUS.BAD_REQUEST);
+
+        return generator.alternatives({ ...input, title: article.title, language: article.language }, AbortSignal.timeout(30000));
     }
 
 

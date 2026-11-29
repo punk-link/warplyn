@@ -35,6 +35,22 @@ import { workspaceMessages } from "./workspace.js";
 
 
 export const ru: Record<MessageId, string> = {
+    "alternatives.action": "Варианты формулировок",
+    "alternatives.title": "Заголовки",
+    "alternatives.opening": "Первый абзац",
+    "alternatives.discussion": "Вопрос для обсуждения",
+    "alternatives.current": "Текущий заголовок: {title}",
+    "alternatives.pending": "Подготовка… Можно закрыть окно и продолжить писать.",
+    "alternatives.error": "Не удалось выполнить действие. Проверьте Модель приложения и повторите попытку. Несохранённые изменения остаются в Черновике.",
+    "alternatives.stale": "Статья изменилась. Запросите новые варианты.",
+    "alternatives.placement.title": "Заменит текущий заголовок Статьи.",
+    "alternatives.placement.opening": "Заменит первый абзац. Если в начале заголовок, список или блок кода, вступление добавится перед ним.",
+    "alternatives.placement.discussion": "Добавит вопрос для обсуждения в конец Статьи.",
+    "alternatives.empty": "Новых вариантов нет. Попробуйте ещё раз.",
+    "alternatives.close": "Закрыть",
+    "alternatives.again": "Предложить ещё",
+    "alternatives.use": "Использовать выбранное",
+    "alternatives.generate": "Предложить варианты",
     ...articleMessages,
     ...articleFilesMessages,
     ...articleHeaderMessages,

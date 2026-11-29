@@ -68,6 +68,7 @@ export function createFakeClient(): EditorialWorkspaceClient {
         listArticles: vi.fn().mockResolvedValue([createArticleFixture("one", "First Article")]),
         createArticle: vi.fn().mockResolvedValue(created),
         updateArticle: vi.fn(),
+        generateArticleAlternatives: vi.fn().mockResolvedValue(["First alternative", "Second alternative", "Third alternative"]),
         deleteArticle: vi.fn(),
         saveArticleDraft: vi.fn(),
         discardArticleDraft: vi.fn(),

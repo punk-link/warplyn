@@ -35,6 +35,22 @@ import { workspaceMessages } from "./workspace.js";
 
 
 export const ptBR: Record<MessageId, string> = {
+    "alternatives.action": "Explorar alternativas",
+    "alternatives.title": "Títulos",
+    "alternatives.opening": "Parágrafo inicial",
+    "alternatives.discussion": "Pergunta para discussão",
+    "alternatives.current": "Título atual: {title}",
+    "alternatives.pending": "Processando… Você pode fechar esta janela e continuar escrevendo.",
+    "alternatives.error": "Não foi possível concluir a ação. Confira seu Modelo do aplicativo e tente novamente. Alterações não salvas ficam no Rascunho.",
+    "alternatives.stale": "O Artigo mudou. Gere novas sugestões.",
+    "alternatives.placement.title": "Substitui o título atual do Artigo.",
+    "alternatives.placement.opening": "Substitui o primeiro parágrafo ou é adicionado antes de um título, lista ou bloco de código inicial.",
+    "alternatives.placement.discussion": "Adiciona uma pergunta ao final do Artigo.",
+    "alternatives.empty": "Nenhuma sugestão diferente. Tente gerar novamente.",
+    "alternatives.close": "Fechar",
+    "alternatives.again": "Gerar novamente",
+    "alternatives.use": "Usar seleção",
+    "alternatives.generate": "Gerar sugestões",
     ...articleMessages,
     ...articleFilesMessages,
     ...articleHeaderMessages,

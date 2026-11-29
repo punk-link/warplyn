@@ -3,6 +3,16 @@
     "area": "editorial-workflows",
     "capabilities": [
         {
+            "id": "editorial-workflows.article-alternatives",
+            "area": "Article Workspace",
+            "title": "Optional title, opening, and discussion alternatives",
+            "status": "implemented",
+            "owners": ["packages/web/src/workspace/components/ArticleAlternatives.tsx", "packages/server/src/application/articles/article-service.ts", "packages/server/src/infrastructure/editorial/adapters/ai-sdk-article-title-generator-adapter.ts"],
+"contract": "A secondary Article action with a distinct writing icon opens a compact dialog. Explicit generation sends the current text and title to the App Model provider and returns three separately reviewable suggestions. The dialog keeps a stable viewport-bounded height with a scrolling body, standard activity dot, and type-specific placement guidance. The chooser uses compact type buttons, a muted current-title reference, selectable suggestion rows and one Use selected action. Duplicate and unchanged titles are omitted. The three footer actions retain their nodes and widths across types, with Use selected disabled until a choice is available and no colour transitions on the changing actions. Regeneration is secondary after results arrive; each type retains its suggestions and selection while switching within the open dialog. Dismissal makes no content change. Changed source disables Use. Title use updates Article metadata; opening use replaces the first prose paragraph or prepends to a structural opening; discussion use appends a prompt. Body use checkpoints prior writing into history before saving the accepted text as another immutable Revision. Generation does not block editing or navigation and has a 30-second deadline.",
+            "persistence": "Suggestions are transient and discarded on dialog dismissal or Article navigation. Accepted body changes use existing Draft and Revision persistence; title history is outside scope.",
+            "limitations": ["Requires a configured App Model. Source text is limited to 100000 UTF-16 code units."]
+        },
+        {
             "id": "editorial-workflows.technical-terminology",
             "area": "Editorial operations",
             "title": "Opt-in technical terminology verification",
@@ -134,6 +144,16 @@
         }
     ],
     "scenarios": [
+        {
+            "id": "editorial-workflows.article-alternatives",
+            "title": "Review optional alternatives without changing the Article",
+            "capabilityIds": ["editorial-workflows.article-alternatives"],
+            "preconditions": ["An Article has writing and an App Model is configured."],
+            "event": "The Author explicitly generates alternatives and dismisses the dialog.",
+            "expected": ["Three suggestions remain separate from Article text.", "Current title and history remain unchanged until explicit use."],
+            "forbidden": ["Automatically replacing Article content with generated suggestions."],
+            "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.article-alternatives.test.ts" }
+        },
         {
             "id": "editorial-workflows.skill-recovery-isolation",
             "title": "Unresolved Author Skill recovery does not prevent local startup",

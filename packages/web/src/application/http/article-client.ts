@@ -54,6 +54,11 @@ import { articleSummariesPath, createArticlePath, createRevisionSummariesPath, c
 
 
 export abstract class HttpArticleClient extends HttpSettingsClient {
+    async generateArticleAlternatives(articleId: string, input: import("@skladno/shared").ArticleAlternativesInput): Promise<string[]> {
+        return this.request<string[]>(`${createArticlePath(articleId)}/alternatives`, { method: HTTP_METHOD.POST, body: JSON.stringify(input) });
+    }
+
+
     async listArticleSummaries(): Promise<ArticleSummary[]> {
         return this.request<ArticleSummary[]>(articleSummariesPath);
     }

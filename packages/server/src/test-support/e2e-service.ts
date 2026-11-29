@@ -267,6 +267,7 @@ const fixtureEngine = new E2eFixtureEngine();
 const engines: EditorialEngineResolver = {
     resolve: () => fixtureEngine, resolveAssistant: () => fixtureEngine, resolveAssistantActionIntentVerifier: () => editVerifier,
     resolveArticleTitleGenerator: () => ({
+        alternatives: async () => ["A grounded alternative", "Another opening", "An invitation to discuss"],
         generate: async (content) => {
             if (content.includes("Delayed title generation"))
                 await new Promise((resolve) => setTimeout(resolve, 5000));

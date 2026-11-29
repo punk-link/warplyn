@@ -35,6 +35,22 @@ import { workspaceMessages } from "./workspace.js";
 
 
 export const de: Record<MessageId, string> = {
+    "alternatives.action": "Alternativen erkunden",
+    "alternatives.title": "Titel",
+    "alternatives.opening": "Einleitungsabsatz",
+    "alternatives.discussion": "Diskussionsfrage",
+    "alternatives.current": "Aktueller Titel: {title}",
+    "alternatives.pending": "Wird bearbeitet… Sie können den Dialog schließen und weiterschreiben.",
+    "alternatives.error": "Aktion fehlgeschlagen. Prüfen Sie Ihr App-Modell und versuchen Sie es erneut. Ungespeicherte Änderungen bleiben im Entwurf.",
+    "alternatives.stale": "Der Artikel wurde geändert. Erzeugen Sie neue Vorschläge.",
+    "alternatives.placement.title": "Ersetzt den aktuellen Artikeltitel.",
+    "alternatives.placement.opening": "Ersetzt den ersten Absatz oder wird vor einer einleitenden Überschrift, Liste oder einem Codeblock eingefügt.",
+    "alternatives.placement.discussion": "Fügt eine Diskussionsfrage am Ende des Artikels hinzu.",
+    "alternatives.empty": "Keine neuen Vorschläge. Versuchen Sie es erneut.",
+    "alternatives.close": "Schließen",
+    "alternatives.again": "Erneut generieren",
+    "alternatives.use": "Auswahl übernehmen",
+    "alternatives.generate": "Vorschläge erzeugen",
     ...articleMessages,
     ...articleFilesMessages,
     ...articleHeaderMessages,

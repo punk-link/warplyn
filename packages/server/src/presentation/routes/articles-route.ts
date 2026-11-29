@@ -23,6 +23,11 @@ function requireArticle(articleId: string, articles: ArticleService): void {
 }
 
 
+export async function articleAlternativesRoute(request: IncomingMessage, response: ServerResponse, articleId: string, articles: ArticleService) {
+    writeJson(response, HTTP_STATUS.OK, await articles.generateAlternatives(articleId, await readJson(request)));
+}
+
+
 export async function createArticleRoute(request: IncomingMessage, response: ServerResponse, articles: ArticleService): Promise<void> {
     const body = parseObject(await readJson(request));
     const publishingProfileId = parsePublishingProfile(body.publishingProfileId);

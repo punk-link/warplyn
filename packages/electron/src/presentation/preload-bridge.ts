@@ -169,6 +169,7 @@ export function createElectronApplicationClient(ipcRenderer: ElectronIpcRenderer
         getArticle: (articleId) => invoke(ELECTRON_APPLICATION_METHOD.getArticle, articleId),
         createArticle: (input) => invoke(ELECTRON_APPLICATION_METHOD.createArticle, input),
         updateArticle: (articleId, input) => invoke(ELECTRON_APPLICATION_METHOD.updateArticle, articleId, input),
+        generateArticleAlternatives: (articleId, input) => invoke(ELECTRON_APPLICATION_METHOD.generateArticleAlternatives, articleId, input),
         deleteArticle: (articleId) => invoke(ELECTRON_APPLICATION_METHOD.deleteArticle, articleId),
         setArticleArchived: (articleId, archived) => invoke(ELECTRON_APPLICATION_METHOD.setArticleArchived, articleId, archived),
         setArticlePinned: (articleId, pinned) => invoke(ELECTRON_APPLICATION_METHOD.setArticlePinned, articleId, pinned),

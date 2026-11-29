@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { type Article, type KeyBindingOverrides, type UpdateArticleInput } from "@skladno/shared";
 import { Badge, Button, Dialog, Field, IconButton } from "../../ui/primitives.js";
 import { ArchiveIcon, DeleteIcon, FocusIcon, LeaveFocusIcon, SaveIcon, SaveFileIcon, LoadFileIcon } from "../../ui/icons.js";
@@ -11,6 +11,7 @@ import { KEY_BINDING_COMMAND } from "@skladno/shared";
 
 export function ArticleHeader(props: {
     article: Article;
+    secondaryAction?: ReactNode;
     updateArticle: (articleId: string, input: UpdateArticleInput) => Promise<unknown>;
     save: () => Promise<unknown>;
     files?: Pick<ArticleFilesState, "pending" | "saveArticle" | "loadArticle">;
@@ -26,7 +27,9 @@ export function ArticleHeader(props: {
 }
 
 
-function LocalizedArticleHeader({ article, updateArticle, save, files, remove, setArchived = async () => undefined, groupCount = 1, focusMode, setFocusMode, notifyError, shortcutOverrides = {} }: Parameters<typeof ArticleHeader>[0]) {
+function LocalizedArticleHeader({ article, secondaryAction, updateArticle, save, files, remove,
+    setArchived = async () => undefined, groupCount = 1, focusMode, setFocusMode, notifyError,
+    shortcutOverrides = {} }: Parameters<typeof ArticleHeader>[0]) {
     const intl = useIntl();
     const reportError = notifyError ?? (() => undefined);
     const [title, setTitle] = useState(article.title);
@@ -167,6 +170,7 @@ function LocalizedArticleHeader({ article, updateArticle, save, files, remove, s
             </h1>
             {article.archived && <Badge className="shrink-0" tone="info">{intl.formatMessage({ id: "articleHeader.archived" })}</Badge>}
             <div className="flex shrink-0 items-center gap-1 text-xs" aria-label={intl.formatMessage({ id: "articleHeader.metadata" })}>
+                {secondaryAction}
                 <IconButton
                     variant="quiet"
                     label={intl.formatMessage({ id: "articleHeader.saveRevision" })}

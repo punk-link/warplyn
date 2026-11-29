@@ -30,6 +30,23 @@ test("title generation rejects output stopped by the token limit", async () => {
 });
 
 
+test("alternatives require three complete validated suggestions", async () => {
+    const input = { kind: "title", baseRevisionId: "revision", content: "Source writing", title: "Original" } as const;
+    const valid = new AiSdkArticleTitleGeneratorAdapter(new MockLanguageModelV3({
+        doGenerate: generated('{"suggestions":["One","Two","Three"]}', { unified: "stop", raw: undefined }),
+    }));
+    assert.deepEqual(await valid.alternatives(input, new AbortController().signal), ["One", "Two", "Three"]);
+    const partial = new AiSdkArticleTitleGeneratorAdapter(new MockLanguageModelV3({
+        doGenerate: generated('{"suggestions":["One","Two","Three"]}', { unified: "length", raw: undefined }),
+    }));
+    await assert.rejects(partial.alternatives(input, new AbortController().signal));
+    const malformed = new AiSdkArticleTitleGeneratorAdapter(new MockLanguageModelV3({
+        doGenerate: generated('{"suggestions":["One"]}', { unified: "stop", raw: undefined }),
+    }));
+    await assert.rejects(malformed.alternatives(input, new AbortController().signal));
+});
+
+
 test("title generation validates confidence, structured output, language and cancellation", async () => {
     for (const output of ['{"title":"Community gardens","confident":true}', '{"title":"Guess","confident":false}', '{"title":"","confident":true}', "malformed"]) {
         const model = new MockLanguageModelV3({ doGenerate: generated(output, { unified: "stop", raw: undefined }) });

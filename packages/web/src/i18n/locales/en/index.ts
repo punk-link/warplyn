@@ -34,6 +34,22 @@ import { workspaceMessages } from "./workspace.js";
 
 
 export const en = {
+    "alternatives.action": "Explore alternatives",
+    "alternatives.title": "Titles",
+    "alternatives.opening": "Opening paragraph",
+    "alternatives.discussion": "Discussion prompt",
+    "alternatives.current": "Current title: {title}",
+    "alternatives.pending": "Working… You can close this dialog and keep writing.",
+    "alternatives.error": "Could not complete this action. Check your App Model settings and try again. Any unsaved edits remain in your Draft.",
+    "alternatives.stale": "The Article changed. Generate fresh suggestions before using one.",
+    "alternatives.placement.title": "Replaces the current Article title.",
+    "alternatives.placement.opening": "Replaces the first paragraph, or is added before an opening heading, list, or code block.",
+    "alternatives.placement.discussion": "Adds a discussion question at the end of the Article.",
+    "alternatives.empty": "No different suggestions this time. Try generating again.",
+    "alternatives.close": "Close",
+    "alternatives.again": "Generate again",
+    "alternatives.use": "Use selected",
+    "alternatives.generate": "Generate suggestions",
     ...articleMessages,
     ...articleFilesMessages,
     ...articleHeaderMessages,

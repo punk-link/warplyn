@@ -15,6 +15,7 @@ export const ELECTRON_IPC_CHANNEL = {
 
 
 export const ELECTRON_APPLICATION_METHOD = {
+    generateArticleAlternatives: "generateArticleAlternatives",
     listArticleSummaries: "listArticleSummaries",
     getArticle: "getArticle",
     listArticleRevisionSummaries: "listArticleRevisionSummaries",
