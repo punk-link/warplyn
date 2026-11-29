@@ -1,0 +1,44 @@
+{
+    "version": "1.0.4",
+    "previousTag": "v1.0.3",
+    "previousCommit": "16bf48759bc3fec83c1f0ce904b99eccd59305a6",
+    "baseline": "published",
+    "sourceCommit": "a745bada5e0121bad885d8b7e576bf469eddb4cc",
+    "reviewed": true,
+    "maintenanceOnly": false,
+    "entries": [
+        {
+            "bugFix": false,
+            "text": "Explore and choose alternative titles, opening paragraphs, and discussion prompts in the Article dialog or Assistant chat. Saved Style Profile guidance shapes suggestions, and accepted changes require your selection.",
+            "commits": [
+                "22973d4e4bcb5c7ac5ec55ea8e53a3e455741da5",
+                "3cb6e37734624a93692d8fb187545ea40a1f5593",
+                "0422afef176e61f9ebecd0115baf12b5b31b42cc"
+            ]
+        },
+        {
+            "bugFix": false,
+            "text": "Translations now use saved global and Article style guidance, applying language-specific preferences only when relevant to the target language.",
+            "commits": [
+                "e390c451c6e31757eab39acb995978db17785d94"
+            ]
+        },
+        {
+            "bugFix": true,
+            "text": "When an external update changes the editor content, your scroll position and selection are preserved instead of being moved by the update.",
+            "commits": [
+                "6bb23ab09a2a9dfed58078bfa9afdf95beb29bd8"
+            ]
+        },
+        {
+            "bugFix": false,
+            "text": "The desktop update control tooltip now shows the update version and release notes, or explains when the notes are unavailable.",
+            "commits": [
+                "ecb59e5bd97d20e879185773314ab82a94231eb3"
+            ]
+        }
+    ],
+    "security": false,
+    "securityReason": "",
+    "securityCommits": []
+}
