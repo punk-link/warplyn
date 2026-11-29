@@ -1,4 +1,5 @@
 export const EDITORIAL_CAPABILITY = {
+    GENERATE_ALTERNATIVES: "generate_alternatives",
     INSPECT_ARTICLE: "inspect_article",
     INSPECT_LINKED_ARTICLES: "inspect_linked_articles",
     INSPECT_REVISIONS: "inspect_revisions",
@@ -22,6 +23,6 @@ export const EDITORIAL_CAPABILITY = {
     FACT_CHECK: "fact_check",
     STYLE_REVIEW: "style_review",
     TRANSLATE: "translate",
-} as const;
+} as const satisfies Readonly<Record<string, string>>;
 
 export type EditorialCapabilityId = typeof EDITORIAL_CAPABILITY[keyof typeof EDITORIAL_CAPABILITY];

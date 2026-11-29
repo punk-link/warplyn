@@ -3,7 +3,9 @@ import { IconButton } from "../../../ui/primitives.js";
 import { StatusIcon, UndoIcon } from "../../../ui/icons.js";
 import { formatDateTime } from "../../../i18n/formatting.js";
 import { useIntl } from "react-intl";
-import { type ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
+import { AssistantAlternativesContext } from "../../state/assistant-alternatives-context.js";
+import { AssistantAlternativeChoices } from "./AssistantAlternativeChoices.js";
 import { getSelectionPreview, responseMessages } from "./assistant-messages.js";
 import { FactCheckClaims } from "./FactCheckClaims.js";
 import { AssistantMarkdown } from "./AssistantMarkdown.js";
@@ -138,30 +140,33 @@ function AuthorMessageContent({ visible, content, selectionText, skillOffset, sk
 
 
 function AssistantMessageContent({ message, visible, content, handoffOwnsContent }: { message: AssistantMessage; visible: boolean; content: string; handoffOwnsContent: boolean }) {
+    const alternatives = useContext(AssistantAlternativesContext);
+    const review = alternatives?.reviews.find((candidate) => candidate.requestId === message.requestId);
     if (!visible || !content || handoffOwnsContent)
         return null;
 
     if (message.template || message.kind === "greeting" || message.kind === "status")
         return <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-ink">{content}</p>;
 
+    if (review && alternatives?.workspace && message.status === "completed")
+        return <AssistantAlternativeChoices key={message.requestId} review={review} workspace={alternatives.workspace} />;
+
     return <AssistantMarkdown content={content} />;
 }
 
 
-function AssistantMessageMetadata({ message, dateTime, skillId, skillNames, intl, onCheckpoint, actions, compact }: {
+function AssistantMessageMetadata({ message, dateTime, skillId, skillNames, intl, onCheckpoint, compact }: {
     message: AssistantMessage;
     dateTime: string;
     skillId: string | undefined;
     skillNames: ReadonlyMap<string, string>;
     intl: Intl;
     onCheckpoint?: (messageId: string) => void;
-    actions?: ReactNode;
     compact?: boolean;
 }) {
     if (message.role === "author")
-        return <div className={("pointer-events-none mt-2 flex items-center justify-end gap-2 opacity-0 transition-opacity group-hover:pointer-events-auto " +
+        return <div className={("pointer-events-none mt-2 flex flex-col items-end gap-1 opacity-0 transition-opacity group-hover:pointer-events-auto " +
             "group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100")}>
-            <time className="text-xs text-muted">{dateTime}</time>
             {message.requestId && (
                 <IconButton
                     className="!size-6"
@@ -172,6 +177,7 @@ function AssistantMessageMetadata({ message, dateTime, skillId, skillNames, intl
                     <UndoIcon className="size-3" />
                 </IconButton>
             )}
+            <time className="text-xs text-muted">{dateTime}</time>
         </div>;
 
     const statusLabel = getStatusLabel(message.status, intl);
@@ -186,7 +192,6 @@ function AssistantMessageMetadata({ message, dateTime, skillId, skillNames, intl
             <span aria-hidden="true" className="before:content-['·']" />
             <time>{dateTime}</time>
         </p>
-        {actions}
     </div>;
 }
 
@@ -277,6 +282,16 @@ export function AssistantTimelineMessage({ message,
             {factCheckClaims?.length ? <FactCheckClaims claims={factCheckClaims} embedded className="mt-3" /> : null}
         </div>
         {children}
+        <AssistantMessageActions
+            message={message}
+            skillId={skillId}
+            earlierSuggestion={earlierSuggestion}
+            view={view}
+            openView={openView}
+            openSkillFolder={openSkillFolder}
+            onRetry={onRetry}
+            applyEdit={applyEdit}
+            intl={intl} />
         <AssistantMessageMetadata
             compact={Boolean(children)}
             message={message}
@@ -284,16 +299,6 @@ export function AssistantTimelineMessage({ message,
             skillId={skillId}
             skillNames={skillNames}
             intl={intl}
-            onCheckpoint={onCheckpoint}
-            actions={<AssistantMessageActions
-                message={message}
-                skillId={skillId}
-                earlierSuggestion={earlierSuggestion}
-                view={view}
-                openView={openView}
-                openSkillFolder={openSkillFolder}
-                onRetry={onRetry}
-                applyEdit={applyEdit}
-                intl={intl} />} />
+            onCheckpoint={onCheckpoint} />
     </article>;
 }

@@ -1,4 +1,5 @@
 export const EDITORIAL_CAPABILITY_INPUT = {
+    ALTERNATIVE_KIND: "alternative-kind",
     NONE: "none",
     PROPOSAL_OPERATION: "proposal-operation",
     TARGET_LANGUAGE: "target-language",

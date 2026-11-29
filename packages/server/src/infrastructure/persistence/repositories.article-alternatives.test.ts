@@ -23,3 +23,19 @@ test("alternatives validate input and generate without modifying Article or hist
     await assert.rejects(service.generateAlternatives(article.id, { ...input, baseRevisionId: "stale" }));
     await assert.rejects(service.generateAlternatives(article.id, { ...input, content: "x".repeat(100001) }));
 }));
+
+
+test("cancelled alternative generation discards a provider's late result", () => withRepository(async ({ articles, assistant }) => {
+    const article = articles.createArticle({ title: "Original", content: "Original writing." });
+    const controller = new AbortController();
+    const service = new ArticleService(articles, assistant, undefined, undefined, () => ({
+        generate: async () => "Unused",
+        alternatives: async () => {
+            controller.abort();
+            return ["Late result"];
+        },
+    }));
+    await assert.rejects(service.generateAlternatives(article.id,
+        { kind: "title", content: article.currentRevision.content, baseRevisionId: article.currentRevisionId }, controller.signal));
+    assert.equal(articles.getArticle(article.id)?.title, "Original");
+}));

@@ -31,7 +31,7 @@ export class ArticleService {
     }
 
 
-    async generateAlternatives(articleId: string, input: unknown): Promise<string[]> {
+    async generateAlternatives(articleId: string, input: unknown, signal = new AbortController().signal): Promise<string[]> {
         if (!isArticleAlternativesInput(input))
             throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.BAD_REQUEST);
 
@@ -46,7 +46,11 @@ export class ArticleService {
         if (!generator?.alternatives)
             throw new ApplicationServiceError(APPLICATION_ERROR.EDITORIAL_CONFIGURATION_MISSING, HTTP_STATUS.BAD_REQUEST);
 
-        return generator.alternatives({ ...input, title: article.title, language: article.language }, AbortSignal.timeout(30000));
+        const bounded = AbortSignal.any([signal, AbortSignal.timeout(30000)]);
+        bounded.throwIfAborted();
+        const suggestions = await generator.alternatives({ ...input, title: article.title, language: article.language }, bounded);
+        bounded.throwIfAborted();
+        return suggestions;
     }
 
 

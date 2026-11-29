@@ -72,7 +72,7 @@ export function AssistantMessageActions({ message,
     if (!Object.values(available).some(Boolean) && !message.appliedEdit)
         return null;
 
-    return <div className="flex shrink-0 gap-1">
+    return <div className="mt-2 flex shrink-0 gap-1">
         {available.review && view && openView && (
             <IconButton
                 className="!size-6"

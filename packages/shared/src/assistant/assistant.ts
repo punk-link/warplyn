@@ -166,6 +166,7 @@ export interface AssistantMessage {
 
 
 export interface AssistantEditorialResult {
+    alternatives?: import("../articles/article/article-alternatives.js").ArticleAlternativeReview;
     titleGeneration?: import("../articles/revision/revision.js").ArticleRevision["titleGeneration"];
     metadataChanged?: boolean;
     articleChanged?: boolean;

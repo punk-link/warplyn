@@ -4,6 +4,7 @@ import type { ArticleAlternativeKind } from "@skladno/shared";
 import type { ArticleWorkspaceState } from "../state/article-workspace-state.js";
 import { ActivityIndicator, Button, Dialog, IconButton } from "../../ui/primitives.js";
 import { ArticleAlternativesIcon } from "./ArticleAlternativesIcon.js";
+import { applyArticleAlternative, isAlternativeStale, reviewSuggestions } from "../state/article-alternative-application.js";
 
 
 interface AlternativeReview {
@@ -36,8 +37,8 @@ export function ArticleAlternatives({ workspace }: { workspace: ArticleWorkspace
     if (!article)
         return null;
 
-    const stale = result && (result.content !== workspace.content || result.title !== article.title ||
-        result.language !== article.language || result.revision !== article.currentRevisionId);
+    const review = result ? { ...result, kind, baseRevisionId: result.revision } : undefined;
+    const stale = review && isAlternativeStale(workspace, review);
 
 
     function close() {
@@ -62,8 +63,7 @@ export function ArticleAlternatives({ workspace }: { workspace: ArticleWorkspace
             const suggestions = await workspace.generateAlternatives({ kind, baseRevisionId: snapshot.revision, content: snapshot.content });
             if (token === request.current)
                 setReviews((current) => ({ ...current, [kind]: { ...snapshot,
-                    suggestions: [...new Set(suggestions.map((text) => text.trim()))]
-                        .filter((text) => text && (kind !== "title" || text !== snapshot.title.trim())) } }));
+                    suggestions: reviewSuggestions({ kind, title: snapshot.title, suggestions }) } }));
         } catch {
             if (token === request.current)
                 setError(true);
@@ -75,25 +75,13 @@ export function ArticleAlternatives({ workspace }: { workspace: ArticleWorkspace
 
 
     async function apply(suggestion: string) {
-        if (!article || !result || stale)
+        if (!review || stale)
             return;
 
         setPending(true);
         setError(false);
         try {
-            if (kind === "title") {
-                await workspace.updateArticle(article.id, { title: suggestion });
-            } else {
-                const saved = await workspace.save();
-                if (!saved || latest.current.content !== result.content || latest.current.selectedArticle?.id !== article.id)
-                    throw new Error("Article changed");
-
-                const content = kind === "opening" ? replaceOpening(result.content, suggestion) : `${result.content.trimEnd()}\n\n${suggestion}`;
-                latest.current.setContent(content);
-                const revision = await latest.current.save();
-                if (!revision)
-                    throw new Error("save failed");
-            }
+            await applyArticleAlternative(() => latest.current, review, suggestion);
 
             close();
         } catch {
@@ -210,15 +198,4 @@ export function ArticleAlternatives({ workspace }: { workspace: ArticleWorkspace
             </Dialog>
         )}
     </>;
-}
-
-
-function replaceOpening(content: string, suggestion: string): string {
-    const paragraphPattern = /\S[\s\S]*?(?=\r?\n\s*\r?\n|$)/g;
-    const structuralPattern = /^(?:#{1,6}\s|```|~~~|>|[-*+]\s|\d+[.)]\s|\|)/;
-    const match = [...content.matchAll(paragraphPattern)][0];
-    if (match && !structuralPattern.test(match[0]))
-        return content.slice(0, match.index) + suggestion + content.slice(match.index + match[0].length);
-
-    return `${suggestion}\n\n${content}`;
 }

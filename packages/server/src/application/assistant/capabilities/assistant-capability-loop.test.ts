@@ -50,6 +50,9 @@ test("Assistant execution loads Skills from its catalog", async () => {
     const loop = new AssistantCapabilityLoop({
         assistant: { setExecution: () => undefined, resolveRequest: () => undefined }, engines: {},
         capabilities: {
+            generateAlternatives: async () => {
+                throw new Error("Unexpected alternatives generation");
+            },
             getDefinitions: () => [], discover: () => [], read: () => undefined, executeAction: () => ({ items: [], rules: "", status: "empty" }),
             stream: async function* () {
                 return;
@@ -115,6 +118,9 @@ test("streams extracted Fact Check claims while the capability is still running"
     const loop = new AssistantCapabilityLoop({
         assistant: { setExecution: () => undefined, resolveRequest: () => undefined }, engines: {},
         capabilities: {
+            generateAlternatives: async () => {
+                throw new Error("Unexpected alternatives generation");
+            },
             getDefinitions: () => editorialCapabilityDefinitions.filter((definition) => definition.id === "fact_check"),
             discover: () => [], read: () => undefined, executeAction: () => ({ items: [], rules: "", status: "empty" }),
             stream: async function* () {
@@ -183,6 +189,9 @@ test("an Author Skill inspects the current Article before following its instruct
     const loop = new AssistantCapabilityLoop({
         assistant: { setExecution: () => undefined, resolveRequest: () => undefined }, engines: {},
         capabilities: {
+            generateAlternatives: async () => {
+                throw new Error("Unexpected alternatives generation");
+            },
             getDefinitions: () => [
                 { id: "inspect_article", execution: "read", allowedContext: "article", input: "none",
                     result: "article", retry: "transient-read", activity: "article" },
@@ -255,6 +264,9 @@ test("an Author Skill prepares a Proposal from only the selected text", async ()
     const loop = new AssistantCapabilityLoop({
         assistant: { setExecution: () => undefined, resolveRequest: () => undefined }, engines: {},
         capabilities: {
+            generateAlternatives: async () => {
+                throw new Error("Unexpected alternatives generation");
+            },
             getDefinitions: () => [{ id: "generate_proposal", execution: "artifact", allowedContext: "article", selectionCompatible: true,
                 input: "proposal-operation", result: "proposal", retry: "never", activity: "prepareProposal" }],
             discover: () => [], read: () => undefined, executeAction: () => ({ items: [], rules: "", status: "empty" }),
@@ -302,6 +314,9 @@ test("an Author Skill cannot complete as chat instead of a Proposal", async () =
     const loop = new AssistantCapabilityLoop({
         assistant: { setExecution: () => undefined, resolveRequest: () => undefined }, engines: {},
         capabilities: {
+            generateAlternatives: async () => {
+                throw new Error("Unexpected alternatives generation");
+            },
             getDefinitions: () => [], discover: () => [], read: () => undefined, executeAction: () => ({ items: [], rules: "", status: "empty" }),
             stream: async function* () {
                 return;
@@ -360,6 +375,9 @@ test("the Assistant model can create an explicitly requested Author Skill withou
         engines: { resolveAssistantActionIntentVerifier: () => ({ verify: async (_message, action) => action === "create_author_skill" }) },
         authorSkills,
         capabilities: {
+            generateAlternatives: async () => {
+                throw new Error("Unexpected alternatives generation");
+            },
             getDefinitions: () => [], discover: () => [], read: () => undefined, executeAction: () => ({ items: [], rules: "", status: "empty" }),
             stream: async function* () {
                 return;

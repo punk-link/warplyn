@@ -27,6 +27,14 @@ import { createLocalService } from "../presentation/server.js";
 
 class E2eFixtureEngine implements EditorialEngine {
     async *streamAssistant(request: EditorialAssistantRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
+        if (request.message === "E2E alternative openings") {
+            const tool = request.tools.find((candidate) => candidate.capability === "generate_alternatives");
+            assert.ok(tool);
+            await tool.execute({ type: "opening" }, signal);
+            yield { type: "completed", responseId: "alternatives", text: "" };
+            return;
+        }
+
         if (request.message === "E2E selection question") {
             assert.equal(request.article, "");
             const read = request.tools.find((tool) => tool.capability === "read_selection");

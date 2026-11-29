@@ -1,6 +1,14 @@
 export type ArticleAlternativeKind = "title" | "opening" | "discussion";
 
 
+export interface ArticleAlternativeReview extends ArticleAlternativesInput {
+    requestId?: string;
+    title: string;
+    language?: string;
+    suggestions: string[];
+}
+
+
 export interface ArticleAlternativesInput {
     kind: ArticleAlternativeKind;
     baseRevisionId: string;

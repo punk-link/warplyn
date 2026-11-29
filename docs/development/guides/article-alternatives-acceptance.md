@@ -9,5 +9,6 @@ Use a disposable Article and a configured App Model. Open Explore alternatives i
 4. Use an opening. Confirm the remaining body stays intact and History can recover the original writing, including previously unsaved edits. Use a discussion prompt and confirm it appears at the end.
 5. Use a title and confirm only Article metadata changes. No title-history workflow is introduced.
 6. Remove the App Model configuration, then retry generation. Confirm a useful error points to App Model settings and no raw provider error appears. Verify keyboard focus, Escape, narrow layout, and each installed language.
+7. From chat, request alternative titles, openings, and discussion prompts for a whole Article. Confirm each response contains selectable cards and Use selected above its timestamp and metadata, and applies nothing automatically even in direct edit mode. Request another set and confirm earlier choices remain interactive until the Article changes. Changed writing disables stale choices. Selection-scoped requests must not expand to the full Article. Chat text survives reload; interactive choices are session-local. The header action still opens its independent dialog.
 
 Provider quality and visual, keyboard, and screen-reader acceptance require manual review. Automated fixtures do not establish suggestion quality.

@@ -17,6 +17,8 @@ export function isValidatedEditorialCapabilityCall(capability: string, input: Re
         return false;
 
     switch (definition.input) {
+        case EDITORIAL_CAPABILITY_INPUT.ALTERNATIVE_KIND:
+            return hasExactKeys(input, "type") && ["title", "opening", "discussion"].includes(input.type);
         case EDITORIAL_CAPABILITY_INPUT.NONE:
             return hasExactKeys(input);
         case EDITORIAL_CAPABILITY_INPUT.PROPOSAL_OPERATION:

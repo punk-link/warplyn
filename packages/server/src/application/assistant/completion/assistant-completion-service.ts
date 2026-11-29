@@ -136,7 +136,7 @@ export class AssistantCompletionService {
             articleId: request.articleId,
             ...(request.resolvedSkillId ? { skillId: request.resolvedSkillId } : {}),
             responseKind: kind,
-            content: request.execution.completedCapability ? "" : content,
+            content: !request.execution.completedCapability || event.alternatives ? content : "",
             proposalContent: directEdit ? undefined : result?.proposal,
             editorialArtifactId: artifact.id,
             ...(editCandidate ? { editCandidate, directEdit } : {}),
@@ -170,7 +170,7 @@ export class AssistantCompletionService {
 
 
     private createCompletionArtifact(request: PreparedAssistantRequest, event: CompletionEvent, content: string): { id?: string; factCheck?: FactCheck } {
-        if (!request.execution.completedCapability)
+        if (!request.execution.completedCapability || event.alternatives)
             return {};
 
         const metadata = {
@@ -218,6 +218,7 @@ export class AssistantCompletionService {
             return undefined;
 
         return {
+            ...(event.alternatives ? { alternatives: event.alternatives } : {}),
             ...(metadataChanged ? { metadataChanged: true } : {}),
             ...(request.execution.completedCapability === EDITORIAL_CAPABILITY.FACT_CHECK && factCheck ? { factCheck } : {}),
             ...(request.execution.completedCapability === EDITORIAL_CAPABILITY.STYLE_REVIEW ? this.getStyleReviewResult(event, content) : {}),
