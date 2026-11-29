@@ -67,11 +67,17 @@ export class CapabilityFixtureEngine extends FixtureEngine {
 }
 
 
-export async function withService(engine: EditorialEngine | undefined, run: (baseUrl: string, persistence: TestPersistence, services: ApplicationServices) => Promise<void>, storeResponses = true, actionVerifier?: AssistantActionIntentVerifier, telemetry?: TelemetryObserver, revisionDescriptions?: RevisionDescriptionGenerator): Promise<void> {
+export async function withService(engine: EditorialEngine | undefined,
+    run: (baseUrl: string, persistence: TestPersistence, services: ApplicationServices) => Promise<void>,
+    storeResponses = true, actionVerifier?: AssistantActionIntentVerifier, telemetry?: TelemetryObserver,
+    revisionDescriptions?: RevisionDescriptionGenerator,
+    articleTitles?: import("../application/editorial/article-title-generator.js").ArticleTitleGenerator): Promise<void> {
     const directory = mkdtempSync(join(tmpdir(), "skladno-editorial-"));
     const database = openDatabase(join(directory, "skladno.sqlite"));
     const persistence = createTestPersistence(database);
-    const engines: EditorialEngineResolver = { resolve: () => engine, resolveAssistant: () => engine, resolveAssistantActionIntentVerifier: () => actionVerifier, resolveRevisionDescriptionGenerator: () => revisionDescriptions };
+    const engines: EditorialEngineResolver = { resolve: () => engine, resolveAssistant: () => engine,
+        resolveAssistantActionIntentVerifier: () => actionVerifier, resolveRevisionDescriptionGenerator: () => revisionDescriptions,
+        resolveArticleTitleGenerator: () => articleTitles };
 
     const config = {
         host: "127.0.0.1",

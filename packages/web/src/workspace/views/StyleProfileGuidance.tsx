@@ -36,12 +36,16 @@ export function StyleProfileGuidance({ data, actions }: { data: StyleProfileGuid
     return (
         <section className="mb-7">
             <h2 className="mb-3 text-base font-semibold">{intl.formatMessage({ id: "styleProfile.manualRules" })}</h2>
+            <p id="alternative-style-guidance" className="mb-3 text-xs text-muted">
+                {intl.formatMessage({ id: "alternatives.styleGuidance" })}
+            </p>
             <p className="mb-3 text-xs text-muted" role="status">{intl.formatMessage({ id: status })}</p>
             <label className="field-label mb-2" htmlFor="style-profile-global-rules">
                 {intl.formatMessage({ id: "styleProfile.rules" })}
             </label>
             <TextareaField
                 id="style-profile-global-rules"
+                aria-describedby="alternative-style-guidance"
                 aria-label={intl.formatMessage({ id: "styleProfile.rules" })}
                 className="min-h-36"
                 placeholder={intl.formatMessage({ id: "styleProfile.rules" })}

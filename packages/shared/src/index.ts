@@ -309,3 +309,4 @@ export { success, failure, type Result } from "./cross-cutting/result.js";
 export { assistantActivityIds, type AssistantActivityId } from "./assistant/assistant-activity-id.js";
 export * from "./articles/notes/editor-notes.js";
 export type { AssistantSkillRecoveryStatus } from "./assistant/assistant-skill-recovery.js";
+export * from "./articles/article/article-alternatives.js";

@@ -22,6 +22,7 @@ export type EditorialEngineEvent =
         type: typeof EDITORIAL_ENGINE_EVENT.COMPLETED;
         responseId: string;
         continuationToken?: string;
+        alternatives?: import("@skladno/shared").ArticleAlternativeReview;
         text: string;
         styleReview?: StyleReview;
         factCheck?: FactCheck;

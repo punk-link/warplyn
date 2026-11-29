@@ -254,13 +254,22 @@ export function useEditorialWorkspace({ client, active, navigation, bindings }: 
             setProfileRebuilt({ articleId: workspace.selectedArticle.id, count, token: Date.now() });
     });
     const selection = useAssistantSelection(workspace);
+    const [alternativesByArticle, setAlternativesByArticle] = useState<Record<string, import("@skladno/shared").ArticleAlternativeReview[]>>({});
     const authorSkills = useAuthorSkills(client);
     const applyAssistantResult = useCallback((
         articleId: string, baseRevisionId: string, result: import("@skladno/shared").AssistantEditorialResult, editorialArtifactId?: string,
     ) => {
         editorial.applyAssistantResult(articleId, baseRevisionId, result, editorialArtifactId);
+        const alternatives = result.alternatives;
+        if (alternatives)
+            setAlternativesByArticle((current) => ({ ...current, [articleId]: [
+                ...(current[articleId] ?? []).filter((review) => review.requestId !== alternatives.requestId), alternatives,
+            ] }));
     }, [editorial]);
     const assistant = useAssistantMessages(client, workspace, selection.assistantSelection, applyAssistantResult, profileRebuilt);
+    const capturedAlternatives = alternativesByArticle[workspace.selectedArticleId ?? ""] ?? [];
+    const visibleAlternatives = capturedAlternatives.filter((review) => assistant.messages?.some((message) =>
+        message.requestId === review.requestId && message.status === "completed"));
     const attention = useArticleAttention(client, workspace.articles, assistant.libraryActivity);
     const rejectTranslation = useCallback(async (targetLanguage: string) => {
         await editorial.rejectTranslation(targetLanguage);
@@ -280,7 +289,8 @@ export function useEditorialWorkspace({ client, active, navigation, bindings }: 
 
     return {
         content: { layout, workspace, assistant, editorial, revisions, publishing, articleFiles, generalSettings,
-            authorSkills: authorSkills.authorSkills, attention: attention.byArticle },
+            authorSkills: authorSkills.authorSkills, attention: attention.byArticle,
+            alternatives: visibleAlternatives },
         corpus,
         actions: { ...actions, clearNotification: attention.clearNotification, rejectTranslation,
             openSettings: actions.enterSettings, openStyleProfile: enterStyleProfile, openModelSettings },

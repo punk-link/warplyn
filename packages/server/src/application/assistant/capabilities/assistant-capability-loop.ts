@@ -2,6 +2,7 @@ import { APPLICATION_ERROR, defaultSkillExecution } from "@skladno/shared";
 import { randomUUID } from "node:crypto";
 
 import { ApplicationServiceError } from "../../errors/application-service-error.js";
+import { prepareAssistantAlternatives } from "./prepare-assistant-alternatives.js";
 import { unwrapApplicationResult } from "../../errors/unwrap-application-result.js";
 import { authorizeAssistantAction, validateArtifactCapability } from "./assistant-action-authorization.js";
 import { EDITORIAL_ENGINE_EVENT } from "../../editorial/engine/editorial-engine-events.js";
@@ -43,7 +44,7 @@ export class AssistantCapabilityLoop {
     constructor(private readonly dependencies: {
         assistant: Pick<AssistantStore, "setExecution" | "resolveRequest">;
         engines: Pick<EditorialEngineResolver, "resolveAssistantActionIntentVerifier">;
-        capabilities?: Pick<EditorialCapabilityCatalog, "getDefinitions" | "discover" | "read" | "executeAction" | "stream">;
+        capabilities?: Pick<EditorialCapabilityCatalog, "getDefinitions" | "discover" | "read" | "executeAction" | "stream" | "generateAlternatives">;
         authorSkills?: AuthorSkillService;
         skills: AssistantSkillCatalog;
         conversationHistory: (articleId: string, limit?: number) => ConversationHistory;
@@ -285,6 +286,14 @@ export class AssistantCapabilityLoop {
 
     private async streamArtifactCapability(request: PreparedAssistantRequest, excerpt: string, authorContext: string, definition: EditorialCapabilityDefinition, input: Readonly<Record<string, string>>, signal: AbortSignal, primary: () => CompletionEvent | undefined, setPrimary: (event: CompletionEvent) => void, onProgress: (event: EditorialEngineEvent) => void): Promise<{ status: "prepared" }> {
         unwrapApplicationResult(validateArtifactCapability(request, definition, input));
+
+        if (definition.id === EDITORIAL_CAPABILITY.GENERATE_ALTERNATIVES) {
+            const event = await prepareAssistantAlternatives(this.dependencies.capabilities!, request, input.type, signal);
+            request.execution.completedCapability = definition.id;
+            setPrimary(event);
+            this.completeCapability(request, definition);
+            return { status: "prepared" };
+        }
 
         const exactReplacement = definition.id === EDITORIAL_CAPABILITY.GENERATE_PROPOSAL ? getExactCharacterReplacement(request, excerpt) : undefined;
         if (exactReplacement) {

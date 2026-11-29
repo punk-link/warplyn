@@ -35,6 +35,24 @@ import { workspaceMessages } from "./workspace.js";
 
 
 export const pl: Record<MessageId, string> = {
+    "alternatives.action": "Przeglądaj alternatywy",
+    "alternatives.styleGuidance": "Zapisane wskazówki dotyczą też alternatywnych tytułów, wstępów i pytań w czacie i oknie. Możesz " +
+        "określić reguły dla każdego typu, np. krótkie rzeczowe tytuły, swobodne wstępy i pytania otwarte.",
+    "alternatives.title": "Tytuły",
+    "alternatives.opening": "Pierwszy akapit",
+    "alternatives.discussion": "Pytanie do dyskusji",
+    "alternatives.current": "Obecny tytuł: {title}",
+    "alternatives.pending": "Przetwarzanie… Możesz zamknąć okno i pisać dalej.",
+    "alternatives.error": "Nie udało się wykonać akcji. Sprawdź model aplikacji i spróbuj ponownie. Niezapisane zmiany pozostają w szkicu.",
+    "alternatives.stale": "Artykuł się zmienił. Wygeneruj nowe propozycje.",
+    "alternatives.placement.title": "Zastępuje obecny tytuł Artykułu.",
+    "alternatives.placement.opening": "Zastępuje pierwszy akapit lub jest dodawany przed początkowym nagłówkiem, listą lub blokiem kodu.",
+    "alternatives.placement.discussion": "Dodaje pytanie do dyskusji na końcu Artykułu.",
+    "alternatives.empty": "Brak innych propozycji. Spróbuj ponownie.",
+    "alternatives.close": "Zamknij",
+    "alternatives.again": "Generuj ponownie",
+    "alternatives.use": "Użyj wybranej",
+    "alternatives.generate": "Generuj propozycje",
     ...articleMessages,
     ...articleFilesMessages,
     ...articleHeaderMessages,

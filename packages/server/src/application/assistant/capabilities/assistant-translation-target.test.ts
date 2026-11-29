@@ -36,6 +36,9 @@ test("each translation request binds its explicit language even when the model c
     const loop = new AssistantCapabilityLoop({
         assistant: { setExecution: () => undefined, resolveRequest: () => undefined }, engines: {},
         capabilities: {
+            generateAlternatives: async () => {
+                throw new Error("Unexpected alternatives generation");
+            },
             getDefinitions: () => editorialCapabilityDefinitions.filter((definition) => definition.id === "translate"),
             discover: () => [], read: () => undefined, executeAction: () => ({ items: [], rules: "", status: "empty" }),
             stream: async function* (context) {

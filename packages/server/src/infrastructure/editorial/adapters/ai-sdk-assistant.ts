@@ -12,6 +12,13 @@ type AssistantTool = EditorialAssistantRequest["tools"][number];
 
 function createAssistantTool(candidate: AssistantTool, execute: AssistantToolExecutor) {
     switch (candidate.input) {
+        case "alternative-kind":
+            return tool({
+                description: "Generate three alternative titles, opening paragraphs, or closing discussion prompts for the current Article. " +
+                    "Use for explicit requests for alternatives. Chat presents choices for explicit Author approval; never apply or rename automatically.",
+                inputSchema: z.object({ type: z.enum(["title", "opening", "discussion"]) }),
+                execute: ({ type }) => execute(candidate.capability, { type }),
+            });
         case "proposal-operation":
             return tool({
                 description: candidate.description,

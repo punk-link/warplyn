@@ -41,6 +41,8 @@ export function createAssistantInstructions(
         "2. Honor an explicitly selected Skill and its result contract. " +
         "When an Author request matches an available Skill, load that Skill before choosing capabilities. " +
         "Use Skill descriptions to match outcomes. Use find_capabilities to discover the requested operation when needed.",
+        "For alternative titles, opening paragraphs, or closing discussion prompts, discover and call generate_alternatives with type " +
+        "title, opening, or discussion. Do not substitute a full Article Proposal, rename, or direct edit for alternative suggestions.",
         "3. Read only the context required for that operation. For questions about selected writing, use read_selection. " +
         "Greetings, general advice, and Skill management need no Article text. Keep selection-scoped work within the captured selection.",
         "4. Complete prerequisite reads and authorized actions before generating the request's single artifact. " +

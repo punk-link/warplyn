@@ -179,13 +179,15 @@ describe("AssistantTimelineMessage", () => {
     });
 
 
-    it("places the checkpoint edit action beside the Author message date", async () => {
+    it("places the checkpoint edit action above the final Author message date", async () => {
         const onCheckpoint = vi.fn();
         const view = renderMessage({ id: "author-message", articleId: "article", requestId: "request", role: "author", kind: "message", status: "completed", content: "Author message", createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" }, { onCheckpoint });
 
         const editAuthorMessagePattern = /Edit from Author message at/;
         const action = within(view.container).getByRole("button", { name: editAuthorMessagePattern });
-        expect(action.previousElementSibling?.textContent).toBe("2026-01-01, 00:00");
+        expect(action.nextElementSibling?.tagName).toBe("TIME");
+        expect(action.nextElementSibling?.textContent).toBe("2026-01-01, 00:00");
+        expect(action.parentElement?.classList.contains("flex-col")).toBe(true);
         const bubble = screen.getByText("Author message").closest("div.rounded-panel");
         expect(bubble?.classList.contains("p-2")).toBe(true);
         expect(screen.getByText("Author message").classList.contains("mt-1")).toBe(false);

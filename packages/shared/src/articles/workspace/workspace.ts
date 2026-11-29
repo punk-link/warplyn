@@ -16,6 +16,7 @@ export const pinnedArticleOrderPath = `${articlesPath}/pinned-order`;
 
 /** The transport-neutral operations required by the author workspace. */
 export interface ArticleLibraryClient extends RevisionClient, AssistantClient {
+    generateArticleAlternatives(articleId: string, input: import("../article/article-alternatives.js").ArticleAlternativesInput): Promise<string[]>;
     listArticles(): Promise<Article[]>;
     listArticleSummaries(): Promise<ArticleSummary[]>;
     getArticle(articleId: string): Promise<Article>;

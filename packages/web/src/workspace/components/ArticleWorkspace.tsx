@@ -6,6 +6,7 @@ import type { EditorialProposalState } from "../state/editorial-proposal-state.j
 import type { PublishingState } from "../state/publishing-state.js";
 import type { WorkspaceLayoutState } from "../state/useWorkspaceLayout.js";
 import { ArticleHeader } from "./ArticleHeader.js";
+import { ArticleAlternatives } from "./ArticleAlternatives.js";
 import { ArticleStatusBar } from "./ArticleStatusBar.js";
 import { WorkspaceTabBar, type WorkspaceTabBadgeDescriptor } from "./WorkspaceTabBar.js";
 import { WorkspaceViewRouter } from "./WorkspaceViewRouter.js";
@@ -127,6 +128,7 @@ export function ArticleWorkspace({ state, actions }: { state: ArticleWorkspaceVi
             setFocusMode={layout.setFocusMode}
             notifyError={notifyError}
             shortcutOverrides={shortcutOverrides}
+            secondaryAction={<ArticleAlternatives key={article.id} workspace={workspace} />}
         />
         {workspace.conflict && (
             <Banner className="m-3" tone="error" role="alert">

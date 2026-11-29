@@ -11,6 +11,8 @@ type EditorialCapabilityClassificationId = EditorialCapabilityDefinition["id"];
 
 /** Author-facing Workspace inventory. It documents authority; it is not a transport API. */
 export const editorialOperationClassifications: readonly EditorialOperationClassification[] = [
+    callable("article.alternatives", "callable-artifact", EDITORIAL_CAPABILITY.GENERATE_ALTERNATIVES,
+        "Generate title, opening, or discussion alternatives for explicit Author review.", ["alternative titles", "opening paragraphs", "discussion prompts"]),
     handoff(
         "typography.manage", "style-profile", "Configure typography rules and rebuild their profile snapshot.",
         "Typography rule editing belongs to the Style Profile View.", ["typography rules", "quotation marks", "spacing conventions"],
@@ -33,6 +35,15 @@ export const editorialOperationClassifications: readonly EditorialOperationClass
 ];
 
 export const editorialCapabilityDefinitions: readonly EditorialCapabilityDefinition[] = [
+    {
+        id: EDITORIAL_CAPABILITY.GENERATE_ALTERNATIVES,
+        execution: "artifact",
+        allowedContext: "article",
+        input: EDITORIAL_CAPABILITY_INPUT.ALTERNATIVE_KIND,
+        result: "alternatives",
+        retry: "never",
+        activity: "editorial",
+    },
     {
         id: EDITORIAL_CAPABILITY.INSPECT_ARTICLE,
         execution: "read",

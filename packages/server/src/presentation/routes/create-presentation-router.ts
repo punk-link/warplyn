@@ -12,6 +12,7 @@ import type { LocalDiagnostics } from "../../infrastructure/diagnostics/local-di
 import type { BackupBundleTransferService } from "../../infrastructure/persistence/backup-bundle-transfer-service.js";
 import { HttpRouter } from "../http-router.js";
 import { acceptProposalRoute, createArticleRoute, deleteArticleRoute, discardDraftRoute, listArticlesRoute, listRevisionsRoute, reorderPinnedArticlesRoute, restoreRevisionRoute, saveDraftRoute, saveRevisionRoute, setArticleArchivedRoute, setArticlePinnedRoute, updateArticleRoute } from "./articles-route.js";
+import { articleAlternativesRoute } from "./articles-route.js";
 import { applyAssistantEditRoute, createAssistantRequestRoute, getAssistantEditModeRoute, listAssistantMessagesRoute, listAssistantSkillsRoute, previewAssistantCheckpointRoute, rejectAssistantTranslationRoute, restoreAssistantCheckpointRoute, setAssistantEditModeRoute, setAssistantClaimSelectedRoute } from "./assistant-route.js";
 import { handleEditorialRoute } from "./editorial-route.js";
 import { handleHealthRoute } from "./health-route.js";
@@ -149,6 +150,8 @@ export function createPresentationRouter(
     router.register(HTTP_METHOD.PUT, ARTICLE_ARCHIVE_PATH, (request, response, parameters) => setArticleArchivedRoute(request, response, parameters[0]!, articles));
     router.register(HTTP_METHOD.PUT, ARTICLE_PIN_PATH, (request, response, parameters) => setArticlePinnedRoute(request, response, parameters[0]!, articles));
     router.register(HTTP_METHOD.PATCH, ARTICLE_PATH, (request, response, parameters) => updateArticleRoute(request, response, parameters[0]!, articles));
+    router.register(HTTP_METHOD.POST, createRoutePattern(`${articlesPath}/${ROUTE_PARAMETER}/alternatives`),
+        (request, response, parameters) => articleAlternativesRoute(request, response, parameters[0]!, articles));
     router.register(HTTP_METHOD.DELETE, ARTICLE_PATH, (_request, response, parameters) => deleteArticleRoute(response, parameters[0]!, articles));
     router.register(HTTP_METHOD.PUT, ARTICLE_DRAFT_PATH, (request, response, parameters) => saveDraftRoute(request, response, parameters[0]!, articles));
     router.register(HTTP_METHOD.DELETE, ARTICLE_DRAFT_PATH, (request, response, parameters) => discardDraftRoute(request, response, parameters[0]!, articles));

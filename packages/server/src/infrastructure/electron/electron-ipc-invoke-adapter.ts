@@ -131,6 +131,8 @@ async function invokeApplicationMethod(
             return services.articles.createArticle(args[0] as import("@skladno/shared").CreateArticleInput);
         case ELECTRON_APPLICATION_METHOD.updateArticle:
             return services.articles.updateArticle(String(args[0]), args[1] as import("@skladno/shared").UpdateArticleInput);
+        case ELECTRON_APPLICATION_METHOD.generateArticleAlternatives:
+            return services.articles.generateAlternatives(readIdentifier(args[0]), args[1]);
         case ELECTRON_APPLICATION_METHOD.deleteArticle:
             return services.articles.deleteArticle(String(args[0]));
         case ELECTRON_APPLICATION_METHOD.setArticleArchived:

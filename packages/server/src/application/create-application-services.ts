@@ -58,7 +58,8 @@ export function createApplicationServices({
     stores, settings, integration = {}, skills: { catalog: skills, authorSkills: authorSkillService },
 }: CreateApplicationServicesOptions): ApplicationServices {
     const factChecks = stores.factChecks ?? { listFactChecks: () => [], resolveFactCheckFinding: () => undefined, saveFactCheckRun: () => undefined };
-    const articleService = new ArticleService(stores.articles, stores.assistant, integration.telemetry, () => stores.engines.resolveRevisionDescriptionGenerator?.(), () => stores.engines.resolveArticleTitleGenerator?.());
+    const articleService = new ArticleService(stores.articles, stores.assistant, integration.telemetry,
+        () => stores.engines.resolveRevisionDescriptionGenerator?.(), () => stores.engines.resolveArticleTitleGenerator?.(), stores.styleCorpus);
     const publishing = new PublishingService(settings.settings);
     const factCheckService = new FactCheckService(factChecks);
     const styleCorpusService = new StyleCorpusService(stores.styleCorpus, stores.engines, stores.articles, stores.artifacts);

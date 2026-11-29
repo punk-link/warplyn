@@ -1,5 +1,6 @@
 import type { useEditorialWorkspace } from "./state/use-editorial-workspace.js";
 import { ArticleResponseSeenContext } from "./state/article-response-seen-context.js";
+import { AssistantAlternativesProvider } from "./components/AssistantAlternativesProvider.js";
 import { WorkspaceScreen } from "./components/WorkspaceScreen.js";
 import { ArticleFileDialogs } from "./article-files/ArticleFileDialogs.js";
 import { RestoreRevisionDialog } from "./components/RestoreRevisionDialog.js";
@@ -9,7 +10,7 @@ import { DraftConflictDialog } from "./components/DraftConflictDialog.js";
 export function EditorialWorkspace({ model }: { model: ReturnType<typeof useEditorialWorkspace> }) {
     const { content, actions, environment, selection, markResponseSeen } = model;
     const { workspace, revisions, articleFiles } = content;
-    return <ArticleResponseSeenContext.Provider value={markResponseSeen}>
+    return <AssistantAlternativesProvider reviews={content.alternatives} workspace={workspace}><ArticleResponseSeenContext.Provider value={markResponseSeen}>
         <WorkspaceScreen
             content={content}
             actions={actions}
@@ -27,5 +28,6 @@ export function EditorialWorkspace({ model }: { model: ReturnType<typeof useEdit
                     resolve={workspace.resolveConflict} />
             </> }}
             selection={selection} />
-    </ArticleResponseSeenContext.Provider>;
+    </ArticleResponseSeenContext.Provider>
+    </AssistantAlternativesProvider>;
 }

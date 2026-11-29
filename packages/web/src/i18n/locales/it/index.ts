@@ -35,6 +35,24 @@ import { workspaceMessages } from "./workspace.js";
 
 
 export const it: Record<MessageId, string> = {
+    "alternatives.action": "Esplora alternative",
+    "alternatives.styleGuidance": "Le indicazioni salvate guidano anche titoli, aperture e domande nella chat e nella finestra. Puoi " +
+        "specificare regole per ogni tipo: titoli brevi e accurati, aperture colloquiali e domande aperte.",
+    "alternatives.title": "Titoli",
+    "alternatives.opening": "Paragrafo iniziale",
+    "alternatives.discussion": "Domanda per la discussione",
+    "alternatives.current": "Titolo attuale: {title}",
+    "alternatives.pending": "Elaborazione… Puoi chiudere la finestra e continuare a scrivere.",
+    "alternatives.error": "Azione non riuscita. Controlla il modello dell’app e riprova. Le modifiche non salvate restano nella bozza.",
+    "alternatives.stale": "L’Articolo è cambiato. Genera nuovi suggerimenti.",
+    "alternatives.placement.title": "Sostituisce il titolo attuale dell’Articolo.",
+    "alternatives.placement.opening": "Sostituisce il primo paragrafo o precede un titolo, un elenco o un blocco di codice iniziale.",
+    "alternatives.placement.discussion": "Aggiunge una domanda alla fine dell’Articolo.",
+    "alternatives.empty": "Nessun suggerimento diverso. Riprova.",
+    "alternatives.close": "Chiudi",
+    "alternatives.again": "Genera di nuovo",
+    "alternatives.use": "Usa selezione",
+    "alternatives.generate": "Genera suggerimenti",
     ...articleMessages,
     ...articleFilesMessages,
     ...articleHeaderMessages,

@@ -171,5 +171,7 @@ export function createArticleWorkspaceActions(options: ArticleWorkspaceActionsOp
             await persistArticleUpdate(articleId, input);
         },
         regenerateTitle: (articleId: string) => persistArticleUpdate(articleId, { regenerateTitle: true }),
+        generateAlternatives: (input: import("@skladno/shared").ArticleAlternativesInput) =>
+            selectedArticleId ? client.generateArticleAlternatives(selectedArticleId, input) : Promise.resolve([]),
     };
 }

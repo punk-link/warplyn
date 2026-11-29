@@ -45,6 +45,17 @@ test("the editorial capability catalog declares only bounded existing applicatio
 }));
 
 
+test("alternatives validate their type and cannot widen selection scope", () => withCatalog((catalog) => {
+    for (const type of ["title", "opening", "discussion"])
+        assert.equal(isValidatedEditorialCapabilityCall("generate_alternatives", { type }), true);
+
+    assert.equal(isValidatedEditorialCapabilityCall("generate_alternatives", { type: "article" }), false);
+    assert.equal(isValidatedEditorialCapabilityCall("generate_alternatives", { type: "title", title: "Injected" }), false);
+    assert.equal(catalog.discover("alternative titles opening paragraphs discussion prompts", "selection")
+        .some((entry) => entry.capability === "generate_alternatives"), false);
+}));
+
+
 test("the catalog rejects a proposal without an approved operation before provider execution", () => withCatalog((catalog, article) => {
     const context = { articleId: article.id, baseRevisionId: article.currentRevisionId };
     assert.throws(() => catalog.stream({

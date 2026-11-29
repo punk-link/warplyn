@@ -30,6 +30,8 @@ test("Style Profile section navigation preserves drafts on desktop and narrow sc
 
     await selectStyleProfileSection(page, "guidance");
     const rules = page.getByRole("textbox", { name: "Global style rules", exact: true });
+    const alternativesGuidance = /Saved guidance also shapes alternative titles, openings, and discussion prompts/;
+    await expect(rules).toHaveAccessibleDescription(alternativesGuidance);
     await rules.fill("Keep this unsaved instruction.");
     await selectStyleProfileSection(page, "sources");
     await expect(rules).toBeHidden();
