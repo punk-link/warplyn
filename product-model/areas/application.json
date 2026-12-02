@@ -86,6 +86,25 @@
             "persistence": "SQLite is the active data store; private author data is not delegated to a remote application database."
         },
         {
+            "id": "application.assistant-evaluation",
+            "area": "Desktop releases",
+            "title": "Bounded local Assistant evaluations and release evidence",
+            "status": "implemented",
+            "owners": [
+                "scripts/assistant-evaluation.mjs",
+                "scripts/assistant-evaluation-impact.mjs",
+                "scripts/assistant-evaluation-release.mjs",
+                "scripts/assistant-evaluation-evidence.mjs",
+                "scripts/assistant-evaluation-dashboard.mjs",
+                "scripts/assistant-evaluation-dashboard.css",
+                "scripts/assistant-evaluation-baseline.mjs",
+                "packages/server/src/test-support/assistant-evaluation",
+                "assistant-evaluation.example.json"
+            ],
+            "contract": "Maintainers explicitly run synthetic Assistant scenarios through production orchestration with isolated persistence, bounded model calls, and a monetary allowance. Deterministic checks remain offline. The local read-only dashboard preserves failures across repeats, unknown costs, stale evidence, and fixture versus live execution distinctions. It defaults to the previous eligible locally tagged release and a compatible clean-source evaluation archive, preserves an explicit baseline override, and explains unavailable evidence without paid calls or silent fallback to older releases. Release review classifies the exact source and baseline range without paid calls. Selected live checks require matching complete evidence; uncertain impact, stale or failed evidence, and skipped cases require correction or an explicit source-bound manual release reason. Existing release gates and approval remain required.",
+            "persistence": "Synthetic evaluation results, generated Proposal text, generation source/scope, and Promptfoo reports stay in ignored local files. Selected scenarios can repeat independently; missing configured samples block release readiness. Release impact and manual gap evidence stay in Git metadata. No production Articles, application credentials, or provider error payloads are collected."
+        },
+        {
             "id": "application.release-summaries",
             "area": "Desktop releases",
             "title": "Reviewed Author-focused release summaries",
@@ -184,6 +203,16 @@
             "expected": ["Settings and Data & backups remain reachable without waiting for Article loading. Late success or failure leaves the selected Settings section open. Returning to the Workspace exposes its own loading, error or recovered Draft state. Style Profile remains independently reachable through its shortcut."],
             "forbidden": ["Article availability blocking Settings or replacing the open screen, and remounting Workspace state solely to navigate between screens."],
             "evidence": { "kind": "automated", "path": "packages/web/src/ApplicationScreens.availability.test.tsx" }
+        },
+        {
+            "id": "application.assistant-evaluation-release-evidence",
+            "title": "Assistant-relevant releases require current evidence or a recorded manual gap",
+            "capabilityIds": ["application.assistant-evaluation"],
+            "preconditions": ["The release record identifies exact source and baseline commits."],
+            "event": "A maintainer reviews a release affecting Assistant behavior.",
+            "expected": ["Relevant changed and deleted paths select scenarios without provider calls. Missing evidence blocks normal readiness. Manual gaps require a reason bound to both comparison commits and remain visible in the saved report."],
+            "forbidden": ["Automatic paid release evaluations, silently passing missing evidence, or an override for a different source."],
+            "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/assistant-evaluation.md" }
         },
         {
             "id": "application.release-summary-evidence",

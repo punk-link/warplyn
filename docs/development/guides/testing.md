@@ -93,6 +93,8 @@ Reproduce a failure with `npm run verify:browser -- <spec-file>` or `npm run ver
 
 ## Deterministic AI tests
 
+For opt-in live-model quality checks, cost controls, and local reports, see [Assistant evaluation](assistant-evaluation.md).
+
 Provider tests use injected models, fetch implementations, or the deterministic E2E service. They require no API key or network call. Add fixtures at the narrowest existing provider or application boundary. Test stable domain events and safety behavior rather than SDK wording.
 
 Browser Assistant E2E uses the deterministic engine in `packages/server/src/test-support/e2e-service.ts`. Keep `resolveAssistant`, the Editorial integration, capability execution, completion, and persistence in that fixture so browser tests exercise the production Assistant path. Assert the Author-visible result and the persisted Article or Revision after reload. The Windows pull-request workflow also runs `playwright.electron.config.ts` against the packaged app to check the preload and IPC path, request failure, and restart recovery without a provider credential.

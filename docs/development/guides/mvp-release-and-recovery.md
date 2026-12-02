@@ -10,6 +10,8 @@ On November 19, 2026, the maintainer confirmed installed acceptance for Windows 
 
 ## Release checklist
 
+Release review also selects [Assistant evaluations](assistant-evaluation.md) from the exact release range. Detection makes no paid calls. Selected live checks require current evidence or a recorded, source-bound manual gap; existing verification gates remain required.
+
 Follow [Development setup](development-setup.md) for the required Node.js version and dependency installation.
 
 1. Start from a clean worktree and install the locked dependencies with `npm ci`.

@@ -9,6 +9,7 @@
 /coverage
 /playwright-report
 /test-results
+/.assistant-evaluations/
 /.e2e-data
 /.accessibility-e2e-data/
 /.doc-screenshots-data-*/
