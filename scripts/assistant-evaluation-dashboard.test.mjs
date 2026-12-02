@@ -21,6 +21,15 @@ test("local dashboard preserves repeated failures, unknown cost, skips and stale
     assert.ok(html.includes("&lt;script&gt;synthetic proposal&lt;/script&gt;"));
     assert.ok(!html.includes("<script>"));
     assert.ok(html.includes("Show failures and skipped cases only"));
+    assert.ok(html.includes("covers 1 selected scenario"));
+    assert.ok(html.includes("with 3 evaluation samples"));
+    assert.ok(html.includes("Offline automated test counts are separate."));
+    const targeted = renderEvaluationDashboard(report, { targeted: true });
+    assert.ok(targeted.includes("Targeted retest"));
+    assert.ok(targeted.includes('href="promptfoo-targeted.html"'));
+    const full = renderEvaluationDashboard(report, { hasRetest: true });
+    assert.ok(full.includes('href="dashboard-targeted.html"'));
+    assert.ok(full.includes("Its results do not replace this full run."));
 });
 
 test("Promptfoo custom provider, function assertion, no-cache and static HTML export work offline", async (t) => {

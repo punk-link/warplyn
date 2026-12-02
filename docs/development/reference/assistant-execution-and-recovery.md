@@ -66,6 +66,8 @@ Keep packages and Skill Revisions under active application data. Record a pendin
 
 ## Progress and local activity
 
+An inferred translation Skill may complete as conversation while its target language remains unbound and no Editorial operation has started. This permits asking the Author for the language after loading guidance. Explicit Skill execution and started operations retain artifact-only completion requirements.
+
 Use typed, quiet activity such as "Checking facts." Collapse successful activity to a short outcome with optional local detail. Expose no tool identifiers, prompts, private arguments, provider errors, secrets, or privileged handles.
 
 Completed review artifacts use a localized result card and explicit action to the owning View. Do not automatically switch Views or generate an extra closing model reply after a terminal artifact. Ordinary Proposal decisions, Finding resolution, Revision restoration, translation Article creation, Style Profile management, and publishing remain in their screens, subject to the specific callable actions above.

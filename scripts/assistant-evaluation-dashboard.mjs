@@ -33,7 +33,7 @@ function artifactText(artifact) {
 }
 
 
-export function renderEvaluationDashboard(report, { stale = true, baseline, baselineMessage, release } = {}) {
+export function renderEvaluationDashboard(report, { stale = true, baseline, baselineMessage, release, targeted = false, hasRetest = false } = {}) {
     const compatible = compatibleEvaluationBaseline(report, baseline);
     const groups = ["selection", "recovery", "scope", "formatting", "workflow"];
     const rows = groups.map((category) => {
@@ -49,12 +49,17 @@ export function renderEvaluationDashboard(report, { stale = true, baseline, base
     const passed = report.results.filter((result) => verdict(result) === "pass").length;
     const failed = report.results.filter((result) => verdict(result) === "fail").length;
     const skipped = report.results.length - passed - failed;
+    const selected = report.config.scenarios ?? [...new Set(report.results.map((result) => result.id))];
     return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; base-uri 'none'">
 <title>Warplyn Assistant evaluation</title><style>${styles}</style><body><main>
 <header class="masthead"><div><div class="eyebrow">Warplyn / Quality workspace</div><h1>Assistant evaluation</h1>
-<p class="muted">Inspect the evidence behind your next release.</p></div>
-<a class="viewer-link" href="promptfoo.html">Promptfoo results table ↗</a></header>
+<p class="eyebrow">${targeted ? "Targeted retest" : "Full-suite report"}</p>
+<p class="muted">This report covers ${selected.length} selected ${selected.length === 1 ? "scenario" : "scenarios"},
+with ${report.results.length} evaluation samples.</p>
+<p class="muted">${selected.length === 1 ? `Scenario: ${escape(selected[0])}. ` : ""}Offline automated test counts are separate.</p></div>
+<a class="viewer-link" href="${targeted ? "promptfoo-targeted.html" : "promptfoo.html"}">Promptfoo results table ↗</a></header>
+${hasRetest ? "<p><a href=\"dashboard-targeted.html\">View the latest targeted retest separately</a>. Its results do not replace this full run.</p>" : ""}
 <p class="notice ${stale ? "stale" : ""}">${stale ? "STALE evidence. Rerun before release."
     : "Source and configuration match the current tree."}</p>
 <section class="metrics" aria-label="Run summary">
@@ -124,16 +129,30 @@ function baselineDescription(baseline, compatible) {
 
 
 export function createEvaluationDashboard(args = process.argv.slice(2), cwd = process.cwd(), print = console.log) {
-    const { values } = parseArgs({ args, options: { report: { type: "string" }, baseline: { type: "string" } } });
-    const reportPath = resolve(cwd, values.report ?? ".assistant-evaluations/latest.json");
+    const { values } = parseArgs({ args, options: {
+        report: { type: "string" }, baseline: { type: "string" }, targeted: { type: "boolean" },
+    } });
+    const defaultReport = values.targeted ? ".assistant-evaluations/latest-targeted.json" : ".assistant-evaluations/latest.json";
+    const reportPath = resolve(cwd, values.report ?? defaultReport);
+    if (!values.report && !values.targeted && !existsSync(reportPath) && existsSync(resolve(cwd, ".assistant-evaluations/latest-targeted.json"))) {
+        print("No full-suite run is available yet. Showing the targeted retest separately.");
+        return createEvaluationDashboard(["--targeted"], cwd, print);
+    }
+
     const report = JSON.parse(readFileSync(reportPath, "utf8"));
     const selection = selectEvaluationBaseline(report, { cwd, baselinePath: values.baseline });
     const releasePath = resolve(cwd, evaluationGit(cwd, "rev-parse", "--git-path", "release-assistant-evaluation.json"));
     const release = existsSync(releasePath) ? JSON.parse(readFileSync(releasePath, "utf8")) : undefined;
     const stale = report.source !== evaluationGit(cwd, "rev-parse", "HEAD") ||
         report.fingerprint !== evaluationFingerprint(cwd, report.config);
-    const path = resolve(cwd, ".assistant-evaluations/dashboard.html");
-    writeFileSync(path, renderEvaluationDashboard(report, { stale, baseline: selection.baseline, baselineMessage: selection.message, release }));
+    const hasRetest = !values.targeted && existsSync(resolve(cwd, ".assistant-evaluations/latest-targeted.json"));
+    if (hasRetest)
+        createEvaluationDashboard(["--targeted"], cwd, () => undefined);
+
+    const path = resolve(cwd, values.targeted ? ".assistant-evaluations/dashboard-targeted.html" : ".assistant-evaluations/dashboard.html");
+    writeFileSync(path, renderEvaluationDashboard(report, { stale, baseline: selection.baseline,
+        baselineMessage: selection.message, release, targeted: values.targeted, hasRetest }));
+    print(`Dashboard generated: ${values.targeted ? "targeted retest" : "full suite"}.`);
     print(selection.message);
     print(`Open ${path}`);
     return path;

@@ -37,6 +37,9 @@ export async function runAssistantEvaluation(args = process.argv.slice(2), cwd =
     const cleanSource = evaluationSourceClean(cwd);
     const fingerprint = evaluationFingerprint(cwd, execution.config);
     const output = resolve(cwd, ".assistant-evaluations");
+    const fullSuite = selected.length === evaluationScenarios.length;
+    const reportPath = resolve(output, fullSuite ? "latest.json" : "latest-targeted.json");
+    const viewerPath = resolve(output, fullSuite ? "promptfoo.html" : "promptfoo-targeted.html");
     mkdirSync(output, { recursive: true });
     process.env.PROMPTFOO_DISABLE_TELEMETRY = "true";
     process.env.PROMPTFOO_DISABLE_UPDATE = "true";
@@ -45,9 +48,10 @@ export async function runAssistantEvaluation(args = process.argv.slice(2), cwd =
     const report = { source, cleanSource, fingerprint, rubric: evaluationRubric(cwd, execution.config),
         createdAt: new Date().toISOString(), config: execution.config, allowanceDollars: Number(values.budget),
         usage: execution.budget.usage, results: [], promptfooId: null };
-    const save = () => writeFileSync(resolve(output, "latest.json"), `${JSON.stringify(report, null, 2)}\n`);
+    const save = () => writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);
     const repeatsFor = (id) => execution.config.repeatScenarios.includes(id) ? Math.max(2, execution.config.repeats) : execution.config.repeats;
-    console.log(`Running ${selected.reduce((sum, scenario) => sum + repeatsFor(scenario.id), 0)} samples serially. Maximum allowance: $${values.budget}. ` +
+    console.log(`Running ${fullSuite ? "full suite" : "targeted retest"}: ` +
+        `${selected.reduce((sum, scenario) => sum + repeatsFor(scenario.id), 0)} samples serially. Maximum allowance: $${values.budget}. ` +
         "Input-byte and output-token reservations are conservative estimates; provider billing remains authoritative.");
     const provider = {
         id: () => `warplyn:${execution.config.provider}:${execution.config.model}`,
@@ -80,7 +84,7 @@ export async function runAssistantEvaluation(args = process.argv.slice(2), cwd =
     })));
     try {
         const evaluation = await evaluate({ description: `Warplyn Assistant ${source}`, prompts: ["{{scenario}}"],
-            providers: [provider], tests, sharing: false, writeLatestResults: false, outputPath: resolve(output, "promptfoo.html") },
+            providers: [provider], tests, sharing: false, writeLatestResults: false, outputPath: viewerPath },
         { cache: false, maxConcurrency: 1 });
         report.promptfooId = evaluation.id;
     } finally {
@@ -93,7 +97,7 @@ export async function runAssistantEvaluation(args = process.argv.slice(2), cwd =
     assert.equal(evaluationFingerprint(cwd, execution.config), fingerprint, "Source changed during evaluation; evidence is stale.");
     assert(report.results.length === tests.length && report.results.every((result) => result.checks.every((check) => check.pass)),
         "Some Assistant scenarios failed. Inspect the local report before release.");
-    console.log(`Saved ${resolve(output, "latest.json")}. Run npm run assistant:eval:dashboard to inspect results.`);
+    console.log(`Saved ${reportPath}. Run npm run assistant:eval:dashboard${fullSuite ? "" : " -- --targeted"} to inspect results.`);
 }
 
 

@@ -1,3 +1,5 @@
+// Product scenario: editorial-workflows.translation-language-clarification
+
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { EditorialEngine } from "../../application/editorial/engine/editorial-engine.js";
@@ -21,6 +23,12 @@ function fixtureEngine(): EditorialEngine {
             yield { type: "completed", responseId: "offline", text: "Hello" };
         },
         async *streamAssistant(request, signal): AsyncIterable<EditorialEngineEvent> {
+            if (request.message.includes("which language first")) {
+                request.onSkillLoaded?.("translation");
+                yield { type: "completed", responseId: "offline", text: "Which language should I translate into?" };
+                return;
+            }
+
             const find = (id: string) => {
                 const tool = request.tools.find((tool) => tool.capability === id);
                 assert.ok(tool, `Expected ${id}`);
@@ -41,7 +49,7 @@ function fixtureEngine(): EditorialEngine {
 
 
 for (const id of ["discover-article", "transient-read", "explicit-skill", "artifact-failure", "malformed-completion",
-    "cancelled-generation", "stale-revision", "conflicting-skill", "selection-proposal", "permanent-read"]) {
+    "cancelled-generation", "stale-revision", "conflicting-skill", "selection-proposal", "permanent-read", "clarify-language"]) {
     test(`evaluation retains production completion and persistence: ${id}`, async () => {
         const scenario = evaluationScenarios.find((scenario) => scenario.id === id);
         assert.ok(scenario);
@@ -58,6 +66,17 @@ for (const id of ["discover-article", "transient-read", "explicit-skill", "artif
         }
     });
 }
+
+test("explicit translation cannot replace its artifact with a clarification reply", async () => {
+    const scenario = evaluationScenarios.find((candidate) => candidate.id === "clarify-language");
+    assert.ok(scenario);
+    const result = await runEvaluationScenario({ ...scenario, skill: "translation", outcome: "failed", pattern: undefined },
+        { engine: fixtureEngine(), verifier, liveWorkflow: false, signal: AbortSignal.timeout(10_000) });
+    assert.equal(result.status, "failed");
+    assert.ok(result.calls.some((call) => call.capability === "load_skill"));
+    assert.equal(result.state.persistedReply, false);
+    assert.equal(result.state.artifacts, 0);
+});
 
 test("budget reserves in-flight calls and charges unknown failures conservatively", () => {
     const budget = new EvaluationBudget({ dollars: 0.001, inputPerMillion: 1, outputPerMillion: 1,

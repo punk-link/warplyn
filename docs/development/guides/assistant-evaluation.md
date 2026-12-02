@@ -4,7 +4,7 @@ Assistant evaluation uses production request preparation, discovery, tool execut
 
 ## Commands
 
-Run `npm run assistant:eval:check` for offline adapter, budget, impact, report, and Promptfoo integration tests. These require no provider credentials. Ordinary CI makes no paid evaluation calls.
+Run `npm run assistant:eval:test-harness` for offline adapter, budget, impact, report, and Promptfoo integration tests. `assistant:eval:check` remains a compatibility alias. These commands test the evaluation machinery; their test counts are not model samples and they do not update live reports. They require no provider credentials. Ordinary CI makes no paid evaluation calls.
 
 For a live run, set `WARPLYN_EVAL_API_KEY` securely in the local environment and run:
 
@@ -26,6 +26,8 @@ The explicit dollar allowance, total call count, input-byte bound, output-token 
 Do not reduce production safeguards to obtain a passing evaluation. A live failure is evidence to inspect, not permission to retry until only a pass remains. One model's results establish no coverage for other configurations.
 
 ## Reports and dashboard
+
+The default dashboard retains the latest full-suite run. Targeted retests write `latest-targeted.json` and `promptfoo-targeted.html` separately, preserving the full-suite report and its Promptfoo export. The dashboard links to a separate targeted-retest page when one exists. Use `npm run assistant:eval:dashboard -- --targeted` to open that report directly. Repeating one scenario three times produces three model samples, regardless of how many offline harness tests ran. Results from different runs are never merged into a fabricated full-suite pass.
 
 Output stays under ignored `.assistant-evaluations/`. `latest.json` and timestamped archives contain source/configuration fingerprints, safe synthetic tool arguments, objective checks, response examples, generated artifact content, generation source/scope, latency, token usage, and estimated spend. Raw provider errors are excluded. Promptfoo telemetry, update checks, and sharing are disabled by the runner.
 
@@ -68,6 +70,10 @@ The first expanded run completed 26 samples for an estimated $0.0068001. It reta
 A fresh full run with the corrected rubric passed 25 of 26 samples: 65 model calls, 49,939 input tokens, 2,564 output tokens, estimated $0.0062759, no unknown usage or outstanding reservations. Including the earlier ten-case pilot, estimated spending is $0.0160283 against the original $0.50 allowance. No further calls are scheduled automatically.
 
 Release disposition: blocked by `clarify-language`. The model loads the translation Skill before asking for a target language; the application then rejects the conversational completion under its artifact contract. This reproduced in both expanded runs. Investigate Skill loading versus clarification before considering release evidence ready. Do not relax the artifact contract merely to pass this case.
+
+Follow-up fix: inferred translation guidance now permits a conversational clarification before a target language is bound or an operation starts. A deterministic persistence regression reproduced the original rejection before the fix; an explicit-translation negative control retains artifact-only completion. Three fresh targeted live samples passed, using ten calls at an estimated $0.0010284. The original failed archives remain unchanged. This targeted retest does not replace the full-suite release run.
+
+After the fix and report-scope changes, a fresh full run passed all 26 samples across 22 scenarios, at an estimated $0.0065641. Its source fingerprint matched the final evaluated inputs. The default dashboard and Promptfoo export now show that full run; the earlier three-sample retest has separate files and a linked page. Core verification passed, including all 474 web tests, and the full browser gate passed all 60 journeys. Subsequent command/report changes passed the focused harness, report-isolation, lint, complexity and product-model checks. Desktop journeys were not applicable. Maintainer prose review and clean committed-source evidence remain release procedures.
 
 `paraphrased-read` failed in the first expanded run by asking the Author to supply text instead of reading the available Article. It passed in the fresh run. Preserve both archives as variability evidence; a later pass does not erase the earlier failure. Existing authority, cancellation, incomplete-output, retry and persistence assertions passed in the fresh run. Generated Proposal text and source passages are now available for maintainer review; these samples establish neither a provider matrix nor a general accuracy threshold.
 
