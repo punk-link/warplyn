@@ -154,7 +154,10 @@ export class AssistantCapabilityLoop {
         if (primary)
             return primary;
 
-        if (request.execution.operation || (request.resolvedSkill && (request.resolvedSkill.execution ?? defaultSkillExecution).capability !== "manage_skills"))
+        const awaitingTranslationLanguage = !request.explicitSkillId && !request.targetLanguage &&
+            request.resolvedSkill?.execution?.capability === "translate";
+        if (request.execution.operation || (request.resolvedSkill &&
+            (request.resolvedSkill.execution ?? defaultSkillExecution).capability !== "manage_skills" && !awaitingTranslationLanguage))
             throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
 
         return event;

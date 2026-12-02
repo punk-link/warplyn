@@ -1,11 +1,16 @@
 import { expect, test } from "@playwright/test";
+import { openReadyArticle } from "./ready-article-fixture.js";
 
 test("chat reviews and applies alternatives inside the reply above its metadata", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("skladno.quick-start.v1", "complete"));
-    await page.goto("/");
-    await page.getByRole("button", { name: "New article" }).click();
+    await openReadyArticle(page, "Alternatives fixture", "Initial fixture text.");
     const editor = page.getByRole("textbox", { name: "Article draft" });
-    await editor.fill("Original opening.\n\nUntouched body.");
+    const content = "Original opening.\n\nUntouched body.";
+    const checkpointed = page.waitForResponse((response) => response.url().endsWith("/draft") &&
+        response.request().method() === "PUT" && response.request().postDataJSON().content === content);
+    await editor.fill(content);
+    expect((await checkpointed).ok()).toBe(true);
+    await expect(editor).toContainText("Original opening.");
     await page.getByRole("combobox", { name: "Editorial guidance" }).fill("E2E alternative openings");
     await page.getByRole("button", { name: "Send editorial request", exact: true }).click();
     const assistant = page.locator('[data-workspace-panel="editorial-assistant"]');

@@ -1,5 +1,6 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { applicationSettingsPath } from "@skladno/shared";
+import { openReadyArticle } from "./ready-article-fixture.js";
 
 
 test.beforeEach(async ({ page }) => {
@@ -676,8 +677,7 @@ for (const run of [
     test(`keyboard release coverage at ${run.name}`, async ({ page }) => {
         await page.setViewportSize(run.viewport);
         await page.emulateMedia({ colorScheme: run.colorScheme });
-        await page.goto("/");
-
+        await openReadyArticle(page, "Keyboard navigation fixture", "Keyboard navigation fixture.");
         await activateWithKeyboard(page, page.getByRole("button", { name: "Settings" }));
         for (const section of ["General", "Key bindings", "AI", "Publishing", "Data & backups"])
             await activateWithKeyboard(page, page.getByRole("button", { name: section }));

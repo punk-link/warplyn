@@ -145,6 +145,19 @@
     ],
     "scenarios": [
         {
+            "id": "editorial-workflows.translation-language-clarification",
+            "title": "Inferred translation guidance permits asking for a target language",
+            "capabilityIds": ["editorial-workflows.assistant-foundation"],
+            "preconditions": ["An ordinary conversation request loads the translation Skill without a bound target language."],
+            "event": "The Assistant asks which language the Author wants before starting generation.",
+            "expected": ["The clarification persists as a completed conversational reply without an artifact or an Article change."],
+            "forbidden": ["Treating the clarification as invalid output, or relaxing artifact completion for explicit Skills or started operations."],
+            "evidence": {
+                "kind": "automated",
+                "path": "packages/server/src/test-support/assistant-evaluation/assistant-evaluation.test.ts"
+            }
+        },
+        {
             "id": "editorial-workflows.assistant-alternatives",
             "title": "Assistant prepares alternative wording without accepting edits",
             "capabilityIds": ["editorial-workflows.article-alternatives"],

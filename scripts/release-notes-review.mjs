@@ -11,6 +11,7 @@ import { reviewReleaseTestChanges } from "./explain-test-changes.mjs";
 import { runReleaseStep } from "./release-progress.mjs";
 import { assertReleaseWorktree } from "./release-worktree.mjs";
 import { ReleaseNotesStaleError } from "./release-notes-stale-error.mjs";
+import { reviewAssistantEvaluation } from "./assistant-evaluation-release.mjs";
 
 
 export { assertReleaseWorktree } from "./release-worktree.mjs";
@@ -39,7 +40,7 @@ async function approveRelease(question) {
 
 export async function reviewReleaseNotes({ version, previousTag, manual = false, cwd = process.cwd() },
     { releases = publishedReleases, generate, approve = approveRelease, print = console.log,
-        reviewTests = reviewReleaseTestChanges } = {}) {
+        reviewTests = reviewReleaseTestChanges, reviewAssistant = reviewAssistantEvaluation } = {}) {
     assertReleaseWorktree(version, cwd);
     const path = join(cwd, "release-notes", `${version}.json`);
     const prepare = (replace = false) => prepareReviewNotes({ version, previousTag, cwd, manual, replace },
@@ -62,6 +63,7 @@ export async function reviewReleaseNotes({ version, previousTag, manual = false,
 
         const { record, candidate, original, releaseVersion, body } = draft;
         await runReleaseStep("Reviewing test changes", () => reviewTests(record, { cwd, manual, print }), print);
+        await runReleaseStep("Reviewing Assistant evaluation", () => reviewAssistant(record, { cwd, manual, print }), print);
         print(`\nRelease v${releaseVersion}\n\n${body}\n\nSecurity: ${record.security ? record.securityReason : "ordinary release"}\n`);
         if (record.security && !releaseVersion.includes("-preview."))
             print("Security update warning: installed versions before 0.8.0 cannot recognize stable security releases. " +

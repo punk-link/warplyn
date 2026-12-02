@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { defaultGeneralSettings, type AssistantMessage, type AssistantRequestInput } from "@skladno/shared";
 
 
@@ -17,7 +17,9 @@ test("parallel translations become stale after a source edit and refresh preserv
     const translationsPattern = /Translations/;
     await page.getByRole("tab", { name: translationsPattern }).click();
     await page.getByRole("button", { name: "New translation…", exact: true }).click();
+    const initialTranslations = ["Spanish", "German"].map((language) => waitForTranslationCompletion(page, language));
     await page.getByRole("dialog").getByRole("button", { name: "Translate to 2 languages", exact: true }).click();
+    await Promise.all(initialTranslations);
     await expect(page.getByRole("tab", { name: "Spanish", exact: true })).toBeVisible();
     await expect(page.getByRole("tab", { name: "German", exact: true })).toBeVisible();
     const translationSpanishPattern = /Translate text\s*in Spanish$/;
@@ -120,7 +122,9 @@ test("same-Revision translations survive reload and exact-result rejection", asy
     expect(requests).toHaveLength(0);
     for (let attempt = 0; attempt < 2; attempt += 1) {
         await page.getByRole("button", { name: "New translation…", exact: true }).click();
+        const completedTranslation = waitForTranslationCompletion(page, "Spanish");
         await page.getByRole("dialog").getByRole("button", { name: "Generate Spanish translation", exact: true }).click();
+        await completedTranslation;
         await expect.poll(async () => {
             const messages: AssistantMessage[] = await (await page.request.get(`${service}/api/articles/${source.id}/assistant/messages`)).json();
             return messages.filter((message) => message.translation).length;
@@ -154,3 +158,16 @@ test("same-Revision translations survive reload and exact-result rejection", asy
     expect(remaining.find((message) => message.editorialArtifactId === firstId)?.status).toBe("rejected");
     expect(remaining.find((message) => message.editorialArtifactId === results[1]?.editorialArtifactId)?.status).toBe("completed");
 });
+
+
+async function waitForTranslationCompletion(page: Page, language: string): Promise<void> {
+    const response = await page.waitForResponse((response) => {
+        if (!response.url().endsWith("/assistant/requests") || response.request().method() !== "POST")
+            return false;
+
+        const input: unknown = response.request().postDataJSON();
+        return input !== null && typeof input === "object" && "targetLanguage" in input && input.targetLanguage === language;
+    });
+    expect(response.status()).toBe(200);
+    expect(await response.finished()).toBeNull();
+}
