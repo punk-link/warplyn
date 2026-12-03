@@ -1,47 +1,56 @@
 ---
 prev: false
-description: "Install Warplyn, use the Editorial Assistant, configure AI providers, and protect your writing with backups and recovery guides."
+description: "Install Warplyn, review your first AI edits, and build a personal editorial workflow with reusable guidance."
 ---
 
 # Warplyn user guide
 
-Warplyn gives you a local-first workspace for developing and refining *Articles*, from early drafts through review and revision. Use this guide to install the app, learn how to write and review Articles, and find the settings you need.
+Warplyn is a writing workspace with optional AI assistance. Start with your own text, review a proposed change, then save the guidance you want to use again.
 
-## Installation
+## Discover Warplyn
 
+- [Compare writing workflows and a dated cost example](choosing-a-writing-workflow.md)
+
+New to Warplyn? See [what the workspace helps you do](https://warplyn.com/) and [what is free](https://warplyn.com/plans.html). Read [what to expect](what-to-expect.md) for supported writing, AI limits, and local storage.
+
+Warplyn uses Markdown-oriented formatting. You can import Markdown, HTML, DOCX, and RTF files with basic text formatting. Page layout, fonts, images, and complex features may be simplified or omitted. Check the [formatting and import limits](article-files.md#load-from-file) before moving existing writing.
+
+## Get started
+
+- [Get your first useful revision](getting-started.md)
 - [Install Warplyn](installation.md)
+- [Write without AI](getting-started.md#start-without-ai)
+- [Connect AI assistance](providers.md)
+- [Understand provider costs](provider-costs.md)
+- [Spend less on AI editing](reduce-ai-costs.md)
+- [Revise an Article and review every change](revise-an-article-with-ai.md)
 - [Moving from Skladno](migration.md)
 
-## Guides
+## Work on your writing
 
-- [Revise an Article with AI and review every change](revise-an-article-with-ai.md)
-- [Writing and organizing Articles](writing-and-articles.md)
-- [Editor notes: keep guidance beside a passage](writing-and-articles.md#keep-passage-guidance-in-editor-notes)
-- [Article files](article-files.md)
-- [Editorial Assistant](editorial-assistant.md)
-- [Reviewing Articles](reviewing-articles.md)
-- [Fact Check](fact-checking.md)
-- [Translations](translations.md)
+- [Write and organize Articles](writing-and-articles.md)
+- [Move writing into or out of Warplyn](article-files.md)
+- [Ask the Editorial Assistant for help](editorial-assistant.md)
+- [Review changes and recover earlier work](reviewing-articles.md)
+- [Check factual claims and sources](fact-checking.md)
+- [Check IT terminology](built-in-skills/check-technical-terms.md)
+- [Prepare linked translations](translations.md)
 
-## Style Profile
+## Make Warplyn yours
 
-- [Style Profile](style-profile.md)
+- [Build a personal editorial workflow](personal-editor.md)
+- [Set voice and typography guidance in Style Profile](style-profile.md)
+- [Choose built-in Skills](built-in-skills/index.md)
+- [Create and manage reusable Skills](skills.md)
+- [Keep guidance beside a passage](writing-and-articles.md#keep-passage-guidance-in-editor-notes)
 
-## Skills
+## Reference and recovery
 
-- [Built-in Skills](built-in-skills/index.md)
-- [Create and manage Skills](skills.md)
-
-## Settings
-
+- [Application settings](application-settings.md)
 - [AI providers and models](providers.md)
 - [AI provider costs](provider-costs.md)
-- [Application settings](application-settings.md)
 - [Backups and recovery](backups-and-recovery.md)
 - [Desktop update recovery](update-recovery.md)
 - [Share diagnostic and usage data](telemetry.md)
-
-## Reference
-
 - [Request access to or deletion of your data](data-request.md)
 - [Glossary](glossary.md)

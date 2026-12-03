@@ -27,6 +27,8 @@ Check that the connection is **Active**, the saved key is valid or the environme
 
 ## Choose providers and models
 
+For everyday *Article* writing and revision, we recommend starting with GPT-6 Luna or a similarly affordable, fast, capable model from your preferred provider. Try it on your own writing before choosing a more expensive model. Check that the model supports the operation you need.
+
 Warplyn supports OpenAI, OpenCode Zen, Anthropic, Google Gemini API, xAI Grok, and DeepSeek. OpenCode Zen also offers models from other vendors in its catalog.
 
 In **Settings** → **AI assistant**, select **Refresh available models**, then choose a **Default model**. To use a different model for a particular *Skill*, choose it under **Models for specific tasks**. Choose **Use default model** to leave a task on the default.
@@ -46,3 +48,5 @@ Available Editorial Operations vary by model. Some models do not support sourced
 The **App model** handles short helper tasks, such as *Proposal* summaries, titles, and determining what you’re asking the Assistant to do. If you leave it unset, Warplyn uses the Default model.
 
 Choose an efficient, lower-cost text model. **GPT-6 Luna** is one OpenAI option for these focused tasks ([model details](https://developers.openai.com/api/docs/models/gpt-6-luna)). With another provider, choose a comparable model. If the results are not good enough, try a stronger model.
+
+After setup, [review your first proposed revision](getting-started.md#ask-for-one-focused-revision).

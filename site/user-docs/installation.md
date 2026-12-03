@@ -1,5 +1,11 @@
 ---
 description: "Install Warplyn on Windows or Linux using Debian or AppImage packages, then set up the writing workspace."
+prev:
+  text: "Get your first useful revision"
+  link: "/getting-started"
+next:
+  text: "Revise an Article with AI"
+  link: "/revise-an-article-with-ai"
 ---
 
 # Install Warplyn
@@ -66,6 +72,8 @@ StartupWMClass=Warplyn
 The menu entry keeps working because in-app updates replace the image at the same path. To add Warplyn's icon, run `./Warplyn.AppImage --appimage-extract warplyn.png` beside the image, keep the extracted PNG somewhere permanent, and add `Icon=` followed by its full path to the launcher file.
 
 ## After installation
+
+For a first session on your own writing, follow [Get your first useful revision](getting-started.md). You can begin without AI.
 
 To use AI features, add a provider connection in **Settings** → **AI assistant**. Choose a **Backup folder** in **Settings** → **Data & backups** to protect your *Articles*.
 

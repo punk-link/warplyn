@@ -28,10 +28,12 @@
   <url><loc>https://warplyn.com/docs/data-request.html</loc></url>
   <url><loc>https://warplyn.com/docs/editorial-assistant.html</loc></url>
   <url><loc>https://warplyn.com/docs/fact-checking.html</loc></url>
+  <url><loc>https://warplyn.com/docs/getting-started.html</loc></url>
   <url><loc>https://warplyn.com/docs/glossary.html</loc></url>
   <url><loc>https://warplyn.com/docs/index.html</loc></url>
   <url><loc>https://warplyn.com/docs/installation.html</loc></url>
   <url><loc>https://warplyn.com/docs/migration.html</loc></url>
+  <url><loc>https://warplyn.com/docs/personal-editor.html</loc></url>
   <url><loc>https://warplyn.com/docs/provider-costs.html</loc></url>
   <url><loc>https://warplyn.com/docs/providers.html</loc></url>
   <url><loc>https://warplyn.com/docs/reviewing-articles.html</loc></url>
@@ -40,6 +42,7 @@
   <url><loc>https://warplyn.com/docs/style-profile.html</loc></url>
   <url><loc>https://warplyn.com/docs/telemetry.html</loc></url>
   <url><loc>https://warplyn.com/docs/translations.html</loc></url>
+  <url><loc>https://warplyn.com/docs/what-to-expect.html</loc></url>
   <url><loc>https://warplyn.com/docs/update-recovery.html</loc></url>
   <url><loc>https://warplyn.com/docs/writing-and-articles.html</loc></url>
   <url><loc>https://warplyn.com/docs/built-in-skills/check-facts.html</loc></url>
@@ -352,4 +355,6 @@
   <url><loc>https://warplyn.com/docs/zh-CN/built-in-skills/skill-creator.html</loc></url>
   <url><loc>https://warplyn.com/docs/zh-CN/built-in-skills/translate-text.html</loc></url>
   <url><loc>https://warplyn.com/docs/zh-CN/built-in-skills/turn-ideas-into-a-draft.html</loc></url>
+  <url><loc>https://warplyn.com/docs/choosing-a-writing-workflow.html</loc></url>
+  <url><loc>https://warplyn.com/docs/reduce-ai-costs.html</loc></url>
 </urlset>

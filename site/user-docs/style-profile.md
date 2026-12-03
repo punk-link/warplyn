@@ -1,8 +1,16 @@
 ---
 description: "Build a local Style Profile from your writing and manage rules for voice and typography."
+prev:
+  text: "Build a personal editorial workflow"
+  link: "/personal-editor"
+next:
+  text: "Create and manage Skills"
+  link: "/skills"
 ---
 
 # Style Profile
+
+For an example combining voice guidance with reusable tasks and passage notes, see [Build a personal editorial workflow](personal-editor.md).
 
 Use **Style Profile** to give the Assistant examples of your writing and reusable guidance. Your samples stay on this device. They do not become part of an *Article* or *Revision*.
 

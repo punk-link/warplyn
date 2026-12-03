@@ -1,5 +1,11 @@
 ---
 description: "Revise an Article with AI in Warplyn: focus a request, compare proposed edits, apply selected changes, and keep earlier Revisions available."
+prev:
+  text: "Install Warplyn"
+  link: "/installation"
+next:
+  text: "What to expect from Warplyn"
+  link: "/what-to-expect"
 ---
 
 # Revise an Article with AI and review every change
@@ -43,3 +49,5 @@ AI revisions can miss your intent or change details you wanted to preserve. Revi
 ## Try it with your writing
 
 [Download Warplyn](https://github.com/punk-link/warplyn/releases/latest), follow the [installation guide](installation.md), and connect a supported [AI provider](providers.md). Windows installers are unsigned; the installation guide explains the warning you may see.
+
+Next, [save guidance for recurring work](personal-editor.md), or return to [Getting Started](getting-started.md).

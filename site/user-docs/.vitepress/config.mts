@@ -38,6 +38,15 @@ export default defineConfig({
         ],
         sidebar: [
             {
+                text: "Getting started",
+                items: [
+                    { text: "Get your first useful revision", link: "/getting-started" },
+                    { text: "Install Warplyn", link: "/installation" },
+                    { text: "Revise an Article with AI", link: "/revise-an-article-with-ai" },
+                    { text: "What to expect from Warplyn", link: "/what-to-expect" },
+                ],
+            },
+            {
                 text: "Installation",
                 items: [
                     { text: "Install Warplyn", link: "/installation" },
@@ -57,8 +66,9 @@ export default defineConfig({
                 ],
             },
             {
-                text: "Style Profile",
+                text: "Personal editorial workflow",
                 items: [
+                    { text: "Build a personal editorial workflow", link: "/personal-editor" },
                     { text: "Style Profile", link: "/style-profile" },
                 ],
             },
@@ -83,6 +93,8 @@ export default defineConfig({
                 items: [
                     { text: "AI providers and models", link: "/providers" },
                     { text: "AI provider costs", link: "/provider-costs" },
+                      { text: "Spend less on AI editing", link: "/reduce-ai-costs" },
+                      { text: "Compare writing workflows", link: "/choosing-a-writing-workflow" },
                     { text: "Application settings", link: "/application-settings" },
                     { text: "Backups and recovery", link: "/backups-and-recovery" },
                     { text: "Update recovery", link: "/update-recovery" },
