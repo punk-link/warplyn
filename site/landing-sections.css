@@ -43,6 +43,23 @@
   color: var(--teal-dark);
   font: 24px/1.4 var(--serif);
 }
+.guidance-evidence {
+  grid-column: 1 / -1;
+  width: min(100%, 768px);
+  margin: 24px auto 0;
+}
+.guidance-evidence a {
+  display: block;
+  cursor: zoom-in;
+}
+.guidance-evidence img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.guidance-evidence figcaption {
+  padding-top: 8px;
+}
 .editorial-landing .writing-audience {
   padding-block: 80px;
   border-block: 1px solid var(--line);

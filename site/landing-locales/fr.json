@@ -1,4 +1,6 @@
 {
+  "revisionHistoryScreenshot": "Révisions enregistrées dans Warplyn.",
+  "editorNoteScreenshot": "Notes éditoriales dans Warplyn, avec des consignes liées à un passage sélectionné.",
   "exampleOriginalNew": "Utiliser des agents rend les processus actuels de développement logiciel dénués de sens.",
   "exampleProposedNew": "Utiliser des agents <ins>nous oblige à repenser</ins> les processus actuels de développement logiciel.",
   "exampleOriginalLabel": "AUTEUR · BROUILLON ORIGINAL",

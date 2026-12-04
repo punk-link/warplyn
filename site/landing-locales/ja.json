@@ -1,4 +1,6 @@
 {
+  "revisionHistoryScreenshot": "Warplynに保存された改訂履歴。",
+  "editorNoteScreenshot": "Warplynの編集メモ。選択した文章に指針が紐づいています。",
   "exampleOriginalNew": "エージェントの利用は、既存のソフトウェア開発プロセスを無意味にする。",
   "exampleProposedNew": "エージェントの利用は、既存のソフトウェア開発プロセスを<ins>見直すことを求める</ins>。",
   "exampleOriginalLabel": "著者 · 元の下書き",

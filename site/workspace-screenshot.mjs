@@ -1,8 +1,10 @@
-const figure = document.querySelector(".workspace-evidence");
-const trigger = figure?.querySelector("a");
 const dialog = document.querySelector(".screenshot-dialog");
-if (figure && window.matchMedia && !window.CSS?.supports("animation-timeline: view()"))
-    enableScrollFallback(figure);
+const previewImage = dialog?.querySelector("img");
+const viewport = dialog?.querySelector(".screenshot-viewport");
+let openedFrom;
+if (window.matchMedia && !window.CSS?.supports("animation-timeline: view()"))
+    for (const screenshot of document.querySelectorAll(".workspace-evidence, .guidance-evidence, .revision-evidence"))
+        enableScrollFallback(screenshot);
 
 
 function enableScrollFallback(screenshot) {
@@ -30,14 +32,37 @@ function enableScrollFallback(screenshot) {
 }
 
 
-if (trigger && typeof dialog?.showModal === "function") {
-    trigger.setAttribute("aria-haspopup", "dialog");
-    trigger.addEventListener("click", (event) => {
-        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
-            return;
+if (previewImage && viewport && typeof dialog?.showModal === "function") {
+    const links = document.querySelectorAll(".workspace-evidence > a, .guidance-evidence > a, .revision-evidence > a");
+    for (const link of links) {
+        const image = link.querySelector("img");
+        if (!image)
+            continue;
 
-        event.preventDefault();
-        dialog.showModal();
-    });
-    dialog.addEventListener("close", () => trigger.focus({ preventScroll: true }));
+        link.setAttribute("aria-haspopup", "dialog");
+        link.addEventListener("click", (event) => {
+            if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+                return;
+
+            event.preventDefault();
+            openedFrom = link;
+            showScreenshot(link, image);
+        });
+    }
+
+    dialog.addEventListener("close", () => openedFrom?.focus({ preventScroll: true }));
+}
+
+
+function showScreenshot(link, image) {
+    previewImage.src = link.href;
+    previewImage.alt = image.alt;
+    previewImage.width = image.naturalWidth || image.width;
+    previewImage.height = image.naturalHeight || image.height;
+    dialog.style.setProperty("--screenshot-width", `${previewImage.width}px`);
+    dialog.setAttribute("aria-label", image.alt);
+    viewport.setAttribute("aria-label", image.alt);
+    viewport.scrollTop = 0;
+    viewport.scrollLeft = 0;
+    dialog.showModal();
 }

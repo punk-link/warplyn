@@ -66,6 +66,13 @@
   </head>
   <body class="editorial-landing">
     <svg class="icon-sprite" aria-hidden="true" focusable="false">
+      <!-- Normalize the app glyphs to an 18px drawn height inside each 24px slot. -->
+      <symbol id="capability-draft" viewBox="0.67 0.67 22.67 22.67"><path vector-effect="non-scaling-stroke" d="M6.5 3.5h7l4 4v13h-11zM13.5 3.5v4h4M8.5 12h7M8.5 15.5h7" /></symbol>
+      <symbol id="capability-revise" viewBox="2.25 1.83 19.63 19.63"><path vector-effect="non-scaling-stroke" d="m5 19 3.2-.8L18.5 7.9a2.1 2.1 0 0 0-3-3L5.2 15.2zM13.8 6.6l3 3" /></symbol>
+      <symbol id="capability-check" viewBox="3.21 3.21 18.33 18.33"><circle vector-effect="non-scaling-stroke" cx="11" cy="11" r="5.5" /><path vector-effect="non-scaling-stroke" d="m15.25 15.25 4 4" /></symbol>
+      <symbol id="capability-translate" viewBox="-0.63 -0.63 25.25 25.25"><path vector-effect="non-scaling-stroke" d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1M14 11a5 5 0 0 0-7.1-.1l-2 2A5 5 0 0 0 12 20l1.1-1.1" /></symbol>
+      <symbol id="capability-history" viewBox="0 0 24 24"><path vector-effect="non-scaling-stroke" d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" /></symbol>
+      <symbol id="capability-publish" viewBox="0 0 24 24"><path vector-effect="non-scaling-stroke" d="M5 3h9l5 5v13H5zM14 3v5h5M12 11v7m-3-3 3 3 3-3" /></symbol>
       <symbol
         id="download-icon"
         viewBox="0 0 24 24"
@@ -238,7 +245,7 @@
         </div>
         <div class="feature-grid">
           <article class="feature-card feature-card-draft">
-            <h3>Find a starting point</h3>
+            <h3><svg class="capability-icon" aria-hidden="true" focusable="false"><use href="#capability-draft" /></svg><span>Find a starting point</span></h3>
             <p>Bring points, a premise, or an outline. Ask the Assistant to help shape them into a draft you can develop.</p>
             <a
               href="/docs/editorial-assistant.html"
@@ -246,7 +253,7 @@
             >
           </article>
           <article class="feature-card feature-card-revise">
-            <h3>Make your meaning clearer</h3>
+            <h3><svg class="capability-icon" aria-hidden="true" focusable="false"><use href="#capability-revise" /></svg><span>Make your meaning clearer</span></h3>
             <p>Work on flow, structure, or style. Compare proposed wording and apply the changes you choose.</p>
             <a
               href="/docs/reviewing-articles.html"
@@ -258,7 +265,7 @@
             </div>
           </article>
           <article class="feature-card feature-card-check">
-            <h3>Look closer at claims</h3>
+            <h3><svg class="capability-icon" aria-hidden="true" focusable="false"><use href="#capability-check" /></svg><span>Look closer at claims</span></h3>
             <p>
               Get sourced Findings to help you assess claims. Fact checks are
               advice, not a guarantee of accuracy.
@@ -269,7 +276,7 @@
             >
           </article>
           <article class="feature-card feature-card-translate">
-            <h3>Reach another reader</h3>
+            <h3><svg class="capability-icon" aria-hidden="true" focusable="false"><use href="#capability-translate" /></svg><span>Reach another reader</span></h3>
             <p>
               Prepare a translation as a separate linked Article. Your original
               stays intact while you review it.
@@ -280,18 +287,28 @@
             >
           </article>
           <article class="feature-card feature-card-remember">
-            <h3>Keep the whole story</h3>
+            <div class="history-copy">
+            <h3><svg class="capability-icon" aria-hidden="true" focusable="false"><use href="#capability-history" /></svg><span>Keep the whole story</span></h3>
             <p>
               Save Revisions, return to earlier work, and keep the history that
               came after it. Drafts autosave as recovery checkpoints.
             </p>
             <a
+              class="text-link"
               href="/docs/backups-and-recovery.html"
               >Backups and recovery</a
             >
+            </div>
+            <figure class="revision-evidence">
+              <a href="/revision-history-detail.png">
+                <img src="/revision-history-detail.png" width="240" height="347" loading="lazy"
+                  alt="Saved Revisions in Warplyn." />
+              </a>
+              <figcaption class="fine-print" data-message="revisionHistoryScreenshot">Saved Revisions in Warplyn.</figcaption>
+            </figure>
           </article>
           <article class="feature-card feature-card-share">
-            <h3>Prepare to publish</h3>
+            <h3><svg class="capability-icon" aria-hidden="true" focusable="false"><use href="#capability-publish" /></svg><span>Prepare to publish</span></h3>
             <p>Check length guidance, then copy or export your writing to the platform you choose. You handle final publication.</p>
             <a href="/docs/article-files.html">Save your Article to a file</a>
           </article>
@@ -308,6 +325,13 @@
         <p class="guidance-example" data-message="guidanceExample">On the next Article, reuse the profile and Skill; add the word limit only to the selected passage.</p>
         <p class="guidance-caveat" data-message="guidanceCaveat">You choose the guidance Warplyn follows for your writing.</p>
         <a class="text-link" href="/docs/personal-editor.html">Make Warplyn yours</a>
+        <figure class="guidance-evidence">
+          <a href="/editor-note-detail.png">
+            <img src="/editor-note-detail.png" width="768" height="248" loading="lazy"
+              alt="Editor notes in Warplyn, with guidance attached to a selected passage." />
+          </a>
+          <figcaption class="fine-print" data-message="editorNoteScreenshot">Editor notes in Warplyn, with guidance attached to a selected passage.</figcaption>
+        </figure>
       </section>
 
       <section class="audience writing-audience section-wrap">
@@ -402,7 +426,11 @@
 
     <dialog class="screenshot-dialog" aria-label="Warplyn desktop workspace with an Article and an Editorial Assistant revision request.">
       <form method="dialog" class="screenshot-dialog-toolbar">
-        <button class="button button-small" autofocus type="submit" data-message="closeScreenshot">Close screenshot</button>
+        <button class="screenshot-close" autofocus type="submit" aria-label="Close screenshot">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
       </form>
       <div class="screenshot-viewport" role="region" tabindex="0" aria-label="Warplyn desktop workspace with an Article and an Editorial Assistant revision request.">
         <img src="/docs/images/editorial-assistant-example.png" width="2506" height="1571" loading="lazy"

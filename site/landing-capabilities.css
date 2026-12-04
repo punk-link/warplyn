@@ -6,6 +6,24 @@
 .editorial-landing .feature-card {
   min-width: 0;
 }
+.editorial-landing .features .feature-card h3 {
+  display: flex;
+  align-items: flex-start;
+  align-self: start;
+  gap: 12px;
+}
+.capability-icon {
+  flex: none;
+  margin-top: calc((1lh - 24px) / 2);
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--teal-dark);
+}
 .editorial-landing .features > .section-heading {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -96,7 +114,33 @@
 .feature-card-share > a {
   grid-column: 2;
 }
+.editorial-landing .feature-card-remember {
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+}
+.history-copy {
+  max-width: 52ch;
+}
+.revision-evidence {
+  width: min(100%, 240px);
+  margin: 0 auto;
+}
+.revision-evidence a {
+  display: block;
+  cursor: zoom-in;
+}
+.revision-evidence img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.revision-evidence figcaption {
+  padding-top: 8px;
+}
 @media (max-width: 800px) {
+  .revision-evidence {
+    margin-top: 24px;
+  }
   .editorial-landing .features > .section-heading {
     grid-template-columns: 1fr;
     gap: 16px;

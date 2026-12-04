@@ -18,7 +18,7 @@ try {
         for (const width of [1440, 768, 390, 320]) {
             await page.setViewportSize({ width, height: 900 });
             await page.goto(`http://site.test${path}`);
-            const links = await page.locator("main a:not(.button):not(.workspace-evidence a)").evaluateAll((anchors) =>
+            const links = await page.locator("main a:not(.button):not(:has(img))").evaluateAll((anchors) =>
                 anchors.filter((anchor) => !anchor.closest(".faq-list, .hero-ai-note")).map((anchor) => {
                     const style = globalThis.getComputedStyle(anchor);
                     return {
@@ -43,6 +43,27 @@ try {
             }
 
             assert.equal(await page.evaluate(() => globalThis.document.documentElement.scrollWidth > globalThis.innerWidth), false);
+            const icons = await page.locator(".capability-icon").evaluateAll((elements) => elements.map((icon) => {
+                const text = icon.parentElement.querySelector("span");
+                const range = globalThis.document.createRange();
+                range.selectNodeContents(text);
+                const firstLine = range.getClientRects()[0];
+                const slot = icon.getBoundingClientRect();
+                return {
+                    heading: text.textContent,
+                    width: slot.width,
+                    height: slot.height,
+                    drawnHeight: icon.querySelector("use").getBBox().height,
+                    offset: slot.y + slot.height / 2 - firstLine.y - firstLine.height / 2,
+                };
+            }));
+            for (const icon of icons) {
+                assert.equal(icon.width, 24);
+                assert.equal(icon.height, 24);
+                assert.ok(Math.abs(icon.drawnHeight - 18) < 0.1, `${icon.heading}: consistent drawn height`);
+                assert.ok(Math.abs(icon.offset) < 1.5, `${icon.heading}: aligned with the first text line at ${width}px`);
+            }
+
             const group = page.locator('.button-row:has(a[href*="load-from-file"])');
             if (await group.count()) {
                 const bounds = await group.locator("a").evaluateAll((anchors) => anchors.map((anchor) => {

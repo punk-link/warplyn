@@ -1,4 +1,6 @@
 {
+  "revisionHistoryScreenshot": "Gespeicherte Versionen in Warplyn.",
+  "editorNoteScreenshot": "Editornotizen in Warplyn mit Vorgaben zu einer ausgewählten Textstelle.",
   "exampleOriginalNew": "Der Einsatz von Agenten macht bestehende Softwareentwicklungsprozesse bedeutungslos.",
   "exampleProposedNew": "Der Einsatz von Agenten <ins>erfordert, dass wir</ins> bestehende Softwareentwicklungsprozesse <ins>überdenken</ins>.",
   "exampleOriginalLabel": "AUTOR · URSPRÜNGLICHER ENTWURF",

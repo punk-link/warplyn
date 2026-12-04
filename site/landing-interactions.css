@@ -21,7 +21,7 @@
   color: var(--teal-dark);
   font: 600 16px/1.5 var(--sans);
 }
-:is(.editorial-landing, .editorial-plans) main a:where(:not(.button):not(.workspace-evidence a)),
+:is(.editorial-landing, .editorial-plans) main a:where(:not(.button):not(:has(img))),
 :is(.editorial-landing, .editorial-plans) .footer-links a {
   text-decoration-line: underline;
   text-decoration-color: transparent;
@@ -31,7 +31,7 @@
     color 180ms ease,
     text-decoration-color 180ms ease;
 }
-:is(.editorial-landing, .editorial-plans) main a:where(:not(.button):not(.workspace-evidence a)):is(:hover, :focus-visible),
+:is(.editorial-landing, .editorial-plans) main a:where(:not(.button):not(:has(img))):is(:hover, :focus-visible),
 :is(.editorial-landing, .editorial-plans) .footer-links a:is(:hover, :focus-visible) {
   color: var(--teal-dark);
   text-decoration-color: currentColor;

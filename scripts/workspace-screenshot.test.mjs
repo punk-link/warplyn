@@ -8,7 +8,10 @@ const source = readFileSync(new URL("../site/workspace-screenshot.mjs", import.m
 
 function createPreview(supportsDialog = true, setup) {
     const dom = new JSDOM(
-        '<figure class="workspace-evidence"><a href="/image.png">Screenshot</a></figure><dialog class="screenshot-dialog"></dialog>',
+        `<figure class="workspace-evidence"><a href="/image.png"><img src="/image.png" alt="Workspace" width="2506" height="1571"></a></figure>
+        <figure class="guidance-evidence"><a href="/note.png"><img src="/note.png" alt="Editor note" width="768" height="248"></a></figure>
+        <figure class="revision-evidence"><a href="/history.png"><img src="/history.png" alt="Revision history" width="240" height="347"></a></figure>
+        <dialog class="screenshot-dialog"><div class="screenshot-viewport"><img></div></dialog>`,
         { runScripts: "outside-only" },
     );
     const { window } = dom;
@@ -45,34 +48,66 @@ test("unsupported dialogs leave the full-image link available", () => {
     preview.dom.window.close();
 });
 
-test("scroll fallback changes progress and responds to reduced-motion changes", () => {
-    let scheduled;
-    let motionChanged;
+
+test("every screenshot opens its own image and restores focus to its own link", () => {
+    const preview = createPreview();
+    const { window, dialog } = preview;
+    const image = dialog.querySelector("img");
+    const viewport = dialog.querySelector(".screenshot-viewport");
+    for (const link of window.document.querySelectorAll("figure a")) {
+        const thumbnail = link.querySelector("img");
+        viewport.scrollTop = 100;
+        viewport.scrollLeft = 200;
+        link.dispatchEvent(new window.MouseEvent("click", { button: 0, cancelable: true }));
+        assert.equal(image.getAttribute("src"), link.getAttribute("href"));
+        assert.equal(image.alt, thumbnail.alt);
+        assert.equal(dialog.getAttribute("aria-label"), thumbnail.alt);
+        assert.equal(viewport.getAttribute("aria-label"), thumbnail.alt);
+        assert.equal(dialog.style.getPropertyValue("--screenshot-width"), `${thumbnail.width}px`);
+        assert.equal(viewport.scrollTop, 0);
+        assert.equal(viewport.scrollLeft, 0);
+        dialog.dispatchEvent(new window.Event("close"));
+        assert.equal(window.document.activeElement, link);
+    }
+
+    preview.dom.window.close();
+});
+
+test("all screenshots follow scroll in both directions and respect reduced motion", () => {
+    const scheduled = [];
+    const motionChanged = [];
     const preference = {
         matches: false,
         addEventListener: (_name, callback) => {
-            motionChanged = callback;
+            motionChanged.push(callback);
         },
     };
-    const preview = createPreview(true, (window, figure) => {
+    const preview = createPreview(true, (window) => {
         window.CSS = { supports: () => false };
         window.matchMedia = () => preference;
         window.requestAnimationFrame = (callback) => {
-            scheduled = callback;
+            scheduled.push(callback);
             return 1;
         };
-        Object.defineProperty(figure, "offsetTop", { value: 1000 });
+        for (const screenshot of window.document.querySelectorAll("figure"))
+            Object.defineProperty(screenshot, "offsetTop", { value: 1000 });
+
         window.innerHeight = 1000;
     });
     assert.equal(preview.figure.style.getPropertyValue("--screenshot-progress"), "0");
     preview.window.scrollY = 1000;
     preview.window.dispatchEvent(new preview.window.Event("scroll"));
-    scheduled();
+    scheduled.splice(0).forEach((callback) => callback());
     assert.equal(preview.figure.style.getPropertyValue("--screenshot-progress"), "1");
     preview.window.scrollY = 0;
+    preview.window.dispatchEvent(new preview.window.Event("scroll"));
+    scheduled.splice(0).forEach((callback) => callback());
+    for (const screenshot of preview.window.document.querySelectorAll("figure"))
+        assert.equal(screenshot.style.getPropertyValue("--screenshot-progress"), "0");
+
     preference.matches = true;
-    motionChanged();
-    scheduled();
+    motionChanged.forEach((callback) => callback());
+    scheduled.splice(0).forEach((callback) => callback());
     assert.equal(preview.figure.style.getPropertyValue("--screenshot-progress"), "1");
     preview.dom.window.close();
 });

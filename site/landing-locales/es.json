@@ -1,4 +1,6 @@
 {
+  "revisionHistoryScreenshot": "Revisiones guardadas en Warplyn.",
+  "editorNoteScreenshot": "Notas del editor en Warplyn, con indicaciones vinculadas a un pasaje seleccionado.",
   "exampleOriginalNew": "Usar agentes hace que los procesos actuales de desarrollo de software carezcan de sentido.",
   "exampleProposedNew": "Usar agentes <ins>requiere replantear</ins> los procesos actuales de desarrollo de software.",
   "exampleOriginalLabel": "AUTOR · BORRADOR ORIGINAL",
