@@ -1,0 +1,15 @@
+:is(.editorial-landing, .editorial-plans) main {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+:is(.editorial-landing, .editorial-plans) main::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/paper-texture.jpg") repeat;
+  background-size: 640px 640px;
+  opacity: 0.4;
+  pointer-events: none;
+}

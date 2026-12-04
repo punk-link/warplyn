@@ -33,6 +33,7 @@
     />
     <link rel="stylesheet" href="/tokens.css" />
     <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/public-page-surface.css" />
     <link rel="stylesheet" href="/plans-editorial.css" />
     <link rel="stylesheet" href="/closing-wordmark.css" />
     <link rel="stylesheet" href="/site-disclosure.css" />
@@ -134,7 +135,6 @@
 
     <main class="plans-page">
       <section class="plans-hero section-wrap">
-        <p class="eyebrow">OPEN SOURCE. NO WARPLYN ACCOUNT REQUIRED</p>
         <h1>The workspace is free.<br /><em>AI costs are separate.</em></h1>
         <p class="lede">
           Everything currently in Warplyn is free to use. Warplyn will always remain open source under the MIT License. Features offered for free will stay free; optional extras may be paid.
@@ -150,39 +150,44 @@
           </div>
           <p>All current app features. No Warplyn subscription required.</p>
           <ul>
-            <li>Writing workspace: organize Articles, recover Draft checkpoints, and keep Revision history.</li>
-            <li>Editorial control: compare proposed wording, decide on changes, and apply accepted text as a new Revision.</li>
-            <li>Personal guidance: configure Style Profile and save passage-specific Editor notes.</li>
-            <li>Reusable workflows: use built-in Skills or create your own editorial instructions.</li>
-            <li>Editorial tools: request revisions, style feedback, sourced Fact Checks, IT terminology checks, and linked translations with a compatible connected model.</li>
-            <li>Local ownership: keep your workspace on your computer, create backups, and use the open-source code under the MIT License.</li>
-            <li>Model choice: connect supported providers and choose models for your work. Provider usage is billed separately when applicable.</li>
+            <li data-message="planWriting"><strong>Writing workspace</strong><span>organize Articles, recover Draft checkpoints, and keep Revision history.</span></li>
+            <li data-message="planControl"><strong>Editorial control</strong><span>compare proposed wording, decide on changes, and apply accepted text as a new Revision.</span></li>
+            <li data-message="planGuidance"><strong>Personal guidance</strong><span>configure Style Profile and save passage-specific Editor notes.</span></li>
+            <li data-message="planSkills"><strong>Reusable workflows</strong><span>use built-in Skills or create your own editorial instructions.</span></li>
+            <li data-message="planTools"><strong>Editorial tools</strong><span>request revisions, style feedback, sourced Fact Checks, IT terminology checks, and linked translations with a compatible connected model.</span></li>
+            <li data-message="planLocal"><strong>Local ownership</strong><span>keep your workspace on your computer, create backups, and use the open-source code under the MIT License.</span></li>
+            <li data-message="planModels"><strong>Model choice</strong><span>connect supported providers and choose models for your work. Provider usage is billed separately when applicable.</span></li>
             <li data-message="interfaceLanguages">Interface available in English and 10 more languages</li>
           </ul>
-          <p class="button-row"><a class="text-link" href="/docs/getting-started.html#start-without-ai">Start writing</a><a class="text-link" href="/docs/providers.html">Set up AI assistance</a></p>
-          <a
-            class="button"
-            href="https://github.com/punk-link/warplyn/releases/latest"
-            >Download Warplyn <svg class="action-icon" aria-hidden="true" focusable="false"><use href="#download-icon" /></svg></a
-          >
-          <small class="platform-note"
-            >Windows and Linux · Downloads on GitHub</small
-          >
+          <div class="button-row plans-actions">
+            <a
+              class="button"
+              href="https://github.com/punk-link/warplyn/releases/latest"
+              >Download Warplyn <svg class="action-icon" aria-hidden="true" focusable="false"><use href="#download-icon" /></svg></a
+            >
+            <a class="text-link" href="/docs/getting-started.html#start-without-ai">Start writing</a>
+            <a class="text-link" href="/docs/providers.html">Set up AI assistance</a>
+          </div>
+          <div class="plans-download-notes">
+            <small class="platform-note" data-message="plansDownloadNote">Windows and Linux · No Warplyn account required</small>
+          </div>
         </article>
         <aside class="provider-cost-card">
           <h2>Your provider sets its own prices.</h2>
-          <p>AI assistance is optional. To use it, you need internet access, a supported provider account with API access, an API key, and a compatible model. An API key lets Warplyn send requests through your provider account. Keep it private.</p>
-          <p>The provider may charge for requests. You pay the provider, not Warplyn. Costs depend on the model, the text and context sent, and the output returned. Check current API terms and usage in your provider account before you begin.</p>
-          <p data-message="firstExperiment">Before your first AI request, configure any budget controls available in your provider account. Try one passage, then inspect provider usage before sending larger requests.</p>
-          <p><a class="text-link" href="/docs/providers.html">Connect a provider</a></p>
-          <a class="text-link"
-            href="/docs/provider-costs.html"
-            >How provider costs work</a
-          >
-          <h3 data-message="usageTitle">Pay for the AI you use.</h3>
-          <p data-message="usageBody">With a usage-priced provider, occasional revisions can cost less than a monthly writing subscription. Costs depend on model choice, text and context, and request frequency. Heavy use or expensive models can cost more. You configure the provider account and monitor usage. Potential savings come from usage pricing, model choice, and no Warplyn subscription, not the API key itself.</p>
-          <a class="text-link" href="/docs/choosing-a-writing-workflow.html" data-message="usageGuide">See a dated cost example and compare workflows</a>
+          <p data-message="providerNeedsNew">Connect a supported AI provider with your API key and choose a model that suits your writing.</p>
+          <p data-message="providerChargesNew">AI usage is billed directly through your provider account. Warplyn’s editorial tools are included for free.</p>
+          <div class="button-row">
+            <a class="text-link" href="/docs/providers.html">Connect a provider</a>
+            <a class="text-link" href="/docs/provider-costs.html">How provider costs work</a>
+          </div>
         </aside>
+      </section>
+      <section class="plans-usage section-wrap">
+        <h2 data-message="usageTitle">Pay for the AI you use.</h2>
+        <div>
+          <p data-message="usageBody">Choose a usage-priced provider and pay as you go. An affordable model can cover everyday writing and revision needs for less than a monthly writing subscription.</p>
+          <a class="text-link" href="/docs/choosing-a-writing-workflow.html" data-message="usageGuide">See a dated cost example and compare workflows</a>
+        </div>
       </section>
       <section class="plans-faq section-wrap">
         <div class="section-heading">
@@ -245,13 +250,13 @@
         <div class="section-wrap">
           <h2>Start with your writing.</h2>
           <p>Begin without AI, or connect a provider when you want editorial help. The first-session guide takes you from installation to reviewing a proposed change.</p>
-          <p><a class="text-link" href="/docs/getting-started.html">Get started</a></p>
           <div class="button-row">
             <a
               class="button button-light"
               href="https://github.com/punk-link/warplyn/releases/latest"
               >Download Warplyn <svg class="action-icon" aria-hidden="true" focusable="false"><use href="#download-icon" /></svg></a
-            ><a class="cta-link" href="/docs/installation.html" data-message="plansBackHome"
+            ><a class="text-link" href="/docs/getting-started.html">Get started</a>
+            <a class="cta-link" href="/docs/installation.html" data-message="plansBackHome"
               >Read the installation guide</a
             >
           </div>

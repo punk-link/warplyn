@@ -913,7 +913,7 @@ p {
   font-size: 18px;
   font-weight: 400;
 }
-.faq-list details[open] summary::after {
+.faq-list details:not(.site-disclosure)[open] summary::after {
   content: "−";
 }
 .faq-list p {

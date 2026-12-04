@@ -36,7 +36,7 @@ Vary composition by reader question, rather than giving every section a heading,
 
 Use space to group related content, not to give every supporting sentence its own emphasis. A colored section already supplies a boundary; do not add a redundant divider immediately before it. The problem section keeps its upper rule but has no lower rule before the tinted editing example.
 
-Plans uses the same visual language with its own composition: a bold introduction, a larger free-offering area beside the provider-cost explanation, a centered FAQ heading, and a centered closing download section. Preserve pricing, licensing, provider-cost distinctions, and all FAQ answers when restyling.
+Plans uses the same visual language with its own composition: a bold introduction, a tinted free-offering area beside the open provider-cost explanation, a separate usage-comparison row, a centered FAQ heading, and a centered closing download section. Keep included features as a compact marked list, with bold inline labels and hanging continuation lines. Keep Download, Start writing, and AI setup together in one wrapping action group. Place one short platform/account note below the complete group; keep interface-language availability in the feature list. Use quiet sentence-case type, not an uppercase section label. The assurance belongs to the download, not in the gap between the introduction and pricing. The closing download and guide links share one action group. Preserve pricing, licensing, provider-cost distinctions, and all FAQ answers when restyling.
 
 ### Hero and product evidence
 
@@ -99,7 +99,7 @@ Current sizing references are 64–104px for the desktop landing masthead, 40–
 
 Use shared color tokens. The title uses the dark brand role, currently `--color-brand-hover`, rather than a new teal value. Keep body text in ink or readable muted colors. Reserve diff colors for actual additions and removals. Verify contrast whenever a color changes.
 
-The landing's open background uses a faint, static paper texture to give the page material without adding more containers. Keep it behind the main content, non-interactive, and quiet enough for normal text contrast. Solid tinted sections cover the texture and retain their role as section boundaries.
+Landing and Plans share a faint, static paper texture to give open backgrounds material without adding more containers. Keep it behind the main content, non-interactive, and quiet enough for normal text contrast. Solid tinted sections cover the texture and retain their role as section boundaries. Clip horizontal decorative overflow so screenshot entrances and the closing wordmark do not widen the page on narrow screens.
 
 ## Links, buttons, and disclosure
 
@@ -141,6 +141,7 @@ The numeric motion values are the current baseline. Adjust them through visual r
 | Personal guidance, audience fit, and workflow comparison | [supporting-section styles](../../../site/landing-sections.css) |
 | Privacy, providers, and closing layout | [closing styles](../../../site/landing-closing.css) |
 | Shared decorative closing title | [wordmark styles](../../../site/closing-wordmark.css) |
+| Shared paper background and decorative overflow | [public-page surface styles](../../../site/public-page-surface.css) |
 | Shared link and button feedback | [interaction styles](../../../site/landing-interactions.css) |
 | Screenshot motion and enlargement | [screenshot styles](../../../site/workspace-screenshot.css), [screenshot behavior](../../../site/workspace-screenshot.mjs) |
 | Plans composition | [Plans styles](../../../site/plans-editorial.css) |

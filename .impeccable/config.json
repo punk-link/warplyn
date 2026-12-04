@@ -8,6 +8,24 @@
         "value": "inter",
         "createdAt": "2026-12-04T14:47:55.174Z",
         "reason": "Agent: public-site-design.md explicitly preserves the established serif and sans-serif roles; Inter is the existing UI font, not a new font choice."
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "site/plans.html"
+        ],
+        "createdAt": "2026-12-04T19:53:33.339Z",
+        "reason": "The only failing text is the intentionally faint aria-hidden closing wordmark. Real text uses readable ink/brand colors; the platform note and price qualifier use ink on the tinted panel. Recheck foreground contrast when changing colors."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/plans.html"
+        ],
+        "createdAt": "2026-12-04T19:54:32.351Z",
+        "reason": "Rendered review at 1440, 768, 390 and 320px confirms plans-usage has 32px top padding via padding-block. FAQ summaries have 24px block and 16px inline padding; closing and footer insets are supplied by their existing layout rules. Detector does not resolve these composed insets."
       }
     ]
   }

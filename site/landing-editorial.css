@@ -1,20 +1,6 @@
 .editorial-landing {
   --editorial-rule: var(--color-border);
 }
-.editorial-landing main {
-  position: relative;
-  isolation: isolate;
-}
-.editorial-landing main::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: url("/paper-texture.jpg") repeat;
-  background-size: 640px 640px;
-  opacity: 0.4;
-  pointer-events: none;
-}
 .editorial-landing .hero {
   display: block;
   min-height: 0;
