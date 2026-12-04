@@ -21,11 +21,12 @@ Give each section a specific job and a composition suited to its content. Avoid 
 The landing page follows this sequence:
 
 1. A short introduction, the agreed motto, download actions, and the API-key expectation.
-2. A readable, labeled editorial example using “The River at Dusk.”
-3. An actual desktop screenshot followed by the broader capabilities.
-4. Local ownership and AI data handling, with the headline beside its explanation.
-5. A centered model-choice section with an open row of provider names.
-6. A large closing statement beside download actions; center this composition on narrow screens.
+2. An actual desktop screenshot directly beneath the hero, with its top visible in the first desktop viewport. Keep a single screenshot rather than repeating it in the capabilities section.
+3. A readable, labeled editorial example using “The River at Dusk.”
+4. The broader capabilities.
+5. Local ownership and AI data handling, with the headline beside its explanation.
+6. A centered model-choice section with an open row of provider names.
+7. A large closing statement beside download actions; center this composition on narrow screens.
 
 The essay occupies one substantial section. Retain the original revision story: the Author's draft and request, an Assistant proposal that clarifies the argument but loses distinctive wording, the Author's assessment and follow-up, and the Assistant's revised proposal. Clearly label who wrote each passage and who is speaking; never place an Author's request beneath an Assistant label. Keep the Author's sentence about city spaces visibly present in the original draft so its reuse in a proposal does not imply the Assistant invented it. Acceptance remains the Author's decision. Keep the example visible in reading order without clicks, playback, simulated typing, or guided sequences.
 
@@ -41,6 +42,8 @@ For capabilities, borrow bento's hierarchy rather than its container styling:
 - History and publishing use compact horizontal rows underneath.
 
 Use varied proportions and emphasis. Rounding six equal boxes does not establish hierarchy. Prefer open backgrounds, whitespace, and thin rules over repeated enclosed cards. Preserve logical source and keyboard order when changing the grid; stack naturally on mobile.
+
+Vary the supporting sections by their reader question too. Center the workflow problem statement. Place the editorial example's introduction beside its title, and do the same for the capability introduction before the screenshot. Personal guidance uses a narrow introduction beside stacked tool examples, with each sample beside its own explanation rather than in a separate repeated row. Audience fit has a centered introduction and an open two-column list. Workflow alternatives use full-width comparison rows with names beside explanations. Keep privacy's split explanation and the centered provider names. Plans closes with a centered download composition, distinct from the landing's setup steps.
 
 Plans uses the same visual language with its own composition: a bold introduction, a larger free-offering area beside the provider-cost explanation, a centered FAQ heading, and a closing download section. Preserve pricing, licensing, provider-cost distinctions, and all FAQ answers when restyling.
 
@@ -68,6 +71,8 @@ Download buttons share visible hover and keyboard-focus feedback: darken and lif
 
 Standalone secondary actions, including feature links, source links, and footer links, reveal a consistent underline on hover and keyboard focus. Links within prose, such as FAQ answers, retain visible underlines so they remain identifiable in a sentence. Navigation keeps its active-page or active-section indicator.
 
+Standalone actions in the page body share dark brand text, 16px sans-serif type, a 600 weight, and no decorative arrows. Use the shared interaction styles rather than section-specific link typography. Group adjacent actions with a wrapping gap so they never read as one link. Footer and navigation links retain their own hierarchy.
+
 Use native `details` and `summary` for the FAQ. Animate expansion and collapse where supported, fade the answer, and rotate the plus into a minus. Distinguish hover, keyboard focus, and the open state with the soft brand background and a restrained edge highlight. Unsupported browsers retain native toggling. Reduced motion uses an immediate state change.
 
 ## Motion and screenshot enlargement
@@ -94,6 +99,7 @@ The numeric motion values are the current baseline. Adjust them through visual r
 | Shared base styles and tokens | [site styles](../../../site/styles.css), [site tokens](../../../site/tokens.css) |
 | Landing typography and essay | [editorial styles](../../../site/landing-editorial.css), [example highlights](../../../site/river-highlights.css) |
 | Capability hierarchy | [capability styles](../../../site/landing-capabilities.css) |
+| Personal guidance, audience fit, and workflow comparison | [supporting-section styles](../../../site/landing-sections.css) |
 | Privacy, providers, and closing layout | [closing styles](../../../site/landing-closing.css) |
 | Shared decorative closing title | [wordmark styles](../../../site/closing-wordmark.css) |
 | Shared link and button feedback | [interaction styles](../../../site/landing-interactions.css) |

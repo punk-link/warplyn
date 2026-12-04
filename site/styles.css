@@ -168,18 +168,6 @@ summary:focus-visible {
   padding: 0 17px;
   font-size: 13px;
 }
-.text-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  font-weight: 600;
-  font-size: 14px;
-  color: var(--teal-dark);
-}
-.text-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
 .mobile-nav {
   display: none;
 }
@@ -518,16 +506,6 @@ p {
   font-size: 12px;
   line-height: 1.7;
 }
-.feature-card > a,
-.provider-cost-card > a {
-  color: var(--teal-dark);
-  font-size: 11px;
-  font-weight: 700;
-}
-.feature-card > a span,
-.provider-cost-card > a span {
-  padding-left: 6px;
-}
 .feature-footnote {
   color: #7c827b;
   font-size: 11px;
@@ -734,14 +712,6 @@ p {
   background: #f1f3ed;
   border-color: #f1f3ed;
 }
-.cta-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: #e2f0e9;
-  font-size: 13px;
-  font-weight: 600;
-}
 .closing-cta .cta-inner > small {
   margin-top: 20px;
   display: block;
@@ -760,7 +730,7 @@ p {
 .footer-brand p {
   margin: 14px 0 0;
   color: #777e77;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.8;
 }
 .footer-links {
@@ -777,7 +747,7 @@ p {
 .footer-links b {
   margin-bottom: 5px;
   color: #777e77;
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.12em;
 }
 .footer-links a {
@@ -785,7 +755,7 @@ p {
   align-items: center;
   gap: 5px;
   color: #4f5750;
-  font-size: 11px;
+  font-size: 14px;
 }
 .footer-bottom {
   padding-block: 14px;
@@ -793,7 +763,7 @@ p {
   justify-content: space-between;
   border-top: 1px solid #e3e2da;
   color: #81867f;
-  font-size: 9px;
+  font-size: 12px;
 }
 .plans-hero {
   padding-block: 85px 60px;
@@ -1077,9 +1047,6 @@ p {
   .button {
     min-height: 47px;
     padding-inline: 15px;
-    font-size: 12px;
-  }
-  .text-link {
     font-size: 12px;
   }
   .editor-scene {
@@ -1478,7 +1445,7 @@ html:lang(ja) .features .section-heading h2 {
   transform: rotate(45deg) translateY(-2px);
 }
 .guide-languages[open] summary,
-.guide-languages summary:hover {
+.guide-languages summary:is(:hover, :focus-visible) {
   background: var(--sage);
   color: var(--teal-dark);
 }
@@ -1500,7 +1467,7 @@ html:lang(ja) .features .section-heading h2 {
   padding: 7px 12px;
   border-radius: var(--radius-control);
 }
-.guide-languages nav a:hover,
+.guide-languages nav a:is(:hover, :focus-visible),
 .guide-languages nav a[aria-current="page"] {
   color: var(--teal-dark);
   background: var(--sage);

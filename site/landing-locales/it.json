@@ -1,4 +1,11 @@
 {
+  "exampleOriginalNew": "Usare gli agenti rende i processi attuali di sviluppo software privi di senso.",
+  "exampleProposedNew": "Usare gli agenti <ins>ci richiede di ripensare</ins> i processi attuali di sviluppo software.",
+  "exampleOriginalLabel": "AUTORE · BOZZA ORIGINALE",
+  "exampleRequestLabel": "AUTORE · RICHIESTA",
+  "exampleProposedLabel": "ASSISTENTE EDITORIALE · PROPOSTA",
+  "exampleAuthorReviewLabel": "AUTORE · RISPOSTA",
+  "exampleEyebrowNew": "ESEMPIO DI REVISIONE",
   "title": "Warplyn — Spazio di scrittura open source con assistenza IA",
   "description": "Warplyn è uno spazio di scrittura open source con archiviazione locale per Windows e Linux. Scrivi e rivedi i tuoi articoli, con un assistente editoriale IA quando vuoi aiuto.",
   "socialImage": "Spazio di lavoro Warplyn con un articolo e una richiesta di revisione all’assistente editoriale.",
@@ -151,5 +158,9 @@
   "assistantProposalLabel": "La proposta dell’Assistente",
   "movedLabel": "Spostato",
   "restoredLabel": "Ripristinato",
-  "interfaceLanguages": "Interfaccia disponibile in italiano e in altre 10 lingue"
+  "interfaceLanguages": "Interfaccia disponibile in italiano e in altre 10 lingue",
+  "approachWarplynBody": "Tieni insieme i tuoi testi, le modifiche suggerite e la cronologia delle revisioni. Salva indicazioni da riutilizzare, conserva il tuo lavoro in locale e scegli il modello di IA che vuoi usare.",
+  "providerTextNew": "Scegli il fornitore e il modello di IA adatti alla tua scrittura e al tuo budget, poi collegali con la tua chiave API. Gli strumenti di IA usano una connessione internet e le tariffe del tuo fornitore. I tuoi testi, la cronologia delle revisioni e i backup restano disponibili offline.",
+  "guidanceCaveat": "Scegli tu le indicazioni che Warplyn segue per aiutarti a scrivere.",
+  "audienceBoundaryShort": "Porta le tue bozze in Warplyn e concentrati sulla scrittura. L’importazione mantiene la formattazione di base del testo, ma impaginazione, caratteri, immagini e funzioni complesse possono cambiare o essere omessi."
 }

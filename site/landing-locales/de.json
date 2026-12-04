@@ -1,4 +1,11 @@
 {
+  "exampleOriginalNew": "Der Einsatz von Agenten macht bestehende Softwareentwicklungsprozesse bedeutungslos.",
+  "exampleProposedNew": "Der Einsatz von Agenten <ins>erfordert, dass wir</ins> bestehende Softwareentwicklungsprozesse <ins>überdenken</ins>.",
+  "exampleOriginalLabel": "AUTOR · URSPRÜNGLICHER ENTWURF",
+  "exampleRequestLabel": "AUTOR · ANFRAGE",
+  "exampleProposedLabel": "REDAKTIONSASSISTENT · VORSCHLAG",
+  "exampleAuthorReviewLabel": "AUTOR · ANTWORT",
+  "exampleEyebrowNew": "BEISPIEL EINER ÜBERARBEITUNG",
   "title": "Warplyn — Open-Source-Schreibumgebung mit KI-Unterstützung",
   "description": "Warplyn ist eine quelloffene Schreibumgebung mit lokaler Datenhaltung für Windows und Linux. Schreiben und überarbeiten Sie Artikel, bei Bedarf mit einem KI-Redaktionsassistenten.",
   "socialImage": "Warplyn-Arbeitsbereich mit einem Artikel und einer Überarbeitungsanfrage an den Redaktionsassistenten.",
@@ -151,5 +158,9 @@
   "assistantProposalLabel": "Der Vorschlag des Assistenten",
   "movedLabel": "Verschoben",
   "restoredLabel": "Wiederhergestellt",
-  "interfaceLanguages": "Oberfläche auf Deutsch und in 10 weiteren Sprachen"
+  "interfaceLanguages": "Oberfläche auf Deutsch und in 10 weiteren Sprachen",
+  "approachWarplynBody": "Behalten Sie Ihre Texte, Änderungsvorschläge und den Versionsverlauf an einem Ort. Speichern Sie Vorgaben zur Wiederverwendung, behalten Sie Ihre Arbeit lokal und wählen Sie das KI-Modell, das Sie nutzen möchten.",
+  "providerTextNew": "Wählen Sie den KI-Anbieter und das Modell, die zu Ihrer Schreibarbeit und Ihrem Budget passen, und verbinden Sie sich mit Ihrem API-Schlüssel. Die KI-Werkzeuge benötigen eine Internetverbindung und nutzen die Preise Ihres Anbieters. Ihre Texte, der Versionsverlauf und Ihre Backups bleiben offline verfügbar.",
+  "guidanceCaveat": "Sie bestimmen, welchen Vorgaben Warplyn bei Ihrer Schreibarbeit folgt.",
+  "audienceBoundaryShort": "Importieren Sie Ihre Entwürfe in Warplyn und konzentrieren Sie sich aufs Schreiben. Die grundlegende Textformatierung bleibt beim Import erhalten; Layouts, Schriftarten, Bilder und komplexe Funktionen können jedoch verändert werden oder entfallen."
 }

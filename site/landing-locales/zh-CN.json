@@ -1,4 +1,11 @@
 {
+  "exampleOriginalNew": "使用智能体让现有的软件开发流程失去意义。",
+  "exampleProposedNew": "使用智能体<ins>要求我们重新思考</ins>现有的软件开发流程。",
+  "exampleOriginalLabel": "作者 · 原始草稿",
+  "exampleRequestLabel": "作者 · 请求",
+  "exampleProposedLabel": "编辑助手 · 建议",
+  "exampleAuthorReviewLabel": "作者 · 回应",
+  "exampleEyebrowNew": "编辑示例",
   "title": "Warplyn — 可选用 AI 辅助的开源写作空间",
   "description": "Warplyn 是适用于 Windows 和 Linux 的开源写作空间，以本地存储为基础。撰写和修改文章，需要帮助时再使用 AI 编辑助手。",
   "socialImage": "Warplyn 工作空间，展示文章和发给编辑助手的修改请求。",
@@ -151,5 +158,9 @@
   "assistantProposalLabel": "助手的建议稿",
   "movedLabel": "已移动",
   "restoredLabel": "已恢复",
-  "interfaceLanguages": "界面支持简体中文及其他10种语言"
+  "interfaceLanguages": "界面支持简体中文及其他10种语言",
+  "approachWarplynBody": "将文章、修改建议和修订历史放在一起。保存可重复使用的指导，将作品保存在本地，并选择你想使用的 AI 模型。",
+  "providerTextNew": "选择适合你的写作需求和预算的 AI 提供商与模型，再使用 API 密钥连接。AI 工具需要互联网连接，并按提供商的价格计费。你的文章、修订历史和备份在离线时仍可使用。",
+  "guidanceCaveat": "由你决定 Warplyn 在协助写作时遵循哪些指导。",
+  "audienceBoundaryShort": "将草稿导入 Warplyn，专注于写作。导入会保留基本文本格式，但布局、字体、图片和复杂功能可能会被更改或省略。"
 }

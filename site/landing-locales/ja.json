@@ -1,4 +1,11 @@
 {
+  "exampleOriginalNew": "エージェントの利用は、既存のソフトウェア開発プロセスを無意味にする。",
+  "exampleProposedNew": "エージェントの利用は、既存のソフトウェア開発プロセスを<ins>見直すことを求める</ins>。",
+  "exampleOriginalLabel": "著者 · 元の下書き",
+  "exampleRequestLabel": "著者 · 依頼",
+  "exampleProposedLabel": "編集アシスタント · 提案",
+  "exampleAuthorReviewLabel": "著者 · 返答",
+  "exampleEyebrowNew": "推敲の例",
   "title": "Warplyn — AIの支援も使えるオープンソースの執筆ワークスペース",
   "description": "Warplynは、WindowsとLinux向けのオープンソースの執筆ワークスペースです。データはローカルに保存。記事の執筆と推敲に、必要なときだけAI編集アシスタントの支援を使えます。",
   "socialImage": "記事と編集アシスタントへの推敲依頼を表示したWarplynのワークスペース。",
@@ -151,5 +158,9 @@
   "assistantProposalLabel": "アシスタントの提案",
   "movedLabel": "移動",
   "restoredLabel": "復元",
-  "interfaceLanguages": "インターフェースは日本語とほか10言語に対応"
+  "interfaceLanguages": "インターフェースは日本語とほか10言語に対応",
+  "approachWarplynBody": "文章、修正案、改訂履歴を一か所にまとめられます。繰り返し使う指針を保存し、原稿をローカルに保管し、使いたいAIモデルを選べます。",
+  "providerTextNew": "執筆内容と予算に合うAIプロバイダーとモデルを選び、APIキーで接続します。AIツールはインターネット接続を使用し、プロバイダーの料金が適用されます。文章、改訂履歴、バックアップはオフラインでも利用できます。",
+  "guidanceCaveat": "Warplynが執筆を支援するときに従う指針は、自分で選べます。",
+  "audienceBoundaryShort": "下書きをWarplynに取り込んで、執筆に集中しましょう。基本的な文字の書式は保持されますが、レイアウト、フォント、画像、複雑な機能は変更または省略される場合があります。"
 }

@@ -4,15 +4,25 @@
     border-color 180ms ease,
     transform 180ms ease;
 }
-:is(.editorial-landing, .editorial-plans) .button:is(:hover, :focus-visible) {
+:is(.editorial-landing, .editorial-plans) .button:is(:hover, :focus-visible),
+:is(.editorial-landing, .editorial-plans) :is(.closing-cta, .plans-cta) .button:is(:hover, :focus-visible) {
   background: var(--teal-dark);
   border-color: var(--teal-dark);
   transform: translateY(-2px);
 }
-:is(.editorial-landing, .editorial-plans) .button:active {
+:is(.editorial-landing, .editorial-plans) .button:active,
+:is(.editorial-landing, .editorial-plans) :is(.closing-cta, .plans-cta) .button:active {
   transform: translateY(0);
 }
-:is(.editorial-landing, .editorial-plans) :is(.text-link, .cta-link, .feature-card > a, .footer-links a) {
+:is(.editorial-landing, .editorial-plans) main :is(.text-link, .cta-link, .feature-card > a) {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--teal-dark);
+  font: 600 16px/1.5 var(--sans);
+}
+:is(.editorial-landing, .editorial-plans) main a:where(:not(.button):not(.workspace-evidence a)),
+:is(.editorial-landing, .editorial-plans) .footer-links a {
   text-decoration-line: underline;
   text-decoration-color: transparent;
   text-decoration-thickness: 1px;
@@ -21,12 +31,23 @@
     color 180ms ease,
     text-decoration-color 180ms ease;
 }
-:is(.editorial-landing, .editorial-plans) :is(.text-link, .cta-link, .feature-card > a, .footer-links a):is(:hover, :focus-visible) {
+:is(.editorial-landing, .editorial-plans) main a:where(:not(.button):not(.workspace-evidence a)):is(:hover, :focus-visible),
+:is(.editorial-landing, .editorial-plans) .footer-links a:is(:hover, :focus-visible) {
   color: var(--teal-dark);
   text-decoration-color: currentColor;
 }
+:is(.editorial-landing, .editorial-plans) main :is(p, li) a:not(.button):not(.text-link) {
+  text-decoration-color: currentColor;
+}
+:is(.editorial-landing, .editorial-plans) :is(.footer-brand p, .footer-links b, .footer-bottom) {
+  color: var(--muted);
+}
 @media (prefers-reduced-motion: reduce) {
-  :is(.editorial-landing, .editorial-plans) .button:is(:hover, :focus-visible, :active) {
+  :is(.editorial-landing, .editorial-plans) .button {
+    transition: none;
+  }
+  :is(.editorial-landing, .editorial-plans) .button:is(:hover, :focus-visible, :active),
+  :is(.editorial-landing, .editorial-plans) :is(.closing-cta, .plans-cta) .button:is(:hover, :focus-visible, :active) {
     transform: none;
   }
 }

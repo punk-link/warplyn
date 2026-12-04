@@ -1,4 +1,11 @@
 {
+  "exampleOriginalNew": "Korzystanie z agentów sprawia, że obecne procesy tworzenia oprogramowania tracą sens.",
+  "exampleProposedNew": "Korzystanie z agentów <ins>wymaga, byśmy przemyśleli</ins> obecne procesy tworzenia oprogramowania.",
+  "exampleOriginalLabel": "AUTOR · PIERWOTNY SZKIC",
+  "exampleRequestLabel": "AUTOR · PROŚBA",
+  "exampleProposedLabel": "ASYSTENT REDAKCYJNY · PROPOZYCJA",
+  "exampleAuthorReviewLabel": "AUTOR · ODPOWIEDŹ",
+  "exampleEyebrowNew": "PRZYKŁAD REDAKCJI TEKSTU",
   "title": "Warplyn — Otwarte środowisko do pisania z pomocą AI",
   "description": "Warplyn to otwarte środowisko do pisania z lokalnym przechowywaniem danych dla Windows i Linuksa. Pisz i redaguj artykuły, korzystając z pomocy asystenta redakcyjnego AI, kiedy chcesz.",
   "socialImage": "Obszar roboczy Warplyn z artykułem i prośbą o redakcję do asystenta redakcyjnego.",
@@ -151,5 +158,9 @@
   "assistantProposalLabel": "Propozycja Asystenta",
   "movedLabel": "Przeniesione",
   "restoredLabel": "Przywrócone",
-  "interfaceLanguages": "Interfejs dostępny po polsku i w 10 innych językach"
+  "interfaceLanguages": "Interfejs dostępny po polsku i w 10 innych językach",
+  "approachWarplynBody": "Trzymaj teksty, proponowane zmiany i historię wersji w jednym miejscu. Zapisuj wskazówki do ponownego użycia, przechowuj swoją pracę lokalnie i wybieraj model AI, z którego chcesz korzystać.",
+  "providerTextNew": "Wybierz dostawcę i model AI odpowiednie do Twojej pracy i budżetu, a następnie połącz je za pomocą klucza API. Narzędzia AI korzystają z połączenia internetowego i podlegają cennikowi dostawcy. Twoje teksty, historia wersji i kopie zapasowe pozostają dostępne offline.",
+  "guidanceCaveat": "To Ty wybierasz wskazówki, którymi Warplyn kieruje się podczas pracy nad Twoim tekstem.",
+  "audienceBoundaryShort": "Przenieś swoje szkice do Warplyn i skup się na pisaniu. Import zachowuje podstawowe formatowanie tekstu, ale układ stron, czcionki, obrazy i złożone funkcje mogą zostać zmienione lub pominięte."
 }

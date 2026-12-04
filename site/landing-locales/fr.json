@@ -1,4 +1,11 @@
 {
+  "exampleOriginalNew": "Utiliser des agents rend les processus actuels de développement logiciel dénués de sens.",
+  "exampleProposedNew": "Utiliser des agents <ins>nous oblige à repenser</ins> les processus actuels de développement logiciel.",
+  "exampleOriginalLabel": "AUTEUR · BROUILLON ORIGINAL",
+  "exampleRequestLabel": "AUTEUR · DEMANDE",
+  "exampleProposedLabel": "ASSISTANT ÉDITORIAL · PROPOSITION",
+  "exampleAuthorReviewLabel": "AUTEUR · RÉPONSE",
+  "exampleEyebrowNew": "EXEMPLE DE RÉVISION",
   "title": "Warplyn — Espace d’écriture libre avec assistance IA",
   "description": "Warplyn est un espace d’écriture libre avec stockage local pour Windows et Linux. Écrivez et révisez vos articles, avec un assistant éditorial IA quand vous le souhaitez.",
   "socialImage": "Espace de travail Warplyn avec un article et une demande de révision à l’assistant éditorial.",
@@ -151,5 +158,9 @@
   "assistantProposalLabel": "La proposition de l’Assistant",
   "movedLabel": "Déplacé",
   "restoredLabel": "Rétabli",
-  "interfaceLanguages": "Interface disponible en français et dans 10 autres langues"
+  "interfaceLanguages": "Interface disponible en français et dans 10 autres langues",
+  "approachWarplynBody": "Gardez vos textes, les modifications proposées et l’historique des révisions au même endroit. Enregistrez des consignes réutilisables, conservez votre travail en local et choisissez le modèle d’IA que vous souhaitez utiliser.",
+  "providerTextNew": "Choisissez le fournisseur et le modèle d’IA qui conviennent à votre écriture et à votre budget, puis connectez-les avec votre clé API. Les outils d’IA utilisent une connexion internet et les tarifs de votre fournisseur. Vos textes, l’historique des révisions et vos sauvegardes restent disponibles hors ligne.",
+  "guidanceCaveat": "Vous choisissez les consignes que Warplyn suit pour vous aider à écrire.",
+  "audienceBoundaryShort": "Importez vos brouillons dans Warplyn et concentrez-vous sur l’écriture. Les imports conservent la mise en forme de base du texte, mais les mises en page, les polices, les images et les fonctions complexes peuvent être modifiées ou omises."
 }

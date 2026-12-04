@@ -1,4 +1,11 @@
 {
+  "exampleOriginalNew": "Usar agentes hace que los procesos actuales de desarrollo de software carezcan de sentido.",
+  "exampleProposedNew": "Usar agentes <ins>requiere replantear</ins> los procesos actuales de desarrollo de software.",
+  "exampleOriginalLabel": "AUTOR · BORRADOR ORIGINAL",
+  "exampleRequestLabel": "AUTOR · SOLICITUD",
+  "exampleProposedLabel": "ASISTENTE EDITORIAL · PROPUESTA",
+  "exampleAuthorReviewLabel": "AUTOR · RESPUESTA",
+  "exampleEyebrowNew": "EJEMPLO DE EDICIÓN",
   "title": "Warplyn — Espacio de escritura de código abierto con asistencia de IA",
   "description": "Warplyn es un espacio de escritura de código abierto con almacenamiento local para Windows y Linux. Escribe y revisa tus artículos, con un asistente editorial de IA cuando lo necesites.",
   "socialImage": "Espacio de trabajo de Warplyn con un artículo y una solicitud de revisión al asistente editorial.",
@@ -151,5 +158,9 @@
   "assistantProposalLabel": "La propuesta del Asistente",
   "movedLabel": "Movido",
   "restoredLabel": "Restaurado",
-  "interfaceLanguages": "Interfaz disponible en español y otros 10 idiomas"
+  "interfaceLanguages": "Interfaz disponible en español y otros 10 idiomas",
+  "approachWarplynBody": "Mantén tus textos, las sugerencias de cambios y el historial de revisiones en un solo lugar. Guarda indicaciones que puedas reutilizar, conserva tu trabajo en tu equipo y elige el modelo de IA que quieras usar.",
+  "providerTextNew": "Elige el proveedor y el modelo de IA que se adapten a tus textos y a tu presupuesto, y conéctalos con tu clave de API. Las herramientas de IA usan una conexión a internet y las tarifas de tu proveedor. Tus textos, el historial de revisiones y las copias de seguridad siguen disponibles sin conexión.",
+  "guidanceCaveat": "Tú eliges las indicaciones que Warplyn sigue al ayudarte a escribir.",
+  "audienceBoundaryShort": "Trae tus borradores a Warplyn y concéntrate en escribir. Las importaciones conservan el formato básico del texto, aunque la maquetación, las fuentes, las imágenes y las funciones complejas pueden cambiar u omitirse."
 }

@@ -1,4 +1,11 @@
 {
+  "exampleOriginalNew": "Usar agentes torna os processos atuais de desenvolvimento de software sem sentido.",
+  "exampleProposedNew": "Usar agentes <ins>exige que repensemos</ins> os processos atuais de desenvolvimento de software.",
+  "exampleOriginalLabel": "AUTOR · RASCUNHO ORIGINAL",
+  "exampleRequestLabel": "AUTOR · PEDIDO",
+  "exampleProposedLabel": "ASSISTENTE EDITORIAL · PROPOSTA",
+  "exampleAuthorReviewLabel": "AUTOR · RESPOSTA",
+  "exampleEyebrowNew": "EXEMPLO DE EDIÇÃO",
   "title": "Warplyn — Espaço de escrita de código aberto com assistência de IA",
   "description": "Warplyn é um espaço de escrita de código aberto com armazenamento local para Windows e Linux. Escreva e revise seus artigos, com um assistente editorial de IA quando quiser ajuda.",
   "socialImage": "Espaço de trabalho do Warplyn com um artigo e uma solicitação de revisão ao assistente editorial.",
@@ -151,5 +158,9 @@
   "assistantProposalLabel": "A proposta do Assistente",
   "movedLabel": "Movido",
   "restoredLabel": "Restaurado",
-  "interfaceLanguages": "Interface disponível em português e em mais 10 idiomas"
+  "interfaceLanguages": "Interface disponível em português e em mais 10 idiomas",
+  "approachWarplynBody": "Mantenha seus textos, as sugestões de edição e o histórico de revisões em um só lugar. Salve orientações para reutilizar, guarde seu trabalho localmente e escolha o modelo de IA que quer usar.",
+  "providerTextNew": "Escolha o provedor e o modelo de IA que combinam com sua escrita e seu orçamento e conecte-os com sua chave de API. As ferramentas de IA usam uma conexão com a internet e seguem os preços do seu provedor. Seus textos, o histórico de revisões e os backups continuam disponíveis offline.",
+  "guidanceCaveat": "Você escolhe as orientações que o Warplyn segue ao ajudar na sua escrita.",
+  "audienceBoundaryShort": "Traga seus rascunhos para o Warplyn e concentre-se na escrita. A importação mantém a formatação básica do texto, mas layouts, fontes, imagens e recursos complexos podem ser alterados ou omitidos."
 }

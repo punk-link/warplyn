@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-04T14:47:55.174Z",
+        "reason": "Agent: public-site-design.md explicitly preserves the established serif and sans-serif roles; Inter is the existing UI font, not a new font choice."
+      }
+    ]
+  }
+}
