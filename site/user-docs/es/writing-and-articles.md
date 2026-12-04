@@ -8,6 +8,8 @@ Un *artículo* es un texto de tu biblioteca de Warplyn. Mientras escribes, Warpl
 
 ## Guardar indicaciones junto a un pasaje {#editor-notes}
 
+En [Crea tu propio flujo editorial](personal-editor.md) se muestra cómo combinar notas, el Perfil de estilo y las habilidades.
+
 Las *notas editoriales* guardan instrucciones para futuras tareas del Asistente junto a un pasaje. Úsalas para conservar el punto de vista o evitar que una pista se revele demasiado pronto. Se guardan por separado del texto del artículo y no aparecen al copiarlo o exportarlo.
 
 Selecciona el pasaje en el editor. Elige **Añadir nota editorial…** en la barra de formato o en el menú contextual. Escribe la instrucción en **Indicaciones para el Asistente** y elige **Guardar nota**. Guardar una nota no inicia una solicitud ni crea una versión guardada del artículo.

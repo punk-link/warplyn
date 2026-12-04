@@ -27,6 +27,8 @@ Warplyn 会将 AI 请求发送给你在 **设置** → **AI助理** 中配置的
 
 ## 选择提供商和模型
 
+日常撰写和修改*文章*，我们建议从 GPT-6 Luna 或所选提供商的类似模型开始，选择价格适中、响应快且能力足够的模型。选择更贵的模型前，先用自己的文字试用，并确认该模型支持你需要的操作。
+
 Warplyn 支持 OpenAI、OpenCode Zen、Anthropic、Google Gemini API、xAI Grok 和 DeepSeek。OpenCode Zen 的目录中也提供其他供应商的模型。
 
 在 **设置** → **AI助理** 中选择 **刷新可用模型**，然后选择 **默认模型**。若要为某个*技能*使用不同模型，请在 **特定任务模型** 下选择。如果希望某项任务继续使用默认模型，请选择 **使用默认模型**。
@@ -46,3 +48,5 @@ Warplyn 支持 OpenAI、OpenCode Zen、Anthropic、Google Gemini API、xAI Grok 
 **应用模型**处理简短的辅助任务，例如为*待审核提案*生成摘要、拟定标题，或判断你想让助理做什么。如果未设置，Warplyn 会使用默认模型。
 
 请选择高效且费用较低的文本模型。**GPT-6 Luna** 是 OpenAI 为此类专门任务提供的一种选择（[模型详情](https://developers.openai.com/api/docs/models/gpt-6-luna)）。使用其他提供商时，请选择相近的模型。如果结果不够理想，可以尝试能力更强的模型。
+
+设置完成后，请[检查第一条修改提案](getting-started.md#ask-for-one-focused-revision)。

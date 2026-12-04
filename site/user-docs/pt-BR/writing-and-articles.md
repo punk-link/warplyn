@@ -8,6 +8,8 @@ Um *artigo* é um texto da sua biblioteca do Warplyn. Enquanto você escreve, o 
 
 ## Guardar orientações junto a um trecho {#editor-notes}
 
+Veja [Crie um fluxo editorial pessoal](personal-editor.md) para um exemplo que combina notas, Perfil de estilo e habilidades.
+
 As *notas editoriais* guardam instruções ligadas a um trecho para futuros pedidos ao Assistente. Use-as para preservar o ponto de vista ou evitar que uma pista seja revelada cedo demais. Elas ficam separadas do texto do artigo e não aparecem no texto copiado ou exportado.
 
 Selecione o trecho no editor. Escolha **Adicionar nota editorial…** na barra de formatação ou no menu do botão direito. Escreva a instrução em **Orientações para o Assistente** e escolha **Salvar nota**. Salvar uma nota não inicia uma solicitação nem cria uma revisão do artigo.

@@ -1,5 +1,11 @@
 ---
 description: "Windows または Linux に Warplyn をインストールして、執筆環境をセットアップします。Debian と AppImage のパッケージに対応しています。"
+prev:
+  text: "最初の有用な改稿を試す"
+  link: "/getting-started"
+next:
+  text: "AI で記事を改稿する"
+  link: "/revise-an-article-with-ai"
 ---
 
 # Warplyn のインストール
@@ -66,6 +72,8 @@ StartupWMClass=Warplyn
 アプリ内更新では同じパスのイメージが置き換わるため、メニューの項目はそのまま使えます。Warplyn のアイコンを追加するには、イメージと同じフォルダーで `./Warplyn.AppImage --appimage-extract warplyn.png` を実行します。展開した PNG を消えない場所に保存し、ランチャーファイルに `Icon=` を追加して、その後ろに PNG のフルパスを指定してください。
 
 ## インストール後
+
+自分の文章を使った最初のセッションでは、[最初の有用な改稿を試す](getting-started.md)の手順を参考にしてください。AI を使わずに始めることもできます。
 
 AI 機能を使うには、**設定** → **AIアシスタント** でプロバイダー接続を追加します。*記事*を保護するには、**設定** → **データとバックアップ** で **バックアップフォルダー** を選択してください。
 

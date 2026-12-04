@@ -26,6 +26,177 @@
         ],
         "createdAt": "2026-12-04T19:54:32.351Z",
         "reason": "Rendered review at 1440, 768, 390 and 320px confirms plans-usage has 32px top padding via padding-block. FAQ summaries have 24px block and 16px inline padding; closing and footer insets are supplied by their existing layout rules. Detector does not resolve these composed insets."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/zh-CN/translations.html"
+        ],
+        "createdAt": "2026-12-04T21:59:43.521Z",
+        "reason": "VitePress local nav menu button has 11–12px vertical padding; detector flags its unpadded wrapper, verified in VPLocalNav.vue"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/zh-CN/built-in-skills/develop-key-points.html"
+        ],
+        "createdAt": "2026-12-04T21:59:43.596Z",
+        "reason": "VitePress local nav menu button has 11–12px vertical padding; detector flags its unpadded wrapper, verified in VPLocalNav.vue"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/zh-CN/update-recovery.html"
+        ],
+        "createdAt": "2026-12-04T21:59:43.674Z",
+        "reason": "VitePress local nav menu button has 11–12px vertical padding; detector flags its unpadded wrapper, verified in VPLocalNav.vue"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/zh-CN/writing-and-articles.html"
+        ],
+        "createdAt": "2026-12-04T21:59:43.760Z",
+        "reason": "VitePress local nav menu button has 11–12px vertical padding; detector flags its unpadded wrapper, verified in VPLocalNav.vue"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/zh-CN/built-in-skills/check-technical-terms.html"
+        ],
+        "createdAt": "2026-12-04T21:59:43.843Z",
+        "reason": "VitePress local nav menu button has 11–12px vertical padding; detector flags its unpadded wrapper, verified in VPLocalNav.vue"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/zh-CN/telemetry.html"
+        ],
+        "createdAt": "2026-12-04T21:59:43.931Z",
+        "reason": "VitePress local nav menu button has 11–12px vertical padding; detector flags its unpadded wrapper, verified in VPLocalNav.vue"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/zh-CN/data-request.html"
+        ],
+        "createdAt": "2026-12-04T21:59:44.012Z",
+        "reason": "VitePress local nav menu button has 11–12px vertical padding; detector flags its unpadded wrapper, verified in VPLocalNav.vue"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/zh-CN/glossary.html"
+        ],
+        "createdAt": "2026-12-04T21:59:44.099Z",
+        "reason": "VitePress local nav menu button has 11–12px vertical padding; detector flags its unpadded wrapper, verified in VPLocalNav.vue"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/zh-CN/style-profile.html"
+        ],
+        "createdAt": "2026-12-04T21:59:44.183Z",
+        "reason": "VitePress local nav menu button has 11–12px vertical padding; detector flags its unpadded wrapper, verified in VPLocalNav.vue"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/zh-CN/editorial-assistant.html"
+        ],
+        "createdAt": "2026-12-04T21:59:44.262Z",
+        "reason": "VitePress local nav menu button has 11–12px vertical padding; detector flags its unpadded wrapper, verified in VPLocalNav.vue"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/zh-CN/fact-checking.html"
+        ],
+        "createdAt": "2026-12-04T21:59:44.353Z",
+        "reason": "VitePress local nav menu button has 11–12px vertical padding; detector flags its unpadded wrapper, verified in VPLocalNav.vue"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/zh-CN/installation.html"
+        ],
+        "createdAt": "2026-12-04T21:59:44.437Z",
+        "reason": "VitePress local nav menu button has 11–12px vertical padding; detector flags its unpadded wrapper, verified in VPLocalNav.vue"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/zh-CN/reviewing-articles.html"
+        ],
+        "createdAt": "2026-12-04T21:59:44.519Z",
+        "reason": "VitePress local nav menu button has 11–12px vertical padding; detector flags its unpadded wrapper, verified in VPLocalNav.vue"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/zh-CN/built-in-skills/translate-text.html"
+        ],
+        "createdAt": "2026-12-04T21:59:44.605Z",
+        "reason": "VitePress local nav menu button has 11–12px vertical padding; detector flags its unpadded wrapper, verified in VPLocalNav.vue"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/zh-CN/providers.html"
+        ],
+        "createdAt": "2026-12-04T21:59:44.686Z",
+        "reason": "VitePress local nav menu button has 11–12px vertical padding; detector flags its unpadded wrapper, verified in VPLocalNav.vue"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/zh-CN/skills.html"
+        ],
+        "createdAt": "2026-12-04T21:59:44.771Z",
+        "reason": "VitePress local nav menu button has 11–12px vertical padding; detector flags its unpadded wrapper, verified in VPLocalNav.vue"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/zh-CN/built-in-skills/turn-ideas-into-a-draft.html"
+        ],
+        "createdAt": "2026-12-04T21:59:44.853Z",
+        "reason": "VitePress local nav menu button has 11–12px vertical padding; detector flags its unpadded wrapper, verified in VPLocalNav.vue"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/zh-CN/revise-an-article-with-ai.html"
+        ],
+        "createdAt": "2026-12-04T21:59:44.937Z",
+        "reason": "VitePress local nav menu button has 11–12px vertical padding; detector flags its unpadded wrapper, verified in VPLocalNav.vue"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/zh-CN/index.html"
+        ],
+        "createdAt": "2026-12-04T21:59:45.018Z",
+        "reason": "VitePress local nav menu button has 11–12px vertical padding; detector flags its unpadded wrapper, verified in VPLocalNav.vue"
       }
     ]
   }

@@ -1,5 +1,11 @@
 ---
 description: "在 Windows 或 Linux 上使用 Debian 或 AppImage 软件包安装 Warplyn，并设置写作工作区。"
+prev:
+  text: "获取第一条有用的修改建议"
+  link: "/getting-started"
+next:
+  text: "使用 AI 修改文章"
+  link: "/revise-an-article-with-ai"
 ---
 
 # 安装 Warplyn
@@ -66,6 +72,8 @@ StartupWMClass=Warplyn
 应用内更新会在同一路径替换映像，因此菜单入口会继续有效。若要添加 Warplyn 图标，请在映像旁运行 `./Warplyn.AppImage --appimage-extract warplyn.png`，将提取的 PNG 存放在长期保留的位置，并在启动器文件中添加 `Icon=`，后接其完整路径。
 
 ## 安装后
+
+首次使用自己的文字时，请按照[获取第一条有用的修改建议](getting-started.md)操作。你也可以先不使用 AI。
 
 若要使用 AI 功能，请前往 **设置** → **AI助理** 添加提供商连接。在 **设置** → **数据与备份** 中选择 **备份文件夹**，以保护你的*文章*。
 

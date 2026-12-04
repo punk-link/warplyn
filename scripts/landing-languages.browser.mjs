@@ -69,8 +69,8 @@ try {
             await page.waitForURL(`http://landing.test${plans}`);
             assert.equal(await page.locator("html").getAttribute("lang"), language);
             const catalog = JSON.parse(readFileSync(new URL(`../site/plans-locales/${language}.json`, import.meta.url), "utf8"));
-            assert.equal(await page.title(), catalog.plansTitle);
-            assert.ok((await page.locator(".lede").innerText()).includes(catalog.plansIntro));
+            assert.equal(await page.title(), catalog.plansTitleNew);
+            assert.ok((await page.locator(".lede").innerText()).includes(catalog.plansIntroNew));
             await (await showLanguagePicker(page)).locator("summary").click();
             await picker.locator('a[lang="fr"]').click();
             await page.waitForURL("**/fr/plans.html");

@@ -1,5 +1,11 @@
 ---
 description: "Zainstaluj Warplyn w systemie Windows lub Linux z pakietu Debian albo AppImage, a następnie skonfiguruj obszar roboczy do pisania."
+prev:
+  text: "Uzyskaj pierwszą przydatną poprawkę"
+  link: "/getting-started"
+next:
+  text: "Popraw artykuł z pomocą AI"
+  link: "/revise-an-article-with-ai"
 ---
 
 # Instalacja Warplyn
@@ -66,6 +72,8 @@ StartupWMClass=Warplyn
 Skrót w menu będzie nadal działać, ponieważ aktualizacje w aplikacji zastępują obraz w tej samej lokalizacji. Aby dodać ikonę Warplyn, uruchom obok obrazu `./Warplyn.AppImage --appimage-extract warplyn.png`, zachowaj wyodrębniony plik PNG w stałym miejscu, a następnie dodaj do pliku skrótu `Icon=` i pełną ścieżkę do ikony.
 
 ## Po instalacji
+
+Przy pierwszej sesji z własnym tekstem skorzystaj z artykułu [Uzyskaj pierwszą przydatną poprawkę](getting-started.md). Możesz zacząć bez AI.
 
 Aby korzystać z funkcji AI, dodaj połączenie z dostawcą w sekcji **Ustawienia** → **Asystent AI**. Aby chronić swoje *artykuły*, wybierz folder w polu **Folder kopii zapasowych** w sekcji **Ustawienia** → **Dane i kopie**.
 

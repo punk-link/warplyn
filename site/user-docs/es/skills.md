@@ -4,6 +4,8 @@ description: "Crea y gestiona habilidades reutilizables para tus tareas de escri
 
 # Crear y gestionar habilidades
 
+Puedes combinar procedimientos reutilizables con indicaciones generales de estilo y notas para fragmentos en un [flujo editorial personal](personal-editor.md).
+
 Las *habilidades* son instrucciones que Warplyn guarda en tu dispositivo en formato Markdown. Indican al asistente qué funciones editoriales usar y en qué orden. No conceden permisos ni modifican un *artículo*.
 
 ## Crear y gestionar tus propias habilidades

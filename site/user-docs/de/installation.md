@@ -1,5 +1,11 @@
 ---
 description: "Installieren Sie Warplyn unter Windows oder Linux und richten Sie die App ein. Für Linux stehen ein Debian-Paket und ein AppImage zur Verfügung."
+prev:
+  text: "Erste hilfreiche Überarbeitung erhalten"
+  link: "/getting-started"
+next:
+  text: "Einen Artikel mit KI überarbeiten"
+  link: "/revise-an-article-with-ai"
 ---
 
 # Warplyn installieren
@@ -66,6 +72,8 @@ StartupWMClass=Warplyn
 Der Menüeintrag bleibt gültig, weil In-App-Updates das Image am selben Pfad ersetzen. Um das Warplyn-Symbol hinzuzufügen, führen Sie neben dem Image `./Warplyn.AppImage --appimage-extract warplyn.png` aus, speichern Sie die extrahierte PNG-Datei dauerhaft und ergänzen Sie `Icon=` mit ihrem vollständigen Pfad in der Starterdatei.
 
 ## Nach der Installation
+
+Für die erste Sitzung mit eigenen Texten folgen Sie [Erste hilfreiche Überarbeitung erhalten](getting-started.md). Sie können ohne KI beginnen.
 
 Für KI-Funktionen fügen Sie unter **Einstellungen** → **KI-Assistent** eine Anbieter-Verbindung hinzu. Wählen Sie unter **Einstellungen** → **Daten und Sicherungen** einen **Sicherungsordner**, um Ihre *Artikel* zu schützen.
 

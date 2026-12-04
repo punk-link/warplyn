@@ -1,8 +1,16 @@
 ---
 description: "Erstellen Sie aus Ihren Texten ein lokales Stilprofil und verwalten Sie Regeln für Schreibstimme und Typografie."
+prev:
+  text: "Einen persönlichen redaktionellen Ablauf aufbauen"
+  link: "/personal-editor"
+next:
+  text: "Fähigkeiten erstellen und verwalten"
+  link: "/skills"
 ---
 
 # Stilprofil
+
+Ein Beispiel, das Hinweise zur Schreibstimme mit wiederverwendbaren Aufgaben und passagenbezogenen Notizen verbindet, finden Sie unter [Einen persönlichen redaktionellen Ablauf aufbauen](personal-editor.md).
 
 Im **Stilprofil** hinterlegen Sie Schreibproben und Regeln, an denen sich der Assistent bei der Überarbeitung orientieren kann. Ihre Beispiele bleiben auf diesem Gerät. Sie werden weder Teil eines *Artikels* noch einer *Version*.
 

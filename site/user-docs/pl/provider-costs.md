@@ -24,10 +24,14 @@ Do zwykłych zadań, takich jak wygładzanie fragmentu lub ukierunkowana poprawk
 
 ## Sprawdź wykorzystanie
 
+Praktyczne sposoby na skrócenie próśb i uniknięcie niepotrzebnego generowania opisuje artykuł [Ogranicz koszty edycji z AI](reduce-ai-costs.md).
+
 Sprawdź wykorzystanie, opłaty, alerty i limity wydatków na koncie dostawcy. Warplyn nie pokazuje rachunku dostawcy ani nie egzekwuje limitów wydatków. W sprawie rozliczeń, zwrotów lub opłat na koncie skontaktuj się z dostawcą.
 
 Model użyty w zleceniu wpływa na jego koszt. W sekcji **Ustawienia** → **Asystent AI** wybierz **Model domyślny**, **Model aplikacji** oraz modele dla konkretnych zadań. Instrukcję konfiguracji znajdziesz w sekcji [Dostawcy i modele AI](providers.md).
 
 ::: tip Możesz pracować bez AI
 Możesz pisać i zarządzać *artykułami* bez połączenia AI. Możesz edytować tekst, tworzyć *zapisane wersje* i korzystać z lokalnych kopii zapasowych bez wysyłania zleceń do AI.
+
+[Zacznij bez AI](getting-started.md#start-without-ai) lub połącz dostawcę, gdy potrzebujesz pomocy.
 :::

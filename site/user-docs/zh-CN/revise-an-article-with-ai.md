@@ -1,5 +1,11 @@
 ---
 description: "在 Warplyn 中使用 AI 修改文章：聚焦请求、比较建议的编辑、应用选定更改，并保留较早的已保存版本。"
+prev:
+  text: "安装 Warplyn"
+  link: "/installation"
+next:
+  text: "了解 Warplyn 的使用方式"
+  link: "/what-to-expect"
 ---
 
 # 使用 AI 修改文章并逐项审阅更改
@@ -43,3 +49,5 @@ AI 可能会误解你的修改意图，也可能更改你希望保留的细节�
 ## 用自己的写作内容试一试
 
 [下载 Warplyn](https://github.com/punk-link/warplyn/releases/latest)，按照[安装指南](installation.md)操作，并连接受支持的 [AI 提供商](providers.md)。Windows 安装程序尚未签名；安装指南说明了你可能看到的警告。
+
+接下来，[保存重复任务所需的指导](personal-editor.md)，或返回[开始使用](getting-started.md)。

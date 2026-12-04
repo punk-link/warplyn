@@ -16,29 +16,27 @@ test("all landing languages translate content, metadata, and accessible names wi
         const path = language === "en" ? "/" : `/${language}/`;
         assert.equal(document.documentElement.lang, language);
         assert.equal(document.title, catalog.title);
-        assert.equal(document.querySelector('meta[name="description"]').content, catalog.description);
+        assert.equal(document.querySelector('meta[name="description"]').content, catalog.schemaDescription);
         assert.equal(document.querySelector('link[rel="canonical"]').href, `https://warplyn.com${path}`);
         assert.equal(document.querySelector('meta[property="og:url"]').content, `https://warplyn.com${path}`);
-        assert.equal(document.querySelector(".lede").textContent.trim(), catalog.intro);
-        assert.equal(document.querySelector(".editor-scene").getAttribute("aria-label"), catalog.illustration);
+        assert.equal(document.querySelector(".lede").textContent.trim(), catalog.heroLedeNew);
+        assert.equal(document.querySelector(".workspace-evidence img").getAttribute("alt"), catalog.socialImage);
         assert.equal(document.querySelector(".guide-languages summary").getAttribute("aria-label"), catalog.language);
         assert.equal(document.querySelector("[data-current-language]").textContent, language.toUpperCase());
         assert.ok(document.querySelector(".desktop-nav > .guide-languages"));
         assert.ok(document.querySelector(".mobile-nav .guide-languages"));
         assert.equal(document.querySelectorAll("link[hreflang]").length, 12);
-        assert.equal(document.querySelectorAll(".feature-card").length, 6);
-        assert.equal(document.querySelector(".river-passage p:last-child").innerHTML, catalog.riverOriginal);
-        assert.equal(document.querySelector(".river-final").innerHTML, catalog.riverFinal);
-        assert.equal(document.querySelectorAll(".river-example mark.river-moved").length, 3);
-        assert.equal(document.querySelectorAll(".river-final mark.river-restored").length, 1);
-        assert.equal(document.querySelector('[data-message="movedLabel"]').textContent, catalog.movedLabel);
-        assert.equal(document.querySelector('[data-message="restoredLabel"]').textContent, catalog.restoredLabel);
-        assert.equal(document.querySelector(".river-acceptance").textContent, catalog.acceptance);
-        assert.equal(document.querySelector('[data-message="authorRequestLabel"]').textContent, catalog.authorRequestLabel);
-        assert.equal(document.querySelector('[data-message="revisedProposalLabel"]').textContent, catalog.revisedProposalLabel);
-        assert.equal(document.querySelector('[data-message="assistantProposalLabel"]').textContent, catalog.assistantProposalLabel);
-        assert.equal(document.querySelector(".river-proposal").innerHTML, catalog.riverProposal);
-        assert.equal(document.querySelector(".fine-print").textContent, catalog.setupNote);
+        assert.equal(document.querySelectorAll(".feature-card").length, 9);
+        assert.equal(document.querySelector('[data-message="exampleTitleNew"]').textContent, catalog.exampleTitleNew);
+        assert.equal(document.querySelector('[data-message="exampleOriginalNew"]').textContent, catalog.exampleOriginalNew);
+        assert.equal(document.querySelector('[data-message="exampleProposedNew"]').innerHTML, catalog.exampleProposedNew);
+        assert.equal(document.querySelectorAll(".editorial-example ins").length,
+            (catalog.exampleProposedNew.match(/<ins>/g) ?? []).length);
+        assert.equal(document.querySelectorAll(".editorial-example del").length,
+            (catalog.exampleProposedNew.match(/<del>/g) ?? []).length);
+        assert.equal(document.querySelector('[data-message="exampleAuthorReview"]').textContent, catalog.exampleAuthorReview);
+        assert.equal(document.querySelector('[data-message="exampleDecisionNew"]').textContent, catalog.exampleDecisionNew);
+        assert.equal(document.querySelector(".fine-print").textContent, catalog.platformNoteNew);
         assert.equal(document.querySelector(".interface-languages summary").textContent, catalog.interfaceLanguages);
         assert.ok(document.querySelector(".interface-languages.site-disclosure"));
         assert.deepEqual([...document.querySelectorAll(".interface-languages li")].map((item) => item.lang), landingLanguages);
@@ -71,7 +69,9 @@ test("uncatalogued copy and unsupported languages fail rather than silently ship
     const unsupportedPattern = /Unsupported/;
     assert.throws(() => localizeLandingPage(source, "xx"), unsupportedPattern);
     const uncataloguedPattern = /Uncatalogued/;
-    assert.throws(() => localizeLandingPage(source.replace("Your writing.<br", "New copy.<br"), "es"), uncataloguedPattern);
+    const uncataloguedCopy = source.replace('data-message="heroLedeNew"', "")
+        .replace("Write, revise, fact-check", "New copy, fact-check");
+    assert.throws(() => localizeLandingPage(uncataloguedCopy, "es"), uncataloguedPattern);
 });
 
 
@@ -81,11 +81,11 @@ test("plans have their own language selector and keep the selected language thro
         const catalog = JSON.parse(readFileSync(new URL(`../site/plans-locales/${language}.json`, import.meta.url), "utf8"));
         const document = new JSDOM(localizeLandingPage(plans, language, "plans")).window.document;
         const prefix = language === "en" ? "/" : `/${language}/`;
-        assert.equal(document.title, catalog.plansTitle);
-        assert.equal(document.querySelector(".lede").textContent.trim(), catalog.plansIntro);
+        assert.equal(document.title, catalog.plansTitleNew);
+        assert.equal(document.querySelector(".lede").textContent.trim(), catalog.plansIntroNew);
         assert.equal(document.querySelector('link[rel="canonical"]').href, `https://warplyn.com${prefix}plans.html`);
-        assert.equal(document.querySelectorAll(".faq-list details").length, 5);
-        assert.equal(document.querySelectorAll(".faq-list details.site-disclosure").length, 5);
+        assert.equal(document.querySelectorAll(".faq-list details").length, 10);
+        assert.equal(document.querySelectorAll(".faq-list details.site-disclosure").length, 10);
         assert.equal(document.querySelector(".price-tag").textContent.trim(), `$0 ${catalog.plansToday}`);
         assert.ok(document.querySelector(`a[href="${prefix}#providers"]`));
         assert.ok(document.querySelector(`a[href="${prefix}#privacy"]`));

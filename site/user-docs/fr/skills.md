@@ -4,6 +4,8 @@ description: "Créez et gérez des compétences réutilisables pour vos tâches 
 
 # Créer et gérer des compétences
 
+Associez des procédures réutilisables à des consignes générales de style et à des notes propres à un passage dans une [méthode de rédaction personnelle](personal-editor.md).
+
 Les *compétences* sont des consignes réutilisables que Warplyn conserve sur votre appareil au format Markdown. Elles indiquent à l’assistant quelles capacités éditoriales utiliser et dans quel ordre. Elles n’accordent aucun droit supplémentaire et ne modifient pas un *article*.
 
 ## Créer et gérer vos compétences

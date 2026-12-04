@@ -1,5 +1,11 @@
 ---
 description: "Révisez un article avec l’IA dans Warplyn : formulez une demande précise, comparez les modifications proposées, appliquez celles que vous retenez et gardez les versions antérieures."
+prev:
+  text: "Installer Warplyn"
+  link: "/installation"
+next:
+  text: "À quoi s'attendre de Warplyn"
+  link: "/what-to-expect"
 ---
 
 # Réviser un article avec l’IA et vérifier chaque modification
@@ -43,3 +49,5 @@ Une révision par IA peut ne pas respecter votre intention ou modifier des déta
 ## Essayez avec vos textes
 
 [Téléchargez Warplyn](https://github.com/punk-link/warplyn/releases/latest), suivez le [guide d’installation](installation.md) et connectez un [fournisseur d’IA](providers.md) pris en charge. Les installateurs Windows ne sont pas signés ; le guide d’installation explique l’avertissement que vous pourriez voir.
+
+Ensuite, [gardez des consignes pour les tâches récurrentes](personal-editor.md) ou revenez aux [premiers pas](getting-started.md).

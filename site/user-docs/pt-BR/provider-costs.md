@@ -24,10 +24,14 @@ Para tarefas rotineiras, como aprimorar a fluidez de uma passagem ou revisar um 
 
 ## Conferir seu uso
 
+Para reduzir o tamanho das solicitações e evitar gerações desnecessárias, consulte [Gaste menos com edição por IA](reduce-ai-costs.md).
+
 Na conta do seu provedor, você pode acompanhar o uso e as cobranças e consultar alertas e limites de gastos. O Warplyn não mostra a fatura do provedor nem impõe limites de gastos. Entre em contato com o provedor para tratar de cobranças, reembolsos ou tarifas da conta.
 
 O modelo usado em uma solicitação afeta seu custo. Em **Configurações** → **Assistente de IA**, escolha um **Modelo padrão**, um **Modelo de aplicativo** e modelos para tarefas específicas. Consulte [Provedores e modelos de IA](providers.md) para configurá-los.
 
 ::: tip Você pode trabalhar sem IA
 É possível escrever e gerenciar *artigos* sem uma conexão de IA. Editar, salvar *versões* e usar cópias de segurança locais não envia solicitações de IA.
+
+[Comece sem IA](getting-started.md#start-without-ai) ou conecte um provedor quando precisar de ajuda.
 :::

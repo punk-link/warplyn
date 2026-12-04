@@ -33,6 +33,7 @@
   font-weight: 700;
   line-height: 0.98;
   letter-spacing: -0.055em;
+  text-wrap: balance;
 }
 .editorial-landing .hero h1 em {
   display: block;
@@ -56,6 +57,7 @@
   font-weight: 700;
   line-height: 1.06;
   letter-spacing: -0.04em;
+  text-wrap: balance;
 }
 .editorial-landing .hero .lede {
   max-width: 48ch;

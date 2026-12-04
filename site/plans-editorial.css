@@ -55,11 +55,13 @@
   font-weight: 700;
   line-height: 1.08;
   letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 .editorial-plans .plans-usage h2 {
   margin: 0;
   font: 700 clamp(28px, 3vw, 36px)/1.12 var(--serif);
   letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 .editorial-plans .provider-cost-card h2 {
   max-width: none;

@@ -24,10 +24,14 @@ Probieren Sie für Routinearbeiten, etwa eine Passage zu glätten oder eine gezi
 
 ## Nutzung prüfen
 
+Praktische Tipps, um Anfragen zu verkürzen und unnötige Generierungen zu vermeiden, finden Sie unter [Weniger für KI-Überarbeitungen ausgeben](reduce-ai-costs.md).
+
 Prüfen Sie Nutzung, Gebühren, Warnungen und Ausgabenlimits im Konto Ihres Anbieters. Warplyn zeigt weder die Anbieterabrechnung an noch setzt es Ausgabenlimits durch. Wenden Sie sich bei Fragen zu Abrechnung, Rückerstattungen oder Kontogebühren an den Anbieter.
 
 Das für eine Anfrage verwendete Modell beeinflusst die Kosten. Wählen Sie unter **Einstellungen** → **KI-Assistent** ein **Standardmodell**, ein **App-Modell** und Modelle für bestimmte Aufgaben. Unter [KI-Anbieter und Modelle](providers.md) erfahren Sie, wie Sie diese einrichten.
 
 ::: tip Sie können ohne KI arbeiten
 Sie können *Artikel* auch ohne KI-Verbindung schreiben und verwalten. Zum Bearbeiten, Speichern von *Versionen* und Verwenden lokaler Sicherungen sind keine KI-Anfragen nötig.
+
+[Ohne KI beginnen](getting-started.md#start-without-ai) oder bei Bedarf einen Anbieter verbinden.
 :::

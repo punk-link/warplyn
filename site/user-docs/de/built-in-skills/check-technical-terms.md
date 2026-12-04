@@ -9,7 +9,7 @@ Verwenden Sie **Fachbegriffe prüfen**, um die Terminologie in einem IT-*Artikel
 Öffnen Sie Ihren *Artikel*. Wählen Sie eine Passage aus, wenn Sie die Prüfung darauf eingrenzen möchten. Öffnen Sie beim Assistenten **Schnellaktionen**, wählen Sie **Fachbegriffe prüfen** und anschließend **Editorial-Anfrage senden**. Öffnen Sie das abgeschlossene Ergebnis in der **Faktenprüfung** und prüfen Sie jeden *Hinweis*, seine Erklärung, verknüpfte Quellen und Angaben zur Unsicherheit.
 
 ::: tip Beispiel
-In einem *Artikel* über eine App zur Baumbestimmung wird eine Weide als Nadelbaum bezeichnet. Wählen Sie **Fachbegriffe prüfen** und bitten Sie den Assistenten, die Bezeichnung anhand einer botanischen Quelle zu überprüfen.
+In einem *Artikel* über OAuth verwendet der Autor „access token“ und „refresh token“ austauschbar. Bitten Sie **Fachbegriffe prüfen**, diese Begriffe anhand einschlägiger Protokoll- und Implementierungsquellen zu überprüfen.
 :::
 
 Diese Prüfung benötigt eine KI-Verbindung und ein Modell, das beleggestützte Faktenprüfung unterstützt. Ihr *Artikel* oder die ausgewählte Passage wird an den konfigurierten KI-Dienst gesendet; Rechercheanfragen können die darin enthaltenen Fachbegriffe und den Kontext der Behauptung umfassen. Es können Gebühren des Anbieters anfallen. Quellen können unvollständig sein oder Begriffe je nach Fachgebiet unterschiedlich verwenden. Ein *Hinweis* ist eine Empfehlung; er schreibt weder Prosa noch Code oder Bezeichner um. Es gibt keine Hintergrundprüfung der Terminologie.

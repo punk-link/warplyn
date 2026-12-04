@@ -1,5 +1,11 @@
 ---
 description: "Überarbeiten Sie einen Artikel in Warplyn mit KI: Formulieren Sie eine gezielte Anfrage, vergleichen Sie Änderungsvorschläge, übernehmen Sie ausgewählte Änderungen und behalten Sie frühere Versionen."
+prev:
+  text: "Warplyn installieren"
+  link: "/installation"
+next:
+  text: "Was Sie von Warplyn erwarten können"
+  link: "/what-to-expect"
 ---
 
 # Einen Artikel mit KI überarbeiten und jede Änderung prüfen
@@ -43,3 +49,5 @@ KI-Überarbeitungen können Ihre Absicht verfehlen oder Details ändern, die Sie
 ## Mit eigenen Texten ausprobieren
 
 [Warplyn herunterladen](https://github.com/punk-link/warplyn/releases/latest), der [Installationsanleitung](installation.md) folgen und einen unterstützten [KI-Anbieter](providers.md) verbinden. Windows-Installationsprogramme sind nicht signiert; die Installationsanleitung erklärt die mögliche Warnung.
+
+Danach können Sie [Hinweise für wiederkehrende Aufgaben speichern](personal-editor.md) oder zu den [Ersten Schritten](getting-started.md) zurückkehren.

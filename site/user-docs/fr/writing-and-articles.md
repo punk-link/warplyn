@@ -8,6 +8,8 @@ Un *article* est un texte de votre bibliothèque Warplyn. L’application enregi
 
 ## Conserver des consignes près d'un passage {#editor-notes}
 
+Pour voir comment associer des notes, le Profil de style et les compétences, consultez [Créer votre méthode de rédaction](personal-editor.md).
+
 Les *notes éditoriales* conservent des consignes liées à un passage pour les prochaines demandes à l'Assistant. Elles permettent de préserver un point de vue ou de ne pas révéler un indice trop tôt. Elles restent séparées du texte de l'article et ne figurent pas dans le texte copié ou exporté.
 
 Sélectionnez le passage dans l'éditeur. Choisissez **Ajouter une note éditoriale…** dans la barre de mise en forme ou le menu contextuel. Saisissez votre consigne dans **Consignes pour l’Assistant**, puis choisissez **Enregistrer la note**. Enregistrer une note ne lance aucune demande et ne crée pas de révision de l'article.

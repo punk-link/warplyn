@@ -4,6 +4,8 @@ description: "Crie e gerencie habilidades reutilizáveis para suas tarefas de es
 
 # Criar e gerenciar habilidades
 
+Combine procedimentos reutilizáveis com orientações gerais de estilo e notas específicas de trechos em um [fluxo editorial pessoal](personal-editor.md).
+
 *Habilidades* são pacotes locais de instruções em Markdown. Elas orientam o assistente sobre quais capacidades editoriais usar e em que ordem. Não concedem permissões nem alteram um *artigo*.
 
 ## Criar e gerenciar suas próprias habilidades

@@ -4,6 +4,8 @@ description: "Twórz i zarządzaj umiejętnościami do własnych zadań pisarski
 
 # Tworzenie i zarządzanie umiejętnościami
 
+Połącz wielokrotnego użytku procedury z ogólnymi wskazówkami dotyczącymi stylu i notatkami do fragmentów w [swoim sposobie pracy redakcyjnej](personal-editor.md).
+
 *Umiejętności* to instrukcje wielokrotnego użytku, które Warplyn zapisuje na urządzeniu w formacie Markdown. Asystent korzysta z nich, by wybrać funkcje redakcyjne i ustalić kolejność działań. Nie dodają uprawnień ani nie zmieniają *artykułu*.
 
 ## Twórz i zarządzaj własnymi umiejętnościami
