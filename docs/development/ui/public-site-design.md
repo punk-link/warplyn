@@ -20,19 +20,51 @@ Give each section a specific job and a composition suited to its content. Avoid 
 
 The landing page follows this sequence:
 
-1. A short introduction, the agreed motto, download actions, and the API-key expectation.
+1. A compact hero with the agreed motto, product description, download actions, and setup details.
 2. An actual desktop screenshot directly beneath the hero, with its top visible in the first desktop viewport. Keep a single screenshot rather than repeating it in the capabilities section.
-3. A readable, labeled editorial example using “The River at Dusk.”
-4. The broader capabilities.
-5. Local ownership and AI data handling, with the headline beside its explanation.
-6. A centered model-choice section with an open row of provider names.
-7. A large closing statement beside download actions; center this composition on narrow screens.
+3. A centered explanation of the work involved in using an editor alongside general AI chat.
+4. A clearly labeled editing example showing an exchange between an Author and the Editorial Assistant.
+5. The broader capabilities, with revision carrying the strongest emphasis.
+6. Personal guidance, with a narrow introduction beside stacked tool examples.
+7. Audience fit, with a centered introduction and a compact two-column list.
+8. Workflow comparison, using rows with names beside explanations.
+9. Local ownership and AI data handling, with the headline beside its explanation.
+10. A centered model-choice section with an open row of provider names.
+11. A large closing statement and setup steps beside grouped download actions; center this composition on narrow screens.
 
-The essay occupies one substantial section. Retain the original revision story: the Author's draft and request, an Assistant proposal that clarifies the argument but loses distinctive wording, the Author's assessment and follow-up, and the Assistant's revised proposal. Clearly label who wrote each passage and who is speaking; never place an Author's request beneath an Assistant label. Keep the Author's sentence about city spaces visibly present in the original draft so its reuse in a proposal does not imply the Assistant invented it. Acceptance remains the Author's decision. Keep the example visible in reading order without clicks, playback, simulated typing, or guided sequences.
+Vary composition by reader question, rather than giving every section a heading, paragraph, and equal-width card row. Keep the capability introduction beside its heading. Attach each personal-guidance sample to the tool it demonstrates instead of repeating the tools in a separate example band. Constrain the audience examples, import note, and links to the same measure, currently 800px; keep the introduction centered and the examples and supporting material left-aligned. Emphasize Warplyn's comparison row with the soft brand background, a dark brand heading, and ink body text while keeping the other options readable and their claims fair.
 
-Use restrained highlights to connect the examples: mark the moved sentence consistently in the draft and both proposals, and mark restored imagery in the revised proposal. Provide a localized key. Distinguish moved and restored text through dashed and solid underlines as well as color; preserve the exact words and punctuation.
+Use space to group related content, not to give every supporting sentence its own emphasis. A colored section already supplies a boundary; do not add a redundant divider immediately before it. The problem section keeps its upper rule but has no lower rule before the tinted editing example.
 
-The screenshot is product evidence. Use an actual capture without an invented window frame, preserve its proportions, provide descriptive alternative text, and allow enlargement. Distinguish explanatory examples from actual interface captures.
+Plans uses the same visual language with its own composition: a bold introduction, a larger free-offering area beside the provider-cost explanation, a centered FAQ heading, and a centered closing download section. Preserve pricing, licensing, provider-cost distinctions, and all FAQ answers when restyling.
+
+### Hero and product evidence
+
+The hero does not need to fill the viewport. Keep the headline and download action prominent while allowing product evidence to appear below them. Do not restore empty height after tightening supporting copy.
+
+Group the download and “See how it works” actions. Beneath them, keep platform information, the API-key expectation with an inline costs link, and interface languages in one compact group. Avoid separate rules or large gaps between these details. The inline costs link follows the sentence's font and baseline and remains visibly underlined.
+
+The interface-language disclosure retains the shared plus/minus affordance and a minimum 44px summary height. Keep its 16px inline inset so neither the open-state accent nor the focus outline obscures the first letter. Its quieter typography must not remove keyboard focus or the native language names.
+
+The screenshot is product evidence. Use an actual capture without an invented window frame, preserve its natural proportions, provide descriptive alternative text, and allow enlargement. Its caption uses the shared `.fine-print` role, currently 14px muted text with a small gap below the image. Distinguish explanatory examples from actual interface captures.
+
+### Editing example
+
+Identify the section as an editing example before the story starts. The current example, “A claim worth narrowing,” demonstrates a deliberately narrower claim about software development. The “River at Dusk” screenshot and the short capability diff are separate evidence, not the dialogue's subject.
+
+Present the exchange in chronological source order:
+
+1. The Author's original draft and request, together in the first message.
+2. The Editorial Assistant's proposed wording.
+3. The Author's response, followed by an explanation of acceptance, Apply, and preserved Revision history.
+
+Name the speaker and stage explicitly. Use quieter, muted speaker labels so they do not compete with the branded section label. Alternate message alignment on desktop to support the exchange; remove the offsets on narrow screens. Keep the complete example visible without clicks, playback, simulated typing, or a live model call.
+
+Leave the original draft unmarked: the Author has not identified the exact changes yet. Highlight additions only in the Assistant's proposal using semantic `ins`, the shared addition background, and a double underline. Reuse the capability diff styles rather than inventing another highlight system. The separate before-and-after capability example retains its deletion and addition markers. Preserve the passages' words and punctuation when adding markup, and localize the markup with the passage.
+
+Keep the example compact: the current heading is 28–36px, quoted passages are 20px serif, and explanations are 16px sans serif. Speaker labels are 12px with moderate weight and no extra tracking. These are supporting labels, not controls. Do not add a narrower paragraph limit inside a message that causes an unexplained early wrap. Present the outcome as normal explanatory text, followed by the same secondary text link used elsewhere, not a primary button.
+
+### Capabilities and closing actions
 
 For capabilities, borrow bento's hierarchy rather than its container styling:
 
@@ -43,9 +75,7 @@ For capabilities, borrow bento's hierarchy rather than its container styling:
 
 Use varied proportions and emphasis. Rounding six equal boxes does not establish hierarchy. Prefer open backgrounds, whitespace, and thin rules over repeated enclosed cards. Preserve logical source and keyboard order when changing the grid; stack naturally on mobile.
 
-Vary the supporting sections by their reader question too. Center the workflow problem statement. Place the editorial example's introduction beside its title, and do the same for the capability introduction before the screenshot. Personal guidance uses a narrow introduction beside stacked tool examples, with each sample beside its own explanation rather than in a separate repeated row. Audience fit has a centered introduction and an open two-column list. Workflow alternatives use full-width comparison rows with names beside explanations. Keep privacy's split explanation and the centered provider names. Plans closes with a centered download composition, distinct from the landing's setup steps.
-
-Plans uses the same visual language with its own composition: a bold introduction, a larger free-offering area beside the provider-cost explanation, a centered FAQ heading, and a closing download section. Preserve pricing, licensing, provider-cost distinctions, and all FAQ answers when restyling.
+In the landing's closing section, group Download, Get started, and See what's free in one desktop action row. On narrow screens, place Download above the two secondary links. Keep the open-source note immediately below the group in readable supporting type; avoid a separate paragraph row and large margins that produce a staggered path between actions.
 
 ## Typography and color
 
@@ -56,12 +86,12 @@ Use a bold literary masthead above quieter reading text. Keep the established se
 | Main title | Heavy, upright serif with compact leading and deliberate line breaks. Color the entire title in dark brand teal. |
 | Landing motto | Retain the agreed wording. Give each sentence its own line; do not single out “Your agent” with italic or accent styling. |
 | Section headings | Heavy ink-colored serif, shorter and smaller than the masthead. |
-| Essay passages | Regular-weight serif with comfortable line length and leading. |
-| Labels and annotations | Crisp sans serif with restrained letter spacing; avoid tiny, widely spaced labels. |
+| Example passages | Regular-weight serif with comfortable line length and leading. |
+| Labels and annotations | Crisp sans serif with restrained letter spacing; section labels use uppercase consistently, while dialogue speaker labels are quieter and muted. Avoid tiny, widely spaced labels. |
 | Body and controls | Readable sans serif, including supporting copy on mobile. |
 | Decorative background title | An oversized, light-weight “Warplyn” wordmark behind the closing sections on Landing and Plans. Keep it faint, static, non-interactive, clipped within the section, and hidden from assistive technology. Foreground copy retains normal size and full contrast. |
 
-Current sizing references are 64–104px for the desktop landing masthead, 40–64px on narrow screens, approximately 34–52px for major section headings, and 20–24px for the essay. These are tuning values, not dimensions to force onto translations.
+Current sizing references are 64–104px for the desktop landing masthead, 40–64px on narrow screens, approximately 34–52px for major section headings, and 20px for the editing example's passages. These are tuning values, not dimensions to force onto translations.
 
 Use shared color tokens. The title uses the dark brand role, currently `--color-brand-hover`, rather than a new teal value. Keep body text in ink or readable muted colors. Reserve diff colors for actual additions and removals. Verify contrast whenever a color changes.
 
@@ -97,8 +127,8 @@ The numeric motion values are the current baseline. Adjust them through visual r
 | --- | --- |
 | Page structure | [landing template](../../../site/index.html), [Plans template](../../../site/plans.html) |
 | Shared base styles and tokens | [site styles](../../../site/styles.css), [site tokens](../../../site/tokens.css) |
-| Landing typography and essay | [editorial styles](../../../site/landing-editorial.css), [example highlights](../../../site/river-highlights.css) |
-| Capability hierarchy | [capability styles](../../../site/landing-capabilities.css) |
+| Landing typography, hero details, caption, and editing dialogue | [editorial styles](../../../site/landing-editorial.css) |
+| Capability hierarchy and shared diff highlights | [capability styles](../../../site/landing-capabilities.css) |
 | Personal guidance, audience fit, and workflow comparison | [supporting-section styles](../../../site/landing-sections.css) |
 | Privacy, providers, and closing layout | [closing styles](../../../site/landing-closing.css) |
 | Shared decorative closing title | [wordmark styles](../../../site/closing-wordmark.css) |
@@ -116,6 +146,6 @@ Scope page-specific styles to their page. Reuse shared interaction rules across 
 2. Update all installed catalogs for new visible or accessible copy. Do not ship untranslated English into a localized page. Translation completeness does not replace native-language review.
 3. Inspect desktop and mobile captures. Check all eleven locales for overflow, clipped text, logical ordering, and readable controls, including 320px widths and intermediate layouts.
 4. Exercise pointer and keyboard states, disclosure opening and closing, enlargement and focus restoration, reduced motion, and relevant unsupported-feature or no-script fallbacks. Verify animation visually and through measured intermediate states.
-5. Follow the [testing guide](../guides/testing.md) for applicable gates. Site checks include `npm run build:site`, `npm run check:site`, and the focused localization and screenshot tests under `scripts/`. Report applicable core, browser, and desktop results separately, including checks not run.
+5. Follow the [testing guide](../guides/testing.md) for applicable gates. Site checks include `npm run build:site`, `npm run check:site`, `node scripts/site-links.browser.mjs`, and the focused localization and screenshot tests under `scripts/`. The link check exercises source HTML and CSS at 1440, 768, 390, and 320px, including shared link styles, inline cost-link alignment, and disclosure inset and keyboard toggling. It does not establish a successful localized production build. Report applicable core, browser, and desktop results separately, including checks not run.
 
 Trend articles are inspiration, not requirements. Adopt an effect only when it helps the composition or makes the product easier to understand. Do not recreate a generic template by combining fashionable type, cards, badges, and animation.

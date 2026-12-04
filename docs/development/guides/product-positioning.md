@@ -39,6 +39,21 @@ The Author benefit is less repeated setup and a recoverable place to develop suc
 ## Applying the wording to website changes
 
 Use the agreed positioning when updating the landing page, README introduction, repository description, and app About screen. This guide records the wording decision; it does not establish that every surface has been updated. Keep existing capability and privacy claims accurate when adapting the description.
+
+## Landing copy
+
+Explain what Authors can do in ordinary language. Avoid presenting the landing page as a list of restrictions or making readers evaluate whether a collection of technical capabilities “justifies” setup. Keep material setup, cost, privacy, and import expectations, but place them beside the operation they explain. The [public-site design guide](../ui/public-site-design.md) owns their visual hierarchy.
+
+Describe deliberate guidance as Author control rather than leading with the absence of automatic learning.
+
+State the practical import limitation without leading with an internal formatting model. Keep unrelated exclusions, such as shared live editing and page design, in the relevant documentation rather than appending them to the landing paragraph. Do not suggest integrations or coordinated workflows the product does not offer.
+
+In workflow comparisons, describe Warplyn's value directly while representing alternatives fairly.
+
+Present provider choice as a useful choice for writing and budget, with API access, internet use, provider pricing, and offline work explained together. Keep provider compatibility, model capabilities, import fidelity, and offline AI limitations accurate in setup and feature documentation. Do not imply that all models support every operation.
+
+The [landing locale catalogs](../../../site/landing-locales) own the exact page copy. Keep wording principles here rather than duplicating catalog messages.
+
 ## Recommended starting model
 
 Recommend GPT-6 Luna or a similarly inexpensive, fast model capable of Article writing and revision as the starting point for everyday editorial work. Preserve provider choice. Recommend a more capable or specialized model when the task or observed results justify it; do not imply that Authors need an expensive model to start. Verify current availability, capabilities, and rates before publishing model-specific advice.
