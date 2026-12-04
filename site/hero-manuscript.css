@@ -1,0 +1,79 @@
+.editorial-landing .hero h1 {
+  grid-row: 2;
+  font-size: clamp(64px, 6.6vw, 88px);
+}
+.editorial-landing .hero-copy > .hero-manuscript {
+  grid-column: 1;
+  grid-row: 3 / 5;
+  position: relative;
+  align-self: start;
+  margin: 20px 12px 12px 0;
+  padding: 24px 28px;
+  max-width: 520px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+  box-shadow: 0 8px 16px rgb(48 48 45 / 4%);
+}
+.manuscript-outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 55%, transparent);
+  stroke-width: 1;
+  pointer-events: none;
+}
+.manuscript-edge {
+  stroke: var(--line);
+}
+.hero-manuscript figcaption {
+  margin-bottom: 12px;
+  color: var(--muted);
+  font: 400 12px/1.5 var(--sans);
+}
+.manuscript-passage {
+  margin: 0;
+  font: 400 24px/1.5 var(--serif);
+}
+.manuscript-passage del {
+  background: var(--color-diff-removed);
+  text-decoration-thickness: 1px;
+  white-space: nowrap;
+}
+.manuscript-passage ins {
+  background: var(--color-diff-added);
+  text-decoration-style: double;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.manuscript-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 0;
+  color: var(--teal-dark);
+  font: italic 20px/1.3 var(--serif);
+  transform: rotate(-1deg);
+  transform-origin: left center;
+}
+.manuscript-choice svg {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+@media (max-width: 800px) {
+  .editorial-landing .hero h1 {
+    font-size: clamp(40px, 12.3vw, 64px);
+  }
+  .editorial-landing .hero-copy > .hero-manuscript {
+    margin: 28px 0 8px;
+    padding: 20px;
+  }
+  .manuscript-passage {
+    font-size: 22px;
+  }
+}

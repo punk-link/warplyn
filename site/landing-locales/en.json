@@ -288,5 +288,8 @@
     "styleLinkNew":  "Explore Style Profile",
     "skillsLinkNew":  "Explore Skills",
     "notesLinkNew":  "Explore Editor notes",
-    "guidanceCaveat":  "You choose the guidance Warplyn follows for your writing."
+    "guidanceCaveat":  "You choose the guidance Warplyn follows for your writing.",
+    "heroSketchCaption": "An illustrative edit",
+    "heroSketchPassage": "She sat on the riverbank and <del>proceeded to open</del> <ins>opened</ins> her notebook.",
+    "heroSketchChoice": "My voice. Keep this change."
 }
