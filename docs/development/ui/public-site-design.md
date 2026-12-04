@@ -38,6 +38,10 @@ Use space to group related content, not to give every supporting sentence its ow
 
 Plans uses the same visual language with its own composition: a bold introduction, a tinted free-offering area beside the open provider-cost explanation, a separate usage-comparison row, a centered FAQ heading, and a centered closing download section. Keep included features as a compact marked list, with bold inline labels and hanging continuation lines. Keep Download, Start writing, and AI setup together in one wrapping action group. Place one short platform/account note below the complete group; keep interface-language availability in the feature list. Use quiet sentence-case type, not an uppercase section label. The assurance belongs to the download, not in the gap between the introduction and pricing. The closing download and guide links share one action group. Preserve pricing, licensing, provider-cost distinctions, and all FAQ answers when restyling.
 
+Separate feature labels and descriptions through weight rather than turning each item into a miniature section. Retain visible list markers and compact gaps. Do not split the action group with captions or rebuild a stack of supporting notes beneath it; open-source licensing is already explained in the introduction and feature list.
+
+Keep provider and usage-pricing copy brief and benefit-led. Explain model choice, the API-key requirement, and direct provider billing without turning the page into setup instructions. Frame affordable models around everyday writing needs and keep savings conditional rather than guaranteed. Leave credentials, compatibility details, budget controls, and request-cost calculations to the linked documentation. Exact wording belongs in the locale catalogs.
+
 ### Hero and product evidence
 
 The hero does not need to fill the viewport. Keep the headline and download action prominent while allowing product evidence to appear below them. Do not restore empty height after tightening supporting copy.
@@ -110,6 +114,8 @@ Standalone secondary actions, including feature links, source links, and footer 
 Standalone actions in the page body share dark brand text, 16px sans-serif type, a 600 weight, and no decorative arrows. Use the shared interaction styles rather than section-specific link typography. Group adjacent actions with a wrapping gap so they never read as one link. Footer and navigation links retain their own hierarchy.
 
 Use native `details` and `summary` for the FAQ. Animate expansion and collapse where supported, fade the answer, and rotate the plus into a minus. Distinguish hover, keyboard focus, and the open state with the soft brand background and a restrained edge highlight. Unsupported browsers retain native toggling. Reduced motion uses an immediate state change.
+
+Keep the Plans accordion close to its answer measure, currently a maximum of 720px. Answers fill the available inset width rather than leaving a wide empty strip inside the open background. Use compact row spacing, currently 16px summary block padding, while preserving the minimum 44px target. The shared disclosure draws the plus/minus icon; legacy FAQ text glyphs must not render alongside it. Check both open and closed states on Landing and Plans when changing these selectors.
 
 ## Motion and screenshot enlargement
 
