@@ -21,7 +21,7 @@ Give each section a specific job and a composition suited to its content. Avoid 
 The landing page follows this sequence:
 
 1. A compact hero with the agreed motto, product description, download actions, and setup details.
-2. An actual desktop screenshot directly beneath the hero, with its top visible in the first desktop viewport. Keep a single screenshot rather than repeating it in the capabilities section.
+2. An actual desktop screenshot directly beneath the hero, with its top visible in the first desktop viewport. Do not repeat the full workspace capture in the capabilities section; focused detail captures may support specific tools.
 3. A centered explanation of the work involved in using an editor alongside general AI chat.
 4. A clearly labeled editing example showing an exchange between an Author and the Editorial Assistant.
 5. The broader capabilities, with revision carrying the strongest emphasis.
@@ -47,6 +47,8 @@ Group the download and “See how it works” actions. Beneath them, keep platfo
 The interface-language disclosure retains the shared plus/minus affordance and a minimum 44px summary height. Keep its 16px inline inset so neither the open-state accent nor the focus outline obscures the first letter. Its quieter typography must not remove keyboard focus or the native language names.
 
 The screenshot is product evidence. Use an actual capture without an invented window frame, preserve its natural proportions, provide descriptive alternative text, and allow enlargement. Its caption uses the shared `.fine-print` role, currently 14px muted text with a small gap below the image. Distinguish explanatory examples from actual interface captures.
+
+Use focused captures of Revision History and Editor notes beside the relevant explanation. Capture synthetic example content rather than private writing. These details complement the main workspace capture; they share its enlargement behavior and caption role.
 
 ### Editing example
 
@@ -75,6 +77,8 @@ For capabilities, borrow bento's hierarchy rather than its container styling:
 
 Use varied proportions and emphasis. Rounding six equal boxes does not establish hierarchy. Prefer open backgrounds, whitespace, and thin rules over repeated enclosed cards. Preserve logical source and keyboard order when changing the grid; stack naturally on mobile.
 
+Capability icons are quiet visual markers, not another heading level. Use the same stroke treatment and 24px slot, normalize the visible drawing size, and center each icon against the heading's first line. Equal SVG dimensions alone do not guarantee equal apparent height or alignment, especially when headings use different font sizes or wrap.
+
 In the landing's closing section, group Download, Get started, and See what's free in one desktop action row. On narrow screens, place Download above the two secondary links. Keep the open-source note immediately below the group in readable supporting type; avoid a separate paragraph row and large margins that produce a staggered path between actions.
 
 ## Typography and color
@@ -95,6 +99,8 @@ Current sizing references are 64–104px for the desktop landing masthead, 40–
 
 Use shared color tokens. The title uses the dark brand role, currently `--color-brand-hover`, rather than a new teal value. Keep body text in ink or readable muted colors. Reserve diff colors for actual additions and removals. Verify contrast whenever a color changes.
 
+The landing's open background uses a faint, static paper texture to give the page material without adding more containers. Keep it behind the main content, non-interactive, and quiet enough for normal text contrast. Solid tinted sections cover the texture and retain their role as section boundaries.
+
 ## Links, buttons, and disclosure
 
 Download buttons share visible hover and keyboard-focus feedback: darken and lift slightly, then settle on activation. Keep focus outlines. Disable movement when reduced motion is requested.
@@ -109,15 +115,18 @@ Use native `details` and `summary` for the FAQ. Animate expansion and collapse w
 
 Motion can be noticeable, but must not control the reader's pace. Do not add scroll hijacking, pinned walkthroughs, required playback, parallax, perspective tilt, or moving typography that obstructs reading.
 
-The product screenshot uses a reversible scroll-driven entrance, not a timed animation triggered once:
+All three product captures use reversible scroll-driven entrances, not timed animations triggered once. Share the progress mechanism while varying the movement:
 
 - Grow from 82% to full size, rise from an 80px offset, and increase opacity from 0.55 to 1 while entering the viewport.
+- The Editor notes detail rises from 56px and grows from 94% to full size. Revision History slides from an 80px horizontal offset without scaling. Both share the main capture's opacity progression.
 - Spread the change across enough scrolling to be noticeable while the image is visible. A 95%–100% scale change was too subtle.
 - Prefer the native view timeline. Use the existing JavaScript fallback when native support is absent, preserving normal scrolling.
 - Keep a visible static image when animation is unavailable and an unanimated image for reduced motion.
 - Indicate enlargement on hover and keyboard focus through the border and a restrained shadow.
 
-Enlargement uses a native modal dialog with a short opening transition, a localized visible close button, Escape dismissal, and focus restoration to the screenshot link. Allow panning on small screens. Preserve the original full-image link when JavaScript or dialog support is unavailable.
+All three captures use one native modal dialog with a short opening transition. Show the selected image with its own proportions and accessible description; fit it within the available width and height without forced minimum widths, stretching, cropping, or scrollbars. Small captures must not inherit the main capture's large-image sizing.
+
+Use a quiet close icon with a localized accessible name and a minimum 44px target, rather than a prominent green action button. Preserve Escape dismissal, visible keyboard focus, and focus restoration to the specific screenshot link that opened the dialog. Keep the original full-image link for modified clicks and when JavaScript or dialog support is unavailable.
 
 The numeric motion values are the current baseline. Adjust them through visual review and browser checks, not merely a computed-style assertion. Check early, middle, completed, and reversed scroll states, plus the fallback path.
 
