@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { guideLocales } from "../site/user-docs/.vitepress/locales.mjs";
+import { guideSidebar } from "../site/user-docs/.vitepress/guide-sidebar.mjs";
 
 test("every translated guide has localized navigation and reachable sidebar links", () => {
-    const locales = guideLocales();
+    const locales = guideLocales(guideSidebar);
     assert.equal(Object.keys(locales).length, 11);
     const landing = readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
     for (const [lang, locale] of Object.entries(locales)) {

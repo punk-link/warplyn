@@ -2,15 +2,15 @@
 description: "了解 Warplyn 的写作工作流、AI 限制、本地存储和发布方式。"
 prev:
   text: "使用 AI 修改文章"
-  link: "/revise-an-article-with-ai"
+  link: "/zh-CN/revise-an-article-with-ai"
 next:
-  text: "建立个人编辑工作流"
-  link: "/personal-editor"
+  text: "保存编辑要求，下次继续用"
+  link: "/zh-CN/personal-editor"
 ---
 
 # 了解 Warplyn 的使用方式
 
-Warplyn 是面向个人作者的本地优先写作工作区。*文章*可以是随笔、章节、故事或技术说明。你可以按需使用 AI 来扩展或修改文字，然后检查结果。
+Warplyn 是一个把作品保存在自己电脑上的写作空间。*文章*可以是随笔、一个章节、故事或技术说明。你可以独立写作，也可以在需要时请 AI 帮忙扩写和修改。
 
 ## 写作和格式
 
@@ -30,7 +30,7 @@ AI 生成的文字可能不符合你的想法、改变细节或削弱你的语�
 
 文章、草稿检查点和版本历史都保存在你的电脑上。Warplyn 不提供云同步或多人实时协作。请设置[备份](backups-and-recovery.md)，以防设备丢失或故障。
 
-你明确请求 AI 帮助时，相关文字和上下文会发送给所选提供商。提供商的数据政策和 API 价格均适用。连接敏感内容前，请阅读[请求会包含哪些内容](editorial-assistant.md)和[提供商费用](provider-costs.md)。即使不连接 AI，也可以写作、保存版本和创建本地备份。
+请求 AI 帮忙时，所需文字和上下文会发送给选定的服务商，并适用该服务商的数据政策和 API 费率。发送敏感内容前，请先了解[请求包含什么](editorial-assistant.md)以及[如何计费](provider-costs.md)。不连接 AI，也可以写作、保存版本和创建本地备份。
 
 ## 发布
 

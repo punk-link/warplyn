@@ -5,7 +5,7 @@ description: "Warplyn をインストールし、AI による最初の編集を�
 
 # Warplyn ユーザーガイド
 
-Warplyn は AI 支援を任意で使える執筆環境です。自分の文章から始め、提案された変更を確認し、繰り返し使う指示を保存しましょう。
+Warplyn は、必要なときに AI の力を借りられる執筆環境です。自分の文章で修正案を試し、内容を確かめてから取り入れましょう。次も使いたい指示は保存できます。
 
 初めて Warplyn を使う方は、[このワークスペースでできること](https://warplyn.com/ja/)と[無料で使える機能](https://warplyn.com/ja/plans.html)をご覧ください。[Warplyn でできること](what-to-expect.md)では、対応する書式、AI の制限、ローカル保存について説明しています。
 
@@ -13,7 +13,7 @@ Warplyn は Markdown を基準に文章を整形します。基本的な文字�
 
 ## はじめに
 
-- [最初の有用な改稿を試す](getting-started.md)
+- [AI の修正案を初めて確認する](getting-started.md)
 - [Warplyn をインストールする](installation.md)
 - [AI を使わずに書く](getting-started.md#start-without-ai)
 - [AI 支援を接続する](providers.md)
@@ -35,7 +35,7 @@ Warplyn は Markdown を基準に文章を整形します。基本的な文字�
 
 ## Warplyn を自分に合わせる
 
-- [自分用の編集ワークフローを作る](personal-editor.md)
+- [いつもの編集方針を次の文章にも使う](personal-editor.md)
 - [文体プロファイルで文章の声やタイポグラフィを設定する](style-profile.md)
 - [組み込み Skill を選ぶ](built-in-skills/index.md)
 - [再利用できる Skill を作成・管理する](skills.md)

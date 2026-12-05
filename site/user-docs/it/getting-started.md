@@ -2,15 +2,15 @@
 description: "Installa Warplyn, collega l'assistenza IA facoltativa e valuta la prima proposta di modifica sul tuo testo."
 prev:
   text: "Indice della guida"
-  link: "/"
+  link: "/it/"
 next:
   text: "Installare Warplyn"
-  link: "/installation"
+  link: "/it/installation"
 ---
 
-# Ottieni la tua prima revisione utile
+# La prima revisione con l'IA
 
-Parti da un passaggio che hai scritto e da un aspetto che vuoi migliorare. Puoi scrivere in Warplyn anche senza IA. Per questa prima sessione editoriale, collega un provider supportato e valuta una proposta di revisione.
+Scegli un brano che hai scritto e un aspetto da migliorare. In Warplyn puoi scrivere anche senza IA. Questa guida mostra come collegare un provider supportato, chiedere una revisione e valutare le modifiche proposte.
 
 ## Installa Warplyn
 
@@ -20,7 +20,7 @@ Segui la guida [Installare Warplyn](installation.md) per Windows o Linux. Scaric
 
 Nella **Biblioteca articoli**, scegli **Nuovo articolo** e incolla un passaggio che hai scritto. Assegna un nome all'*articolo*. Puoi anche [caricare un articolo da un file](article-files.md).
 
-Mentre scrivi, Warplyn salva un punto di controllo recuperabile della *bozza*. Scegli **Salva versione** per conservare un punto nella *cronologia delle versioni*. Il punto di controllo e la *versione* salvata hanno funzioni diverse. Puoi continuare a scrivere senza collegare un modello.
+Mentre scrivi, Warplyn aggiorna un punto di ripristino della *bozza*. Scegli **Salva versione** quando vuoi conservare uno stato preciso nella *cronologia delle versioni*. Il punto di ripristino permette di recuperare il lavoro in corso; le *versioni* salvate ti fanno tornare agli stati precedenti. Entrambi funzionano senza collegare l'IA.
 
 ## Collega l'assistenza IA facoltativa
 
@@ -28,7 +28,7 @@ Ti servono una connessione Internet e un account con accesso API presso un provi
 
 Apri **Impostazioni** → **Assistente IA**. Scegli **Aggiungi una chiave API**, seleziona il provider, assegna un nome alla connessione e inserisci la chiave API privata fornita dal provider. Aggiorna l'elenco dei modelli disponibili e scegli un **Modello predefinito**. La guida [Provider e modelli IA](providers.md) spiega come verificare la connessione, i requisiti del portachiavi Linux e l'opzione della variabile d'ambiente.
 
-Quando chiedi aiuto all'IA, il testo e il contesto necessari vengono inviati al provider. L'archiviazione locale non rende locale una richiesta IA. Prima di inviare un testo riservato, controlla l'avviso nel campo di inserimento.
+Le richieste all'IA inviano il testo e il contesto necessari al provider scelto, anche se gli articoli sono salvati sul tuo computer. Leggi l'avviso nel campo di inserimento prima di inviare testi riservati.
 
 Se la configurazione non riesce, verifica la connessione e l'accesso API seguendo la guida del provider. Puoi tornare a scrivere mentre risolvi il problema.
 
@@ -54,6 +54,6 @@ Per una guida illustrata, segui [Revisionare un articolo con l'IA e verificare o
 
 Apri la **Cronologia delle versioni** per esaminare le versioni salvate. Ripristinare una versione precedente ne aggiunge un'altra e conserva la cronologia intermedia. Configura i [backup](backups-and-recovery.md) per proteggere il tuo spazio di lavoro in caso di perdita o guasto del dispositivo.
 
-Un primo risultato utile è una modifica che hai esaminato e deciso di conservare. Se la proposta non rispetta ciò che volevi, rifiutala o riprova con un'indicazione più precisa. Una richiesta non riuscita o annullata non modifica l'*articolo*. Se una nuova versione rende obsoleta una proposta, chiedine un'altra.
+Se la proposta non rispecchia ciò che volevi, rifiutala o ripeti la richiesta con un'istruzione più precisa. Le richieste fallite o annullate non modificano l'*articolo*. Se una nuova versione rende la proposta obsoleta, chiedine una nuova.
 
 Se ti ritrovi a ripetere le stesse istruzioni, [crea un flusso editoriale personale](personal-editor.md). Parti da una preferenza o da una nota per un passaggio; aggiungi *abilità* riutilizzabili quando una procedura diventa utile per più articoli.

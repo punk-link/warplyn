@@ -2,15 +2,15 @@
 description: "Instala Warplyn, conecta la asistencia opcional de IA y revisa una primera propuesta de cambio en tu propio texto."
 prev:
   text: "Índice de la guía"
-  link: "/"
+  link: "/es/"
 next:
   text: "Instalar Warplyn"
-  link: "/installation"
+  link: "/es/installation"
 ---
 
-# Obtén tu primera revisión útil
+# Revisa tu primer texto con IA
 
-Empieza con un fragmento que hayas escrito y un aspecto que quieras mejorar. Puedes escribir en Warplyn sin IA. Para esta primera sesión editorial, conecta un proveedor compatible y revisa una propuesta.
+Elige un fragmento que hayas escrito y algo que quieras mejorar. En Warplyn puedes escribir sin IA. Esta guía te muestra cómo conectar un proveedor compatible, pedir una revisión y evaluar los cambios.
 
 ## Instala Warplyn
 
@@ -20,7 +20,7 @@ Sigue la guía [Instalar Warplyn](installation.md) para Windows o Linux. Descarg
 
 En la **Biblioteca de artículos**, elige **Nuevo artículo** y pega un fragmento que hayas escrito. Ponle un nombre al *artículo*. También puedes [cargar un artículo desde un archivo](article-files.md).
 
-Warplyn guarda un punto de control recuperable del *borrador* mientras escribes. Elige **Guardar versión** para conservar un momento en el *historial de versiones*. El punto de control y la *versión* guardada cumplen funciones distintas. Puedes seguir escribiendo sin conectar un modelo.
+Mientras escribes, Warplyn actualiza un punto de control del *borrador* para que puedas recuperarlo. Elige **Guardar versión** cuando quieras conservar un estado concreto en el *historial de versiones*. El punto de control recupera el trabajo en curso; las *versiones* guardadas te permiten volver a estados anteriores. Ninguno requiere conexión con la IA.
 
 ## Conecta la asistencia opcional de IA
 
@@ -28,7 +28,7 @@ Necesitas conexión a internet y una cuenta con acceso a la API de un proveedor 
 
 Abre **Configuración** → **Asistente de IA**. Elige **Añadir una clave de API**, selecciona tu proveedor, ponle un nombre a la conexión e introduce la clave privada que te dio el proveedor. Actualiza los modelos disponibles y elige un **Modelo predeterminado**. La guía [Proveedores y modelos de IA](providers.md) explica cómo comprobar la conexión, los requisitos del almacén de claves en Linux y la opción de usar una variable de entorno.
 
-Cuando pides ayuda a la IA, el texto y el contexto pertinentes se envían al proveedor. El almacenamiento local no hace que una solicitud de IA sea local. Antes de enviar texto sensible, revisa el aviso del cuadro de entrada.
+Las solicitudes de IA envían el texto y el contexto necesarios al proveedor que elegiste, aunque tus artículos se guarden en tu equipo. Lee el aviso del cuadro de entrada antes de enviar textos confidenciales.
 
 Si no consigues configurar la conexión, comprueba la conexión y el acceso a la API con la guía del proveedor. Puedes volver a escribir mientras resuelves el problema.
 
@@ -54,6 +54,6 @@ Para ver el proceso con capturas de pantalla, sigue [Revisar un artículo con IA
 
 Abre el **Historial de versiones** para consultar las versiones guardadas. Restaurar una versión anterior añade otra *versión* y conserva las que se guardaron entre ambas. Configura las [copias de seguridad](backups-and-recovery.md) para proteger el espacio de trabajo si pierdes el dispositivo o deja de funcionar.
 
-El primer resultado útil es un cambio que hayas revisado y elegido conservar. Si la propuesta no refleja tu intención, recházala o vuelve a pedirlo con una instrucción más específica. Una solicitud fallida o cancelada deja el *artículo* sin cambios. Si una nueva versión deja obsoleta una propuesta, solicita otra.
+Si la propuesta no refleja lo que querías, recházala o vuelve a pedir la revisión con una instrucción más precisa. Las solicitudes fallidas o canceladas no cambian el *artículo*. Si guardas otra versión y la propuesta queda obsoleta, solicita una nueva.
 
 Si notas que repites las mismas instrucciones, [crea un flujo editorial personal](personal-editor.md). Empieza con una preferencia o una nota para un fragmento; añade *habilidades* reutilizables cuando un procedimiento te sirva para varios artículos.

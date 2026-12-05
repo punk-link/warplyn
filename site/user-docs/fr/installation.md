@@ -1,11 +1,11 @@
 ---
 description: "Installez Warplyn sous Windows ou Linux et configurez l’application. Sous Linux, choisissez entre le paquet Debian et le fichier AppImage."
 prev:
-  text: "Obtenir une première révision utile"
-  link: "/getting-started"
+  text: "Examiner une première proposition de révision"
+  link: "/fr/getting-started"
 next:
   text: "Réviser un article avec l’IA"
-  link: "/revise-an-article-with-ai"
+  link: "/fr/revise-an-article-with-ai"
 ---
 
 # Installer Warplyn
@@ -73,7 +73,7 @@ L’entrée du menu reste valide, car les mises à jour dans l’application rem
 
 ## Après l’installation
 
-Pour votre première séance avec vos propres textes, suivez [Obtenir une première révision utile](getting-started.md). Vous pouvez commencer sans l'IA.
+Pour votre première séance avec vos propres textes, suivez [Examiner une première proposition de révision](getting-started.md). Vous pouvez commencer sans l'IA.
 
 Pour utiliser les fonctions d’IA, ajoutez une connexion de fournisseur dans **Paramètres** → **Assistant IA**. Choisissez un **Dossier des sauvegardes** dans **Paramètres** → **Données** pour protéger vos *articles*.
 

@@ -2,19 +2,23 @@
 description: "Kombinieren Sie Stilprofil, wiederverwendbare Fähigkeiten und Notizen zu einzelnen Passagen für Ihren redaktionellen Alltag."
 prev:
   text: "Was Sie von Warplyn erwarten können"
-  link: "/what-to-expect"
+  link: "/de/what-to-expect"
 next:
   text: "Stilprofil"
-  link: "/style-profile"
+  link: "/de/style-profile"
 ---
 
-# Einen persönlichen redaktionellen Ablauf aufbauen
+# Eigene Vorgaben für die Textarbeit speichern
 
-Halten Sie nach Ihrer ersten Überarbeitung die Anweisungen fest, die Sie wiederverwenden möchten. Das Stilprofil gibt Stimme und Stil vor, *Fähigkeiten* beschreiben wiederkehrende Aufgaben und Redaktionsnotizen halten Hinweise direkt an einer Passage fest. Sie wählen diese Vorgaben aus und aktualisieren sie. Warplyn lernt Ihre Vorlieben nicht automatisch aus angenommenen Änderungen.
+Speichern Sie Anweisungen, die Sie auch beim nächsten Text brauchen. Das Stilprofil hält Ihre Stilvorgaben fest, *Fähigkeiten* beschreiben wiederkehrende Aufgaben und Redaktionsnotizen stehen direkt an der betreffenden Textstelle. Sie legen die Vorgaben fest und passen sie bei Bedarf an. Warplyn lernt Ihre Vorlieben nicht automatisch aus angenommenen Änderungen.
 
 ## Dem Assistenten allgemeine Stilhinweise geben
 
-Öffnen Sie das **Stilprofil** über den Funktionsbereich am unteren Rand der Artikelbibliothek. Fügen Sie unter **Manuelle Regeln** eine wiederverwendbare Vorliebe hinzu, zum Beispiel: „Bevorzuge beim Überarbeiten meiner Texte konkrete Wörter und direkte Formulierungen. Füge keine abgedroschenen Metaphern, Klischees oder schmückenden Adjektive hinzu. Behalte bewusste Wiederholungen bei, wenn sie einer Passage Rhythmus geben.“ Unter **Schreibproben** können Sie ausgewählte Texte hinzufügen. Wählen Sie **Profil neu erstellen**, wenn Sie Beispiele oder Vorgaben geändert haben, um die erkannten Merkmale zu aktualisieren.
+Öffnen Sie das **Stilprofil** über die Werkzeuge unten in der Artikelbibliothek. Tragen Sie Ihre Vorgaben unter **Manuelle Regeln** ein und fügen Sie unter **Schreibproben** ausgewählte Texte hinzu. Wenn Sie Regeln oder Beispiele ändern, wählen Sie **Profil neu erstellen**, um die erkannten Stilmerkmale zu aktualisieren.
+
+::: tip Beispiel
+Bevorzuge konkrete Wörter und direkte Formulierungen. Behalte bewusste Wiederholungen bei, wenn sie dem Text Rhythmus geben.
+:::
 
 Schreibproben helfen, Ihre Stimme zu beschreiben; ausdrückliche Regeln sagen, was Sie möchten. Keine von beiden garantiert, dass ein generierter Text Ihre Stimme beibehält. Unter [Stilprofil](style-profile.md) erfahren Sie mehr über die Auswahl von Beispielen, die Neuerstellung und Typografieregeln.
 
@@ -36,7 +40,7 @@ Zeigt eine Notiz nach Änderungen **Erneute Zuordnung erforderlich**, ordnen Sie
 
 ## Die Hinweise gemeinsam einsetzen
 
-Für die nächste Szene behalten Sie die allgemeine Vorgabe zur Wortwahl im Stilprofil, verwenden die Fähigkeit zum Zeilenlektorat erneut und fügen nur die szenenspezifische Notiz hinzu. Wählen Sie die Passage aus und bitten Sie um eine gezielte Überarbeitung. Prüfen Sie den Vorschlag wie in [Ihrer ersten Sitzung](getting-started.md).
+Nutzen Sie für die nächste Szene dasselbe Stilprofil und dieselbe Fähigkeit zur Textüberarbeitung. Ergänzen Sie eine Notiz zu den Besonderheiten dieser Szene, wählen Sie die Textstelle aus und fordern Sie eine Überarbeitung an. Prüfen Sie das Ergebnis wie beim [ersten Versuch](getting-started.md).
 
 So stehen die Hinweise für den nächsten Artikel bereit, und Sie müssen dieselben Anweisungen nicht immer wieder neu schreiben. Prüfen Sie, ob Bedeutung, Stimme und wichtige Einzelheiten erhalten geblieben sind. Aktualisieren Sie die Vorgaben, wenn sie nicht mehr zu Ihrer Arbeit passen.
 

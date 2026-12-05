@@ -1,16 +1,16 @@
 ---
 description: "Créez un profil de style local à partir de vos textes et gérez des règles de ton et de typographie."
 prev:
-  text: "Créer votre méthode de rédaction"
-  link: "/personal-editor"
+  text: "Réutiliser vos consignes de révision"
+  link: "/fr/personal-editor"
 next:
   text: "Créer et gérer des compétences"
-  link: "/skills"
+  link: "/fr/skills"
 ---
 
 # Profil de style
 
-La page [Créer votre méthode de rédaction](personal-editor.md) montre comment associer des consignes de voix, des tâches réutilisables et des notes propres à un passage.
+La page [Réutiliser vos consignes de révision](personal-editor.md) montre comment associer des consignes de voix, des tâches réutilisables et des notes propres à un passage.
 
 Dans le **Profil de style**, ajoutez des exemples de vos textes et indiquez à l’assistant les règles à suivre lors de ses prochaines révisions. Vos échantillons restent sur cet appareil. Ils ne font partie ni d’un *article* ni d’une *version enregistrée*.
 

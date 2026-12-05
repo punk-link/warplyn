@@ -5,7 +5,7 @@ description: "Zainstaluj Warplyn, sprawdź pierwsze poprawki AI i zbuduj własny
 
 # Przewodnik użytkownika Warplyn
 
-Warplyn to obszar roboczy do pisania z opcjonalną pomocą AI. Zacznij od własnego tekstu, sprawdź proponowaną zmianę i zachowaj wskazówki, których chcesz używać ponownie.
+Warplyn to miejsce do pisania z opcjonalną pomocą AI. Zacznij od własnego tekstu, oceń propozycję zmian i zapisz instrukcje, z których chcesz skorzystać ponownie.
 
 Zaczynasz korzystać z Warplyn? Zobacz, [do czego służy ten obszar roboczy](https://warplyn.com/pl/) i [co jest bezpłatne](https://warplyn.com/pl/plans.html). Artykuł [Czego oczekiwać od Warplyn](what-to-expect.md) opisuje obsługiwane sposoby pisania, ograniczenia AI i przechowywanie lokalne.
 
@@ -13,7 +13,7 @@ Warplyn używa formatowania opartego na Markdown. Możesz importować pliki Mark
 
 ## Pierwsze kroki
 
-- [Uzyskaj pierwszą przydatną poprawkę](getting-started.md)
+- [Pierwsze poprawki z AI](getting-started.md)
 - [Zainstaluj Warplyn](installation.md)
 - [Pisz bez AI](getting-started.md#start-without-ai)
 - [Połącz asystę AI](providers.md)
@@ -35,7 +35,7 @@ Warplyn używa formatowania opartego na Markdown. Możesz importować pliki Mark
 
 ## Dostosuj Warplyn do swojej pracy
 
-- [Zbuduj własny sposób pracy redakcyjnej](personal-editor.md)
+- [Zapisuj własne instrukcje redakcyjne](personal-editor.md)
 - [Ustaw głos i typografię w Profilu stylu](style-profile.md)
 - [Wybierz wbudowane umiejętności](built-in-skills/index.md)
 - [Twórz umiejętności wielokrotnego użytku i zarządzaj nimi](skills.md)

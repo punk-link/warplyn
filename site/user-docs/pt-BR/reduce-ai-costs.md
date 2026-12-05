@@ -4,7 +4,7 @@ description: "Controle os custos da edição com IA usando solicitações espec�
 
 # Gaste menos com edição por IA
 
-Comece com um trecho e um objetivo editorial claro. Uma solicitação menor pode reduzir o texto enviado e recebido e facilitar a revisão do resultado. Mantenha contexto suficiente para que o Assistente preserve o sentido.
+Escolha um trecho e algo específico para melhorar. Um pedido focado pode reduzir o texto enviado e facilitar a avaliação do resultado. Deixe contexto suficiente para o Assistente entender o que você quer dizer.
 
 ## Selecione o trecho que precisa de revisão
 
@@ -42,7 +42,7 @@ Antes de experimentar, configure os limites de orçamento e alertas que o proved
 
 Alguns provedores oferecem descontos para entradas em cache, mas as condições e tarifas variam. Não presuma que repetir instruções gera desconto. Confira os registros de uso do provedor. O Warplyn não mostra a fatura do provedor nem impõe limites de gastos.
 
-Use o [exemplo de custos com data](choosing-a-writing-workflow.md#a-reproducible-cost-example) como modelo e substitua as premissas pelo seu uso. Para entender o básico da cobrança, consulte [Custos dos provedores de IA](provider-costs.md).
+Use o [exemplo de cálculo](choosing-a-writing-workflow.md#a-reproducible-cost-example) como base e troque o consumo e as tarifas pelos seus dados atuais. Para entender a cobrança, veja [Custos dos provedores de IA](provider-costs.md).
 
 ## Referências de preços
 

@@ -2,10 +2,10 @@
 description: "Warplyn の AI で記事を改稿します。依頼内容を絞り、提案された編集を比較し、選んだ変更を適用して以前の保存済みバージョンも残せます。"
 prev:
   text: "Warplyn のインストール"
-  link: "/installation"
+  link: "/ja/installation"
 next:
   text: "Warplyn でできること"
-  link: "/what-to-expect"
+  link: "/ja/what-to-expect"
 ---
 
 # AI で記事を改稿し、すべての変更を確認する

@@ -1,11 +1,11 @@
 ---
 description: "Instale o Warplyn no Windows ou Linux usando pacotes Debian ou AppImage e configure seu espaço de escrita."
 prev:
-  text: "Faça sua primeira revisão útil"
-  link: "/getting-started"
+  text: "Sua primeira revisão com IA"
+  link: "/pt-BR/getting-started"
 next:
   text: "Revisar um artigo com IA"
-  link: "/revise-an-article-with-ai"
+  link: "/pt-BR/revise-an-article-with-ai"
 ---
 
 # Instalar o Warplyn
@@ -73,7 +73,7 @@ A entrada no menu continua funcionando porque as atualizações no aplicativo su
 
 ## Após a instalação
 
-Para sua primeira sessão com seus próprios textos, siga [Faça sua primeira revisão útil](getting-started.md). Você pode começar sem IA.
+Para sua primeira sessão com seus próprios textos, siga [Sua primeira revisão com IA](getting-started.md). Você pode começar sem IA.
 
 Para usar os recursos de IA, adicione uma conexão com um provedor em **Configurações** → **Assistente de IA**. Escolha uma **Pasta de backup** em **Configurações** → **Dados e backups** para proteger seus *artigos*.
 

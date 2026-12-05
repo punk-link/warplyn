@@ -4,7 +4,7 @@ description: "Ogranicz koszty edycji z AI dzięki ukierunkowanym prośbom, zwię
 
 # Ogranicz koszty edycji z AI
 
-Zacznij od jednego fragmentu i jasnego celu redakcyjnego. Krótsza prośba może ograniczyć ilość wysyłanego i otrzymywanego tekstu, a wynik łatwiej będzie sprawdzić. Zachowaj kontekst potrzebny Asystentowi do utrzymania sensu.
+Wybierz fragment tekstu i jedną rzecz do poprawy. Konkretna prośba może ograniczyć ilość wysyłanego tekstu i dać wynik, który łatwiej ocenić. Zostaw jednak tyle kontekstu, by Asystent zrozumiał, co chcesz przekazać.
 
 ## Wybierz fragment wymagający pracy
 
@@ -42,7 +42,7 @@ Przed próbami skonfiguruj dostępne u dostawcy limity budżetu i alerty. Wyśli
 
 Niektórzy dostawcy oferują zniżki na buforowane dane wejściowe, ale warunki i stawki się różnią. Nie zakładaj, że powtarzane instrukcje są tańsze. Sprawdzaj rejestry zużycia u dostawcy. Warplyn nie pokazuje rachunku od dostawcy ani nie egzekwuje limitów wydatków.
 
-Użyj [przykładu kosztów z datą](choosing-a-writing-workflow.md#a-reproducible-cost-example) jako szablonu obliczeń, a następnie zastąp założenia danymi o własnym użyciu. Podstawy rozliczeń opisuje artykuł [Koszty dostawców AI](provider-costs.md).
+Skorzystaj z [przykładowego obliczenia](choosing-a-writing-workflow.md#a-reproducible-cost-example), podstawiając własne zużycie i aktualne stawki. Podstawy rozliczeń opisuje artykuł [Koszty dostawców AI](provider-costs.md).
 
 ## Informacje o cenach
 

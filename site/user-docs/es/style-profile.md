@@ -1,16 +1,16 @@
 ---
 description: "Crea un perfil de estilo local a partir de tus textos y gestiona reglas sobre voz y tipografía."
 prev:
-  text: "Crea tu propio flujo editorial"
-  link: "/personal-editor"
+  text: "Guarda tus indicaciones para otros textos"
+  link: "/es/personal-editor"
 next:
   text: "Crear y gestionar habilidades"
-  link: "/skills"
+  link: "/es/skills"
 ---
 
 # Perfil de estilo
 
-En [Crea tu propio flujo editorial](personal-editor.md) encontrarás un ejemplo que combina indicaciones de voz con tareas reutilizables y notas para fragmentos concretos.
+En [Guarda tus indicaciones para otros textos](personal-editor.md) encontrarás un ejemplo que combina indicaciones de voz con tareas reutilizables y notas para fragmentos concretos.
 
 En el **Perfil de estilo** puedes añadir muestras de tus textos y dejar indicaciones que el asistente pueda seguir en futuras revisiones. Las muestras permanecen en este dispositivo. No pasan a formar parte de ningún *artículo* ni *versión guardada*.
 

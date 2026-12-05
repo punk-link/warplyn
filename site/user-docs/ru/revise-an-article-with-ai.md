@@ -2,10 +2,10 @@
 description: "Редактируйте статью с помощью ИИ в Warplyn: уточните запрос, сравните предложенные правки, примените выбранные изменения и сохраните прежние версии."
 prev:
   text: "Установить Warplyn"
-  link: "/installation"
+  link: "/ru/installation"
 next:
-  text: "Что ожидать от Warplyn"
-  link: "/what-to-expect"
+  text: "Чего ожидать от Warplyn"
+  link: "/ru/what-to-expect"
 ---
 
 # Редактировать статью с помощью ИИ и проверять каждое изменение

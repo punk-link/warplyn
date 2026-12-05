@@ -8,7 +8,7 @@ Ein *Artikel* ist ein Text in Ihrer Warplyn-Bibliothek. Beim Schreiben speichert
 
 ## Hinweise zu einer Passage festhalten {#editor-notes}
 
-Ein Beispiel mit Redaktionsnotizen, Stilprofil und Fähigkeiten finden Sie unter [Einen persönlichen redaktionellen Ablauf aufbauen](personal-editor.md).
+Ein Beispiel mit Redaktionsnotizen, Stilprofil und Fähigkeiten finden Sie unter [Eigene Vorgaben für die Textarbeit speichern](personal-editor.md).
 
 Mit *Redaktionsnotizen* hältst du Anweisungen für spätere Arbeit mit dem Assistenten direkt an einer Passage fest. So kannst du etwa die Erzählperspektive schützen oder verhindern, dass ein Hinweis zu früh aufgelöst wird. Notizen bleiben vom Artikeltext getrennt und werden beim Kopieren und Exportieren nicht übernommen.
 

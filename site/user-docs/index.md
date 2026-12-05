@@ -5,7 +5,7 @@ description: "Install Warplyn, review your first AI edits, and build a personal 
 
 # Warplyn user guide
 
-Warplyn is a writing workspace with optional AI assistance. Start with your own text, review a proposed change, then save the guidance you want to use again.
+Warplyn is a writing workspace with optional AI assistance. Start with your own text, review a suggested revision, and save the instructions you want to use again.
 
 New to Warplyn? See [what the workspace helps you do](https://warplyn.com/) and [what is free](https://warplyn.com/plans.html). Read [what to expect](what-to-expect.md) for supported writing, AI limits, and local storage.
 

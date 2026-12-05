@@ -2,15 +2,15 @@
 description: "Conoce el flujo de escritura de Warplyn, los límites de la IA, el almacenamiento local y las opciones de publicación."
 prev:
   text: "Revisar un artículo con IA"
-  link: "/revise-an-article-with-ai"
+  link: "/es/revise-an-article-with-ai"
 next:
-  text: "Crea tu propio flujo editorial"
-  link: "/personal-editor"
+  text: "Guarda tus indicaciones para otros textos"
+  link: "/es/personal-editor"
 ---
 
 # Qué puedes esperar de Warplyn
 
-Warplyn es un espacio de escritura local para autores individuales. Un *artículo* puede ser un ensayo, un capítulo, un relato o una explicación técnica. Si quieres, usa la IA para desarrollar o revisar el texto y luego examina el resultado.
+Warplyn es un espacio para escribir que guarda tu trabajo en tu equipo. Un *artículo* puede ser un ensayo, un capítulo, un relato o una explicación técnica. Puedes trabajar por tu cuenta o pedir ayuda a la IA para desarrollar y revisar el texto.
 
 ## Escritura y formato
 
@@ -30,7 +30,7 @@ Las [traducciones](translations.md) son artículos vinculados e independientes, 
 
 Los artículos, los puntos de control de borradores y el historial de versiones se guardan en tu ordenador. Warplyn no ofrece sincronización en la nube ni edición compartida en directo. Configura [copias de seguridad](backups-and-recovery.md) por si pierdes el dispositivo o deja de funcionar.
 
-Cuando solicitas ayuda a la IA, el texto y el contexto necesarios se envían al proveedor que hayas elegido. Se aplican las políticas de datos y los precios de API de ese proveedor. Antes de conectar textos sensibles, lee [qué incluyen las solicitudes](editorial-assistant.md) y los [costos de proveedores](provider-costs.md). Puedes escribir, guardar versiones y hacer copias locales sin conectar la IA.
+Cuando pides ayuda a la IA, el texto y el contexto necesarios se envían al proveedor que elegiste. Se aplican sus políticas de datos y tarifas de API. Antes de enviar textos confidenciales, lee [qué incluyen las solicitudes](editorial-assistant.md) y [cómo se cobra el uso de IA](provider-costs.md). Puedes escribir, guardar versiones y crear copias locales sin conectar la IA.
 
 ## Publicación
 

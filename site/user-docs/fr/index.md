@@ -5,7 +5,7 @@ description: "Installez Warplyn, examinez vos premières modifications par l'IA 
 
 # Guide d'utilisation de Warplyn
 
-Warplyn est un espace d'écriture avec une assistance facultative par l'IA. Commencez par votre propre texte, examinez une modification proposée, puis gardez les consignes que vous souhaitez réutiliser.
+Warplyn est un espace d'écriture avec une aide facultative de l'IA. Commencez avec votre propre texte, examinez les modifications proposées et enregistrez les consignes qui vous serviront à nouveau.
 
 Vous découvrez Warplyn ? Voyez [ce que l'espace de travail peut vous aider à faire](https://warplyn.com/fr/) et [ce qui est gratuit](https://warplyn.com/fr/plans.html). La page [À quoi s'attendre de Warplyn](what-to-expect.md) présente les formats pris en charge, les limites de l'IA et le stockage local.
 
@@ -13,7 +13,7 @@ Warplyn utilise une mise en forme fondée sur Markdown. Vous pouvez importer des
 
 ## Premiers pas
 
-- [Obtenir une première révision utile](getting-started.md)
+- [Examiner une première proposition de révision](getting-started.md)
 - [Installer Warplyn](installation.md)
 - [Écrire sans l'IA](getting-started.md#start-without-ai)
 - [Connecter l'assistance par l'IA](providers.md)
@@ -35,7 +35,7 @@ Warplyn utilise une mise en forme fondée sur Markdown. Vous pouvez importer des
 
 ## Adapter Warplyn à votre travail
 
-- [Créer votre méthode de rédaction](personal-editor.md)
+- [Réutiliser vos consignes de révision](personal-editor.md)
 - [Définir la voix et la typographie dans le Profil de style](style-profile.md)
 - [Choisir des compétences intégrées](built-in-skills/index.md)
 - [Créer et gérer des compétences réutilisables](skills.md)

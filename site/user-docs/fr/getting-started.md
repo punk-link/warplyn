@@ -2,15 +2,15 @@
 description: "Installez Warplyn, connectez l'assistance facultative par l'IA et examinez une première proposition de modification sur votre propre texte."
 prev:
   text: "Sommaire du guide"
-  link: "/"
+  link: "/fr/"
 next:
   text: "Installer Warplyn"
-  link: "/installation"
+  link: "/fr/installation"
 ---
 
-# Obtenir une première révision utile
+# Examiner une première proposition de révision
 
-Commencez par un passage que vous avez écrit et un point précis à améliorer. Vous pouvez écrire dans Warplyn sans utiliser l'IA. Pour cette première séance de révision, connectez un fournisseur compatible et examinez une proposition.
+Choisissez un passage que vous avez écrit et un point à améliorer. Vous pouvez écrire dans Warplyn sans IA. Ce guide vous montre comment connecter un fournisseur compatible, demander une révision et examiner les modifications proposées.
 
 ## Installer Warplyn
 
@@ -20,7 +20,7 @@ Suivez le guide [Installer Warplyn](installation.md) pour Windows ou Linux. Tél
 
 Dans la **Bibliothèque d'articles**, choisissez **Nouvel article** et collez un passage que vous avez écrit. Donnez un nom à l'*article*. Vous pouvez aussi [charger un article depuis un fichier](article-files.md).
 
-Warplyn enregistre un point de contrôle récupérable de votre *brouillon* pendant que vous écrivez. Choisissez **Enregistrer une version** pour conserver un état dans l'*historique des versions enregistrées*. Le point de contrôle et la *version enregistrée* ont des rôles différents. Vous pouvez continuer à écrire sans connecter de modèle.
+Pendant que vous écrivez, Warplyn actualise un point de contrôle du *brouillon* pour permettre sa récupération. Choisissez **Enregistrer une version** pour garder un état précis dans l'*historique des versions enregistrées*. Le point de contrôle permet de retrouver le travail en cours, les *versions enregistrées* de revenir à des états antérieurs. Les deux fonctionnent sans connexion à l'IA.
 
 ## Connecter l'assistance facultative par l'IA
 
@@ -28,7 +28,7 @@ Vous avez besoin d'une connexion Internet et d'un compte avec accès API auprès
 
 Ouvrez **Paramètres** → **Assistant IA**. Choisissez **Ajouter une clé API**, sélectionnez votre fournisseur, donnez un nom à la connexion et saisissez la clé API privée fournie par celui-ci. Actualisez la liste des modèles disponibles et choisissez un **Modèle par défaut**. Le guide [Fournisseurs et modèles d'IA](providers.md) explique comment vérifier la connexion, utiliser le trousseau Linux et configurer une variable d'environnement.
 
-Quand vous demandez de l'aide à l'IA, le texte et le contexte nécessaires sont envoyés au fournisseur. Le stockage local ne rend pas une requête d'IA locale. Avant l'envoi, lisez l'avis dans le champ de saisie si votre texte est sensible.
+Les requêtes d'IA envoient le texte et le contexte nécessaires au fournisseur choisi, même si vos articles sont stockés sur votre ordinateur. Lisez l'avis dans le champ de saisie avant d'envoyer un texte confidentiel.
 
 Si la configuration échoue, vérifiez la connexion et l'accès API en suivant le guide du fournisseur. Vous pouvez reprendre votre rédaction pendant que vous résolvez le problème.
 
@@ -54,6 +54,6 @@ Pour voir chaque étape en images, suivez [Réviser un article avec l'IA et exam
 
 Ouvrez l'**Historique des versions enregistrées** pour examiner les versions conservées. Restaurer une version antérieure ajoute une nouvelle *version enregistrée* et préserve l'historique intermédiaire. Configurez des [sauvegardes](backups-and-recovery.md) pour protéger votre espace de travail si vous perdez cet appareil ou s'il tombe en panne.
 
-Un premier résultat utile est une modification que vous avez examinée et choisi de conserver. Si la proposition ne correspond pas à votre intention, rejetez-la ou renouvelez votre demande en la précisant. Une requête échouée ou annulée ne modifie pas l'*article*. Si une autre version rend une proposition obsolète, demandez-en une nouvelle.
+Si la proposition ne correspond pas à votre intention, rejetez-la ou reformulez votre demande avec des consignes plus précises. Une requête échouée ou annulée ne modifie pas l'*article*. Si une nouvelle version rend la proposition obsolète, demandez-en une autre.
 
 Si vous vous surprenez à répéter les mêmes consignes, [créez votre méthode de rédaction](personal-editor.md). Commencez par une préférence ou une note liée à un passage. Ajoutez des *compétences* réutilisables quand une procédure devient utile pour plusieurs articles.

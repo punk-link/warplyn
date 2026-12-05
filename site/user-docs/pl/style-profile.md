@@ -1,16 +1,16 @@
 ---
 description: "Utwórz lokalny Profil stylu na podstawie własnych tekstów i zarządzaj zasadami stylu oraz typografii."
 prev:
-  text: "Zbuduj własny sposób pracy redakcyjnej"
-  link: "/personal-editor"
+  text: "Zapisuj własne instrukcje redakcyjne"
+  link: "/pl/personal-editor"
 next:
   text: "Tworzenie i zarządzanie umiejętnościami"
-  link: "/skills"
+  link: "/pl/skills"
 ---
 
 # Profil stylu
 
-Przykład łączenia wskazówek dotyczących głosu z powtarzalnymi zadaniami i notatkami do fragmentów opisuje artykuł [Zbuduj własny sposób pracy redakcyjnej](personal-editor.md).
+Przykład łączenia wskazówek dotyczących głosu z powtarzalnymi zadaniami i notatkami do fragmentów opisuje artykuł [Zapisuj własne instrukcje redakcyjne](personal-editor.md).
 
 W sekcji **Profil stylu** możesz dodać próbki swoich tekstów i zapisać wskazówki, z których asystent będzie korzystać przy kolejnych poprawkach. Próbki pozostają na tym urządzeniu. Nie stają się częścią *artykułu* ani *zapisanej wersji*.
 

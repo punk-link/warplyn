@@ -10,11 +10,15 @@ next:
 
 # Build a personal editorial workflow
 
-After your first revision, keep the instructions you expect to use again. Style Profile guides voice and style, Skills describe recurring tasks, and Editor notes keep guidance beside a particular passage. You choose and update this guidance; Warplyn does not automatically learn your preferences from accepted changes.
+Save the instructions you want to use again. Style Profile holds your voice and style preferences, *Skills* describe recurring tasks, and Editor notes keep instructions beside a specific passage. You choose and update this guidance. Warplyn does not learn your preferences automatically from accepted changes.
 
 ## Give the Assistant broader style guidance
 
-Open **Style Profile** from the Article Library utility area. In **Manual rules**, add a preference you want to reuse, such as "Prefer concrete words and direct phrasing. Keep deliberate repetition when it gives a passage rhythm." You can also add selected writing samples in **Writing samples**. Choose **Rebuild profile** after changing samples or guidance to refresh detected characteristics.
+Open **Style Profile** from the tools at the bottom of the Article Library. Add your preferences in **Manual rules** and chosen excerpts in **Writing samples**. After changing either, choose **Rebuild profile** to update the detected style characteristics.
+
+::: tip Example
+Prefer concrete words and direct phrasing. Keep deliberate repetition when it gives a passage rhythm.
+:::
 
 Samples help describe your voice; explicit rules state what you want. Neither guarantees that a generated passage will preserve it. Read [Style Profile](style-profile.md) for sample selection, rebuilding, and typography rules.
 
@@ -36,7 +40,7 @@ If a note shows **Needs reattachment** after edits, attach it to the right passa
 
 ## Use the guidance together
 
-For the next scene, keep the broader wording preference in Style Profile, reuse the line-edit Skill, and add only the scene-specific note. Select the passage and ask for a focused revision. Review the proposed wording as you did in [your first session](getting-started.md).
+For the next scene, reuse your Style Profile and line-edit Skill. Add a note for anything specific to that scene, select the passage, and request a revision. Review the result as in [your first session](getting-started.md).
 
 The benefit is having the guidance ready for the next Article, rather than rewriting the same instructions each time. Check the result for meaning, voice, and details you want to preserve. Update guidance when it stops fitting your work.
 

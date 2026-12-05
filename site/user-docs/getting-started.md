@@ -10,7 +10,7 @@ next:
 
 # Get your first useful revision
 
-Start with a passage you have written and one thing you want to improve. You can write in Warplyn without AI. For this first editorial session, connect a supported provider and review one proposed revision.
+Choose a passage you have written and one thing you want to improve. You can write in Warplyn without AI. This guide shows how to connect a supported provider, request a revision, and review the suggested changes.
 
 ## Install Warplyn
 
@@ -20,7 +20,7 @@ Follow [Install Warplyn](installation.md) for Windows or Linux. Download the ins
 
 Choose **New article** in the Library and paste a passage of your writing. Name the *Article*. You can also [load an Article from a file](article-files.md).
 
-Warplyn saves a recoverable *Draft* checkpoint as you edit. Choose **Save revision** to keep a point in *Revision* history. A checkpoint and a saved *Revision* serve different purposes. You can keep writing without connecting a model.
+Warplyn updates a recoverable *Draft* checkpoint as you edit. Choose **Save revision** when you want to keep a particular version in *Revision* history. The checkpoint helps you recover work in progress; saved *Revisions* let you return to earlier versions. Neither requires an AI connection.
 
 ## Connect optional AI assistance
 
@@ -28,7 +28,7 @@ You need internet access and an account with API access from a supported provide
 
 Open **Settings** → **AI assistant**. Choose **Add an API key**, choose your provider, name the connection, and enter the private API key supplied by that provider. Refresh available models and choose a **Default model**. Follow [AI providers and models](providers.md) for connection checks, Linux keyring requirements, and the environment-variable option.
 
-When you request AI help, the relevant text and context go to that provider. Local storage does not make an AI request local. Check the Composer's notice before sending sensitive writing.
+AI requests send the relevant text and context to your chosen provider, even though your Articles are stored locally. Read the Composer's notice before sending sensitive writing.
 
 If setup fails, check the connection and API access using the provider guide. You can return to writing while you resolve it.
 
@@ -54,6 +54,6 @@ For a walkthrough with screenshots, follow [Revise an Article with AI and review
 
 Open **Revision History** to inspect saved versions. Restoring an earlier one adds another *Revision* and preserves the intervening history. Set up [backups](backups-and-recovery.md) to protect the workspace beyond this device.
 
-Your first useful result is a change you have inspected and chosen to keep. If the proposal misses your intent, reject it or ask again with a narrower instruction. A failed or cancelled request leaves the *Article* unchanged. If a proposal becomes stale after another Revision, request a fresh one.
+If a proposal misses your intent, reject it or ask again with a more specific instruction. Failed or cancelled requests leave the *Article* unchanged. If another Revision makes a proposal stale, request a new one.
 
 When you find yourself repeating instructions, [build a personal editorial workflow](personal-editor.md). Start with one preference or passage note; add reusable Skills when a procedure becomes useful across Articles.

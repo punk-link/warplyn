@@ -2,10 +2,10 @@
 description: "Überarbeiten Sie einen Artikel in Warplyn mit KI: Formulieren Sie eine gezielte Anfrage, vergleichen Sie Änderungsvorschläge, übernehmen Sie ausgewählte Änderungen und behalten Sie frühere Versionen."
 prev:
   text: "Warplyn installieren"
-  link: "/installation"
+  link: "/de/installation"
 next:
   text: "Was Sie von Warplyn erwarten können"
-  link: "/what-to-expect"
+  link: "/de/what-to-expect"
 ---
 
 # Einen Artikel mit KI überarbeiten und jede Änderung prüfen

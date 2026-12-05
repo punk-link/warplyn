@@ -5,7 +5,7 @@ description: "Instale o Warplyn, revise as primeiras alterações feitas com IA 
 
 # Guia do usuário do Warplyn
 
-O Warplyn é um espaço de escrita com assistência opcional de IA. Comece com seu próprio texto, revise uma alteração proposta e salve as orientações que quiser reutilizar.
+O Warplyn é um espaço para escrever com ajuda opcional da IA. Comece com um texto seu, avalie as sugestões de edição e salve as instruções que quiser usar de novo.
 
 Está começando a usar o Warplyn? Veja [o que você pode fazer nesse espaço de trabalho](https://warplyn.com/pt-BR/) e [o que é gratuito](https://warplyn.com/pt-BR/plans.html). Leia [O que esperar do Warplyn](what-to-expect.md) para conhecer os formatos aceitos, os limites da IA e o armazenamento local.
 
@@ -13,7 +13,7 @@ O Warplyn usa uma formatação baseada em Markdown. Você pode importar arquivos
 
 ## Primeiros passos
 
-- [Faça sua primeira revisão útil](getting-started.md)
+- [Sua primeira revisão com IA](getting-started.md)
 - [Instale o Warplyn](installation.md)
 - [Escreva sem IA](getting-started.md#start-without-ai)
 - [Conecte a assistência de IA](providers.md)
@@ -35,7 +35,7 @@ O Warplyn usa uma formatação baseada em Markdown. Você pode importar arquivos
 
 ## Adapte o Warplyn ao seu trabalho
 
-- [Crie um fluxo editorial pessoal](personal-editor.md)
+- [Salve suas orientações para os próximos textos](personal-editor.md)
 - [Defina voz e tipografia no Perfil de estilo](style-profile.md)
 - [Escolha habilidades integradas](built-in-skills/index.md)
 - [Crie e gerencie habilidades reutilizáveis](skills.md)

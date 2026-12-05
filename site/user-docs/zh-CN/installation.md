@@ -1,11 +1,11 @@
 ---
 description: "在 Windows 或 Linux 上使用 Debian 或 AppImage 软件包安装 Warplyn，并设置写作工作区。"
 prev:
-  text: "获取第一条有用的修改建议"
-  link: "/getting-started"
+  text: "第一次用 AI 修改文章"
+  link: "/zh-CN/getting-started"
 next:
   text: "使用 AI 修改文章"
-  link: "/revise-an-article-with-ai"
+  link: "/zh-CN/revise-an-article-with-ai"
 ---
 
 # 安装 Warplyn
@@ -73,7 +73,7 @@ StartupWMClass=Warplyn
 
 ## 安装后
 
-首次使用自己的文字时，请按照[获取第一条有用的修改建议](getting-started.md)操作。你也可以先不使用 AI。
+首次使用自己的文字时，请按照[第一次用 AI 修改文章](getting-started.md)操作。你也可以先不使用 AI。
 
 若要使用 AI 功能，请前往 **设置** → **AI助理** 添加提供商连接。在 **设置** → **数据与备份** 中选择 **备份文件夹**，以保护你的*文章*。
 

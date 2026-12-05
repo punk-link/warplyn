@@ -2,19 +2,23 @@
 description: "Połącz Profil stylu, umiejętności wielokrotnego użytku i notatki dotyczące fragmentów w swoim sposobie pracy redakcyjnej."
 prev:
   text: "Czego oczekiwać od Warplyn"
-  link: "/what-to-expect"
+  link: "/pl/what-to-expect"
 next:
   text: "Profil stylu"
-  link: "/style-profile"
+  link: "/pl/style-profile"
 ---
 
-# Zbuduj własny sposób pracy redakcyjnej
+# Zapisuj własne instrukcje redakcyjne
 
-Po pierwszej poprawce zachowaj instrukcje, których chcesz używać ponownie. Profil stylu określa głos i styl, *umiejętności* opisują powtarzające się zadania, a notatki redakcyjne przechowują wskazówki przy konkretnym fragmencie. To Ty wybierasz i aktualizujesz te wskazówki. Warplyn nie uczy się automatycznie Twoich preferencji na podstawie zaakceptowanych zmian.
+Zapisz instrukcje, które przydadzą się przy kolejnych tekstach. Profil stylu przechowuje Twoje preferencje, *umiejętności* opisują powtarzające się zadania, a notatki redakcyjne pozostają przy wybranych fragmentach. Samodzielnie wybierasz i aktualizujesz wskazówki. Warplyn nie uczy się automatycznie Twoich preferencji na podstawie zaakceptowanych zmian.
 
 ## Przekaż Asystentowi ogólne wskazówki dotyczące stylu
 
-Otwórz **Profil stylu** z obszaru narzędzi u dołu Biblioteki artykułów. W **Regułach ręcznych** dodaj preferencję do ponownego wykorzystania, na przykład: „Podczas redagowania moich tekstów wybieraj konkretne słowa i bezpośrednie sformułowania. Nie dodawaj utartych metafor, frazesów ani ozdobnych przymiotników. Zachowuj celowe powtórzenia, jeśli nadają fragmentowi rytm.”. Możesz też dodać wybrane fragmenty w **Próbkach pisania**. Po zmianie próbek lub wskazówek wybierz **Przebuduj profil**, aby odświeżyć wykryte cechy.
+Otwórz **Profil stylu** z narzędzi na dole Biblioteki artykułów. Wpisz swoje wskazówki w sekcji **Reguły ręczne**, a przykłady dodaj w **Próbki pisania**. Po zmianie reguł lub przykładów wybierz **Przebuduj profil**, aby zaktualizować rozpoznane cechy stylu.
+
+::: tip Przykład
+Wybieraj konkretne słowa i bezpośrednie sformułowania. Zachowuj celowe powtórzenia, jeśli nadają tekstowi rytm.
+:::
 
 Próbki pomagają opisać Twój głos, a jawne reguły określają, czego chcesz. Żadne z nich nie gwarantują, że wygenerowany fragment zachowa Twój styl. W artykule [Profil stylu](style-profile.md) znajdziesz informacje o wyborze próbek, przebudowie profilu i regułach typografii.
 
@@ -36,7 +40,7 @@ Jeśli po edycji notatka wyświetla status **Wymaga ponownego przypisania**, prz
 
 ## Korzystaj ze wskazówek łącznie
 
-W kolejnej scenie zachowaj ogólną preferencję dotyczącą sformułowań w Profilu stylu, ponownie użyj umiejętności redakcji zdań i dodaj tylko notatkę dotyczącą tej sceny. Zaznacz fragment i poproś o ukierunkowaną poprawkę. Sprawdź propozycję tak jak podczas [pierwszej sesji](getting-started.md).
+Przy kolejnej scenie użyj tego samego Profilu stylu i tej samej umiejętności redakcji. Dodaj notatkę ze wskazówkami tylko do tej sceny, zaznacz fragment i poproś o poprawki. Oceń wynik tak jak za [pierwszym razem](getting-started.md).
 
 Dzięki temu wskazówki będą gotowe przy następnym artykule i nie trzeba będzie za każdym razem wpisywać ich od nowa. Sprawdź, czy tekst zachowuje znaczenie, głos i ważne szczegóły. Zaktualizuj wskazówki, gdy przestaną pasować do Twojej pracy.
 

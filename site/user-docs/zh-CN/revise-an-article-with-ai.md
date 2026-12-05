@@ -2,10 +2,10 @@
 description: "在 Warplyn 中使用 AI 修改文章：聚焦请求、比较建议的编辑、应用选定更改，并保留较早的已保存版本。"
 prev:
   text: "安装 Warplyn"
-  link: "/installation"
+  link: "/zh-CN/installation"
 next:
   text: "了解 Warplyn 的使用方式"
-  link: "/what-to-expect"
+  link: "/zh-CN/what-to-expect"
 ---
 
 # 使用 AI 修改文章并逐项审阅更改

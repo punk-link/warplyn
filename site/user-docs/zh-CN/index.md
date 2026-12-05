@@ -1,11 +1,11 @@
 ---
 prev: false
-description: "安装 Warplyn，检查首次 AI 修改，并通过可复用的指导建立个人编辑工作流。"
+description: "安装 Warplyn，检查首次 AI 修改，并通过可复用的指导保存编辑要求，下次继续用。"
 ---
 
 # Warplyn 用户指南
 
-Warplyn 是一款可选用 AI 助手的写作工作区。从自己的文字开始，检查修改提案，并保存希望重复使用的指导。
+Warplyn 是一个可以按需使用 AI 的写作空间。先用自己的文字试一次修改，查看建议，再把下次还会用到的指令保存下来。
 
 刚开始使用 Warplyn？了解[工作区能帮你完成什么](https://warplyn.com/zh-CN/)以及[哪些功能免费](https://warplyn.com/zh-CN/plans.html)。[了解 Warplyn 的使用方式](what-to-expect.md)介绍支持的写作方式、AI 限制和本地存储。
 
@@ -13,7 +13,7 @@ Warplyn 使用基于 Markdown 的格式。你可以导入带有基本文字格�
 
 ## 开始使用
 
-- [获取第一条有用的修改建议](getting-started.md)
+- [第一次用 AI 修改文章](getting-started.md)
 - [安装 Warplyn](installation.md)
 - [不使用 AI 开始写作](getting-started.md#start-without-ai)
 - [连接 AI 助手](providers.md)
@@ -35,7 +35,7 @@ Warplyn 使用基于 Markdown 的格式。你可以导入带有基本文字格�
 
 ## 按自己的方式使用 Warplyn
 
-- [建立个人编辑工作流](personal-editor.md)
+- [保存编辑要求，下次继续用](personal-editor.md)
 - [在风格档案中设置语气和排版指导](style-profile.md)
 - [选择内置技能](built-in-skills/index.md)
 - [创建和管理可复用技能](skills.md)

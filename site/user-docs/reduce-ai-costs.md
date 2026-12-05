@@ -4,7 +4,7 @@ description: "Keep AI editing costs manageable with focused requests, concise gu
 
 # Spend less on AI editing
 
-Start with one passage and a clear editorial goal. A smaller request can reduce the text sent and returned, while giving you a result that is easier to review. Keep enough context for the Assistant to preserve your meaning.
+Choose a passage and one thing you want to improve. A focused request can mean less text to send and a shorter result to review. Include enough context for the Assistant to understand your meaning.
 
 ## Select the passage that needs work
 
@@ -42,7 +42,7 @@ Configure any available provider budget controls and alerts before experimenting
 
 Some providers offer cached-input discounts, but eligibility and rates vary. Do not assume repeated instructions are discounted. Check the provider's usage records. Warplyn does not show your provider bill or enforce spending limits.
 
-Use the [dated cost example](choosing-a-writing-workflow.md#a-reproducible-cost-example) as a calculation template, then replace its assumptions with your usage. See [AI provider costs](provider-costs.md) for billing basics.
+Use the [cost calculation](choosing-a-writing-workflow.md#a-reproducible-cost-example) as a template, replacing the dated rates and example usage with your own figures. See [AI provider costs](provider-costs.md) for billing basics.
 
 ## Pricing references
 

@@ -5,7 +5,7 @@ description: "Installieren Sie Warplyn, prüfen Sie Ihre ersten KI-Änderungen u
 
 # Warplyn-Benutzerhandbuch
 
-Warplyn ist eine Schreibumgebung mit optionaler KI-Unterstützung. Beginnen Sie mit Ihrem eigenen Text, prüfen Sie einen Änderungsvorschlag und speichern Sie die Hinweise, die Sie wiederverwenden möchten.
+Warplyn ist eine Schreibumgebung mit optionaler KI-Unterstützung. Beginnen Sie mit einem eigenen Text, prüfen Sie die vorgeschlagenen Änderungen und speichern Sie Anweisungen, die Sie wieder brauchen.
 
 Neu bei Warplyn? Erfahren Sie, [wobei die Schreibumgebung hilft](https://warplyn.com/de/) und [was kostenlos ist](https://warplyn.com/de/plans.html). Unter [Was Sie von Warplyn erwarten können](what-to-expect.md) finden Sie Informationen zu unterstützten Schreibformaten, KI-Grenzen und lokaler Speicherung.
 
@@ -13,7 +13,7 @@ Warplyn orientiert sich bei der Formatierung an Markdown. Sie können Markdown-,
 
 ## Erste Schritte
 
-- [Erste hilfreiche Überarbeitung erhalten](getting-started.md)
+- [Die erste Überarbeitung prüfen](getting-started.md)
 - [Warplyn installieren](installation.md)
 - [Ohne KI schreiben](getting-started.md#start-without-ai)
 - [KI-Unterstützung verbinden](providers.md)
@@ -35,7 +35,7 @@ Warplyn orientiert sich bei der Formatierung an Markdown. Sie können Markdown-,
 
 ## Warplyn anpassen
 
-- [Einen persönlichen redaktionellen Ablauf aufbauen](personal-editor.md)
+- [Eigene Vorgaben für die Textarbeit speichern](personal-editor.md)
 - [Stimme und Typografie im Stilprofil festlegen](style-profile.md)
 - [Integrierte Fähigkeiten auswählen](built-in-skills/index.md)
 - [Wiederverwendbare Fähigkeiten erstellen und verwalten](skills.md)

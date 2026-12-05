@@ -8,7 +8,7 @@ Un *article* est un texte de votre bibliothèque Warplyn. L’application enregi
 
 ## Conserver des consignes près d'un passage {#editor-notes}
 
-Pour voir comment associer des notes, le Profil de style et les compétences, consultez [Créer votre méthode de rédaction](personal-editor.md).
+Pour voir comment associer des notes, le Profil de style et les compétences, consultez [Réutiliser vos consignes de révision](personal-editor.md).
 
 Les *notes éditoriales* conservent des consignes liées à un passage pour les prochaines demandes à l'Assistant. Elles permettent de préserver un point de vue ou de ne pas révéler un indice trop tôt. Elles restent séparées du texte de l'article et ne figurent pas dans le texte copié ou exporté.
 

@@ -2,15 +2,15 @@
 description: "Instale o Warplyn, conecte a assistência opcional de IA e revise uma primeira proposta de alteração no seu próprio texto."
 prev:
   text: "Índice do guia"
-  link: "/"
+  link: "/pt-BR/"
 next:
   text: "Instalar o Warplyn"
-  link: "/installation"
+  link: "/pt-BR/installation"
 ---
 
-# Faça sua primeira revisão útil
+# Sua primeira revisão com IA
 
-Comece com um trecho que você escreveu e algo que queira melhorar. É possível escrever no Warplyn sem IA. Para esta primeira sessão editorial, conecte um provedor compatível e revise uma proposta.
+Escolha um trecho que você escreveu e algo que queira melhorar. No Warplyn, dá para escrever sem IA. Este guia mostra como conectar um provedor, pedir uma revisão e avaliar as sugestões.
 
 ## Instale o Warplyn
 
@@ -20,7 +20,7 @@ Siga [Instalar o Warplyn](installation.md) para Windows ou Linux. Baixe o instal
 
 Na **Biblioteca de artigos**, escolha **Novo artigo** e cole um trecho que você escreveu. Dê um nome ao *artigo*. Você também pode [carregar um artigo de um arquivo](article-files.md).
 
-O Warplyn salva um ponto de verificação recuperável do *rascunho* enquanto você escreve. Escolha **Salvar versão** para guardar um estado no *histórico de versões*. O ponto de verificação e a *versão* salva têm funções diferentes. Você pode continuar escrevendo sem conectar um modelo.
+Enquanto você escreve, o Warplyn atualiza um ponto de recuperação do *rascunho*. Escolha **Salvar versão** quando quiser guardar um estado específico no *histórico de versões*. O ponto de recuperação ajuda a retomar o trabalho em andamento; as *versões* salvas permitem voltar a textos anteriores. Os dois funcionam sem conectar a IA.
 
 ## Conecte a assistência opcional de IA
 
@@ -28,7 +28,7 @@ Você precisa de acesso à internet e de uma conta com acesso à API em um prove
 
 Abra **Configurações** → **Assistente de IA**. Escolha **Adicione uma chave de API**, selecione o provedor, dê um nome à conexão e informe a chave de API privada fornecida por ele. Atualize a lista de modelos disponíveis e escolha um **Modelo padrão**. O guia [Provedores e modelos de IA](providers.md) explica como verificar a conexão, os requisitos do chaveiro do Linux e a opção de variável de ambiente.
 
-Quando você pede ajuda à IA, o texto e o contexto relevantes são enviados ao provedor. O armazenamento local não torna local uma solicitação de IA. Confira o aviso no campo de mensagem antes de enviar um texto confidencial.
+Os pedidos à IA enviam o texto e o contexto necessários ao provedor escolhido, mesmo que os artigos fiquem salvos no seu computador. Leia o aviso no campo de mensagem antes de enviar textos confidenciais.
 
 Se a configuração falhar, verifique a conexão e o acesso à API usando o guia do provedor. Você pode voltar a escrever enquanto resolve o problema.
 
@@ -54,6 +54,6 @@ Para acompanhar o processo com capturas de tela, siga [Revisar um artigo com IA 
 
 Abra o **Histórico de versões** para consultar as versões salvas. Restaurar uma versão anterior adiciona outra *versão* e preserva o histórico entre elas. Configure [backups](backups-and-recovery.md) para proteger o espaço de trabalho caso o dispositivo seja perdido ou pare de funcionar.
 
-Um primeiro resultado útil é uma alteração que você analisou e decidiu manter. Se a proposta não corresponde ao que você queria, rejeite-a ou faça outro pedido com uma orientação mais específica. Uma solicitação com falha ou cancelada não altera o *artigo*. Se outra versão tornar uma proposta desatualizada, peça uma nova.
+Se a proposta não refletir o que você queria, rejeite ou peça outra revisão com uma instrução mais precisa. Pedidos que falham ou são cancelados não mudam o *artigo*. Se você salvar outra versão e a proposta ficar desatualizada, peça uma nova.
 
 Se você repetir as mesmas instruções, [crie um fluxo editorial pessoal](personal-editor.md). Comece com uma preferência ou uma nota para um trecho. Acrescente *habilidades* reutilizáveis quando um procedimento for útil em vários artigos.

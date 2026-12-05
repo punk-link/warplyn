@@ -2,10 +2,10 @@
 description: "Warplyn의 AI로 글을 수정하세요. 요청 범위를 정하고, 제안된 편집을 비교해 원하는 변경을 적용하며, 이전 저장된 버전도 유지할 수 있습니다."
 prev:
   text: "Warplyn 설치"
-  link: "/installation"
+  link: "/ko/installation"
 next:
-  text: "Warplyn에서 기대할 수 있는 점"
-  link: "/what-to-expect"
+  text: "Warplyn으로 할 수 있는 일"
+  link: "/ko/what-to-expect"
 ---
 
 # AI로 글을 수정하고 모든 변경 사항 검토하기

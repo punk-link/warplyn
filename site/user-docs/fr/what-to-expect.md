@@ -2,15 +2,15 @@
 description: "Découvrez le fonctionnement de Warplyn, les limites de l'IA, le stockage local et les possibilités de publication."
 prev:
   text: "Réviser un article avec l'IA"
-  link: "/revise-an-article-with-ai"
+  link: "/fr/revise-an-article-with-ai"
 next:
-  text: "Créer votre méthode de rédaction"
-  link: "/personal-editor"
+  text: "Réutiliser vos consignes de révision"
+  link: "/fr/personal-editor"
 ---
 
 # À quoi s'attendre de Warplyn
 
-Warplyn est un espace d'écriture local pour les auteurs indépendants. Un *article* peut être un essai, un chapitre, une histoire ou une explication technique. Vous pouvez demander de l'aide à l'IA pour développer ou réviser un texte, puis examiner le résultat.
+Warplyn est un espace d'écriture qui conserve votre travail sur votre ordinateur. Un *article* peut être un essai, un chapitre, un récit ou une explication technique. Écrivez à votre rythme, avec l'aide de l'IA pour développer ou retravailler le texte si vous le souhaitez.
 
 ## Écriture et mise en forme
 
@@ -30,7 +30,7 @@ Les [traductions](translations.md) sont des articles distincts liés à leur sou
 
 Les articles, les points de contrôle des brouillons et l'historique des versions sont stockés sur votre ordinateur. Warplyn ne propose ni synchronisation dans le cloud ni édition simultanée partagée. Configurez des [sauvegardes](backups-and-recovery.md) pour protéger votre travail en cas de perte ou de panne de l'appareil.
 
-Quand vous demandez explicitement de l'aide à l'IA, le texte et le contexte nécessaires sont envoyés au fournisseur choisi. Ses règles de traitement des données et ses tarifs API s'appliquent. Avant de connecter des textes sensibles, lisez [ce qu'incluent les requêtes](editorial-assistant.md) et les [coûts des fournisseurs](provider-costs.md). Vous pouvez écrire, enregistrer des versions et créer des sauvegardes locales sans connexion à l'IA.
+Quand vous demandez de l'aide à l'IA, le texte et le contexte nécessaires sont envoyés au fournisseur choisi. Ses règles de traitement des données et ses tarifs API s'appliquent. Avant d'envoyer un texte confidentiel, lisez [ce que contiennent les requêtes](editorial-assistant.md) et [comment l'IA est facturée](provider-costs.md). Vous pouvez écrire, enregistrer des versions et créer des sauvegardes locales sans connecter l'IA.
 
 ## Publication
 

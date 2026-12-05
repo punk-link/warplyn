@@ -2,29 +2,31 @@
 description: "Comparez les méthodes de rédaction à l'aide d'un calcul reproductible du coût de l'API."
 ---
 
-# Choisir une méthode de rédaction
+# Choisir ses outils d'écriture
 
-Gardez votre éditeur et un chatbot d'IA généraliste si copier des passages et comparer les réponses à la main vous suffit pour vos retouches ponctuelles. Un assistant de rédaction par abonnement peut vous convenir si son flux intégré et sa facturation répondent à vos besoins. Choisissez Warplyn si conserver des propositions, un historique récupérable et des consignes réutilisables à côté de vos textes justifie l'installation d'une application de bureau et la configuration d'un fournisseur.
+Pour des retouches occasionnelles, votre éditeur et un chat IA peuvent suffire si vous acceptez de copier les passages et de comparer les réponses vous-même. Un assistant sur abonnement peut vous convenir si ses fonctions, sa simplicité d'utilisation et son tarif répondent à vos besoins. Warplyn réunit les propositions, les versions sauvegardées et vos consignes dans votre espace d'écriture. Il faut installer l'application et connecter un fournisseur pour utiliser l'IA.
 
 Ces options se recoupent. Ce guide ne prétend pas que les autres outils n'offrent ni historique, ni personnalisation, ni contrôle éditorial. Avant de changer, comparez-les sur vos propres passages et sur vos tâches récurrentes.
 
-## Exemple de coût reproductible
+## Exemple de coût reproductible {#a-reproducible-cost-example}
 
 Tarifs vérifiés le 3 décembre 2026. En dollars américains. Calcul indicatif, sans lien avec une session Warplyn mesurée et sans recommandation de modèle.
 
-Supposons que vous travailliez sur 10 articles par mois et demandiez deux révisions ciblées d'un passage pour chaque article, soit 20 requêtes au total. Chaque requête comprend 4 000 tokens d'entrée et 1 000 tokens de sortie. L'entrée inclut les consignes, le texte, l'historique de la conversation et d'autres éléments de contexte. Les tokens sont des unités de texte, pas des mots. Les requêtes réelles peuvent inclure davantage de contexte ou plusieurs appels au modèle.
+Supposons que vous écriviez un *article* d'environ 3 000 caractères par semaine. Vous faites 8 à 10 révisions au fil de 3 à 4 demandes à l'Assistant portant sur l'article entier. Sur quatre semaines, cela représente quatre articles et 12 à 16 demandes.
+
+Pour le calcul, nous retenons 4 000 tokens d'entrée et 1 000 tokens de sortie par demande, en comptant tous les appels au modèle nécessaires. Ce sont des hypothèses, pas une consommation mesurée ni une conversion des 3 000 caractères. L'entrée comprend les consignes, le texte, l'historique de conversation et les autres éléments de contexte. Les tokens sont des unités de texte, pas des mots. Chaque révision ne demande pas forcément une requête distincte, et une requête peut nécessiter plusieurs appels au modèle.
 
 Aux tarifs Standard publiés d'[OpenAI GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna), soit 0,10 $ par million de tokens d'entrée non mis en cache et 0,50 $ par million de tokens de sortie :
 
 | Élément | Calcul | Coût |
 | --- | --- | --- |
-| Entrée | 20 × 4 000 ÷ 1 000 000 × 0,10 $ | 0,008 $ |
-| Sortie | 20 × 1 000 ÷ 1 000 000 × 0,50 $ | 0,010 $ |
-| Total des tokens du modèle | Entrée + sortie | 0,018 $ |
+| Entrée | 12–16 × 4 000 ÷ 1 000 000 × 0,10 $ | 0,0048–0,0064 $ |
+| Sortie | 12–16 × 1 000 ÷ 1 000 000 × 0,50 $ | 0,006–0,008 $ |
+| Total des tokens du modèle | Entrée + sortie | 0,0108–0,0144 $ |
 
-Pour une personne qui écrit, cela représente environ 10 articles pour deux centimes de tokens du modèle. Avec les mêmes deux révisions de passage par article, 50 articles coûtent environ 0,09 $ et 500 articles environ 0,90 $. Ce sont des ordres de grandeur pour un travail de révision, pas le prix de la génération ou de la révision complète d'un article. Les articles plus longs, les relectures intégrales et les passages de révision supplémentaires augmentent la consommation. Une requête peut proposer plusieurs modifications, ou aucune qui mérite d'être conservée.
+Avec ces hypothèses et ces tarifs, les tokens de quatre articles sur quatre semaines coûtent environ 1,1 à 1,4 centime de dollar. Sur 52 semaines, 52 articles et 156 à 208 demandes coûtent environ 0,14–0,19 $. Ce sont des estimations de révision, pas des mesures de cette méthode ni des prix de génération d'un article. Des textes plus longs, davantage de contexte et des demandes supplémentaires augmentent la consommation. Une demande peut proposer plusieurs modifications utiles, ou aucune.
 
-Ce calcul applique les tarifs standard du texte, sans remise pour le cache ni le traitement par lots. Le plafond de sortie comprend aussi les tokens de raisonnement facturés, en plus de la réponse visible. Il ne comprend pas les taxes, la conversion de devises, les paiements minimums au fournisseur, les outils comme la recherche Web, les nouvelles tentatives, les appels supplémentaires, les suppléments régionaux ou de niveau de traitement, ni les autres frais. Vérifiez les tarifs et la disponibilité avant de choisir un modèle. Ces tarifs illustrent le calcul ; ils ne préjugent pas de la qualité d'une révision pour votre tâche.
+Ce calcul applique les tarifs standard du texte, sans remise pour le cache ni le traitement par lots. Le volume de sortie retenu pour le calcul comprend aussi les tokens de raisonnement facturés, en plus de la réponse visible. Il ne comprend pas les taxes, la conversion de devises, les paiements minimums au fournisseur, les outils comme la recherche Web, les nouvelles tentatives, les appels supplémentaires, les suppléments régionaux ou de niveau de traitement, ni les autres frais. Vérifiez les tarifs et la disponibilité avant de choisir un modèle. Ces tarifs illustrent le calcul ; ils ne préjugent pas de la qualité d'une révision pour votre tâche.
 
 Remplacez le nombre de requêtes, les tokens et les tarifs par vos propres valeurs. Des requêtes fréquentes, un contexte plus long ou des modèles plus coûteux peuvent dépasser le prix d'un abonnement. Warplyn n'impose pas d'abonnement, mais une clé API ne réduit pas les tarifs du fournisseur.
 

@@ -4,7 +4,7 @@ description: "Contieni i costi delle revisioni con IA usando richieste mirate, i
 
 # Riduci i costi di editing con l'IA
 
-Parti da un passaggio e da un obiettivo editoriale chiaro. Una richiesta più breve può ridurre il testo inviato e ricevuto e rendere il risultato più facile da controllare. Mantieni abbastanza contesto perché l'Assistente rispetti il significato.
+Scegli un brano e un aspetto preciso da migliorare. Una richiesta mirata può ridurre il testo da inviare e dare un risultato più facile da valutare. Mantieni il contesto necessario perché l'Assistente capisca cosa vuoi dire.
 
 ## Seleziona il passaggio da rivedere
 
@@ -42,7 +42,7 @@ Configura i controlli di budget e gli avvisi disponibili presso il provider prim
 
 Alcuni provider offrono sconti sull'input memorizzato nella cache, ma requisiti e tariffe variano. Non dare per scontato che ripetere le istruzioni sia scontato. Controlla i dati di utilizzo del provider. Warplyn non mostra la fattura del provider né impone limiti di spesa.
 
-Usa l'[esempio di costo datato](choosing-a-writing-workflow.md#a-reproducible-cost-example) come modello di calcolo e sostituisci le ipotesi con i tuoi consumi. Per le basi della fatturazione, consulta [Costi dei provider IA](provider-costs.md).
+Usa l'[esempio di calcolo](choosing-a-writing-workflow.md#a-reproducible-cost-example) come base, sostituendo consumi e tariffe con i tuoi dati aggiornati. Per capire la fatturazione, consulta [Costi dei provider IA](provider-costs.md).
 
 ## Riferimenti sui prezzi
 

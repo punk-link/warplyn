@@ -2,29 +2,31 @@
 description: "Compara flujos de trabajo de escritura con un cálculo reproducible del costo de la API."
 ---
 
-# Elige un flujo de trabajo para escribir
+# Elige cómo trabajar tus textos
 
-Quédate con tu editor y un chat de IA general si copiar fragmentos y comparar respuestas a mano te basta para los cambios ocasionales. Un asistente de escritura por suscripción puede convenirte si su flujo integrado y su facturación se ajustan a lo que necesitas. Elige Warplyn si conservar propuestas, un historial recuperable y orientaciones reutilizables junto a tus textos compensa instalar una aplicación de escritorio y configurar un proveedor.
+Para las revisiones ocasionales, quizá te baste con tu editor y un chat de IA, si no te importa copiar fragmentos y comparar respuestas a mano. Un asistente por suscripción puede convenirte si sus funciones, su comodidad y su forma de cobro encajan con lo que necesitas. Warplyn reúne las propuestas, las versiones guardadas y tus instrucciones en el mismo lugar donde escribes. Necesitas instalar la aplicación y conectar un proveedor si quieres usar la IA.
 
 Estas opciones se solapan. Esta guía no afirma que otras herramientas carezcan de historial, personalización o control editorial. Antes de cambiar, compáralas con tus propios fragmentos y tareas habituales.
 
-## Un ejemplo de costos reproducible
+## Un ejemplo de costos reproducible {#a-reproducible-cost-example}
 
 Tarifas consultadas el 3 de diciembre de 2026. USD. Cálculo ilustrativo, no corresponde a una sesión medida de Warplyn ni recomienda un modelo.
 
-Supongamos que trabajas en 10 artículos al mes y pides dos revisiones puntuales de fragmentos por artículo, 20 solicitudes en total. Cada solicitud suma 4.000 tokens de entrada y 1.000 de salida. La entrada incluye instrucciones, texto, historial de la conversación y otros datos de contexto. Los tokens son unidades de texto, no palabras. Las solicitudes reales pueden incluir más contexto o varias llamadas al modelo.
+Supongamos que escribes un *artículo* de unos 3.000 caracteres por semana. Haces entre 8 y 10 revisiones repartidas en 3 o 4 solicitudes al asistente sobre el artículo completo. En cuatro semanas son cuatro artículos y entre 12 y 16 solicitudes.
+
+Para el cálculo, contamos 4.000 tokens de entrada y 1.000 de salida por solicitud, sumando todas las llamadas al modelo que requiera. Son cantidades de ejemplo, no consumo medido ni una conversión de los 3.000 caracteres. La entrada incluye instrucciones, texto, historial de conversación y otro contexto. Los tokens son unidades de texto, no palabras. Cada revisión no exige necesariamente una solicitud, y una solicitud puede requerir varias llamadas al modelo.
 
 Con las tarifas estándar publicadas de [OpenAI GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna): 0,10 USD por millón de tokens de entrada sin caché y 0,50 USD por millón de tokens de salida:
 
 | Componente | Cálculo | Costo |
 | --- | --- | --- |
-| Entrada | 20 × 4.000 ÷ 1.000.000 × 0,10 USD | 0,008 USD |
-| Salida | 20 × 1.000 ÷ 1.000.000 × 0,50 USD | 0,010 USD |
-| Total de tokens del modelo | Entrada + salida | 0,018 USD |
+| Entrada | 12–16 × 4.000 ÷ 1.000.000 × 0,10 USD | 0,0048–0,0064 USD |
+| Salida | 12–16 × 1.000 ÷ 1.000.000 × 0,50 USD | 0,006–0,008 USD |
+| Total de tokens del modelo | Entrada + salida | 0,0108–0,0144 USD |
 
-Para un autor, eso equivale a unos 10 artículos por dos centavos en tokens del modelo. Con las mismas dos revisiones de fragmentos por artículo, 50 artículos cuestan alrededor de 0,09 USD y 500, unos 0,90 USD. Son cifras aproximadas para tareas de edición, no el costo de generar o revisar un artículo completo. Los artículos más largos, las revisiones de todo el artículo y las rondas adicionales aumentan el consumo. Una solicitud puede proponer varios cambios o ninguno que valga la pena conservar.
+Con estas cantidades y tarifas, los tokens de cuatro artículos en cuatro semanas cuestan entre 1,1 y 1,4 centavos de dólar. En 52 semanas, 52 artículos y entre 156 y 208 solicitudes cuestan unos 0,14–0,19 USD. Son cálculos aproximados de edición, no mediciones de este proceso ni precios para generar un artículo. Los textos largos, más contexto y más solicitudes aumentan el consumo. Una solicitud puede proponer varios cambios o ninguno que quieras conservar.
 
-El cálculo supone tarifas estándar de texto, sin descuentos por caché o procesamiento por lotes. El límite de salida incluye los tokens de razonamiento facturados, además de la respuesta visible. No incluye impuestos, conversión de moneda, pagos mínimos al proveedor, herramientas como la búsqueda web, reintentos, llamadas adicionales, recargos por región o nivel de procesamiento ni otros cargos. Consulta la disponibilidad y los precios actuales antes de elegir un modelo. Estas tarifas ilustran el cálculo, pero no indican si una revisión servirá para tu tarea.
+El cálculo supone tarifas estándar de texto, sin descuentos por caché o procesamiento por lotes. La cantidad de salida usada en el cálculo incluye los tokens de razonamiento facturados, además de la respuesta visible. No incluye impuestos, conversión de moneda, pagos mínimos al proveedor, herramientas como la búsqueda web, reintentos, llamadas adicionales, recargos por región o nivel de procesamiento ni otros cargos. Consulta la disponibilidad y los precios actuales antes de elegir un modelo. Estas tarifas ilustran el cálculo, pero no indican si una revisión servirá para tu tarea.
 
 Sustituye la cantidad de solicitudes, los tokens y las tarifas por tus propios datos. Las solicitudes frecuentes, un contexto más largo o los modelos más caros pueden superar el costo de una suscripción. Warplyn no exige una suscripción, pero tener una clave de API no reduce los precios del proveedor.
 

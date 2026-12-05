@@ -8,7 +8,7 @@ description: "Pisz i porządkuj artykuły, poznaj sposób zapisywania szkiców o
 
 ## Zachowaj wskazówki przy fragmencie {#editor-notes}
 
-Przykład łączenia notatek, Profilu stylu i umiejętności znajdziesz w artykule [Zbuduj własny sposób pracy redakcyjnej](personal-editor.md).
+Przykład łączenia notatek, Profilu stylu i umiejętności znajdziesz w artykule [Zapisuj własne instrukcje redakcyjne](personal-editor.md).
 
 *Notatki redakcyjne* pozwalają zapisać przy fragmencie wskazówki do późniejszych zadań Asystenta. Przydają się, gdy chcesz zachować punkt widzenia lub nie zdradzić wskazówki zbyt wcześnie. Są przechowywane oddzielnie od tekstu artykułu i nie trafiają do kopiowanego ani eksportowanego tekstu.
 

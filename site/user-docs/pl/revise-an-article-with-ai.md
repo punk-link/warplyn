@@ -2,10 +2,10 @@
 description: "Popraw artykuł w Warplyn z pomocą AI: ukierunkuj zlecenie, porównaj proponowane zmiany, zastosuj wybrane poprawki i zachowaj wcześniejsze zapisane wersje."
 prev:
   text: "Instalacja Warplyn"
-  link: "/installation"
+  link: "/pl/installation"
 next:
   text: "Czego oczekiwać od Warplyn"
-  link: "/what-to-expect"
+  link: "/pl/what-to-expect"
 ---
 
 # Popraw artykuł z pomocą AI i sprawdź każdą zmianę

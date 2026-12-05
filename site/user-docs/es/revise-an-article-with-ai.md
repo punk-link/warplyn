@@ -2,10 +2,10 @@
 description: "Revisa un artículo con IA en Warplyn: formula una solicitud concreta, compara los cambios propuestos, aplica los que elijas y conserva las versiones anteriores."
 prev:
   text: "Instalar Warplyn"
-  link: "/installation"
+  link: "/es/installation"
 next:
   text: "Qué puedes esperar de Warplyn"
-  link: "/what-to-expect"
+  link: "/es/what-to-expect"
 ---
 
 # Revisar un artículo con IA y comprobar cada cambio

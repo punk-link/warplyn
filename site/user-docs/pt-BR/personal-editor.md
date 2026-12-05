@@ -2,19 +2,23 @@
 description: "Combine o Perfil de estilo, habilidades reutilizáveis e notas específicas de trechos para o trabalho editorial do dia a dia."
 prev:
   text: "O que esperar do Warplyn"
-  link: "/what-to-expect"
+  link: "/pt-BR/what-to-expect"
 next:
   text: "Perfil de estilo"
-  link: "/style-profile"
+  link: "/pt-BR/style-profile"
 ---
 
-# Crie um fluxo editorial pessoal
+# Salve suas orientações para os próximos textos
 
-Depois da primeira revisão, guarde as instruções que pretende reutilizar. O Perfil de estilo orienta a voz e o estilo, as *habilidades* descrevem tarefas recorrentes e as notas editoriais mantêm instruções junto de um trecho específico. Você escolhe e atualiza essas orientações. O Warplyn não aprende suas preferências automaticamente a partir das alterações aceitas.
+Salve as instruções que quiser usar nos próximos textos. O Perfil de estilo reúne suas preferências, as *habilidades* descrevem tarefas recorrentes e as notas editoriais ficam junto do trecho a que se referem. Você escolhe e atualiza essas orientações. O Warplyn não aprende suas preferências automaticamente com as alterações aceitas.
 
 ## Dê ao Assistente orientações gerais de estilo
 
-Abra o **Perfil de estilo** na área de utilidades, no rodapé da Biblioteca de artigos. Em **Regras manuais**, acrescente uma preferência que queira reutilizar, como "Ao revisar meus textos, prefira palavras concretas e frases diretas. Evite acrescentar metáforas batidas, clichês ou adjetivos decorativos. Preserve repetições intencionais quando elas derem ritmo ao trecho.". Você também pode incluir trechos escolhidos em **Amostras de escrita**. Escolha **Reconstruir perfil** depois de mudar as amostras ou orientações para atualizar as características detectadas.
+Abra o **Perfil de estilo** nas ferramentas ao pé da Biblioteca de artigos. Escreva suas preferências em **Regras manuais** e use **Adicionar amostra de escrita** para incluir exemplos. Depois de mudar as regras ou amostras, escolha **Reconstruir perfil** para atualizar as características de estilo identificadas.
+
+::: tip Exemplo
+Prefira palavras concretas e frases diretas. Preserve repetições intencionais quando elas derem ritmo ao texto.
+:::
 
 As amostras ajudam a descrever sua voz; as regras explícitas dizem o que você quer. Nenhuma das duas garante que um trecho gerado mantenha sua voz. Consulte [Perfil de estilo](style-profile.md) para saber como escolher amostras, reconstruir o perfil e definir regras tipográficas.
 
@@ -36,7 +40,7 @@ Se uma nota mostrar **Precisa ser anexada novamente** depois de uma edição, vi
 
 ## Use as orientações em conjunto
 
-Na próxima cena, mantenha no Perfil de estilo a preferência geral de redação, reutilize a habilidade de edição de linha e acrescente apenas a nota específica da cena. Selecione o trecho e peça uma revisão pontual. Confira o texto proposto como fez na [primeira sessão](getting-started.md).
+Na próxima cena, use o mesmo Perfil de estilo e a mesma habilidade de revisão. Acrescente uma nota com o que vale só para aquela cena, selecione o trecho e peça os ajustes. Confira o resultado como na [primeira vez](getting-started.md).
 
 Assim, as orientações estarão prontas para o próximo artigo e você não precisará repetir as mesmas instruções. Confira o sentido, a voz e os detalhes que quer preservar. Atualize as orientações quando elas deixarem de servir ao seu trabalho.
 

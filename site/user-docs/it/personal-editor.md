@@ -2,19 +2,23 @@
 description: "Combina Profilo di stile, abilità riutilizzabili e note specifiche per un passaggio nel tuo lavoro editoriale."
 prev:
   text: "Cosa aspettarsi da Warplyn"
-  link: "/what-to-expect"
+  link: "/it/what-to-expect"
 next:
   text: "Profilo di stile"
-  link: "/style-profile"
+  link: "/it/style-profile"
 ---
 
-# Crea un flusso editoriale personale
+# Salva le tue istruzioni di revisione
 
-Dopo la prima revisione, conserva le istruzioni che vuoi riutilizzare. Il Profilo di stile guida la voce e lo stile, le *abilità* descrivono attività ricorrenti e le note editoriali raccolgono indicazioni accanto a un passaggio specifico. Sei tu a scegliere e aggiornare queste indicazioni; Warplyn non apprende automaticamente le tue preferenze dalle modifiche che accetti.
+Salva le istruzioni che vuoi usare anche nei prossimi testi. Il Profilo di stile raccoglie le tue preferenze, le *abilità* descrivono le attività ricorrenti e le note editoriali restano accanto al brano a cui si riferiscono. Scegli tu queste indicazioni e le aggiorni quando serve. Warplyn non impara automaticamente le tue preferenze dalle modifiche accettate.
 
 ## Dai all'Assistente indicazioni generali sullo stile
 
-Apri il **Profilo di stile** dall'area delle utilità in fondo alla Biblioteca articoli. In **Regole manuali**, aggiungi una preferenza da riutilizzare, ad esempio: "Quando rivedi i miei testi, preferisci parole concrete e formulazioni dirette. Evita di aggiungere metafore scontate, cliché o aggettivi decorativi. Mantieni le ripetizioni intenzionali quando danno ritmo al brano.". Puoi anche aggiungere brani scelti in **Campioni di scrittura**. Scegli **Ricostruisci profilo** dopo aver modificato i campioni o le indicazioni, per aggiornare le caratteristiche rilevate.
+Apri il **Profilo di stile** dagli strumenti in fondo alla Biblioteca articoli. Aggiungi le tue preferenze in **Regole manuali** e i tuoi esempi in **Campioni di scrittura**. Dopo averli modificati, scegli **Ricostruisci profilo** per aggiornare le caratteristiche di stile rilevate.
+
+::: tip Esempio
+Preferisci parole concrete e frasi dirette. Mantieni le ripetizioni intenzionali quando danno ritmo al testo.
+:::
 
 I campioni aiutano a descrivere la tua voce; le regole esplicite dicono cosa vuoi. Nessuno dei due garantisce che un testo generato la mantenga. Consulta [Profilo di stile](style-profile.md) per scegliere i campioni, ricostruire il profilo e definire le regole tipografiche.
 
@@ -36,7 +40,7 @@ Se dopo una modifica una nota mostra **Da ricollegare**, associala al passaggio 
 
 ## Usa insieme le indicazioni
 
-Per la scena successiva, conserva nel Profilo di stile la preferenza generale sulle formulazioni, riutilizza l'abilità di revisione e aggiungi solo la nota specifica della scena. Seleziona il passaggio e chiedi una revisione mirata. Valuta il testo proposto come hai fatto nella [prima sessione](getting-started.md).
+Per la scena successiva, usa lo stesso Profilo di stile e la stessa abilità di revisione. Aggiungi una nota con le indicazioni per quella scena, seleziona il brano e chiedi le modifiche. Valuta il risultato come nella [prima sessione](getting-started.md).
 
 In questo modo le indicazioni saranno pronte per il prossimo articolo e non dovrai riscriverle ogni volta. Controlla che siano rispettati significato, voce e dettagli da conservare. Aggiorna le indicazioni quando non sono più adatte al tuo lavoro.
 

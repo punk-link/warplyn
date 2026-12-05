@@ -2,15 +2,15 @@
 description: "Entenda o fluxo de escrita do Warplyn, os limites da IA, o armazenamento local e as opções de publicação."
 prev:
   text: "Revisar um artigo com IA"
-  link: "/revise-an-article-with-ai"
+  link: "/pt-BR/revise-an-article-with-ai"
 next:
-  text: "Crie um fluxo editorial pessoal"
-  link: "/personal-editor"
+  text: "Salve suas orientações para os próximos textos"
+  link: "/pt-BR/personal-editor"
 ---
 
 # O que esperar do Warplyn
 
-O Warplyn é um espaço de escrita local para autores individuais. Um *artigo* pode ser um ensaio, capítulo, história ou explicação técnica. Se quiser, use a IA para desenvolver ou revisar o texto e depois confira o resultado.
+O Warplyn é um espaço para escrever que guarda seu trabalho no computador. Um *artigo* pode ser um ensaio, um capítulo, um conto ou uma explicação técnica. Escreva por conta própria ou peça ajuda à IA para desenvolver e revisar o texto.
 
 ## Escrita e formatação
 
@@ -30,7 +30,7 @@ As [traduções](translations.md) são artigos vinculados e separados, com rascu
 
 Artigos, pontos de verificação dos rascunhos e o histórico de versões ficam no seu computador. O Warplyn não oferece sincronização na nuvem nem edição colaborativa em tempo real. Configure [backups](backups-and-recovery.md) para proteger seu trabalho caso o dispositivo seja perdido ou pare de funcionar.
 
-Quando você pede ajuda à IA, o texto e o contexto necessários são enviados ao provedor escolhido. Valem as políticas de dados e os preços de API desse provedor. Antes de conectar conteúdo sensível, leia [o que as solicitações incluem](editorial-assistant.md) e [custos dos provedores](provider-costs.md). É possível escrever, salvar versões e fazer backups locais sem uma conexão de IA.
+Quando você pede ajuda à IA, o texto e o contexto necessários são enviados ao provedor escolhido. Valem as políticas de dados e as tarifas de API dele. Antes de enviar textos confidenciais, veja [o que os pedidos incluem](editorial-assistant.md) e [como funciona a cobrança](provider-costs.md). Dá para escrever, salvar versões e fazer backups locais sem conectar a IA.
 
 ## Publicação
 

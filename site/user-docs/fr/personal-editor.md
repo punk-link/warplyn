@@ -2,19 +2,23 @@
 description: "Associez le Profil de style, les compétences réutilisables et les notes propres à un passage pour vos tâches éditoriales."
 prev:
   text: "À quoi s'attendre de Warplyn"
-  link: "/what-to-expect"
+  link: "/fr/what-to-expect"
 next:
   text: "Profil de style"
-  link: "/style-profile"
+  link: "/fr/style-profile"
 ---
 
-# Créer votre méthode de rédaction
+# Réutiliser vos consignes de révision
 
-Après votre première révision, gardez les consignes que vous souhaitez réutiliser. Le Profil de style guide la voix et le style, les *compétences* décrivent les tâches récurrentes et les notes éditoriales gardent les consignes près d'un passage précis. Vous choisissez et mettez à jour ces consignes. Warplyn ne déduit pas automatiquement vos préférences des modifications que vous acceptez.
+Enregistrez les consignes que vous souhaitez réutiliser. Le Profil de style rassemble vos préférences, les *compétences* décrivent les tâches habituelles et les notes éditoriales restent près du passage concerné. Vous choisissez ces consignes et les faites évoluer. Warplyn ne déduit pas automatiquement vos préférences des modifications acceptées.
 
 ## Donner à l'Assistant des consignes de style générales
 
-Ouvrez le **Profil de style** depuis la zone utilitaire en bas de la Bibliothèque d'articles. Dans **Règles manuelles**, ajoutez une préférence à réutiliser, par exemple : « Lors de la révision de mes textes, privilégie les mots concrets et les formulations directes. Évite d'ajouter des métaphores convenues, des clichés ou des adjectifs décoratifs. Conserve les répétitions délibérées lorsqu'elles donnent du rythme au passage. » Vous pouvez aussi ajouter des extraits choisis dans **Échantillons d'écriture**. Choisissez **Reconstruire le profil** après avoir modifié les exemples ou les consignes pour actualiser les caractéristiques détectées.
+Ouvrez le **Profil de style** depuis les outils en bas de la Bibliothèque d'articles. Ajoutez vos préférences dans **Règles manuelles** et vos extraits dans **Échantillons d'écriture**. Après une modification, choisissez **Reconstruire le profil** pour actualiser les caractéristiques de style détectées.
+
+::: tip Exemple
+Privilégie les mots concrets et les formulations directes. Conserve les répétitions délibérées lorsqu'elles donnent du rythme au texte.
+:::
 
 Les exemples aident à décrire votre voix ; les règles explicites indiquent ce que vous voulez. Aucun des deux ne garantit qu'un passage généré la conservera. Consultez [Profil de style](style-profile.md) pour savoir comment choisir des exemples, reconstruire le profil et définir des règles typographiques.
 
@@ -36,7 +40,7 @@ Si une note affiche **À rattacher**, associez-la au bon passage après une modi
 
 ## Combiner les consignes
 
-Pour la scène suivante, gardez la consigne générale sur la formulation dans le Profil de style, réutilisez la compétence de révision de lignes et n'ajoutez que la note propre à cette scène. Sélectionnez le passage et demandez une révision ciblée. Examinez le texte proposé comme lors de [votre première séance](getting-started.md).
+Pour la scène suivante, reprenez le même Profil de style et la même compétence de révision. Ajoutez une note sur les particularités de cette scène, sélectionnez le passage et demandez une révision. Examinez le résultat comme lors de [votre premier essai](getting-started.md).
 
 Vous aurez ainsi vos consignes sous la main pour le prochain article, sans devoir les retaper à chaque fois. Vérifiez le sens, la voix et les détails à préserver. Mettez les consignes à jour lorsqu'elles ne correspondent plus à votre travail.
 

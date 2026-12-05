@@ -10,7 +10,7 @@ next:
 
 # What to expect from Warplyn
 
-Warplyn is a local-first writing workspace for individual Authors. An *Article* can be an essay, a chapter, a story, or a technical explanation. Use optional AI help to develop or revise the text, then inspect the result.
+Warplyn is a writing workspace that stores your work on your computer. An *Article* can be an essay, a chapter, a story, or a technical explanation. Write on your own, or ask AI to help develop and revise the text.
 
 ## Writing and formatting
 
@@ -30,7 +30,7 @@ AI-generated wording can miss your intent, change a detail, or weaken your voice
 
 Articles, Draft checkpoints, and Revision history are stored on your computer. Warplyn provides no cloud sync service or shared live editing workflow. Set up [backups](backups-and-recovery.md) to protect work if the device is lost or fails.
 
-When you explicitly request AI help, the relevant text and context go to your chosen provider. Its data policies and API prices apply. Read [what requests include](editorial-assistant.md) and [provider costs](provider-costs.md) before connecting sensitive work. Writing, saving Revisions, and local backups can be used without an AI connection.
+When you ask AI for help, the relevant text and context go to your chosen provider, under its data policies and API prices. Before sending sensitive writing, read [what requests include](editorial-assistant.md) and [provider costs](provider-costs.md). You can write, save Revisions, and create local backups without connecting AI.
 
 ## Publication
 

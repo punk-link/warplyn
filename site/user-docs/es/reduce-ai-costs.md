@@ -4,7 +4,7 @@ description: "Controla el costo de editar con IA mediante solicitudes concretas,
 
 # Reduce el costo de editar con IA
 
-Empieza con un fragmento y un objetivo editorial claro. Una solicitud más breve puede reducir el texto enviado y recibido, y facilitar la revisión del resultado. Conserva suficiente contexto para que el asistente respete el sentido.
+Elige un fragmento y algo concreto que quieras mejorar. Una solicitud centrada en ese objetivo puede enviar menos texto y darte un resultado más fácil de revisar. Incluye el contexto que el asistente necesite para entender lo que quieres decir.
 
 ## Selecciona el fragmento que necesitas revisar
 
@@ -42,7 +42,7 @@ Antes de probar, configura los controles de presupuesto y las alertas que ofrezc
 
 Algunos proveedores ofrecen descuentos por entrada en caché, pero los requisitos y las tarifas varían. No des por hecho que se descuenta el costo de repetir instrucciones. Consulta los registros de uso del proveedor. Warplyn no muestra tu factura del proveedor ni impone límites de gasto.
 
-Usa el [ejemplo de costos con fecha](choosing-a-writing-workflow.md#a-reproducible-cost-example) como plantilla y sustituye sus supuestos por los de tu uso. Para conocer los conceptos básicos de facturación, consulta [Costos de proveedores de IA](provider-costs.md).
+Usa el [ejemplo de cálculo](choosing-a-writing-workflow.md#a-reproducible-cost-example) como plantilla y sustituye el consumo y las tarifas por tus propios datos actuales. Consulta [Costos de proveedores de IA](provider-costs.md) para entender la facturación.
 
 ## Referencias de precios
 

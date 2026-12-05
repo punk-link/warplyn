@@ -27,6 +27,24 @@ test("localized guides preserve canonical sidebar groups, article order, and loc
     assert.equal(locales.pl.themeConfig.sidebar[1].items[0].text, "Instalacja Warplyn");
 });
 
+test("localized guide Previous and Next overrides keep the selected language", () => {
+    const root = new URL("../site/user-docs/", import.meta.url);
+    const frontmatterLinkPattern = /^\s+link: "([^"]+)"$/gm;
+    for (const [lang, locale] of Object.entries(guideLocales(guideSidebar))) {
+        if (lang === "root")
+            continue;
+
+        const links = new Set(locale.themeConfig.sidebar.flatMap((group) => group.items.map((item) => item.link)));
+        for (const link of links) {
+            const page = link.endsWith("/") ? `${link}index` : link;
+            const source = readFileSync(new URL(`.${page}.md`, root), "utf8");
+            const frontmatter = source.split("---")[1];
+            for (const [, target] of frontmatter.matchAll(frontmatterLinkPattern))
+                assert.ok(target.startsWith(`/${lang}/`), `${page}: ${target}`);
+        }
+    }
+});
+
 test("localized indexes keep canonical sections and article order", () => {
     const root = new URL("../site/user-docs/", import.meta.url);
     const expected = indexSections(readFileSync(new URL("index.md", root), "utf8"));

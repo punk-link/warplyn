@@ -4,7 +4,7 @@ description: "Begrenzen Sie KI-Kosten mit gezielten Anfragen, knappen Hinweisen 
 
 # Weniger für KI-Überarbeitungen ausgeben
 
-Beginnen Sie mit einer Passage und einem klaren redaktionellen Ziel. Eine kleinere Anfrage kann weniger Text senden und zurückgeben und liefert ein Ergebnis, das sich leichter prüfen lässt. Lassen Sie genug Kontext stehen, damit der Assistent Ihren Sinn erhält.
+Wählen Sie eine Textstelle und ein konkretes Ziel. Bei einer gezielten Anfrage wird oft weniger Text übertragen, und das Ergebnis lässt sich leichter prüfen. Geben Sie dem Assistenten genug Kontext, damit er versteht, was Sie meinen.
 
 ## Die zu bearbeitende Passage auswählen
 
@@ -42,7 +42,7 @@ Richten Sie verfügbare Budgetgrenzen und Benachrichtigungen beim Anbieter ein, 
 
 Manche Anbieter gewähren Rabatte auf zwischengespeicherte Eingaben, aber Voraussetzungen und Tarife unterscheiden sich. Gehen Sie nicht davon aus, dass wiederholte Anweisungen rabattiert werden. Prüfen Sie die Verbrauchsdaten beim Anbieter. Warplyn zeigt weder Ihre Anbieterrechnung noch setzt es Ausgabenlimits durch.
 
-Verwenden Sie das [datiert berechnete Kostenbeispiel](choosing-a-writing-workflow.md#a-reproducible-cost-example) als Vorlage und ersetzen Sie die Annahmen durch Ihre Nutzung. Unter [KI-Anbieterkosten](provider-costs.md) finden Sie Grundlagen zur Abrechnung.
+Verwenden Sie die [Beispielrechnung](choosing-a-writing-workflow.md#a-reproducible-cost-example) als Vorlage. Setzen Sie Ihren eigenen Verbrauch und die aktuellen Tarife ein. Die Grundlagen erklärt [KI-Anbieterkosten](provider-costs.md).
 
 ## Preisangaben
 

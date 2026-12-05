@@ -1,16 +1,16 @@
 ---
 description: "Crie um perfil de estilo local a partir dos seus textos e gerencie regras de voz e tipografia."
 prev:
-  text: "Crie um fluxo editorial pessoal"
-  link: "/personal-editor"
+  text: "Salve suas orientações para os próximos textos"
+  link: "/pt-BR/personal-editor"
 next:
   text: "Criar e gerenciar habilidades"
-  link: "/skills"
+  link: "/pt-BR/skills"
 ---
 
 # Perfil de estilo
 
-Para ver um exemplo que combina orientações de voz com tarefas reutilizáveis e notas específicas de trechos, consulte [Crie um fluxo editorial pessoal](personal-editor.md).
+Para ver um exemplo que combina orientações de voz com tarefas reutilizáveis e notas específicas de trechos, consulte [Salve suas orientações para os próximos textos](personal-editor.md).
 
 Use o **Perfil de estilo** para fornecer ao assistente exemplos da sua escrita e orientações reutilizáveis. Seus exemplos permanecem neste dispositivo. Eles não passam a fazer parte de um *artigo* nem de uma *versão salva*.
 

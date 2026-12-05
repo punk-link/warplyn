@@ -2,15 +2,15 @@
 description: "Erfahren Sie mehr über Warplyns Schreibablauf, KI-Grenzen, lokale Speicherung und Veröffentlichung."
 prev:
   text: "Einen Artikel mit KI überarbeiten"
-  link: "/revise-an-article-with-ai"
+  link: "/de/revise-an-article-with-ai"
 next:
-  text: "Einen persönlichen redaktionellen Ablauf aufbauen"
-  link: "/personal-editor"
+  text: "Eigene Vorgaben für die Textarbeit speichern"
+  link: "/de/personal-editor"
 ---
 
 # Was Sie von Warplyn erwarten können
 
-Warplyn ist eine lokale Schreibumgebung für einzelne Autoren. Ein *Artikel* kann ein Essay, Kapitel, eine Geschichte oder eine technische Erklärung sein. Nutzen Sie auf Wunsch KI, um den Text auszuarbeiten oder zu überarbeiten, und prüfen Sie anschließend das Ergebnis.
+Warplyn ist eine Schreibumgebung, die Ihre Arbeit auf Ihrem Computer speichert. Ein *Artikel* kann ein Essay, ein Kapitel, eine Geschichte oder eine technische Erklärung sein. Schreiben Sie selbst oder holen Sie sich KI-Unterstützung beim Ausarbeiten und Überarbeiten.
 
 ## Schreiben und Formatieren
 
@@ -30,7 +30,7 @@ Die [Faktenprüfung](fact-checking.md) liefert unverbindliche Hinweise, Quellen 
 
 Artikel, Entwurfsprüfpunkte und Fassungsverlauf werden auf Ihrem Computer gespeichert. Warplyn bietet weder Cloud-Synchronisierung noch gemeinsame Live-Bearbeitung. Richten Sie [Sicherungen](backups-and-recovery.md) ein, falls ein Gerät verloren geht oder ausfällt.
 
-Wenn Sie ausdrücklich KI-Hilfe anfordern, werden der benötigte Text und Kontext an den gewählten Anbieter gesendet. Es gelten dessen Datenschutzregeln und API-Preise. Lesen Sie [welche Inhalte eine Anfrage umfasst](editorial-assistant.md) und [Anbieterkosten](provider-costs.md), bevor Sie vertrauliche Texte verbinden. Schreiben, Fassungen speichern und lokale Sicherungen funktionieren auch ohne KI-Verbindung.
+Wenn Sie KI um Hilfe bitten, werden der nötige Text und Kontext an den gewählten Anbieter gesendet. Es gelten dessen Datenschutzregeln und API-Tarife. Lesen Sie vor dem Senden vertraulicher Texte, [was Anfragen enthalten](editorial-assistant.md) und [welche Kosten entstehen](provider-costs.md). Schreiben, Fassungen speichern und lokale Backups erstellen können Sie ohne KI-Verbindung.
 
 ## Veröffentlichung
 

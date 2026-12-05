@@ -1,11 +1,11 @@
 ---
 description: "Windows 또는 Linux에 Warplyn을 설치하고 글쓰기 작업 공간을 설정합니다. Debian 및 AppImage 패키지를 사용할 수 있습니다."
 prev:
-  text: "첫 번째 유용한 수정안 받아 보기"
-  link: "/getting-started"
+  text: "AI 수정 제안 처음 검토하기"
+  link: "/ko/getting-started"
 next:
   text: "AI로 글 수정하기"
-  link: "/revise-an-article-with-ai"
+  link: "/ko/revise-an-article-with-ai"
 ---
 
 # Warplyn 설치
@@ -73,7 +73,7 @@ StartupWMClass=Warplyn
 
 ## 설치 후
 
-자신의 글로 첫 작업을 할 때는 [첫 번째 유용한 수정안 받아 보기](getting-started.md)를 참고하세요. AI 없이 시작할 수 있습니다.
+자신의 글로 첫 작업을 할 때는 [AI 수정 제안 처음 검토하기](getting-started.md)를 참고하세요. AI 없이 시작할 수 있습니다.
 
 AI 기능을 사용하려면 **설정** → **AI 도우미**에서 제공자 연결을 추가하세요. *글*을 보호하려면 **설정** → **데이터 및 백업**에서 **백업 폴더**를 선택하세요.
 

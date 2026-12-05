@@ -8,7 +8,7 @@ Un *articolo* è un testo nella tua libreria Warplyn. Mentre scrivi, Warplyn sal
 
 ## Conservare indicazioni accanto a un passaggio {#editor-notes}
 
-Per un esempio che combina note, Profilo di stile e abilità, consulta [Crea un flusso editoriale personale](personal-editor.md).
+Per un esempio che combina note, Profilo di stile e abilità, consulta [Salva le tue istruzioni di revisione](personal-editor.md).
 
 Le *note editoriali* conservano istruzioni legate a un passaggio per le richieste future all'Assistente. Sono utili per mantenere il punto di vista o evitare di svelare un indizio troppo presto. Restano separate dal testo dell'articolo e non compaiono nel testo copiato o esportato.
 

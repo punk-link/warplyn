@@ -4,7 +4,7 @@ description: "Maîtrisez le coût des révisions par l'IA avec des requêtes cib
 
 # Réduire le coût des révisions par l'IA
 
-Commencez par un passage et un objectif éditorial précis. Une requête plus courte peut réduire le texte envoyé et reçu, et faciliter l'examen du résultat. Gardez assez de contexte pour que l'Assistant respecte le sens.
+Choisissez un passage et un point précis à améliorer. Une demande ciblée peut réduire la quantité de texte envoyée et donner un résultat plus facile à relire. Gardez le contexte nécessaire pour que l'Assistant comprenne votre intention.
 
 ## Sélectionner le passage à retravailler
 
@@ -42,7 +42,7 @@ Configurez les plafonds budgétaires et les alertes proposés par le fournisseur
 
 Certains fournisseurs réduisent le coût des entrées mises en cache, mais les conditions et les tarifs varient. Ne supposez pas que la répétition des consignes bénéficie d'une remise. Consultez l'historique d'utilisation du fournisseur. Warplyn n'affiche pas votre facture fournisseur et ne fixe aucune limite de dépenses.
 
-Utilisez l'[exemple de coût daté](choosing-a-writing-workflow.md#a-reproducible-cost-example) comme modèle de calcul, puis remplacez les hypothèses par votre consommation. Pour les bases de la facturation, consultez [Coûts des fournisseurs d'IA](provider-costs.md).
+Reprenez l'[exemple de calcul](choosing-a-writing-workflow.md#a-reproducible-cost-example) en remplaçant les hypothèses de consommation et les tarifs datés par vos propres chiffres actuels. Pour comprendre la facturation, consultez [Coûts des fournisseurs d'IA](provider-costs.md).
 
 ## Références tarifaires
 

@@ -2,15 +2,15 @@
 description: "Poznaj sposób pracy w Warplyn, ograniczenia AI, przechowywanie lokalne i zasady publikacji."
 prev:
   text: "Popraw artykuł z pomocą AI"
-  link: "/revise-an-article-with-ai"
+  link: "/pl/revise-an-article-with-ai"
 next:
-  text: "Zbuduj własny sposób pracy redakcyjnej"
-  link: "/personal-editor"
+  text: "Zapisuj własne instrukcje redakcyjne"
+  link: "/pl/personal-editor"
 ---
 
 # Czego oczekiwać od Warplyn
 
-Warplyn to lokalny obszar roboczy do pisania dla indywidualnych autorów. *Artykuł* może być esejem, rozdziałem, opowiadaniem lub tekstem technicznym. Opcjonalnie skorzystaj z AI, aby rozwinąć lub poprawić tekst, a potem sprawdź wynik.
+Warplyn to miejsce do pisania, które przechowuje Twoją pracę na komputerze. *Artykuł* może być esejem, rozdziałem, opowiadaniem lub wyjaśnieniem technicznym. Pisz samodzielnie albo poproś AI o pomoc w rozwinięciu i redakcji tekstu.
 
 ## Pisanie i formatowanie
 
@@ -30,7 +30,7 @@ Tekst wygenerowany przez AI może nie odpowiadać Twoim intencjom, zmienić szcz
 
 Artykuły, punkty kontrolne szkiców i historia wersji są przechowywane na Twoim komputerze. Warplyn nie oferuje synchronizacji w chmurze ani wspólnej edycji na żywo. Skonfiguruj [kopie zapasowe](backups-and-recovery.md), aby chronić pracę na wypadek utraty lub awarii urządzenia.
 
-Gdy wyraźnie prosisz o pomoc AI, potrzebny tekst i kontekst trafiają do wybranego dostawcy. Obowiązują jego zasady przetwarzania danych i ceny API. Przed połączeniem poufnych tekstów przeczytaj [co zawierają prośby](editorial-assistant.md) i [koszty dostawców](provider-costs.md). Pisanie, zapisywanie wersji i lokalne kopie zapasowe są dostępne bez połączenia z AI.
+Gdy prosisz AI o pomoc, potrzebny tekst i kontekst trafiają do wybranego dostawcy. Obowiązują jego zasady przetwarzania danych i stawki API. Przed wysłaniem poufnego tekstu przeczytaj, [co zawierają prośby](editorial-assistant.md) i [jak naliczane są opłaty](provider-costs.md). Bez połączenia z AI możesz pisać, zapisywać wersje i tworzyć lokalne kopie zapasowe.
 
 ## Publikowanie
 

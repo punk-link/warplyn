@@ -1,16 +1,16 @@
 ---
 description: "Crea un Profilo di stile locale dai tuoi testi e gestisci le regole per la voce e la tipografia."
 prev:
-  text: "Crea un flusso editoriale personale"
-  link: "/personal-editor"
+  text: "Salva le tue istruzioni di revisione"
+  link: "/it/personal-editor"
 next:
   text: "Creare e gestire abilità"
-  link: "/skills"
+  link: "/it/skills"
 ---
 
 # Profilo di stile
 
-Per un esempio che combina indicazioni sulla voce, attività riutilizzabili e note specifiche per un passaggio, consulta [Crea un flusso editoriale personale](personal-editor.md).
+Per un esempio che combina indicazioni sulla voce, attività riutilizzabili e note specifiche per un passaggio, consulta [Salva le tue istruzioni di revisione](personal-editor.md).
 
 Nel **Profilo di stile** puoi aggiungere esempi dei tuoi testi e indicare all’assistente quali regole seguire nelle prossime revisioni. Gli esempi restano su questo dispositivo e non diventano parte di un *articolo* o di una *versione salvata*.
 
