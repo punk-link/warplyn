@@ -30,10 +30,12 @@ test("all landing languages translate content, metadata, and accessible names wi
         assert.equal(document.querySelector('[data-message="exampleTitleNew"]').textContent, catalog.exampleTitleNew);
         assert.equal(document.querySelector('[data-message="exampleOriginalNew"]').textContent, catalog.exampleOriginalNew);
         assert.equal(document.querySelector('[data-message="exampleProposedNew"]').innerHTML, catalog.exampleProposedNew);
+        const insertedTextTagPattern = /<ins>/g;
+        const deletedTextTagPattern = /<del>/g;
         assert.equal(document.querySelectorAll(".editorial-example ins").length,
-            (catalog.exampleProposedNew.match(/<ins>/g) ?? []).length);
+            (catalog.exampleProposedNew.match(insertedTextTagPattern) ?? []).length);
         assert.equal(document.querySelectorAll(".editorial-example del").length,
-            (catalog.exampleProposedNew.match(/<del>/g) ?? []).length);
+            (catalog.exampleProposedNew.match(deletedTextTagPattern) ?? []).length);
         assert.equal(document.querySelector('[data-message="exampleAuthorReview"]').textContent, catalog.exampleAuthorReview);
         assert.equal(document.querySelector('[data-message="exampleDecisionNew"]').textContent, catalog.exampleDecisionNew);
         assert.equal(document.querySelector(".fine-print").textContent, catalog.platformNoteNew);
