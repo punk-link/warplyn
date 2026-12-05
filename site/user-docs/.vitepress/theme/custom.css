@@ -1,6 +1,7 @@
 @import "../../../../packages/web/src/design-tokens.css";
 
 :root {
+    --color-muted: #66635e;
     --vp-nav-height: 64px;
     --vp-c-bg: var(--color-canvas);
     --vp-c-bg-alt: var(--color-surface);

@@ -1,5 +1,11 @@
 ---
 description: "Warplyn の AI で記事を改稿します。依頼内容を絞り、提案された編集を比較し、選んだ変更を適用して以前の保存済みバージョンも残せます。"
+prev:
+  text: "Warplyn のインストール"
+  link: "/ja/installation"
+next:
+  text: "Warplyn でできること"
+  link: "/ja/what-to-expect"
 ---
 
 # AI で記事を改稿し、すべての変更を確認する
@@ -43,3 +49,5 @@ AI による改稿では、意図が反映されなかったり、残したか�
 ## 自分の文章で試す
 
 [Warplyn をダウンロード](https://github.com/punk-link/warplyn/releases/latest)し、[インストールガイド](installation.md)に従って、対応する [AI プロバイダー](providers.md)に接続してください。Windows インストーラーには署名がありません。表示される警告についてはインストールガイドで説明しています。
+
+次に、[繰り返し使う指示を保存](personal-editor.md)するか、[はじめに](getting-started.md)に戻ってください。

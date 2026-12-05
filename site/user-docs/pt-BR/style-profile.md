@@ -1,8 +1,16 @@
 ---
 description: "Crie um perfil de estilo local a partir dos seus textos e gerencie regras de voz e tipografia."
+prev:
+  text: "Salve suas orientações para os próximos textos"
+  link: "/pt-BR/personal-editor"
+next:
+  text: "Criar e gerenciar habilidades"
+  link: "/pt-BR/skills"
 ---
 
 # Perfil de estilo
+
+Para ver um exemplo que combina orientações de voz com tarefas reutilizáveis e notas específicas de trechos, consulte [Salve suas orientações para os próximos textos](personal-editor.md).
 
 Use o **Perfil de estilo** para fornecer ao assistente exemplos da sua escrita e orientações reutilizáveis. Seus exemplos permanecem neste dispositivo. Eles não passam a fazer parte de um *artigo* nem de uma *versão salva*.
 
@@ -29,7 +37,7 @@ Depois de alterar exemplos ou orientações, escolha **Reconstruir perfil** para
 *Exemplo de regra manual no Perfil de estilo.*
 
 ::: details Exemplo de regra manual
-Adicione cenas que mostrem o ponto de vista próximo da Ana e imagens tranquilas, exclua tudo o que não quiser usar e reconstrua o perfil. Adicione uma regra como “Mantenha a narração próxima ao ponto de vista da Ana” se essa preferência também precisar valer quando não estiver claramente demonstrada nos exemplos.
+Ao revisar meus textos, prefira palavras concretas e frases diretas. Evite acrescentar metáforas batidas, clichês ou adjetivos decorativos. Preserve repetições intencionais quando elas derem ritmo ao trecho.
 :::
 
 ## Regras tipográficas

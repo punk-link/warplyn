@@ -1,47 +1,52 @@
 ---
 prev: false
-description: "Installa Warplyn, usa l’assistente editoriale, configura i provider di IA e proteggi i tuoi testi con le guide su backup e ripristino."
+description: "Installa Warplyn, controlla le prime modifiche dell'IA e crea un flusso editoriale personale con indicazioni riutilizzabili."
 ---
 
 # Guida utente di Warplyn
 
-Con Warplyn puoi scrivere e rivedere i tuoi *articoli* sul tuo computer. Qui trovi come installare l’app, organizzare i testi e regolare le impostazioni.
+Warplyn è uno spazio per scrivere con l'aiuto facoltativo dell'IA. Parti da un tuo testo, valuta le modifiche proposte e salva le istruzioni che vuoi usare di nuovo.
 
-## Installazione
+È la prima volta che usi Warplyn? Scopri [cosa puoi fare con l'ambiente di lavoro](https://warplyn.com/it/) e [quali funzioni sono gratuite](https://warplyn.com/it/plans.html). Leggi [Cosa aspettarsi da Warplyn](what-to-expect.md) per conoscere i formati supportati, i limiti dell'IA e l'archiviazione locale.
 
-- [Installare Warplyn](installation.md)
-- [Passare da Skladno a Warplyn](migration.md)
+Warplyn usa una formattazione basata su Markdown. Puoi importare file Markdown, HTML, DOCX e RTF con una formattazione di testo essenziale. Layout di pagina, caratteri, immagini e funzioni complesse potrebbero essere semplificati o omessi. Prima di trasferire i tuoi testi, verifica i [limiti di formattazione e importazione](article-files.md#caricare-da-un-file).
 
-## Guide
+## Per iniziare
 
-- [Rivedere un articolo con l’IA e controllare ogni modifica](revise-an-article-with-ai.md)
-- [Scrivere e organizzare gli articoli](writing-and-articles.md)
-- [Conservare indicazioni accanto a un passaggio](writing-and-articles.md#editor-notes)
-- [File degli articoli](article-files.md)
-- [Assistente editoriale](editorial-assistant.md)
-- [Rivedere gli articoli](reviewing-articles.md)
-- [Verificare i fatti](fact-checking.md)
-- [Traduzioni](translations.md)
+- [La prima revisione con l'IA](getting-started.md)
+- [Installa Warplyn](installation.md)
+- [Scrivi senza IA](getting-started.md#start-without-ai)
+- [Collega l'assistenza IA](providers.md)
+- [Revisiona un articolo con l'IA e controlla ogni modifica](revise-an-article-with-ai.md)
+- [Passa da Skladno a Warplyn](migration.md)
+- [Confronta i flussi di scrittura e un esempio di costo datato](choosing-a-writing-workflow.md)
 
-## Profilo di stile
+## Lavora sui tuoi testi
 
-- [Profilo di stile](style-profile.md)
+- [Scrivi e organizza gli articoli](writing-and-articles.md)
+- [Importa o esporta testi in Warplyn](article-files.md)
+- [Chiedi aiuto all'Assistente editoriale](editorial-assistant.md)
+- [Controlla le modifiche e recupera il lavoro precedente](reviewing-articles.md)
+- [Verifica affermazioni e fonti](fact-checking.md)
+- [Controlla la terminologia IT](built-in-skills/check-technical-terms.md)
+- [Prepara traduzioni collegate](translations.md)
+- [Capisci i costi dei provider](provider-costs.md)
+- [Riduci i costi di editing con l'IA](reduce-ai-costs.md)
 
-## Abilità
+## Adatta Warplyn al tuo lavoro
 
-- [Abilità integrate](built-in-skills/index.md)
-- [Creare e gestire le abilità](skills.md)
+- [Salva le tue istruzioni di revisione](personal-editor.md)
+- [Definisci voce e tipografia nel Profilo di stile](style-profile.md)
+- [Scegli le abilità integrate](built-in-skills/index.md)
+- [Crea e gestisci abilità riutilizzabili](skills.md)
+- [Conserva indicazioni accanto a un passaggio](writing-and-articles.md#editor-notes)
 
-## Impostazioni
+## Consultazione e recupero
 
-- [Provider e modelli di IA](providers.md)
-- [Costi dei provider di IA](provider-costs.md)
-- [Impostazioni dell’applicazione](application-settings.md)
+- [Impostazioni dell'applicazione](application-settings.md)
+- [Provider e modelli IA](providers.md)
 - [Backup e ripristino](backups-and-recovery.md)
-- [Ripristino dopo un aggiornamento dell’app desktop](update-recovery.md)
-- [Condividere i dati diagnostici e di utilizzo](telemetry.md)
-
-## Riferimenti
-
-- [Richiedere l’accesso ai propri dati o la loro eliminazione](data-request.md)
+- [Ripristino dopo un aggiornamento desktop](update-recovery.md)
+- [Condividi dati diagnostici e di utilizzo](telemetry.md)
+- [Richiedi accesso ai tuoi dati o la loro eliminazione](data-request.md)
 - [Glossario](glossary.md)

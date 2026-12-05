@@ -1,8 +1,16 @@
 ---
 description: "Erstellen Sie aus Ihren Texten ein lokales Stilprofil und verwalten Sie Regeln für Schreibstimme und Typografie."
+prev:
+  text: "Eigene Vorgaben für die Textarbeit speichern"
+  link: "/de/personal-editor"
+next:
+  text: "Fähigkeiten erstellen und verwalten"
+  link: "/de/skills"
 ---
 
 # Stilprofil
+
+Ein Beispiel, das Hinweise zur Schreibstimme mit wiederverwendbaren Aufgaben und passagenbezogenen Notizen verbindet, finden Sie unter [Eigene Vorgaben für die Textarbeit speichern](personal-editor.md).
 
 Im **Stilprofil** hinterlegen Sie Schreibproben und Regeln, an denen sich der Assistent bei der Überarbeitung orientieren kann. Ihre Beispiele bleiben auf diesem Gerät. Sie werden weder Teil eines *Artikels* noch einer *Version*.
 
@@ -29,7 +37,7 @@ Wählen Sie nach Änderungen an Proben oder Hinweisen **Profil neu erstellen**, 
 *Beispiel einer manuellen Regel im Stilprofil.*
 
 ::: details Beispiel einer manuellen Regel
-Fügen Sie Szenen hinzu, die Anas personale Perspektive und ruhige Bildsprache zeigen, schließen Sie ungeeignete Beispiele aus und erstellen Sie das Profil neu. Fügen Sie eine Regel wie „Die Erzählung bleibt nah an Anas Perspektive“ hinzu, wenn diese Vorgabe auch dann gelten soll, wenn sie in den Proben nicht deutlich erkennbar ist.
+Bevorzuge beim Überarbeiten meiner Texte konkrete Wörter und direkte Formulierungen. Füge keine abgedroschenen Metaphern, Klischees oder schmückenden Adjektive hinzu. Behalte bewusste Wiederholungen bei, wenn sie einer Passage Rhythmus geben.
 :::
 
 ## Typografieregeln

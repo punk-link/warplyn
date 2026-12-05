@@ -1,47 +1,52 @@
 ---
 prev: false
-description: "Zainstaluj Warplyn, korzystaj z asystenta redakcyjnego, skonfiguruj dostawców AI oraz chroń swoje teksty dzięki kopiom zapasowym i instrukcjom odzyskiwania danych."
+description: "Zainstaluj Warplyn, sprawdź pierwsze poprawki AI i zbuduj własny sposób pracy redakcyjnej z wielokrotnego użytku wskazówkami."
 ---
 
-# Podręcznik użytkownika Warplyn
+# Przewodnik użytkownika Warplyn
 
-W Warplyn piszesz i redagujesz *artykuły* na swoim komputerze. Tu znajdziesz instrukcję instalacji oraz wskazówki, jak porządkować teksty i zmieniać ustawienia aplikacji.
+Warplyn to miejsce do pisania z opcjonalną pomocą AI. Zacznij od własnego tekstu, oceń propozycję zmian i zapisz instrukcje, z których chcesz skorzystać ponownie.
 
-## Instalacja
+Zaczynasz korzystać z Warplyn? Zobacz, [do czego służy ten obszar roboczy](https://warplyn.com/pl/) i [co jest bezpłatne](https://warplyn.com/pl/plans.html). Artykuł [Czego oczekiwać od Warplyn](what-to-expect.md) opisuje obsługiwane sposoby pisania, ograniczenia AI i przechowywanie lokalne.
 
-- [Instalacja Warplyn](installation.md)
-- [Migracja ze Skladno](migration.md)
+Warplyn używa formatowania opartego na Markdown. Możesz importować pliki Markdown, HTML, DOCX i RTF z podstawowym formatowaniem tekstu. Układ strony, czcionki, obrazy i złożone funkcje mogą zostać uproszczone lub pominięte. Przed przeniesieniem istniejących tekstów sprawdź [ograniczenia formatowania i importu](article-files.md#wczytaj-z-pliku).
 
-## Poradniki
+## Pierwsze kroki
 
+- [Pierwsze poprawki z AI](getting-started.md)
+- [Zainstaluj Warplyn](installation.md)
+- [Pisz bez AI](getting-started.md#start-without-ai)
+- [Połącz asystę AI](providers.md)
 - [Popraw artykuł z pomocą AI i sprawdź każdą zmianę](revise-an-article-with-ai.md)
-- [Pisanie i porządkowanie artykułów](writing-and-articles.md)
-- [Zachowaj wskazówki przy fragmencie](writing-and-articles.md#editor-notes)
-- [Pliki artykułów](article-files.md)
-- [Asystent redakcyjny](editorial-assistant.md)
-- [Recenzowanie artykułów](reviewing-articles.md)
-- [Weryfikacja faktów](fact-checking.md)
-- [Tłumaczenia](translations.md)
+- [Przejdź z Skladno](migration.md)
+- [Porównaj sposoby pracy nad tekstem i przykład kosztów z datą](choosing-a-writing-workflow.md)
 
-## Profil stylu
+## Pracuj nad tekstem
 
-- [Profil stylu](style-profile.md)
+- [Pisz i porządkuj artykuły](writing-and-articles.md)
+- [Importuj teksty do Warplyn i eksportuj je](article-files.md)
+- [Poproś Asystenta redakcyjnego o pomoc](editorial-assistant.md)
+- [Sprawdzaj zmiany i odzyskuj wcześniejszą pracę](reviewing-articles.md)
+- [Weryfikuj twierdzenia i źródła](fact-checking.md)
+- [Sprawdzaj terminologię IT](built-in-skills/check-technical-terms.md)
+- [Przygotuj powiązane tłumaczenia](translations.md)
+- [Poznaj koszty dostawców](provider-costs.md)
+- [Ogranicz koszty edycji z AI](reduce-ai-costs.md)
 
-## Umiejętności
+## Dostosuj Warplyn do swojej pracy
 
-- [Wbudowane umiejętności](built-in-skills/index.md)
-- [Tworzenie i zarządzanie umiejętnościami](skills.md)
+- [Zapisuj własne instrukcje redakcyjne](personal-editor.md)
+- [Ustaw głos i typografię w Profilu stylu](style-profile.md)
+- [Wybierz wbudowane umiejętności](built-in-skills/index.md)
+- [Twórz umiejętności wielokrotnego użytku i zarządzaj nimi](skills.md)
+- [Zachowuj wskazówki przy fragmencie](writing-and-articles.md#editor-notes)
 
-## Ustawienia
+## Informacje i odzyskiwanie danych
 
-- [Dostawcy i modele AI](providers.md)
-- [Koszty dostawców AI](provider-costs.md)
 - [Ustawienia aplikacji](application-settings.md)
-- [Kopie zapasowe i odzyskiwanie danych](backups-and-recovery.md)
-- [Odzyskiwanie po aktualizacji wersji desktopowej](update-recovery.md)
-- [Udostępnianie danych diagnostycznych i statystyk użytkowania](telemetry.md)
-
-## Informacje
-
-- [Dostęp do danych lub żądanie ich usunięcia](data-request.md)
-- [Słownik](glossary.md)
+- [Dostawcy i modele AI](providers.md)
+- [Kopie zapasowe i odzyskiwanie](backups-and-recovery.md)
+- [Odzyskiwanie po aktualizacji aplikacji](update-recovery.md)
+- [Udostępniaj dane diagnostyczne i o użyciu](telemetry.md)
+- [Poproś o dostęp do danych lub ich usunięcie](data-request.md)
+- [Glosariusz](glossary.md)

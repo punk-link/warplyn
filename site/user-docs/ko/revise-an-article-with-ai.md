@@ -1,5 +1,11 @@
 ---
 description: "Warplyn의 AI로 글을 수정하세요. 요청 범위를 정하고, 제안된 편집을 비교해 원하는 변경을 적용하며, 이전 저장된 버전도 유지할 수 있습니다."
+prev:
+  text: "Warplyn 설치"
+  link: "/ko/installation"
+next:
+  text: "Warplyn으로 할 수 있는 일"
+  link: "/ko/what-to-expect"
 ---
 
 # AI로 글을 수정하고 모든 변경 사항 검토하기
@@ -43,3 +49,5 @@ AI 수정 결과가 의도를 놓치거나 유지하려던 세부 내용을 바�
 ## 내 글로 시작하기
 
 [Warplyn 다운로드](https://github.com/punk-link/warplyn/releases/latest) 후 [설치 가이드](installation.md)를 따르고 지원되는 [AI 제공자](providers.md)에 연결하세요. Windows 설치 프로그램에는 디지털 서명이 없습니다. 표시될 수 있는 경고는 설치 가이드에서 설명합니다.
+
+다음으로 [반복 작업에 사용할 지침을 저장](personal-editor.md)하거나 [시작하기](getting-started.md)로 돌아가세요.

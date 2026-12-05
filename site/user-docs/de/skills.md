@@ -4,6 +4,8 @@ description: "Erstellen und verwalten Sie wiederverwendbare Fähigkeiten für Ih
 
 # Fähigkeiten erstellen und verwalten
 
+Sie können wiederverwendbare Verfahren mit allgemeinen Stilhinweisen und passagenbezogenen Anweisungen in einem [persönlichen redaktionellen Ablauf](personal-editor.md) kombinieren.
+
 *Fähigkeiten* sind wiederverwendbare Anweisungen, die Warplyn auf Ihrem Gerät im Markdown-Format speichert. Darin steht, welche redaktionellen Funktionen der Assistent in welcher Reihenfolge nutzen soll. Sie erweitern keine Berechtigungen und ändern keinen *Artikel*.
 
 ## Eigene Fähigkeiten erstellen und verwalten

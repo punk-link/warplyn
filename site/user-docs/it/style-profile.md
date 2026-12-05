@@ -1,8 +1,16 @@
 ---
 description: "Crea un Profilo di stile locale dai tuoi testi e gestisci le regole per la voce e la tipografia."
+prev:
+  text: "Salva le tue istruzioni di revisione"
+  link: "/it/personal-editor"
+next:
+  text: "Creare e gestire abilità"
+  link: "/it/skills"
 ---
 
 # Profilo di stile
+
+Per un esempio che combina indicazioni sulla voce, attività riutilizzabili e note specifiche per un passaggio, consulta [Salva le tue istruzioni di revisione](personal-editor.md).
 
 Nel **Profilo di stile** puoi aggiungere esempi dei tuoi testi e indicare all’assistente quali regole seguire nelle prossime revisioni. Gli esempi restano su questo dispositivo e non diventano parte di un *articolo* o di una *versione salvata*.
 
@@ -29,7 +37,7 @@ Dopo aver modificato gli esempi o le indicazioni, scegli **Ricostruisci profilo*
 *Esempio di regola manuale in Profilo di stile.*
 
 ::: details Esempio di regola manuale
-Aggiungi scene che mostrino il punto di vista ravvicinato di Ana e immagini tranquille, escludi gli esempi che non vuoi usare, quindi ricostruisci il profilo. Aggiungi una regola come «Mantieni la narrazione vicina al punto di vista di Ana» se vuoi che questa preferenza valga anche quando gli esempi non la mostrano chiaramente.
+Quando rivedi i miei testi, preferisci parole concrete e formulazioni dirette. Evita di aggiungere metafore scontate, cliché o aggettivi decorativi. Mantieni le ripetizioni intenzionali quando danno ritmo al brano.
 :::
 
 ## Regole tipografiche

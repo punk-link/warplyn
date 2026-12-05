@@ -24,10 +24,14 @@ Para tareas habituales, como mejorar el ritmo de un pasaje o hacer una revisión
 
 ## Consultar el uso
 
+Para reducir el tamaño de las solicitudes y evitar generaciones innecesarias, consulta [Reduce el costo de editar con IA](reduce-ai-costs.md).
+
 Revisa el uso, los cargos, las alertas y los límites de gasto en la cuenta de tu proveedor. Warplyn no muestra la factura del proveedor ni aplica límites de gasto. Para consultas sobre facturación, reembolsos o cargos de la cuenta, ponte en contacto con el proveedor.
 
 El modelo usado en una solicitud afecta a su coste. En **Configuración** → **Asistente de IA**, elige un **Modelo predeterminado**, un **Modelo de la aplicación** y modelos para tareas específicas. Consulta [Proveedores y modelos de IA](providers.md) para configurarlos.
 
 ::: tip Puedes trabajar sin IA
 Puedes escribir y gestionar *artículos* sin una conexión de IA. Puedes editar, guardar *versiones* y usar copias de seguridad locales sin enviar solicitudes de IA.
+
+[Empieza sin IA](getting-started.md#start-without-ai) o conecta un proveedor cuando necesites ayuda.
 :::

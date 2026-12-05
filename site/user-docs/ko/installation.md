@@ -1,5 +1,11 @@
 ---
 description: "Windows 또는 Linux에 Warplyn을 설치하고 글쓰기 작업 공간을 설정합니다. Debian 및 AppImage 패키지를 사용할 수 있습니다."
+prev:
+  text: "AI 수정 제안 처음 검토하기"
+  link: "/ko/getting-started"
+next:
+  text: "AI로 글 수정하기"
+  link: "/ko/revise-an-article-with-ai"
 ---
 
 # Warplyn 설치
@@ -66,6 +72,8 @@ StartupWMClass=Warplyn
 앱 내 업데이트는 같은 경로의 이미지를 교체하므로 메뉴 항목은 계속 작동합니다. Warplyn 아이콘을 추가하려면 이미지와 같은 폴더에서 `./Warplyn.AppImage --appimage-extract warplyn.png`를 실행하세요. 추출된 PNG를 영구적으로 보관할 위치에 두고, 런처 파일에 `Icon=`을 추가한 다음 이미지의 전체 경로를 지정합니다.
 
 ## 설치 후
+
+자신의 글로 첫 작업을 할 때는 [AI 수정 제안 처음 검토하기](getting-started.md)를 참고하세요. AI 없이 시작할 수 있습니다.
 
 AI 기능을 사용하려면 **설정** → **AI 도우미**에서 제공자 연결을 추가하세요. *글*을 보호하려면 **설정** → **데이터 및 백업**에서 **백업 폴더**를 선택하세요.
 

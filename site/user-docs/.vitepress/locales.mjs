@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 
 const localeUi = JSON.parse(readFileSync(new URL("./locale-ui.json", import.meta.url), "utf8"));
+const sidebarLabels = JSON.parse(readFileSync(new URL("./sidebar-labels.json", import.meta.url), "utf8"));
 const languages = {
     de: "Deutsch",
     es: "Español",
@@ -15,29 +16,14 @@ const languages = {
 };
 
 
-export function guideLocales() {
+export function guideLocales(canonicalSidebar) {
     return Object.fromEntries([
         ["root", { label: "English", lang: "en" }],
         ...Object.entries(languages).map(([lang, label]) => {
             const source = readFileSync(new URL(`../${lang}/index.md`, import.meta.url), "utf8");
             const titlePattern = /^# (.+)$/m;
             const title = source.match(titlePattern)[1];
-            const sidebar = [];
-            for (const line of source.split("\n")) {
-                const sectionPattern = /^## (.+)/;
-                const heading = line.match(sectionPattern);
-                if (heading)
-                    sidebar.push({ text: heading[1].trim(), items: [] });
-
-                const guideLinkPattern = /^- \[([^\]]+)\]\(([^)]+)\.md\)/;
-                const link = line.match(guideLinkPattern);
-                const indexPattern = /index$/;
-                if (link)
-                    sidebar.at(-1).items.push({
-                        text: link[1],
-                        link: `/${lang}/${link[2].replace(indexPattern, "")}`,
-                    });
-            }
+            const sidebar = localizeSidebar(canonicalSidebar, lang);
 
             return [lang, {
                 label,
@@ -54,4 +40,18 @@ export function guideLocales() {
             }];
         }),
     ]);
+}
+
+
+function localizeSidebar(canonicalSidebar, lang) {
+    return canonicalSidebar.map((section) => ({
+        text: sidebarLabels[lang][section.text],
+        items: section.items.map(({ link }) => {
+            const page = link.endsWith("/") ? `${link}index` : link;
+            const source = readFileSync(new URL(`../${lang}${page}.md`, import.meta.url), "utf8");
+            const titlePattern = /^# (.+)$/m;
+            const title = source.match(titlePattern)[1];
+            return { text: title, link: `/${lang}${link}` };
+        }),
+    }));
 }

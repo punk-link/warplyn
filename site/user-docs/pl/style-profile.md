@@ -1,8 +1,16 @@
 ---
 description: "Utwórz lokalny Profil stylu na podstawie własnych tekstów i zarządzaj zasadami stylu oraz typografii."
+prev:
+  text: "Zapisuj własne instrukcje redakcyjne"
+  link: "/pl/personal-editor"
+next:
+  text: "Tworzenie i zarządzanie umiejętnościami"
+  link: "/pl/skills"
 ---
 
 # Profil stylu
+
+Przykład łączenia wskazówek dotyczących głosu z powtarzalnymi zadaniami i notatkami do fragmentów opisuje artykuł [Zapisuj własne instrukcje redakcyjne](personal-editor.md).
 
 W sekcji **Profil stylu** możesz dodać próbki swoich tekstów i zapisać wskazówki, z których asystent będzie korzystać przy kolejnych poprawkach. Próbki pozostają na tym urządzeniu. Nie stają się częścią *artykułu* ani *zapisanej wersji*.
 
@@ -29,7 +37,7 @@ Po zmianie próbek lub wskazówek wybierz **Przebuduj profil**, aby odświeżyć
 *Przykładowa zasada ręczna w Profil stylu.*
 
 ::: details Przykład zasady ręcznej
-Dodaj sceny pokazujące bliski punkt widzenia Any i spokojne obrazy, wyklucz próbki, których nie chcesz używać, a następnie przebuduj profil. Dodaj na przykład zasadę „Prowadź narrację z bliskiego punktu widzenia Any”, jeśli ta preferencja ma obowiązywać nawet wtedy, gdy próbki nie pokazują jej wyraźnie.
+Podczas redagowania moich tekstów wybieraj konkretne słowa i bezpośrednie sformułowania. Nie dodawaj utartych metafor, frazesów ani ozdobnych przymiotników. Zachowuj celowe powtórzenia, jeśli nadają fragmentowi rytm.
 :::
 
 ## Zasady typografii

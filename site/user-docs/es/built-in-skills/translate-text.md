@@ -9,7 +9,7 @@ Usa **Traducir texto** para preparar la traducción completa de un *artículo* a
 Abre la vista **Traducciones** del *artículo* y elige **Nueva traducción…**. Selecciona el idioma de destino y confirma la solicitud. Si el original tiene cambios sin guardar, guárdalos primero como *versión guardada* para que el resultado corresponda al texto que quieres traducir.
 
 ::: tip Ejemplo
-Pide un borrador de traducción de la escena de Ana junto al río y especifica que conserve el diálogo, el punto de vista, la atmósfera tranquila, los nombres y el texto protegido. Usa **Editar** para abrir un *artículo* de traducción vinculado o **Actualizar** para añadir el resultado como nueva *versión guardada* a uno existente.
+Para una traducción al español de The River at Dusk, una frase de origen podría ser "Ana left her notebook beside the river." Una traducción posible es "Ana dejó su cuaderno junto al río." El nombre y la acción se conservan, con una redacción natural en español. Comprueba que el resto de la escena también conserve el diálogo, el punto de vista y la atmósfera tranquila.
 :::
 
 La traducción permanece separada del original. Consulta [Traducciones](../translations.md) para comparar resultados, actualizar un *artículo* vinculado y gestionar resultados obsoletos.

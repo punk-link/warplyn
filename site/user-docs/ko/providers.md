@@ -27,6 +27,8 @@ API 키를 직접 입력하면 Warplyn이 제공자에게 키가 유효한지 �
 
 ## 제공자 및 모델 선택
 
+일상적인 *글* 작성과 수정은 GPT-6 Luna 또는 선호하는 제공업체의 비슷한 가격대이면서 빠르고 유용한 모델로 시작하는 것을 권합니다. 더 비싼 모델을 선택하기 전에 자신의 글에 사용해 보세요. 필요한 작업을 지원하는 모델인지 확인하세요.
+
 Warplyn은 OpenAI, OpenCode Zen, Anthropic, Google Gemini API, xAI Grok, DeepSeek를 지원합니다. OpenCode Zen 카탈로그에서는 다른 업체의 모델도 사용할 수 있습니다.
 
 **설정** → **AI 도우미**에서 **목록 새로 고침**을 선택한 다음 **기본 모델**을 선택합니다. 특정 *스킬*에 다른 모델을 사용하려면 **작업별 모델**에서 선택합니다. 작업에 **기본 모델 사용**을 설정하면 기본 모델을 사용합니다.
@@ -46,3 +48,5 @@ Warplyn은 OpenAI, OpenCode Zen, Anthropic, Google Gemini API, xAI Grok, DeepSee
 **앱 모델**은 *제안*을 요약하거나 제목을 만들고, 글쓰기 도우미에게 어떤 작업을 요청했는지 파악하는 데 쓰입니다. 따로 설정하지 않으면 Warplyn은 **기본 모델**을 사용합니다.
 
 효율적이고 비용이 낮은 텍스트 모델을 선택하세요. **GPT-6 Luna**는 이러한 특정 작업에 사용할 수 있는 OpenAI 모델입니다([모델 세부 정보](https://developers.openai.com/api/docs/models/gpt-6-luna)). 다른 제공자를 사용한다면 비슷한 모델을 선택하세요. 결과가 충분하지 않으면 더 강력한 모델을 사용해 보세요.
+
+설정한 뒤 [첫 수정 제안을 검토](getting-started.md#ask-for-one-focused-revision)하세요.

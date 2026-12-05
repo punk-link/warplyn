@@ -9,30 +9,31 @@
     <meta name="theme-color" content="#fbfaf8" />
     <meta
       name="description"
-      content="Warplyn will always remain open source. Features offered for free will stay free; optional extras may be paid. AI provider charges are separate."
+      content="All current Warplyn features are free. Write without AI or connect a supported provider with separate API costs. Free features stay free."
     />
-    <title>Plans — Warplyn</title>
+    <title>Plans | Warplyn</title>
     <link rel="canonical" href="https://warplyn.com/plans.html" />
     <link rel="icon" type="image/svg+xml" href="/warplyn.svg" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Warplyn" />
     <meta property="og:url" content="https://warplyn.com/plans.html" />
-    <meta property="og:title" content="Plans — Warplyn" />
+    <meta property="og:title" content="Plans | Warplyn" />
     <meta
       property="og:description"
-      content="Warplyn will always remain open source. Features offered for free will stay free; optional extras may be paid. AI provider charges are separate."
+      content="All current Warplyn features are free. Write without AI or connect a supported provider with separate API costs. Free features stay free."
     />
     <meta property="og:image" content="https://warplyn.com/docs/images/editorial-assistant-example.png" />
     <meta property="og:image:alt" content="Warplyn desktop workspace with an Article and an Editorial Assistant revision request." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://warplyn.com/docs/images/editorial-assistant-example.png" />
-    <meta name="twitter:title" content="Plans — Warplyn" />
+    <meta name="twitter:title" content="Plans | Warplyn" />
     <meta
       name="twitter:description"
-      content="Warplyn will always remain open source. Features offered for free will stay free; optional extras may be paid. AI provider charges are separate."
+      content="All current Warplyn features are free. Write without AI or connect a supported provider with separate API costs. Free features stay free."
     />
     <link rel="stylesheet" href="/tokens.css" />
     <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/public-page-surface.css" />
     <link rel="stylesheet" href="/plans-editorial.css" />
     <link rel="stylesheet" href="/closing-wordmark.css" />
     <link rel="stylesheet" href="/site-disclosure.css" />
@@ -134,63 +135,70 @@
 
     <main class="plans-page">
       <section class="plans-hero section-wrap">
-        <p class="eyebrow">
-          OPEN SOURCE · NO ACCOUNT
-        </p>
-        <h1>Always open source.<br /><em>Free features stay free.</em></h1>
+        <h1>The workspace is free.<br /><em>AI costs are separate.</em></h1>
         <p class="lede">
-          Warplyn will always remain open source under the MIT License.
-          Features offered for free will stay free; optional extras may be
-          paid.
+          Everything currently in Warplyn is free to use. Warplyn will always remain open source under the MIT License. Features offered for free will stay free; optional extras may be paid.
         </p>
       </section>
       <section class="plans-details section-wrap">
         <article class="free-card">
           <div class="free-card-head">
             <div>
-              <p class="eyebrow">AVAILABLE TODAY</p>
               <h2>Warplyn</h2>
             </div>
             <span class="price-tag">$0 <small>today</small></span>
           </div>
-          <p>Everything currently in the app is free to use.</p>
+          <p>All current app features. No Warplyn subscription required.</p>
           <ul>
-            <li>Article editor, Drafts, and Revision history</li>
-            <li>Editorial Assistant, when connected to an AI provider</li>
-            <li>Style feedback, sourced Fact Checks, and translations</li>
-            <li>Backups, recovery, and publishing guidance</li>
-            <li>Open-source code under the MIT License</li>
+            <li data-message="planWriting"><strong>Writing workspace</strong><span>organize Articles, recover Draft checkpoints, and keep Revision history.</span></li>
+            <li data-message="planControl"><strong>Editorial control</strong><span>compare proposed wording, decide on changes, and apply accepted text as a new Revision.</span></li>
+            <li data-message="planGuidance"><strong>Personal guidance</strong><span>configure Style Profile and save passage-specific Editor notes.</span></li>
+            <li data-message="planSkills"><strong>Reusable workflows</strong><span>use built-in Skills or create your own editorial instructions.</span></li>
+            <li data-message="planTools"><strong>Editorial tools</strong><span>request revisions, style feedback, sourced Fact Checks, IT terminology checks, and linked translations with a compatible connected model.</span></li>
+            <li data-message="planLocal"><strong>Local ownership</strong><span>keep your workspace on your computer, create backups, and use the open-source code under the MIT License.</span></li>
+            <li data-message="planModels"><strong>Model choice</strong><span>connect supported providers and choose models for your work. Provider usage is billed separately when applicable.</span></li>
             <li data-message="interfaceLanguages">Interface available in English and 10 more languages</li>
           </ul>
-          <a
-            class="button"
-            href="https://github.com/punk-link/warplyn/releases/latest"
-            >Download Warplyn <svg class="action-icon" aria-hidden="true" focusable="false"><use href="#download-icon" /></svg></a
-          >
-          <small class="platform-note"
-            >Windows and Linux · Downloads on GitHub</small
-          >
+          <div class="button-row plans-actions">
+            <a
+              class="button"
+              href="https://github.com/punk-link/warplyn/releases/latest"
+              >Download Warplyn <svg class="action-icon" aria-hidden="true" focusable="false"><use href="#download-icon" /></svg></a
+            >
+            <a class="text-link" href="/docs/getting-started.html#start-without-ai">Start writing</a>
+            <a class="text-link" href="/docs/providers.html">Set up AI assistance</a>
+          </div>
+          <div class="plans-download-notes">
+            <small class="platform-note" data-message="plansDownloadNote">Windows and Linux · No Warplyn account required</small>
+          </div>
         </article>
         <aside class="provider-cost-card">
-          <p class="eyebrow">AI PROVIDER COSTS</p>
           <h2>Your provider sets its own prices.</h2>
-          <p>
-            AI assistance is optional. If you connect a provider, it may charge
-            for the requests you send. That cost goes to the provider, not
-            Warplyn.
-          </p>
-          <a class="text-link"
-            href="/docs/provider-costs.html"
-            >How provider costs work <span>→</span></a
-          >
+          <p data-message="providerNeedsNew">Connect a supported AI provider with your API key and choose a model that suits your writing.</p>
+          <p data-message="providerChargesNew">AI usage is billed directly through your provider account. Warplyn’s editorial tools are included for free.</p>
+          <div class="button-row">
+            <a class="text-link" href="/docs/providers.html">Connect a provider</a>
+            <a class="text-link" href="/docs/provider-costs.html">How provider costs work</a>
+          </div>
         </aside>
+      </section>
+      <section class="plans-usage section-wrap">
+        <h2 data-message="usageTitle">Pay for the AI you use.</h2>
+        <div>
+          <p data-message="usageBody">Choose a usage-priced provider and pay as you go. An affordable model can cover everyday writing and revision needs for less than a monthly writing subscription.</p>
+          <a class="text-link" href="/docs/choosing-a-writing-workflow.html" data-message="usageGuide">See a dated cost example and compare workflows</a>
+        </div>
       </section>
       <section class="plans-faq section-wrap">
         <div class="section-heading">
-          <p class="eyebrow">COMMON QUESTIONS</p>
-          <h2>Clear answers,<br />before you begin.</h2>
+          <h2 data-message="plansFaqTitle">Clear answers, before you begin.</h2>
         </div>
         <div class="faq-list">
+          <details class="site-disclosure"><summary>Can I write without paying for AI?</summary><p data-message="noAiAnswer">Yes. You can write and organize Articles, save Revisions, and use local backups without an AI connection. AI assistance needs a connected provider, whose charges may apply. <a href="/docs/writing-and-articles.html">Start with the writing guide.</a></p></details>
+          <details class="site-disclosure"><summary>Do I need a paid Warplyn plan to use AI?</summary><p data-message="paidPlanAnswer">No. The current app includes its AI features for free. Your provider account needs API access and a compatible model. Warplyn does not bill you for requests.</p></details>
+          <details class="site-disclosure"><summary>What is an API key?</summary><p data-message="apiKeyAnswer">It is a private credential from your AI provider that lets Warplyn use that account for requests. Add it in Settings → AI assistant. Follow the <a href="/docs/providers.html">provider setup guide</a> and keep the key out of shared text and screenshots.</p></details>
+          <details class="site-disclosure"><summary>Does my ChatGPT or Claude subscription cover this?</summary><p data-message="chatSubAnswer">A chat subscription may not include API usage. Check your provider's current API billing terms. Warplyn connects through an API key, not through your chat subscription.</p></details>
+          <details class="site-disclosure"><summary>Can one model cost less than another?</summary><p data-message="modelCostAnswer">Yes. Providers and models have different rates, and a request's input, context, and output affect its cost. Compare current API rates and check whether the model supports your task. Warplyn does not show your provider's bill or enforce its spending limits. Read <a href="/docs/provider-costs.html">how provider costs work</a>.</p></details>
           <details class="site-disclosure">
             <summary>Will free features ever become paid?</summary>
             <p data-message="plansFreeAnswer">
@@ -213,8 +221,8 @@
             <summary>Does Warplyn upload or sync my Articles?</summary>
             <p data-message="plansPrivacyAnswer">
               No sync service is provided. Articles and Revision history are
-              stored locally. When you request AI help, only the relevant text
-              and context are sent to your chosen provider. Read the
+              stored locally. When you request AI help, the relevant text and
+              context are sent to your chosen provider. Read the
               <a href="/#privacy">privacy overview</a> for more detail.
             </p>
           </details>
@@ -240,15 +248,16 @@
       <section class="plans-cta">
         <span class="closing-wordmark" aria-hidden="true">Warplyn</span>
         <div class="section-wrap">
-          <p class="eyebrow">NO CHECKOUT TO DOWNLOAD</p>
-          <h2>Start with an idea or pick up a draft.</h2>
+          <h2>Start with your writing.</h2>
+          <p>Begin without AI, or connect a provider when you want editorial help. The first-session guide takes you from installation to reviewing a proposed change.</p>
           <div class="button-row">
             <a
               class="button button-light"
               href="https://github.com/punk-link/warplyn/releases/latest"
               >Download Warplyn <svg class="action-icon" aria-hidden="true" focusable="false"><use href="#download-icon" /></svg></a
-            ><a class="cta-link" href="/docs/installation.html" data-message="plansBackHome"
-              >Read the installation guide <span>→</span></a
+            ><a class="text-link" href="/docs/getting-started.html">Get started</a>
+            <a class="cta-link" href="/docs/installation.html" data-message="plansBackHome"
+              >Read the installation guide</a
             >
           </div>
         </div>
@@ -292,7 +301,7 @@
       </div>
       <div class="footer-bottom section-wrap">
         <span>© 2026 Warplyn contributors</span
-        ><span>Your writing stays on your computer.</span>
+        ><span>Your workspace is stored locally.</span>
       </div>
     </footer>
     <script type="module" src="/language-menu.mjs"></script>

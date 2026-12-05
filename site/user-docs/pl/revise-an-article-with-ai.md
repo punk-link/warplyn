@@ -1,5 +1,11 @@
 ---
 description: "Popraw artykuł w Warplyn z pomocą AI: ukierunkuj zlecenie, porównaj proponowane zmiany, zastosuj wybrane poprawki i zachowaj wcześniejsze zapisane wersje."
+prev:
+  text: "Instalacja Warplyn"
+  link: "/pl/installation"
+next:
+  text: "Czego oczekiwać od Warplyn"
+  link: "/pl/what-to-expect"
 ---
 
 # Popraw artykuł z pomocą AI i sprawdź każdą zmianę
@@ -43,3 +49,5 @@ Poprawki AI mogą nie uwzględnić Twojego zamiaru lub zmienić szczegóły, kt�
 ## Wypróbuj na własnym tekście
 
 [Pobierz Warplyn](https://github.com/punk-link/warplyn/releases/latest), skorzystaj z [instrukcji instalacji](installation.md) i połącz się z obsługiwanym [dostawcą AI](providers.md). Instalatory Windows nie są podpisane; w instrukcji instalacji wyjaśniono ostrzeżenie, które może się pojawić.
+
+Następnie [zapisz wskazówki do powtarzających się zadań](personal-editor.md) lub wróć do [pierwszych kroków](getting-started.md).

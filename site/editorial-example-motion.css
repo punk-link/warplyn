@@ -1,0 +1,29 @@
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .editorial-example :is(.proposal-original, .proposal-revised, .example-author-review) {
+      --example-shift: 16px;
+      animation: example-exchange 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+    .editorial-example .proposal-revised {
+      --example-shift: -16px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (max-width: 800px) {
+    .editorial-example :is(.proposal-original, .example-author-review) {
+      --example-shift: 6px;
+    }
+    .editorial-example .proposal-revised {
+      --example-shift: -6px;
+    }
+  }
+}
+@keyframes example-exchange {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(var(--example-shift));
+  }
+}

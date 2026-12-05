@@ -1,8 +1,16 @@
 ---
 description: "Build a local Style Profile from your writing and manage rules for voice and typography."
+prev:
+  text: "Build a personal editorial workflow"
+  link: "/personal-editor"
+next:
+  text: "Create and manage Skills"
+  link: "/skills"
 ---
 
 # Style Profile
+
+For an example combining voice guidance with reusable tasks and passage notes, see [Build a personal editorial workflow](personal-editor.md).
 
 Use **Style Profile** to give the Assistant examples of your writing and reusable guidance. Your samples stay on this device. They do not become part of an *Article* or *Revision*.
 
@@ -29,7 +37,7 @@ After changing samples or guidance, choose **Rebuild profile** to refresh detect
 *Example manual rule in Style Profile.*
 
 ::: details Example manual rule
-Add scenes that show Ana’s close point of view and quiet imagery, exclude anything you do not want used, then rebuild the profile. Add a rule such as “Keep the narration close to Ana’s point of view” when that preference should apply even if the samples do not demonstrate it clearly.
+When revising my writing, prefer concrete words and direct phrasing. Avoid adding stock metaphors, clichés, or decorative adjectives. Keep deliberate repetition when it gives a passage rhythm.
 :::
 
 ## Typography rules

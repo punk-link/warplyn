@@ -27,6 +27,8 @@ Sprawdź, czy połączenie jest **Aktywne**, zapisany klucz jest prawidłowy alb
 
 ## Wybierz dostawców i modele
 
+Do codziennego pisania i poprawiania *artykułów* polecamy zacząć od GPT-6 Luna lub podobnego, niedrogiego, szybkiego i sprawnego modelu od wybranego dostawcy. Wypróbuj go na własnym tekście, zanim wybierzesz droższy model. Sprawdź, czy obsługuje potrzebną operację.
+
 Warplyn obsługuje OpenAI, OpenCode Zen, Anthropic, Google Gemini API, xAI Grok i DeepSeek. Katalog OpenCode Zen zawiera również modele innych dostawców.
 
 W sekcji **Ustawienia** → **Asystent AI** wybierz **Odśwież modele**, a następnie **Model domyślny**. Aby użyć innego modelu dla określonej *umiejętności*, wybierz go w sekcji **Modele do konkretnych zadań**. Zadanie ustawione na **Użyj modelu domyślnego** korzysta z modelu domyślnego.
@@ -46,3 +48,5 @@ Dostępne działania redakcyjne zależą od modelu. Niektóre modele nie obsług
 **Model aplikacji** obsługuje krótkie zadania pomocnicze, takie jak podsumowania *propozycji*, tytuły i ustalanie, o co prosisz asystenta. Jeśli nie wybierzesz modelu do tych zadań, Warplyn użyje ustawienia **Model domyślny**.
 
 Wybierz wydajny model tekstowy o niższym koszcie. **GPT-6 Luna** to jedna z opcji OpenAI dla takich ukierunkowanych zadań ([szczegóły modelu](https://developers.openai.com/api/docs/models/gpt-6-luna)). W przypadku innego dostawcy wybierz porównywalny model. Jeśli wyniki nie są wystarczająco dobre, wypróbuj mocniejszy model.
+
+Po skonfigurowaniu [sprawdź pierwszą propozycję zmian](getting-started.md#ask-for-one-focused-revision).

@@ -24,10 +24,14 @@ For routine work, such as smoothing a passage or making a focused revision, try 
 
 ## Check your usage
 
+For practical ways to reduce request size and avoid unnecessary generations, see [Spend less on AI editing](reduce-ai-costs.md).
+
 Review usage, charges, alerts, and spending limits in your provider's account. Warplyn does not show the provider's bill or enforce spending limits. Contact the provider about its billing, refunds, or account charges.
 
 The model used for a request affects its cost. In **Settings** → **AI assistant**, choose a **Default model**, an **App model**, and models for specific tasks. See [AI providers and models](providers.md) to set them up.
 
 ::: tip You can work without AI
 You can write and manage *Articles* without an AI connection. Editing, saving *Revisions*, and using local backups do not send AI requests.
+
+[Start without AI](getting-started.md#start-without-ai) or connect a provider when you want help.
 :::

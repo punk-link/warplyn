@@ -28,10 +28,12 @@
   <url><loc>https://warplyn.com/docs/data-request.html</loc></url>
   <url><loc>https://warplyn.com/docs/editorial-assistant.html</loc></url>
   <url><loc>https://warplyn.com/docs/fact-checking.html</loc></url>
+  <url><loc>https://warplyn.com/docs/getting-started.html</loc></url>
   <url><loc>https://warplyn.com/docs/glossary.html</loc></url>
   <url><loc>https://warplyn.com/docs/index.html</loc></url>
   <url><loc>https://warplyn.com/docs/installation.html</loc></url>
   <url><loc>https://warplyn.com/docs/migration.html</loc></url>
+  <url><loc>https://warplyn.com/docs/personal-editor.html</loc></url>
   <url><loc>https://warplyn.com/docs/provider-costs.html</loc></url>
   <url><loc>https://warplyn.com/docs/providers.html</loc></url>
   <url><loc>https://warplyn.com/docs/reviewing-articles.html</loc></url>
@@ -40,6 +42,7 @@
   <url><loc>https://warplyn.com/docs/style-profile.html</loc></url>
   <url><loc>https://warplyn.com/docs/telemetry.html</loc></url>
   <url><loc>https://warplyn.com/docs/translations.html</loc></url>
+  <url><loc>https://warplyn.com/docs/what-to-expect.html</loc></url>
   <url><loc>https://warplyn.com/docs/update-recovery.html</loc></url>
   <url><loc>https://warplyn.com/docs/writing-and-articles.html</loc></url>
   <url><loc>https://warplyn.com/docs/built-in-skills/check-facts.html</loc></url>
@@ -352,4 +355,56 @@
   <url><loc>https://warplyn.com/docs/zh-CN/built-in-skills/skill-creator.html</loc></url>
   <url><loc>https://warplyn.com/docs/zh-CN/built-in-skills/translate-text.html</loc></url>
   <url><loc>https://warplyn.com/docs/zh-CN/built-in-skills/turn-ideas-into-a-draft.html</loc></url>
+  <url><loc>https://warplyn.com/docs/choosing-a-writing-workflow.html</loc></url>
+  <url><loc>https://warplyn.com/docs/reduce-ai-costs.html</loc></url>
+  <url><loc>https://warplyn.com/docs/de/choosing-a-writing-workflow.html</loc></url>
+  <url><loc>https://warplyn.com/docs/de/getting-started.html</loc></url>
+  <url><loc>https://warplyn.com/docs/de/personal-editor.html</loc></url>
+  <url><loc>https://warplyn.com/docs/de/reduce-ai-costs.html</loc></url>
+  <url><loc>https://warplyn.com/docs/de/what-to-expect.html</loc></url>
+  <url><loc>https://warplyn.com/docs/es/choosing-a-writing-workflow.html</loc></url>
+  <url><loc>https://warplyn.com/docs/es/getting-started.html</loc></url>
+  <url><loc>https://warplyn.com/docs/es/personal-editor.html</loc></url>
+  <url><loc>https://warplyn.com/docs/es/reduce-ai-costs.html</loc></url>
+  <url><loc>https://warplyn.com/docs/es/what-to-expect.html</loc></url>
+  <url><loc>https://warplyn.com/docs/fr/choosing-a-writing-workflow.html</loc></url>
+  <url><loc>https://warplyn.com/docs/fr/getting-started.html</loc></url>
+  <url><loc>https://warplyn.com/docs/fr/personal-editor.html</loc></url>
+  <url><loc>https://warplyn.com/docs/fr/reduce-ai-costs.html</loc></url>
+  <url><loc>https://warplyn.com/docs/fr/what-to-expect.html</loc></url>
+  <url><loc>https://warplyn.com/docs/it/choosing-a-writing-workflow.html</loc></url>
+  <url><loc>https://warplyn.com/docs/it/getting-started.html</loc></url>
+  <url><loc>https://warplyn.com/docs/it/personal-editor.html</loc></url>
+  <url><loc>https://warplyn.com/docs/it/reduce-ai-costs.html</loc></url>
+  <url><loc>https://warplyn.com/docs/it/what-to-expect.html</loc></url>
+  <url><loc>https://warplyn.com/docs/ja/choosing-a-writing-workflow.html</loc></url>
+  <url><loc>https://warplyn.com/docs/ja/getting-started.html</loc></url>
+  <url><loc>https://warplyn.com/docs/ja/personal-editor.html</loc></url>
+  <url><loc>https://warplyn.com/docs/ja/reduce-ai-costs.html</loc></url>
+  <url><loc>https://warplyn.com/docs/ja/what-to-expect.html</loc></url>
+  <url><loc>https://warplyn.com/docs/ko/choosing-a-writing-workflow.html</loc></url>
+  <url><loc>https://warplyn.com/docs/ko/getting-started.html</loc></url>
+  <url><loc>https://warplyn.com/docs/ko/personal-editor.html</loc></url>
+  <url><loc>https://warplyn.com/docs/ko/reduce-ai-costs.html</loc></url>
+  <url><loc>https://warplyn.com/docs/ko/what-to-expect.html</loc></url>
+  <url><loc>https://warplyn.com/docs/pl/choosing-a-writing-workflow.html</loc></url>
+  <url><loc>https://warplyn.com/docs/pl/getting-started.html</loc></url>
+  <url><loc>https://warplyn.com/docs/pl/personal-editor.html</loc></url>
+  <url><loc>https://warplyn.com/docs/pl/reduce-ai-costs.html</loc></url>
+  <url><loc>https://warplyn.com/docs/pl/what-to-expect.html</loc></url>
+  <url><loc>https://warplyn.com/docs/pt-BR/choosing-a-writing-workflow.html</loc></url>
+  <url><loc>https://warplyn.com/docs/pt-BR/getting-started.html</loc></url>
+  <url><loc>https://warplyn.com/docs/pt-BR/personal-editor.html</loc></url>
+  <url><loc>https://warplyn.com/docs/pt-BR/reduce-ai-costs.html</loc></url>
+  <url><loc>https://warplyn.com/docs/pt-BR/what-to-expect.html</loc></url>
+  <url><loc>https://warplyn.com/docs/ru/choosing-a-writing-workflow.html</loc></url>
+  <url><loc>https://warplyn.com/docs/ru/getting-started.html</loc></url>
+  <url><loc>https://warplyn.com/docs/ru/personal-editor.html</loc></url>
+  <url><loc>https://warplyn.com/docs/ru/reduce-ai-costs.html</loc></url>
+  <url><loc>https://warplyn.com/docs/ru/what-to-expect.html</loc></url>
+  <url><loc>https://warplyn.com/docs/zh-CN/choosing-a-writing-workflow.html</loc></url>
+  <url><loc>https://warplyn.com/docs/zh-CN/getting-started.html</loc></url>
+  <url><loc>https://warplyn.com/docs/zh-CN/personal-editor.html</loc></url>
+  <url><loc>https://warplyn.com/docs/zh-CN/reduce-ai-costs.html</loc></url>
+  <url><loc>https://warplyn.com/docs/zh-CN/what-to-expect.html</loc></url>
 </urlset>

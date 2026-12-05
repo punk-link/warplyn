@@ -4,6 +4,11 @@ import { parse, parseFragment, serialize } from "parse5";
 const source = readCatalog("en", "index");
 const plansSource = readCatalog("en", "plans");
 const messageIds = new Map(Object.entries({ ...source, ...plansSource }).map(([id, text]) => [text, id]));
+const screenshotNames = new Map([
+    ["/docs/images/editorial-assistant-example.png", "workspace.png"],
+    ["/revision-history-detail.png", "revision-history.png"],
+    ["/editor-note-detail.png", "editor-notes.png"],
+]);
 const whitespacePattern = /\s+/g;
 const letterPattern = /\p{L}/u;
 const technicalText = new Set([
@@ -101,6 +106,13 @@ function translateNode(node, context) {
 
 
 function translateAttribute(attribute, node, { language, catalog, page }) {
+    const imagePath = attribute.value.replace("https://warplyn.com", "");
+    const screenshotName = screenshotNames.get(imagePath);
+    if (page === "index" && language !== "en" && screenshotName && ["content", "href", "src"].includes(attribute.name)) {
+        const localizedPath = `/landing-screenshots/${language}/${screenshotName}`;
+        attribute.value = attribute.value.startsWith("https://") ? `https://warplyn.com${localizedPath}` : localizedPath;
+    }
+
     if (["aria-label", "alt"].includes(attribute.name) && attribute.value)
         attribute.value = translateText(attribute.value, catalog);
 

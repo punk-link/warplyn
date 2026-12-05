@@ -9,7 +9,7 @@ Use **Translate text** to translate a complete *Article* into the language you c
 Open the *Article*'s **Translations** view and choose **New translation…**. Select a target language and confirm the request. If the source has unsaved edits, save them as a *Revision* first so the result is tied to the text you intend to translate.
 
 ::: tip Example
-Ask for a draft translation of Ana's river scene, preserving the dialogue, point of view, quiet mood, names, and protected text. Use **Edit** to open a linked translation *Article*, or **Update** to add the result as a new *Revision* to an existing one.
+For a Spanish translation of The River at Dusk, a source sentence might be "Ana left her notebook beside the river." One possible translation is "Ana dejó su cuaderno junto al río." The name and action stay the same; the wording follows natural Spanish. Check that the rest of the scene also preserves the dialogue, point of view, and quiet mood.
 :::
 
 The translation remains separate from its source. See [Translations](../translations.md) for comparing results, updating a linked *Article*, and handling stale results.

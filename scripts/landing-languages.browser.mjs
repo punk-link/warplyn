@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { chromium, expect } from "@playwright/test";
 import { landingLanguages } from "../site/localize-landing-page.mjs";
 import { guideLocales } from "../site/user-docs/.vitepress/locales.mjs";
+import { guideSidebar } from "../site/user-docs/.vitepress/guide-sidebar.mjs";
 
 
 async function showLanguagePicker(page) {
@@ -69,8 +70,8 @@ try {
             await page.waitForURL(`http://landing.test${plans}`);
             assert.equal(await page.locator("html").getAttribute("lang"), language);
             const catalog = JSON.parse(readFileSync(new URL(`../site/plans-locales/${language}.json`, import.meta.url), "utf8"));
-            assert.equal(await page.title(), catalog.plansTitle);
-            assert.ok((await page.locator(".lede").innerText()).includes(catalog.plansIntro));
+            assert.equal(await page.title(), catalog.plansTitleNew);
+            assert.ok((await page.locator(".lede").innerText()).includes(catalog.plansIntroNew));
             await (await showLanguagePicker(page)).locator("summary").click();
             await picker.locator('a[lang="fr"]').click();
             await page.waitForURL("**/fr/plans.html");
@@ -84,7 +85,7 @@ try {
             await link.click();
             await page.waitForURL(`http://landing.test${guide}`);
             assert.equal(await page.locator("html").getAttribute("lang"), language);
-            const locale = guideLocales()[language === "en" ? "root" : language];
+            const locale = guideLocales(guideSidebar)[language === "en" ? "root" : language];
             if (language !== "en") {
                 assert.ok((await page.locator(".vp-doc h1").innerText()).startsWith(locale.title));
                 assert.ok(await page.getByText(locale.themeConfig.docFooter.next, { exact: true }).isVisible());
@@ -110,7 +111,7 @@ try {
 
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto("http://landing.test/docs/es/installation.html");
-    await page.getByRole("button", { name: guideLocales().es.themeConfig.langMenuLabel, exact: true }).click();
+    await page.getByRole("button", { name: guideLocales(guideSidebar).es.themeConfig.langMenuLabel, exact: true }).click();
     await page.locator(".VPNavBarTranslations").getByRole("link", { name: "Deutsch", exact: true }).click();
     await page.waitForURL("**/docs/de/installation.html");
     await expect(page.locator("html")).toHaveAttribute("lang", "de");

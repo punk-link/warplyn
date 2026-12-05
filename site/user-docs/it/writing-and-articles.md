@@ -8,6 +8,8 @@ Un *articolo* è un testo nella tua libreria Warplyn. Mentre scrivi, Warplyn sal
 
 ## Conservare indicazioni accanto a un passaggio {#editor-notes}
 
+Per un esempio che combina note, Profilo di stile e abilità, consulta [Salva le tue istruzioni di revisione](personal-editor.md).
+
 Le *note editoriali* conservano istruzioni legate a un passaggio per le richieste future all'Assistente. Sono utili per mantenere il punto di vista o evitare di svelare un indizio troppo presto. Restano separate dal testo dell'articolo e non compaiono nel testo copiato o esportato.
 
 Seleziona il passaggio nell'editor. Scegli **Aggiungi nota editoriale…** nella barra di formattazione o nel menu contestuale. Scrivi l'istruzione in **Indicazioni per l’Assistente**, poi scegli **Salva nota**. Salvare una nota non avvia una richiesta e non crea una revisione dell'articolo.

@@ -1,0 +1,12 @@
+{
+  "de": { "Getting started": "Erste Schritte", "Installation": "Installation", "Guides": "Anleitungen", "Personal editorial workflow": "Persönlicher redaktioneller Workflow", "Skills": "Fähigkeiten", "Settings": "Einstellungen", "Reference": "Referenz" },
+  "es": { "Getting started": "Primeros pasos", "Installation": "Instalación", "Guides": "Guías", "Personal editorial workflow": "Flujo editorial personal", "Skills": "Habilidades", "Settings": "Ajustes", "Reference": "Referencia" },
+  "fr": { "Getting started": "Premiers pas", "Installation": "Installation", "Guides": "Guides", "Personal editorial workflow": "Méthode éditoriale personnelle", "Skills": "Compétences", "Settings": "Paramètres", "Reference": "Référence" },
+  "it": { "Getting started": "Primi passi", "Installation": "Installazione", "Guides": "Guide", "Personal editorial workflow": "Flusso editoriale personale", "Skills": "Abilità", "Settings": "Impostazioni", "Reference": "Riferimenti" },
+  "ja": { "Getting started": "はじめに", "Installation": "インストール", "Guides": "ガイド", "Personal editorial workflow": "自分用の編集ワークフロー", "Skills": "スキル", "Settings": "設定", "Reference": "リファレンス" },
+  "ko": { "Getting started": "시작하기", "Installation": "설치", "Guides": "가이드", "Personal editorial workflow": "개인 편집 워크플로", "Skills": "스킬", "Settings": "설정", "Reference": "참고 자료" },
+  "pl": { "Getting started": "Pierwsze kroki", "Installation": "Instalacja", "Guides": "Poradniki", "Personal editorial workflow": "Własny sposób pracy redakcyjnej", "Skills": "Umiejętności", "Settings": "Ustawienia", "Reference": "Informacje" },
+  "pt-BR": { "Getting started": "Primeiros passos", "Installation": "Instalação", "Guides": "Guias", "Personal editorial workflow": "Fluxo editorial pessoal", "Skills": "Habilidades", "Settings": "Configurações", "Reference": "Referência" },
+  "ru": { "Getting started": "Первые шаги", "Installation": "Установка", "Guides": "Руководства", "Personal editorial workflow": "Личный редакторский процесс", "Skills": "Навыки", "Settings": "Настройки", "Reference": "Справка" },
+  "zh-CN": { "Getting started": "入门", "Installation": "安装", "Guides": "指南", "Personal editorial workflow": "个人编辑工作流", "Skills": "技能", "Settings": "设置", "Reference": "参考" }
+}

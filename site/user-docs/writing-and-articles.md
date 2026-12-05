@@ -20,6 +20,8 @@ Choose **Save revision** when you want to keep the current *Draft* as a named po
 
 ## Keep passage guidance in Editor notes
 
+For an example using notes, Style Profile, and Skills together, see [Build a personal editorial workflow](personal-editor.md).
+
 Use *Editor notes* to keep instructions beside a passage for later Assistant work. They help when a scene needs a particular point of view, a clue must stay ambiguous, or dialogue must preserve a character's voice. Notes stay separate from the *Article* text and are excluded from copied and exported prose.
 
 ### Add a note

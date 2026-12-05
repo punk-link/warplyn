@@ -4,6 +4,8 @@ description: "Crea e gestisci abilità riutilizzabili per le tue attività di sc
 
 # Creare e gestire abilità
 
+Puoi combinare procedure riutilizzabili, indicazioni generali sullo stile e note specifiche per un passaggio in un [flusso editoriale personale](personal-editor.md).
+
 Le *abilità* sono istruzioni riutilizzabili che Warplyn conserva sul tuo dispositivo in formato Markdown. Indicano all’assistente quali funzionalità editoriali usare e in quale ordine. Non aggiungono autorizzazioni né modificano un *articolo*.
 
 ## Creare e gestire le tue abilità

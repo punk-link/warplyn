@@ -27,6 +27,8 @@ Prüfen Sie, ob die Verbindung **Aktiv** ist, der gespeicherte Schlüssel gülti
 
 ## Anbieter und Modelle auswählen
 
+Für das tägliche Schreiben und Überarbeiten von *Artikeln* empfehlen wir GPT-6 Luna oder ein ähnlich günstiges, schnelles und leistungsfähiges Modell Ihres bevorzugten Anbieters. Testen Sie es mit eigenen Texten, bevor Sie ein teureres Modell auswählen. Prüfen Sie, ob das Modell die gewünschte Aufgabe unterstützt.
+
 Warplyn unterstützt OpenAI, OpenCode Zen, Anthropic, Google Gemini API, xAI Grok und DeepSeek. Der Katalog von OpenCode Zen bietet außerdem Modelle anderer Anbieter.
 
 Wählen Sie unter **Einstellungen** → **KI-Assistent** die Option **Verfügbare Modelle aktualisieren** und anschließend ein **Standardmodell**. Wenn eine bestimmte *Fähigkeit* ein anderes Modell verwenden soll, wählen Sie es unter **Modelle für bestimmte Aufgaben** aus. Mit **Standardmodell verwenden** greift die Aufgabe auf das gewählte **Standardmodell** zurück.
@@ -46,3 +48,5 @@ Die verfügbaren redaktionellen Funktionen variieren je nach Modell. Einige Mode
 Das **App-Modell** übernimmt kurze Hilfsaufgaben, etwa Zusammenfassungen von *Vorschlägen*, Titel und das Erkennen der Absicht einer Anfrage an den Assistenten. Wenn Sie es nicht festlegen, verwendet Warplyn das Standardmodell.
 
 Wählen Sie ein effizientes Textmodell mit geringeren Kosten. **GPT-6 Luna** ist eine OpenAI-Option für diese gezielten Aufgaben ([Modelldetails](https://developers.openai.com/api/docs/models/gpt-6-luna)). Bei einem anderen Anbieter wählen Sie ein vergleichbares Modell. Sind die Ergebnisse nicht gut genug, versuchen Sie ein leistungsfähigeres Modell.
+
+Nach der Einrichtung [prüfen Sie Ihren ersten Änderungsvorschlag](getting-started.md#ask-for-one-focused-revision).

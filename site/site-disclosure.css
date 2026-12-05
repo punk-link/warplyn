@@ -73,6 +73,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .site-disclosure,
+  .site-disclosure > summary,
+  .site-disclosure > summary::after,
   .site-disclosure::details-content {
     transition: none;
   }
