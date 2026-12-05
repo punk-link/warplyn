@@ -138,6 +138,12 @@ The numeric motion values are the current baseline. Adjust them through visual r
 
 ## Implementation ownership
 
+The Warplyn comparison row gains its sage background and dark teal heading as it enters the viewport, using the same reversible view timeline range as the editing panels. Body text stays ink throughout. Reduced motion and unsupported browsers show the finished highlight.
+
+The editing example's Author panels shift right by 16px and the proposal left by 16px as each enters the viewport, reversing with scroll. Narrow screens use 6px. Keep all text visible; reduced motion and unsupported browsers retain static panels. This motion suggests the exchange without requiring playback.
+
+The hero's illustrative manuscript turns from -1° to 1° and lifts 8px over the first 320px of page scrolling, reversing with scroll. Use a native root scroll timeline; reduced motion and unsupported browsers retain the static composition.
+
 | Concern | Owner |
 | --- | --- |
 | Page structure | [landing template](../../../site/index.html), [Plans template](../../../site/plans.html) |

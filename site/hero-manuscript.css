@@ -65,6 +65,24 @@
   stroke: currentColor;
   stroke-width: 1.5;
 }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .editorial-landing .hero-copy > .hero-manuscript {
+      animation: manuscript-forward 1ms linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 320px;
+      transform-origin: center bottom;
+    }
+  }
+}
+@keyframes manuscript-forward {
+  from {
+    transform: translateY(4px) rotate(-1deg);
+  }
+  to {
+    transform: translateY(-4px) rotate(1deg);
+  }
+}
 @media (max-width: 800px) {
   .editorial-landing .hero h1 {
     font-size: clamp(40px, 12.3vw, 64px);

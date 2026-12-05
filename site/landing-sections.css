@@ -138,6 +138,28 @@
 .editorial-landing .workflow-comparison .workflow-warplyn p {
   color: var(--ink);
 }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .editorial-landing .workflow-comparison .workflow-warplyn {
+      animation: workflow-highlight 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+    .editorial-landing .workflow-comparison .workflow-warplyn h3 {
+      color: inherit;
+    }
+  }
+}
+@keyframes workflow-highlight {
+  from {
+    background-color: var(--paper);
+    color: var(--ink);
+  }
+  to {
+    background-color: var(--sage);
+    color: var(--teal-dark);
+  }
+}
 @media (max-width: 800px) {
   .editorial-landing .personal-editor {
     display: block;
