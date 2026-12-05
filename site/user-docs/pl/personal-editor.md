@@ -14,7 +14,7 @@ Po pierwszej poprawce zachowaj instrukcje, których chcesz używać ponownie. Pr
 
 ## Przekaż Asystentowi ogólne wskazówki dotyczące stylu
 
-Otwórz **Profil stylu** z obszaru narzędzi u dołu Biblioteki artykułów. W **Regułach ręcznych** dodaj preferencję do ponownego wykorzystania, na przykład: „Prowadź narrację blisko punktu widzenia Any”. Możesz też dodać wybrane fragmenty w **Próbkach pisania**. Po zmianie próbek lub wskazówek wybierz **Przebuduj profil**, aby odświeżyć wykryte cechy.
+Otwórz **Profil stylu** z obszaru narzędzi u dołu Biblioteki artykułów. W **Regułach ręcznych** dodaj preferencję do ponownego wykorzystania, na przykład: „Podczas redagowania moich tekstów wybieraj konkretne słowa i bezpośrednie sformułowania. Nie dodawaj utartych metafor, frazesów ani ozdobnych przymiotników. Zachowuj celowe powtórzenia, jeśli nadają fragmentowi rytm.”. Możesz też dodać wybrane fragmenty w **Próbkach pisania**. Po zmianie próbek lub wskazówek wybierz **Przebuduj profil**, aby odświeżyć wykryte cechy.
 
 Próbki pomagają opisać Twój głos, a jawne reguły określają, czego chcesz. Żadne z nich nie gwarantują, że wygenerowany fragment zachowa Twój styl. W artykule [Profil stylu](style-profile.md) znajdziesz informacje o wyborze próbek, przebudowie profilu i regułach typografii.
 
@@ -36,7 +36,7 @@ Jeśli po edycji notatka wyświetla status **Wymaga ponownego przypisania**, prz
 
 ## Korzystaj ze wskazówek łącznie
 
-W kolejnej scenie zachowaj ogólną preferencję narracyjną w Profilu stylu, ponownie użyj umiejętności redakcji zdań i dodaj tylko notatkę dotyczącą tej sceny. Zaznacz fragment i poproś o ukierunkowaną poprawkę. Sprawdź propozycję tak jak podczas [pierwszej sesji](getting-started.md).
+W kolejnej scenie zachowaj ogólną preferencję dotyczącą sformułowań w Profilu stylu, ponownie użyj umiejętności redakcji zdań i dodaj tylko notatkę dotyczącą tej sceny. Zaznacz fragment i poproś o ukierunkowaną poprawkę. Sprawdź propozycję tak jak podczas [pierwszej sesji](getting-started.md).
 
 Dzięki temu wskazówki będą gotowe przy następnym artykule i nie trzeba będzie za każdym razem wpisywać ich od nowa. Sprawdź, czy tekst zachowuje znaczenie, głos i ważne szczegóły. Zaktualizuj wskazówki, gdy przestaną pasować do Twojej pracy.
 

@@ -37,7 +37,7 @@ Po zmianie próbek lub wskazówek wybierz **Przebuduj profil**, aby odświeżyć
 *Przykładowa zasada ręczna w Profil stylu.*
 
 ::: details Przykład zasady ręcznej
-Dodaj sceny pokazujące bliski punkt widzenia Any i spokojne obrazy, wyklucz próbki, których nie chcesz używać, a następnie przebuduj profil. Dodaj na przykład zasadę „Prowadź narrację z bliskiego punktu widzenia Any”, jeśli ta preferencja ma obowiązywać nawet wtedy, gdy próbki nie pokazują jej wyraźnie.
+Podczas redagowania moich tekstów wybieraj konkretne słowa i bezpośrednie sformułowania. Nie dodawaj utartych metafor, frazesów ani ozdobnych przymiotników. Zachowuj celowe powtórzenia, jeśli nadają fragmentowi rytm.
 :::
 
 ## Zasady typografii

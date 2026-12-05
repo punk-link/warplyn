@@ -14,7 +14,7 @@ Halten Sie nach Ihrer ersten Überarbeitung die Anweisungen fest, die Sie wieder
 
 ## Dem Assistenten allgemeine Stilhinweise geben
 
-Öffnen Sie das **Stilprofil** über den Funktionsbereich am unteren Rand der Artikelbibliothek. Fügen Sie unter **Manuelle Regeln** eine wiederverwendbare Vorliebe hinzu, zum Beispiel: „Behalte die Erzählung nah an Anas Perspektive.“ Unter **Schreibproben** können Sie ausgewählte Texte hinzufügen. Wählen Sie **Profil neu erstellen**, wenn Sie Beispiele oder Vorgaben geändert haben, um die erkannten Merkmale zu aktualisieren.
+Öffnen Sie das **Stilprofil** über den Funktionsbereich am unteren Rand der Artikelbibliothek. Fügen Sie unter **Manuelle Regeln** eine wiederverwendbare Vorliebe hinzu, zum Beispiel: „Bevorzuge beim Überarbeiten meiner Texte konkrete Wörter und direkte Formulierungen. Füge keine abgedroschenen Metaphern, Klischees oder schmückenden Adjektive hinzu. Behalte bewusste Wiederholungen bei, wenn sie einer Passage Rhythmus geben.“ Unter **Schreibproben** können Sie ausgewählte Texte hinzufügen. Wählen Sie **Profil neu erstellen**, wenn Sie Beispiele oder Vorgaben geändert haben, um die erkannten Merkmale zu aktualisieren.
 
 Schreibproben helfen, Ihre Stimme zu beschreiben; ausdrückliche Regeln sagen, was Sie möchten. Keine von beiden garantiert, dass ein generierter Text Ihre Stimme beibehält. Unter [Stilprofil](style-profile.md) erfahren Sie mehr über die Auswahl von Beispielen, die Neuerstellung und Typografieregeln.
 
@@ -36,7 +36,7 @@ Zeigt eine Notiz nach Änderungen **Erneute Zuordnung erforderlich**, ordnen Sie
 
 ## Die Hinweise gemeinsam einsetzen
 
-Für die nächste Szene behalten Sie die allgemeine Vorgabe zur Erzählperspektive im Stilprofil, verwenden die Fähigkeit zum Zeilenlektorat erneut und fügen nur die szenenspezifische Notiz hinzu. Wählen Sie die Passage aus und bitten Sie um eine gezielte Überarbeitung. Prüfen Sie den Vorschlag wie in [Ihrer ersten Sitzung](getting-started.md).
+Für die nächste Szene behalten Sie die allgemeine Vorgabe zur Wortwahl im Stilprofil, verwenden die Fähigkeit zum Zeilenlektorat erneut und fügen nur die szenenspezifische Notiz hinzu. Wählen Sie die Passage aus und bitten Sie um eine gezielte Überarbeitung. Prüfen Sie den Vorschlag wie in [Ihrer ersten Sitzung](getting-started.md).
 
 So stehen die Hinweise für den nächsten Artikel bereit, und Sie müssen dieselben Anweisungen nicht immer wieder neu schreiben. Prüfen Sie, ob Bedeutung, Stimme und wichtige Einzelheiten erhalten geblieben sind. Aktualisieren Sie die Vorgaben, wenn sie nicht mehr zu Ihrer Arbeit passen.
 

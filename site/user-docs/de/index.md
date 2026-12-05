@@ -7,10 +7,6 @@ description: "Installieren Sie Warplyn, prüfen Sie Ihre ersten KI-Änderungen u
 
 Warplyn ist eine Schreibumgebung mit optionaler KI-Unterstützung. Beginnen Sie mit Ihrem eigenen Text, prüfen Sie einen Änderungsvorschlag und speichern Sie die Hinweise, die Sie wiederverwenden möchten.
 
-## Warplyn kennenlernen
-
-- [Schreibabläufe und ein datiertes Kostenbeispiel vergleichen](choosing-a-writing-workflow.md)
-
 Neu bei Warplyn? Erfahren Sie, [wobei die Schreibumgebung hilft](https://warplyn.com/de/) und [was kostenlos ist](https://warplyn.com/de/plans.html). Unter [Was Sie von Warplyn erwarten können](what-to-expect.md) finden Sie Informationen zu unterstützten Schreibformaten, KI-Grenzen und lokaler Speicherung.
 
 Warplyn orientiert sich bei der Formatierung an Markdown. Sie können Markdown-, HTML-, DOCX- und RTF-Dateien mit einfacher Textformatierung importieren. Seitenlayouts, Schriftarten, Bilder und komplexe Funktionen werden möglicherweise vereinfacht oder ausgelassen. Prüfen Sie vor dem Import bestehender Texte die [Formatierungs- und Importgrenzen](article-files.md#aus-datei-laden).
@@ -21,10 +17,9 @@ Warplyn orientiert sich bei der Formatierung an Markdown. Sie können Markdown-,
 - [Warplyn installieren](installation.md)
 - [Ohne KI schreiben](getting-started.md#start-without-ai)
 - [KI-Unterstützung verbinden](providers.md)
-- [Anbieterkosten verstehen](provider-costs.md)
-- [Weniger für KI-Überarbeitungen ausgeben](reduce-ai-costs.md)
 - [Einen Artikel mit KI überarbeiten und jede Änderung prüfen](revise-an-article-with-ai.md)
 - [Von Skladno wechseln](migration.md)
+- [Schreibabläufe und ein datiertes Kostenbeispiel vergleichen](choosing-a-writing-workflow.md)
 
 ## An Ihren Texten arbeiten
 
@@ -35,6 +30,8 @@ Warplyn orientiert sich bei der Formatierung an Markdown. Sie können Markdown-,
 - [Fakten und Quellen prüfen](fact-checking.md)
 - [IT-Begriffe prüfen](built-in-skills/check-technical-terms.md)
 - [Verknüpfte Übersetzungen erstellen](translations.md)
+- [Anbieterkosten verstehen](provider-costs.md)
+- [Weniger für KI-Überarbeitungen ausgeben](reduce-ai-costs.md)
 
 ## Warplyn anpassen
 
@@ -48,7 +45,6 @@ Warplyn orientiert sich bei der Formatierung an Markdown. Sie können Markdown-,
 
 - [App-Einstellungen](application-settings.md)
 - [KI-Anbieter und Modelle](providers.md)
-- [Kosten von KI-Anbietern](provider-costs.md)
 - [Sicherungen und Wiederherstellung](backups-and-recovery.md)
 - [Wiederherstellung nach Desktop-Updates](update-recovery.md)
 - [Diagnose- und Nutzungsdaten teilen](telemetry.md)

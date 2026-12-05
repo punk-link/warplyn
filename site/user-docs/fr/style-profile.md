@@ -37,7 +37,7 @@ Après avoir modifié les échantillons ou les consignes, choisissez **Reconstru
 *Exemple de règle manuelle dans le Profil de style.*
 
 ::: details Exemple de règle manuelle
-Écrivez des scènes qui conservent le point de vue rapproché d’Ana et des images discrètes, excluez les échantillons que vous ne souhaitez pas utiliser, puis reconstruisez le profil. Ajoutez une règle comme « Garder la narration proche du point de vue d’Ana » si cette préférence doit s’appliquer même lorsque les échantillons ne la montrent pas clairement.
+Lors de la révision de mes textes, privilégie les mots concrets et les formulations directes. Évite d'ajouter des métaphores convenues, des clichés ou des adjectifs décoratifs. Conserve les répétitions délibérées lorsqu'elles donnent du rythme au passage.
 :::
 
 ## Règles typographiques

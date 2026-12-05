@@ -14,7 +14,7 @@ After your first revision, keep the instructions you expect to use again. Style 
 
 ## Give the Assistant broader style guidance
 
-Open **Style Profile** from the Article Library utility area. In **Manual rules**, add a preference you want to reuse, such as "Keep the narration close to Ana's point of view." You can also add selected writing samples in **Writing samples**. Choose **Rebuild profile** after changing samples or guidance to refresh detected characteristics.
+Open **Style Profile** from the Article Library utility area. In **Manual rules**, add a preference you want to reuse, such as "Prefer concrete words and direct phrasing. Keep deliberate repetition when it gives a passage rhythm." You can also add selected writing samples in **Writing samples**. Choose **Rebuild profile** after changing samples or guidance to refresh detected characteristics.
 
 Samples help describe your voice; explicit rules state what you want. Neither guarantees that a generated passage will preserve it. Read [Style Profile](style-profile.md) for sample selection, rebuilding, and typography rules.
 
@@ -36,7 +36,7 @@ If a note shows **Needs reattachment** after edits, attach it to the right passa
 
 ## Use the guidance together
 
-For the next scene, keep the broader narration preference in Style Profile, reuse the line-edit Skill, and add only the scene-specific note. Select the passage and ask for a focused revision. Review the proposed wording as you did in [your first session](getting-started.md).
+For the next scene, keep the broader wording preference in Style Profile, reuse the line-edit Skill, and add only the scene-specific note. Select the passage and ask for a focused revision. Review the proposed wording as you did in [your first session](getting-started.md).
 
 The benefit is having the guidance ready for the next Article, rather than rewriting the same instructions each time. Check the result for meaning, voice, and details you want to preserve. Update guidance when it stops fitting your work.
 

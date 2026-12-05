@@ -37,7 +37,7 @@ Depois de alterar exemplos ou orientações, escolha **Reconstruir perfil** para
 *Exemplo de regra manual no Perfil de estilo.*
 
 ::: details Exemplo de regra manual
-Adicione cenas que mostrem o ponto de vista próximo da Ana e imagens tranquilas, exclua tudo o que não quiser usar e reconstrua o perfil. Adicione uma regra como “Mantenha a narração próxima ao ponto de vista da Ana” se essa preferência também precisar valer quando não estiver claramente demonstrada nos exemplos.
+Ao revisar meus textos, prefira palavras concretas e frases diretas. Evite acrescentar metáforas batidas, clichês ou adjetivos decorativos. Preserve repetições intencionais quando elas derem ritmo ao trecho.
 :::
 
 ## Regras tipográficas

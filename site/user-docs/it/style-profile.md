@@ -37,7 +37,7 @@ Dopo aver modificato gli esempi o le indicazioni, scegli **Ricostruisci profilo*
 *Esempio di regola manuale in Profilo di stile.*
 
 ::: details Esempio di regola manuale
-Aggiungi scene che mostrino il punto di vista ravvicinato di Ana e immagini tranquille, escludi gli esempi che non vuoi usare, quindi ricostruisci il profilo. Aggiungi una regola come «Mantieni la narrazione vicina al punto di vista di Ana» se vuoi che questa preferenza valga anche quando gli esempi non la mostrano chiaramente.
+Quando rivedi i miei testi, preferisci parole concrete e formulazioni dirette. Evita di aggiungere metafore scontate, cliché o aggettivi decorativi. Mantieni le ripetizioni intenzionali quando danno ritmo al brano.
 :::
 
 ## Regole tipografiche

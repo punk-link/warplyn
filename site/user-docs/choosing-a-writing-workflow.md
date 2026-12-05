@@ -12,17 +12,19 @@ These approaches overlap. This guide does not claim that other tools lack histor
 
 Rates checked December 3, 2026. USD, illustrative arithmetic, not a measured Warplyn session or a model recommendation.
 
-Assume you work on 10 Articles per month and request two focused passage revisions for each Article, for 20 requests in total. Each request totals 4,000 input tokens and 1,000 output tokens. Input includes instructions, writing, conversation history, and other context. Tokens are text units, not words. Real requests can include more context or multiple model calls.
+Assume you write one *Article* of about 3,000 characters per week. You make 8–10 revisions across 3–4 full-Article Assistant calls. Over four weeks, that is four Articles and 12–16 Assistant calls.
+
+For this calculation, allow 4,000 input tokens and 1,000 output tokens per Assistant call, counting all model calls it requires. These are illustrative allowances, not measured usage or a conversion from 3,000 characters. Input includes instructions, writing, conversation history, and other context. Tokens are text units, not words. A revision is not necessarily a separate Assistant call, and an Assistant call can require multiple model calls.
 
 At the published Standard [OpenAI GPT-6 Luna rates](https://developers.openai.com/api/docs/models/gpt-6-luna) of $0.10 per million uncached input tokens and $0.50 per million output tokens:
 
 | Component | Calculation | Cost |
 | --- | --- | --- |
-| Input | 20 × 4,000 ÷ 1,000,000 × $0.10 | $0.008 |
-| Output | 20 × 1,000 ÷ 1,000,000 × $0.50 | $0.010 |
-| Total model tokens | Input + output | $0.018 |
+| Input | 12–16 × 4,000 ÷ 1,000,000 × $0.10 | $0.0048–$0.0064 |
+| Output | 12–16 × 1,000 ÷ 1,000,000 × $0.50 | $0.006–$0.008 |
+| Total model tokens | Input + output | $0.0108–$0.0144 |
 
-For an Author, that is about 10 Articles for two cents in model tokens. With the same two passage revisions per Article, 50 Articles cost about $0.09 and 500 Articles about $0.90. These are ballpark editing workloads, not prices for generating or fully editing an Article. Longer Articles, whole-Article reviews, and more revision passes increase usage. Each request can propose several edits, or none worth keeping.
+At these token allowances and rates, four Articles over four weeks cost about 1.1–1.4 cents in model tokens. Over 52 weeks, 52 Articles and 156–208 Assistant calls cost about $0.14–$0.19. These are ballpark editing costs, not measured costs for this workflow or prices for generating an Article. Longer Articles, more context, and more Assistant calls increase usage. Each call can propose several edits, or none worth keeping.
 
 This assumes standard text rates without cache or batch discounts. The output allowance includes any billed reasoning tokens as well as the visible response. It excludes taxes, currency conversion, provider minimum payments, tools such as web search, retries, additional calls, regional or processing-tier premiums, and all other charges. Check current availability and pricing before choosing a model. These rates illustrate the calculation; they do not establish the quality of a revision for your task.
 

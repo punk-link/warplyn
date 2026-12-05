@@ -14,7 +14,7 @@ Dopo la prima revisione, conserva le istruzioni che vuoi riutilizzare. Il Profil
 
 ## Dai all'Assistente indicazioni generali sullo stile
 
-Apri il **Profilo di stile** dall'area delle utilità in fondo alla Biblioteca articoli. In **Regole manuali**, aggiungi una preferenza da riutilizzare, ad esempio: "Mantieni la narrazione vicina al punto di vista di Ana". Puoi anche aggiungere brani scelti in **Campioni di scrittura**. Scegli **Ricostruisci profilo** dopo aver modificato i campioni o le indicazioni, per aggiornare le caratteristiche rilevate.
+Apri il **Profilo di stile** dall'area delle utilità in fondo alla Biblioteca articoli. In **Regole manuali**, aggiungi una preferenza da riutilizzare, ad esempio: "Quando rivedi i miei testi, preferisci parole concrete e formulazioni dirette. Evita di aggiungere metafore scontate, cliché o aggettivi decorativi. Mantieni le ripetizioni intenzionali quando danno ritmo al brano.". Puoi anche aggiungere brani scelti in **Campioni di scrittura**. Scegli **Ricostruisci profilo** dopo aver modificato i campioni o le indicazioni, per aggiornare le caratteristiche rilevate.
 
 I campioni aiutano a descrivere la tua voce; le regole esplicite dicono cosa vuoi. Nessuno dei due garantisce che un testo generato la mantenga. Consulta [Profilo di stile](style-profile.md) per scegliere i campioni, ricostruire il profilo e definire le regole tipografiche.
 
@@ -36,7 +36,7 @@ Se dopo una modifica una nota mostra **Da ricollegare**, associala al passaggio 
 
 ## Usa insieme le indicazioni
 
-Per la scena successiva, conserva nel Profilo di stile la preferenza generale sulla narrazione, riutilizza l'abilità di revisione e aggiungi solo la nota specifica della scena. Seleziona il passaggio e chiedi una revisione mirata. Valuta il testo proposto come hai fatto nella [prima sessione](getting-started.md).
+Per la scena successiva, conserva nel Profilo di stile la preferenza generale sulle formulazioni, riutilizza l'abilità di revisione e aggiungi solo la nota specifica della scena. Seleziona il passaggio e chiedi una revisione mirata. Valuta il testo proposto come hai fatto nella [prima sessione](getting-started.md).
 
 In questo modo le indicazioni saranno pronte per il prossimo articolo e non dovrai riscriverle ogni volta. Controlla che siano rispettati significato, voce e dettagli da conservare. Aggiorna le indicazioni quando non sono più adatte al tuo lavoro.
 

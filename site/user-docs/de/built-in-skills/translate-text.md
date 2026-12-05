@@ -9,7 +9,7 @@ Verwenden Sie **Text übersetzen**, um eine Übersetzung des vollständigen *Art
 Öffnen Sie die Ansicht **Übersetzungen** des *Artikels* und wählen Sie **Neue Übersetzung…**. Wählen Sie eine Zielsprache und bestätigen Sie die Anfrage. Wenn der Quelltext nicht gespeicherte Änderungen enthält, speichern Sie sie zuerst als *Version*. So bezieht sich das Ergebnis auf den Text, den Sie übersetzen möchten.
 
 ::: tip Beispiel
-Bitten Sie um einen Übersetzungsentwurf von Anas Szene am Fluss. Dialog, Perspektive, ruhige Stimmung, Namen und geschützte Inhalte sollen erhalten bleiben. Mit **Bearbeiten** öffnen Sie einen verknüpften Übersetzungs-*Artikel*; **Aktualisieren** fügt das Ergebnis als neue *Version* zu einem bestehenden Artikel hinzu.
+Bei einer spanischen Übersetzung von The River at Dusk könnte der Ausgangssatz "Ana left her notebook beside the river." lauten. Eine mögliche Übersetzung ist "Ana dejó su cuaderno junto al río." Name und Handlung bleiben gleich; die Formulierung entspricht natürlichem Spanisch. Prüfen Sie, ob auch der Rest der Szene Dialog, Perspektive und ruhige Stimmung bewahrt.
 :::
 
 Die Übersetzung bleibt von der Quelle getrennt. Unter [Übersetzungen](../translations.md) erfahren Sie, wie Sie Ergebnisse vergleichen, einen verknüpften *Artikel* aktualisieren und mit veralteten Ergebnissen umgehen.

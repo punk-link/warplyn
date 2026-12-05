@@ -7,10 +7,6 @@ description: "Zainstaluj Warplyn, sprawdź pierwsze poprawki AI i zbuduj własny
 
 Warplyn to obszar roboczy do pisania z opcjonalną pomocą AI. Zacznij od własnego tekstu, sprawdź proponowaną zmianę i zachowaj wskazówki, których chcesz używać ponownie.
 
-## Poznaj Warplyn
-
-- [Porównaj sposoby pracy nad tekstem i przykład kosztów z datą](choosing-a-writing-workflow.md)
-
 Zaczynasz korzystać z Warplyn? Zobacz, [do czego służy ten obszar roboczy](https://warplyn.com/pl/) i [co jest bezpłatne](https://warplyn.com/pl/plans.html). Artykuł [Czego oczekiwać od Warplyn](what-to-expect.md) opisuje obsługiwane sposoby pisania, ograniczenia AI i przechowywanie lokalne.
 
 Warplyn używa formatowania opartego na Markdown. Możesz importować pliki Markdown, HTML, DOCX i RTF z podstawowym formatowaniem tekstu. Układ strony, czcionki, obrazy i złożone funkcje mogą zostać uproszczone lub pominięte. Przed przeniesieniem istniejących tekstów sprawdź [ograniczenia formatowania i importu](article-files.md#wczytaj-z-pliku).
@@ -21,10 +17,9 @@ Warplyn używa formatowania opartego na Markdown. Możesz importować pliki Mark
 - [Zainstaluj Warplyn](installation.md)
 - [Pisz bez AI](getting-started.md#start-without-ai)
 - [Połącz asystę AI](providers.md)
-- [Poznaj koszty dostawców](provider-costs.md)
-- [Ogranicz koszty edycji z AI](reduce-ai-costs.md)
 - [Popraw artykuł z pomocą AI i sprawdź każdą zmianę](revise-an-article-with-ai.md)
 - [Przejdź z Skladno](migration.md)
+- [Porównaj sposoby pracy nad tekstem i przykład kosztów z datą](choosing-a-writing-workflow.md)
 
 ## Pracuj nad tekstem
 
@@ -35,6 +30,8 @@ Warplyn używa formatowania opartego na Markdown. Możesz importować pliki Mark
 - [Weryfikuj twierdzenia i źródła](fact-checking.md)
 - [Sprawdzaj terminologię IT](built-in-skills/check-technical-terms.md)
 - [Przygotuj powiązane tłumaczenia](translations.md)
+- [Poznaj koszty dostawców](provider-costs.md)
+- [Ogranicz koszty edycji z AI](reduce-ai-costs.md)
 
 ## Dostosuj Warplyn do swojej pracy
 
@@ -48,7 +45,6 @@ Warplyn używa formatowania opartego na Markdown. Możesz importować pliki Mark
 
 - [Ustawienia aplikacji](application-settings.md)
 - [Dostawcy i modele AI](providers.md)
-- [Koszty dostawców AI](provider-costs.md)
 - [Kopie zapasowe i odzyskiwanie](backups-and-recovery.md)
 - [Odzyskiwanie po aktualizacji aplikacji](update-recovery.md)
 - [Udostępniaj dane diagnostyczne i o użyciu](telemetry.md)

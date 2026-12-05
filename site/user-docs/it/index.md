@@ -7,10 +7,6 @@ description: "Installa Warplyn, controlla le prime modifiche dell'IA e crea un f
 
 Warplyn è un ambiente di scrittura con assistenza IA facoltativa. Parti dai tuoi testi, controlla una modifica proposta e conserva le indicazioni che vuoi riutilizzare.
 
-## Scopri Warplyn
-
-- [Confronta i flussi di scrittura e un esempio di costo datato](choosing-a-writing-workflow.md)
-
 È la prima volta che usi Warplyn? Scopri [cosa puoi fare con l'ambiente di lavoro](https://warplyn.com/it/) e [quali funzioni sono gratuite](https://warplyn.com/it/plans.html). Leggi [Cosa aspettarsi da Warplyn](what-to-expect.md) per conoscere i formati supportati, i limiti dell'IA e l'archiviazione locale.
 
 Warplyn usa una formattazione basata su Markdown. Puoi importare file Markdown, HTML, DOCX e RTF con una formattazione di testo essenziale. Layout di pagina, caratteri, immagini e funzioni complesse potrebbero essere semplificati o omessi. Prima di trasferire i tuoi testi, verifica i [limiti di formattazione e importazione](article-files.md#caricare-da-un-file).
@@ -21,10 +17,9 @@ Warplyn usa una formattazione basata su Markdown. Puoi importare file Markdown, 
 - [Installa Warplyn](installation.md)
 - [Scrivi senza IA](getting-started.md#start-without-ai)
 - [Collega l'assistenza IA](providers.md)
-- [Capisci i costi dei provider](provider-costs.md)
-- [Riduci i costi di editing con l'IA](reduce-ai-costs.md)
 - [Revisiona un articolo con l'IA e controlla ogni modifica](revise-an-article-with-ai.md)
 - [Passa da Skladno a Warplyn](migration.md)
+- [Confronta i flussi di scrittura e un esempio di costo datato](choosing-a-writing-workflow.md)
 
 ## Lavora sui tuoi testi
 
@@ -35,6 +30,8 @@ Warplyn usa una formattazione basata su Markdown. Puoi importare file Markdown, 
 - [Verifica affermazioni e fonti](fact-checking.md)
 - [Controlla la terminologia IT](built-in-skills/check-technical-terms.md)
 - [Prepara traduzioni collegate](translations.md)
+- [Capisci i costi dei provider](provider-costs.md)
+- [Riduci i costi di editing con l'IA](reduce-ai-costs.md)
 
 ## Adatta Warplyn al tuo lavoro
 
@@ -48,7 +45,6 @@ Warplyn usa una formattazione basata su Markdown. Puoi importare file Markdown, 
 
 - [Impostazioni dell'applicazione](application-settings.md)
 - [Provider e modelli IA](providers.md)
-- [Costi dei provider IA](provider-costs.md)
 - [Backup e ripristino](backups-and-recovery.md)
 - [Ripristino dopo un aggiornamento desktop](update-recovery.md)
 - [Condividi dati diagnostici e di utilizzo](telemetry.md)

@@ -37,7 +37,7 @@ Wählen Sie nach Änderungen an Proben oder Hinweisen **Profil neu erstellen**, 
 *Beispiel einer manuellen Regel im Stilprofil.*
 
 ::: details Beispiel einer manuellen Regel
-Fügen Sie Szenen hinzu, die Anas personale Perspektive und ruhige Bildsprache zeigen, schließen Sie ungeeignete Beispiele aus und erstellen Sie das Profil neu. Fügen Sie eine Regel wie „Die Erzählung bleibt nah an Anas Perspektive“ hinzu, wenn diese Vorgabe auch dann gelten soll, wenn sie in den Proben nicht deutlich erkennbar ist.
+Bevorzuge beim Überarbeiten meiner Texte konkrete Wörter und direkte Formulierungen. Füge keine abgedroschenen Metaphern, Klischees oder schmückenden Adjektive hinzu. Behalte bewusste Wiederholungen bei, wenn sie einer Passage Rhythmus geben.
 :::
 
 ## Typografieregeln

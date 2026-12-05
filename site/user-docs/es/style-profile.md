@@ -37,7 +37,7 @@ Después de cambiar muestras o indicaciones, elige **Regenerar perfil** para act
 *Ejemplo de regla manual en el Perfil de estilo.*
 
 ::: details Ejemplo de regla manual
-Añade escenas que muestren el punto de vista cercano de Ana y una imaginería tranquila; excluye lo que no quieras usar y luego regenera el perfil. Añade una regla como «Mantén la narración cerca del punto de vista de Ana» si esa preferencia debe aplicarse aunque las muestras no la reflejen con claridad.
+Al revisar mis textos, prefiere palabras concretas y frases directas. Evita añadir metáforas gastadas, clichés o adjetivos decorativos. Conserva las repeticiones deliberadas cuando aporten ritmo al pasaje.
 :::
 
 ## Reglas tipográficas

@@ -7,10 +7,6 @@ description: "Install Warplyn, review your first AI edits, and build a personal 
 
 Warplyn is a writing workspace with optional AI assistance. Start with your own text, review a proposed change, then save the guidance you want to use again.
 
-## Discover Warplyn
-
-- [Compare writing workflows and a dated cost example](choosing-a-writing-workflow.md)
-
 New to Warplyn? See [what the workspace helps you do](https://warplyn.com/) and [what is free](https://warplyn.com/plans.html). Read [what to expect](what-to-expect.md) for supported writing, AI limits, and local storage.
 
 Warplyn uses Markdown-oriented formatting. You can import Markdown, HTML, DOCX, and RTF files with basic text formatting. Page layout, fonts, images, and complex features may be simplified or omitted. Check the [formatting and import limits](article-files.md#load-from-file) before moving existing writing.
@@ -21,10 +17,9 @@ Warplyn uses Markdown-oriented formatting. You can import Markdown, HTML, DOCX, 
 - [Install Warplyn](installation.md)
 - [Write without AI](getting-started.md#start-without-ai)
 - [Connect AI assistance](providers.md)
-- [Understand provider costs](provider-costs.md)
-- [Spend less on AI editing](reduce-ai-costs.md)
 - [Revise an Article and review every change](revise-an-article-with-ai.md)
 - [Moving from Skladno](migration.md)
+- [Compare writing workflows and a dated cost example](choosing-a-writing-workflow.md)
 
 ## Work on your writing
 
@@ -35,6 +30,8 @@ Warplyn uses Markdown-oriented formatting. You can import Markdown, HTML, DOCX, 
 - [Check factual claims and sources](fact-checking.md)
 - [Check IT terminology](built-in-skills/check-technical-terms.md)
 - [Prepare linked translations](translations.md)
+- [Understand provider costs](provider-costs.md)
+- [Spend less on AI editing](reduce-ai-costs.md)
 
 ## Make Warplyn yours
 
@@ -48,7 +45,6 @@ Warplyn uses Markdown-oriented formatting. You can import Markdown, HTML, DOCX, 
 
 - [Application settings](application-settings.md)
 - [AI providers and models](providers.md)
-- [AI provider costs](provider-costs.md)
 - [Backups and recovery](backups-and-recovery.md)
 - [Desktop update recovery](update-recovery.md)
 - [Share diagnostic and usage data](telemetry.md)

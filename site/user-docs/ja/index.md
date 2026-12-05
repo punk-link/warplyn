@@ -7,10 +7,6 @@ description: "Warplyn をインストールし、AI による最初の編集を�
 
 Warplyn は AI 支援を任意で使える執筆環境です。自分の文章から始め、提案された変更を確認し、繰り返し使う指示を保存しましょう。
 
-## Warplyn を知る
-
-- [執筆ワークフローと日付付き費用例を比較する](choosing-a-writing-workflow.md)
-
 初めて Warplyn を使う方は、[このワークスペースでできること](https://warplyn.com/ja/)と[無料で使える機能](https://warplyn.com/ja/plans.html)をご覧ください。[Warplyn でできること](what-to-expect.md)では、対応する書式、AI の制限、ローカル保存について説明しています。
 
 Warplyn は Markdown を基準に文章を整形します。基本的な文字書式を含む Markdown、HTML、DOCX、RTF ファイルを読み込めます。ページレイアウト、フォント、画像、複雑な機能は簡略化または省略される場合があります。既存の文章を移す前に、[書式と読み込みの制限](article-files.md#ファイルから読み込む)を確認してください。
@@ -21,10 +17,9 @@ Warplyn は Markdown を基準に文章を整形します。基本的な文字�
 - [Warplyn をインストールする](installation.md)
 - [AI を使わずに書く](getting-started.md#start-without-ai)
 - [AI 支援を接続する](providers.md)
-- [プロバイダーの費用を確認する](provider-costs.md)
-- [AI 編集の費用を抑える](reduce-ai-costs.md)
 - [AI で記事を改稿し、すべての変更を確認する](revise-an-article-with-ai.md)
 - [Skladno から移行する](migration.md)
+- [執筆ワークフローと日付付き費用例を比較する](choosing-a-writing-workflow.md)
 
 ## 文章を編集する
 
@@ -35,6 +30,8 @@ Warplyn は Markdown を基準に文章を整形します。基本的な文字�
 - [主張と出典を確認する](fact-checking.md)
 - [IT 用語を確認する](built-in-skills/check-technical-terms.md)
 - [関連付けられた翻訳を作る](translations.md)
+- [プロバイダーの費用を確認する](provider-costs.md)
+- [AI 編集の費用を抑える](reduce-ai-costs.md)
 
 ## Warplyn を自分に合わせる
 
@@ -48,7 +45,6 @@ Warplyn は Markdown を基準に文章を整形します。基本的な文字�
 
 - [アプリの設定](application-settings.md)
 - [AI プロバイダーとモデル](providers.md)
-- [AI プロバイダーの費用](provider-costs.md)
 - [バックアップと復旧](backups-and-recovery.md)
 - [デスクトップの更新後に復旧する](update-recovery.md)
 - [診断データと利用状況を共有する](telemetry.md)
