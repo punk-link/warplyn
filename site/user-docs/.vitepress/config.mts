@@ -8,6 +8,9 @@ export default defineConfig({
     base: "/docs/",
     outDir: "../public/docs",
     locales: guideLocales(guideSidebar),
+    markdown: {
+        theme: { light: "github-light-high-contrast", dark: "github-dark-high-contrast" },
+    },
     transformHead({ pageData, title, description }) {
         const url = `https://warplyn.com/docs/${pageData.relativePath.replace(/\.md$/, ".html")}`;
 

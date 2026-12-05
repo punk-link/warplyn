@@ -1,6 +1,7 @@
 @import "../../../../packages/web/src/design-tokens.css";
 
 :root {
+    --color-muted: #66635e;
     --vp-nav-height: 64px;
     --vp-c-bg: var(--color-canvas);
     --vp-c-bg-alt: var(--color-surface);
@@ -27,10 +28,6 @@
     --vp-c-success-1: var(--color-success);
     --vp-c-success-soft: var(--color-success-soft);
     --vp-font-family-base: var(--font-ui);
-}
-
-:root[data-theme="light"] {
-    --color-muted: #66635e;
 }
 
 :root.has-multiline-nav-title {

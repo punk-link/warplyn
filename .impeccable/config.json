@@ -610,6 +610,33 @@
         ],
         "createdAt": "2026-12-05T14:43:33.717Z",
         "reason": "Agent: docs sync data-theme=light at runtime and overrides muted text to #66635e; contrast on #ebe8e2 is 4.89:1."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/**/*.html"
+        ],
+        "createdAt": "2026-12-05T17:01:11.003Z",
+        "reason": "Agent verified: all static padding findings identify the VPLocalNav wrapper. Its controls have 12px top and 11px bottom padding, confirmed in rendered mobile checks. Keep source and rendered checks active; do not add padding to the wrapper."
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "site/public/docs/assets/style.*.css"
+        ],
+        "createdAt": "2026-12-05T17:04:40.398Z",
+        "reason": "Agent verified: this is the VitePress search shortcut separator in bundled component CSS. No generated documentation page renders VPNavBarSearchButton; author CSS remains checked."
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "site/public/docs/assets/style.*.css"
+        ],
+        "createdAt": "2026-12-05T17:04:40.496Z",
+        "reason": "Agent verified: bundled VitePress VPHero gradient styles are unused. No generated documentation page renders VPHero; author CSS remains checked."
       }
     ]
   }
