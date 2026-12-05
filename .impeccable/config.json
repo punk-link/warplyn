@@ -197,6 +197,419 @@
         ],
         "createdAt": "2026-12-04T21:59:45.018Z",
         "reason": "VitePress local nav menu button has 11–12px vertical padding; detector flags its unpadded wrapper, verified in VPLocalNav.vue"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/zh-CN/what-to-expect.html"
+        ],
+        "createdAt": "2026-12-04T23:46:32.164Z",
+        "reason": "VitePress VPLocalNav menu button has 11px bottom padding before its separator; the text is inset in the rendered row."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/zh-CN/provider-costs.html"
+        ],
+        "createdAt": "2026-12-04T23:46:32.513Z",
+        "reason": "VitePress VPLocalNav menu button has 11px bottom padding before its separator; the text is inset in the rendered row."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/zh-CN/reduce-ai-costs.html"
+        ],
+        "createdAt": "2026-12-04T23:46:32.906Z",
+        "reason": "VitePress VPLocalNav menu button has 11px bottom padding before its separator; the text is inset in the rendered row."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/zh-CN/migration.html"
+        ],
+        "createdAt": "2026-12-04T23:46:33.331Z",
+        "reason": "VitePress VPLocalNav menu button has 11px bottom padding before its separator; the text is inset in the rendered row."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/zh-CN/personal-editor.html"
+        ],
+        "createdAt": "2026-12-04T23:46:33.748Z",
+        "reason": "VitePress VPLocalNav menu button has 11px bottom padding before its separator; the text is inset in the rendered row."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/zh-CN/getting-started.html"
+        ],
+        "createdAt": "2026-12-04T23:46:34.171Z",
+        "reason": "VitePress VPLocalNav menu button has 11px bottom padding before its separator; the text is inset in the rendered row."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/ru/migration.html"
+        ],
+        "createdAt": "2026-12-05T00:27:02.094Z",
+        "reason": "Agent: rendered VitePress VPLocalNav has visible text inset above the bottom separator on mobile and is hidden on desktop; static detector flags the unpadded wrapper."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/ru/index.html"
+        ],
+        "createdAt": "2026-12-05T00:27:02.214Z",
+        "reason": "Agent: rendered VitePress VPLocalNav has visible text inset above the bottom separator on mobile and is hidden on desktop; static detector flags the unpadded wrapper."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/ru/reviewing-articles.html"
+        ],
+        "createdAt": "2026-12-05T00:27:02.332Z",
+        "reason": "Agent: rendered VitePress VPLocalNav has visible text inset above the bottom separator on mobile and is hidden on desktop; static detector flags the unpadded wrapper."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/ru/glossary.html"
+        ],
+        "createdAt": "2026-12-05T00:27:02.454Z",
+        "reason": "Agent: rendered VitePress VPLocalNav has visible text inset above the bottom separator on mobile and is hidden on desktop; static detector flags the unpadded wrapper."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/ru/built-in-skills/check-technical-terms.html"
+        ],
+        "createdAt": "2026-12-05T00:27:02.584Z",
+        "reason": "Agent: rendered VitePress VPLocalNav has visible text inset above the bottom separator on mobile and is hidden on desktop; static detector flags the unpadded wrapper."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/ru/built-in-skills/turn-ideas-into-a-draft.html"
+        ],
+        "createdAt": "2026-12-05T00:27:02.720Z",
+        "reason": "Agent: rendered VitePress VPLocalNav has visible text inset above the bottom separator on mobile and is hidden on desktop; static detector flags the unpadded wrapper."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/ru/built-in-skills/skill-creator.html"
+        ],
+        "createdAt": "2026-12-05T00:27:02.854Z",
+        "reason": "Agent: rendered VitePress VPLocalNav has visible text inset above the bottom separator on mobile and is hidden on desktop; static detector flags the unpadded wrapper."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/ru/choosing-a-writing-workflow.html"
+        ],
+        "createdAt": "2026-12-05T00:27:02.990Z",
+        "reason": "Agent: rendered VitePress VPLocalNav has visible text inset above the bottom separator on mobile and is hidden on desktop; static detector flags the unpadded wrapper."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/ru/fact-checking.html"
+        ],
+        "createdAt": "2026-12-05T00:27:03.117Z",
+        "reason": "Agent: rendered VitePress VPLocalNav has visible text inset above the bottom separator on mobile and is hidden on desktop; static detector flags the unpadded wrapper."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/ru/built-in-skills/index.html"
+        ],
+        "createdAt": "2026-12-05T00:27:03.254Z",
+        "reason": "Agent: rendered VitePress VPLocalNav has visible text inset above the bottom separator on mobile and is hidden on desktop; static detector flags the unpadded wrapper."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/ru/data-request.html"
+        ],
+        "createdAt": "2026-12-05T00:27:03.388Z",
+        "reason": "Agent: rendered VitePress VPLocalNav has visible text inset above the bottom separator on mobile and is hidden on desktop; static detector flags the unpadded wrapper."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/ru/article-files.html"
+        ],
+        "createdAt": "2026-12-05T00:27:03.520Z",
+        "reason": "Agent: rendered VitePress VPLocalNav has visible text inset above the bottom separator on mobile and is hidden on desktop; static detector flags the unpadded wrapper."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/ru/built-in-skills/develop-key-points.html"
+        ],
+        "createdAt": "2026-12-05T00:27:03.658Z",
+        "reason": "Agent: rendered VitePress VPLocalNav has visible text inset above the bottom separator on mobile and is hidden on desktop; static detector flags the unpadded wrapper."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/ru/built-in-skills/shorten-text.html"
+        ],
+        "createdAt": "2026-12-05T00:27:03.792Z",
+        "reason": "Agent: rendered VitePress VPLocalNav has visible text inset above the bottom separator on mobile and is hidden on desktop; static detector flags the unpadded wrapper."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/pt-BR/built-in-skills/shorten-text.html"
+        ],
+        "createdAt": "2026-12-05T00:27:03.923Z",
+        "reason": "Agent: rendered VitePress VPLocalNav has visible text inset above the bottom separator on mobile and is hidden on desktop; static detector flags the unpadded wrapper."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/pt-BR/built-in-skills/skill-creator.html"
+        ],
+        "createdAt": "2026-12-05T00:27:04.057Z",
+        "reason": "Agent: rendered VitePress VPLocalNav has visible text inset above the bottom separator on mobile and is hidden on desktop; static detector flags the unpadded wrapper."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/ru/backups-and-recovery.html"
+        ],
+        "createdAt": "2026-12-05T00:27:04.188Z",
+        "reason": "Agent: rendered VitePress VPLocalNav has visible text inset above the bottom separator on mobile and is hidden on desktop; static detector flags the unpadded wrapper."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/ru/built-in-skills/check-facts.html"
+        ],
+        "createdAt": "2026-12-05T00:27:04.327Z",
+        "reason": "Agent: rendered VitePress VPLocalNav has visible text inset above the bottom separator on mobile and is hidden on desktop; static detector flags the unpadded wrapper."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/ru/built-in-skills/review-writing-style.html"
+        ],
+        "createdAt": "2026-12-05T00:27:04.465Z",
+        "reason": "Agent: rendered VitePress VPLocalNav has visible text inset above the bottom separator on mobile and is hidden on desktop; static detector flags the unpadded wrapper."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/reduce-ai-costs.html"
+        ],
+        "createdAt": "2026-12-05T00:27:04.623Z",
+        "reason": "Agent: rendered VitePress VPLocalNav has visible text inset above the bottom separator on mobile and is hidden on desktop; static detector flags the unpadded wrapper."
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "site/public/docs/ru/choosing-a-writing-workflow.html"
+        ],
+        "createdAt": "2026-12-05T00:31:00.970Z",
+        "reason": "Agent: rendered light-theme docs use #66635e muted text on #ebe8e2 (4.89:1); detector reports the overridden shared token #706f69."
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "site/public/docs/ru/fact-checking.html"
+        ],
+        "createdAt": "2026-12-05T00:31:01.077Z",
+        "reason": "Agent: rendered light-theme docs use #66635e muted text on #ebe8e2 (4.89:1); detector reports the overridden shared token #706f69."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/pt-BR/backups-and-recovery.html",
+          "site/public/docs/pt-BR/built-in-skills/improve-flow-and-clarity.html",
+          "site/public/docs/pt-BR/built-in-skills/review-writing-style.html",
+          "site/public/docs/pt-BR/editorial-assistant.html",
+          "site/public/docs/pt-BR/glossary.html",
+          "site/public/docs/pt-BR/index.html",
+          "site/public/docs/pt-BR/provider-costs.html",
+          "site/public/docs/pt-BR/reduce-ai-costs.html",
+          "site/public/docs/pt-BR/reviewing-articles.html",
+          "site/public/docs/pt-BR/revise-an-article-with-ai.html",
+          "site/public/docs/pt-BR/skills.html",
+          "site/public/docs/pt-BR/style-profile.html",
+          "site/public/docs/pt-BR/telemetry.html",
+          "site/public/docs/pt-BR/translations.html",
+          "site/public/docs/pt-BR/update-recovery.html",
+          "site/public/docs/pt-BR/what-to-expect.html",
+          "site/public/docs/pt-BR/writing-and-articles.html",
+          "site/public/docs/reviewing-articles.html",
+          "site/public/docs/revise-an-article-with-ai.html",
+          "site/public/docs/ru/application-settings.html"
+        ],
+        "createdAt": "2026-12-05T14:14:27.544Z",
+        "reason": "Agent: VitePress VPLocalNav.vue gives the nested Menu button 12px top and 11px bottom padding, and the outline dropdown 12px vertical padding. The detector flags the outer wrapper border, not the padded controls."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/pl/skills.html",
+          "site/public/docs/pl/style-profile.html",
+          "site/public/docs/pl/update-recovery.html",
+          "site/public/docs/pl/what-to-expect.html",
+          "site/public/docs/pl/writing-and-articles.html",
+          "site/public/docs/pt-BR/article-files.html",
+          "site/public/docs/pt-BR/built-in-skills/check-facts.html",
+          "site/public/docs/pt-BR/built-in-skills/check-technical-terms.html",
+          "site/public/docs/pt-BR/built-in-skills/develop-key-points.html",
+          "site/public/docs/pt-BR/built-in-skills/index.html",
+          "site/public/docs/pt-BR/built-in-skills/translate-text.html",
+          "site/public/docs/pt-BR/built-in-skills/turn-ideas-into-a-draft.html",
+          "site/public/docs/pt-BR/choosing-a-writing-workflow.html",
+          "site/public/docs/pt-BR/data-request.html",
+          "site/public/docs/pt-BR/fact-checking.html",
+          "site/public/docs/pt-BR/getting-started.html",
+          "site/public/docs/pt-BR/installation.html",
+          "site/public/docs/pt-BR/migration.html",
+          "site/public/docs/pt-BR/personal-editor.html",
+          "site/public/docs/pt-BR/providers.html"
+        ],
+        "createdAt": "2026-12-05T14:26:40.511Z",
+        "reason": "Agent: VPLocalNav has 12px top and 11px bottom padding on its menu button; detector flags the unpadded wrapper."
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "site/public/docs/pl/choosing-a-writing-workflow.html",
+          "site/public/docs/pl/fact-checking.html",
+          "site/public/docs/pt-BR/choosing-a-writing-workflow.html",
+          "site/public/docs/pt-BR/fact-checking.html"
+        ],
+        "createdAt": "2026-12-05T14:26:40.598Z",
+        "reason": "Agent: docs sync data-theme=light at runtime and overrides muted text to #66635e; contrast on #ebe8e2 is 4.89:1."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/pl/backups-and-recovery.html",
+          "site/public/docs/pl/built-in-skills/improve-flow-and-clarity.html",
+          "site/public/docs/pl/built-in-skills/skill-creator.html",
+          "site/public/docs/pl/choosing-a-writing-workflow.html",
+          "site/public/docs/pl/data-request.html",
+          "site/public/docs/pl/editorial-assistant.html",
+          "site/public/docs/pl/fact-checking.html",
+          "site/public/docs/pl/index.html",
+          "site/public/docs/pl/migration.html",
+          "site/public/docs/pl/personal-editor.html",
+          "site/public/docs/pl/provider-costs.html",
+          "site/public/docs/pl/providers.html",
+          "site/public/docs/pl/reduce-ai-costs.html",
+          "site/public/docs/pl/reviewing-articles.html",
+          "site/public/docs/pl/revise-an-article-with-ai.html",
+          "site/public/docs/pl/telemetry.html",
+          "site/public/docs/pl/translations.html",
+          "site/public/docs/provider-costs.html",
+          "site/public/docs/providers.html",
+          "site/public/docs/pt-BR/application-settings.html"
+        ],
+        "createdAt": "2026-12-05T14:36:58.320Z",
+        "reason": "Agent: VPLocalNav menu button has 12px top and 11px bottom padding; the static detector flags its unpadded wrapper."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/ko/built-in-skills/check-facts.html",
+          "site/public/docs/ko/built-in-skills/check-technical-terms.html",
+          "site/public/docs/ko/built-in-skills/shorten-text.html",
+          "site/public/docs/ko/built-in-skills/turn-ideas-into-a-draft.html",
+          "site/public/docs/ko/getting-started.html",
+          "site/public/docs/ko/installation.html",
+          "site/public/docs/ko/telemetry.html",
+          "site/public/docs/ko/what-to-expect.html",
+          "site/public/docs/pl/application-settings.html",
+          "site/public/docs/pl/built-in-skills/check-facts.html",
+          "site/public/docs/pl/built-in-skills/check-technical-terms.html",
+          "site/public/docs/pl/built-in-skills/develop-key-points.html",
+          "site/public/docs/pl/built-in-skills/index.html",
+          "site/public/docs/pl/built-in-skills/review-writing-style.html",
+          "site/public/docs/pl/built-in-skills/shorten-text.html",
+          "site/public/docs/pl/built-in-skills/translate-text.html",
+          "site/public/docs/pl/built-in-skills/turn-ideas-into-a-draft.html",
+          "site/public/docs/pl/getting-started.html",
+          "site/public/docs/pl/glossary.html",
+          "site/public/docs/pl/installation.html"
+        ],
+        "createdAt": "2026-12-05T14:40:24.005Z",
+        "reason": "Agent: VPLocalNav menu button has 12px top and 11px bottom padding; the static detector flags its unpadded wrapper."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/public/docs/ko/built-in-skills/skill-creator.html",
+          "site/public/docs/ko/editorial-assistant.html",
+          "site/public/docs/ko/fact-checking.html",
+          "site/public/docs/ko/glossary.html",
+          "site/public/docs/ko/index.html",
+          "site/public/docs/ko/migration.html",
+          "site/public/docs/ko/personal-editor.html",
+          "site/public/docs/ko/provider-costs.html",
+          "site/public/docs/ko/providers.html",
+          "site/public/docs/ko/reduce-ai-costs.html",
+          "site/public/docs/ko/reviewing-articles.html",
+          "site/public/docs/ko/revise-an-article-with-ai.html",
+          "site/public/docs/ko/skills.html",
+          "site/public/docs/ko/style-profile.html",
+          "site/public/docs/ko/translations.html",
+          "site/public/docs/ko/update-recovery.html",
+          "site/public/docs/ko/writing-and-articles.html",
+          "site/public/docs/migration.html",
+          "site/public/docs/personal-editor.html",
+          "site/public/docs/pl/article-files.html"
+        ],
+        "createdAt": "2026-12-05T14:43:33.588Z",
+        "reason": "Agent: VPLocalNav menu button has 12px top and 11px bottom padding; the static detector flags its unpadded wrapper."
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "site/public/docs/ko/fact-checking.html"
+        ],
+        "createdAt": "2026-12-05T14:43:33.717Z",
+        "reason": "Agent: docs sync data-theme=light at runtime and overrides muted text to #66635e; contrast on #ebe8e2 is 4.89:1."
       }
     ]
   }

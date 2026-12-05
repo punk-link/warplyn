@@ -29,6 +29,10 @@
     --vp-font-family-base: var(--font-ui);
 }
 
+:root[data-theme="light"] {
+    --color-muted: #66635e;
+}
+
 :root.has-multiline-nav-title {
     --vp-nav-height: 72px;
 }

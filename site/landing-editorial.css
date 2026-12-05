@@ -29,7 +29,7 @@
   grid-column: 1;
   grid-row: 2 / 5;
   margin: 0;
-  font-size: clamp(64px, 7.8vw, 104px);
+  font-size: clamp(56px, 6vw, 88px);
   font-weight: 700;
   line-height: 0.98;
   letter-spacing: -0.055em;

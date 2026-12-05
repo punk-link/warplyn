@@ -40,8 +40,13 @@ test("all landing languages translate content, metadata, and accessible names wi
         assert.equal(document.querySelector(".interface-languages summary").textContent, catalog.interfaceLanguages);
         assert.ok(document.querySelector(".interface-languages.site-disclosure"));
         assert.deepEqual([...document.querySelectorAll(".interface-languages li")].map((item) => item.lang), landingLanguages);
+        const screenshotPrefix = language === "en" ? "/" : `/landing-screenshots/${language}/`;
         assert.equal(document.querySelector(".workspace-evidence img").getAttribute("src"),
-            "/docs/images/editorial-assistant-example.png");
+            language === "en" ? "/docs/images/editorial-assistant-example.png" : `${screenshotPrefix}workspace.png`);
+        assert.equal(document.querySelector(".revision-evidence img").getAttribute("src"),
+            language === "en" ? "/revision-history-detail.png" : `${screenshotPrefix}revision-history.png`);
+        assert.equal(document.querySelector(".guidance-evidence img").getAttribute("src"),
+            language === "en" ? "/editor-note-detail.png" : `${screenshotPrefix}editor-notes.png`);
         assert.equal(document.querySelector(".workspace-evidence img").alt, catalog.socialImage);
         assert.equal(document.querySelectorAll("[data-revision-scene], [data-revision-playback]").length, 0);
         assert.ok(![...document.scripts].some((script) => script.src.endsWith("/revision-demo.mjs")));
