@@ -3,6 +3,7 @@ frontend:
   phases:
     preBuild:
       commands:
+        - sudo yum install -y libatomic
         - nvm install
         - nvm use
         - npm ci
