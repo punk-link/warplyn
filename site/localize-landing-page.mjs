@@ -149,8 +149,13 @@ function localLink(href, language) {
     if (href === "/plans.html")
         return landingPath(language, "plans");
 
-    if (language !== "en" && href.startsWith("/docs/"))
-        return href.replace("/docs/", `/docs/${language}/`).split("#")[0];
+    if (language !== "en" && href.startsWith("/docs/")) {
+        const [path, fragment] = href.replace("/docs/", `/docs/${language}/`).split("#");
+        if (fragment === "connect-optional-ai-assistance")
+            return `${path}#${fragment}`;
+
+        return path;
+    }
 
     return href;
 }

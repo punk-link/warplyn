@@ -22,15 +22,23 @@ Dans la **Bibliothèque d'articles**, choisissez **Nouvel article** et collez un
 
 Pendant que vous écrivez, Warplyn actualise un point de contrôle du *brouillon* pour permettre sa récupération. Choisissez **Enregistrer une version** pour garder un état précis dans l'*historique des versions enregistrées*. Le point de contrôle permet de retrouver le travail en cours, les *versions enregistrées* de revenir à des états antérieurs. Les deux fonctionnent sans connexion à l'IA.
 
-## Connecter l'assistance facultative par l'IA
+## Connecter l'assistance facultative par l'IA {#connect-optional-ai-assistance}
 
-Vous avez besoin d'une connexion Internet et d'un compte avec accès API auprès d'un fournisseur compatible. Les frais d'API peuvent s'ajouter à un abonnement de chatbot. Lisez [Coûts des fournisseurs d'IA](provider-costs.md) avant d'envoyer des requêtes.
+Warplyn est gratuit. Pour utiliser l’IA, vous le connectez à un service distinct, appelé fournisseur. La connexion API permet à Warplyn de lui demander de l’aide directement, sans copier votre texte dans son assistant en ligne. Ces demandes nécessitent internet.
 
-Ouvrez **Paramètres** → **Assistant IA**. Choisissez **Ajouter une clé API**, sélectionnez votre fournisseur, donnez un nom à la connexion et saisissez la clé API privée fournie par celui-ci. Actualisez la liste des modèles disponibles et choisissez un **Modèle par défaut**. Le guide [Fournisseurs et modèles d'IA](providers.md) explique comment vérifier la connexion, utiliser le trousseau Linux et configurer une variable d'environnement.
+### Première connexion à un fournisseur d’IA
 
-Les requêtes d'IA envoient le texte et le contexte nécessaires au fournisseur choisi, même si vos articles sont stockés sur votre ordinateur. Lisez l'avis dans le champ de saisie avant d'envoyer un texte confidentiel.
+Un seul fournisseur et un seul modèle suffisent pour votre première révision. Les étapes ci-dessous prennent OpenAI comme exemple concret ; vous pouvez choisir un autre fournisseur compatible. Gardez le Profil de style, les Compétences et les modèles par tâche pour plus tard. Aucune programmation ni commande de terminal n’est nécessaire.
 
-Si la configuration échoue, vérifiez la connexion et l'accès API en suivant le guide du fournisseur. Vous pouvez reprendre votre rédaction pendant que vous résolvez le problème.
+1. **Ouvrez un compte API.** Si vous avez déjà accès à l’API d’un fournisseur compatible, utilisez-le. Sinon, connectez-vous ou créez un compte sur la [plateforme API d’OpenAI](https://platform.openai.com/). Vous n’avez pas besoin de plusieurs comptes.
+2. **Vérifiez les frais avant d’envoyer du texte.** Ouvrez la [facturation API](https://platform.openai.com/account/billing/overview) pour vérifier vos crédits, les tarifs actuels et les éventuelles conditions de paiement. Un abonnement à l’assistant en ligne peut ne pas inclure l’API ; vérifiez si votre formule propose des crédits à activer. Si possible, fixez une petite limite de dépenses ou une alerte. Warplyn ne fait pas respecter cette limite. Voir [Coûts des fournisseurs d’IA](provider-costs.md).
+3. **Créez une clé API.** Ouvrez [Clés API](https://platform.openai.com/api-keys) et créez une clé. C’est un code d’accès privé, pas le mot de passe de votre compte. Copiez-la pour l’étape suivante. Ne la collez pas dans un article ni dans un message à l’assistant.
+4. **Connectez-la dans Warplyn.** Ouvrez **Paramètres** → **Assistant IA** → **Ajouter une clé API**. Choisissez le même fournisseur, nommez la connexion et saisissez la clé.
+5. **Choisissez un premier modèle.** Sélectionnez **Actualiser**, puis un **Modèle par défaut**. Avec OpenAI, commencez par **GPT-6 Luna** s’il figure dans la liste de votre compte ([détails et tarif actuel](https://developers.openai.com/api/docs/models/gpt-6-luna)). Avec un autre fournisseur, choisissez un modèle de texte d’un coût comparable. Testez une courte révision avant de payer pour un modèle plus puissant. La disponibilité et les opérations prises en charge varient selon le modèle.
+
+Une clé API ne garantit pas à elle seule l’activation de la facturation ou l’accès à un modèle. En cas d’échec, vérifiez d’abord ces deux points dans votre compte fournisseur. Pour les tests de connexion, le trousseau Linux et les autres options, consultez [Fournisseurs et modèles d’IA](providers.md).
+
+Les demandes d’IA envoient le texte et le contexte nécessaires au fournisseur choisi, même si vos articles sont stockés localement. Lisez l’avis du champ de saisie avant d’envoyer un texte confidentiel. Vous pouvez continuer à écrire pendant que vous résolvez un problème de configuration.
 
 ## Demander une révision ciblée {#ask-for-one-focused-revision}
 

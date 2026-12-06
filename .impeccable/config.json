@@ -637,6 +637,24 @@
         ],
         "createdAt": "2026-12-05T17:04:40.496Z",
         "reason": "Agent verified: bundled VitePress VPHero gradient styles are unused. No generated documentation page renders VPHero; author CSS remains checked."
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-06T15:48:38.957Z",
+        "reason": "Agent review: closing-wordmark is an aria-hidden decorative watermark, explicitly specified in docs/development/ui/public-site-design.md; functional closing text uses separate foreground colors."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-06T15:56:26.788Z",
+        "reason": "Agent review: personal guidance uses open stacked rows with 24px/32px block padding and no enclosing side border; closing CTA has 88px block padding plus section-wrap side gutters; footer has 14px block padding. Desktop/mobile render and 1440/768/390/320px link checks passed."
       }
     ]
   }

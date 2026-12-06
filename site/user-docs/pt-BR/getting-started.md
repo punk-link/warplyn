@@ -22,15 +22,23 @@ Na **Biblioteca de artigos**, escolha **Novo artigo** e cole um trecho que você
 
 Enquanto você escreve, o Warplyn atualiza um ponto de recuperação do *rascunho*. Escolha **Salvar versão** quando quiser guardar um estado específico no *histórico de versões*. O ponto de recuperação ajuda a retomar o trabalho em andamento; as *versões* salvas permitem voltar a textos anteriores. Os dois funcionam sem conectar a IA.
 
-## Conecte a assistência opcional de IA
+## Conecte a assistência opcional de IA {#connect-optional-ai-assistance}
 
-Você precisa de acesso à internet e de uma conta com acesso à API em um provedor compatível. As cobranças da API podem ser separadas da assinatura de chat. Leia [Custos dos provedores de IA](provider-costs.md) antes de enviar solicitações.
+O Warplyn é gratuito. Para usar IA, você o conecta a um serviço separado, chamado provedor. A conexão por API permite que o Warplyn peça ajuda diretamente a esse serviço, sem você precisar copiar texto para o assistente no navegador. Essas solicitações precisam de internet.
 
-Abra **Configurações** → **Assistente de IA**. Escolha **Adicione uma chave de API**, selecione o provedor, dê um nome à conexão e informe a chave de API privada fornecida por ele. Atualize a lista de modelos disponíveis e escolha um **Modelo padrão**. O guia [Provedores e modelos de IA](providers.md) explica como verificar a conexão, os requisitos do chaveiro do Linux e a opção de variável de ambiente.
+### Sua primeira conexão com um provedor de IA
 
-Os pedidos à IA enviam o texto e o contexto necessários ao provedor escolhido, mesmo que os artigos fiquem salvos no seu computador. Leia o aviso no campo de mensagem antes de enviar textos confidenciais.
+Para a primeira revisão, basta um provedor e um modelo. Os passos abaixo usam a OpenAI como exemplo concreto; você pode escolher outro provedor compatível. Deixe o Perfil de estilo, as Habilidades e os modelos por tarefa para depois. Não é preciso programar nem usar o terminal.
 
-Se a configuração falhar, verifique a conexão e o acesso à API usando o guia do provedor. Você pode voltar a escrever enquanto resolve o problema.
+1. **Abra uma conta de API.** Se você já tem acesso à API de um provedor compatível, use essa conta. Caso contrário, entre ou crie uma conta na [plataforma de API da OpenAI](https://platform.openai.com/). Você não precisa de contas em vários serviços.
+2. **Confira os custos antes de enviar texto.** Abra o [faturamento da API](https://platform.openai.com/account/billing/overview) e confira os créditos disponíveis, os preços atuais e os requisitos de pagamento. Uma assinatura do assistente online pode não incluir a API; veja se o seu plano oferece créditos que precisam ser ativados. Se houver essa opção, defina um limite baixo de gastos ou um alerta. O Warplyn não impõe esse limite. Veja [Custos dos provedores de IA](provider-costs.md).
+3. **Crie uma chave de API.** Abra [Chaves de API](https://platform.openai.com/api-keys) e crie uma chave. Ela é um código de acesso privado, não a senha da sua conta. Copie-a para o próximo passo. Não cole a chave em um artigo nem em uma mensagem ao assistente.
+4. **Conecte no Warplyn.** Abra **Configurações** → **Assistente de IA** → **Adicione uma chave de API**. Escolha o mesmo provedor, dê um nome à conexão e insira a chave.
+5. **Escolha o primeiro modelo.** Selecione **Atualizar modelos** e depois um **Modelo padrão**. Com a OpenAI, comece pelo **GPT-6 Luna**, se ele aparecer na lista da sua conta ([detalhes e preço atual](https://developers.openai.com/api/docs/models/gpt-6-luna)). Com outro provedor, escolha um modelo de texto de custo parecido. Teste uma revisão curta antes de pagar por um modelo mais potente. A disponibilidade e as operações aceitas variam por modelo.
+
+Uma chave de API, por si só, não garante que o faturamento ou o acesso a um modelo estejam habilitados. Se uma solicitação falhar, confira primeiro esses dois pontos na conta do provedor. Para testes de conexão, chaveiro do Linux e outras opções, veja [Provedores e modelos de IA](providers.md).
+
+As solicitações de IA enviam o texto e o contexto necessários ao provedor escolhido, mesmo que os artigos estejam salvos localmente. Leia o aviso no campo de entrada antes de enviar textos confidenciais. Você pode continuar escrevendo enquanto resolve problemas de configuração.
 
 ## Peça uma revisão específica {#ask-for-one-focused-revision}
 

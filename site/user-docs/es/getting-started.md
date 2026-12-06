@@ -22,15 +22,23 @@ En la **Biblioteca de artículos**, elige **Nuevo artículo** y pega un fragment
 
 Mientras escribes, Warplyn actualiza un punto de control del *borrador* para que puedas recuperarlo. Elige **Guardar versión** cuando quieras conservar un estado concreto en el *historial de versiones*. El punto de control recupera el trabajo en curso; las *versiones* guardadas te permiten volver a estados anteriores. Ninguno requiere conexión con la IA.
 
-## Conecta la asistencia opcional de IA
+## Conecta la asistencia opcional de IA {#connect-optional-ai-assistance}
 
-Necesitas conexión a internet y una cuenta con acceso a la API de un proveedor compatible. Los cargos de la API pueden ser aparte de una suscripción de chat. Lee [Costos de proveedores de IA](provider-costs.md) antes de enviar solicitudes.
+Warplyn es gratis. Para usar IA, lo conectas a un servicio independiente, llamado proveedor. La conexión API permite que Warplyn le pida ayuda directamente, sin que tengas que copiar texto a su asistente en línea. Estas solicitudes necesitan internet.
 
-Abre **Configuración** → **Asistente de IA**. Elige **Añadir una clave de API**, selecciona tu proveedor, ponle un nombre a la conexión e introduce la clave privada que te dio el proveedor. Actualiza los modelos disponibles y elige un **Modelo predeterminado**. La guía [Proveedores y modelos de IA](providers.md) explica cómo comprobar la conexión, los requisitos del almacén de claves en Linux y la opción de usar una variable de entorno.
+### ¿Primera vez con un proveedor de IA?
 
-Las solicitudes de IA envían el texto y el contexto necesarios al proveedor que elegiste, aunque tus artículos se guarden en tu equipo. Lee el aviso del cuadro de entrada antes de enviar textos confidenciales.
+Para tu primera revisión solo necesitas un proveedor y un modelo. Estos pasos usan OpenAI como ejemplo concreto; puedes elegir otro proveedor compatible. Deja el Perfil de estilo, las Habilidades y los modelos por tarea para más adelante. No necesitas programar ni usar la terminal.
 
-Si no consigues configurar la conexión, comprueba la conexión y el acceso a la API con la guía del proveedor. Puedes volver a escribir mientras resuelves el problema.
+1. **Abre una cuenta API.** Si ya tienes acceso a la API de un proveedor compatible, úsalo. Si no, inicia sesión o crea una cuenta en la [plataforma API de OpenAI](https://platform.openai.com/). No necesitas cuentas en varios servicios.
+2. **Comprueba los costes antes de enviar texto.** Abre [Facturación de la API](https://platform.openai.com/account/billing/overview) y revisa tus créditos, los precios actuales y los requisitos de pago. Una suscripción al asistente en línea puede no incluir la API; comprueba si tu plan ofrece créditos que debas activar. Si existe la opción, configura un límite pequeño de gasto o una alerta. Warplyn no aplica ese límite. Consulta [Costes de los proveedores de IA](provider-costs.md).
+3. **Crea una clave API.** Abre [Claves API](https://platform.openai.com/api-keys) y crea una. Es un código de acceso privado, no la contraseña de tu cuenta. Cópiala para el siguiente paso. No la pegues en un artículo ni en un mensaje al asistente.
+4. **Conéctala en Warplyn.** Abre **Configuración** → **Asistente de IA** → **Añadir una clave de API**. Elige el mismo proveedor, pon un nombre a la conexión e introduce la clave.
+5. **Elige tu primer modelo.** Selecciona **Actualizar modelos** y después un **Modelo predeterminado**. Con OpenAI, empieza con **GPT-6 Luna** si aparece en la lista de tu cuenta ([detalles y precio actual](https://developers.openai.com/api/docs/models/gpt-6-luna)). Con otro proveedor, elige un modelo de texto de coste similar. Prueba una revisión breve antes de pagar por un modelo más potente. La disponibilidad y las operaciones compatibles dependen del modelo.
+
+Tener una clave API no garantiza que la facturación o el acceso a un modelo estén habilitados. Si falla una solicitud, comprueba primero ambas cosas en tu cuenta del proveedor. Para las comprobaciones de conexión, el llavero de Linux y otras opciones, consulta [Proveedores y modelos de IA](providers.md).
+
+Las solicitudes de IA envían el texto y el contexto necesarios al proveedor elegido, aunque tus artículos se guarden localmente. Lee el aviso del cuadro de entrada antes de enviar contenido confidencial. Puedes seguir escribiendo mientras resuelves cualquier problema de configuración.
 
 ## Pide una revisión concreta {#ask-for-one-focused-revision}
 

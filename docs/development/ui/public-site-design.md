@@ -24,8 +24,8 @@ The landing page follows this sequence:
 2. An actual desktop screenshot directly beneath the hero, with its top visible in the first desktop viewport. Do not repeat the full workspace capture in the capabilities section; focused detail captures may support specific tools.
 3. A centered explanation of the work involved in using an editor alongside general AI chat.
 4. A clearly labeled editing example showing an exchange between an Author and the Editorial Assistant.
-5. The broader capabilities, with revision carrying the strongest emphasis.
-6. Personal guidance, with a narrow introduction beside stacked tool examples.
+5. Personal guidance, with a narrow introduction beside stacked tool examples.
+6. The broader capabilities, with revision carrying the strongest emphasis.
 7. Audience fit, with a centered introduction and a compact two-column list.
 8. Workflow comparison, using rows with names beside explanations.
 9. Local ownership and AI data handling, with the headline beside its explanation.
@@ -56,7 +56,7 @@ Use focused captures of Revision History and Editor notes beside the relevant ex
 
 ### Editing example
 
-Identify the section as an editing example before the story starts. The current example, “A claim worth narrowing,” demonstrates a deliberately narrower claim about software development. The “River at Dusk” screenshot and the short capability diff are separate evidence, not the dialogue's subject.
+Identify the section as an editing example before the story starts. The example, “Keep the good edit. Reject the rest,” demonstrates accepting a tighter phrase while declining a synonymous word choice as a matter of voice. Both suggestions preserve meaning. Adapt the word choices naturally in each locale. The “River at Dusk” screenshot and the short capability diff are separate evidence.
 
 Present the exchange in chronological source order:
 
@@ -66,7 +66,7 @@ Present the exchange in chronological source order:
 
 Name the speaker and stage explicitly. Use quieter, muted speaker labels so they do not compete with the branded section label. Alternate message alignment on desktop to support the exchange; remove the offsets on narrow screens. Keep the complete example visible without clicks, playback, simulated typing, or a live model call.
 
-Leave the original draft unmarked: the Author has not identified the exact changes yet. Highlight additions only in the Assistant's proposal using semantic `ins`, the shared addition background, and a double underline. Reuse the capability diff styles rather than inventing another highlight system. The separate before-and-after capability example retains its deletion and addition markers. Preserve the passages' words and punctuation when adding markup, and localize the markup with the passage.
+Leave the original draft unmarked. Show two compact inline diffs, each beside a short Accepted or Rejected sidenote. Use semantic `del` and `ins` for the proposed changes. Do not repeat Original and Suggested sentences or explanatory paragraphs for each edit. Show the final text in its own panel after both decisions. The separate before-and-after capability example retains its deletion and addition markers. Preserve the passages' words and punctuation when adding markup, and localize the markup with the passage.
 
 Keep the example compact: the current heading is 28–36px, quoted passages are 20px serif, and explanations are 16px sans serif. Speaker labels are 12px with moderate weight and no extra tracking. These are supporting labels, not controls. Do not add a narrower paragraph limit inside a message that causes an unexplained early wrap. Present the outcome as normal explanatory text, followed by the same secondary text link used elsewhere, not a primary button.
 

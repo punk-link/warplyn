@@ -24,9 +24,19 @@ Warplyn updates a recoverable *Draft* checkpoint as you edit. Choose **Save revi
 
 ## Connect optional AI assistance
 
-You need internet access and an account with API access from a supported provider. Its API charges may be separate from a chat subscription. Read [AI provider costs](provider-costs.md) before sending requests.
+Warplyn is free. To use AI, you connect it to a separate AI service, called a provider. An API connection lets Warplyn ask that service for help directly, instead of making you copy text into its chat website. You need internet access for these requests.
 
-Open **Settings** → **AI assistant**. Choose **Add an API key**, choose your provider, name the connection, and enter the private API key supplied by that provider. Refresh available models and choose a **Default model**. Follow [AI providers and models](providers.md) for connection checks, Linux keyring requirements, and the environment-variable option.
+### New to AI providers? Start here
+
+You only need one provider and one model for your first revision. The steps below use OpenAI as a concrete starting route; you can use another supported provider if you prefer. Leave Style Profile, Skills, and task-specific models for later. No programming or terminal commands are needed.
+
+1. **Open an API account.** If you already have API access at a supported provider, use it. Otherwise, sign in or create an account at the [OpenAI API platform](https://platform.openai.com/). You do not need accounts with several services.
+2. **Check billing before sending text.** Open [API billing](https://platform.openai.com/account/billing/overview) and check your available credits, current prices, and any payment requirement. A chat subscription may not include API usage; check whether your plan offers credits you need to activate. Set a small spending limit or usage alert if available; Warplyn does not enforce that limit. See [AI provider costs](provider-costs.md).
+3. **Create an API key.** Open [API keys](https://platform.openai.com/api-keys) and create a key. This is a private access code, not your account password. Copy it for the next step. Do not paste it into an Article or an Assistant message.
+4. **Connect it in Warplyn.** Open **Settings** → **AI assistant** → **Add an API key**. Choose the same provider, name the connection, and enter the key.
+5. **Choose a first model.** Select **Refresh available models**, then choose a **Default model**. With OpenAI, start with **GPT-6 Luna** if it appears in your account's list ([model details and current price](https://developers.openai.com/api/docs/models/gpt-6-luna)). With another provider, choose a similarly inexpensive text model. Try a short revision before paying for a more capable model. Availability and supported operations vary by model.
+
+An API key alone does not guarantee that the provider has enabled billing or access to a particular model. If a request fails, check those two things in your provider account first. For connection checks, Linux keyring requirements, and other setup options, use [AI providers and models](providers.md).
 
 AI requests send the relevant text and context to your chosen provider, even though your Articles are stored locally. Read the Composer's notice before sending sensitive writing.
 

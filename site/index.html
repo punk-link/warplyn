@@ -11,13 +11,13 @@
       name="description"
       content="Write and revise your Articles with an optional AI Editorial Assistant. Review changes and reuse your editorial guidance in an open-source workspace."
     />
-    <title>Warplyn | A writing workspace with optional AI assistance</title>
+    <title>Warplyn | Free writing workspace with a personal AI editor</title>
     <link rel="canonical" href="https://warplyn.com/" />
     <link rel="icon" type="image/svg+xml" href="/warplyn.svg" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Warplyn" />
     <meta property="og:url" content="https://warplyn.com/" />
-    <meta property="og:title" content="Warplyn | A writing workspace with optional AI assistance" />
+    <meta property="og:title" content="Warplyn | Free writing workspace with a personal AI editor" />
     <meta
       property="og:description"
       content="Write and revise your Articles with an optional AI Editorial Assistant. Review changes and reuse your editorial guidance in an open-source workspace."
@@ -26,7 +26,7 @@
     <meta property="og:image:alt" content="Warplyn desktop workspace with an Article and an Editorial Assistant revision request." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://warplyn.com/docs/images/editorial-assistant-example.png" />
-    <meta name="twitter:title" content="Warplyn | A writing workspace with optional AI assistance" />
+    <meta name="twitter:title" content="Warplyn | Free writing workspace with a personal AI editor" />
     <meta
       name="twitter:description"
       content="Write and revise your Articles with an optional AI Editorial Assistant. Review changes and reuse your editorial guidance in an open-source workspace."
@@ -170,7 +170,7 @@
     <main>
       <section class="hero section-wrap">
         <div class="hero-copy">
-          <p class="eyebrow" data-message="heroCategoryNew">A writing app with a personal AI editor</p>
+          <p class="hero-category" data-message="heroCategoryNew">Free writing app. Your personal AI editor.</p>
           <h1><span data-message="heroHeadlineOne">Better writing.</span><br /><em data-message="heroHeadlineTwo">Still yours.</em></h1>
           <p class="lede" data-message="heroLedeNew">Write, revise, fact-check, and translate your Articles with AI when you want it. Review every proposed change, keep your own voice, and build an editorial workflow that works for you.</p>
           <div class="hero-download">
@@ -188,8 +188,8 @@
           </div>
           </div>
           <div class="hero-details">
-          <p class="fine-print" data-message="platformNoteNew">Open source. Local-first. Windows and Linux.</p>
-          <p class="hero-ai-note"><span data-message="setupNote">AI tools require a supported provider’s API key.</span> <a href="/plans.html">Understand the costs</a></p>
+          <p class="fine-print" data-message="platformNoteNew">Free app · Open source · Local-first · Windows &amp; Linux</p>
+          <p class="hero-ai-note"><span data-message="setupNote">AI needs a provider API key. Usage may cost extra.</span> <a href="/plans.html">Understand the costs</a></p>
           <details class="interface-languages site-disclosure">
             <summary data-message="interfaceLanguages">Interface available in English and 10 more languages</summary>
             <ul>
@@ -225,7 +225,7 @@
       </figure>
 
       <section class="positioning-intro section-wrap" aria-labelledby="positioning-title">
-        <div><h2 id="positioning-title" data-message="positioningTitle">An editor and an AI chat leave work between them.</h2></div>
+        <div><h2 id="positioning-title" data-message="positioningTitle">An editor and an AI assistant leave work between them.</h2></div>
         <div class="friction-list">
           <span data-message="frictionCopy">Copy passages</span><span data-message="frictionRepeat">Repeat instructions</span><span data-message="frictionVersions">Track versions</span>
         </div>
@@ -235,22 +235,44 @@
       <section class="editorial-example section-wrap" id="editorial-example" aria-labelledby="example-title">
         <header class="example-heading">
           <p class="eyebrow" data-message="exampleEyebrowNew">EDITING EXAMPLE</p>
-          <h2 id="example-title" data-message="exampleTitleNew">A claim worth narrowing.</h2>
-          <p data-message="exampleIntroNew">An independent developer knows the subject and wants a clearer argument, not a new claim.</p>
+          <h2 id="example-title" data-message="exampleTitleNew">Keep the good edit. Reject the rest.</h2>
+          <p data-message="exampleIntroNew">Accept a tighter phrase. Keep the wording that sounds like you.</p>
         </header>
         <div class="proposal-comparison">
           <article class="proposal-panel proposal-original">
             <p class="eyebrow" data-message="exampleOriginalLabel">AUTHOR · ORIGINAL DRAFT</p>
-            <p class="example-passage" data-message="exampleOriginalNew">Using agents makes existing software development processes meaningless.</p>
-            <div class="example-request"><span class="eyebrow" data-message="exampleRequestLabel">AUTHOR · REQUEST</span><p data-message="exampleRequestNew">Keep the point. Don’t add new evidence.</p></div>
+            <p class="example-passage" data-message="exampleOriginalNew">We decided to take a walk along the river. It was just what I needed.</p>
+            <div class="example-request"><span class="eyebrow" data-message="exampleRequestLabel">AUTHOR · REQUEST</span><p data-message="exampleRequestNew">Suggest a light edit for flow and concision.</p></div>
           </article>
           <article class="proposal-panel proposal-revised">
             <p class="eyebrow" data-message="exampleProposedLabel">EDITORIAL ASSISTANT · PROPOSAL</p>
-            <p class="example-passage" data-message="exampleProposedNew">Using agents <ins>requires us to rethink</ins> existing software development processes.</p>
+            <div class="example-passage" data-message="exampleProposedNew">
+              <div class="example-change"><p>We decided to <del>take a walk</del> <ins>walk</ins> along the river.</p><span>Accepted — less wordy</span></div>
+              <div class="example-change example-change-rejected"><p>It was <del>just</del> <ins>exactly</ins> what I needed.</p><span>Rejected — I prefer “just”</span></div>
+            </div>
           </article>
         </div>
-        <div class="example-author-review"><p class="eyebrow" data-message="exampleAuthorReviewLabel">AUTHOR · RESPONSE</p><p data-message="exampleAuthorReview">The rewrite softens my claim. I can't support “meaningless” without evidence, so I choose the narrower wording.</p></div>
-        <footer class="example-footer"><span data-message="exampleCaptionNew">Illustrative proposal · generated wording varies</span><p data-message="exampleDecisionNew">The Author accepts the change and chooses Apply. Revision 2 keeps the revised text; Revision 1 remains in history.</p><a class="text-link" href="/docs/reviewing-articles.html"><span data-message="exampleReviewLink">See how proposal review works</span></a></footer>
+        <div class="example-author-review"><p class="eyebrow" data-message="exampleAuthorReviewLabel">FINAL TEXT · AFTER APPLY</p><p data-message="exampleAuthorReview">We decided to walk along the river. It was just what I needed.</p></div>
+        <footer class="example-footer"><span data-message="exampleCaptionNew">Illustrative proposal · generated wording varies</span><p data-message="exampleDecisionNew">Only the accepted edit is applied. Revision 2 saves the final text; Revision 1 remains in history.</p><a class="text-link" href="/docs/reviewing-articles.html"><span data-message="exampleReviewLink">See how proposal review works</span></a></footer>
+      </section>
+
+      <section class="personal-editor section-wrap">
+        <div class="section-heading"><h2 data-message="personalHeadingNew">Make your editor yours.</h2><p data-message="personalIntroShort">Keep your voice, recurring tasks, and passage-specific intent ready for the next Article.</p></div>
+        <div class="feature-grid">
+          <article class="feature-card"><h3 data-message="profileName">Style Profile</h3><p data-message="styleBodyShort">Set writing samples and rules for the voice you want to keep.</p><blockquote data-message="guidanceVoice">“Use direct, concise explanations.”</blockquote><a href="/docs/style-profile.html"><span data-message="styleLinkNew">Explore Style Profile</span></a></article>
+          <article class="feature-card"><h3 data-message="reusableSkillsName">Reusable Skills</h3><p data-message="skillsBodyShort">Save editorial tasks you repeat across Articles.</p><blockquote data-message="guidanceRoutine">“Define acronyms; flag unsupported claims. Add no evidence.”</blockquote><a href="/docs/skills.html"><span data-message="skillsLinkNew">Explore Skills</span></a></article>
+          <article class="feature-card"><h3 data-message="notesName">Editor notes</h3><p data-message="notesBodyShort">Keep passage-specific guidance beside the text.</p><blockquote data-message="guidancePassage">“Keep this passage under 150 words.”</blockquote><a href="/docs/writing-and-articles.html#keep-passage-guidance-in-editor-notes"><span data-message="notesLinkNew">Explore Editor notes</span></a></article>
+        </div>
+        <p class="guidance-example" data-message="guidanceExample">On the next Article, reuse the profile and Skill; add the word limit only to the selected passage.</p>
+        <p class="guidance-caveat" data-message="guidanceCaveat">You choose the guidance Warplyn follows for your writing.</p>
+        <a class="text-link" href="/docs/personal-editor.html">Make Warplyn yours</a>
+        <figure class="guidance-evidence">
+          <a href="/editor-note-detail.png">
+            <img src="/editor-note-detail.png" width="768" height="248" loading="lazy"
+              alt="Editor notes in Warplyn, with guidance attached to a selected passage." />
+          </a>
+          <figcaption class="fine-print" data-message="editorNoteScreenshot">Editor notes in Warplyn, with guidance attached to a selected passage.</figcaption>
+        </figure>
       </section>
 
       <section class="features section-wrap" id="features">
@@ -330,27 +352,8 @@
         </div>
       </section>
 
-      <section class="personal-editor section-wrap">
-        <div class="section-heading"><h2 data-message="personalHeadingNew">Make your editor yours.</h2><p data-message="personalIntroShort">Keep your voice, recurring tasks, and passage-specific intent ready for the next Article.</p></div>
-        <div class="feature-grid">
-          <article class="feature-card"><h3 data-message="profileName">Style Profile</h3><p data-message="styleBodyShort">Set writing samples and rules for the voice you want to keep.</p><blockquote data-message="guidanceVoice">“Use direct, concise explanations.”</blockquote><a href="/docs/style-profile.html"><span data-message="styleLinkNew">Explore Style Profile</span></a></article>
-          <article class="feature-card"><h3 data-message="reusableSkillsName">Reusable Skills</h3><p data-message="skillsBodyShort">Save editorial tasks you repeat across Articles.</p><blockquote data-message="guidanceRoutine">“Define acronyms; flag unsupported claims. Add no evidence.”</blockquote><a href="/docs/skills.html"><span data-message="skillsLinkNew">Explore Skills</span></a></article>
-          <article class="feature-card"><h3 data-message="notesName">Editor notes</h3><p data-message="notesBodyShort">Keep passage-specific guidance beside the text.</p><blockquote data-message="guidancePassage">“Keep this passage under 150 words.”</blockquote><a href="/docs/writing-and-articles.html#keep-passage-guidance-in-editor-notes"><span data-message="notesLinkNew">Explore Editor notes</span></a></article>
-        </div>
-        <p class="guidance-example" data-message="guidanceExample">On the next Article, reuse the profile and Skill; add the word limit only to the selected passage.</p>
-        <p class="guidance-caveat" data-message="guidanceCaveat">You choose the guidance Warplyn follows for your writing.</p>
-        <a class="text-link" href="/docs/personal-editor.html">Make Warplyn yours</a>
-        <figure class="guidance-evidence">
-          <a href="/editor-note-detail.png">
-            <img src="/editor-note-detail.png" width="768" height="248" loading="lazy"
-              alt="Editor notes in Warplyn, with guidance attached to a selected passage." />
-          </a>
-          <figcaption class="fine-print" data-message="editorNoteScreenshot">Editor notes in Warplyn, with guidance attached to a selected passage.</figcaption>
-        </figure>
-      </section>
-
       <section class="audience writing-audience section-wrap">
-        <div class="section-heading"><h2 data-message="audienceHeadingNew">For independent Authors who revise substantial writing.</h2><p data-message="audienceIntroShort">If you return to longer Articles to sharpen an argument, clarify a technical explanation, or shape a story, keep your drafts and editorial work together.</p></div>
+        <div class="section-heading"><h2 data-message="audienceHeadingNew">For independent writers who care about their words.</h2><p data-message="audienceIntroShort">From a short post to an essay or story, keep your drafts and editorial work together as you sharpen arguments, clarify explanations, and find the right words.</p></div>
         <div class="scenario-list">
           <article><h3 data-message="audienceEssay">Articles &amp; essays</h3><p data-message="audienceEssayBody">Structure, clarity, and argument.</p></article>
           <article><h3 data-message="audienceTechnical">Technical writing</h3><p data-message="audienceTechnicalBody">Clarify technical explanations. Check IT terminology with sourced Findings.</p></article>
@@ -365,11 +368,11 @@
       </section>
 
       <section class="audience workflow-comparison section-wrap" aria-labelledby="approach-title">
-        <div class="section-heading"><h2 id="approach-title" data-message="approachTitle">Which approach fits your work?</h2></div>
+        <div class="section-heading"><h2 id="approach-title" data-message="approachTitle">Choose by the writing you do.</h2></div>
         <div class="scenario-list">
-          <article><h3 data-message="approachChatTitle">Your editor plus AI chat</h3><p data-message="approachChatBody">Keep your editor and a general AI chat such as ChatGPT or Claude if occasional copying and manual comparison work for you.</p></article>
-          <article><h3 data-message="approachSubscriptionTitle">A subscription writing assistant</h3><p data-message="approachSubscriptionBody">Consider a subscription when its included workflow, convenience, and billing model suit your needs.</p></article>
-          <article class="workflow-warplyn"><h3>Warplyn</h3><p data-message="approachWarplynBody">Keep your writing, suggested edits, and revision history together. Save guidance you can reuse, keep your work locally, and choose the AI model you want to use.</p></article>
+          <article><h3 data-message="approachChatTitle">Occasionally improve a few sentences</h3><p data-message="approachChatBody">An AI chat can be enough: paste the passage, ask for a rewrite, then copy the wording you want back into your editor. Compare versions and keep your instructions yourself.</p></article>
+          <article><h3 data-message="approachSubscriptionTitle">Correct language as you write</h3><p data-message="approachSubscriptionBody">A proofreading or writing assistant fits quick spelling, grammar, and phrasing corrections in the editor you already use. Choose one that works where you write.</p></article>
+          <article class="workflow-warplyn"><h3>Warplyn</h3><p data-message="approachWarplynBody">Keep your writing and suggested edits together. Choose what to keep, revisit earlier versions, and bring your preferences to the next piece without explaining them again.</p></article>
         </div>
         <a class="text-link" href="/docs/choosing-a-writing-workflow.html" data-message="approachGuide">Compare workflows and a dated cost example</a>
       </section>
@@ -397,8 +400,9 @@
       <section class="providers section-wrap" id="providers">
         <div>
           <h2>Choose a model that fits your work.</h2>
-          <p>
-            Choose the AI provider and model that suit your writing and budget, then connect with your API key. AI tools use an internet connection and your provider’s pricing. Your writing, Revision history, and backups stay available offline.
+          <p data-message="providerTextNew">
+            Choose AI that fits your writing and budget. AI help needs an internet connection and may cost extra. Your writing stays available offline.
+            <a class="text-link" href="/docs/getting-started.html#connect-optional-ai-assistance">New to AI providers? Start here.</a>
           </p>
         </div>
         <ul class="provider-list" aria-label="Supported AI providers">
@@ -419,7 +423,7 @@
         <div class="section-wrap cta-inner">
           <h2>Start with one passage.</h2>
           <ol><li><strong>Install Warplyn.</strong> Download the Windows or Linux app and follow the installation guide.</li><li><strong>Choose how to begin.</strong> Write without AI, or connect a supported provider and choose a model.</li><li><strong>Review one useful change.</strong> Bring your own text, ask for a focused revision, and compare the proposal before applying accepted wording.</li></ol>
-          <p>You can set up Style Profile and reusable Skills after your first session.</p>
+          <p data-message="closingAfter">Warplyn is free to download and use. AI provider usage is billed separately. Start with one passage; add Style Profile and reusable Skills when you need them.</p>
           <div class="closing-actions">
           <div class="button-row">
             <a

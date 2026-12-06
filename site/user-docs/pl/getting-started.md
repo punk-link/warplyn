@@ -22,15 +22,23 @@ W **Bibliotece artykułów** wybierz **Nowy artykuł** i wklej własny fragment.
 
 Podczas pisania Warplyn aktualizuje punkt kontrolny *szkicu*, który pozwala odzyskać bieżącą pracę. Wybierz **Zapisz wersję**, aby zachować konkretny stan w *historii wersji*. Punkt kontrolny służy do odzyskiwania pracy w toku, a zapisane *wersje* pozwalają wracać do wcześniejszych tekstów. Obie funkcje działają bez połączenia z AI.
 
-## Opcjonalnie połącz asystę AI
+## Opcjonalnie połącz asystę AI {#connect-optional-ai-assistance}
 
-Potrzebujesz dostępu do internetu i konta z dostępem do API u obsługiwanego dostawcy. Opłaty za API mogą być naliczane osobno od abonamentu na czat. Przed wysłaniem próśb przeczytaj [Koszty dostawców AI](provider-costs.md).
+Warplyn jest bezpłatny. Aby korzystać z AI, łączysz go z osobną usługą, czyli dostawcą. Połączenie API pozwala Warplyn prosić tę usługę o pomoc bezpośrednio, bez kopiowania tekstu do asystenta w przeglądarce. Takie zapytania wymagają internetu.
 
-Otwórz **Ustawienia** → **Asystent AI**. Wybierz **Dodaj klucz API**, wskaż dostawcę, nazwij połączenie i wpisz prywatny klucz API otrzymany od dostawcy. Odśwież listę dostępnych modeli i wybierz **Model domyślny**. W artykule [Dostawcy i modele AI](providers.md) znajdziesz informacje o sprawdzaniu połączenia, wymaganiach systemowego pęku kluczy w Linuksie i opcji zmiennej środowiskowej.
+### Pierwsze połączenie z dostawcą AI
 
-Prośby do AI wysyłają potrzebny tekst i kontekst do wybranego dostawcy, choć artykuły są zapisane na Twoim komputerze. Przed wysłaniem poufnego tekstu przeczytaj informację przy polu wiadomości.
+Do pierwszej redakcji wystarczą jeden dostawca i jeden model. Poniższe kroki pokazują przykład z OpenAI; możesz wybrać innego obsługiwanego dostawcę. Profil stylu, Umiejętności i modele do poszczególnych zadań zostaw na później. Nie potrzebujesz programowania ani poleceń terminala.
 
-Jeśli konfiguracja się nie powiedzie, skorzystaj z instrukcji dostawcy, aby sprawdzić połączenie i dostęp do API. Możesz wrócić do pisania, gdy rozwiązujesz problem.
+1. **Otwórz konto API.** Jeśli masz już dostęp do API obsługiwanego dostawcy, skorzystaj z niego. W przeciwnym razie zaloguj się lub załóż konto na [platformie API OpenAI](https://platform.openai.com/). Nie musisz zakładać kont w kilku usługach.
+2. **Sprawdź opłaty przed wysłaniem tekstu.** Otwórz [rozliczenia API](https://platform.openai.com/account/billing/overview) i sprawdź dostępne środki, aktualne ceny oraz warunki płatności. Abonament na asystenta online może nie obejmować API; sprawdź, czy Twój plan oferuje środki wymagające aktywacji. Jeśli to możliwe, ustaw niewielki limit wydatków lub alert. Warplyn nie egzekwuje tego limitu. Zobacz [Koszty dostawców AI](provider-costs.md).
+3. **Utwórz klucz API.** Otwórz [Klucze API](https://platform.openai.com/api-keys) i utwórz klucz. To prywatny kod dostępu, a nie hasło do konta. Skopiuj go do następnego kroku. Nie wklejaj go do artykułu ani wiadomości do asystenta.
+4. **Połącz go z Warplyn.** Otwórz **Ustawienia** → **Asystent AI** → **Dodaj klucz API**. Wybierz tego samego dostawcę, nazwij połączenie i wpisz klucz.
+5. **Wybierz pierwszy model.** Wybierz **Odśwież modele**, a następnie **Model domyślny**. W OpenAI zacznij od **GPT-6 Luna**, jeśli widzisz go na liście swojego konta ([szczegóły i aktualna cena](https://developers.openai.com/api/docs/models/gpt-6-luna)). U innego dostawcy wybierz model tekstowy o podobnym koszcie. Wypróbuj krótką redakcję, zanim zapłacisz za mocniejszy model. Dostępność i obsługiwane operacje zależą od modelu.
+
+Sam klucz API nie gwarantuje aktywnych rozliczeń ani dostępu do wybranego modelu. Jeśli zapytanie się nie powiedzie, najpierw sprawdź te dwie rzeczy na koncie dostawcy. Testy połączenia, pęk kluczy w Linuksie i inne opcje opisuje [Dostawcy i modele AI](providers.md).
+
+Zapytania AI wysyłają potrzebny tekst i kontekst do wybranego dostawcy, mimo że artykuły są przechowywane lokalnie. Przed wysłaniem poufnego tekstu przeczytaj komunikat w polu wpisywania. Podczas rozwiązywania problemów z konfiguracją możesz dalej pisać.
 
 ## Poproś o jedną ukierunkowaną poprawkę {#ask-for-one-focused-revision}
 

@@ -26,7 +26,7 @@ Writing is the product's purpose. Keep "writing workspace" as the category and e
 
 ## Audience and recurring value
 
-The primary audience is independent Authors who regularly develop substantial writing and want AI help with revision. Technical writers, essayists, fiction writers, and multilingual Authors are useful examples, rather than separate product categories.
+The primary audience is independent Authors who regularly revise their writing and care about its quality. Length does not define audience fit: short posts, essays, stories, and longer Articles all belong. Technical writers, essayists, fiction writers, and multilingual Authors are useful examples, rather than separate product categories.
 
 The main alternative is an editor used alongside a general AI chat. Explain the work involved in moving passages, repeating instructions, comparing responses, and keeping versions. Describe Warplyn's combined workflow without claiming that competitors lack individual features.
 

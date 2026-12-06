@@ -22,15 +22,23 @@ Wählen Sie in der **Artikelbibliothek** **Neuer Artikel** und fügen Sie eine e
 
 Während Sie schreiben, aktualisiert Warplyn einen wiederherstellbaren *Entwurfs*-Checkpoint. Mit **Fassung speichern** halten Sie einen bestimmten Stand im *Fassungsverlauf* fest. Der Checkpoint hilft bei der Wiederherstellung laufender Arbeit, gespeicherte *Fassungen* führen zu früheren Textständen zurück. Beides funktioniert ohne KI-Verbindung.
 
-## Optionale KI-Unterstützung verbinden
+## Optionale KI-Unterstützung verbinden {#connect-optional-ai-assistance}
 
-Sie benötigen Internetzugang und ein Konto mit API-Zugriff bei einem unterstützten Anbieter. API-Kosten können zusätzlich zu einem Chat-Abo anfallen. Lesen Sie [KI-Anbieterkosten](provider-costs.md), bevor Sie Anfragen senden.
+Warplyn ist kostenlos. Für KI-Hilfe verbinden Sie die App mit einem separaten KI-Dienst, einem sogenannten Anbieter. Über die API kann Warplyn diesen Dienst direkt um Hilfe bitten, statt dass Sie Text in dessen Online-Assistenten kopieren. Dafür brauchen Sie Internet.
 
-Öffnen Sie **Einstellungen** → **KI-Assistent**. Wählen Sie **API-Schlüssel hinzufügen**, danach Ihren Anbieter. Geben Sie der Verbindung einen Namen und tragen Sie den privaten API-Schlüssel ein, den Sie von diesem Anbieter erhalten haben. Aktualisieren Sie die verfügbaren Modelle und wählen Sie ein **Standardmodell**. Die Anleitung [KI-Anbieter und Modelle](providers.md) erklärt Verbindungstests, Schlüsselringe unter Linux und die Umgebungsvariablen-Option.
+### Zum ersten Mal einen KI-Anbieter verbinden
 
-KI-Anfragen senden den nötigen Text und Kontext an den gewählten Anbieter, auch wenn Ihre Artikel lokal gespeichert sind. Lesen Sie den Hinweis im Eingabefeld, bevor Sie vertrauliche Texte senden.
+Für die erste Überarbeitung genügen ein Anbieter und ein Modell. Die folgenden Schritte zeigen den Einstieg mit OpenAI; Sie können auch einen anderen unterstützten Anbieter nutzen. Stilprofil, Fähigkeiten und eigene Modelle für einzelne Aufgaben können warten. Programmieren oder Terminalbefehle sind nicht nötig.
 
-Wenn die Einrichtung nicht klappt, prüfen Sie Verbindung und API-Zugriff mithilfe der Anleitung zum Anbieter. Sie können weiterschreiben, während Sie das Problem lösen.
+1. **Ein API-Konto öffnen.** Haben Sie bereits API-Zugriff bei einem unterstützten Anbieter, nutzen Sie diesen. Andernfalls melden Sie sich auf der [OpenAI-API-Plattform](https://platform.openai.com/) an oder erstellen dort ein Konto. Mehrere Konten sind nicht nötig.
+2. **Vor der ersten Anfrage die Kosten prüfen.** Öffnen Sie die [API-Abrechnung](https://platform.openai.com/account/billing/overview). Prüfen Sie Guthaben, aktuelle Preise und mögliche Zahlungsvoraussetzungen. Ein Abo für den Online-Assistenten deckt API-Nutzung möglicherweise nicht ab; prüfen Sie, ob Ihr Tarif erst zu aktivierende Guthaben bietet. Richten Sie, falls verfügbar, ein kleines Ausgabenlimit oder eine Warnung ein. Warplyn setzt dieses Limit nicht durch. Siehe [KI-Anbieterkosten](provider-costs.md).
+3. **Einen API-Schlüssel erstellen.** Öffnen Sie [API-Schlüssel](https://platform.openai.com/api-keys) und erstellen Sie einen Schlüssel. Er ist ein privater Zugangscode, nicht Ihr Kontopasswort. Kopieren Sie ihn für den nächsten Schritt. Fügen Sie ihn nicht in einen Artikel oder eine Nachricht an den Assistenten ein.
+4. **Die Verbindung in Warplyn einrichten.** Öffnen Sie **Einstellungen** → **KI-Assistent** → **API-Schlüssel hinzufügen**. Wählen Sie denselben Anbieter, benennen Sie die Verbindung und geben Sie den Schlüssel ein.
+5. **Ein erstes Modell wählen.** Wählen Sie **Aktualisieren** und dann ein **Standardmodell**. Bei OpenAI können Sie mit **GPT-6 Luna** beginnen, sofern es in der Liste Ihres Kontos erscheint ([Modelldetails und aktueller Preis](https://developers.openai.com/api/docs/models/gpt-6-luna)). Wählen Sie bei einem anderen Anbieter ein vergleichbar günstiges Textmodell. Probieren Sie eine kurze Überarbeitung, bevor Sie für ein leistungsfähigeres Modell zahlen. Verfügbarkeit und unterstützte Vorgänge hängen vom Modell ab.
+
+Ein API-Schlüssel allein bedeutet nicht, dass Abrechnung und Modellzugriff freigeschaltet sind. Scheitert eine Anfrage, prüfen Sie zuerst beides im Anbieterkonto. Verbindungstests, Linux-Schlüsselringe und weitere Optionen erklärt [KI-Anbieter und Modelle](providers.md).
+
+Bei KI-Anfragen werden der benötigte Text und Kontext an Ihren Anbieter gesendet, obwohl Ihre Artikel lokal liegen. Lesen Sie den Hinweis im Eingabefeld, bevor Sie vertrauliche Texte senden. Während Sie Einrichtungsprobleme klären, können Sie weiterschreiben.
 
 ## Eine gezielte Überarbeitung anfordern {#ask-for-one-focused-revision}
 

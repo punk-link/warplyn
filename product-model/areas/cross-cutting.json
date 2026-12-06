@@ -10,7 +10,10 @@
             "owners": ["site/index.html", "site/workspace-screenshot.mjs", "site/workspace-screenshot.css", "site/landing-editorial.css", "site/plans.html", "site/landing-locales", "site/plans-locales", "site/language-menu.mjs", "site/localize-landing-page.mjs", "site/landing-languages-plugin.mjs", "site/user-docs/.vitepress/locales.mjs", "site/user-docs/.vitepress/locale-ui.json"],
             "contract": "Readers can select English, German, Spanish, French, Italian, Japanese, Korean, Polish, Brazilian Portuguese, Russian, or Simplified Chinese. Landing and plans pages have static localized content, accessible labels, metadata, canonical URLs, and alternate-language links. Each page has its own selector that preserves the current page. Both pages name the current page's interface language and ten more; the landing lists native names in a disclosure sharing FAQ styling and motion. Navigation among the landing page, plans, and documentation retains the selected language. The user-guide language menu preserves the current guide; sidebars and configurable documentation controls use translated labels. The landing editorial example presents the original claim, request, proposed wording, the Author's reasoned decision, explicit Apply action, and resulting Article Revision while retaining prior history. The example is static, illustrative, and needs no playback or interaction. Setup copy explains the provider API-key requirement.",
             "persistence": "Language selection is represented by the URL; no additional visitor preference is stored.",
-            "limitations": ["Translation completeness checks do not replace native-language review."]
+            "limitations": [
+                "Translation completeness checks do not replace native-language review.",
+                "All eleven landing locales demonstrate selective acceptance, explain free app and separate AI costs in the hero, and link to localized beginner AI setup. Personal guidance precedes general capabilities in the shared template."
+            ]
         },
         {
             "id": "cross-cutting.website-analytics",
