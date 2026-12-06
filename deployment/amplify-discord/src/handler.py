@@ -1,7 +1,7 @@
 import json
 import os
 from urllib.error import HTTPError, URLError
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 from urllib.request import Request, urlopen
 
 import boto3
@@ -9,6 +9,23 @@ import boto3
 
 amplify = boto3.client("amplify")
 secrets = boto3.client("secretsmanager")
+
+
+def get_webhook_url(secret_string):
+    try:
+        secret = json.loads(secret_string)
+    except json.JSONDecodeError:
+        secret = secret_string
+
+    if isinstance(secret, dict):
+        secret = secret.get("DISCORD_WEBHOOK_URL")
+    if not isinstance(secret, str):
+        raise ValueError("Webhook secret must contain a Discord webhook URL.")
+
+    url = urlsplit(secret)
+    if url.scheme != "https" or url.hostname not in {"discord.com", "discordapp.com"} or not url.path.startswith("/api/webhooks/"):
+        raise ValueError("Webhook secret must contain a Discord webhook URL.")
+    return secret
 
 
 def handler(event, _context):
@@ -19,22 +36,27 @@ def handler(event, _context):
     status = detail["jobStatus"]
     job = amplify.get_job(appId=app_id, branchName=branch, jobId=job_id)["job"]["summary"]
     commit_id = job.get("commitId") or "Unavailable"
+    commit_subject = (job.get("commitMessage") or "No commit message provided.").splitlines()[0][:500]
     region = event["region"]
+    status_label = "succeeded" if status == "SUCCEED" else "failed"
     build_url = (
         f"https://{region}.console.aws.amazon.com/amplify/home?region={region}"
         f"#/{app_id}/{quote(branch, safe='')}/{job_id}"
     )
-    webhook_url = secrets.get_secret_value(SecretId=os.environ["WEBHOOK_SECRET_ARN"])["SecretString"]
+    commit_url = f"https://github.com/punk-link/warplyn/commit/{quote(commit_id, safe='')}"
+    webhook_secret = secrets.get_secret_value(SecretId=os.environ["WEBHOOK_SECRET_ARN"])["SecretString"]
+    webhook_url = get_webhook_url(webhook_secret)
     payload = {
         "username": os.environ["WEBHOOK_USERNAME"],
         "avatar_url": os.environ["WEBHOOK_AVATAR_URL"],
         "allowed_mentions": {"parse": []},
         "embeds": [{
-            "title": f"Amplify deployment {status.lower()}",
+            "title": f"Warplyn landing deployment {status_label}",
             "url": build_url,
+            "description": commit_subject,
             "fields": [
                 {"name": "Branch", "value": branch, "inline": True},
-                {"name": "Commit", "value": commit_id, "inline": True},
+                {"name": "Commit", "value": f"[View {commit_id[:7]}]({commit_url})", "inline": True},
                 {"name": "Build", "value": f"[Open build {job_id}]({build_url})"},
             ],
         }],
@@ -42,7 +64,7 @@ def handler(event, _context):
     request = Request(
         webhook_url,
         data=json.dumps(payload).encode("utf-8"),
-        headers={"content-type": "application/json"},
+        headers={"content-type": "application/json", "User-Agent": "DiscordBot (https://github.com/punk-link/warplyn, 1.0)"},
         method="POST",
     )
     try:

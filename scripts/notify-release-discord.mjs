@@ -21,7 +21,10 @@ export async function notifyRelease(tag, webhookUrl, run = execFileSync, send = 
     const release = JSON.parse(run("gh", ["release", "view", tag, "--json", "body,url"], { encoding: "utf8" }));
     const response = await send(webhookUrl, {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: {
+            "content-type": "application/json",
+            "user-agent": "DiscordBot (https://github.com/punk-link/warplyn, 1.0)",
+        },
         body: JSON.stringify(createReleasePayload(release, tag)),
     });
     if (!response.ok)

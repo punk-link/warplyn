@@ -16,6 +16,8 @@ In the [AWS Secrets Manager console](https://console.aws.amazon.com/secretsmanag
 4. Name the secret `warplyn/discord/webhook`, choose **Next**, then **Store**.
 5. Open the new secret and copy its **Secret ARN**. You will pass the ARN to the deploy command; the URL itself stays in Secrets Manager.
 
+If you save the secret as a JSON key/value instead, name the key `DISCORD_WEBHOOK_URL`.
+
 ## 3. Install and sign in to AWS tools
 
 Install [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) and the [AWS SAM CLI for Windows](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html). Open PowerShell at the Warplyn repository root.
@@ -40,9 +42,9 @@ The identity needs permission to create CloudFormation, Lambda, EventBridge, and
 Fill in the three values below from steps 1–2. Run the command from the repository root; use the Amplify app’s region.
 
 ```powershell
-$AmplifyAppId = "d123example"
-$DiscordWebhookSecretArn = "arn:aws:secretsmanager:us-east-1:123456789012:secret:warplyn/discord/webhook-AbCdEf"
-$AwsRegion = "us-east-1"
+$AmplifyAppId = "<YOUR_AMPLIFY_APP_ID>"
+$DiscordWebhookSecretArn = "<YOUR_SECRET_ARN>"
+$AwsRegion = "<YOUR_AMPLIFY_REGION>"
 
 sam deploy `
   --template-file deployment/amplify-discord/template.yaml `
