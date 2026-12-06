@@ -1,0 +1,58 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Send Amplify deployment success and failure notifications to Discord.
+
+Parameters:
+  AmplifyAppId:
+    Type: String
+    Description: Amplify app ID to monitor.
+  DiscordWebhookSecretArn:
+    Type: String
+    Description: ARN of a Secrets Manager secret whose SecretString is the Discord webhook URL.
+  WebhookUsername:
+    Type: String
+    Default: Warplyn Deployments
+  WebhookAvatarUrl:
+    Type: String
+    Default: https://github.com/punk-link.png
+
+Globals:
+  Function:
+    Runtime: python3.13
+    Timeout: 15
+    MemorySize: 128
+
+Resources:
+  AmplifyDiscordNotifier:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: handler.handler
+      Environment:
+        Variables:
+          WEBHOOK_SECRET_ARN: !Ref DiscordWebhookSecretArn
+          WEBHOOK_USERNAME: !Ref WebhookUsername
+          WEBHOOK_AVATAR_URL: !Ref WebhookAvatarUrl
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: amplify:GetJob
+              Resource: !Sub arn:${AWS::Partition}:amplify:${AWS::Region}:${AWS::AccountId}:apps/${AmplifyAppId}/branches/*/jobs/*
+            - Effect: Allow
+              Action: secretsmanager:GetSecretValue
+              Resource: !Ref DiscordWebhookSecretArn
+      Events:
+        DeploymentStatus:
+          Type: EventBridgeRule
+          Properties:
+            Pattern:
+              source:
+                - aws.amplify
+              detail-type:
+                - Amplify Deployment Status Change
+              detail:
+                appId:
+                  - !Ref AmplifyAppId
+                jobStatus:
+                  - SUCCEED
+                  - FAILED

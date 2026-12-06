@@ -40,6 +40,13 @@ jobs:
                   GH_TOKEN: ${{ github.token }}
                   RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
               run: node scripts/finalize-release.mjs "$RELEASE_TAG"
+            - name: Notify Discord
+              if: success()
+              continue-on-error: true
+              env:
+                  DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+                  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+              run: node scripts/notify-release-discord.mjs "$RELEASE_TAG"
 
     verify-windows:
         if: github.event_name == 'pull_request'
