@@ -1,6 +1,6 @@
 import type { KeyboardEvent, ReactNode } from "react";
 import type { KeyBindingOverrides } from "@skladno/shared";
-import { ActivityIndicator, Tab, TabList } from "../../ui/primitives.js";
+import { Tab, TabList } from "../../ui/primitives.js";
 import { useIntl } from "react-intl";
 import { getShortcutHint } from "../../key-bindings/shortcut-hint.js";
 import { workspaceViewDefinitions, type WorkspaceView } from "../workspace-views.js";
@@ -79,11 +79,11 @@ export function WorkspaceTabBar({ view, setView, badges = {}, shortcutOverrides 
                     onClick={() => setView(item.id)}
                     onKeyDown={(event) => handleKeyDown(event, index)}>
                     {label}
-                    {badge?.tone === "warning" && <ActivityIndicator size="small" tone="warning" className="ml-1.5" />}
-                    {badge && badge.tone !== "warning" && (
+                    {badge && (
                         <span
                             aria-hidden="true"
-                            className={indicatorClassName}>
+                            className={indicatorClassName}
+                            title={badge.accessibleLabel}>
                             {badge.display !== "dot" && badge.label}
                         </span>
                     )}

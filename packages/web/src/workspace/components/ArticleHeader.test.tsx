@@ -30,6 +30,7 @@ it("shows archive status beside the title and removes it after unarchiving", () 
     );
     const { rerender } = render(header(true));
     expect(screen.getByText("Archived")).toBeTruthy();
+    fireEvent.click(screen.getByText("More Article actions"));
     expect(screen.getByRole("button", { name: "Unarchive Article" })).toBeTruthy();
     rerender(header(false));
     expect(screen.queryByText("Archived")).toBeNull();

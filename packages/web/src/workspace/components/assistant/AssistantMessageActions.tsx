@@ -1,8 +1,7 @@
 import { BUILT_IN_SKILL, type AssistantMessage } from "@skladno/shared";
 import { useState } from "react";
 import { useIntl } from "react-intl";
-import { Button, IconButton } from "../../../ui/primitives.js";
-import { ArticleIcon, FolderIcon, UpdateIcon } from "../../../ui/icons.js";
+import { Button } from "../../../ui/primitives.js";
 
 type AssistantView = "proposal" | "fact-check" | "style-profile" | "translations";
 type AssistantViewHandler = (view: AssistantView) => void;
@@ -72,33 +71,21 @@ export function AssistantMessageActions({ message,
     if (!Object.values(available).some(Boolean) && !message.appliedEdit)
         return null;
 
-    return <div className="mt-2 flex shrink-0 gap-1">
+    return <div className="mt-2 flex shrink-0 flex-wrap gap-1">
         {available.review && view && openView && (
-            <IconButton
-                className="!size-6"
-                variant="secondary"
-                label={earlierSuggestion && view === "proposal" ? intl.formatMessage({ id: "views.earlierSuggestion" }) : getViewLabel(view, intl)}
-                title={earlierSuggestion && view === "proposal" ? intl.formatMessage({ id: "views.earlierSuggestion" }) : getViewLabel(view, intl)}
-                onClick={() => openView?.(view)}><ArticleIcon className="size-3" />
-            </IconButton>
+            <Button compact variant="quiet" onClick={() => openView?.(view)}>
+                {earlierSuggestion && view === "proposal" ? intl.formatMessage({ id: "views.earlierSuggestion" }) : getViewLabel(view, intl)}
+            </Button>
         )}
         {available.folder && message.requestId && (
-            <IconButton
-                className="!size-6"
-                variant="secondary"
-                label={intl.formatMessage({ id: "assistant.openSkillFolder" })}
-                title={intl.formatMessage({ id: "assistant.openSkillFolder" })}
-                onClick={() => openSkillFolder?.(message.requestId!)}><FolderIcon className="size-3" />
-            </IconButton>
+            <Button compact variant="quiet" onClick={() => openSkillFolder?.(message.requestId!)}>
+                {intl.formatMessage({ id: "assistant.openSkillFolder" })}
+            </Button>
         )}
         {available.retry && message.requestId && (
-            <IconButton
-                className="!size-6"
-                variant="secondary"
-                label={intl.formatMessage({ id: "assistant.retry" })}
-                title={intl.formatMessage({ id: "assistant.retry" })}
-                onClick={() => onRetry?.(message.requestId!)}><UpdateIcon className="size-3" />
-            </IconButton>
+            <Button compact variant="quiet" onClick={() => onRetry?.(message.requestId!)}>
+                {intl.formatMessage({ id: "assistant.retry" })}
+            </Button>
         )}
         {available.apply && applyEdit && <AssistantApplyButton message={message} applyEdit={applyEdit} intl={intl} />}
         {message.appliedEdit && <span className="text-xs text-muted" role="status">{intl.formatMessage({ id: "assistant.appliedEdit" })}</span>}

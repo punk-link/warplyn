@@ -15,7 +15,7 @@ export const workspaceMessages = {
     "workspace.badges.overLimit": "제한 초과",
     "workspace.badges.ready": "준비됨",
     "workspace.badges.review": "검토",
-    "workspace.badges.stale": "오래됨",
+    "workspace.badges.stale": "최신이 아님",
     "workspace.createArticleFailed": "글을 만들지 못했습니다. 다시 시도하세요.",
     "workspace.createTranslationFailed": "번역 글을 만들지 못했습니다. 원본 글은 변경되지 않았습니다. 다시 시도하세요.",
     "workspace.deleteArticleFailed": "글을 삭제하지 못했습니다. 글은 그대로 남아 있습니다. 다시 시도하세요.",

@@ -89,6 +89,7 @@ export function isTimeZonePreference(value: unknown): value is TimeZonePreferenc
 export interface GeneralSettings {
     animationsEnabled: boolean;
     showExecutionProgress: boolean;
+    showProposalDiffStripes: boolean;
     theme: ThemePreference;
     interfaceLocale: InterfaceLocale;
     dateFormat: DateFormatPreference;
@@ -213,6 +214,7 @@ export const defaultGeneralSettings: GeneralSettings = {
     defaultAssistantEditMode: "review",
     assistantRequestTimeoutMinutes: 2,
     showExecutionProgress: true,
+    showProposalDiffStripes: false,
     defaultArticleLanguage: "en",
     defaultTranslationLanguages: [],
 };

@@ -25,7 +25,7 @@ export const settingsMessages = {
         "ovimento ridotto restano applicate."
     ),
     "settings.apiKey": "Chiave API",
-    "settings.apiKeyHint": "Incolla la chiave del tuo provider IA.",
+    "settings.apiKeyHint": "Incolla la chiave del provider IA, aggiorna l’elenco dei modelli e scegli quello predefinito.",
     "settings.apiKeyPlaceholder": "Incolla la chiave API",
     "settings.appModel": "Modello dell'app",
     "settings.appModelHint": "Usato per funzioni di Warplyn come riepiloghi e titoli. Se non impostato, Warplyn usa il modello predefinito.",
@@ -156,6 +156,8 @@ export const settingsMessages = {
     "settings.provider.opencode": "OpenCode Zen",
     "settings.provider.xai": "xAI Grok",
     "settings.providerHint": "Scegli il servizio che ha emesso questa chiave API.",
+    "settings.proposalDiffStripes": "Modifiche proposte a righe",
+    "settings.proposalDiffStripesHint": "Usa motivi diagonali per distinguere il testo originale da quello proposto.",
     "settings.providerLimitations": (
         "Le operazioni editoriali disponibili dipendono dal modello selezionato. Verifica dei fatti con fonti" +
         ", output strutturato e controlli di ragionamento potrebbero non essere disponibili."

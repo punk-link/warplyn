@@ -4,8 +4,7 @@ import { Button, Dialog, IconButton } from "./ui/primitives.js";
 import { CloseIcon } from "./ui/icons.js";
 
 
-export function QuickStartDialog({ hasUsableAiConnection, close, openModelSettings, startWriting }: {
-    hasUsableAiConnection: boolean;
+export function QuickStartDialog({ close, openModelSettings, startWriting }: {
     close: () => void;
     openModelSettings: () => void;
     startWriting: () => void;
@@ -69,16 +68,11 @@ export function QuickStartDialog({ hasUsableAiConnection, close, openModelSettin
                 <strong>{intl.formatMessage({ id: "quickStart.assistant.title" })}</strong>
                 <p className="mt-1 text-muted">{intl.formatMessage({ id: "quickStart.assistant.description" })}</p>
             </li>
-            <li>
-                <strong>{intl.formatMessage({ id: "quickStart.modelKey.title" })}</strong>
-                <p className="mt-1 text-muted">{intl.formatMessage({ id: "quickStart.modelKey.description" })}</p>
-            </li>
         </ol>
         <div className="mt-5 flex flex-wrap justify-end gap-2">
             <Button variant="secondary" onClick={close}>{intl.formatMessage({ id: "quickStart.skip" })}</Button>
-            {hasUsableAiConnection
-                ? <Button ref={primaryAction} onClick={startWriting}>{intl.formatMessage({ id: "quickStart.startWriting" })}</Button>
-                : <Button ref={primaryAction} onClick={addModelKey}>{intl.formatMessage({ id: "quickStart.addModelKey" })}</Button>}
+            <Button ref={primaryAction} onClick={startWriting}>{intl.formatMessage({ id: "quickStart.startWriting" })}</Button>
+            <Button variant="secondary" onClick={addModelKey}>{intl.formatMessage({ id: "quickStart.addModelKey" })}</Button>
         </div>
     </Dialog>;
 }

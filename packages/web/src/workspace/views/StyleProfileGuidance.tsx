@@ -26,20 +26,12 @@ export function StyleProfileGuidance({ data, actions }: { data: StyleProfileGuid
     const { pendingAction, rules, savedRules, articleRules, savedArticleRules } = data;
     const { setRules, setArticleRules, onSaveRules, onSaveArticleRules, getRuleStatus } = actions;
     const intl = useIntl();
-    const unsaved = rules !== savedRules || articleRules !== savedArticleRules;
-    let status: MessageId = "styleProfile.rulesNone";
-    if (unsaved)
-        status = "styleProfile.rulesUnsaved";
-    else if (rules.trim() || articleRules.trim())
-        status = "styleProfile.rulesApplied";
-
     return (
         <section className="mb-7">
             <h2 className="mb-3 text-base font-semibold">{intl.formatMessage({ id: "styleProfile.manualRules" })}</h2>
             <p id="alternative-style-guidance" className="mb-3 text-xs text-muted">
                 {intl.formatMessage({ id: "alternatives.styleGuidance" })}
             </p>
-            <p className="mb-3 text-xs text-muted" role="status">{intl.formatMessage({ id: status })}</p>
             <label className="field-label mb-2" htmlFor="style-profile-global-rules">
                 {intl.formatMessage({ id: "styleProfile.rules" })}
             </label>
@@ -47,7 +39,7 @@ export function StyleProfileGuidance({ data, actions }: { data: StyleProfileGuid
                 id="style-profile-global-rules"
                 aria-describedby="alternative-style-guidance"
                 aria-label={intl.formatMessage({ id: "styleProfile.rules" })}
-                className="min-h-36"
+                className="min-h-24"
                 placeholder={intl.formatMessage({ id: "styleProfile.rules" })}
                 value={rules}
                 onChange={(event) => setRules(event.target.value)}
@@ -72,7 +64,7 @@ export function StyleProfileGuidance({ data, actions }: { data: StyleProfileGuid
                 <TextareaField
                     id="style-profile-article-rules"
                     aria-label={intl.formatMessage({ id: "styleProfile.articleRules" })}
-                    className="min-h-28"
+                    className="min-h-20"
                     placeholder={intl.formatMessage({ id: "styleProfile.articleRules" })}
                     value={articleRules}
                     onChange={(event) => setArticleRules(event.target.value)}

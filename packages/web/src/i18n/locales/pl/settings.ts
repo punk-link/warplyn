@@ -25,7 +25,7 @@ export const settingsMessages = {
         "dal respektowane."
     ),
     "settings.apiKey": "Klucz API",
-    "settings.apiKeyHint": "Wklej klucz od dostawcy AI.",
+    "settings.apiKeyHint": "Wklej klucz dostawcy AI, odśwież listę modeli i wybierz model domyślny.",
     "settings.apiKeyPlaceholder": "Wklej klucz API",
     "settings.appModel": "Model aplikacji",
     "settings.appModelHint": "Używany do funkcji Warplyn, takich jak podsumowania i tytuły. Jeśli nie jest ustawiony, Warplyn używa modelu domyślnego.",
@@ -155,6 +155,8 @@ export const settingsMessages = {
     "settings.provider.opencode": "OpenCode Zen",
     "settings.provider.xai": "xAI Grok",
     "settings.providerHint": "Wybierz usługę, która wydała ten klucz API.",
+    "settings.proposalDiffStripes": "Pasiate zmiany w propozycji",
+    "settings.proposalDiffStripesHint": "Używaj ukośnych wzorów, aby odróżnić tekst oryginalny od proponowanego.",
     "settings.providerLimitations": (
         "Dostępne działania redakcyjne zależą od wybranego modelu. Weryfikacja faktów ze źródłami, dane strukturalne i " +
         "ustawienia rozumowania mogą być niedostępne."

@@ -24,6 +24,7 @@ export const articleHeaderMessages = {
     "articleHeader.focusMode": "集中モード",
     "articleHeader.leaveFocusMode": "集中モードを終了",
     "articleHeader.metadata": "記事の背景情報",
+    "articleHeader.moreActions": "その他の記事操作",
     "articleHeader.narrative": "本文の下書き",
     "articleHeader.rename": "記事の名前を変更：{articleTitle}",
     "articleHeader.saveRevision": "バージョンを保存",

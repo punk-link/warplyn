@@ -13,6 +13,7 @@ test("selected archived Article stays visible after selection and reload", async
     await page.getByRole("button", { name: renameArticlePattern }).click();
     await page.getByRole("textbox", { name: "Article title", exact: true }).fill("Archived fixture Article");
     await page.getByRole("textbox", { name: "Article title", exact: true }).press("Enter");
+    await page.getByText("More Article actions", { exact: true }).click();
     await page.getByRole("button", { name: "Archive Article", exact: true }).click();
     const archivedPattern = /^Archived \(/;
     const archive = page.getByRole("button", { name: archivedPattern });
@@ -28,6 +29,7 @@ test("selected archived Article stays visible after selection and reload", async
     await expect(row).toHaveAttribute("aria-current", "page");
     await archive.click();
     await expect(row).toBeVisible();
+    await page.getByText("More Article actions", { exact: true }).click();
     await page.getByRole("button", { name: "Unarchive Article", exact: true }).click();
     await expect(page.locator('[data-focus-area="article-header"]').getByText("Archived", { exact: true })).toHaveCount(0);
     await expect(row).toBeVisible();

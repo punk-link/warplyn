@@ -28,6 +28,7 @@ export const articleHeaderMessages = {
     "articleHeader.focusMode": "Mode concentration",
     "articleHeader.leaveFocusMode": "Quitter le mode concentration",
     "articleHeader.metadata": "Contexte de l’article",
+    "articleHeader.moreActions": "Autres actions sur l’article",
     "articleHeader.narrative": "Brouillon rédigé",
     "articleHeader.rename": "Renommer l’article : {articleTitle}",
     "articleHeader.saveRevision": "Enregistrer une version",

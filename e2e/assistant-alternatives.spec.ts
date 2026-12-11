@@ -25,10 +25,7 @@ test("chat reviews and applies alternatives inside the reply above its metadata"
     await choice.check();
     const use = assistant.getByRole("button", { name: "Use selected", exact: true }).first();
     const reply = use.locator("xpath=ancestor::article");
-    expect(await use.evaluate((button) => {
-        const time = button.closest("article")?.querySelector("time");
-        return Boolean(time && (button.compareDocumentPosition(time) & Node.DOCUMENT_POSITION_FOLLOWING));
-    })).toBe(true);
+    expect(await use.evaluate((button) => button.closest("article")?.querySelector("time"))).toBeNull();
     await use.click();
     await expect(reply).toBeVisible();
     await expect(editor).toContainText("A grounded alternative");

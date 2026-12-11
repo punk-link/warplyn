@@ -1,7 +1,7 @@
 
 
 export const quickStartMessages = {
-    "quickStart.addModelKey": "Add model key",
+    "quickStart.addModelKey": "Set up Assistant",
     "quickStart.assistant.description": (
         "Use the right panel for edits, reviews, translations, and fact checks. AI changes remain Proposals until you a" +
         "ccept them, and Findings remain advisory."

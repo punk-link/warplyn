@@ -25,7 +25,7 @@ export const settingsMessages = {
         " reducido del dispositivo."
     ),
     "settings.apiKey": "Clave de API",
-    "settings.apiKeyHint": "Pega la clave de tu proveedor de IA.",
+    "settings.apiKeyHint": "Pega la clave de tu proveedor de IA, actualiza la lista de modelos y elige uno predeterminado.",
     "settings.apiKeyPlaceholder": "Pega tu clave de API",
     "settings.appModel": "Modelo de la aplicación",
     "settings.appModelHint": "Se usa para funciones de Warplyn como resúmenes y títulos. Si no se establece, Warplyn usa el modelo predeterminado.",
@@ -156,6 +156,8 @@ export const settingsMessages = {
     "settings.provider.opencode": "OpenCode Zen",
     "settings.provider.xai": "xAI Grok",
     "settings.providerHint": "Elige el servicio que emitió esta clave de API.",
+    "settings.proposalDiffStripes": "Cambios propuestos con rayas",
+    "settings.proposalDiffStripesHint": "Usa patrones diagonales para distinguir el texto original del propuesto.",
     "settings.providerLimitations": (
         "Las operaciones editoriales disponibles dependen del modelo seleccionado. Puede que no estén disponi" +
         "bles la verificación de datos con fuentes, la salida estructurada o los controles de razonamiento."

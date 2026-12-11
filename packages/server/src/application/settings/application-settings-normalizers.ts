@@ -19,6 +19,7 @@ function hasInvalidGeneralPreferences(candidate: Partial<GeneralSettings>): bool
     return (candidate.theme !== undefined && !isThemePreference(candidate.theme)) ||
         (candidate.animationsEnabled !== undefined && typeof candidate.animationsEnabled !== "boolean") ||
         (candidate.showExecutionProgress !== undefined && typeof candidate.showExecutionProgress !== "boolean") ||
+        (candidate.showProposalDiffStripes !== undefined && typeof candidate.showProposalDiffStripes !== "boolean") ||
         (candidate.dateFormat !== undefined && !isDateFormatPreference(candidate.dateFormat)) ||
         (candidate.timeFormat !== undefined && !isTimeFormatPreference(candidate.timeFormat)) ||
         (candidate.timeZone !== undefined && !isTimeZonePreference(candidate.timeZone)) ||
@@ -67,6 +68,7 @@ export function prepareGeneralSettings(value: unknown, rejectInvalidPreferences 
         ...normalizeGeneralPreferences(candidate),
         animationsEnabled: typeof candidate.animationsEnabled === "boolean" ? candidate.animationsEnabled : true,
         showExecutionProgress: typeof candidate.showExecutionProgress === "boolean" ? candidate.showExecutionProgress : true,
+        showProposalDiffStripes: typeof candidate.showProposalDiffStripes === "boolean" ? candidate.showProposalDiffStripes : false,
         defaultTranslationLanguages: normalizeTranslationLanguages(candidate),
     });
 }

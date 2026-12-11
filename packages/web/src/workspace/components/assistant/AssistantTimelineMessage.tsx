@@ -184,6 +184,9 @@ function AssistantMessageMetadata({ message, dateTime, skillId, skillNames, intl
     const skillUsedLabel = skillId ? intl.formatMessage({ id: "assistant.skillUsed" }) : undefined;
     const skillTitle = skillId ? getSkillLabel(skillId, skillNames) : undefined;
 
+    if (message.status === "completed")
+        return skillUsedLabel ? <p className="mt-1 text-xs text-muted" title={skillTitle}>{skillUsedLabel}</p> : null;
+
     return <div className={`${compact ? "mt-0" : "mt-2"} flex items-center gap-2`}>
         <p className="flex min-w-0 flex-wrap items-center gap-1 text-xs text-muted">
             <StatusIcon className="size-3" tone={getStatusTone(message.status)} />

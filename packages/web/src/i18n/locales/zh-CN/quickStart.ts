@@ -2,7 +2,7 @@ import type { MessageId } from "../../messages.js";
 
 
 export const quickStartMessages = {
-    "quickStart.addModelKey": "添加模型密钥",
+    "quickStart.addModelKey": "设置 Assistant",
     "quickStart.assistant.description": "使用右侧面板进行编辑、审查、翻译和事实核查。AI更改在您接受前始终为提案，审查意见仅供参考。",
     "quickStart.assistant.title": "向写作助理提出请求。",
     "quickStart.close": "关闭快速入门",

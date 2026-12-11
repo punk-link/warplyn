@@ -187,9 +187,8 @@ test("Shorten text stays a Proposal until acceptance and survives reload", async
     await expect(page.getByRole("textbox", { name: "Article draft" })).toContainText("It is important to note");
     await page.getByRole("button", { name: "Resume review" }).click();
     const proposed = page.getByRole("textbox", { name: "Proposed text for change 1" });
-    const diffBackgroundPattern = /repeating-linear-gradient/;
     for (const panel of [page.locator("del").first(), page.locator("ins").first()])
-        await expect(panel).toHaveCSS("background-image", diffBackgroundPattern);
+        await expect(panel).toHaveCSS("background-image", "none");
 
     await expect(proposed).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     await expect(proposed).toHaveCSS("border-top-width", "0px");

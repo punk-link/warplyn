@@ -28,7 +28,7 @@ export const settingsMessages = {
         " von Bewegungen gilt weiterhin."
     ),
     "settings.apiKey": "API-Schlüssel",
-    "settings.apiKeyHint": "Fügen Sie den Schlüssel Ihres KI-Anbieters ein.",
+    "settings.apiKeyHint": "Fügen Sie den Schlüssel Ihres KI-Anbieters ein, aktualisieren Sie anschließend die Modellliste und wählen Sie ein Standardmodell.",
     "settings.apiKeyPlaceholder": "API-Schlüssel einfügen",
     "settings.appModel": "Anwendungsmodell",
     "settings.appModelHint": (
@@ -183,6 +183,8 @@ export const settingsMessages = {
     "settings.provider.opencode": "OpenCode Zen",
     "settings.provider.xai": "xAI Grok",
     "settings.providerHint": "Wählen Sie den Dienst, der diesen API-Schlüssel ausgestellt hat.",
+    "settings.proposalDiffStripes": "Gestreifte Änderungsvorschläge",
+    "settings.proposalDiffStripesHint": "Diagonale Muster unterscheiden ursprünglichen und vorgeschlagenen Text.",
     "settings.providerLimitations": (
         "Die verfügbaren redaktionellen Vorgänge hängen vom ausgewählten Modell ab. Quellenbasierte Faktenprü" +
         "fung, strukturierte Ausgaben und Denksteuerung sind möglicherweise nicht verfügbar."

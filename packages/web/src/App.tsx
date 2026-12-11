@@ -137,7 +137,6 @@ export function App({ client = defaultClient }: { client?: EditorialWorkspaceCli
             />
             {quickStartOpen && quickStartConnectionReady !== undefined && (
                 <QuickStartDialog
-                    hasUsableAiConnection={quickStartConnectionReady}
                     close={closeQuickStart}
                     openModelSettings={openModelSettings}
                     startWriting={startWriting} />

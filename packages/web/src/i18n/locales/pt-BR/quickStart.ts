@@ -2,7 +2,7 @@ import type { MessageId } from "../../messages.js";
 
 
 export const quickStartMessages = {
-    "quickStart.addModelKey": "Adicionar chave de modelo",
+    "quickStart.addModelKey": "Configurar o Assistente",
     "quickStart.assistant.description": (
         "Use o painel direito para edições, revisões, traduções e verificações de fatos. As alterações de IA " +
         "permanecem propostas até que você as aceite, e os apontamentos permanecem consultivos."

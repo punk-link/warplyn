@@ -120,7 +120,7 @@ export function AssistantComposer({ state, picker, actions, editorNotes = [] }: 
                         aria-label={intl.formatMessage({ id: "assistant.guidance" })}
                         aria-controls={quickActionsOpen ? "assistant-skill-picker" : undefined}
                         className={("min-h-11 whitespace-pre-wrap text-sm leading-5 text-ink outline-none focus-visible:outline focus-visible:outline-brand " +
-                        "empty:before:content-[attr(data-placeholder)] empty:before:text-ink/45")}
+                        "empty:before:content-[attr(data-placeholder)] empty:before:text-muted")}
                         data-placeholder={!guidance && !selectedSkill ? intl.formatMessage({ id: "assistant.guidancePlaceholder" }) : undefined}
                         onKeyDown={onKeyDown} />} placeholder={null} ErrorBoundary={LexicalErrorBoundary} />
                     <HistoryPlugin />

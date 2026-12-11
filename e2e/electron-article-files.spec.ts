@@ -47,16 +47,16 @@ async function dismissNotifications(page: Page): Promise<void> {
 
 
 async function saveArticleToFile(page: Page): Promise<void> {
-    await expect(page.getByRole("button", { name: "Load from file", exact: true })).toBeEnabled();
     await dismissNotifications(page);
-    await page.locator("[data-focus-area=article-header]").getByRole("button", { name: "Save to file" }).click();
+    await page.locator("[data-focus-area=article-header]").getByText("More Article actions", { exact: true }).click();
+    await page.getByRole("button", { name: "Save to file…", exact: true }).click();
 }
 
 
 async function loadArticleFromFile(page: Page): Promise<void> {
-    await expect(page.getByRole("button", { name: "Load from file", exact: true })).toBeEnabled();
     await dismissNotifications(page);
-    await page.getByRole("button", { name: "Load from file" }).click();
+    await page.locator("[data-focus-area=article-header]").getByText("More Article actions", { exact: true }).click();
+    await page.getByRole("button", { name: "Load from file…", exact: true }).click();
 }
 
 
@@ -86,9 +86,10 @@ test("native Markdown dialogs round trip whole Articles and Revisions through th
         await page.getByRole("menuitem", { name: "Load from file…" }).click();
         await expect(page.getByRole("button", { name: "Rename article: Native café 🙂" })).toBeVisible();
         await editor.fill("New Draft");
+        await expect(editor).toContainText("New Draft");
         await page.locator("[data-workspace-panel=article-library] [aria-current=page]").click({ button: "right" });
         await page.getByRole("menuitem", { name: "Save to file…" }).click();
-        await expect(page.getByRole("button", { name: "Load from file", exact: true })).toBeEnabled();
+        await expect(page.locator("[data-focus-area=article-header] summary")).toBeVisible();
         expect(await readFile(target, "utf8")).toBe("# New Draft");
         await page.getByRole("tab", { name: "Revisions" }).click();
         const saveRevision = page.getByRole("region", { name: "Saved Article content" }).getByRole("button", { name: "Save to file", exact: true });
@@ -103,7 +104,7 @@ test("native Markdown dialogs round trip whole Articles and Revisions through th
             const formatPath = join(root, `roundtrip.${format}`);
             await chooseNativePaths(app, source, formatPath);
             await loadArticleFromFile(page);
-            await expect(page.getByRole("button", { name: "Load from file" })).toBeEnabled();
+            await expect(page.locator("[data-focus-area=article-header]").getByText("More Article actions", { exact: true })).toBeVisible();
             await expect(editor).toContainText("const value = 34;");
             await saveArticleToFile(page);
             await expect.poll(async () => (await readFile(formatPath).catch(() => Buffer.alloc(0))).length).toBeGreaterThan(0);
@@ -114,17 +115,21 @@ test("native Markdown dialogs round trip whole Articles and Revisions through th
             await expect(review).toBeVisible({ timeout: 20_000 });
             await review.getByRole("button", { name: "Import", exact: true }).click();
             await expect(review).not.toBeVisible();
-            await expect(page.getByRole("button", { name: "Load from file" })).toBeEnabled();
+            await expect(page.locator("[data-focus-area=article-header]").getByText("More Article actions", { exact: true })).toBeVisible();
             await expect(editor).toContainText("const value = 34;");
             console.timeEnd(`native files: ${format} round trip`);
         }
 
         console.time("native files: cancellation and unreadable input");
-        await editor.fill("New Draft");
+        await editor.click();
+        await page.keyboard.press("Control+A");
+        await page.keyboard.type("New Draft");
+        await expect(editor).toContainText("New Draft");
+        await expect(page.getByRole("status", { name: "Draft saved" })).toBeVisible({ timeout: 10_000 });
         await chooseNativePaths(app, null, null);
         await loadArticleFromFile(page);
         await expect(editor).toContainText("New Draft");
-        await expect(page.getByRole("button", { name: "Load from file" })).toBeFocused();
+        await expect(page.locator("[data-focus-area=article-header] summary")).toBeFocused();
         await dismissNotifications(page);
 
         await chooseNativePaths(app, join(root, "missing.md"), target);
@@ -182,7 +187,7 @@ test("built file renderer imports DOCX and RTF in isolated workers", async () =>
             await expect(review).toBeVisible({ timeout: 20_000 });
             await expect(review.locator("ul ul")).toHaveCount(1);
             await review.getByRole("button", { name: "Import", exact: true }).click();
-            await expect(page.getByRole("button", { name: "Load from file" })).toBeEnabled();
+            await expect(page.locator("[data-focus-area=article-header]").getByText("More Article actions", { exact: true })).toBeVisible();
             await expect(editor).toContainText("Bold paragraph.");
         }
     } finally {

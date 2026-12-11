@@ -122,6 +122,7 @@ export function WorkspaceViewRouter({ content, actions, navigation }: { content:
                             typography: editorial.base?.typography,
                             edits: editorial.edits,
                             generating: editorial.state === "streaming",
+                            showProposalDiffStripes: generalSettings.showProposalDiffStripes,
                         }}
                         actions={{
                             setDecision: editorial.setDecision,

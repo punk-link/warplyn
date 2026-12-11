@@ -23,6 +23,7 @@ export const articleHeaderMessages = {
     "articleHeader.focusMode": "Focus mode",
     "articleHeader.leaveFocusMode": "Leave focus mode",
     "articleHeader.metadata": "Article context",
+    "articleHeader.moreActions": "More Article actions",
     "articleHeader.narrative": "Narrative draft",
     "articleHeader.rename": "Rename article: {articleTitle}",
     "articleHeader.saveRevision": "Save revision",

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { type Article, type KeyBindingOverrides, type UpdateArticleInput } from "@skladno/shared";
 import { Badge, Button, Dialog, Field, IconButton } from "../../ui/primitives.js";
-import { ArchiveIcon, DeleteIcon, FocusIcon, LeaveFocusIcon, SaveIcon, SaveFileIcon, LoadFileIcon } from "../../ui/icons.js";
+import { FocusIcon, LeaveFocusIcon, SaveIcon } from "../../ui/icons.js";
 import type { ArticleFilesState } from "../state/article-files-state.js";
 import { useIntl } from "react-intl";
 import type { Notifications } from "../../notifications/notifications.js";
@@ -36,7 +36,8 @@ function LocalizedArticleHeader({ article, secondaryAction, updateArticle, save,
     const displayTitle = article.title.trim() || intl.formatMessage({ id: "article.defaultTitle" });
     const [editingTitle, setEditingTitle] = useState(false);
     const [deleteConfirmationOpen, setDeleteConfirmationOpen] = useState(false);
-    const [fileFocusTarget, setFileFocusTarget] = useState<HTMLButtonElement>();
+    const moreActions = useRef<HTMLDetailsElement>(null);
+    const [fileFocusTarget, setFileFocusTarget] = useState<HTMLElement>();
     const renameTimer = useRef<ReturnType<typeof setTimeout>>();
     const pendingTitle = useRef<string>();
     const selectedArticleId = useRef(article.id);
@@ -127,6 +128,12 @@ function LocalizedArticleHeader({ article, secondaryAction, updateArticle, save,
     }
 
 
+    function closeMoreActions() {
+        if (moreActions.current)
+            moreActions.current.open = false;
+    }
+
+
     return <header
         data-focus-area="article-header"
         onKeyDown={handleHeaderKeyDown}
@@ -178,49 +185,62 @@ function LocalizedArticleHeader({ article, secondaryAction, updateArticle, save,
                     onClick={() => void save().catch(() => undefined)}>
                     <SaveIcon className="size-4" />
                 </IconButton>
-                {files && <>
-                    <IconButton
-                        variant="quiet"
-                        label={intl.formatMessage({ id: "articleFiles.save" })}
-                        title={intl.formatMessage({ id: "articleFiles.menuSave" })}
-                        disabled={files.pending}
-                        onClick={(event) => {
-                            const trigger = event.currentTarget;
-                            void files.saveArticle().then(() => setFileFocusTarget(trigger));
-                        }}>
-                        <SaveFileIcon className="size-4" />
-                    </IconButton>
-                    <IconButton
-                        variant="quiet"
-                        label={intl.formatMessage({ id: "articleFiles.load" })}
-                        title={intl.formatMessage({ id: "articleFiles.menuLoad" })}
-                        disabled={files.pending}
-                        onClick={(event) => {
-                            const trigger = event.currentTarget;
-                            void files.loadArticle().then((loaded) => {
-                                if (!loaded)
-                                    setFileFocusTarget(trigger);
-                            });
-                        }}>
-                        <LoadFileIcon className="size-4" />
-                    </IconButton>
-                </>}
-                <span aria-hidden="true" className="h-5 border-l border-border" />
-                <IconButton
-                    variant="quiet"
-                    label={intl.formatMessage({ id: article.archived ? "articleHeader.unarchiveArticle" : "articleHeader.archiveArticle" })}
-                    title={intl.formatMessage({ id: article.archived ? "articleHeader.unarchiveArticle" : "articleHeader.archiveArticle" })}
-                    onClick={() => void archive()}>
-                    <ArchiveIcon className="size-4" />
-                </IconButton>
-                <IconButton
-                    variant="danger-quiet"
-                    label={intl.formatMessage({ id: "articleHeader.deleteArticle" })}
-                    title={intl.formatMessage({ id: "articleHeader.deleteArticle" })}
-                    onClick={() => setDeleteConfirmationOpen(true)}>
-                    <DeleteIcon className="size-4" />
-                </IconButton>
-                <span aria-hidden="true" className="h-5 border-l border-border" />
+                <details ref={moreActions} className="relative">
+                    <summary className={("inline-flex min-h-9 cursor-pointer list-none items-center rounded-control px-2 " +
+                        "text-xs font-semibold text-muted hover:bg-brand-soft hover:text-brand focus:outline-none " +
+                        "focus-visible:ring-2 focus-visible:ring-brand")}>
+                        {intl.formatMessage({ id: "articleHeader.moreActions" })}
+                    </summary>
+                    <div className="absolute right-0 z-10 mt-1 grid min-w-44 gap-1 rounded-panel border border-border bg-surface-raised p-1 shadow-raised">
+                        {files && <>
+                            <Button
+                                compact
+                                variant="quiet"
+                                className="w-full justify-start"
+                                disabled={files.pending}
+                                onClick={() => {
+                                    closeMoreActions();
+                                    void files.saveArticle().then(() => setFileFocusTarget(moreActions.current?.querySelector("summary") ?? undefined));
+                                }}>
+                                {intl.formatMessage({ id: "articleFiles.menuSave" })}
+                            </Button>
+                            <Button
+                                compact
+                                variant="quiet"
+                                className="w-full justify-start"
+                                disabled={files.pending}
+                                onClick={() => {
+                                    closeMoreActions();
+                                    void files.loadArticle().then((loaded) => {
+                                        if (!loaded)
+                                            setFileFocusTarget(moreActions.current?.querySelector("summary") ?? undefined);
+                                    });
+                                }}>
+                                {intl.formatMessage({ id: "articleFiles.menuLoad" })}
+                            </Button>
+                        </>}
+                        <Button
+                            compact
+                            variant="quiet"
+                            className="w-full justify-start"
+                            onClick={() => {
+                                closeMoreActions();
+                                void archive();
+                            }}>
+                            {intl.formatMessage({ id: article.archived ? "articleHeader.unarchiveArticle" : "articleHeader.archiveArticle" })}
+                        </Button>
+                        <Button
+                            compact
+                            variant="quiet"
+                            className="w-full justify-start"
+                            onClick={() => {
+                                closeMoreActions();
+                                setDeleteConfirmationOpen(true);
+                            }}>
+                            {intl.formatMessage({ id: "articleHeader.deleteArticle" })}
+                        </Button>
+                    </div>
+                </details>
                 <IconButton
                     variant="quiet"
                     label={intl.formatMessage({ id: focusMode ? "articleHeader.leaveFocusMode" : "articleHeader.focusMode" })}

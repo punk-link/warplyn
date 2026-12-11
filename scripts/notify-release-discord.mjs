@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
+
 export function createReleasePayload(release, tag) {
     const releaseNotes = release.body || "No release notes provided.";
     const description = releaseNotes.length > 3900 ? `${releaseNotes.slice(0, 3897)}...` : releaseNotes;
@@ -17,6 +18,7 @@ export function createReleasePayload(release, tag) {
     };
 }
 
+
 export async function notifyRelease(tag, webhookUrl, run = execFileSync, send = fetch) {
     const release = JSON.parse(run("gh", ["release", "view", tag, "--json", "body,url"], { encoding: "utf8" }));
     const response = await send(webhookUrl, {
@@ -30,6 +32,7 @@ export async function notifyRelease(tag, webhookUrl, run = execFileSync, send = 
     if (!response.ok)
         throw new Error(`Discord release notification failed with HTTP ${response.status}.`);
 }
+
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url)
     await notifyRelease(process.argv[2], process.env.DISCORD_WEBHOOK_URL);

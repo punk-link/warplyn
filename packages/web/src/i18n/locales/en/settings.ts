@@ -8,7 +8,10 @@ export const settingsMessages = {
     "settings.activeConnectionShort": "Active",
     "settings.addApiKey": "Add an API key",
     "settings.addApiKeyButton": "Add API key",
-    "settings.addApiKeyHint": "Warplyn verifies the key, then stores it in Windows Credential Manager. It is never displayed or saved in Warplyn data.",
+    "settings.addApiKeyHint": (
+        "Choose a provider, enter its API key, then refresh models and choose a default. Warplyn verifies the key and " +
+        "stores it in Windows Credential Manager; it is never displayed or saved in Warplyn data."
+    ),
     "settings.addConnection": "Add an AI connection",
     "settings.addConnectionButton": "Add connection",
     "settings.addCustomProfile": "Add custom profile",
@@ -18,7 +21,7 @@ export const settingsMessages = {
     "settings.animations": "Animations",
     "settings.animationsHint": "Animate indicators, Assistant messages, and interface effects. Device reduced-motion preferences still apply.",
     "settings.apiKey": "API key",
-    "settings.apiKeyHint": "Paste the key from your AI provider.",
+    "settings.apiKeyHint": "Paste the key from your AI provider, then refresh models and choose a default model.",
     "settings.apiKeyPlaceholder": "Paste your API key",
     "settings.appModel": "App model",
     "settings.appModelHint": "Used for Warplyn features such as summaries and titles. If unset, Warplyn uses the default model.",
@@ -145,6 +148,8 @@ export const settingsMessages = {
     "settings.provider.opencode": "OpenCode Zen",
     "settings.provider.xai": "xAI Grok",
     "settings.providerHint": "Choose the service that issued this API key.",
+    "settings.proposalDiffStripes": "Striped proposal changes",
+    "settings.proposalDiffStripesHint": "Use diagonal patterns in Original and Proposed text to distinguish changes.",
     "settings.providerLimitations": (
         "Available Editorial Operations depend on the selected model. Sourced fact checking, structured output, and rea" +
         "soning controls can be unavailable."

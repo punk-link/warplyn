@@ -101,6 +101,7 @@ for (const width of [1280, 760]) {
         const archivedTitlePattern = new RegExp(archivedTitle);
         const activeTitlePattern = new RegExp(activeTitle);
         await createAndNameArticle(page, archivedTitle);
+        await page.getByText("More Article actions", { exact: true }).click();
         await page.getByRole("button", { name: "Archive Article", exact: true }).click();
         await createAndNameArticle(page, activeTitle);
         const draft = page.getByRole("textbox", { name: "Article draft" });

@@ -25,7 +25,7 @@ export const settingsMessages = {
         "сохраняет приоритет."
     ),
     "settings.apiKey": "Ключ API",
-    "settings.apiKeyHint": "Вставьте ключ вашего провайдера ИИ.",
+    "settings.apiKeyHint": "Вставьте ключ провайдера ИИ, обновите список моделей и выберите модель по умолчанию.",
     "settings.apiKeyPlaceholder": "Вставьте ключ API",
     "settings.appModel": "Модель приложения",
     "settings.appModelHint": "Используется для функций Warplyn, например кратких описаний и названий. Если не выбрана, используется модель по умолчанию.",
@@ -152,6 +152,8 @@ export const settingsMessages = {
     "settings.provider.opencode": "OpenCode Zen",
     "settings.provider.xai": "xAI Grok",
     "settings.providerHint": "Выберите сервис, выдавший этот ключ API.",
+    "settings.proposalDiffStripes": "Полосатые изменения предложений",
+    "settings.proposalDiffStripesHint": "Диагональные узоры различают исходный и предложенный текст.",
     "settings.providerLimitations": (
         "Доступные редакторские операции зависят от выбранной модели. Проверка фактов по источникам, структур" +
         "ированный вывод и настройка рассуждений могут быть недоступны."

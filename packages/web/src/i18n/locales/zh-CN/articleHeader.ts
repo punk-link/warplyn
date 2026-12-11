@@ -23,6 +23,7 @@ export const articleHeaderMessages = {
     "articleHeader.focusMode": "专注模式",
     "articleHeader.leaveFocusMode": "退出专注模式",
     "articleHeader.metadata": "文章背景",
+    "articleHeader.moreActions": "更多文章操作",
     "articleHeader.narrative": "正文草稿",
     "articleHeader.rename": "重命名文章：{articleTitle}",
     "articleHeader.saveRevision": "保存版本",

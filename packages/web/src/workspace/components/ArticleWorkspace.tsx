@@ -63,7 +63,9 @@ export function createWorkspaceBadges(editorial: EditorialProposalState, intl: I
 
 function addProposalBadge(badges: Partial<Record<WorkspaceView, WorkspaceTabBadgeDescriptor>>, editorial: EditorialProposalState, staleLabel: string, reviewLabel: string) {
     if (editorial.review && !editorial.accepted)
-        badges.proposal = editorial.proposalStale ? { label: staleLabel, accessibleLabel: staleLabel, tone: "warning" } : { label: reviewLabel, accessibleLabel: reviewLabel, tone: "default" };
+        badges.proposal = editorial.proposalStale
+            ? { label: staleLabel, accessibleLabel: staleLabel, tone: "warning", display: "dot" }
+            : { label: reviewLabel, accessibleLabel: reviewLabel, tone: "default" };
 }
 
 
@@ -77,7 +79,7 @@ function addFactCheckBadge(badges: Partial<Record<WorkspaceView, WorkspaceTabBad
 
     const label = stale ? staleLabel : intl.formatNumber(editorial.factCheck.findings.length);
     const accessibleLabel = stale ? staleLabel : intl.formatMessage({ id: "workspace.badges.findings" }, { count: editorial.factCheck.findings.length });
-    badges["fact-check"] = { label, accessibleLabel, tone: stale ? "warning" : "default" };
+    badges["fact-check"] = { label, accessibleLabel, tone: stale ? "warning" : "default", display: stale ? "dot" : "badge" };
 }
 
 
@@ -86,7 +88,12 @@ function addTranslationBadge(badges: Partial<Record<WorkspaceView, WorkspaceTabB
         return;
 
     const label = editorial.translationStale ? staleLabel : intl.formatMessage({ id: "workspace.badges.ready" });
-    badges.translations = { label, accessibleLabel: label, tone: editorial.translationStale ? "warning" : "default" };
+    badges.translations = {
+        label,
+        accessibleLabel: label,
+        tone: editorial.translationStale ? "warning" : "default",
+        display: editorial.translationStale ? "dot" : "badge",
+    };
 }
 
 
