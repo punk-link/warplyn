@@ -60,7 +60,7 @@ export function WorkspaceTabBar({ view, setView, badges = {}, shortcutOverrides 
                     warning: "border-warning bg-warning-soft text-warning",
                     default: "border-border-strong bg-surface text-ink"
                 };
-                const dotClasses = { warning: "bg-warning", error: "bg-danger", default: "bg-brand" };
+                const dotClasses = { warning: "bg-warning/70", error: "bg-danger", default: "bg-brand" };
                 const badgeClassName = badgeClasses[badge?.tone ?? "default"];
                 let indicatorClassName = `ml-1.5 inline-flex rounded-control border px-1.5 py-0.5 text-micro font-semibold ${badgeClassName}`;
                 if (badge?.display === "dot")

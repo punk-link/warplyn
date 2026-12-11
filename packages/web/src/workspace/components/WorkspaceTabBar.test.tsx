@@ -34,7 +34,8 @@ describe("WorkspaceTabBar", () => {
         expect(factCheck.textContent).toContain("2");
         expect(translations.textContent).not.toContain("Out of date");
         expect(translations.querySelector(".bg-warning.motion-safe\\:animate-pulse")).toBeNull();
-        expect(translations.querySelector(".bg-warning.rounded-full")).not.toBeNull();
+        const staleIndicator = translations.querySelector('[aria-hidden="true"]');
+        expect(staleIndicator?.classList.contains("bg-warning/70")).toBe(true);
         expect(screen.getByRole("tab", { name: getMessage("workspace.tabs.revisions") }).textContent).toBe(getMessage("workspace.tabs.revisions"));
 
         write.focus();
