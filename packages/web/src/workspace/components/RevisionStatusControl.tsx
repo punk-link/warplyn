@@ -19,7 +19,8 @@ export function RevisionStatusControl({ revisionNumber, revisionSelector, open, 
         <button
             data-focus-area-entry
             ref={trigger}
-            className={("inline-flex h-6 items-center gap-1 border-x border-border px-1.5 text-xs text-muted hover:bg-brand-soft hover:text-brand focus:outline-none " +
+            className={("inline-flex h-6 items-center gap-1 rounded-control px-1.5 text-xs text-muted " +
+                "hover:bg-brand-soft hover:text-brand focus:outline-none " +
                 "focus-visible:ring-2 focus-visible:ring-brand")}
             type="button"
             aria-label={intl.formatMessage({ id: "status.revisionSelector" }, { revisionNumber })}

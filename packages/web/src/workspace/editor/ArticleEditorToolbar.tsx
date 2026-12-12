@@ -207,7 +207,7 @@ export function ArticleEditorToolbar({ editor, openLink, children }: { editor: L
         ["editor.bold", BoldIcon, "bold", "b"], ["editor.italic", ItalicIcon, "italic", "i"], ["editor.strikethrough", StrikeIcon, "strikethrough"], ["editor.inlineCode", CodeIcon, "code"],
     ] as const;
 
-    return <div className="shrink-0 overflow-x-auto border-b border-border bg-surface-raised px-4 py-1 [scrollbar-width:thin]">
+    return <div className="shrink-0 overflow-x-auto bg-editor-surface px-4 py-1 [scrollbar-width:thin]">
         <div
             data-focus-area="formatting-toolbar"
             role="toolbar"

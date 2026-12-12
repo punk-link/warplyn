@@ -1,14 +1,16 @@
 :root {
-  --color-canvas: #fbfaf8;
-  --color-surface: #f4f2ee;
-  --color-surface-supporting: #ebe8e2;
+  --color-canvas: #f7f7f7;
+  --color-surface: #f7f7f7;
+  --color-surface-supporting: #f3f3f3;
+  --color-assistant-surface: #ffffff;
   --color-surface-raised: #ffffff;
   --color-editor-surface: var(--color-surface-raised);
-  --color-border: #e7e4de;
-  --color-border-strong: #c7c3ba;
-  --color-ink: #30302d;
-  --color-editor-ink: var(--color-ink);
-  --color-muted: #706f69;
+  --color-border: #dedede;
+  --color-border-strong: #b8b8b8;
+  --color-workspace-scrollbar: #dedede;
+  --color-ink: #202020;
+  --color-editor-ink: #181818;
+  --color-muted: #626262;
   --color-brand: #28777a;
   --color-brand-hover: #1f6265;
   --color-brand-soft: #e4f1f0;
@@ -39,6 +41,8 @@
 }
 
 :root[data-theme="dark"] {
+  --color-workspace-scrollbar: var(--color-border-strong);
+  --color-assistant-surface: var(--color-editor-surface);
   --color-canvas: #080808;
   --color-surface: #101010;
   --color-surface-supporting: #141414;
@@ -76,6 +80,8 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    --color-workspace-scrollbar: var(--color-border-strong);
+    --color-assistant-surface: var(--color-editor-surface);
     --color-canvas: #080808;
     --color-surface: #101010;
     --color-surface-supporting: #141414;

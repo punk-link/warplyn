@@ -113,7 +113,7 @@ export function EditorialAssistantPanel({ data, actions, layout, editorNotes }: 
         return <aside
             data-workspace-panel="editorial-assistant"
             data-focus-area="assistant-chat"
-            className="flex h-full min-w-0 w-full flex-col border-l border-border bg-surface-supporting p-1"
+            className="flex h-full min-w-0 w-full flex-col border-l border-border bg-assistant-surface p-1"
             aria-label={intl.formatMessage({ id: "assistant.panel" })}>
             <header className="flex min-h-18 w-full items-center justify-center">
                 <Button
@@ -127,8 +127,10 @@ export function EditorialAssistantPanel({ data, actions, layout, editorNotes }: 
             </header>
         </aside>;
 
-    return <aside data-workspace-panel="editorial-assistant" className="flex h-full min-h-0 min-w-0 w-full flex-col border-l border-border bg-surface-supporting" aria-label={intl.formatMessage({ id: "assistant.panel" })}>
-        <header className="flex min-h-18 items-center gap-3 border-b border-border pl-2 pr-5">
+    return <aside data-workspace-panel="editorial-assistant"
+        className="flex h-full min-h-0 min-w-0 w-full flex-col bg-assistant-surface"
+        aria-label={intl.formatMessage({ id: "assistant.panel" })}>
+        <header className="flex min-h-18 items-center gap-3 pl-2 pr-5">
             <Button
                 className="inline-grid size-9 place-items-center p-1"
                 variant="quiet"

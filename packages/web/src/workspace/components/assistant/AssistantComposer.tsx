@@ -98,10 +98,10 @@ export function AssistantComposer({ state, picker, actions, editorNotes = [] }: 
     const value: AssistantComposerValue = { guidance, selectedSkill, skillOffset, caretOffset };
     const activeSkill = availableSkills[activeSkillIndex];
 
-    return <footer data-focus-area="assistant-composer" className="shrink-0 border-t border-border px-4 py-3">
+    return <footer data-focus-area="assistant-composer" className="shrink-0 px-4 pt-2 pb-3">
         <AssistantEditorNotes notes={editorNotes} />
         {incompatibleSelectionSkill && <p className="mb-2 text-xs text-muted" role="status">{intl.formatMessage({ id: "assistant.selectionSkillUnavailable" })}</p>}
-        <div className="flex min-h-25 flex-col rounded-control border border-border bg-surface-raised px-2 py-1" onClick={(event) => {
+        <div className="flex min-h-25 flex-col rounded-control border border-border bg-assistant-surface px-2 py-1" onClick={(event) => {
             if (event.target instanceof Element && !event.target.closest("button, select, label, [contenteditable]"))
                 composer.current?.focus();
         }}>

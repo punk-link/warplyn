@@ -79,7 +79,7 @@ function LocalizedArticleStatusBar({ revisionNumber, revisionSelector, language,
         ref={statusBar}
         data-focus-area="article-status"
         onKeyDown={handleStatusKeyDown}
-        className="flex h-6 shrink-0 items-center border-t border-border px-4 text-xs text-muted"
+        className="flex h-6 shrink-0 items-center bg-editor-surface px-4 text-xs text-muted"
         aria-label={intl.formatMessage({ id: "status.article" })}>
         <SaveStatus saveState={saveState} />
         <RevisionStatusControl
