@@ -1,275 +1,349 @@
 {
-    "schemaVersion": 2,
-    "area": "cross-cutting",
-    "capabilities": [
-        {
-            "id": "cross-cutting.public-site-languages",
-            "area": "Public website languages",
-            "title": "Localized landing pages, plans, and user guides",
-            "status": "implemented",
-            "owners": ["site/index.html", "site/workspace-screenshot.mjs", "site/workspace-screenshot.css", "site/landing-editorial.css", "site/plans.html", "site/landing-locales", "site/plans-locales", "site/language-menu.mjs", "site/localize-landing-page.mjs", "site/landing-languages-plugin.mjs", "site/user-docs/.vitepress/locales.mjs", "site/user-docs/.vitepress/locale-ui.json"],
-            "contract": "Readers can select English, German, Spanish, French, Italian, Japanese, Korean, Polish, Brazilian Portuguese, Russian, or Simplified Chinese. Landing and plans pages have static localized content, accessible labels, metadata, canonical URLs, and alternate-language links. Each page has its own selector that preserves the current page. Both pages name the current page's interface language and ten more; the landing lists native names in a disclosure sharing FAQ styling and motion. Navigation among the landing page, plans, and documentation retains the selected language. The user-guide language menu preserves the current guide; sidebars and configurable documentation controls use translated labels. The landing editorial example presents the original claim, request, proposed wording, the Author's reasoned decision, explicit Apply action, and resulting Article Revision while retaining prior history. The example is static, illustrative, and needs no playback or interaction. Setup copy explains the provider API-key requirement.",
-            "persistence": "Language selection is represented by the URL; no additional visitor preference is stored.",
-            "limitations": [
-                "Translation completeness checks do not replace native-language review.",
-                "All eleven landing locales demonstrate selective acceptance, explain free app and separate AI costs in the hero, and link to localized beginner AI setup. Personal guidance precedes general capabilities in the shared template."
-            ]
-        },
-        {
-            "id": "cross-cutting.website-analytics",
-            "area": "Website analytics",
-            "title": "Minimal public website visit and download-click analytics",
-            "status": "implemented",
-            "owners": ["site/analytics.mjs", "site/website-analytics.mjs", "site/google-analytics.mjs", "site/analytics-preferences.mjs", "site/user-docs/.vitepress/theme/index.ts", "site/index.html", "site/plans.html", ".github/workflows/site.yml"],
-            "contract": "Production landing and plans pages with a configured public capture key send PostHog pageviews and explicit download clicks with button location. Website events use analyticsSource=website and never share desktop installation identities. Cookieless server hashing requires the corresponding PostHog project setting. PostHog person profiles, replay, and general autocapture are disabled. Landing pages and the user guide share one production-only Google Analytics initializer for the existing property and send a download_clicked event for links to the latest GitHub release. Both services honor Do Not Track and Global Privacy Control. Yandex verification remains separate from analytics.",
-            "persistence": "Website PostHog tracking stores no cookies or local/session storage. Events are stored in the existing US PostHog project; no website-to-desktop identity link is created. Google retains its independent cookie-based measurement behavior.",
-            "limitations": ["Download clicks open GitHub releases and do not establish installation. PostHog account configuration and live ingestion require manual verification."]
-        },
-        {
-            "id": "cross-cutting.internationalization",
-            "area": "Internationalization",
-            "title": "Typed, validated interface catalogs in eleven languages",
-            "status": "implemented",
-            "owners": ["packages/shared/src/application/desktop/electron-messages.ts", "packages/web/src/i18n", "packages/electron/src/presentation/main.ts", "site/landing-localization.mjs", "site/locales", "site/vite.config.mjs"],
-            "contract": "Installed interface catalogs cover en, es, pt-BR, fr, de, ru, ja, zh-CN, it, pl, and ko. Application copy, including Electron-native dialogs, skill-specific Assistant completion labels, and fallback Proposal summaries, is catalog-validated for completeness, ICU syntax, arguments, and rich-text tags. Settings shows recognizable native language names and applies renderer language changes after successful persistence. Unknown stored locales fall back to English. Production surfaces use the selected Interface locale, localized text is excluded from selectors and logic, and generated supporting UI text requests the active Interface locale independently of Article language.",
-            "persistence": "The interface locale is saved in General Settings independently of Article language. Localized defaults become Article data only when author-editable content is created. Landing language selection uses static locale URLs.",
-            "limitations": ["The ten added locales await human language review. Skill instructions and model prompts remain in English. The landing page has static localized copy, metadata, and explicit language links; linked user documentation and the plans page remain in English."]
-        },
-        {
-            "id": "cross-cutting.accessibility",
-            "area": "Accessibility",
-            "title": "Semantic controls, focus treatment, keyboard navigation, and non-color cues",
-            "status": "implemented",
-            "owners": ["packages/web/src/ui", "packages/web/src/workspace/components/WorkspaceShell.tsx", "packages/web/src/settings/ApplicationSettings.tsx", "packages/web/src/settings/components/SettingRow.tsx", "packages/web/src/settings/components/KeyBindingSettings.tsx"],
-            "contract": "Workspace and Settings controls expose semantic labels, keyboard access, visible focus, and non-color status conventions, including labelled proposal decisions and patterned diffs. Tab and Shift+Tab move through visible Workspace focus areas in the documented order, preferring each area’s stable entry target; Settings has separate navigation and content areas. Settings content and compact navigation retain native Tab traversal between controls, switching areas at their boundaries; desktop navigation uses Up, Down, Home, and End between its back action and section buttons, activated with Enter or Space. Assistant chat keeps Up and Down for scrolling and uses Left and Right for actionable results. Article Header and Status use Left and Right between controls, while Library uses Up and Down outside its search field. Dialogs, menus, toolbars, tab lists, and text editors retain their established keyboard behavior.",
-            "persistence": "Accessibility behavior is derived from rendered controls and does not persist sensitive state."
-        },
-        {
-            "id": "cross-cutting.keyboard-control",
-            "area": "Keyboard control",
-            "title": "Shortcut hints, normalization, conflict detection, and command registration",
-            "status": "partial",
-            "owners": ["packages/shared/src/cross-cutting/key-bindings.ts", "packages/web/src/key-bindings"],
-            "contract": "Key bindings normalize, resolve defaults, identify conflicts, and register commands.",
-            "persistence": "Author-selected overrides persist in Application Settings.",
-            "limitations": ["Complete workspace-action wiring remains follow-up work."]
-        },
-        {
-            "id": "cross-cutting.notifications",
-            "area": "Notifications",
-            "title": "Shared success and error provider with viewport",
-            "status": "implemented",
-            "owners": ["packages/web/src/notifications"],
-            "contract": "Recoverable failures are presented through a shared notification API with localized action-specific recovery guidance, without exposing sensitive values or repeating an identical active error notification. Notification actions and dismiss controls inherit the feedback tone, with transparent resting backgrounds and subtle tone-matched hover fills.",
-            "persistence": "Notifications are transient renderer state."
-        },
-        {
-            "id": "cross-cutting.data-validation",
-            "area": "Data validation",
-            "title": "Shared contracts, HTTP constants, and transport-boundary validation",
-            "status": "implemented",
-            "owners": ["packages/shared/src", "packages/server/src/presentation", "packages/server/src/infrastructure/electron", "packages/server/src/index.ts", "packages/server/src/application/assistant", "packages/server/src/application/settings/application-settings-service.ts", "packages/electron/src"],
-            "contract": "Shared validation and transport constants reject malformed data before it reaches application behavior, including bounded Proposal-change summary inputs; application-owned conflicts are mapped at each transport boundary, and provider-specific prompt roles are normalized at the provider boundary. Electron IPC uses a typed allowlist and renderer-safe error payloads.",
-            "persistence": "Invalid provider or transport payloads are not persisted as valid application data."
-        },
-        {
-            "id": "cross-cutting.privacy",
-            "area": "Privacy",
-            "title": "Server-side secrets, local materials, minimal context, redacted diagnostics, and storage opt-in",
-            "status": "implemented",
-            "owners": ["packages/server/src/infrastructure/configuration/config.ts", "packages/server/src/infrastructure/diagnostics", "packages/server/src/infrastructure/persistence", "packages/server/src/index.ts", "packages/server/src/application/editorial", "packages/web/src/notifications"],
-            "contract": "Secrets remain server-side, including custom-named values loaded from the project .env file before local-service startup; materials remain local, only necessary request context is sent, and supporting Proposal summaries explicitly disable provider-side response storage. The local service emits redacted JSON Lines diagnostics for startup, recoverable request failures, and backup failures without exposing Article or model bodies. On POSIX, the Skladno data directory and SQLite files are owner-only; Windows ACLs and browser-selected backup folders remain platform-controlled. Editorial adapters also emit allowlisted stage names, timings, finish reasons, failure categories, and HTTP failure status without raw SDK error logging.",
-            "persistence": "Private content is not logged or traced by default; diagnostics write to process stdout or stderr without a log file. Provider-side response storage is disabled unless enabled. POSIX local databases are restricted to the current user."
-        },
-        {
-            "id": "cross-cutting.database-lifecycle",
-            "area": "Database lifecycle",
-            "title": "SQLite persistence and Article schema migrations",
-            "status": "implemented",
-            "owners": ["packages/server/src/infrastructure/persistence/database.ts"],
-            "contract": "Startup applies forward-only Article schema migrations without deleting the database; persistence composition uses focused repositories directly. Pre-Article prototype databases are unsupported and are no longer detected or automatically deleted.",
-            "persistence": "SQLite remains the durable local data store after migration."
-        },
-        {
-            "id": "cross-cutting.assistant-persistence",
-            "area": "Assistant persistence",
-            "title": "Local Article conversation records",
-            "status": "implemented",
-            "owners": ["packages/server/src/infrastructure/persistence/repositories/assistant-repository.ts", "packages/server/src/application/assistant/assistant-service.ts", "packages/server/src/application/assistant/assistant-store.ts", "packages/server/src/presentation/routes/assistant-route.ts"],
-            "contract": "Greetings, messages, request scope, completions, and safe failure or cancellation status are isolated per Article; completed Proposal content, localized change summaries, and accepted Revision links remain locally recoverable with their base Revision, and author messages retain resolved skills and offsets. Failed and cancelled retries reconstruct author content, skill, scope, and translation target solely from the local original request.",
-            "persistence": "Conversation records and immutable Revision links are local and cascade with their Article; fixed application messages use stable templates while author and model content remain authored text."
-        },
-        {
-            "id": "cross-cutting.data-protection-activity-center",
-            "area": "Data-protection activity center",
-            "title": "Persistent application-level checkpoint, Revision, backup, and future sync activity",
-            "status": "deferred",
-            "owners": ["AGENTS.md"],
-            "contract": "A future activity center is distinct from popup-notification history and does not replace contextual recovery.",
-            "persistence": "Deferred until the post-MVP design and storage contract are approved.",
-            "tracking": "#86, Future enhancements (post-MVP) milestone."
-        },
-        {
-            "id": "cross-cutting.deferred-mvp-boundary",
-            "area": "Deferred MVP",
-            "title": "Accounts, sync, teams, analytics, direct publishing, imports, exports, and remaining alternate clients",
-            "status": "deferred",
-            "owners": ["AGENTS.md"],
-            "contract": "These capabilities remain outside the validated MVP editorial loop. Finite packaged telemetry and public website analytics are tracked separately. The Windows Electron updater is tracked as an implemented Application capability and Debian and AppImage desktop support have recorded installed acceptance on the named Linux environments. Windows signing is deferred with no target date in warplyn#41, and macOS, mobile, and browser-offline clients remain separate work.",
-            "persistence": "No persistence or network surface is introduced for deferred MVP work.",
-            "tracking": "Future enhancements (post-MVP) milestone in AGENTS.md."
-        }
-    ],
-    "scenarios": [
-        {
-            "id": "cross-cutting.public-site-languages",
-            "title": "Readers can open and switch localized landing pages",
-            "capabilityIds": ["cross-cutting.public-site-languages"],
-            "preconditions": ["The public landing template and all eleven language catalogs are available."],
-            "event": "The site renders a landing page in the selected language.",
-            "expected": ["Visible copy, accessible labels, search metadata, and structured descriptions use the selected language.", "Every language remains reachable and documentation links use the selected language.", "Download targets, analytics entry points, illustrations, and all six capability sections remain available."],
-            "forbidden": ["Silently shipping uncatalogued English copy in a translated page.", "Changing download destinations or adding visitor preference persistence."],
-            "evidence": { "kind": "human-reviewed", "path": "site/localize-landing-page.mjs" }
-        },
-        {
-            "id": "cross-cutting.website-analytics",
-            "title": "Website analytics stays limited to explicit public activity",
-            "capabilityIds": ["cross-cutting.website-analytics"],
-            "preconditions": ["A production landing page has a public capture key and PostHog cookieless hashing is enabled."],
-            "event": "A visitor opens the page and activates a download link.",
-            "expected": ["PostHog records a pageview and download click with website source and button location; Google Analytics records download_clicked.", "Missing keys, Do Not Track, and Global Privacy Control disable PostHog collection; Do Not Track and Global Privacy Control disable Google Analytics."],
-            "forbidden": ["Person profiles, session replay, general autocapture, or shared desktop installation IDs."],
-            "evidence": { "kind": "human-reviewed", "path": "docs/development/reference/runtime-privacy-and-network-policy.md" }
-        },
-        {
-            "id": "cross-cutting.complete-catalog-required",
-            "title": "Installed interface catalogs must be complete",
-            "capabilityIds": ["cross-cutting.internationalization"],
-            "preconditions": ["A locale catalog is registered for the application."],
-            "event": "The catalog validation suite runs.",
-            "expected": ["Every installed catalog exactly matches the canonical IDs and preserves valid ICU arguments and rich-text tags. Russian and Polish saved-version counts use their locale plural forms. Model instructions remain in English."],
-            "forbidden": ["An incomplete catalog becomes selectable."],
-            "evidence": { "kind": "automated", "path": "packages/web/src/i18n/catalog-validation.test.ts" }
-        },
-        {
-            "id": "cross-cutting.interface-locale-switching",
-            "title": "Interface language changes preserve Article content",
-            "capabilityIds": ["cross-cutting.internationalization"],
-            "preconditions": ["An Article exists and the Author opens General Settings."],
-            "event": "The Author chooses an installed interface locale and reloads the application.",
-            "expected": ["The selected locale applies after saving and survives reload. Article title, content, language, and current Revision remain unchanged."],
-            "forbidden": ["Changing interface language rewrites Article content or creates a Revision."],
-            "evidence": { "kind": "automated", "path": "packages/web/src/settings/ApplicationSettings.general.test.tsx" }
-        },
-        {
-            "id": "cross-cutting.electron-native-copy-catalogued",
-            "title": "Electron native dialogs use the interface locale catalog",
-            "capabilityIds": ["cross-cutting.internationalization"],
-            "preconditions": ["The Electron main process needs to show a startup, shutdown, or Draft-checkpoint dialog."],
-            "event": "The native dialog options are created.",
-            "expected": ["Titles, messages, details, and buttons come from the catalog for the selected Interface locale."],
-            "forbidden": ["User-visible English literals in the Electron main process."],
-            "evidence": { "kind": "automated", "path": "packages/electron/src/presentation/electron-messages.test.ts" }
-        },
-        {
-            "id": "cross-cutting.accessible-workspace-separators",
-            "title": "Workspace layout controls remain accessible",
-            "capabilityIds": ["cross-cutting.accessibility"],
-            "preconditions": ["The desktop workspace is rendered."],
-            "event": "The author navigates or resizes workspace panels.",
-            "expected": ["Panel controls expose accessible labels and semantic separators."],
-            "forbidden": ["Panel behavior conveyed by color alone."],
-            "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.layout.test.tsx" }
-        },
-        {
-            "id": "cross-cutting.key-binding-conflicts",
-            "title": "Key bindings normalize and detect conflicts",
-            "capabilityIds": ["cross-cutting.keyboard-control"],
-            "preconditions": ["Default bindings and an author override are available."],
-            "event": "The binding resolver normalizes and compares key chords.",
-            "expected": ["Defaults, explicit unassignment, and duplicate chords are resolved deterministically."],
-            "forbidden": ["Silent acceptance of conflicting effective chords."],
-            "evidence": { "kind": "automated", "path": "packages/shared/src/cross-cutting/key-bindings.test.ts" }
-        },
-        {
-            "id": "cross-cutting.redacted-notification-errors",
-            "title": "Notification errors remain recoverable and redacted",
-            "capabilityIds": ["cross-cutting.notifications"],
-            "preconditions": ["An application client error or unknown exception occurs."],
-            "event": "The notification provider presents the failure.",
-            "expected": ["A useful localized failure notification names the failed action or condition and a safe next step.", "Repeated reports of the same active failure produce one notification."],
-            "forbidden": ["Private diagnostic detail displayed to the author.", "Implementation, transport, provider, credential, or Article-body details displayed to the author."],
-            "evidence": { "kind": "automated", "path": "packages/web/src/notifications/NotificationProvider.errors.test.tsx" }
-        },
-        {
-            "id": "cross-cutting.malformed-health-rejected",
-            "title": "Malformed health transport data is rejected",
-            "capabilityIds": ["cross-cutting.data-validation"],
-            "preconditions": ["A health response is received from the local service."],
-            "event": "The shared contract validates the response.",
-            "expected": ["Valid health data is accepted and malformed data is rejected."],
-            "forbidden": ["Malformed transport data becomes application state."],
-            "evidence": { "kind": "automated", "path": "packages/shared/src/application/health.test.ts" }
-        },
-        {
-            "id": "cross-cutting.private-storage-opt-in",
-            "title": "Provider response storage remains opt-in",
-            "capabilityIds": ["cross-cutting.privacy"],
-            "preconditions": ["Server configuration is loaded with or without storage settings."],
-            "event": "The configuration parser resolves privacy settings.",
-            "expected": ["Provider response storage is disabled by default."],
-            "forbidden": ["An ambiguous storage value enables provider response storage."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/configuration/config.test.ts" }
-        },
-        {
-            "id": "cross-cutting.private-diagnostics",
-            "title": "Local diagnostics redact private data",
-            "capabilityIds": ["cross-cutting.privacy"],
-            "preconditions": ["The local service has environment-variable values and private Article or model content."],
-            "event": "The service records startup, recoverable request, or backup diagnostics.",
-            "expected": ["Structured local events include stable event context and safe error metadata."],
-            "forbidden": ["Diagnostics containing API keys, environment-variable values, full Article or model bodies, raw error messages, or stacks.", "A diagnostics write failure interrupts the local service."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/diagnostics/local-diagnostics.test.ts" }
-        },
-        {
-            "id": "cross-cutting.database-reopens",
-            "title": "Startup preserves the Article database",
-            "capabilityIds": ["cross-cutting.database-lifecycle"],
-            "preconditions": ["An Article database contains persisted author data."],
-            "event": "The database is closed and reopened.",
-            "expected": ["Persisted Article data remains available after startup."],
-            "forbidden": ["Startup deletes the Article database."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.storage-and-style.test.ts" }
-        },
-        {
-            "id": "cross-cutting.assistant-records-local",
-            "title": "Assistant conversation records remain isolated per Article",
-            "capabilityIds": ["cross-cutting.assistant-persistence"],
-            "preconditions": ["An Article has an Assistant greeting and author request."],
-            "event": "The repository persists assistant records.",
-            "expected": ["Greeting templates and resolved author skill metadata remain available for the Article."],
-            "forbidden": ["Conversation state crossing Article boundaries."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.assistant-records.test.ts" }
-        },
-        {
-            "id": "cross-cutting.data-protection-activity-center-deferred",
-            "title": "Data-protection activity center is explicitly deferred",
-            "capabilityIds": ["cross-cutting.data-protection-activity-center"],
-            "preconditions": ["The MVP scope is evaluated."],
-            "event": "A change proposes persistent activity-center work.",
-            "expected": ["The work is tracked as post-MVP rather than inferred into current scope."],
-            "forbidden": ["Treating popup notification history as the activity center."],
-            "evidence": { "kind": "human-reviewed", "path": "AGENTS.md" }
-        },
-        {
-            "id": "cross-cutting.deferred-mvp-boundary-human-reviewed",
-            "title": "Deferred MVP capabilities remain out of scope",
-            "capabilityIds": ["cross-cutting.deferred-mvp-boundary"],
-            "preconditions": ["A future-enhancement capability is considered."],
-            "event": "An MVP implementation change is planned.",
-            "expected": ["The capability remains deferred unless the active issue explicitly changes scope."],
-            "forbidden": ["Silent introduction of deferred product surface."],
-            "evidence": { "kind": "human-reviewed", "path": "AGENTS.md" }
-        }
-    ]
+  "schemaVersion": 2,
+  "area": "cross-cutting",
+  "capabilities": [
+    {
+      "id": "cross-cutting.public-site-languages",
+      "area": "Public website languages",
+      "title": "Localized landing pages, plans, and user guides",
+      "status": "implemented",
+      "owners": [
+        "site/index.html",
+        "site/workspace-screenshot.mjs",
+        "site/workspace-screenshot.css",
+        "site/landing-editorial.css",
+        "site/plans.html",
+        "site/landing-locales",
+        "site/plans-locales",
+        "site/language-menu.mjs",
+        "site/localize-landing-page.mjs",
+        "site/landing-languages-plugin.mjs",
+        "site/user-docs/.vitepress/locales.mjs",
+        "site/user-docs/.vitepress/locale-ui.json"
+      ],
+      "contract": "Readers choose English, German, Spanish, French, Italian, Japanese, Korean, Polish, Brazilian Portuguese, Russian or Simplified Chinese. Landing and Plans localize static copy, accessible labels, metadata, canonicals and alternates. Each selector preserves its page. Both name the current interface language plus ten others. Landing lists native names with FAQ disclosure styling and motion. Preserve language across pages and docs, current guide on language change, and translated sidebars and configurable controls. The static editorial illustration needs no interaction or playback. Show original claim, request, proposal, reasoned Author decision, explicit Apply, resulting Revision and retained history. Explain provider API key setup.",
+      "persistence": "URL only. No stored visitor preference.",
+      "limitations": [
+        "Translation completeness checks do not replace native-language review.",
+        "All eleven landing locales demonstrate selective acceptance, explain free app and separate AI costs in the hero, and link to localized beginner AI setup. Personal guidance precedes general capabilities in the shared template."
+      ]
+    },
+    {
+      "id": "cross-cutting.website-analytics",
+      "area": "Website analytics",
+      "title": "Minimal public website visit and download-click analytics",
+      "status": "implemented",
+      "owners": [
+        "site/analytics.mjs",
+        "site/website-analytics.mjs",
+        "site/google-analytics.mjs",
+        "site/analytics-preferences.mjs",
+        "site/user-docs/.vitepress/theme/index.ts",
+        "site/index.html",
+        "site/plans.html",
+        ".github/workflows/site.yml"
+      ],
+      "contract": "Production landing and plans pages with a configured public capture key send PostHog pageviews and explicit download clicks with button location. Website events use analyticsSource=website and never share desktop installation identities. Cookieless server hashing requires the corresponding PostHog project setting. PostHog person profiles, replay, and general autocapture are disabled. Landing pages and the user guide share one production-only Google Analytics initializer for the existing property and send a download_clicked event for links to the latest GitHub release. Both services honor Do Not Track and Global Privacy Control. Yandex verification remains separate from analytics.",
+      "persistence": "Website PostHog tracking stores no cookies or local/session storage. Events are stored in the existing US PostHog project; no website-to-desktop identity link is created. Google retains its independent cookie-based measurement behavior.",
+      "limitations": ["Download clicks open GitHub releases and do not establish installation. PostHog account configuration and live ingestion require manual verification."]
+    },
+    {
+      "id": "cross-cutting.internationalization",
+      "area": "Internationalization",
+      "title": "Typed, validated interface catalogs in eleven languages",
+      "status": "implemented",
+      "owners": [
+        "packages/shared/src/application/desktop/electron-messages.ts",
+        "packages/web/src/i18n",
+        "packages/electron/src/presentation/main.ts",
+        "site/landing-localization.mjs",
+        "site/locales",
+        "site/vite.config.mjs"
+      ],
+      "contract": "Installed interface catalogs cover en, es, pt-BR, fr, de, ru, ja, zh-CN, it, pl, and ko. Application copy, including Electron-native dialogs, skill-specific Assistant completion labels, and fallback Proposal summaries, is catalog-validated for completeness, ICU syntax, arguments, and rich-text tags. Settings shows recognizable native language names and applies renderer language changes after successful persistence. Unknown stored locales fall back to English. Production surfaces use the selected Interface locale, localized text is excluded from selectors and logic, and generated supporting UI text requests the active Interface locale independently of Article language.",
+      "persistence": "The interface locale is saved in General Settings independently of Article language. Localized defaults become Article data only when author-editable content is created. Landing language selection uses static locale URLs.",
+      "limitations": ["The ten added locales await human language review. Skill instructions and model prompts remain in English. The landing page has static localized copy, metadata, and explicit language links; linked user documentation and the plans page remain in English."]
+    },
+    {
+      "id": "cross-cutting.accessibility",
+      "area": "Accessibility",
+      "title": "Semantic controls, focus treatment, keyboard navigation, and non-color cues",
+      "status": "implemented",
+      "owners": [
+        "packages/web/src/ui",
+        "packages/web/src/workspace/components/WorkspaceShell.tsx",
+        "packages/web/src/settings/ApplicationSettings.tsx",
+        "packages/web/src/settings/components/SettingRow.tsx",
+        "packages/web/src/settings/components/KeyBindingSettings.tsx"
+      ],
+      "contract": "Workspace and Settings controls expose semantic labels, keyboard access, visible focus, and non-color status conventions, including labelled proposal decisions and patterned diffs. Tab and Shift+Tab move through visible Workspace focus areas in the documented order, preferring each area’s stable entry target; Settings has separate navigation and content areas. Settings content and compact navigation retain native Tab traversal between controls, switching areas at their boundaries; desktop navigation uses Up, Down, Home, and End between its back action and section buttons, activated with Enter or Space. Assistant chat keeps Up and Down for scrolling and uses Left and Right for actionable results. Article Header and Status use Left and Right between controls, while Library uses Up and Down outside its search field. Dialogs, menus, toolbars, tab lists, and text editors retain their established keyboard behavior.",
+      "persistence": "Accessibility behavior is derived from rendered controls and does not persist sensitive state."
+    },
+    {
+      "id": "cross-cutting.keyboard-control",
+      "area": "Keyboard control",
+      "title": "Shortcut hints, normalization, conflict detection, and command registration",
+      "status": "partial",
+      "owners": ["packages/shared/src/cross-cutting/key-bindings.ts", "packages/web/src/key-bindings"],
+      "contract": "Key bindings normalize, resolve defaults, identify conflicts, and register commands.",
+      "persistence": "Author-selected overrides persist in Application Settings.",
+      "limitations": ["Complete workspace-action wiring remains follow-up work."]
+    },
+    {
+      "id": "cross-cutting.notifications",
+      "area": "Notifications",
+      "title": "Shared success and error provider with viewport",
+      "status": "implemented",
+      "owners": ["packages/web/src/notifications"],
+      "contract": "Recoverable failures are presented through a shared notification API with localized action-specific recovery guidance, without exposing sensitive values or repeating an identical active error notification. Notification actions and dismiss controls inherit the feedback tone, with transparent resting backgrounds and subtle tone-matched hover fills.",
+      "persistence": "Notifications are transient renderer state."
+    },
+    {
+      "id": "cross-cutting.data-validation",
+      "area": "Data validation",
+      "title": "Shared contracts, HTTP constants, and transport-boundary validation",
+      "status": "implemented",
+      "owners": [
+        "packages/shared/src",
+        "packages/server/src/presentation",
+        "packages/server/src/infrastructure/electron",
+        "packages/server/src/index.ts",
+        "packages/server/src/application/assistant",
+        "packages/server/src/application/settings/application-settings-service.ts",
+        "packages/electron/src"
+      ],
+      "contract": "Shared validation and transport constants reject malformed data before it reaches application behavior, including bounded Proposal-change summary inputs; application-owned conflicts are mapped at each transport boundary, and provider-specific prompt roles are normalized at the provider boundary. Electron IPC uses a typed allowlist and renderer-safe error payloads.",
+      "persistence": "Invalid provider or transport payloads are not persisted as valid application data."
+    },
+    {
+      "id": "cross-cutting.privacy",
+      "area": "Privacy",
+      "title": "Server-side secrets, local materials, minimal context, redacted diagnostics, and storage opt-in",
+      "status": "implemented",
+      "owners": [
+        "packages/server/src/infrastructure/configuration/config.ts",
+        "packages/server/src/infrastructure/diagnostics",
+        "packages/server/src/infrastructure/persistence",
+        "packages/server/src/index.ts",
+        "packages/server/src/application/editorial",
+        "packages/web/src/notifications"
+      ],
+      "contract": "Secrets remain server-side, including custom-named values loaded from the project .env file before local-service startup; materials remain local, only necessary request context is sent, and supporting Proposal summaries explicitly disable provider-side response storage. The local service emits redacted JSON Lines diagnostics for startup, recoverable request failures, and backup failures without exposing Article or model bodies. On POSIX, the Skladno data directory and SQLite files are owner-only; Windows ACLs and browser-selected backup folders remain platform-controlled. Editorial adapters also emit allowlisted stage names, timings, finish reasons, failure categories, and HTTP failure status without raw SDK error logging.",
+      "persistence": "Private content is not logged or traced by default; diagnostics write to process stdout or stderr without a log file. Provider-side response storage is disabled unless enabled. POSIX local databases are restricted to the current user."
+    },
+    {
+      "id": "cross-cutting.database-lifecycle",
+      "area": "Database lifecycle",
+      "title": "SQLite persistence and Article schema migrations",
+      "status": "implemented",
+      "owners": ["packages/server/src/infrastructure/persistence/database.ts"],
+      "contract": "Startup applies forward-only Article schema migrations without deleting the database; persistence composition uses focused repositories directly. Pre-Article prototype databases are unsupported and are no longer detected or automatically deleted.",
+      "persistence": "SQLite remains the durable local data store after migration."
+    },
+    {
+      "id": "cross-cutting.assistant-persistence",
+      "area": "Assistant persistence",
+      "title": "Local Article conversation records",
+      "status": "implemented",
+      "owners": [
+        "packages/server/src/infrastructure/persistence/repositories/assistant-repository.ts",
+        "packages/server/src/application/assistant/assistant-service.ts",
+        "packages/server/src/application/assistant/assistant-store.ts",
+        "packages/server/src/presentation/routes/assistant-route.ts"
+      ],
+      "contract": "Greetings, messages, request scope, completions, and safe failure or cancellation status are isolated per Article; completed Proposal content, localized change summaries, and accepted Revision links remain locally recoverable with their base Revision, and author messages retain resolved skills and offsets. Failed and cancelled retries reconstruct author content, skill, scope, and translation target solely from the local original request.",
+      "persistence": "Conversation records and immutable Revision links are local and cascade with their Article; fixed application messages use stable templates while author and model content remain authored text."
+    },
+    {
+      "id": "cross-cutting.data-protection-activity-center",
+      "area": "Data-protection activity center",
+      "title": "Persistent application-level checkpoint, Revision, backup, and future sync activity",
+      "status": "deferred",
+      "owners": ["AGENTS.md"],
+      "contract": "A future activity center is distinct from popup-notification history and does not replace contextual recovery.",
+      "persistence": "Deferred until the post-MVP design and storage contract are approved.",
+      "tracking": "#86, Future enhancements (post-MVP) milestone."
+    },
+    {
+      "id": "cross-cutting.deferred-mvp-boundary",
+      "area": "Deferred MVP",
+      "title": "Accounts, sync, teams, analytics, direct publishing, imports, exports, and remaining alternate clients",
+      "status": "deferred",
+      "owners": ["AGENTS.md"],
+      "contract": "These capabilities remain outside the validated MVP editorial loop. Finite packaged telemetry and public website analytics are tracked separately. The Windows Electron updater is tracked as an implemented Application capability and Debian and AppImage desktop support have recorded installed acceptance on the named Linux environments. Windows signing is deferred with no target date in warplyn#41, and macOS, mobile, and browser-offline clients remain separate work.",
+      "persistence": "No persistence or network surface is introduced for deferred MVP work.",
+      "tracking": "Future enhancements (post-MVP) milestone in AGENTS.md."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "cross-cutting.public-site-languages",
+      "title": "Readers can open and switch localized landing pages",
+      "capabilityIds": ["cross-cutting.public-site-languages"],
+      "preconditions": ["The public landing template and all eleven language catalogs are available."],
+      "event": "The site renders a landing page in the selected language.",
+      "expected": [
+        "Localize visible copy, accessible labels, search metadata and structured descriptions.",
+        "Keep all languages reachable and docs links localized.",
+        "Retain download targets, analytics entry points, illustrations and six capability sections."
+      ],
+      "forbidden": [
+        "Silently shipping uncatalogued English copy in a translated page.",
+        "Changing download destinations or adding visitor preference persistence."
+      ],
+      "evidence": { "kind": "human-reviewed", "path": "site/localize-landing-page.mjs" }
+    },
+    {
+      "id": "cross-cutting.website-analytics",
+      "title": "Website analytics stays limited to explicit public activity",
+      "capabilityIds": ["cross-cutting.website-analytics"],
+      "preconditions": ["A production landing page has a public capture key and PostHog cookieless hashing is enabled."],
+      "event": "A visitor opens the page and activates a download link.",
+      "expected": [
+        "PostHog records a pageview and download click with website source and button location; Google Analytics records download_clicked.",
+        "Missing keys, Do Not Track, and Global Privacy Control disable PostHog collection; Do Not Track and Global Privacy Control disable Google Analytics."
+      ],
+      "forbidden": ["Person profiles, session replay, general autocapture, or shared desktop installation IDs."],
+      "evidence": { "kind": "human-reviewed", "path": "docs/development/reference/runtime-privacy-and-network-policy.md" }
+    },
+    {
+      "id": "cross-cutting.complete-catalog-required",
+      "title": "Installed interface catalogs must be complete",
+      "capabilityIds": ["cross-cutting.internationalization"],
+      "preconditions": ["A locale catalog is registered for the application."],
+      "event": "The catalog validation suite runs.",
+      "expected": ["Every installed catalog exactly matches the canonical IDs and preserves valid ICU arguments and rich-text tags. Russian and Polish saved-version counts use their locale plural forms. Model instructions remain in English."],
+      "forbidden": ["An incomplete catalog becomes selectable."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/i18n/catalog-validation.test.ts" }
+    },
+    {
+      "id": "cross-cutting.interface-locale-switching",
+      "title": "Interface language changes preserve Article content",
+      "capabilityIds": ["cross-cutting.internationalization"],
+      "preconditions": ["An Article exists and the Author opens General Settings."],
+      "event": "The Author chooses an installed interface locale and reloads the application.",
+      "expected": ["The selected locale applies after saving and survives reload. Article title, content, language, and current Revision remain unchanged."],
+      "forbidden": ["Changing interface language rewrites Article content or creates a Revision."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/settings/ApplicationSettings.general.test.tsx" }
+    },
+    {
+      "id": "cross-cutting.electron-native-copy-catalogued",
+      "title": "Electron native dialogs use the interface locale catalog",
+      "capabilityIds": ["cross-cutting.internationalization"],
+      "preconditions": ["The Electron main process needs to show a startup, shutdown, or Draft-checkpoint dialog."],
+      "event": "The native dialog options are created.",
+      "expected": ["Titles, messages, details, and buttons come from the catalog for the selected Interface locale."],
+      "forbidden": ["User-visible English literals in the Electron main process."],
+      "evidence": { "kind": "automated", "path": "packages/electron/src/presentation/electron-messages.test.ts" }
+    },
+    {
+      "id": "cross-cutting.accessible-workspace-separators",
+      "title": "Workspace layout controls remain accessible",
+      "capabilityIds": ["cross-cutting.accessibility"],
+      "preconditions": ["The desktop workspace is rendered."],
+      "event": "The author navigates or resizes workspace panels.",
+      "expected": ["Panel controls expose accessible labels and semantic separators."],
+      "forbidden": ["Panel behavior conveyed by color alone."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.layout.test.tsx" }
+    },
+    {
+      "id": "cross-cutting.key-binding-conflicts",
+      "title": "Key bindings normalize and detect conflicts",
+      "capabilityIds": ["cross-cutting.keyboard-control"],
+      "preconditions": ["Default bindings and an author override are available."],
+      "event": "The binding resolver normalizes and compares key chords.",
+      "expected": ["Defaults, explicit unassignment, and duplicate chords are resolved deterministically."],
+      "forbidden": ["Silent acceptance of conflicting effective chords."],
+      "evidence": { "kind": "automated", "path": "packages/shared/src/cross-cutting/key-bindings.test.ts" }
+    },
+    {
+      "id": "cross-cutting.redacted-notification-errors",
+      "title": "Notification errors remain recoverable and redacted",
+      "capabilityIds": ["cross-cutting.notifications"],
+      "preconditions": ["An application client error or unknown exception occurs."],
+      "event": "The notification provider presents the failure.",
+      "expected": [
+        "A useful localized failure notification names the failed action or condition and a safe next step.",
+        "Repeated reports of the same active failure produce one notification."
+      ],
+      "forbidden": [
+        "Private diagnostic detail displayed to the author.",
+        "Implementation, transport, provider, credential, or Article-body details displayed to the author."
+      ],
+      "evidence": { "kind": "automated", "path": "packages/web/src/notifications/NotificationProvider.errors.test.tsx" }
+    },
+    {
+      "id": "cross-cutting.malformed-health-rejected",
+      "title": "Malformed health transport data is rejected",
+      "capabilityIds": ["cross-cutting.data-validation"],
+      "preconditions": ["A health response is received from the local service."],
+      "event": "The shared contract validates the response.",
+      "expected": ["Valid health data is accepted and malformed data is rejected."],
+      "forbidden": ["Malformed transport data becomes application state."],
+      "evidence": { "kind": "automated", "path": "packages/shared/src/application/health.test.ts" }
+    },
+    {
+      "id": "cross-cutting.private-storage-opt-in",
+      "title": "Provider response storage remains opt-in",
+      "capabilityIds": ["cross-cutting.privacy"],
+      "preconditions": ["Server configuration is loaded with or without storage settings."],
+      "event": "The configuration parser resolves privacy settings.",
+      "expected": ["Provider response storage is disabled by default."],
+      "forbidden": ["An ambiguous storage value enables provider response storage."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/configuration/config.test.ts" }
+    },
+    {
+      "id": "cross-cutting.private-diagnostics",
+      "title": "Local diagnostics redact private data",
+      "capabilityIds": ["cross-cutting.privacy"],
+      "preconditions": ["The local service has environment-variable values and private Article or model content."],
+      "event": "The service records startup, recoverable request, or backup diagnostics.",
+      "expected": ["Structured local events include stable event context and safe error metadata."],
+      "forbidden": [
+        "Diagnostics containing API keys, environment-variable values, full Article or model bodies, raw error messages, or stacks.",
+        "A diagnostics write failure interrupts the local service."
+      ],
+      "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/diagnostics/local-diagnostics.test.ts" }
+    },
+    {
+      "id": "cross-cutting.database-reopens",
+      "title": "Startup preserves the Article database",
+      "capabilityIds": ["cross-cutting.database-lifecycle"],
+      "preconditions": ["An Article database contains persisted author data."],
+      "event": "The database is closed and reopened.",
+      "expected": ["Persisted Article data remains available after startup."],
+      "forbidden": ["Startup deletes the Article database."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.storage-and-style.test.ts" }
+    },
+    {
+      "id": "cross-cutting.assistant-records-local",
+      "title": "Assistant conversation records remain isolated per Article",
+      "capabilityIds": ["cross-cutting.assistant-persistence"],
+      "preconditions": ["An Article has an Assistant greeting and author request."],
+      "event": "The repository persists assistant records.",
+      "expected": ["Greeting templates and resolved author skill metadata remain available for the Article."],
+      "forbidden": ["Conversation state crossing Article boundaries."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.assistant-records.test.ts" }
+    },
+    {
+      "id": "cross-cutting.data-protection-activity-center-deferred",
+      "title": "Data-protection activity center is explicitly deferred",
+      "capabilityIds": ["cross-cutting.data-protection-activity-center"],
+      "preconditions": ["The MVP scope is evaluated."],
+      "event": "A change proposes persistent activity-center work.",
+      "expected": ["The work is tracked as post-MVP rather than inferred into current scope."],
+      "forbidden": ["Treating popup notification history as the activity center."],
+      "evidence": { "kind": "human-reviewed", "path": "AGENTS.md" }
+    },
+    {
+      "id": "cross-cutting.deferred-mvp-boundary-human-reviewed",
+      "title": "Deferred MVP capabilities remain out of scope",
+      "capabilityIds": ["cross-cutting.deferred-mvp-boundary"],
+      "preconditions": ["A future-enhancement capability is considered."],
+      "event": "An MVP implementation change is planned.",
+      "expected": ["The capability remains deferred unless the active issue explicitly changes scope."],
+      "forbidden": ["Silent introduction of deferred product surface."],
+      "evidence": { "kind": "human-reviewed", "path": "AGENTS.md" }
+    }
+  ]
 }

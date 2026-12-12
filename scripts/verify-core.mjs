@@ -10,6 +10,7 @@ console.log(`Core verification comparison: ${comparison.description}`);
 const staticChecks = [
     { name: "Locale topology", args: ["scripts/check-locale-topology.mjs"] },
     { name: "Product model", args: ["scripts/product-model.mjs", "check"] },
+    { name: "Agent documentation", args: ["scripts/check-agent-docs.mjs"] },
     { name: "Complexity and file length", args: ["scripts/complexity-check.mjs"] },
     { name: "Changed source line length", args: ["scripts/check-line-length.mjs"] },
     { name: "Import boundaries", args: ["scripts/web-import-boundaries.mjs"] },

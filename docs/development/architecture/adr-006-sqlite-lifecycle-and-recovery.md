@@ -34,5 +34,5 @@ Online snapshots do not compact unused database pages as `VACUUM INTO` did. Back
 
 ## Verification and references
 
-Test transactional migration, integrity validation, retention, interrupted-switch recovery, and supported permissions. [Local data compatibility and recovery](../reference/local-data-compatibility-and-recovery.md) owns formats and compatibility; the [release guide](../guides/mvp-release-and-recovery.md) owns disposable-profile recovery drills.
+Test transactional migration, integrity validation, retention, interrupted-switch recovery, and supported permissions. [Local data compatibility and recovery](../reference/local-data-compatibility-and-recovery.md) owns formats and compatibility; the [release guide](../guides/desktop-release-and-recovery-runbook.md) owns disposable-profile recovery drills.
 

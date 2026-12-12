@@ -67,5 +67,5 @@ export function useArticleActionsMenu() {
     }
 
 
-    return { moreActions, moreActionsMenu, moreActionsOpen, setMoreActionsOpen, moreActionsPosition, closeMoreActions };
+    return { moreActions, moreActionsMenu, moreActionsOpen, moreActionsPosition, setMoreActionsOpen, closeMoreActions };
 }

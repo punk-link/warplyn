@@ -2,6 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { _electron, expect, test, type ElectronApplication, type Page } from "@playwright/test";
+import { evaluateIdempotent } from "./electron-evaluation.js";
 
 
 async function launchArticleFiles(root: string): Promise<ElectronApplication> {
@@ -25,12 +26,7 @@ async function chooseNativePaths(app: ElectronApplication, source: string | null
         dialog.showOpenDialog = async () => ({ canceled: paths.source === null, filePaths: paths.source ? [paths.source] : [] });
         dialog.showSaveDialog = async () => ({ canceled: paths.target === null, filePath: paths.target ?? undefined });
     }, { source, target });
-    const configured = await configure().catch((error: unknown) => {
-        if (!(error instanceof Error) || !error.message.includes("Resulting promise was garbage collected."))
-            throw error;
-
-        return configure();
-    });
+    const configured = await evaluateIdempotent(configure);
     await configured.dispose();
 }
 
@@ -46,22 +42,27 @@ async function dismissNotifications(page: Page): Promise<void> {
 }
 
 
+function articleActions(page: Page) {
+    return page.locator("[data-focus-area=article-header]").getByRole("button", { name: "More Article actions" });
+}
+
+
 async function saveArticleToFile(page: Page): Promise<void> {
     await dismissNotifications(page);
-    await page.locator("[data-focus-area=article-header]").getByRole("button", { name: "More Article actions" }).click();
+    await articleActions(page).click();
     await page.getByRole("menuitem", { name: "Save to file…", exact: true }).click();
 }
 
 
 async function loadArticleFromFile(page: Page): Promise<void> {
     await dismissNotifications(page);
-    await page.locator("[data-focus-area=article-header]").getByRole("button", { name: "More Article actions" }).click();
+    await articleActions(page).click();
     await page.getByRole("menuitem", { name: "Load from file…", exact: true }).click();
 }
 
 
 test("native Markdown dialogs round trip whole Articles and Revisions through the production bridge", async () => {
-    test.setTimeout(180_000);
+    test.setTimeout(120_000);
     const root = await mkdtemp(join(tmpdir(), "warplyn-native-article-files-"));
     const source = join(root, "source.md");
     const target = join(root, "target.md");
@@ -89,8 +90,8 @@ test("native Markdown dialogs round trip whole Articles and Revisions through th
         await expect(editor).toContainText("New Draft");
         await page.locator("[data-workspace-panel=article-library] [aria-current=page]").click({ button: "right" });
         await page.getByRole("menuitem", { name: "Save to file…" }).click();
-        await expect(page.locator("[data-focus-area=article-header]").getByRole("button", { name: "More Article actions" })).toBeVisible();
-        expect(await readFile(target, "utf8")).toBe("# New Draft");
+        await expect(articleActions(page)).toBeVisible();
+        await expect.poll(() => readFile(target, "utf8").catch(() => "")).toBe("# New Draft");
         await page.getByRole("tab", { name: "Revisions" }).click();
         const saveRevision = page.getByRole("region", { name: "Saved Article content" }).getByRole("button", { name: "Save to file", exact: true });
         await saveRevision.click();
@@ -104,7 +105,7 @@ test("native Markdown dialogs round trip whole Articles and Revisions through th
             const formatPath = join(root, `roundtrip.${format}`);
             await chooseNativePaths(app, source, formatPath);
             await loadArticleFromFile(page);
-            await expect(page.locator("[data-focus-area=article-header]").getByRole("button", { name: "More Article actions" })).toBeVisible();
+            await expect(articleActions(page)).toBeVisible();
             await expect(editor).toContainText("const value = 34;");
             await saveArticleToFile(page);
             await expect.poll(async () => (await readFile(formatPath).catch(() => Buffer.alloc(0))).length).toBeGreaterThan(0);
@@ -115,7 +116,7 @@ test("native Markdown dialogs round trip whole Articles and Revisions through th
             await expect(review).toBeVisible({ timeout: 20_000 });
             await review.getByRole("button", { name: "Import", exact: true }).click();
             await expect(review).not.toBeVisible();
-            await expect(page.locator("[data-focus-area=article-header]").getByRole("button", { name: "More Article actions" })).toBeVisible();
+            await expect(articleActions(page)).toBeVisible();
             await expect(editor).toContainText("const value = 34;");
             console.timeEnd(`native files: ${format} round trip`);
         }
@@ -129,7 +130,7 @@ test("native Markdown dialogs round trip whole Articles and Revisions through th
         await chooseNativePaths(app, null, null);
         await loadArticleFromFile(page);
         await expect(editor).toContainText("New Draft");
-        await expect(page.locator("[data-focus-area=article-header]").getByRole("button", { name: "More Article actions" })).toBeFocused();
+        await expect(articleActions(page)).toBeFocused();
         await dismissNotifications(page);
 
         await chooseNativePaths(app, join(root, "missing.md"), target);
@@ -150,7 +151,7 @@ test("native Markdown dialogs round trip whole Articles and Revisions through th
     } finally {
         console.time("native files: cleanup");
         await app?.close();
-        await rm(root, { recursive: true, force: true });
+        await rm(root, { recursive: true, force: true, maxRetries: 5 });
         console.timeEnd("native files: cleanup");
     }
 });
@@ -187,11 +188,11 @@ test("built file renderer imports DOCX and RTF in isolated workers", async () =>
             await expect(review).toBeVisible({ timeout: 20_000 });
             await expect(review.locator("ul ul")).toHaveCount(1);
             await review.getByRole("button", { name: "Import", exact: true }).click();
-            await expect(page.locator("[data-focus-area=article-header]").getByRole("button", { name: "More Article actions" })).toBeVisible();
+            await expect(articleActions(page)).toBeVisible();
             await expect(editor).toContainText("Bold paragraph.");
         }
     } finally {
         await app?.close();
-        await rm(root, { recursive: true, force: true });
+        await rm(root, { recursive: true, force: true, maxRetries: 5 });
     }
 });

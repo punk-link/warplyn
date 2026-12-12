@@ -37,6 +37,8 @@
         "product:check": "node scripts/product-model.mjs check",
         "product:docs": "node scripts/product-model.mjs generate",
         "product:impact": "node scripts/product-model.mjs impact",
+        "product:lookup": "node scripts/product-model.mjs lookup",
+        "docs:check": "node scripts/check-agent-docs.mjs",
         "release": "node scripts/release.mjs stable",
         "release:preview": "node scripts/release.mjs preview",
         "verify:core": "node scripts/verify-core.mjs",

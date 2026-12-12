@@ -23,7 +23,7 @@ function collectProductImpact(impact, cwd) {
         return { unavailable: "Product impact command is unavailable in this checkout." };
 
     try {
-        return JSON.parse(execFileSync(process.execPath, ["scripts/product-model.mjs", "impact",
+        return JSON.parse(execFileSync(process.execPath, ["scripts/product-model.mjs", "impact", "--full",
             ...impact.matches.map((match) => match.path)], { cwd, encoding: "utf8", maxBuffer: 4_000_000 }));
     } catch {
         return { unavailable: "Product impact could not be collected. Review matched owners manually." };

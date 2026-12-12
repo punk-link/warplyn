@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { _electron, expect, test, type ElectronApplication } from "@playwright/test";
+import { evaluateIdempotent } from "./electron-evaluation.js";
 
 
 async function waitForAutomaticBackupFailure(app: ElectronApplication): Promise<void> {
@@ -20,6 +21,16 @@ async function waitForAutomaticBackupFailure(app: ElectronApplication): Promise<
 }
 
 
+async function verifyHiddenWindow(app: ElectronApplication): Promise<void> {
+    if (process.env.WARPLYN_ELECTRON_TEST_HIDDEN !== "true")
+        return;
+
+    const visibility = await evaluateIdempotent(() => app.evaluate(({ BrowserWindow }) =>
+        BrowserWindow.getAllWindows().map((window) => window.isVisible())));
+    expect(visibility).toEqual([false]);
+}
+
+
 test("native backup finishes through the production bridge before desktop shutdown", async () => {
     test.setTimeout(120_000);
     const root = await mkdtemp(join(tmpdir(), "warplyn-native-backup-"));
@@ -33,11 +44,9 @@ test("native backup finishes through the production bridge before desktop shutdo
     try {
         app = await _electron.launch({ args: [resolve("packages/electron"), `--user-data-dir=${join(root, "profile")}`], env });
         const page = await app.firstWindow();
-        const window = await app.browserWindow(page);
         await page.waitForURL("http://127.0.0.1:5173/");
         await expect(page.getByRole("button", { name: "Create", exact: true })).toBeVisible();
-        if (process.env.WARPLYN_ELECTRON_TEST_HIDDEN === "true")
-            expect(await window.evaluate((browserWindow) => browserWindow.isVisible())).toBe(false);
+        await verifyHiddenWindow(app);
 
         await page.evaluate(() => localStorage.setItem("skladno.update-permission.v1", "complete"));
         await page.evaluate(() => localStorage.setItem("skladno.quick-start.v1", "complete"));
@@ -53,8 +62,7 @@ test("native backup finishes through the production bridge before desktop shutdo
         const usingBackupsPattern = /Using .*backups/;
         await expect(page.getByText(usingBackupsPattern)).toBeVisible();
         await page.getByRole("button", { name: "Create backup", exact: true }).click();
-        if (process.env.WARPLYN_ELECTRON_TEST_HIDDEN === "true")
-            expect(await window.evaluate((browserWindow) => browserWindow.isVisible())).toBe(false);
+        await verifyHiddenWindow(app);
 
         await app.close();
         app = undefined;

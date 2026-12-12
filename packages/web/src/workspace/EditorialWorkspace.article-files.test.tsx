@@ -144,9 +144,12 @@ describe("Article file actions", () => {
         expect(screen.getByRole("menuitem", { name: "Load from file…" }).hasAttribute("disabled")).toBe(true);
         expect(files.saveFile).toHaveBeenCalledExactlyOnceWith({ ticket: "test-save", format: "markdown" }, new TextEncoder().encode("Draft"));
         await act(async () => finish());
+        await waitFor(() => expect(screen.getByRole("menuitem", { name: loadFromFilePattern }).hasAttribute("disabled")).toBe(false));
         await userEvent.keyboard("{Escape}");
         await userEvent.click(screen.getByRole("button", { name: "More Article actions" }));
-        await waitFor(() => expect(screen.getByRole("menuitem", { name: loadFromFilePattern }).hasAttribute("disabled")).toBe(false));
+        const menu = within(screen.getByRole("menu", { name: "More Article actions" }));
+        expect(menu.getByRole("menuitem", { name: loadFromFilePattern }).hasAttribute("disabled")).toBe(false);
+        expect(menu.getByRole("menuitem", { name: saveToFilePattern }).hasAttribute("disabled")).toBe(false);
     });
 
 

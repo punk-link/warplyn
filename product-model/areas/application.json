@@ -1,546 +1,458 @@
 {
-    "schemaVersion": 2,
-    "area": "application",
-    "capabilities": [
-        {
-            "id": "application.local-service-client",
-            "area": "Application shell",
-            "title": "Local React application with loopback service and typed client",
-            "status": "implemented",
-            "owners": [
-                "packages/web/src/App.tsx",
-                "packages/web/src/application/client.ts",
-                "packages/server/src/presentation/server.ts",
-                "packages/server/src/index.ts",
-                "packages/server/src/application/settings/application-settings-service.ts",
-                "packages/server/src/application/editorial/editorial-service.ts",
-                "packages/shared/src",
-                "packages/electron/src",
-                "packages/server/src/infrastructure/electron/electron-ipc-application-adapter.ts"
-            ],
-            "contract": "The renderer uses typed HTTP and Electron application-client operations, including supporting Proposal summaries, against local application services; credentials and privileged model operations remain server-side.",
-            "persistence": "No renderer access to secrets, files, or SQLite."
-        },
-        {
-            "id": "application.health-and-recoverable-errors",
-            "area": "Application shell",
-            "title": "Health reporting and recoverable client errors",
-            "status": "implemented",
-            "owners": [
-                "packages/server/src/presentation/routes/health-route.ts",
-                "packages/web/src/application/client.ts",
-                "packages/web/src/application/desktop-client.ts",
-                "packages/web/src/notifications",
-                "packages/electron/src/presentation/preload-bridge.ts",
-                "packages/server/src/infrastructure/electron/electron-ipc-application-adapter.ts"
-            ],
-            "contract": "Health and stable error codes, including streaming failures carried across the Electron bridge, allow the renderer to present recoverable failures without exposing secrets or full Article bodies.",
-            "persistence": "Errors are transient UI state; sensitive values are not included in the transport contract."
-        },
-        {
-            "id": "application.workspace-and-settings-screens",
-            "area": "Application shell",
-            "title": "Separate Editorial Workspace, Style Profile, and Application Settings screens",
-            "status": "implemented",
-            "owners": [
-                "packages/web/src/App.tsx",
-                "packages/web/src/ApplicationScreens.tsx",
-                "packages/web/src/workspace/EditorialWorkspace.tsx",
-                "packages/web/src/workspace/state/useWorkspaceGeneralSettings.ts",
-                "packages/web/src/workspace/components/StyleProfileScreen.tsx",
-                "packages/web/src/workspace/components/StyleProfileNavigation.tsx",
-                "packages/web/src/workspace/style-profile-sections.ts",
-                "packages/web/src/settings/ApplicationSettings.tsx",
-                "packages/web/src/settings/components/SettingsNavigation.tsx"
-            ],
-            "contract": "Application Settings and Style Profile are standalone application screens with a labeled back action. Article loading and errors apply only to the Workspace. Settings and Style Profile remain accessible independently, including a visible Settings action on Workspace loading and error screens. Late Article results do not replace the selected screen or Settings section. Style Profile opens from the Library, its shortcut, and Assistant result links, preserves the selected Article and Workspace View, and remains usable without an Article. Its sidebar selects Detected characteristics, Typography rules, Manual rules, and Writing samples; narrow screens use a section selector. Switching sections preserves unfinished forms and resets the single content pane's scroll position. Neither screen belongs to Article Revision history.",
-            "persistence": "Screen selection is renderer state; Application Settings persist through their dedicated service contracts. The Workspace remains mounted across navigation so recovered Drafts and background work survive."
-        },
-        {
-            "id": "application.quick-start-tutorial",
-            "area": "Application shell",
-            "title": "Non-blocking first-run quick start",
-            "status": "implemented",
-            "owners": [
-                "packages/web/src/App.tsx",
-                "packages/web/src/QuickStartDialog.tsx",
-                "packages/web/src/settings/ApplicationSettings.tsx",
-                "packages/web/src/settings/components/AboutSettingsSection.tsx"
-            ],
-            "contract": "A compact first-run dialog explains Article writing, advisory Assistant output, and model-key setup without blocking editing. It directs an Author without a usable connection to Providers Settings and can be reopened from About Settings.",
-            "persistence": "Browser storage contains only the versioned skladno.quick-start.v1 completion marker; no Article, Settings, or credential data is stored."
-        },
-        {
-            "id": "application.local-first-single-user",
-            "area": "Application shell",
-            "title": "Single-user, local-first operation",
-            "status": "implemented",
-            "owners": [
-                "packages/server/src/infrastructure/persistence",
-                "packages/server/src/presentation/server.ts",
-                "packages/server/src/index.ts",
-                "packages/server/src/application/settings/application-settings-service.ts",
-                "packages/server/src/application/editorial/editorial-service.ts"
-            ],
-            "contract": "Articles, Draft checkpoints, materials, style samples, model preferences, and completed Proposal summaries persist in local SQLite storage through focused domain-specific repositories wired at local-service startup; no aggregate repository facade is required.",
-            "persistence": "SQLite is the active data store; private author data is not delegated to a remote application database."
-        },
-        {
-            "id": "application.assistant-evaluation",
-            "area": "Desktop releases",
-            "title": "Bounded local Assistant evaluations and release evidence",
-            "status": "implemented",
-            "owners": [
-                "scripts/assistant-evaluation.mjs",
-                "scripts/assistant-evaluation-impact.mjs",
-                "scripts/assistant-evaluation-release.mjs",
-                "scripts/assistant-evaluation-evidence.mjs",
-                "scripts/assistant-evaluation-dashboard.mjs",
-                "scripts/assistant-evaluation-dashboard.css",
-                "scripts/assistant-evaluation-baseline.mjs",
-                "packages/server/src/test-support/assistant-evaluation",
-                "assistant-evaluation.example.json"
-            ],
-            "contract": "Maintainers explicitly run synthetic Assistant scenarios through production orchestration with isolated persistence, bounded model calls, and a monetary allowance. Deterministic checks remain offline. The local read-only dashboard preserves failures across repeats, unknown costs, stale evidence, and fixture versus live execution distinctions. It defaults to the previous eligible locally tagged release and a compatible clean-source evaluation archive, preserves an explicit baseline override, and explains unavailable evidence without paid calls or silent fallback to older releases. Release review classifies the exact source and baseline range without paid calls. Selected live checks require matching complete evidence; uncertain impact, stale or failed evidence, and skipped cases require correction or an explicit source-bound manual release reason. Existing release gates and approval remain required.",
-            "persistence": "Synthetic evaluation results, generated Proposal text, generation source/scope, and Promptfoo reports stay in ignored local files. Full-suite reports and targeted retests use separate files and dashboard pages; a targeted run never replaces the full-suite report. Selected scenarios can repeat independently; missing configured samples block release readiness. Release impact and manual gap evidence stay in Git metadata. No production Articles, application credentials, or provider error payloads are collected."
-        },
-        {
-            "id": "application.release-summaries",
-            "area": "Desktop releases",
-            "title": "Reviewed Author-focused release summaries",
-            "status": "implemented",
-            "owners": [
-                "scripts/release-notes.mjs",
-                "scripts/generate-release-notes.mjs",
-                "scripts/release-notes-context.mjs",
-                "scripts/release-notes-product-context.mjs",
-                "scripts/release-notes-batches.mjs",
-                "scripts/release-notes-range.mjs",
-                "scripts/release-notes-record.mjs",
-                "scripts/release-notes-review.mjs",
-                "scripts/release-notes-stale-error.mjs",
-                "scripts/release-worktree.mjs",
-                "scripts/release-progress.mjs",
-                "scripts/publish-release-notes.mjs",
-                "scripts/release.mjs",
-                ".github/workflows/electron-windows.yml",
-                ".github/workflows/electron-linux.yml"
-            ],
-            "contract": "The two public commands release and release:preview generate missing notes, display the notes and security classification for explicit terminal approval, verify core and browser gates, then commit the approved record with version changes before tagging and atomically pushing. Cancelled drafts are reusable without another provider call; noninteractive runs require an explicitly reviewed record. Unrelated worktree changes and source or draft edits during verification block release. Release preparation selects published Warplyn ancestors as the comparison point, using the previous stable for a stable version and the previous stable or preview for a preview. The first release requires the explicit inherited v0.5.5 baseline. A release-time OpenAI request using OPENAI_COMMIT_GENERATION_KEY drafts concise Author-focused entries from bounded source and dependency-manifest diffs and commit evidence, grouping visible changes and excluding internal or reverted effects. Generated entries explicitly classify evidenced bug fixes, which render in a separate Bug fixes section after other Changes. Older entries without classification retain their existing rendering. Failed, refused, malformed, or incomplete responses save no new record. Drafts suggest a security flag with justification and commit evidence for actual vulnerability fixes affecting shipped Warplyn. Maintainers review the wording and classification before publication; manual preparation remains available through the same commands. A reviewed security flag adds the existing .security suffix to a preview version and tag, while the record version and filename remain unsuffixed. Stable security releases keep ordinary stable versions and tags; their rendered body starts with the exact Security release heading and a blank line, which desktop discovery recognizes for the security warning. Drafts made stale by committed product changes regenerate automatically, preserve the previous draft in Git metadata, and require fresh approval; generation failure leaves the original draft intact. Invalid drafts and manual drafts can be corrected and reloaded during terminal review; edit pauses for saved-file changes and requires a fresh review. Source and unrelated worktree changes still block publication. Long steps display their name and elapsed completion time, with periodic elapsed progress during asynchronous work and no timer output during prompts. The commands' comparison mode includes uncommitted public source changes and exits without publication. Both platform workflows publish one deterministic body from the versioned reviewed record and reject tag/classification mismatches. Maintenance-only releases use an explicit accurate message. Stale records, invalid evidence, and mismatched existing releases block publication rather than inventing or overwriting details.",
-            "persistence": "Reviewed release-notes/<version>.json records pin the source and baseline commits in Git. Generation requests response storage disabled and never persists the API key. Comparison previews stay in local Git metadata. The GitHub Release body is the installed app's summary source; runtime update discovery adds no provider calls or Author data storage."
-        },
-        {
-            "id": "application.electron-windows-preview",
-            "area": "Application shell",
-            "title": "Secured Electron desktop client for Windows",
-            "status": "implemented",
-            "owners": [
-                "packages/electron/src",
-                "packages/electron/forge.config.js",
-                "packages/server/src/electron.ts",
-                "packages/server/src/local-application.ts",
-                "packages/web/src/application/desktop-client.ts",
-                ".github/workflows/electron-windows.yml"
-            ],
-            "contract": "The unsigned Windows 11 x64 application runs the existing React application in one context-isolated, sandboxed Electron window without a native menu bar. Every former menu action is a configurable Key Binding: workspace actions run in the renderer, and editing, window, close, quit, and update actions cross only as allowlisted native command IDs. CI publishes stable tags as GitHub releases and preview tags as prereleases only when the tagged commit is contained in main; manual release dispatches must run from main. Each release includes the installer, RELEASES manifest, and full package. Its Squirrel installer creates Desktop and Start menu shortcuts. New installer builds and the Windows executable use punk.link as publisher metadata; this does not establish a signed publisher identity. The main process composes local application services and exposes only allowlisted typed IPC operations. After the first-run quick start closes, supported desktop builds offer the GitHub update permission dialog. Approval is explicit; dismissal is remembered by the renderer's versioned skladno.update-permission.v1 marker. GitHub release discovery is optional, requires the author's stored network permission, and runs at every startup and then daily while the application remains open; the author chooses stable-only or prerelease-inclusive discovery, while download and restart remain explicit. Restart and update requires a Draft checkpoint and verified SQLite snapshot before native Squirrel apply.",
-            "persistence": "The desktop client uses the existing user-local .warplyn SQLite data. Runtime settings retain the network-permission, automatic-check, and prerelease-channel preferences, staged version, prior version, and one recovery snapshot reference without Article content. Install, upgrade, reinstall, and uninstall do not delete or rewrite that directory.",
-            "limitations": [
-                "Windows releases are unsigned; signing remains in https://github.com/punk-link/warplyn/issues/41.",
-                "Independent installation and uninstallation acceptance remains required before publication."
-            ]
-        },
-        {
-            "id": "application.electron-linux-preview",
-            "area": "Application shell",
-            "title": "Secured Electron desktop client for Debian-based distributions",
-            "status": "implemented",
-            "owners": [
-                "packages/electron/src",
-                "packages/electron/forge.config.js",
-                "packages/server/src/local-application.ts",
-                ".github/workflows/electron-linux.yml"
-            ],
-            "contract": "The unsigned Debian x64 application runs the existing context-isolated, sandboxed Electron workspace and local services from one Debian package. Ubuntu 22.04 x64 is the release-validation baseline; compatible Debian-based distributions may install the same package. CI publishes only tags whose commit is contained in main, and manual release dispatches must run from main. It preserves Article, Draft, Revision, backup, credential, renderer-isolation, single-window, native-dialog, and shutdown guarantees. After author-approved GitHub access, About Settings can show the newest matching Debian release and open its release notes. Package-manager upgrades or manual .deb reinstalls remain author-controlled; Debian installations expose no in-app download or apply action.",
-            "persistence": "Electron runtime state uses Linux userData while Article data remains in the resolved user-local .warplyn directory. Install, upgrade, reinstall, and uninstall do not delete or rewrite author data.",
-            "limitations": [
-                "The installed Ubuntu 22.04 Debian acceptance evidence is recorded in the Linux acceptance guide. Other Debian environments require their own installed acceptance. ARM64, RPM, Snap and Flatpak remain outside this release scope."
-            ]
-        },
-        {
-            "id": "application.electron-appimage",
-            "area": "Application shell",
-            "title": "AppImage x64 distribution and author-controlled updates",
-            "status": "implemented",
-            "owners": ["packages/electron/src/presentation/updates", "packages/electron/src/infrastructure/recovery/appimage-replacement.ts", "scripts/make-appimage.mjs", "scripts/validate-appimage.mjs", ".github/workflows/electron-linux.yml"],
-            "contract": "Linux builds publish an x64 AppImage and version-bound checksum metadata alongside Debian. A validated AppImage runtime can explicitly download after GitHub permission and explicitly restart to apply. Release discovery verifies an already downloaded latest image against its size and checksum and immediately offers restart when valid; missing or corrupt cached images remain downloadable. Architecture and format select compatible artifacts. Debian remains manual. Checkpoint, snapshot and staged executable preparation precede shutdown and atomic replacement; ordinary close does not install.",
-            "persistence": "Article data and Settings remain in the existing profile. Recovery retains the previous executable and matching pre-update snapshot outside SQLite, with startup success recorded only after application readiness.",
-            "limitations": ["Installed acceptance is maintainer-reported for Ubuntu 22.04.5 x64 GNOME, with compatibility checks for Ubuntu 24.04 x64 GNOME and Fedora 43 x64 GNOME."]
-        },
-        {
-            "id": "application.desktop-responsive-shell",
-            "area": "Application shell",
-            "title": "Desktop-ready responsive shell",
-            "status": "partial",
-            "owners": [
-                "packages/web/src/workspace/components/WorkspaceShell.tsx",
-                "packages/web/src/workspace/EditorialWorkspace.tsx",
-                "packages/web/src/workspace/state/useWorkspaceLayout.ts"
-            ],
-            "contract": "The desktop shell supports collapsed panels, responsive workspace layout, and a prominent non-blocking warning with a direct Providers Settings action whenever no active connected AI connection is available.",
-            "persistence": "Workspace layout and proposal-advisory dismissal preferences are persisted locally in browser storage; AI connection readiness is read from application settings.",
-            "limitations": [
-                "Mobile and browser-offline modes remain deferred."
-            ]
-        }
-    ],
-    "scenarios": [
-        {
-            "id": "application.settings-independent-of-articles",
-            "title": "Settings remains usable while Articles load or fail",
-            "capabilityIds": ["application.workspace-and-settings-screens"],
-            "preconditions": ["Article list or body loading is pending or has failed."],
-            "event": "The Author opens Settings, changes section, and returns to the Workspace after a late Article result.",
-            "expected": ["Settings and Data & backups remain reachable without waiting for Article loading. Late success or failure leaves the selected Settings section open. Returning to the Workspace exposes its own loading, error or recovered Draft state. Style Profile remains independently reachable through its shortcut."],
-            "forbidden": ["Article availability blocking Settings or replacing the open screen, and remounting Workspace state solely to navigate between screens."],
-            "evidence": { "kind": "automated", "path": "packages/web/src/ApplicationScreens.availability.test.tsx" }
-        },
-        {
-            "id": "application.assistant-evaluation-release-evidence",
-            "title": "Assistant-relevant releases require current evidence or a recorded manual gap",
-            "capabilityIds": ["application.assistant-evaluation"],
-            "preconditions": ["The release record identifies exact source and baseline commits."],
-            "event": "A maintainer reviews a release affecting Assistant behavior.",
-            "expected": ["Relevant changed and deleted paths select scenarios without provider calls. Missing evidence blocks normal readiness. Manual gaps require a reason bound to both comparison commits and remain visible in the saved report."],
-            "forbidden": ["Automatic paid release evaluations, silently passing missing evidence, or an override for a different source."],
-            "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/assistant-evaluation.md" }
-        },
-        {
-            "id": "application.release-summary-evidence",
-            "title": "Release summaries use the reviewed reachable commit range",
-            "capabilityIds": ["application.release-summaries"],
-            "preconditions": ["Release history contains stable, preview, draft, legacy, and unrelated releases.", "Same-version build retries reuse reviewed notes when subsequent changes are confined to scripts/, .github/, Electron forge.config.js, notes, and version-only metadata; other product changes require fresh notes and approval."],
-            "event": "A maintainer prepares and validates a release summary.",
-            "expected": ["The correct ancestor baseline and reachable commits are selected, entries cite in-range evidence, and maintenance-only wording requires an explicit decision. Security classification requires a reviewed flag, justification, in-range evidence supporting a visible entry, and matching publication metadata. Stable security releases retain stable versions and begin their rendered notes with the security heading; preview security releases retain the existing suffix."],
-            "forbidden": ["Unreviewed or stale notes, unsupported claims without evidence, or internal commit subjects automatically becoming benefits."],
-            "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/mvp-release-and-recovery.md" }
-        },
-        {
-            "id": "application.release-summary-publication",
-            "title": "Platform publication reuses the same release summary",
-            "capabilityIds": ["application.release-summaries"],
-            "preconditions": ["Both platform workflows publish the same tagged release record."],
-            "event": "A platform creates or retries publication of the release.",
-            "expected": ["Both platforms use the exact rendered body, and matching draft releases survive creation races and retries. The coordinating Windows workflow publishes only after both platform jobs succeed and all six nonempty assets are uploaded; a platform failure leaves an unpublished draft."],
-            "forbidden": ["A workflow overwrites mismatched notes or uploads assets after a tag, body, or channel mismatch."],
-            "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/mvp-release-and-recovery.md" }
-        },
-        {
-            "id": "application.local-service-client-contract",
-            "title": "Typed client translates service conflicts safely",
-            "capabilityIds": [
-                "application.local-service-client"
-            ],
-            "preconditions": [
-                "The local service responds with a Draft conflict."
-            ],
-            "event": "The renderer saves a Draft through HttpApplicationClient.",
-            "expected": [
-                "The client throws the typed renderer-safe conflict error."
-            ],
-            "forbidden": [
-                "Renderer access to server internals or credentials."
-            ],
-            "evidence": {
-                "kind": "automated",
-                "path": "packages/web/src/application/client.test.ts"
-            }
-        },
-        {
-            "id": "application.recoverable-client-error",
-            "title": "Client-visible failures use stable error codes",
-            "capabilityIds": [
-                "application.health-and-recoverable-errors"
-            ],
-            "preconditions": [
-                "An Assistant request fails before or during streaming."
-            ],
-            "event": "The application client receives the service response.",
-            "expected": [
-                "The client exposes a stable error code for recoverable UI handling."
-            ],
-            "forbidden": [
-                "Raw provider details rendered as the user-facing failure."
-            ],
-            "evidence": {
-                "kind": "automated",
-                "path": "packages/web/src/application/client.test.ts"
-            }
-        },
-        {
-            "id": "application.open-settings-without-empty-workspace",
-            "title": "Opening Settings preserves the workspace context",
-            "capabilityIds": [
-                "application.workspace-and-settings-screens"
-            ],
-            "preconditions": [
-                "An Article is open in the Editorial Workspace."
-            ],
-            "event": "The author opens Application Settings.",
-            "expected": [
-                "Application Settings is displayed without creating an empty Article workspace."
-            ],
-            "forbidden": [
-                "Opening Settings alters Article Revision history."
-            ],
-            "evidence": {
-                "kind": "automated",
-                "path": "packages/web/src/workspace/EditorialWorkspace.settings.test.tsx"
-            }
-        },
-        {
-            "id": "application.local-persistence-reopens",
-            "title": "Local data survives reopening SQLite",
-            "capabilityIds": [
-                "application.local-first-single-user"
-            ],
-            "preconditions": [
-                "An Article, Draft checkpoint, material, setting, artifact, and citation exist."
-            ],
-            "event": "The SQLite database is closed and reopened.",
-            "expected": [
-                "The persisted local data can be read after reopening."
-            ],
-            "forbidden": [
-                "Requiring a remote application database."
-            ],
-            "evidence": {
-                "kind": "automated",
-                "path": "packages/server/src/infrastructure/persistence/repositories.storage-and-style.test.ts"
-            }
-        },
-        {
-            "id": "application.electron-secured-window",
-            "title": "Electron window preserves the renderer trust boundary",
-            "capabilityIds": [
-                "application.electron-windows-preview",
-                "application.local-service-client"
-            ],
-            "preconditions": [
-                "The Windows desktop client starts."
-            ],
-            "event": "The main process creates its application window and receives navigation requests.",
-            "expected": [
-                "Context isolation and sandboxing are enabled, Node integration is disabled, and only HTTP or HTTPS links may open in the system browser.",
-                "A second launch restores and focuses the existing window."
-            ],
-            "forbidden": [
-                "Renderer access to Node, SQLite, credentials, arbitrary IPC, or non-web external schemes."
-            ],
-            "evidence": {
-                "kind": "automated",
-                "path": "packages/electron/src/infrastructure/window/window-policy.test.ts"
-            }
-        },
-        {
-            "id": "application.electron-draft-preserving-close",
-            "title": "Electron close coordinates the active Draft checkpoint",
-            "capabilityIds": [
-                "application.electron-windows-preview"
-            ],
-            "preconditions": [
-                "The author closes the desktop window while an Article is active."
-            ],
-            "event": "The main process requests the renderer's latest Draft checkpoint.",
-            "expected": [
-                "The application closes after a successful checkpoint.",
-                "A failed checkpoint offers a return action and an explicit quit-without-latest-checkpoint action."
-            ],
-            "forbidden": [
-                "Claiming that an unsuccessful checkpoint was saved."
-            ],
-            "evidence": {
-                "kind": "automated",
-                "path": "packages/electron/src/application/lifecycle/close-coordinator.test.ts"
-            }
-        },
-        {
-            "id": "application.electron-linux-package-preserves-data",
-            "title": "Debian package lifecycle preserves author data",
-            "capabilityIds": [
-                "application.electron-linux-preview"
-            ],
-            "preconditions": [
-                "An installed Ubuntu 22.04 x64 or compatible Debian-based preview has a disposable .warplyn directory containing an Article, Draft, Revision, and Settings."
-            ],
-            "event": "The author launches, upgrades or reinstalls, then uninstalls the Debian package."
-            ,"expected": [
-                "The existing data reopens after upgrade or reinstall and remains on disk after uninstall.",
-                "The app exposes no in-app downloader or updater."
-            ],
-            "forbidden": [
-                "Squirrel or autoUpdater calls on Linux, or installer lifecycle actions deleting or rewriting the .warplyn directory."
-            ],
-            "evidence": {
-                "kind": "human-reviewed",
-                "path": "docs/development/guides/mvp-release-and-recovery.md"
-            }
-        },
-        {
-            "id": "application.electron-linux-release-discovery",
-            "title": "Linux release discovery remains manual to install",
-            "capabilityIds": ["application.electron-linux-preview"],
-            "preconditions": ["A packaged Debian release has a newer matching Debian package on GitHub and the author has allowed update network access."],
-            "event": "The Linux desktop coordinator checks release metadata." ,
-            "expected": ["It offers the newest matching Debian release and release notes without starting a download."],
-            "forbidden": ["Squirrel or autoUpdater calls for Debian installations, an in-app Debian download, or a discovery request without author permission."],
-            "evidence": { "kind": "automated", "path": "packages/electron/src/presentation/updates/desktop-updates.test.ts" }
-        },
-        {
-            "id": "application.electron-packaged-startup",
-            "title": "Packaged Windows preview opens the existing application",
-            "capabilityIds": [
-                "application.electron-windows-preview"
-            ],
-            "preconditions": [
-                "The unsigned Windows 11 x64 preview is installed with a disposable local data directory."
-            ],
-            "event": "The author launches Warplyn and completes the desktop acceptance journey.",
-            "expected": [
-                "The existing React workspace opens and the typed Article, Settings, Assistant, editorial, and fact-check operations use local application services without an HTTP server.",
-                "Installation creates Desktop and Start menu shortcuts for Warplyn."
-            ],
-            "forbidden": [
-                "A second React application or renderer access to privileged resources."
-            ],
-            "evidence": {
-                "kind": "human-reviewed",
-                "path": "docs/development/guides/mvp-release-and-recovery.md"
-            }
-        },
-        {
-            "id": "application.electron-install-preserves-data",
-            "title": "Desktop reinstall and uninstall preserve local author data",
-            "capabilityIds": [
-                "application.electron-windows-preview"
-            ],
-            "preconditions": [
-                "The disposable .warplyn directory contains an Article, Draft, Revision, and Settings."
-            ],
-            "event": "The preview is upgraded or reinstalled and then uninstalled.",
-            "expected": [
-                "The existing data reopens after upgrade or reinstall and remains on disk after uninstall."
-            ],
-            "forbidden": [
-                "Installer lifecycle actions deleting or rewriting the .warplyn directory."
-            ],
-            "evidence": {
-                "kind": "human-reviewed",
-                "path": "docs/development/guides/mvp-release-and-recovery.md"
-            }
-        },
-        {
-            "id": "application.electron-preview-update-discovery",
-            "title": "Update discovery is author-controlled",
-            "capabilityIds": ["application.electron-windows-preview"],
-            "preconditions": ["A packaged Windows x64 release has a newer stable release or prerelease on GitHub and the author has allowed update network access."],
-            "event": "The desktop coordinator checks release metadata.",
-            "expected": ["Only the newest complete compatible release allowed by the stable-only or prerelease-inclusive preference is offered and no download starts before the author requests it."],
-            "forbidden": ["Making an update-discovery request without author permission or sending Article content or raw GitHub errors to the renderer."],
-            "evidence": { "kind": "automated", "path": "packages/electron/src/presentation/updates/desktop-updates.test.ts" }
-        },
-        {
-            "id": "application.electron-appimage-update-recovery",
-            "title": "AppImage updates preserve lifecycle and recovery gates",
-            "capabilityIds": ["application.electron-appimage"],
-            "preconditions": ["An x64 AppImage is running and the Author allows GitHub updates."],
-            "event": "The Author downloads an update and requests restart.",
-            "expected": ["Only matching x64 AppImage releases with metadata are offered.", "Checkpoint, snapshot and executable preparation complete before shutdown and apply."],
-            "forbidden": ["Installing after a failed checkpoint, snapshot or preparation.", "Offering AppImage apply to Debian installations."],
-            "evidence": { "kind": "automated", "path": "packages/electron/src/presentation/updates/appimage-update-coordinator.test.ts" }
-        },
-        {
-            "id": "application.electron-preview-update-recovery",
-            "title": "Restart and update retains recovery state",
-            "capabilityIds": ["application.electron-windows-preview"],
-            "preconditions": ["A stable or preview update is staged."],
-            "event": "The author requests Restart and update.",
-            "expected": ["A Draft checkpoint and SQLite snapshot succeed before native apply."],
-            "forbidden": ["Applying an update after a failed checkpoint or snapshot."],
-            "evidence": { "kind": "automated", "path": "packages/electron/src/presentation/updates/desktop-updates.test.ts" }
-        },
-        {
-            "id": "application.desktop-shell-layout",
-            "title": "Desktop shell restores panel layout preferences",
-            "capabilityIds": [
-                "application.desktop-responsive-shell"
-            ],
-            "preconditions": [
-                "Stored workspace layout settings are present."
-            ],
-            "event": "The Editorial Workspace loads.",
-            "expected": [
-                "The desktop shell restores its panel layout and clears migrated legacy keys."
-            ],
-            "forbidden": [
-                "A missing preference prevents the workspace from rendering."
-            ],
-            "evidence": {
-                "kind": "automated",
-                "path": "packages/web/src/workspace/EditorialWorkspace.assistant-selection.test.tsx"
-            }
-        },
-        {
-            "id": "application.ai-connection-onboarding-warning",
-            "title": "Missing AI connection is visible from the workspace",
-            "capabilityIds": ["application.desktop-responsive-shell", "application.workspace-and-settings-screens"],
-            "preconditions": ["No active connected AI connection is available."],
-            "event": "The author opens the Editorial Workspace or selects Add model key.",
-            "expected": ["A non-blocking Assistant warning explains that local writing remains available and AI-assisted actions need a configured model connection, including supported local models.", "Add model key opens the Providers Settings section.", "The warning is absent while configuration loads or when an active connected connection is available."],
-            "forbidden": ["Preventing Article editing or showing the warning for a usable active connection."],
-            "evidence": {
-                "kind": "automated",
-                "path": "packages/web/src/workspace/EditorialWorkspace.settings.test.tsx"
-            }
-        },
-        {
-            "id": "application.quick-start-initial-display",
-            "title": "Quick start appears on first launch",
-            "capabilityIds": ["application.quick-start-tutorial"],
-            "preconditions": ["The local profile has no quick-start completion marker."],
-            "event": "The Author opens Warplyn.",
-            "expected": ["The quick start opens with accessible controls and focus.", "An Author without a usable connection sees Add model key; an Author with one sees Start writing."],
-            "forbidden": ["Blocking Article editing or storing credentials or Article data in browser storage."],
-            "evidence": { "kind": "automated", "path": "packages/web/src/QuickStartDialog.test.tsx" }
-        },
-        {
-            "id": "application.quick-start-dismissal",
-            "title": "Quick start dismissal is remembered",
-            "capabilityIds": ["application.quick-start-tutorial"],
-            "preconditions": ["The quick start is open."],
-            "event": "The Author skips, closes, or presses Escape.",
-            "expected": ["Only the versioned completion marker is stored.", "Later launches do not reopen the dialog automatically."],
-            "forbidden": ["Changing an Article, Draft, Revision, or saved Settings."],
-            "evidence": { "kind": "automated", "path": "packages/web/src/QuickStartDialog.test.tsx" }
-        },
-        {
-            "id": "application.quick-start-reopening",
-            "title": "Quick start can be reopened from About Settings",
-            "capabilityIds": ["application.quick-start-tutorial"],
-            "preconditions": ["The Author has dismissed the quick start."],
-            "event": "The Author selects Quick start in About Settings.",
-            "expected": ["The dialog reopens without modifying the current Article or saved Settings."],
-            "forbidden": ["Resetting the completion marker or creating Article history."],
-            "evidence": { "kind": "automated", "path": "packages/web/src/QuickStartDialog.test.tsx" }
-        },
-        {
-            "id": "application.quick-start-ai-settings",
-            "title": "Quick start directs missing model-key setup to Providers Settings",
-            "capabilityIds": ["application.quick-start-tutorial", "application.workspace-and-settings-screens"],
-            "preconditions": ["No usable AI connection exists."],
-            "event": "The Author selects Add model key in the quick start.",
-            "expected": ["The dialog closes and Providers Settings opens."],
-            "forbidden": ["Handling or displaying a credential in the tutorial."],
-            "evidence": { "kind": "automated", "path": "packages/web/src/QuickStartDialog.test.tsx" }
-        }
-    ]
+  "schemaVersion": 2,
+  "area": "application",
+  "capabilities": [
+    {
+      "id": "application.local-service-client",
+      "area": "Application shell",
+      "title": "Local React application with loopback service and typed client",
+      "status": "implemented",
+      "owners": [
+        "packages/web/src/App.tsx",
+        "packages/web/src/application/client.ts",
+        "packages/server/src/presentation/server.ts",
+        "packages/server/src/index.ts",
+        "packages/server/src/application/settings/application-settings-service.ts",
+        "packages/server/src/application/editorial/editorial-service.ts",
+        "packages/shared/src",
+        "packages/electron/src",
+        "packages/server/src/infrastructure/electron/electron-ipc-application-adapter.ts"
+      ],
+      "contract": "The renderer uses typed HTTP and Electron application-client operations, including supporting Proposal summaries, against local application services; credentials and privileged model operations remain server-side.",
+      "persistence": "No renderer access to secrets, files, or SQLite."
+    },
+    {
+      "id": "application.health-and-recoverable-errors",
+      "area": "Application shell",
+      "title": "Health reporting and recoverable client errors",
+      "status": "implemented",
+      "owners": [
+        "packages/server/src/presentation/routes/health-route.ts",
+        "packages/web/src/application/client.ts",
+        "packages/web/src/application/desktop-client.ts",
+        "packages/web/src/notifications",
+        "packages/electron/src/presentation/preload-bridge.ts",
+        "packages/server/src/infrastructure/electron/electron-ipc-application-adapter.ts"
+      ],
+      "contract": "Health and stable error codes, including streaming failures carried across the Electron bridge, allow the renderer to present recoverable failures without exposing secrets or full Article bodies.",
+      "persistence": "Errors are transient UI state; sensitive values are not included in the transport contract."
+    },
+    {
+      "id": "application.workspace-and-settings-screens",
+      "area": "Application shell",
+      "title": "Separate Editorial Workspace, Style Profile, and Application Settings screens",
+      "status": "implemented",
+      "owners": [
+        "packages/web/src/App.tsx",
+        "packages/web/src/ApplicationScreens.tsx",
+        "packages/web/src/workspace/EditorialWorkspace.tsx",
+        "packages/web/src/workspace/state/useWorkspaceGeneralSettings.ts",
+        "packages/web/src/workspace/components/StyleProfileScreen.tsx",
+        "packages/web/src/workspace/components/StyleProfileNavigation.tsx",
+        "packages/web/src/workspace/style-profile-sections.ts",
+        "packages/web/src/settings/ApplicationSettings.tsx",
+        "packages/web/src/settings/components/SettingsNavigation.tsx"
+      ],
+      "contract": "Application Settings and Style Profile are standalone application screens with a labeled back action. Article loading and errors apply only to the Workspace. Settings and Style Profile remain accessible independently, including a visible Settings action on Workspace loading and error screens. Late Article results do not replace the selected screen or Settings section. Style Profile opens from the Library, its shortcut, and Assistant result links, preserves the selected Article and Workspace View, and remains usable without an Article. Its sidebar selects Detected characteristics, Typography rules, Manual rules, and Writing samples; narrow screens use a section selector. Switching sections preserves unfinished forms and resets the single content pane's scroll position. Neither screen belongs to Article Revision history.",
+      "persistence": "Screen selection is renderer state; Application Settings persist through their dedicated service contracts. The Workspace remains mounted across navigation so recovered Drafts and background work survive."
+    },
+    {
+      "id": "application.quick-start-tutorial",
+      "area": "Application shell",
+      "title": "Non-blocking first-run quick start",
+      "status": "implemented",
+      "owners": [
+        "packages/web/src/App.tsx",
+        "packages/web/src/QuickStartDialog.tsx",
+        "packages/web/src/settings/ApplicationSettings.tsx",
+        "packages/web/src/settings/components/AboutSettingsSection.tsx"
+      ],
+      "contract": "A compact first-run dialog explains Article writing, advisory Assistant output, and model-key setup without blocking editing. It directs an Author without a usable connection to Providers Settings and can be reopened from About Settings.",
+      "persistence": "Browser storage contains only the versioned skladno.quick-start.v1 completion marker; no Article, Settings, or credential data is stored."
+    },
+    {
+      "id": "application.local-first-single-user",
+      "area": "Application shell",
+      "title": "Single-user, local-first operation",
+      "status": "implemented",
+      "owners": [
+        "packages/server/src/infrastructure/persistence",
+        "packages/server/src/presentation/server.ts",
+        "packages/server/src/index.ts",
+        "packages/server/src/application/settings/application-settings-service.ts",
+        "packages/server/src/application/editorial/editorial-service.ts"
+      ],
+      "contract": "Articles, Draft checkpoints, materials, style samples, model preferences, and completed Proposal summaries persist in local SQLite storage through focused domain-specific repositories wired at local-service startup; no aggregate repository facade is required.",
+      "persistence": "SQLite is the active data store; private author data is not delegated to a remote application database."
+    },
+    {
+      "id": "application.assistant-evaluation",
+      "area": "Desktop releases",
+      "title": "Bounded local Assistant evaluations and release evidence",
+      "status": "implemented",
+      "owners": [
+        "scripts/assistant-evaluation.mjs",
+        "scripts/assistant-evaluation-impact.mjs",
+        "scripts/assistant-evaluation-release.mjs",
+        "scripts/assistant-evaluation-evidence.mjs",
+        "scripts/assistant-evaluation-dashboard.mjs",
+        "scripts/assistant-evaluation-dashboard.css",
+        "scripts/assistant-evaluation-baseline.mjs",
+        "packages/server/src/test-support/assistant-evaluation",
+        "assistant-evaluation.example.json"
+      ],
+      "contract": "Maintainers explicitly run synthetic Assistant scenarios through production orchestration with isolated persistence, bounded model calls, and a monetary allowance. Deterministic checks remain offline. The local read-only dashboard preserves failures across repeats, unknown costs, stale evidence, and fixture versus live execution distinctions. It defaults to the previous eligible locally tagged release and a compatible clean-source evaluation archive, preserves an explicit baseline override, and explains unavailable evidence without paid calls or silent fallback to older releases. Release review classifies the exact source and baseline range without paid calls. Selected live checks require matching complete evidence; uncertain impact, stale or failed evidence, and skipped cases require correction or an explicit source-bound manual release reason. Existing release gates and approval remain required.",
+      "persistence": "Synthetic evaluation results, generated Proposal text, generation source/scope, and Promptfoo reports stay in ignored local files. Full-suite reports and targeted retests use separate files and dashboard pages; a targeted run never replaces the full-suite report. Selected scenarios can repeat independently; missing configured samples block release readiness. Release impact and manual gap evidence stay in Git metadata. No production Articles, application credentials, or provider error payloads are collected."
+    },
+    {
+      "id": "application.release-summaries",
+      "area": "Desktop releases",
+      "title": "Reviewed Author-focused release summaries",
+      "status": "implemented",
+      "owners": [
+        "scripts/release-notes.mjs",
+        "scripts/generate-release-notes.mjs",
+        "scripts/release-notes-context.mjs",
+        "scripts/release-notes-product-context.mjs",
+        "scripts/release-notes-batches.mjs",
+        "scripts/release-notes-range.mjs",
+        "scripts/release-notes-record.mjs",
+        "scripts/release-notes-review.mjs",
+        "scripts/release-notes-stale-error.mjs",
+        "scripts/release-worktree.mjs",
+        "scripts/release-progress.mjs",
+        "scripts/publish-release-notes.mjs",
+        "scripts/release.mjs",
+        ".github/workflows/electron-windows.yml",
+        ".github/workflows/electron-linux.yml"
+      ],
+      "contract": "The release and release:preview commands require explicit terminal approval of wording and security classification, core/browser verification, version and record commit, tag and atomic push. Compare published Warplyn ancestors (stable for stable, stable or preview for previews, explicit v0.5.5 initially). Comparison includes uncommitted public source without publishing. Draft missing notes manually or via OpenAI (OPENAI_COMMIT_GENERATION_KEY, bounded source/manifest diffs and commit evidence). Group net Author-visible changes only. Show evidenced Bug fixes after Changes and retain legacy rendering. Save only valid completions. Justify shipped vulnerability fixes with commits. Both platforms render one deterministic reviewed body. Only security preview package versions and tags gain .security. Keep record filenames and versions unsuffixed. Stable security notes start with the exact Security release heading and blank line. Reject conflicting releases, stale records, invalid evidence or tag/classification conflicts, unrelated edits and verification-time changes. Regenerate after product commits, archiving prior drafts in Git metadata and retaining originals on failure. Edit/reload invalid or manual drafts, reapprove changes, resume cancellations without regeneration and require reviewed records noninteractively. Show named step durations and periodic async progress outside prompts.",
+      "persistence": "Reviewed release-notes/<version>.json pins source and baseline commits. Request disabled response storage and never persist the API key. Keep comparisons in local Git metadata. Installed summaries read GitHub Release bodies without provider calls or Author data storage."
+    },
+    {
+      "id": "application.electron-windows-preview",
+      "area": "Application shell",
+      "title": "Secured Electron desktop client for Windows",
+      "status": "implemented",
+      "owners": [
+        "packages/electron/src",
+        "packages/electron/forge.config.js",
+        "packages/server/src/electron.ts",
+        "packages/server/src/local-application.ts",
+        "packages/web/src/application/desktop-client.ts",
+        ".github/workflows/electron-windows.yml"
+      ],
+      "contract": "Unsigned Windows 11 x64 runs React in one sandboxed, context-isolated Electron window. Configurable Key Bindings replace the menu bar and cover all former actions. Workspace actions stay in the renderer. Editing, window, close, quit and update commands use allowlisted native IDs. Main exposes local services via typed allowlisted IPC. Only tags whose commits reached main publish GitHub releases (stable) or prereleases (preview). Dispatch from main. Ship installer, RELEASES and full package. Squirrel creates shortcuts. Installer and executable publisher metadata uses punk.link without establishing signed identity. After quick start, supported builds request GitHub access. Remember dismissal via skladno.update-permission.v1. Only stored explicit consent enables startup and daily checks on the chosen channel. Download and restart require Author action. Checkpoint Draft and verify SQLite snapshot before Squirrel apply.",
+      "persistence": "The desktop client uses the existing user-local .warplyn SQLite data. Runtime settings retain the network-permission, automatic-check, and prerelease-channel preferences, staged version, prior version, and one recovery snapshot reference without Article content. Install, upgrade, reinstall, and uninstall do not delete or rewrite that directory.",
+      "limitations": [
+        "Windows releases are unsigned; signing remains in https://github.com/punk-link/warplyn/issues/41.",
+        "Independent installation and uninstallation acceptance remains required before publication."
+      ]
+    },
+    {
+      "id": "application.electron-linux-preview",
+      "area": "Application shell",
+      "title": "Secured Electron desktop client for Debian-based distributions",
+      "status": "implemented",
+      "owners": [
+        "packages/electron/src",
+        "packages/electron/forge.config.js",
+        "packages/server/src/local-application.ts",
+        ".github/workflows/electron-linux.yml"
+      ],
+      "contract": "The unsigned Debian x64 application runs the existing context-isolated, sandboxed Electron workspace and local services from one Debian package. Ubuntu 22.04 x64 is the release-validation baseline; compatible Debian-based distributions may install the same package. CI publishes only tags whose commit is contained in main, and manual release dispatches must run from main. It preserves Article, Draft, Revision, backup, credential, renderer-isolation, single-window, native-dialog, and shutdown guarantees. After author-approved GitHub access, About Settings can show the newest matching Debian release and open its release notes. Package-manager upgrades or manual .deb reinstalls remain author-controlled; Debian installations expose no in-app download or apply action.",
+      "persistence": "Electron runtime state uses Linux userData while Article data remains in the resolved user-local .warplyn directory. Install, upgrade, reinstall, and uninstall do not delete or rewrite author data.",
+      "limitations": ["The installed Ubuntu 22.04 Debian acceptance evidence is recorded in the Linux acceptance guide. Other Debian environments require their own installed acceptance. ARM64, RPM, Snap and Flatpak remain outside this release scope."]
+    },
+    {
+      "id": "application.electron-appimage",
+      "area": "Application shell",
+      "title": "AppImage x64 distribution and author-controlled updates",
+      "status": "implemented",
+      "owners": [
+        "packages/electron/src/presentation/updates",
+        "packages/electron/src/infrastructure/recovery/appimage-replacement.ts",
+        "scripts/make-appimage.mjs",
+        "scripts/validate-appimage.mjs",
+        ".github/workflows/electron-linux.yml"
+      ],
+      "contract": "Linux builds publish an x64 AppImage and version-bound checksum metadata alongside Debian. A validated AppImage runtime can explicitly download after GitHub permission and explicitly restart to apply. Release discovery verifies an already downloaded latest image against its size and checksum and immediately offers restart when valid; missing or corrupt cached images remain downloadable. Architecture and format select compatible artifacts. Debian remains manual. Checkpoint, snapshot and staged executable preparation precede shutdown and atomic replacement; ordinary close does not install.",
+      "persistence": "Article data and Settings remain in the existing profile. Recovery retains the previous executable and matching pre-update snapshot outside SQLite, with startup success recorded only after application readiness.",
+      "limitations": ["Installed acceptance is maintainer-reported for Ubuntu 22.04.5 x64 GNOME, with compatibility checks for Ubuntu 24.04 x64 GNOME and Fedora 43 x64 GNOME."]
+    },
+    {
+      "id": "application.desktop-responsive-shell",
+      "area": "Application shell",
+      "title": "Desktop-ready responsive shell",
+      "status": "partial",
+      "owners": [
+        "packages/web/src/workspace/components/WorkspaceShell.tsx",
+        "packages/web/src/workspace/EditorialWorkspace.tsx",
+        "packages/web/src/workspace/state/useWorkspaceLayout.ts"
+      ],
+      "contract": "The desktop shell supports collapsed panels, responsive workspace layout, and a prominent non-blocking warning with a direct Providers Settings action whenever no active connected AI connection is available.",
+      "persistence": "Workspace layout and proposal-advisory dismissal preferences are persisted locally in browser storage; AI connection readiness is read from application settings.",
+      "limitations": ["Mobile and browser-offline modes remain deferred."]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "application.settings-independent-of-articles",
+      "title": "Settings remains usable while Articles load or fail",
+      "capabilityIds": ["application.workspace-and-settings-screens"],
+      "preconditions": ["Article list or body loading is pending or has failed."],
+      "event": "The Author opens Settings, changes section, and returns to the Workspace after a late Article result.",
+      "expected": ["Settings and Data & backups remain reachable without waiting for Article loading. Late success or failure leaves the selected Settings section open. Returning to the Workspace exposes its own loading, error or recovered Draft state. Style Profile remains independently reachable through its shortcut."],
+      "forbidden": ["Article availability blocking Settings or replacing the open screen, and remounting Workspace state solely to navigate between screens."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/ApplicationScreens.availability.test.tsx" }
+    },
+    {
+      "id": "application.assistant-evaluation-release-evidence",
+      "title": "Assistant-relevant releases require current evidence or a recorded manual gap",
+      "capabilityIds": ["application.assistant-evaluation"],
+      "preconditions": ["The release record identifies exact source and baseline commits."],
+      "event": "A maintainer reviews a release affecting Assistant behavior.",
+      "expected": ["Relevant changed and deleted paths select scenarios without provider calls. Missing evidence blocks normal readiness. Manual gaps require a reason bound to both comparison commits and remain visible in the saved report."],
+      "forbidden": ["Automatic paid release evaluations, silently passing missing evidence, or an override for a different source."],
+      "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/assistant-evaluation.md" }
+    },
+    {
+      "id": "application.release-summary-evidence",
+      "title": "Release summaries use the reviewed reachable commit range",
+      "capabilityIds": ["application.release-summaries"],
+      "preconditions": [
+        "Release history contains stable, preview, draft, legacy, and unrelated releases.",
+        "Same-version build retries reuse reviewed notes when subsequent changes are confined to scripts/, .github/, Electron forge.config.js, notes, and version-only metadata; other product changes require fresh notes and approval."
+      ],
+      "event": "A maintainer prepares and validates a release summary.",
+      "expected": ["Select the correct ancestor and reachable commits. Cite in-range evidence and explicitly decide maintenance-only status. Require reviewed security flag, justification, in-range commits supporting a visible entry and matching publication metadata. Stable security notes start with the security heading and retain stable versions. Preview security releases retain their suffix."],
+      "forbidden": ["Unreviewed or stale notes, unsupported claims without evidence, or internal commit subjects automatically becoming benefits."],
+      "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/desktop-release-and-recovery-runbook.md" }
+    },
+    {
+      "id": "application.release-summary-publication",
+      "title": "Platform publication reuses the same release summary",
+      "capabilityIds": ["application.release-summaries"],
+      "preconditions": ["Both platform workflows publish the same tagged release record."],
+      "event": "A platform creates or retries publication of the release.",
+      "expected": ["Both platforms use the exact rendered body, and matching draft releases survive creation races and retries. The coordinating Windows workflow publishes only after both platform jobs succeed and all six nonempty assets are uploaded; a platform failure leaves an unpublished draft."],
+      "forbidden": ["A workflow overwrites mismatched notes or uploads assets after a tag, body, or channel mismatch."],
+      "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/desktop-release-and-recovery-runbook.md" }
+    },
+    {
+      "id": "application.local-service-client-contract",
+      "title": "Typed client translates service conflicts safely",
+      "capabilityIds": ["application.local-service-client"],
+      "preconditions": ["The local service responds with a Draft conflict."],
+      "event": "The renderer saves a Draft through HttpApplicationClient.",
+      "expected": ["The client throws the typed renderer-safe conflict error."],
+      "forbidden": ["Renderer access to server internals or credentials."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/application/client.test.ts" }
+    },
+    {
+      "id": "application.recoverable-client-error",
+      "title": "Client-visible failures use stable error codes",
+      "capabilityIds": ["application.health-and-recoverable-errors"],
+      "preconditions": ["An Assistant request fails before or during streaming."],
+      "event": "The application client receives the service response.",
+      "expected": ["The client exposes a stable error code for recoverable UI handling."],
+      "forbidden": ["Raw provider details rendered as the user-facing failure."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/application/client.test.ts" }
+    },
+    {
+      "id": "application.open-settings-without-empty-workspace",
+      "title": "Opening Settings preserves the workspace context",
+      "capabilityIds": ["application.workspace-and-settings-screens"],
+      "preconditions": ["An Article is open in the Editorial Workspace."],
+      "event": "The author opens Application Settings.",
+      "expected": ["Application Settings is displayed without creating an empty Article workspace."],
+      "forbidden": ["Opening Settings alters Article Revision history."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.settings.test.tsx" }
+    },
+    {
+      "id": "application.local-persistence-reopens",
+      "title": "Local data survives reopening SQLite",
+      "capabilityIds": ["application.local-first-single-user"],
+      "preconditions": ["An Article, Draft checkpoint, material, setting, artifact, and citation exist."],
+      "event": "The SQLite database is closed and reopened.",
+      "expected": ["The persisted local data can be read after reopening."],
+      "forbidden": ["Requiring a remote application database."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.storage-and-style.test.ts" }
+    },
+    {
+      "id": "application.electron-secured-window",
+      "title": "Electron window preserves the renderer trust boundary",
+      "capabilityIds": ["application.electron-windows-preview", "application.local-service-client"],
+      "preconditions": ["The Windows desktop client starts."],
+      "event": "The main process creates its application window and receives navigation requests.",
+      "expected": [
+        "Context isolation and sandboxing are enabled, Node integration is disabled, and only HTTP or HTTPS links may open in the system browser.",
+        "A second launch restores and focuses the existing window."
+      ],
+      "forbidden": ["Renderer access to Node, SQLite, credentials, arbitrary IPC, or non-web external schemes."],
+      "evidence": { "kind": "automated", "path": "packages/electron/src/infrastructure/window/window-policy.test.ts" }
+    },
+    {
+      "id": "application.electron-draft-preserving-close",
+      "title": "Electron close coordinates the active Draft checkpoint",
+      "capabilityIds": ["application.electron-windows-preview"],
+      "preconditions": ["The author closes the desktop window while an Article is active."],
+      "event": "The main process requests the renderer's latest Draft checkpoint.",
+      "expected": [
+        "The application closes after a successful checkpoint.",
+        "A failed checkpoint offers a return action and an explicit quit-without-latest-checkpoint action."
+      ],
+      "forbidden": ["Claiming that an unsuccessful checkpoint was saved."],
+      "evidence": { "kind": "automated", "path": "packages/electron/src/application/lifecycle/close-coordinator.test.ts" }
+    },
+    {
+      "id": "application.electron-linux-package-preserves-data",
+      "title": "Debian package lifecycle preserves author data",
+      "capabilityIds": ["application.electron-linux-preview"],
+      "preconditions": ["An installed Ubuntu 22.04 x64 or compatible Debian-based preview has a disposable .warplyn directory containing an Article, Draft, Revision, and Settings."],
+      "event": "The author launches, upgrades or reinstalls, then uninstalls the Debian package.",
+      "expected": [
+        "The existing data reopens after upgrade or reinstall and remains on disk after uninstall.",
+        "The app exposes no in-app downloader or updater."
+      ],
+      "forbidden": ["Squirrel or autoUpdater calls on Linux, or installer lifecycle actions deleting or rewriting the .warplyn directory."],
+      "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/desktop-release-and-recovery-runbook.md" }
+    },
+    {
+      "id": "application.electron-linux-release-discovery",
+      "title": "Linux release discovery remains manual to install",
+      "capabilityIds": ["application.electron-linux-preview"],
+      "preconditions": ["A packaged Debian release has a newer matching Debian package on GitHub and the author has allowed update network access."],
+      "event": "The Linux desktop coordinator checks release metadata.",
+      "expected": ["It offers the newest matching Debian release and release notes without starting a download."],
+      "forbidden": ["Squirrel or autoUpdater calls for Debian installations, an in-app Debian download, or a discovery request without author permission."],
+      "evidence": { "kind": "automated", "path": "packages/electron/src/presentation/updates/desktop-updates.test.ts" }
+    },
+    {
+      "id": "application.electron-packaged-startup",
+      "title": "Packaged Windows preview opens the existing application",
+      "capabilityIds": ["application.electron-windows-preview"],
+      "preconditions": ["The unsigned Windows 11 x64 preview is installed with a disposable local data directory."],
+      "event": "The author launches Warplyn and completes the desktop acceptance journey.",
+      "expected": [
+        "The existing React workspace opens and the typed Article, Settings, Assistant, editorial, and fact-check operations use local application services without an HTTP server.",
+        "Installation creates Desktop and Start menu shortcuts for Warplyn."
+      ],
+      "forbidden": ["A second React application or renderer access to privileged resources."],
+      "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/desktop-release-and-recovery-runbook.md" }
+    },
+    {
+      "id": "application.electron-install-preserves-data",
+      "title": "Desktop reinstall and uninstall preserve local author data",
+      "capabilityIds": ["application.electron-windows-preview"],
+      "preconditions": ["The disposable .warplyn directory contains an Article, Draft, Revision, and Settings."],
+      "event": "The preview is upgraded or reinstalled and then uninstalled.",
+      "expected": ["The existing data reopens after upgrade or reinstall and remains on disk after uninstall."],
+      "forbidden": ["Installer lifecycle actions deleting or rewriting the .warplyn directory."],
+      "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/desktop-release-and-recovery-runbook.md" }
+    },
+    {
+      "id": "application.electron-preview-update-discovery",
+      "title": "Update discovery is author-controlled",
+      "capabilityIds": ["application.electron-windows-preview"],
+      "preconditions": ["A packaged Windows x64 release has a newer stable release or prerelease on GitHub and the author has allowed update network access."],
+      "event": "The desktop coordinator checks release metadata.",
+      "expected": ["Only the newest complete compatible release allowed by the stable-only or prerelease-inclusive preference is offered and no download starts before the author requests it."],
+      "forbidden": ["Making an update-discovery request without author permission or sending Article content or raw GitHub errors to the renderer."],
+      "evidence": { "kind": "automated", "path": "packages/electron/src/presentation/updates/desktop-updates.test.ts" }
+    },
+    {
+      "id": "application.electron-appimage-update-recovery",
+      "title": "AppImage updates preserve lifecycle and recovery gates",
+      "capabilityIds": ["application.electron-appimage"],
+      "preconditions": ["An x64 AppImage is running and the Author allows GitHub updates."],
+      "event": "The Author downloads an update and requests restart.",
+      "expected": [
+        "Only matching x64 AppImage releases with metadata are offered.",
+        "Checkpoint, snapshot and executable preparation complete before shutdown and apply."
+      ],
+      "forbidden": [
+        "Installing after a failed checkpoint, snapshot or preparation.",
+        "Offering AppImage apply to Debian installations."
+      ],
+      "evidence": { "kind": "automated", "path": "packages/electron/src/presentation/updates/appimage-update-coordinator.test.ts" }
+    },
+    {
+      "id": "application.electron-preview-update-recovery",
+      "title": "Restart and update retains recovery state",
+      "capabilityIds": ["application.electron-windows-preview"],
+      "preconditions": ["A stable or preview update is staged."],
+      "event": "The author requests Restart and update.",
+      "expected": ["A Draft checkpoint and SQLite snapshot succeed before native apply."],
+      "forbidden": ["Applying an update after a failed checkpoint or snapshot."],
+      "evidence": { "kind": "automated", "path": "packages/electron/src/presentation/updates/desktop-updates.test.ts" }
+    },
+    {
+      "id": "application.desktop-shell-layout",
+      "title": "Desktop shell restores panel layout preferences",
+      "capabilityIds": ["application.desktop-responsive-shell"],
+      "preconditions": ["Stored workspace layout settings are present."],
+      "event": "The Editorial Workspace loads.",
+      "expected": ["The desktop shell restores its panel layout and clears migrated legacy keys."],
+      "forbidden": ["A missing preference prevents the workspace from rendering."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.assistant-selection.test.tsx" }
+    },
+    {
+      "id": "application.ai-connection-onboarding-warning",
+      "title": "Missing AI connection is visible from the workspace",
+      "capabilityIds": ["application.desktop-responsive-shell", "application.workspace-and-settings-screens"],
+      "preconditions": ["No active connected AI connection is available."],
+      "event": "The author opens the Editorial Workspace or selects Add model key.",
+      "expected": [
+        "A non-blocking Assistant warning explains that local writing remains available and AI-assisted actions need a configured model connection, including supported local models.",
+        "Add model key opens the Providers Settings section.",
+        "The warning is absent while configuration loads or when an active connected connection is available."
+      ],
+      "forbidden": ["Preventing Article editing or showing the warning for a usable active connection."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.settings.test.tsx" }
+    },
+    {
+      "id": "application.quick-start-initial-display",
+      "title": "Quick start appears on first launch",
+      "capabilityIds": ["application.quick-start-tutorial"],
+      "preconditions": ["The local profile has no quick-start completion marker."],
+      "event": "The Author opens Warplyn.",
+      "expected": [
+        "The quick start opens with accessible controls and focus.",
+        "An Author without a usable connection sees Add model key; an Author with one sees Start writing."
+      ],
+      "forbidden": ["Blocking Article editing or storing credentials or Article data in browser storage."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/QuickStartDialog.test.tsx" }
+    },
+    {
+      "id": "application.quick-start-dismissal",
+      "title": "Quick start dismissal is remembered",
+      "capabilityIds": ["application.quick-start-tutorial"],
+      "preconditions": ["The quick start is open."],
+      "event": "The Author skips, closes, or presses Escape.",
+      "expected": ["Only the versioned completion marker is stored.", "Later launches do not reopen the dialog automatically."],
+      "forbidden": ["Changing an Article, Draft, Revision, or saved Settings."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/QuickStartDialog.test.tsx" }
+    },
+    {
+      "id": "application.quick-start-reopening",
+      "title": "Quick start can be reopened from About Settings",
+      "capabilityIds": ["application.quick-start-tutorial"],
+      "preconditions": ["The Author has dismissed the quick start."],
+      "event": "The Author selects Quick start in About Settings.",
+      "expected": ["The dialog reopens without modifying the current Article or saved Settings."],
+      "forbidden": ["Resetting the completion marker or creating Article history."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/QuickStartDialog.test.tsx" }
+    },
+    {
+      "id": "application.quick-start-ai-settings",
+      "title": "Quick start directs missing model-key setup to Providers Settings",
+      "capabilityIds": ["application.quick-start-tutorial", "application.workspace-and-settings-screens"],
+      "preconditions": ["No usable AI connection exists."],
+      "event": "The Author selects Add model key in the quick start.",
+      "expected": ["The dialog closes and Providers Settings opens."],
+      "forbidden": ["Handling or displaying a credential in the tutorial."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/QuickStartDialog.test.tsx" }
+    }
+  ]
 }

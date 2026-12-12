@@ -1,291 +1,370 @@
 {
-    "schemaVersion": 2,
-    "area": "history-and-publishing",
-    "capabilities": [
-        {
-            "id": "history-and-publishing.missing-article-title",
-            "area": "Article metadata",
-            "title": "Generate a missing title after Revision promotion",
-            "status": "implemented",
-            "owners": ["packages/server/src/application/articles/article-title-service.ts", "packages/server/src/application/articles/article-service.ts", "packages/server/src/application/assistant/assistant-edit-service.ts", "packages/server/src/application/assistant/completion/complete-promoted-edit.ts", "packages/server/src/infrastructure/editorial/adapters/ai-sdk-article-title-generator-adapter.ts", "packages/server/src/infrastructure/persistence/repositories/article-title-query.ts", "packages/web/src/workspace/state/article-title-notification.ts", "packages/web/src/workspace/state/use-pending-article-titles.ts"],
-            "contract": "New blank Articles store an empty title and display the localized Untitled article placeholder. After a committed save, Proposal acceptance, Assistant edit, or content-restoring Revision or conversation checkpoint, blank titles use the configured Text Generation Model. Before sending up to 12,000 Unicode characters, local validation excludes protected spans and requires at least 80 letters with 12 distinct words or 40 East Asian ideographs. Generation follows Article language or source language, preserves included protected values, and requires a completed structured confident result. A 15-second title deadline and cancellation leave committed text recoverable. Missing configuration, failure, invalid output, or insufficient context leaves the Article untitled with an actionable localized warning. Automatic promotion never replaces existing titles. Authors can explicitly regenerate a title from the Library context menu using the current saved Revision; the previous title remains until valid completion.",
-            "persistence": "Promotion returns after local persistence while title generation runs in the background. The localized Untitled article fallback remains usable during generation. An atomic conditional metadata update requires the promoted Revision still to be current and the title still blank. Explicit regeneration atomically requires the captured title and Revision still to match; manual metadata edits cancel pending generation. Title generation creates no Revision. Pending and terminal outcomes are transient transport data exposed on Article reads and body-free summaries, never immutable history. The workspace refreshes pending titles without replacing Drafts or navigation. Failure or restart retains the fallback without resuming work. Failed attempts may retry on a later promotion.",
-            "limitations": ["Title quality and confidence depend on the configured provider. Local context thresholds deliberately skip short or repetitive text."]
-        },
-        {
-            "id": "history-and-publishing.article-files",
-            "area": "Article files",
-            "title": "Whole-Article Markdown, HTML, DOCX and RTF import and export",
-            "status": "implemented",
-            "owners": ["packages/shared/src/articles/files/article-files.ts", "packages/web/src/application/article-files-client.ts", "packages/web/src/application/browser-article-files.ts", "packages/web/src/workspace/state/article-files-state.ts", "packages/web/src/workspace/article-files", "packages/web/src/workspace/components/ArticleHeader.tsx", "packages/web/src/workspace/components/ArticleLibraryPanel.tsx", "packages/web/src/workspace/components/ArticleLibraryRowMenu.tsx", "packages/web/src/workspace/views/RevisionHistoryDetails.tsx", "packages/electron/src/presentation/articles/desktop-article-files.ts", "packages/electron/src/infrastructure/articles/article-file-storage.ts"],
-            "contract": "Authors explicitly save whole current Draft content or load Markdown, HTML, DOCX and RTF into independent Articles through the existing Article header and Library file actions. Desktop export selects the format in the native Save As file-type dropdown; browser export uses a format dialog. Library export captures the targeted Article's working Draft without changing the open Article. Revisions exports complete saved Revision snapshots. Text highlighting never restricts export. Non-Markdown import requires a supported-content review before creation. Conversion preserves supported paragraphs, headings, nested editable lists and numbering, inline marks, safe links, quotes, code and Unicode; complex layouts simplify and embedded resources are omitted. Conversion is local with no Office requirement or remote resource loading. Imported titles use a leading level-one heading or the filename. Both runtimes enforce a 10 MiB file limit, safe names, strict UTF-8 for text formats, silent cancellation, and localized actionable failures. DOCX inflated parts and RTF nesting are bounded; worker-based imports have a deadline. Electron paths remain in main behind a finite validated sender-bound bridge and expiring single-use format tickets; saves replace destinations only after successful temporary writes. Browser export initiates a browser-managed download without claiming disk-write completion. The Copy menu and Revision restoration remain unchanged.",
-            "persistence": "Import checkpoints the previous Draft before creating one new independently recoverable Article and initial immutable Revision. Export creates no Revision and changes no Article or Draft. Paths are neither accepted from the renderer nor persisted."
-        },
-        {
-            "id": "history-and-publishing.revision-history",
-            "area": "Revision history",
-            "title": "Immutable Revision timeline and read-only preview",
-            "status": "implemented",
-            "owners": ["packages/web/src/workspace/views/RevisionHistoryView.tsx", "packages/web/src/workspace/components/ArticleStatusBar.tsx", "packages/web/src/workspace/editor/RevisionArticlePreview.tsx", "packages/server/src/infrastructure/persistence/repositories/articles-repository.ts"],
-            "contract": "The timeline and compact Status Bar selector distinguish initial, manual, AI-assisted, and restored Revisions. Revision history mutes and labels Revisions bypassed by the current restore path as Inactive, including the mobile selector; they remain selectable and restorable, and restoring one recalculates the active path. Conversational Assistant edits use the AI-assisted presentation and retain request and reply provenance. When the first immutable Revision is empty, the UI labels it Empty Revision and labels the second saved Revision Initial Revision; both remain selectable. New author, accepted-Proposal, and Assistant-edit Revisions use a concise configured-model summary of the changed context in the interface locale as their accessible history title, with a deterministic local fallback when generation fails or is cancelled. Selecting a Revision is local-only, opens a read-only preview, and does not alter the Article or Draft; restoration keeps the existing confirmation flow, and revision conflicts use an application contract rather than persistence types.",
-            "persistence": "Revisions are immutable local records ordered by creation. Saves, Proposal acceptance and Assistant edits commit with a local fallback description and return before generating a description in the background. Completed generated descriptions are stored separately by Revision ID and preferred on subsequent reads without changing Revision records, even if a newer Revision exists. A 15-second deadline, failure, cancellation or interruption retains the fallback; background work is not resumed after restart."
-        },
-        {
-            "id": "history-and-publishing.revision-restore",
-            "area": "Revision history",
-            "title": "Restore a prior Revision",
-            "status": "implemented",
-            "owners": ["packages/web/src/workspace/views/RevisionHistoryView.tsx", "packages/server/src/infrastructure/persistence/repositories/articles-repository.ts"],
-            "contract": "Restoring a prior Revision creates a new Revision and never rewrites history; uncommitted Drafts require an explicit choice, and stale revision conflicts remain application-owned.",
-            "persistence": "Restoration appends a new immutable local Revision."
-        },
-        {
-            "id": "history-and-publishing.style-corpus",
-            "area": "Style corpus",
-            "title": "Versioned local writing samples and explicit compact style profile rebuild",
-            "status": "implemented",
-            "owners": ["packages/web/src/workspace/views/StyleProfileView.tsx", "packages/server/src/application/editorial/style/style-corpus-service.ts", "packages/server/src/infrastructure/persistence/repositories/style-corpus-repository.ts", "packages/shared/src/style", "packages/web/src/workspace/views/ScopedTypographyPanel.tsx", "packages/web/src/workspace/views/TypographyPresetPicker.tsx", "packages/server/src/infrastructure/persistence/repositories/typography-settings-repository.ts"],
-            "contract": "Style Profile is a standalone screen with Detected characteristics, Typography rules, Manual rules, and Writing samples selected from a desktop sidebar or narrow-screen section selector. Each section uses one scrolling content pane; inactive sections exclude their controls from focus while retaining unfinished input and local form state. Main sections use sentence-case headings larger than typography rule rows. Detected characteristics includes the profile recap and advisory style review findings. Authors manage included local samples, explicitly confirmed immutable Revision snapshots, global guidance, and a distinct Typography rules block; duplicate samples are rejected and removal requires confirmation. Typography rules use compact summaries with Saved or Unsaved badges and one active editor. Collapsed rules keep the summary, badge, Edit, and Remove on one row. Expanded rules place Close and Remove after their fields and readiness guidance; Close collapses the editor while retaining unsaved changes. Incomplete or conflicting drafts show readiness guidance, while save failures appear only after a save attempt. For explicitly submitted text without a source name, the configured text-generation model names the sample while Submit shows loading. Sample and manual guidance changes leave the profile outdated until explicit rebuild. Saving valid typography rules atomically rebuilds the profile locally from current included samples and saved guidance, with an Assistant service message. Explicit rules can form a ready profile without samples or inferred traits. The profile identifies exact contributors and rebuild time. Typography preferences are scoped by exact Article language, with explicit regional preset selection and Article rule-slot overrides or disabling. Changing the interface locale does not change conventions. Unsaved rule drafts survive language switching. A single modular, versioned preset catalog drives all consumers; pending native-language review allows preview but prevents activation. Earlier unscoped rules remain recoverable for explicit copying to a language.",
-            "persistence": "Raw samples, immutable Article Revision provenance, global guidance, stable-ID typography rules, Article-specific rules, generated source names, and append-only compact profile versions remain local. Historical profiles remain immutable and legacy snapshots load with no typography rules; Style Profile exposes a short local sample excerpt for author recognition. Scoped corpus preferences join the same immutable profile versions; structured Article typography is stored beside free-text Article guidance. Global settings and profile insertion are atomic; Article overrides create no parallel profile history."
-        },
-        {
-            "id": "history-and-publishing.fact-check-findings",
-            "area": "Fact Check",
-            "title": "Revision-tied findings, citations, uncertainty, and stale indication",
-            "status": "implemented",
-            "owners": ["packages/web/src/workspace/views/FactCheckView.tsx", "packages/server/src/application/assistant/assistant-service.ts", "packages/server/src/infrastructure/editorial/engines/ai-sdk-editorial-engine.ts", "packages/server/src/infrastructure/persistence/repositories/fact-checks-repository.ts"],
-            "contract": "Findings remain advisory, Revision-tied, cited, uncertain, stale-aware, and actionable from Fact Check or Assistant. Fact Check defaults to the current Revision and lets Authors inspect retained runs by reviewed Revision and check date. It shows status badges, selected-finding navigation, original checked Revision and time for reused evidence, source dates, and independently scrolling navigation and detail panes. Older Revision and earlier same-Revision runs remain readable but read-only. Dated evidence carries a separate freshness reminder and refreshes only on explicit recheck. Accepting a finding records only local advisory resolution and creates no Revision. Only accepting a complete server-verified correction Proposal marks its selected findings corrected or removed in the same transaction as the new immutable Revision; dismissal, partial acceptance, and Revision conflict leave findings unresolved.",
-            "persistence": "Durable Facts, separate occurrences, findings, citations, and resolutions persist locally without modifying Article text; focused updates to other editorial artifacts do not replace or detach their citations."
-        },
-        {
-            "id": "history-and-publishing.translations",
-            "area": "Translations",
-            "title": "Linked translation Articles with source freshness protection",
-            "status": "implemented",
-            "owners": ["packages/web/src/workspace/views/TranslationsView.tsx", "packages/web/src/workspace/state/editorial-results-state.ts", "packages/server/src/application/editorial/translation/translation.ts", "packages/server/src/infrastructure/persistence/repositories/articles-repository.ts", "packages/server/src/infrastructure/persistence/repositories/assistant-repository.ts", "packages/server/src/infrastructure/persistence/repositories/translation-refresh-acceptance.ts"],
-            "contract": "Translations are independently recoverable linked Articles. The workspace confirms selected target-language requests through Assistant messages, restores all completed unrejected proposals by identity, and supports language and result navigation. Repeated same-language generation on an unchanged source keeps earlier results and the source Revision. Each completed proposal contains the translated title and body; source and translation titles remain independent. Source Articles navigate linked translations through language tabs and Edit; each translation links back and identifies the source Revision. Edit opens an existing Article instead of creating a same-language duplicate. Edit, Update, and Reject are grouped above the tabs; the target name appears only in Update confirmation. Source and translation appear with full language names side by side, with paragraph and Markdown-list alignment where possible, plus visible protected-span validation and stale-source warnings. A proposal with changed or missing protected content cannot create a translation Article. The selected translation shows advisory character guidance for the Article's selected publishing profile. Created translations open in the editor for author-controlled Drafts and Revisions; stale proposals cannot create them. Authors can explicitly reject an exact generated result after confirmation, which removes only that result from approval without changing the source, sibling results, or accepted translation history. Freshness is displayed for the selected proposal and when an accepted translation is opened. An explicitly confirmed refresh accepts a validated completed source artifact into a named existing translation, appending a Revision and updating its source link atomically while preserving its title, siblings, and prior history. Source or target conflicts, retained target Drafts, rejected artifacts, and invalid or mismatched output prevent refresh. Restoring earlier translation text also restores its source snapshot.",
-            "persistence": "All completed and rejected translation proposals persist in local Assistant artifacts. Repeated same-language results recover by stable artifact or message identity, with generation time and source Revision. Rejecting one result preserves siblings and accepted history; Source Article and Revision linkage persist on the independently recoverable translation Article."
-        },
-        {
-            "id": "history-and-publishing.publishing-copy",
-            "area": "Publishing copy",
-            "title": "Explicit Markdown and plain-text copying with character guidance",
-            "status": "implemented",
-            "owners": ["packages/web/src/workspace/components/ArticleStatusBar.tsx", "packages/web/src/workspace/state/publishing-state.ts", "packages/shared/src/publishing/publishing.ts"],
-            "contract": "The Status Bar main action copies current Article Markdown, while its menu offers Markdown or deterministically prepared plain text. Article-specific profile guidance, including configured custom profiles, remains available beside it. Copying is explicit and direct publishing is not performed.",
-            "persistence": "Copied output is derived from the local Article and locally persisted profile data."
-        },
-        {
-            "id": "history-and-publishing.publishing-profiles",
-            "area": "Publishing profiles",
-            "title": "Named profiles with configurable limits",
-            "status": "implemented",
-            "owners": ["packages/server/src/application/publishing", "packages/web/src/workspace/state/publishing-state.ts"],
-            "contract": "Authors choose a predefined default for new Articles and configure named custom non-negative limits with stable IDs. Each Article independently selects Default, No restrictions, LinkedIn Post, LinkedIn Article, or a custom profile for advisory guidance.",
-            "persistence": "The default profile and custom name/limit persist locally in app_settings.publish-limit-profile; Article-specific selection persists locally.",
-            "relatedCapabilityIds": ["settings.publishing-profiles"]
-        }
-    ],
-    "scenarios": [
-        {
-            "id": "history-and-publishing.missing-article-title",
-            "title": "Only sufficiently detailed untitled promotions generate metadata",
-            "capabilityIds": ["history-and-publishing.missing-article-title"],
-            "preconditions": ["An Article Revision is promoted successfully."],
-            "event": "Title generation succeeds, lacks context, fails, is cancelled, or races a newer Revision or Author title.",
-            "expected": ["Only an untitled Article with enough local context sends bounded title context through the Text Generation Model.", "Save, acceptance, restoration and repeated promotions preserve committed history; valid titles persist as metadata only.", "Cancellation, malformed or low-confidence output and provider failure leave the Article untitled with a next step.", "Delayed output cannot overwrite an Author title or name a newer Revision."],
-            "forbidden": ["Replacing an Author title, adding a title-only Revision, or blocking a committed Revision on title failure."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.article-titles.test.ts" }
-        },
-        {
-            "id": "history-and-publishing.article-files-import",
-            "title": "File import creates an independent recoverable Article after review",
-            "capabilityIds": ["history-and-publishing.article-files"],
-            "preconditions": ["The Author has a current Article and chooses Load from file."],
-            "event": "The Author imports a supported file, cancels the picker or review, or encounters a conversion/checkpoint failure.",
-            "expected": ["Valid Markdown creates a separate Article through the application client with a heading or filename title; both Articles recover after reload.", "Cancellation and failures preserve the current Article and its Draft."],
-            "forbidden": ["Implicitly overwriting an existing Article or creating a new Article after a failed Draft checkpoint."],
-            "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.article-files.test.tsx" }
-        },
-        {
-            "id": "history-and-publishing.article-files-export",
-            "title": "File save exports whole Draft content without changing history",
-            "capabilityIds": ["history-and-publishing.article-files"],
-            "preconditions": ["The Author opens a current Article with highlighted text."],
-            "event": "The Author saves Markdown, cancels, or encounters a file-write error.",
-            "expected": ["The complete current workspace Markdown is exported, and success/failure feedback is localized.", "Cancellation is silent and export creates no Revision.", "The Library context menu and header tooltips show Save to file… and Load from file…. The Library menu separates file actions from Article management actions."],
-            "forbidden": ["Exporting only the highlighted text or changing Article history."],
-            "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.article-files.test.tsx" }
-        },
-        {
-            "id": "history-and-publishing.article-files-native",
-            "title": "Native text and binary file operations remain bounded and authorized",
-            "capabilityIds": ["history-and-publishing.article-files"],
-            "preconditions": ["The Author uses the Electron file client."],
-            "event": "The client loads/saves selected file bytes, cancels, sends an invalid request, or encounters a replacement failure.",
-            "expected": ["The client round-trips UTF-8 Markdown and binary bytes through native file operations with four file-type filters.", "Save tickets are single-use, format-bound and invalidated on navigation; destination paths never reach the renderer.", "Cancelled operations are no-ops, invalid senders/requests never open dialogs, failures return only safe codes, and failed replacement preserves prior data."],
-            "forbidden": ["Renderer-selected filesystem paths, private details in errors, or destination truncation before a successful write."],
-            "evidence": { "kind": "automated", "path": "packages/electron/src/presentation/articles/desktop-article-files.test.ts" }
-        },
-        {
-            "id": "history-and-publishing.article-files-format-conversion",
-            "title": "Local format conversion preserves basic editable structure",
-            "capabilityIds": ["history-and-publishing.article-files"],
-            "preconditions": ["A supported file contains paragraphs, lists, inline marks and Unicode."],
-            "event": "The local converters import or export HTML, DOCX or RTF.",
-            "expected": ["Basic content and editable nested lists retain their structure and numbering starts.", "Executable markup and embedded resources are omitted, malformed files fail safely, and actual inflated data and parser nesting are bounded."],
-            "forbidden": ["Remote resource fetching, executing imported content, or accepting unbounded parser input."],
-            "evidence": { "kind": "automated", "path": "packages/web/src/workspace/article-files/article-file-codecs.test.ts" }
-        },
-        {
-            "id": "history-and-publishing.revision-history-browsing",
-            "title": "Revision history is browsable without changing Article content",
-            "capabilityIds": ["history-and-publishing.revision-history"],
-            "preconditions": ["An Article has initial and subsequent Revisions."],
-            "event": "The author selects an earlier Revision in history.",
-            "expected": ["A formatted read-only preview and distinct provenance timeline icon are shown.", "Revisions bypassed by the current restore path are muted and labeled Inactive while remaining available to preview and restore."],
-            "forbidden": ["Selecting history alters the current Article or Draft."],
-            "evidence": { "kind": "automated", "path": "packages/web/src/workspace/views/RevisionHistoryView.test.tsx" }
-        },
-        {
-            "id": "history-and-publishing.revision-restore-creates-new",
-            "title": "Restoring preserves immutable Revision history",
-            "capabilityIds": ["history-and-publishing.revision-restore"],
-            "preconditions": ["An author has selected an earlier Revision."],
-            "event": "The author requests restoration.",
-            "expected": ["The restore request identifies the selected Revision and the repository creates a new Revision."],
-            "forbidden": ["Rewriting existing Revision records."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.article-lifecycle.test.ts" }
-        },
-        {
-            "id": "history-and-publishing.revision-descriptions",
-            "title": "New content Revisions retain concise editorial descriptions with neutral fallbacks",
-            "capabilityIds": ["history-and-publishing.revision-history"],
-            "preconditions": ["An author explicitly saves or accepts changed Article content."],
-            "event": "The configured text-generation model completes, fails, or is cancelled after the Revision is committed.",
-            "expected": ["Saves, Proposal acceptance and Assistant edits return without waiting for description generation. Missing generated descriptions use localized interface labels derived from immutable Revision provenance, without persisting fallback copy. A successfully completed background description is stored separately and preferred on subsequent history reads. Committed content remains recoverable if background work fails or is interrupted."],
-            "forbidden": ["Changing existing Revision records, blocking Revision creation after model failure, reporting net character counts as the editorial change, inventing Author intent, or sending unrelated unchanged Article context to the model."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.article-lifecycle.test.ts" }
-        },
-        {
-            "id": "history-and-publishing.assistant-edit-descriptions",
-            "title": "Assistant edit Revisions have generated descriptions",
-            "capabilityIds": ["history-and-publishing.revision-history"],
-            "preconditions": ["An explicit Assistant edit has a valid replacement for the Article or its selection."],
-            "event": "The edit is applied directly or from its completed reply.",
-            "expected": ["The edit commits and returns with a local description fallback while a concise description is generated from the changed context in the interface locale. A valid completion is stored separately for the captured edit Revision, including when a newer Revision exists; generation failure retains the fallback."],
-            "forbidden": ["A fixed Assistant edit title replacing an available generated description, duplicate Revisions on repeated Apply, rewriting an immutable Revision, or attaching a description to a Revision other than the captured edit Revision."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.assistant.test.ts" }
-        },
-        {
-            "id": "history-and-publishing.typography-snapshots",
-            "title": "Typography saves atomically rebuild immutable profile versions",
-            "capabilityIds": ["history-and-publishing.style-corpus"],
-            "preconditions": ["The Author has configured global typography rules, with or without writing samples."],
-            "event": "The Author saves, edits, or clears typography rules, or snapshot insertion fails.",
-            "expected": ["Valid changes atomically persist rules and the next compact profile snapshot from current included samples and saved guidance; invalid rules and failed rebuilds retain prior state; unchanged ready saves create no version; clearing rules creates a version; legacy versions remain readable and unchanged."],
-            "forbidden": ["Provider calls during save, a second profile system, rewritten history, or partial rule/profile persistence."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.typography.test.ts" }
-        },
-        {
-            "id": "history-and-publishing.style-corpus-local",
-            "title": "Style corpus stays local while a compact profile is derived",
-            "capabilityIds": ["history-and-publishing.style-corpus"],
-            "preconditions": ["The author adds a writing sample, optionally without a source name."],
-            "event": "The style corpus or global rules change.",
-            "expected": ["A submitted blank source name is generated with the configured text model; a confirmed Article Revision snapshot retains its source Revision; removing a sample requires confirmation; the current profile is marked outdated until an explicit rebuild creates the next compact version, and the rebuild is recorded in the selected Article's Assistant chat."],
-            "forbidden": ["Treating raw style samples as remote application data outside the author-explicit name-generation request."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/application/editorial/style/style-corpus-service.test.ts" }
-        },
-        {
-            "id": "history-and-publishing.fact-findings-advisory",
-            "title": "Fact findings remain advisory and Revision-tied",
-            "capabilityIds": ["history-and-publishing.fact-check-findings"],
-            "preconditions": ["The author requests a fact check for the current Revision."],
-            "event": "The fact-check operation completes.",
-            "expected": ["Findings retain source citations, uncertainty, and the reviewed Revision identifier."],
-            "forbidden": ["Fact-check output modifies Article text."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.findings.test.ts" }
-        },
-        {
-            "id": "history-and-publishing.fact-check-history",
-            "title": "Retained Fact Check runs remain readable by Revision",
-            "capabilityIds": ["history-and-publishing.fact-check-findings"],
-            "preconditions": ["Fact Check runs exist for current and earlier Revisions."],
-            "event": "The Author chooses a retained run in Fact Check history.",
-            "expected": ["The chosen run shows only its own findings, check dates, and source dates.", "Historical runs are read-only and rechecking is explicit."],
-            "forbidden": ["Historical findings creating corrections or modifying Article text."],
-            "evidence": { "kind": "automated", "path": "packages/web/src/workspace/views/FactCheckView.test.tsx" }
-        },
-        {
-            "id": "history-and-publishing.translation-result-acceptance",
-            "title": "Exact translation artifact acceptance preserves siblings and rejects removed results",
-            "capabilityIds": ["history-and-publishing.translations"],
-            "preconditions": ["Two same-Revision and same-language artifacts are completed."],
-            "event": "The Author creates an independent Article or refreshes a target using an older result, then rejects its sibling.",
-            "expected": ["Accepted content and provenance use the exact artifact. Target history and sibling proposals remain preserved. Rejected artifacts, including legacy message-only rejection, cannot create or refresh Articles."],
-            "forbidden": ["Acceptance of rejected content or rewriting accepted history."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.translation-results.test.ts" }
-        },
-        {
-            "id": "history-and-publishing.translation-results-recovery",
-            "title": "Repeated same-language proposals recover independently",
-            "capabilityIds": ["history-and-publishing.translations"],
-            "preconditions": ["Two completed results exist for the same source Revision and language."],
-            "event": "The Workspace reloads and the Author rejects one selected result.",
-            "expected": ["Both results are selectable after reload. Rejection removes only the named artifact and preserves its sibling."],
-            "forbidden": ["Collapsing completed proposals by language or rewriting accepted history."],
-            "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.fresh-translation.test.tsx" }
-        },
-        {
-            "id": "history-and-publishing.translation-stale-source",
-            "title": "Stale source content blocks linked translation creation",
-            "capabilityIds": ["history-and-publishing.translations"],
-            "preconditions": ["A translation proposal's source Revision is stale."],
-            "event": "The author opens Translations.",
-            "expected": ["The stale-source warning is shown."],
-            "forbidden": ["Creating a translation Article from stale source content."],
-            "evidence": { "kind": "automated", "path": "packages/web/src/workspace/views/TranslationsView.test.tsx" }
-        },
-        {
-            "id": "history-and-publishing.translation-source-change",
-            "title": "Editing the source marks linked translations stale without changing their text",
-            "capabilityIds": ["history-and-publishing.translations"],
-            "preconditions": ["The source Article has independently accepted Spanish and German translations."],
-            "event": "The Author saves a new source Revision and opens Translations.",
-            "expected": ["Linked translations retain their text and Revision IDs and show Outdated; each translation warns when opened."],
-            "forbidden": ["Automatic translation changes or false freshness."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.translation-refresh.test.ts" }
-        },
-        {
-            "id": "history-and-publishing.translation-refresh",
-            "title": "Explicit translation refresh preserves history and source provenance atomically",
-            "capabilityIds": ["history-and-publishing.translations"],
-            "preconditions": ["A valid current source translation proposal and an existing linked target are available."],
-            "event": "The Author confirms acceptance into the named target translation.",
-            "expected": ["Acceptance appends one Revision and updates the source link; restoring an older translation Revision restores its source freshness. Legacy history remains unchanged."],
-            "forbidden": ["Overwriting history, losing a Draft, accepting a stale source or target, or changing siblings."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.translation-refresh.test.ts" }
-        },
-        {
-            "id": "history-and-publishing.publishing-guidance",
-            "title": "Header copy offers Markdown and plain text without direct publishing",
-            "capabilityIds": ["history-and-publishing.publishing-copy"],
-            "preconditions": ["The current Article has a selected publishing profile."],
-            "event": "The author uses the Status Bar Copy control.",
-            "expected": ["The main action copies Markdown and the menu offers deterministic plain text without AI."],
-            "forbidden": ["Direct publishing to a platform."],
-            "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.article-controls.test.tsx" }
-        },
-        {
-            "id": "history-and-publishing.publishing-profile-persistence",
-            "title": "Publishing profile selection persists locally",
-            "capabilityIds": ["history-and-publishing.publishing-profiles"],
-            "preconditions": ["A publishing default and custom profile name/limit are configured."],
-            "event": "The service saves and reloads that selection.",
-            "expected": ["The selected default and valid custom profile configuration are returned after reload."],
-            "forbidden": ["Accepting unknown profiles or invalid custom limits."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/presentation/server.article-and-publishing.test.ts" }
-        }
-    ]
+  "schemaVersion": 2,
+  "area": "history-and-publishing",
+  "capabilities": [
+    {
+      "id": "history-and-publishing.missing-article-title",
+      "area": "Article metadata",
+      "title": "Generate a missing title after Revision promotion",
+      "status": "implemented",
+      "owners": [
+        "packages/server/src/application/articles/article-title-service.ts",
+        "packages/server/src/application/articles/article-service.ts",
+        "packages/server/src/application/assistant/assistant-edit-service.ts",
+        "packages/server/src/application/assistant/completion/complete-promoted-edit.ts",
+        "packages/server/src/infrastructure/editorial/adapters/ai-sdk-article-title-generator-adapter.ts",
+        "packages/server/src/infrastructure/persistence/repositories/article-title-query.ts",
+        "packages/web/src/workspace/state/article-title-notification.ts",
+        "packages/web/src/workspace/state/use-pending-article-titles.ts"
+      ],
+      "contract": "Store blank titles empty and show localized Untitled article. After committed save, Proposal acceptance, Assistant edit or content restore from Revision or chat checkpoint, generate only missing titles via Text Generation Model. Excluding protected spans, require 80 letters and 12 distinct words or 40 East Asian ideographs before sending up to 12,000 Unicode characters. Follow Article or source language and preserve included protected values. Require confident structured completion within 15 seconds. Preserve committed text on cancellation or timeout. Never automatically replace titles. Missing setup, insufficient context, failure or invalid output leaves titles blank with localized recovery guidance. Explicit Library regeneration uses the saved Revision and keeps the prior title until valid completion.",
+      "persistence": "Promotion returns after local persistence while title generation runs in the background. The localized Untitled article fallback remains usable during generation. An atomic conditional metadata update requires the promoted Revision still to be current and the title still blank. Explicit regeneration atomically requires the captured title and Revision still to match; manual metadata edits cancel pending generation. Title generation creates no Revision. Pending and terminal outcomes are transient transport data exposed on Article reads and body-free summaries, never immutable history. The workspace refreshes pending titles without replacing Drafts or navigation. Failure or restart retains the fallback without resuming work. Failed attempts may retry on a later promotion.",
+      "limitations": ["Title quality and confidence depend on the configured provider. Local context thresholds deliberately skip short or repetitive text."]
+    },
+    {
+      "id": "history-and-publishing.article-files",
+      "area": "Article files",
+      "title": "Whole-Article Markdown, HTML, DOCX and RTF import and export",
+      "status": "implemented",
+      "owners": [
+        "packages/shared/src/articles/files/article-files.ts",
+        "packages/web/src/application/article-files-client.ts",
+        "packages/web/src/application/browser-article-files.ts",
+        "packages/web/src/workspace/state/article-files-state.ts",
+        "packages/web/src/workspace/article-files",
+        "packages/web/src/workspace/components/ArticleHeader.tsx",
+        "packages/web/src/workspace/components/use-article-actions-menu.ts",
+        "packages/web/src/workspace/components/ArticleLibraryPanel.tsx",
+        "packages/web/src/workspace/components/ArticleLibraryRowMenu.tsx",
+        "packages/web/src/workspace/views/RevisionHistoryDetails.tsx",
+        "packages/electron/src/presentation/articles/desktop-article-files.ts",
+        "packages/electron/src/infrastructure/articles/article-file-storage.ts"
+      ],
+      "contract": "Header and Library load Markdown, HTML, DOCX and RTF as independent Articles and export whole Drafts regardless of selection. Library targets the chosen Draft without switching Articles. Revisions export whole snapshots. Use native Save As types or browser format dialog and report download start only. Review non-Markdown imports before creation. Title from leading H1 or filename. Convert locally without Office or remote loads. Preserve paragraphs, headings, nested editable lists, numbering, marks, safe links, quotes, code and Unicode. Simplify complex layout and omit embedded resources. Enforce 10 MiB, safe names, strict UTF-8 text, silent cancellation and localized recovery guidance. Bound inflated DOCX parts, RTF nesting and worker duration. Electron main validates senders and operations, isolates paths, expires single-use format tickets and replaces destinations only after successful temporary writes. Preserve Copy and Revision restore.",
+      "persistence": "Import checkpoints the previous Draft before creating one new independently recoverable Article and initial immutable Revision. Export creates no Revision and changes no Article or Draft. Paths are neither accepted from the renderer nor persisted."
+    },
+    {
+      "id": "history-and-publishing.revision-history",
+      "area": "Revision history",
+      "title": "Immutable Revision timeline and read-only preview",
+      "status": "implemented",
+      "owners": [
+        "packages/web/src/workspace/views/RevisionHistoryView.tsx",
+        "packages/web/src/workspace/components/ArticleStatusBar.tsx",
+        "packages/web/src/workspace/editor/RevisionArticlePreview.tsx",
+        "packages/server/src/infrastructure/persistence/repositories/articles-repository.ts"
+      ],
+      "contract": "Timeline and compact Status Bar distinguish initial, manual, AI-assisted and restored Revisions. Mute and label bypassed history Inactive even on mobile. Keep it selectable and restorable, recalculating paths on restore. Label an empty first Revision Empty Revision and the second Initial Revision. Keep both selectable. Assistant edits show AI provenance with request and reply provenance. Give new Author, accepted Proposal and Assistant Revisions accessible interface-language titles from concise configured-model change summaries with deterministic local fallback on failure or cancellation. Local read-only preview preserves Article and Draft. Confirm restores and expose conflicts through application types.",
+      "persistence": "Revisions are immutable local records ordered by creation. Saves, Proposal acceptance and Assistant edits commit with a local fallback description and return before generating a description in the background. Completed generated descriptions are stored separately by Revision ID and preferred on subsequent reads without changing Revision records, even if a newer Revision exists. A 15-second deadline, failure, cancellation or interruption retains the fallback; background work is not resumed after restart."
+    },
+    {
+      "id": "history-and-publishing.revision-restore",
+      "area": "Revision history",
+      "title": "Restore a prior Revision",
+      "status": "implemented",
+      "owners": [
+        "packages/web/src/workspace/views/RevisionHistoryView.tsx",
+        "packages/server/src/infrastructure/persistence/repositories/articles-repository.ts"
+      ],
+      "contract": "Restoring a prior Revision creates a new Revision and never rewrites history; uncommitted Drafts require an explicit choice, and stale revision conflicts remain application-owned.",
+      "persistence": "Restoration appends a new immutable local Revision."
+    },
+    {
+      "id": "history-and-publishing.style-corpus",
+      "area": "Style corpus",
+      "title": "Versioned local writing samples and explicit compact style profile rebuild",
+      "status": "implemented",
+      "owners": [
+        "packages/web/src/workspace/views/StyleProfileView.tsx",
+        "packages/server/src/application/editorial/style/style-corpus-service.ts",
+        "packages/server/src/infrastructure/persistence/repositories/style-corpus-repository.ts",
+        "packages/shared/src/style",
+        "packages/web/src/workspace/views/ScopedTypographyPanel.tsx",
+        "packages/web/src/workspace/views/TypographyPresetPicker.tsx",
+        "packages/server/src/infrastructure/persistence/repositories/typography-settings-repository.ts"
+      ],
+      "contract": "Standalone Style Profile offers Detected characteristics, Typography rules, Manual rules and Writing samples via sidebar or narrow selector. Use one scrolling pane per section, sentence-case headings larger than rule rows, and preserve inactive forms outside focus. Show recap and advisory Findings under characteristics. Manage global guidance, local samples and explicitly confirmed immutable Revision samples. Reject duplicates and confirm removal. For unnamed submitted text show Submit loading while the configured text model names it. Sample or guidance edits require explicit rebuild. Saving valid typography atomically rebuilds locally from included samples and saved guidance with an Assistant message. Explicit rules suffice without samples or inferred traits. Identify exact contributors and rebuild time. Keep summary, Saved/Unsaved badge, Edit and Remove inline. Expand one editor with readiness guidance for incomplete or conflicting drafts, then Close and Remove. Retain drafts on Close and language switches. Show save errors only after attempts. Scope by exact Article language independently of locale. Support explicit regional presets and per-Article slot overrides or disabling. Use one modular versioned catalog. Preview pending presets but require native review for activation. Allow manual copying of legacy unscoped rules into a language.",
+      "persistence": "Raw samples, immutable Article Revision provenance, global guidance, stable-ID typography rules, Article-specific rules, generated source names, and append-only compact profile versions remain local. Historical profiles remain immutable and legacy snapshots load with no typography rules; Style Profile exposes a short local sample excerpt for author recognition. Scoped corpus preferences join the same immutable profile versions; structured Article typography is stored beside free-text Article guidance. Global settings and profile insertion are atomic; Article overrides create no parallel profile history."
+    },
+    {
+      "id": "history-and-publishing.fact-check-findings",
+      "area": "Fact Check",
+      "title": "Revision-tied findings, citations, uncertainty, and stale indication",
+      "status": "implemented",
+      "owners": [
+        "packages/web/src/workspace/views/FactCheckView.tsx",
+        "packages/server/src/application/assistant/assistant-service.ts",
+        "packages/server/src/infrastructure/editorial/engines/ai-sdk-editorial-engine.ts",
+        "packages/server/src/infrastructure/persistence/repositories/fact-checks-repository.ts"
+      ],
+      "contract": "Findings remain advisory, Revision-tied, cited, uncertain, stale-aware, and actionable from Fact Check or Assistant. Fact Check defaults to the current Revision and lets Authors inspect retained runs by reviewed Revision and check date. It shows status badges, selected-finding navigation, original checked Revision and time for reused evidence, source dates, and independently scrolling navigation and detail panes. Older Revision and earlier same-Revision runs remain readable but read-only. Dated evidence carries a separate freshness reminder and refreshes only on explicit recheck. Accepting a finding records only local advisory resolution and creates no Revision. Only accepting a complete server-verified correction Proposal marks its selected findings corrected or removed in the same transaction as the new immutable Revision; dismissal, partial acceptance, and Revision conflict leave findings unresolved.",
+      "persistence": "Durable Facts, separate occurrences, findings, citations, and resolutions persist locally without modifying Article text; focused updates to other editorial artifacts do not replace or detach their citations."
+    },
+    {
+      "id": "history-and-publishing.translations",
+      "area": "Translations",
+      "title": "Linked translation Articles with source freshness protection",
+      "status": "implemented",
+      "owners": [
+        "packages/web/src/workspace/views/TranslationsView.tsx",
+        "packages/web/src/workspace/state/editorial-results-state.ts",
+        "packages/server/src/application/editorial/translation/translation.ts",
+        "packages/server/src/infrastructure/persistence/repositories/articles-repository.ts",
+        "packages/server/src/infrastructure/persistence/repositories/assistant-repository.ts",
+        "packages/server/src/infrastructure/persistence/repositories/translation-refresh-acceptance.ts"
+      ],
+      "contract": "Assistant confirms targets. Retain completed unrejected results by identity across same-language repeats on unchanged Revisions. Each result includes translated title and body. Keep titles independent. Language tabs navigate linked Articles. Group Edit, Update and Reject above tabs. Edit reopens matches without duplication. Show full language names side by side, align paragraphs and Markdown lists where possible, and show protected checks, warnings, advisory publishing profile character guidance and selected freshness. Stale source or changed/missing protected content blocks creation. Translations open with independent Drafts, history, freshness and source Revision link. Confirm rejection of one exact result without affecting source, siblings or accepted history. Update alone names the target at confirmation. Atomically accept a validated completed artifact as a Revision with updated source link, retaining title, history and siblings. Block conflicts, retained target Drafts, rejection, invalid or mismatched output. Restore text with its source snapshot.",
+      "persistence": "Local Assistant artifacts retain completed and rejected results by stable artifact or message identity, generation time and source Revision. Translation Articles persist source Article and Revision links independently."
+    },
+    {
+      "id": "history-and-publishing.publishing-copy",
+      "area": "Publishing copy",
+      "title": "Explicit Markdown and plain-text copying with character guidance",
+      "status": "implemented",
+      "owners": [
+        "packages/web/src/workspace/components/ArticleStatusBar.tsx",
+        "packages/web/src/workspace/state/publishing-state.ts",
+        "packages/shared/src/publishing/publishing.ts"
+      ],
+      "contract": "The Status Bar main action copies current Article Markdown, while its menu offers Markdown or deterministically prepared plain text. Article-specific profile guidance, including configured custom profiles, remains available beside it. Copying is explicit and direct publishing is not performed.",
+      "persistence": "Copied output is derived from the local Article and locally persisted profile data."
+    },
+    {
+      "id": "history-and-publishing.publishing-profiles",
+      "area": "Publishing profiles",
+      "title": "Named profiles with configurable limits",
+      "status": "implemented",
+      "owners": ["packages/server/src/application/publishing", "packages/web/src/workspace/state/publishing-state.ts"],
+      "contract": "Authors choose a predefined default for new Articles and configure named custom non-negative limits with stable IDs. Each Article independently selects Default, No restrictions, LinkedIn Post, LinkedIn Article, or a custom profile for advisory guidance.",
+      "persistence": "The default profile and custom name/limit persist locally in app_settings.publish-limit-profile; Article-specific selection persists locally.",
+      "relatedCapabilityIds": ["settings.publishing-profiles"]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "history-and-publishing.missing-article-title",
+      "title": "Only sufficiently detailed untitled promotions generate metadata",
+      "capabilityIds": ["history-and-publishing.missing-article-title"],
+      "preconditions": ["An Article Revision is promoted successfully."],
+      "event": "Title generation succeeds, lacks context, fails, is cancelled, or races a newer Revision or Author title.",
+      "expected": [
+        "Only an untitled Article with enough local context sends bounded title context through the Text Generation Model.",
+        "Save, acceptance, restoration and repeated promotions preserve committed history; valid titles persist as metadata only.",
+        "Cancellation, malformed or low-confidence output and provider failure leave the Article untitled with a next step.",
+        "Delayed output cannot overwrite an Author title or name a newer Revision."
+      ],
+      "forbidden": ["Replacing an Author title, adding a title-only Revision, or blocking a committed Revision on title failure."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.article-titles.test.ts" }
+    },
+    {
+      "id": "history-and-publishing.article-files-import",
+      "title": "File import creates an independent recoverable Article after review",
+      "capabilityIds": ["history-and-publishing.article-files"],
+      "preconditions": ["The Author has a current Article and chooses Load from file."],
+      "event": "The Author imports a supported file, cancels the picker or review, or encounters a conversion/checkpoint failure.",
+      "expected": [
+        "Valid Markdown creates a separate Article through the application client with a heading or filename title; both Articles recover after reload.",
+        "Cancellation and failures preserve the current Article and its Draft."
+      ],
+      "forbidden": ["Implicitly overwriting an existing Article or creating a new Article after a failed Draft checkpoint."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.article-files.test.tsx" }
+    },
+    {
+      "id": "history-and-publishing.article-files-export",
+      "title": "File save exports whole Draft content without changing history",
+      "capabilityIds": ["history-and-publishing.article-files"],
+      "preconditions": ["The Author opens a current Article with highlighted text."],
+      "event": "The Author saves Markdown, cancels, or encounters a file-write error.",
+      "expected": [
+        "The complete current workspace Markdown is exported, and success/failure feedback is localized.",
+        "Cancellation is silent and export creates no Revision.",
+        "The Library context menu and header tooltips show Save to file… and Load from file…. The Library menu separates file actions from Article management actions."
+      ],
+      "forbidden": ["Exporting only the highlighted text or changing Article history."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.article-files.test.tsx" }
+    },
+    {
+      "id": "history-and-publishing.article-files-native",
+      "title": "Native text and binary file operations remain bounded and authorized",
+      "capabilityIds": ["history-and-publishing.article-files"],
+      "preconditions": ["The Author uses the Electron file client."],
+      "event": "The client loads/saves selected file bytes, cancels, sends an invalid request, or encounters a replacement failure.",
+      "expected": [
+        "The client round-trips UTF-8 Markdown and binary bytes through native file operations with four file-type filters.",
+        "Save tickets are single-use, format-bound and invalidated on navigation; destination paths never reach the renderer.",
+        "Cancelled operations are no-ops, invalid senders/requests never open dialogs, failures return only safe codes, and failed replacement preserves prior data."
+      ],
+      "forbidden": ["Renderer-selected filesystem paths, private details in errors, or destination truncation before a successful write."],
+      "evidence": { "kind": "automated", "path": "packages/electron/src/presentation/articles/desktop-article-files.test.ts" }
+    },
+    {
+      "id": "history-and-publishing.article-files-format-conversion",
+      "title": "Local format conversion preserves basic editable structure",
+      "capabilityIds": ["history-and-publishing.article-files"],
+      "preconditions": ["A supported file contains paragraphs, lists, inline marks and Unicode."],
+      "event": "The local converters import or export HTML, DOCX or RTF.",
+      "expected": [
+        "Basic content and editable nested lists retain their structure and numbering starts.",
+        "Executable markup and embedded resources are omitted, malformed files fail safely, and actual inflated data and parser nesting are bounded."
+      ],
+      "forbidden": ["Remote resource fetching, executing imported content, or accepting unbounded parser input."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/article-files/article-file-codecs.test.ts" }
+    },
+    {
+      "id": "history-and-publishing.revision-history-browsing",
+      "title": "Revision history is browsable without changing Article content",
+      "capabilityIds": ["history-and-publishing.revision-history"],
+      "preconditions": ["An Article has initial and subsequent Revisions."],
+      "event": "The author selects an earlier Revision in history.",
+      "expected": [
+        "A formatted read-only preview and distinct provenance timeline icon are shown.",
+        "Revisions bypassed by the current restore path are muted and labeled Inactive while remaining available to preview and restore."
+      ],
+      "forbidden": ["Selecting history alters the current Article or Draft."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/views/RevisionHistoryView.test.tsx" }
+    },
+    {
+      "id": "history-and-publishing.revision-restore-creates-new",
+      "title": "Restoring preserves immutable Revision history",
+      "capabilityIds": ["history-and-publishing.revision-restore"],
+      "preconditions": ["An author has selected an earlier Revision."],
+      "event": "The author requests restoration.",
+      "expected": ["The restore request identifies the selected Revision and the repository creates a new Revision."],
+      "forbidden": ["Rewriting existing Revision records."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.article-lifecycle.test.ts" }
+    },
+    {
+      "id": "history-and-publishing.revision-descriptions",
+      "title": "New content Revisions retain concise editorial descriptions with neutral fallbacks",
+      "capabilityIds": ["history-and-publishing.revision-history"],
+      "preconditions": ["An author explicitly saves or accepts changed Article content."],
+      "event": "The configured text-generation model completes, fails, or is cancelled after the Revision is committed.",
+      "expected": ["Saves, Proposal acceptance and Assistant edits return without awaiting descriptions. Fall back to localized labels from immutable Revision provenance without storing them. Store successful background descriptions separately and prefer them on later reads. Failure or interruption preserves committed content."],
+      "forbidden": ["Changing existing Revision records, blocking Revision creation after model failure, reporting net character counts as the editorial change, inventing Author intent, or sending unrelated unchanged Article context to the model."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.article-lifecycle.test.ts" }
+    },
+    {
+      "id": "history-and-publishing.assistant-edit-descriptions",
+      "title": "Assistant edit Revisions have generated descriptions",
+      "capabilityIds": ["history-and-publishing.revision-history"],
+      "preconditions": ["An explicit Assistant edit has a valid replacement for the Article or its selection."],
+      "event": "The edit is applied directly or from its completed reply.",
+      "expected": ["The edit commits and returns with a local description fallback while a concise description is generated from the changed context in the interface locale. A valid completion is stored separately for the captured edit Revision, including when a newer Revision exists; generation failure retains the fallback."],
+      "forbidden": ["A fixed Assistant edit title replacing an available generated description, duplicate Revisions on repeated Apply, rewriting an immutable Revision, or attaching a description to a Revision other than the captured edit Revision."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.assistant.test.ts" }
+    },
+    {
+      "id": "history-and-publishing.typography-snapshots",
+      "title": "Typography saves atomically rebuild immutable profile versions",
+      "capabilityIds": ["history-and-publishing.style-corpus"],
+      "preconditions": ["The Author has configured global typography rules, with or without writing samples."],
+      "event": "The Author saves, edits, or clears typography rules, or snapshot insertion fails.",
+      "expected": ["Valid changes atomically persist rules and the next compact profile snapshot from current included samples and saved guidance; invalid rules and failed rebuilds retain prior state; unchanged ready saves create no version; clearing rules creates a version; legacy versions remain readable and unchanged."],
+      "forbidden": ["Provider calls during save, a second profile system, rewritten history, or partial rule/profile persistence."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.typography.test.ts" }
+    },
+    {
+      "id": "history-and-publishing.style-corpus-local",
+      "title": "Style corpus stays local while a compact profile is derived",
+      "capabilityIds": ["history-and-publishing.style-corpus"],
+      "preconditions": ["The author adds a writing sample, optionally without a source name."],
+      "event": "The style corpus or global rules change.",
+      "expected": ["A submitted blank source name is generated with the configured text model; a confirmed Article Revision snapshot retains its source Revision; removing a sample requires confirmation; the current profile is marked outdated until an explicit rebuild creates the next compact version, and the rebuild is recorded in the selected Article's Assistant chat."],
+      "forbidden": ["Treating raw style samples as remote application data outside the author-explicit name-generation request."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/application/editorial/style/style-corpus-service.test.ts" }
+    },
+    {
+      "id": "history-and-publishing.fact-findings-advisory",
+      "title": "Fact findings remain advisory and Revision-tied",
+      "capabilityIds": ["history-and-publishing.fact-check-findings"],
+      "preconditions": ["The author requests a fact check for the current Revision."],
+      "event": "The fact-check operation completes.",
+      "expected": ["Findings retain source citations, uncertainty, and the reviewed Revision identifier."],
+      "forbidden": ["Fact-check output modifies Article text."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.findings.test.ts" }
+    },
+    {
+      "id": "history-and-publishing.fact-check-history",
+      "title": "Retained Fact Check runs remain readable by Revision",
+      "capabilityIds": ["history-and-publishing.fact-check-findings"],
+      "preconditions": ["Fact Check runs exist for current and earlier Revisions."],
+      "event": "The Author chooses a retained run in Fact Check history.",
+      "expected": [
+        "The chosen run shows only its own findings, check dates, and source dates.",
+        "Historical runs are read-only and rechecking is explicit."
+      ],
+      "forbidden": ["Historical findings creating corrections or modifying Article text."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/views/FactCheckView.test.tsx" }
+    },
+    {
+      "id": "history-and-publishing.translation-result-acceptance",
+      "title": "Exact translation artifact acceptance preserves siblings and rejects removed results",
+      "capabilityIds": ["history-and-publishing.translations"],
+      "preconditions": ["Two same-Revision and same-language artifacts are completed."],
+      "event": "The Author creates an independent Article or refreshes a target using an older result, then rejects its sibling.",
+      "expected": ["Accepted content and provenance use the exact artifact. Target history and sibling proposals remain preserved. Rejected artifacts, including legacy message-only rejection, cannot create or refresh Articles."],
+      "forbidden": ["Acceptance of rejected content or rewriting accepted history."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.translation-results.test.ts" }
+    },
+    {
+      "id": "history-and-publishing.translation-results-recovery",
+      "title": "Repeated same-language proposals recover independently",
+      "capabilityIds": ["history-and-publishing.translations"],
+      "preconditions": ["Two completed results exist for the same source Revision and language."],
+      "event": "The Workspace reloads and the Author rejects one selected result.",
+      "expected": ["Both results are selectable after reload. Rejection removes only the named artifact and preserves its sibling."],
+      "forbidden": ["Collapsing completed proposals by language or rewriting accepted history."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.fresh-translation.test.tsx" }
+    },
+    {
+      "id": "history-and-publishing.translation-stale-source",
+      "title": "Stale source content blocks linked translation creation",
+      "capabilityIds": ["history-and-publishing.translations"],
+      "preconditions": ["A translation proposal's source Revision is stale."],
+      "event": "The author opens Translations.",
+      "expected": ["The stale-source warning is shown."],
+      "forbidden": ["Creating a translation Article from stale source content."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/views/TranslationsView.test.tsx" }
+    },
+    {
+      "id": "history-and-publishing.translation-source-change",
+      "title": "Editing the source marks linked translations stale without changing their text",
+      "capabilityIds": ["history-and-publishing.translations"],
+      "preconditions": ["The source Article has independently accepted Spanish and German translations."],
+      "event": "The Author saves a new source Revision and opens Translations.",
+      "expected": ["Linked translations retain their text and Revision IDs and show Outdated; each translation warns when opened."],
+      "forbidden": ["Automatic translation changes or false freshness."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.translation-refresh.test.ts" }
+    },
+    {
+      "id": "history-and-publishing.translation-refresh",
+      "title": "Explicit translation refresh preserves history and source provenance atomically",
+      "capabilityIds": ["history-and-publishing.translations"],
+      "preconditions": ["A valid current source translation proposal and an existing linked target are available."],
+      "event": "The Author confirms acceptance into the named target translation.",
+      "expected": ["Acceptance appends one Revision and updates the source link; restoring an older translation Revision restores its source freshness. Legacy history remains unchanged."],
+      "forbidden": ["Overwriting history, losing a Draft, accepting a stale source or target, or changing siblings."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.translation-refresh.test.ts" }
+    },
+    {
+      "id": "history-and-publishing.publishing-guidance",
+      "title": "Header copy offers Markdown and plain text without direct publishing",
+      "capabilityIds": ["history-and-publishing.publishing-copy"],
+      "preconditions": ["The current Article has a selected publishing profile."],
+      "event": "The author uses the Status Bar Copy control.",
+      "expected": ["The main action copies Markdown and the menu offers deterministic plain text without AI."],
+      "forbidden": ["Direct publishing to a platform."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.article-controls.test.tsx" }
+    },
+    {
+      "id": "history-and-publishing.publishing-profile-persistence",
+      "title": "Publishing profile selection persists locally",
+      "capabilityIds": ["history-and-publishing.publishing-profiles"],
+      "preconditions": ["A publishing default and custom profile name/limit are configured."],
+      "event": "The service saves and reloads that selection.",
+      "expected": ["The selected default and valid custom profile configuration are returned after reload."],
+      "forbidden": ["Accepting unknown profiles or invalid custom limits."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/server.article-and-publishing.test.ts" }
+    }
+  ]
 }

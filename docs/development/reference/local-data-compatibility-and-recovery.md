@@ -1,6 +1,6 @@
 # Local data compatibility and recovery
 
-[ADR-006](../architecture/adr-006-sqlite-lifecycle-and-recovery.md) owns persistence and backup guarantees; [ADR-009](../architecture/adr-009-native-settings-credentials-and-data-switching.md) owns native credential and restart authority. Use this reference for compatibility and platform details, and the [release guide](../guides/mvp-release-and-recovery.md) for recovery procedures.
+[ADR-006](../architecture/adr-006-sqlite-lifecycle-and-recovery.md) owns persistence and backup guarantees; [ADR-009](../architecture/adr-009-native-settings-credentials-and-data-switching.md) owns native credential and restart authority. Use this reference for compatibility and platform details, and the [release guide](../guides/desktop-release-and-recovery-runbook.md) for recovery procedures.
 
 ## Database and backup formats
 
@@ -46,4 +46,4 @@ Windows 11 x64 and Ubuntu 22.04 x64 are release-validation targets. Compatible D
 
 Runtime-selected live-directory relocation is not implemented. Before exposing it, stage switching at restart, retain the complete old directory, meet restore's validation and bounded rollback guarantees, and prove path containment and interrupted-switch recovery. Do not require a currently unavailable relocation journey in today's release drill.
 
-Test ordered transactional migration, secret isolation, picker authority, configuration precedence, path containment, snapshot compatibility, manifest failures, retained recovery data, and rollback. Run current platform drills from the [release guide](../guides/mvp-release-and-recovery.md) without private production data.
+Test ordered transactional migration, secret isolation, picker authority, configuration precedence, path containment, snapshot compatibility, manifest failures, retained recovery data, and rollback. Run current platform drills from the [release guide](../guides/desktop-release-and-recovery-runbook.md) without private production data.

@@ -12,6 +12,7 @@ afterEach(() => {
 });
 
 
+// Product scenarios: workspace.group-attention
 it("clears a source group's notifications across reloads and shows new responses", async () => {
     const client = createFakeClient();
     const source = createArticleFixture("one", "One");

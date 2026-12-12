@@ -4,7 +4,7 @@ Application decisions use typed success/failure values. Existing public service,
 
 ## Result contracts
 
-Use `Result<T, FailureDetails>`, `success(value)`, and `failure(details)` from `@skladno/shared` for result types and construction. Domain helpers may constrain failure details, but delegate construction to these factories. Keep operation names about their domain action, such as `readProposalSummary` or `prepareAssistantEngineStream`; do not rename operations after their return type.
+Use `Result<T, FailureDetails>`, `success(value)` and `failure(details)` from `@skladno/shared`. Domain helpers may narrow failures but must use these factories. Name operations for the action, e.g. `readProposalSummary`.
 
 `packages/server/src/application/errors/application-result.ts` defines `ApplicationResult<T>`. A success contains `value`; a failure contains an application error code, a required semantic kind, and optional safe parameters. The kinds are invalid input, conflict, missing resource, and unavailable operation. `unwrap-application-result.ts` maps these to the existing safe exception/status contract only at compatibility boundaries. Generic failure payloads contain no credentials, raw provider errors, or private content. Article conflict recovery retains its existing private Article/Draft payload only within the established local recovery contract.
 
@@ -56,7 +56,7 @@ Railway composition does not replace transaction rollback, stream termination, t
 | HTTP/IPC clients, preload/native bridges, Article file codecs/workers, and filesystem adapters | Keep existing validated transport/codec contracts and error mapping. Malformed payloads, archive/XML bounds, unsafe tickets/paths, and IO errors must still abort their operation. |
 | Renderer notification boundaries, defensive stale UI guards, and React/catalog invariants | The existing UI callback/client contract still rejects failures for localized notifications. Domain prerequisite helpers return values; missing providers, invalid catalogs, and impossible UI contexts remain exceptional. |
 
-Do not add result wrappers to trivial store-forwarding methods merely to catch and rethrow the same exception. Use a result where a caller actually decides which next step may run. Do not convert a whole operation with a catch-all: an unknown storage, filesystem, provider, or programming fault must not become an ordinary validation result.
+Return a result where the caller decides what runs next. Keep forwarding methods simple. Propagate unknown storage, filesystem, provider and programming faults.
 
 ## Verification
 

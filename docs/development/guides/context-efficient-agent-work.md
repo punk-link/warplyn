@@ -1,25 +1,21 @@
 # Agent work in a large codebase
 
-Use this guide when discovery spans features or a code change has several steps. Keep the investigation proportional to the request.
+1. Search with `rg` for the production owner, callers and focused tests. Follow relevant symbols and imports. Read whole files when structure matters.
+2. Cover the requested behavior and affected callers with the smallest sufficient change. For longer tasks track the goal, owners, decisions, checks and remaining work.
+3. Run focused checks before the [testing gates](testing.md). Repeat broad checks after relevant edits or failures. Review the production path against the request. Keep output to failing diagnostics and short summaries.
 
-1. Search for the requested behavior with `rg`. Identify its production owner, direct callers, and focused tests. For existing behavior or a moved owner, run `npm run product:impact -- <affected paths>`.
-2. Read the code needed to explain the affected flow. Start at the owning symbol and follow relevant calls and imports. Read a full file when its structure matters.
-3. Make the smallest change that covers the requested behavior and its affected callers. Keep a brief working ledger for longer tasks: goal, confirmed owners, decisions, checks, and remaining work. Create a repository plan only for a durable handoff.
-4. Run a focused check for the changed behavior, then the applicable gates in the [testing guide](testing.md). Repeat a broad gate when a relevant edit or failure calls for it.
-5. Review the production path against the request. Report checks and any manual verification still needed.
+## App Model callers
 
-When adding or changing an App Model caller, follow [ADR-007](../architecture/adr-007-completion-gated-editorial-engine.md). Verify with a deliberately unresolved generation that editing, navigation, and independent persistence remain available. Cover successful completion, failure or cancellation, and a delayed result racing changed or deleted target state. Keep dependent actions gated on required validation.
-
-Use `rg` to find current owners and tests rather than relying on a fixed file map. For renderer ownership, consult [ADR-003](../architecture/adr-003-web-feature-oriented-react-architecture.md); for UI changes, consult the [design system](../ui/design-system.md). Keep command output focused on the failing diagnostic or a short success summary.
+For new or changed callers, test [ADR-007](../architecture/adr-007-completion-gated-editorial-engine.md) with a deliberately pending generation. Verify editing, navigation and independent saves remain available. Test success, failure or cancellation, validation before dependent actions and late results after target changes or deletion.
 
 ## Plans and delegation
 
-Create a repository plan when work needs a durable handoff. Ground each step in current code, name owner files or symbols, settle design decisions, and specify an applicable check with its expected result. Group work by capability, including errors, accessibility, localization, diagnostics, and tests where relevant. Planning alone does not authorize implementation.
+Use `docs/development/plans` only for active work needing durable handoff. Keep remaining work and unresolved checks in plans. Use Git history for completed implementation details and dated records for required acceptance evidence. Group steps by capability. Name current files or symbols, design decisions, checks and expected results. Include relevant errors, accessibility, localization, diagnostics and tests. Planning alone grants no implementation authority.
 
-Before implementing an existing plan, compare its assumptions and assignments with the current tree and refresh stale references. Execute authorized steps and their checks.
+Before execution, refresh stale assumptions, assignments and references against current code. Run authorized steps and checks. Verify implementation and product records before declaring a plan or ADR complete. Resolve in-scope discrepancies. Move lasting decisions into ADRs or guides and delete completed plans.
 
-Use agents when the user or an applicable instruction requests delegation and tasks have separate ownership. Record each task's owner, files, dependencies, deliverable, and verification. Give shared files one owner and integrate dependent edits in order. The main agent owns final verification. Follow the session's model and tool constraints; if a planned agent is unavailable, continue sequentially where authorized and report the limit.
+Delegate only when requested by the user or applicable instructions and ownership separates cleanly. Record owners, files, dependencies, deliverables and checks. Assign each shared file once. Integrate in dependency order. The main agent verifies the result. Respect session model and tool constraints. If an agent is unavailable, report it and proceed sequentially where authorized.
 
 ## Renderer import boundaries
 
-`scripts/web-import-boundaries.mjs` checks production TypeScript modules, including static imports, re-exports, import types, and literal dynamic imports. Keep `packages/web/src/application/` for feature-independent clients and adapters; they cannot import Workspace, Settings, or application shell components. Application UI belongs outside that directory. The checker resolves relative module paths; review computed imports and any future path aliases separately.
+Keep `packages/web/src/application/` for feature-independent clients and adapters. Keep UI outside it and imports from Workspace, Settings and shell components out. `scripts/web-import-boundaries.mjs` checks relative static imports, re-exports, import types and literal dynamic imports in production TypeScript. Review computed imports and aliases manually.

@@ -18,8 +18,8 @@ claim context. Existing provider response-storage preferences apply.
 1. Save an Article containing `TCP is a connectionless protocol.`, a correct
    technical statement, two conflicting names for one concept, an explicitly
    defined local acronym, and code such as `const TCP = 42;`.
-2. Confirm that saving alone produces no terminology Findings. Choose Technical
-   terminology in Assistant Quick actions. Inspect its provider hint, then Send.
+2. Confirm that saving alone produces no terminology Findings. Choose **Check technical terms**
+   in Assistant **Quick actions**. Inspect its provider hint, then send.
 3. Open the result in Fact Check. Confirm that the TCP usage has a reason and a
    relevant primary citation, such as RFC 9293. Check that inconsistent names are
    compared in context. Local definitions and version-specific names must not be

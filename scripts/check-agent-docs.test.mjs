@@ -1,0 +1,36 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { resolve } from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+
+
+const checker = fileURLToPath(new URL("./check-agent-docs.mjs", import.meta.url));
+
+
+test("documentation checks relative links, headings, commands, source paths and skill launchers", async (context) => {
+    const root = await mkdtemp(resolve(tmpdir(), "warplyn-docs-"));
+    context.after(() => rm(root, { recursive: true, force: true }));
+    const check = () => spawnSync(process.execPath, [checker], { cwd: root, encoding: "utf8" });
+    const skill = resolve(root, ".codex/skills/example");
+    await mkdir(resolve(skill, "agents"), { recursive: true });
+    await mkdir(resolve(root, "docs/development"), { recursive: true });
+    await writeFile(resolve(root, "package.json"), JSON.stringify({ scripts: { verify: "node verify.mjs" } }));
+    await writeFile(resolve(root, "docs/development/guide.md"), "# Local checks\n\n`npm run verify`");
+    await writeFile(resolve(skill, "SKILL.md"), "[Guide](../../../docs/development/guide.md#local-checks)");
+    await writeFile(resolve(skill, "agents/openai.yaml"), 'default_prompt: "Use $example"');
+    await writeFile(resolve(root, "AGENTS.md"), "[Skill](.codex/skills/example/SKILL.md) [Remote](https://example.org)");
+    const valid = check();
+    assert.equal(valid.status, 0, valid.stderr);
+
+    await writeFile(resolve(skill, "agents/openai.yaml"), 'default_prompt: "Use $unknown"');
+    await writeFile(resolve(root, "AGENTS.md"), [
+        "[Missing](missing.md)", "[Heading](docs/development/guide.md#unknown)", "`npm run missing`", "`scripts/missing.mjs`",
+    ].join("\n"));
+    const invalid = check();
+    assert.equal(invalid.status, 1);
+    for (const problem of ["missing.md", "#unknown", "unknown npm script missing", "scripts/missing.mjs", "unknown skill unknown"])
+        assert.ok(invalid.stderr.includes(problem), invalid.stderr);
+});

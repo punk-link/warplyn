@@ -27,17 +27,19 @@ Do not reduce production safeguards to obtain a passing evaluation. A live failu
 
 ## Reports and dashboard
 
-The default dashboard retains the latest full-suite run. Targeted retests write `latest-targeted.json` and `promptfoo-targeted.html` separately, preserving the full-suite report and its Promptfoo export. The dashboard links to a separate targeted-retest page when one exists. Use `npm run assistant:eval:dashboard -- --targeted` to open that report directly. Repeating one scenario three times produces three model samples, regardless of how many offline harness tests ran. Results from different runs are never merged into a fabricated full-suite pass.
+The default dashboard shows the latest full suite. Targeted runs preserve it and write `latest-targeted.json` and `promptfoo-targeted.html`. Follow the dashboard link or run `npm run assistant:eval:dashboard -- --targeted`. Count each repeat as one model sample. Never combine separate runs into a full-suite pass.
 
 Output stays under ignored `.assistant-evaluations/`. `latest.json` and timestamped archives contain source/configuration fingerprints, safe synthetic tool arguments, objective checks, response examples, generated artifact content, generation source/scope, latency, token usage, and estimated spend. Raw provider errors are excluded. Promptfoo telemetry, update checks, and sharing are disabled by the runner.
 
 Promptfoo's static `promptfoo.html` supplies its existing result-table viewer. This avoids starting its full viewer server with unnecessary editing and run controls. `assistant:eval:dashboard` writes a read-only `dashboard.html` companion showing category totals, failed/skipped filtering, every repeat, allowance and unknown usage, source freshness, and release-impact evidence. Open the printed file path in a browser. Opening reports makes no model calls or uploads.
 
-By default, the dashboard selects the latest eligible release tag already present in local Git history. Stable candidates use stable releases; preview candidates may use preview releases. Tags must be ancestors of the evaluated source and contain matching reviewed release notes. A clean run of a release itself compares with the preceding release; a dirty candidate based on a release can compare against that release.
+### Baseline selection
 
-The baseline is the newest compatible local archive for that release's recorded source commit or tag commit, including any failed or skipped samples. Automatic selection requires matching model/configuration and rubric, plus `cleanSource: true` provenance. New runs require clean evaluated inputs: server/shared source, evaluation scripts, package metadata, lockfile, and ignore rules. Release-note drafts and documentation edits outside those paths do not disqualify committed Assistant code. Source changes during execution invalidate that flag. Old reports without provenance and runs against edited evaluated inputs remain available through the explicit override.
+1. Choose the latest local ancestor tag with matching reviewed notes. Stable candidates require stable tags. Previews may use preview tags. A clean release compares with its predecessor. A dirty candidate can compare with its base release.
+2. Select the newest compatible local archive for that release’s recorded source or tag commit, including failures and skips. Require matching model, configuration, rubric and `cleanSource: true`.
+3. If missing, report the gap. Never substitute an older release, fetch tags, contact GitHub or start a paid run automatically.
 
-If the selected previous release has no compatible archive, the dashboard explains the gap. It does not silently fall back to an older release, contact GitHub, fetch tags, or run a paid evaluation. Release archives stay local in `.assistant-evaluations/`; tags alone cannot supply historical model results.
+Clean provenance covers server/shared code, evaluation scripts, package metadata, lockfile and ignore rules throughout execution. Unrelated documentation and release drafts do not affect it. Use an explicit override for legacy reports without provenance or edited inputs.
 
 Override automatic selection with a particular archive:
 

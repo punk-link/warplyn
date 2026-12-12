@@ -1,52 +1,29 @@
 # Testing
 
-## Test-change explanations
+Start with the smallest check that can fail for the change. Run commands from the repository root unless specified.
 
-The local release command explains changes to tests, fixtures, snapshots, and Playwright/Vitest
-configuration before the release approval prompt. It prints the explanation and saves
-`release-test-changes.md` under the Git metadata directory, outside committed release notes.
-It describes changed expectations and potentially lost protections; it does not execute tests
-or approve the change. Existing verification gates still run before publication.
-
-The report uses local `OPENAI_COMMIT_GENERATION_KEY` and `gpt-6-luna`, matching release-note generation.
-It sends changed test patches and changed `packages/` implementation patches to OpenAI with
-`store: false`. It compares the release record's previous commit with its exact source commit and includes source links.
-Inputs above the size limit produce an explicit unavailable report rather than a partial explanation.
-Collection stops as soon as the evidence exceeds the limit; manual mode skips evidence collection entirely.
-The command saves and prints this manual-review notice without calling the provider, then continues to release approval and verification.
-Nonstandard test filenames and unchanged helpers can leave gaps; explanations must acknowledge uncertainty.
-
-No CI key or workflow is needed. Generation failures stop release preparation before approval or
-publication. Retry, or use the existing `--manual` release mode and inspect the test diff yourself.
-Manual mode records explicitly that no AI explanation was generated. Already-reviewed release
-notes still receive a fresh test explanation on rerun.
-
-Use the smallest check that can fail for the changed behavior, then run the applicable gates below. Run commands from the repository root unless a working directory is specified.
+- **Documentation only** — inspect the diff and run `npm run docs:check` and `git diff --check`. Check generated paths and examples manually. Skip application checks unless code or configuration changes.
+- **Product model** — run `npm run product:docs` then `npm run product:check`.
+- **Code or configuration** — run [focused tests](#focused-tests), then the [applicable gates](#pr-comparison-and-final-verification).
 
 ## Commands
 
-- `npm run verify:pr -- 83` resolves PR #83's current base through GitHub CLI and checks the prepared PR branch, including staged, unstaged, and untracked changes. It runs core verification and browser journeys. Omit the number to use the current branch's PR. Add `--desktop` when the journey table below requires Electron coverage. GitHub CLI must be authenticated; Chromium must be installed with `npx playwright install chromium`.
-- `npm run verify:core` attempts every static check, reports their results together, then runs workspace and script tests only when all static checks pass. It does not run E2E.
-- `npm run verify:browser` builds the web app once and runs Chromium author journeys against Vite preview's production assets. A single worker avoids races between journeys that mutate shared backend settings and data.
-- `npm run verify:desktop` runs Electron journeys against development and packaged builds. Build prerequisites are below.
-- `npm test --workspace <workspace>` runs the selected workspace tests.
-- `npm run lint` checks changed JavaScript and TypeScript lines against a 160-character limit, import boundaries, and ESLint rules. Functions and constructors allow at most nine parameters. Structured TypeScript declarations and object literals, including inferred return objects, allow at most 20 data properties, counting inherited, intersected, and spread keys once each. Callable members, including arrow-function properties and optional or nullable callbacks, are excluded as methods; members that can hold other non-callable data still count. Explicit lookup tables use an index signature or mapped key type through a type annotation or `satisfies` and are exempt. Property checks cover entire modified functions, including unchanged return blocks. Legacy violations outside modified functions and declarations do not block unrelated changes. Nested groups must represent coherent domain concepts, not generic wrappers. CI compares the pull request's base and head commits; locally, lint checks staged and unstaged changes against `HEAD`.
+- `npm run verify:pr -- 83` checks PR #83 against its current GitHub base. Omit the number for the current branch’s PR. Requires authenticated GitHub CLI and `npx playwright install chromium`.
+- `npm run verify:core` runs all static checks independently, then workspace and script tests if they pass. E2E runs separately.
+- `npm run verify:browser` builds once and runs Chromium journeys against Vite preview. One worker isolates mutations to shared backend settings and data.
+- `npm run verify:desktop` exercises development and packaged Electron builds. See [prerequisites](#electron-verification).
+- `npm test --workspace <workspace>` runs one workspace’s tests.
+- `npm run lint` checks changed JS/TS lines (160 characters), import boundaries and ESLint rules. Functions and constructors allow nine parameters. Structured TypeScript declarations and inferred or explicit object literals allow 20 data properties. Count inherited, intersected and spread keys once. Exclude methods and callable properties, including arrow functions and optional or nullable callbacks. Count members that can hold other non-callable data. Explicit lookup tables with an index signature or mapped key type via annotation or `satisfies` are exempt. Group by domain concept. Property checks cover whole modified functions including unchanged returns. Legacy violations outside modified functions and declarations do not block unrelated work.
 - `npm run complexity:check` fails at cognitive complexity 16 or higher and reports scores 10–15 for review.
 - `npm run typecheck` checks the TypeScript project references.
-- `npm run product:impact -- <affected paths>` returns capabilities and scenarios that the change must preserve.
-- `npm run product:check` validates canonical records, generated inventories, and product-scenario markers in workspace tests.
+- `npm run product:impact -- <affected paths>` matches files, directories and their nested owners. Add `--full` after the separator for complete records.
+- `npm run product:lookup -- <IDs>` returns exact capability and scenario records for space-separated IDs. Shared IDs return both kinds. Unknown IDs fail the command.
+- `npm run docs:check` validates local Markdown links, named skills, source paths and npm scripts in agent instructions, skills and development docs.
+- `npm run product:check` validates records, generated inventories and test markers. Contracts over 1,500 characters trigger a non-blocking review warning. Keep behavioral guarantees in contracts, examples and edge cases in scenarios, and implementation procedures in guides.
 
 ### PR comparison and final verification
 
-Both changed-code checkers print their comparison scope. With no refs, local lint compares against `HEAD`; this does not check earlier commits on the branch. With both `BASE_SHA` and `HEAD_SHA`, they compare those commits as CI does. With only `BASE_SHA`, they compare the current working tree against its merge base with that commit, including all PR commits and local edits.
-
-Use `verify:pr` while fixing a PR so a clean local diff cannot hide failures elsewhere in the PR. It obtains the current base commit, fetches it if missing, and checks that the current branch matches the PR. It prints the candidate HEAD and distinguishes dirty working-tree verification from a clean committed candidate. After the final commit, rerun it and push that same verified commit. Rerun after any further edits, commits, rebases, or base changes.
-
-To reproduce an existing CI failure, read the failed step's log and use its exact base and head SHAs. Run independent static checks even if the first one fails; `verify:core` now does this automatically. Do not describe a HEAD-only local pass as CI-equivalent PR verification.
-
-On Windows, `verify:pr -- 83 --desktop` packages Electron before running desktop journeys. On Linux, build and install the package first as described below, then run the command with `WARPLYN_ELECTRON_EXECUTABLE` set under `xvfb-run`. Core, browser, and desktop outcomes must still be reported separately.
-
-Use focused tests while editing. Before pushing or handing off changes on a PR, run `verify:pr` against the final changes and add `--desktop` when the table below requires it. For work without a PR, run `verify:core` and the applicable journey gates:
+Before push or handoff on a PR, run `npm run verify:pr` (core and browser) plus `--desktop` where required below. Without a PR run `npm run verify:core` and the additional gates below. Browser and desktop share a port, so run them sequentially.
 
 | Changed behavior | Additional gate |
 | --- | --- |
@@ -54,11 +31,13 @@ Use focused tests while editing. Before pushing or handing off changes on a PR, 
 | Electron IPC, preload, native integration, packaging, or desktop lifecycle | Package the app, then `npm run verify:desktop` |
 | Shared renderer behavior used by desktop journeys | Both browser and desktop gates |
 
-CI uses these same commands. Quality also audits production dependencies; desktop jobs also run Electron unit tests and build platform packages. Linux additionally installs and validates the Debian package. A core pass alone does not establish merge readiness. Report core, browser, and desktop results separately, including platform and any required checks not run. Run browser and desktop journeys sequentially because they use the same web port.
+On Windows `verify:pr` packages Electron for `--desktop`. On Linux first install the package and use `WARPLYN_ELECTRON_EXECUTABLE` under `xvfb-run` as [below](#electron-verification).
 
-In CI, Quality runs core and browser verification in separate jobs. The browser job builds shared contracts before starting its service. The required `verify` check passes only when both jobs succeed.
+`verify:pr` checks the branch, fetches the base if missing and reports candidate HEAD and working-tree status. It includes staged, unstaged and untracked work. Rerun after edits, commits, rebases or base changes. Push the same clean commit verified after the final commit.
 
-For documentation-only changes, inspect the diff, check local links and referenced paths, verify command examples against package scripts, and run `git diff --check`. Lint, typecheck, and application tests are unnecessary unless executable code or configuration also changes. Product-model edits require `npm run product:docs` followed by `npm run product:check`.
+Check both changed-code tools’ printed scope. Without refs they compare against HEAD, missing earlier branch commits. `BASE_SHA` alone compares the working tree against the merge base. To reproduce CI, read the failed step and set both `BASE_SHA` and `HEAD_SHA` to its exact commits.
+
+CI Quality audits production dependencies. Required `verify` needs separate core and browser jobs to pass. Browser builds shared contracts before service startup. Desktop jobs run Electron unit tests and build platform packages. Linux also installs and validates Debian output. Report each gate, platform and skipped checks separately.
 
 ### Focused tests
 
@@ -83,7 +62,7 @@ Hidden desktop journeys use two workers with separate data and profile directori
 
 For visible debugging in PowerShell, set `$env:WARPLYN_ELECTRON_TEST_HIDDEN = "false"` before running the tests, then run `Remove-Item Env:WARPLYN_ELECTRON_TEST_HIDDEN` to restore the default. The real native spelling-marker test requires this visible mode and remains separate from the deterministic synthetic correction test.
 
-Browser E2E does not exercise Electron IPC, preload isolation, native dialogs, credentials, packaging, or shutdown. For changes to these paths, run the relevant Electron and server tests and the affected desktop scenario in the [release guide](mvp-release-and-recovery.md). Report any desktop checks that could not be run separately from browser results.
+Browser E2E does not exercise Electron IPC, preload isolation, native dialogs, credentials, packaging, or shutdown. For changes to these paths, run the relevant Electron and server tests and the affected desktop scenario in the [release guide](desktop-release-and-recovery-runbook.md). Report any desktop checks that could not be run separately from browser results.
 
 ### E2E failures
 
@@ -112,4 +91,12 @@ A test used as automated product evidence marks every protected scenario with `/
 Automation does not replace visual, keyboard, screen-reader, provider-quality, or recovery checks when those are part of the change. Record the environment, result, and remaining checks without private Article content, credentials, local paths, or raw provider output.
 
 Playwright uses `.e2e-data`, starts its own loopback service and web client, and removes no author-managed data. If a port conflicts, identify its process first. Stop only a task-owned process; coordinate with the user before stopping unrelated work.
+
+## Test-change explanations
+
+Before approval the local release command prints and saves `release-test-changes.md` under Git metadata, outside release notes. It explains test, fixture, snapshot and Playwright/Vitest configuration changes, including shifted expectations and potential lost coverage. It neither runs tests nor approves publication.
+
+Like release notes, it uses local `OPENAI_COMMIT_GENERATION_KEY` and `gpt-6-luna` without CI setup. It sends changed test and `packages/` implementation patches to OpenAI with `store: false`, comparing the release record’s previous commit and exact source commit. Reports include source links and must acknowledge gaps from unusual filenames or unchanged helpers.
+
+Oversized inputs stop collection and produce an unavailable report without partial analysis. `--manual` skips evidence collection and provider calls, records that no AI explanation ran and prompts manual diff review before normal approval and verification. Generation failures halt release preparation before approval or publication. Retry or use manual mode. Reruns regenerate explanations even for reviewed release notes.
 

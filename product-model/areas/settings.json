@@ -1,702 +1,530 @@
 {
-    "schemaVersion": 2,
-    "area": "settings",
-    "capabilities": [
-        {
-            "id": "settings.spelling-dictionaries",
-            "area": "Spelling",
-            "title": "Prepare native language dictionaries for offline writing",
-            "status": "implemented",
-            "owners": [
-                "packages/web/src/settings/components/SpellingSettingsSection.tsx",
-                "packages/web/src/settings/use-spelling-settings.ts",
-                "packages/shared/src/application/desktop/desktop-spelling.ts",
-                "packages/electron/src/presentation/settings/desktop-spelling-settings.ts",
-                "packages/electron/src/infrastructure/window/spelling-session.ts"
-            ],
-            "contract": "Language dictionaries use horizontal row dividers. Desktop Spelling Settings uses a single column with inset left borders grouping language and personal dictionary controls. It lists Electron-supported regional language dictionaries, sorted with confirmed downloaded dictionaries first and alphabetically within each group. Authors filter by localized language name or code without losing pending selections. Checkboxes select pending downloads only and clear on completion; downloaded rows show a quiet Unload action. Download and personal-word buttons also use the quiet Settings style. Native initialization confirms the Downloaded status; Available means supported, without claiming cached files are absent. Unload deactivates a language for the current session, removes its saved preload choice, and retains cached files. Writing or preparing a dictionary enables native spelling again. An explicit download request adds languages to existing preload choices while the Article editor is absent. Download success alone does not confirm readiness. Failed or timed-out preparation offers retry and never blocks writing. Resuming writing restores only the Article language or system fallback. Preloading does not expand Article language choices. Browser Settings explains desktop-only dictionary management.",
-            "persistence": "Requested language identifiers in installation-local runtime-settings.json; dictionaries in the native Electron profile cache. Readiness is observed in memory and reverified after restart.",
-            "limitations": [
-                "Dictionary acquisition needs internet access to the Chromium dictionary CDN before offline reuse.",
-                "Packaged Windows visual and screen-reader acceptance and Linux packaged acceptance require platform-specific manual verification."
-            ]
-        },
-        {
-            "id": "settings.spelling-personal-words",
-            "area": "Spelling",
-            "title": "Manage personal technical vocabulary",
-            "status": "implemented",
-            "owners": [
-                "packages/web/src/settings/components/SpellingSettingsSection.tsx",
-                "packages/web/src/settings/use-spelling-settings.ts",
-                "packages/shared/src/application/desktop/desktop-spelling.ts",
-                "packages/electron/src/infrastructure/window/spelling-session.ts",
-                "packages/electron/src/presentation/articles/desktop-article-spelling.ts",
-                "packages/electron/src/infrastructure/recovery/personal-dictionary-backup.ts",
-                "packages/electron/src/presentation/settings/desktop-native-backup.ts"
-            ],
-            "contract": "Personal words use horizontal row dividers. Authors search, add, and remove native personal words, individually or by bounded multiline paste. Exact duplicates are ignored, case and technical punctuation are preserved, and partial native failures retain failed entries for retry. A native spelling menu can add its misspelled word explicitly. One word list applies across Articles and languages. Settings explains native OS dictionary side effects on Windows. Vocabulary changes never change Article content, Drafts, Revisions, or Proposals and never send words to providers or telemetry. Word-entry guidance appears beside the Add words button, stacking below it on narrow screens, and remains associated with the text field for assistive technology.",
-            "persistence": "Electron's persistent custom dictionary and native OS custom dictionary where supported. Desktop manual, automatic, deletion-protective, and restore-recovery backups include a manifest-validated personal word list in the SQLite snapshot's companion folder. Restore merges saved words without removing existing vocabulary; failed or interrupted restoration journals and rolls back only its new additions. Older backups without words leave vocabulary unchanged. Browser backups do not include personal words; native language caches and preload preferences stay outside backups. Article-data deletion leaves native personal words unchanged. Explicit word removal is available in Settings."
-        },
-        {
-            "id": "settings.general-preferences",
-            "area": "General",
-            "title": "Appearance, locale, and date/time/time-zone",
-            "status": "implemented",
-            "owners": [
-                "packages/web/src/settings/ApplicationSettings.tsx",
-                "packages/web/src/settings/components/GeneralSettingsSection.tsx",
-                "packages/server/src/application/settings/application-settings-service.ts",
-                "packages/server/src/application/settings/settings-store.ts",
-                "packages/server/src/application/settings/system-date-time-format-provider.ts",
-                "packages/server/src/presentation/routes/settings-route.ts",
-                "packages/server/src/infrastructure/persistence/repositories/settings-repository.ts"
-            ],
-            "contract": "General Settings persists an Animations preference, enabled by default, that disables interface dimming, CSS animations, and transitions when off while respecting device reduced motion. It also persists a proposal diff stripes preference, off by default; Original and Proposed text retain semantic labels and precise word highlights in either style. General Settings persists a System, Light, or Dark appearance preference; the shared resolver maps System to the current device appearance for visual application. It also supports the Interface locale, device-local or explicit IANA time zones, device-local date and time formatting, and explicit date and time formats. Revision History honors saved formatting while generated supporting UI text uses the Interface locale independently of Article language.",
-            "persistence": "app_settings.application-general"
-        },
-        {
-            "id": "settings.assistant-preferences",
-            "area": "AI",
-            "title": "Assistant edit default, execution progress, and request time limit",
-            "status": "implemented",
-            "owners": [
-                "packages/web/src/settings/components/AssistantBehaviorSettings.tsx",
-                "packages/server/src/application/settings/application-settings-service.ts",
-                "packages/server/src/application/settings/settings-store.ts"
-            ],
-            "contract": "AI assistant Settings shows the default edit mode, execution progress preference, and request time limit together. Execution progress defaults to on, persists in General Settings, and can be disabled to retain basic Working feedback. Verified capability activity is shown in execution order, preserving repeated actions, with the current step as the disclosure trigger and earlier steps in a compact trail. Activity updates follow the chat while the Author is at the bottom and preserve their position when reading earlier messages. The time limit defaults to two minutes and accepts 1, 2, 3, 5, 10, 15, or 30 minutes, or no limit, applying to each new request or retry. The default edit mode proposes edits for review; direct application of explicitly requested edits is opt-in for new Article conversations and never changes an existing conversation. Other Proposals still require review.",
-            "persistence": "app_settings.application-general"
-        },
-        {
-            "id": "settings.telemetry-consent",
-            "area": "General",
-            "title": "Optional packaged-app telemetry consent",
-            "status": "partial",
-            "owners": [
-                "packages/web/src/settings/components/TelemetrySettingsGroup.tsx",
-                "packages/web/src/workspace/state/article-workspace-state.ts",
-                "packages/web/src/workspace/drafts/draft-checkpoint-telemetry.ts",
-                "packages/electron/src/infrastructure/runtime/runtime-settings.ts",
-                "packages/electron/src/infrastructure/telemetry/telemetry-owner.ts",
-                "packages/electron/src/infrastructure/telemetry/telemetry-delivery.ts",
-                "packages/electron/src/infrastructure/telemetry/telemetry-queue-store.ts",
-                "packages/electron/src/infrastructure/recovery/pending-restore.ts",
-                "packages/electron/src/presentation/telemetry/desktop-telemetry.ts",
-                "packages/electron/src/presentation/settings/desktop-settings.ts",
-                "packages/electron/src/presentation/updates/desktop-update-coordinator.ts",
-                "packages/electron/src/presentation/main.ts",
-                "packages/server/src/application/articles/article-service.ts",
-                "packages/server/src/application/assistant/assistant-service.ts",
-                "packages/server/src/application/editorial/editorial-service.ts",
-                "packages/server/src/application/telemetry/ai-operation-context.ts",
-                "packages/server/src/infrastructure/editorial/adapters/ai-stage-diagnostics.ts"
-            ],
-            "contract": "The packaged Electron app shows a localized, keyboard-accessible default-off switch and a workspace invitation to enable sharing when supported and disabled. The invitation provides telemetry details, explicit opt-in with confirmed consent, and a dismissal remembered in renderer local storage for a finite pseudonymous diagnostic and usage event contract, plus an enabled-only copyable Telemetry ID for deletion requests. The server emits one finite terminal event after persisted Assistant or direct Editorial completion, or after their failure/cancellation; staged Assistant work is not counted as another terminal operation. Schema version 5 adds a separate model_used event after successful explicit Assistant or direct Editorial completion, distinguishing assistant and text_generation operation categories with exact validated configured provider/model identifiers, with at most 32 distinct operation/provider/model combinations per consent generation in the desktop main process and existing consent and queue bounds. Schema version 3 adds allowlisted failure categories, validated HTTP status and a random per-operation correlation ID to AI events, plus failure stages for request preparation, Assistant orchestration, tool execution, output validation, and completion. Stage events share consent and delivery bounds, contain no Article/request IDs, model names, token usage, prompts, or output, and do not enable SDK tracing. Proposal acceptance captures consent before Revision persistence and emits only after that persistence succeeds. The workspace batches only actual Draft save/discard persistence attempts that began with telemetry enabled into a 30-second in-memory aggregate; no-op checkpoints are excluded. Electron emits one terminal event for each manual, deletion-protective, restore-recovery, or update-recovery SQLite snapshot, plus finite startup, renderer, and child-process failures when the main process remains alive. Main validates each IPC request and event, adds analyticsSource=desktop without changing failure-source categories, includes only trusted platform, architecture, and OS-version fields, keeps identity and consent outside Article data, clears both and queued work on opt-out, and treats missing delivery configuration as disabled. Delivery caps events at 100 per minute and 100 retained events, persists a consent-bound queue in the app profile, expires events after 24 hours when checked, retries transient failures without following redirects, and never blocks editorial work. Browser and development runtimes cannot send telemetry.",
-            "persistence": "Electron userData/runtime-settings.json stores consent and identity; userData/telemetry-queue.json stores bounded pending events with random event UUIDs retained across retries and restarts for ingestion deduplication. Schema version 4 adds connection_verification_finished with only completed or failed outcome for explicit connection tests and managed creation, capturing consent before verification and recording success after persistence. It includes no connection or provider metadata. Legacy queued events receive a UUID when loaded. Original event timestamps survive restart. Both files are excluded from SQLite Article data, backups, and restore staging.",
-            "limitations": [
-                "A manually inspected opted-in packaged-beta deletion request, payload, dashboard definitions, and packaged Windows acceptance remain release prerequisites.",
-                "Assistant-step timings include tool execution and overlap engine generation. Not every Fact Check substage or background generator is measured. SDK-step completion is distinct from validated operation completion."
-            ]
-        },
-        {
-            "id": "settings.key-bindings",
-            "area": "Key bindings",
-            "title": "Configurable application shortcuts",
-            "status": "implemented",
-            "owners": [
-                "packages/web/src/settings/ApplicationSettings.tsx",
-                "packages/web/src/settings/components/KeyBindingSettings.tsx",
-                "packages/web/src/key-bindings",
-                "packages/server/src/application/settings/application-settings-service.ts",
-                "packages/server/src/application/settings/settings-store.ts",
-                "packages/server/src/presentation/routes/settings-route.ts"
-            ],
-            "contract": "Settings can persist command overrides and expose conflict-aware shortcut configuration. The Editorial Assistant also supports choosing Enter or Ctrl+Enter as the send key independently of command overrides.",
-            "persistence": "app_settings.application-key-bindings and app_settings.application-general",
-            "limitations": [
-                "Complete workspace-action wiring remains tracked separately."
-            ]
-        },
-        {
-            "id": "settings.ai-connections",
-            "area": "AI",
-            "title": "AI connections and activation",
-            "status": "implemented",
-            "owners": [
-                "packages/web/src/settings/components/AiSettingsSection.tsx",
-                "packages/server/src/application/settings/application-settings-service.ts",
-                "packages/server/src/infrastructure/persistence/repositories/settings-repository.ts"
-            ],
-            "contract": "Configured connections use horizontal row dividers. Authors choose OpenAI, OpenCode Zen, Anthropic, Google Gemini API, xAI Grok, or DeepSeek before adding an environment-variable connection. In Electron, they first choose an environment variable or managed API key, which Warplyn verifies then stores in Windows Credential Manager or Linux Secret Service. If Secret Service is unavailable or locked, managed credentials report unavailable without a plaintext fallback; environment-variable connections remain usable. Connections are active by default; authors can activate or deactivate each one independently, rename them, test them, or confirm deletion without exposing secret values.",
-            "persistence": "app_settings.application-ai-connections"
-        },
-        {
-            "id": "settings.model-preferences",
-            "area": "AI",
-            "title": "Default, app, per-skill, reasoning, and favorite-model preferences",
-            "status": "implemented",
-            "owners": [
-                "packages/web/src/settings/components/AiSettingsSection.tsx",
-                "packages/server/src/application/settings/application-settings-service.ts",
-                "packages/server/src/application/settings/settings-store.ts"
-            ],
-            "contract": "Imported managed connections without a Warplyn key report actionable Add connection guidance; deleting them leaves the legacy namespace untouched. Each selected model records its active connection as well as its provider model ID, so duplicate model names remain routable and an OpenCode Zen model can disclose its underlying vendor. Default, app, per-skill, reasoning, and favorite-model preferences apply globally. The optional app model is a separate model preference for Warplyn features such as Proposal summaries, titles, and action-intent checks; it falls back to the default model. Authors can save favorite available models, search the available list, and filter it by recognized vendor. Low, medium, and high reasoning-level controls are offered only for selected OpenAI models. Presentation receives Settings through the application service, persistence uses focused repositories, and legacy preferences migrate to their formerly active connection without exposing unknown keys.",
-            "persistence": "Editorial preferences persist in app_settings.application-model-preferences; the independent app model persists in app_settings.application-app-model."
-        },
-        {
-            "id": "settings.available-model-list",
-            "area": "AI",
-            "title": "Available model list refresh",
-            "status": "implemented",
-            "owners": [
-                "packages/web/src/settings/ApplicationSettings.tsx",
-                "packages/web/src/settings/components/AiSettingsSection.tsx",
-                "packages/server/src/application/settings/application-settings-service.ts",
-                "packages/server/src/application/settings/available-models-provider.ts",
-                "packages/server/src/infrastructure/editorial/services/ai-connection-model-discovery-service.ts",
-                "packages/server/src/presentation/routes/settings-route.ts"
-            ],
-            "contract": "Opening Providers Settings loads the current model lists for every active OpenAI, OpenCode Zen, Anthropic, Google Gemini API, xAI Grok, or DeepSeek connection; authors can refresh them again to retry or retrieve provider changes. Each returned model retains the connection that supplied it. The OpenAI catalog admits only the gpt-5.5, gpt-5.6, gpt-6, and gpt-6.1 model families; Zen retains its complete returned catalog. A refreshed list is not proof that every Editorial Operation is supported.",
-            "persistence": "Server-side provider refresh only; the resulting list is not persisted."
-        },
-        {
-            "id": "settings.publishing-profiles",
-            "area": "Publishing",
-            "title": "Publishing profiles and language defaults",
-            "status": "partial",
-            "owners": [
-                "packages/web/src/settings/components/PublishingSettingsSection.tsx",
-                "packages/web/src/settings/components/LanguageDefaultsSettingsSection.tsx",
-                "packages/web/src/settings/settings-sections.ts",
-                "packages/server/src/presentation/routes/publish-settings-route.ts",
-                "packages/server/src/application/publishing",
-                "packages/server/src/infrastructure/persistence/repositories/settings-repository.ts"
-            ],
-            "contract": "Custom profiles use horizontal row dividers. Default, No restrictions, LinkedIn Post, LinkedIn Article, and named custom non-negative limits provide guidance; the selected default applies to new Articles while Articles retain independent selection. Custom profiles have stable IDs, appear before add controls, and require confirmed removal; removing the selected default resets to Default. Publishing profiles and Language defaults have separate Settings navigation entries in the desktop sidebar and compact selector. Settings persists one default Article language and deduplicated translation languages excluding it. New translationâ€¦ offers configured defaults when no viewed language is available; Authors confirm selected targets, including custom language names and regional preferences before generation. The translation defaults section aligns with the other settings without an inset border: heading and hint, entry control, then the full-width list. Selected targets use removable rows with the Saved words spacing and one compact language input with app-styled suggestions with keyboard navigation plus an explicit Add action; the same input accepts custom names and regional preferences.",
-            "persistence": "app_settings.publish-limit-profile"
-        },
-        {
-            "id": "settings.backup-policy",
-            "area": "Backups",
-            "title": "Local backup folder, startup and daily schedule, and retention",
-            "status": "implemented",
-            "owners": [
-                "packages/web/src/App.tsx",
-                "packages/web/src/settings/AutomaticBackups.tsx",
-                "packages/web/src/settings/ApplicationSettings.tsx",
-                "packages/web/src/settings/components/DataBackupsSettingsSection.tsx",
-                "packages/web/src/settings/web-backups.ts",
-                "packages/server/src/application/settings/application-settings-service.ts",
-                "packages/server/src/application/settings/backup-snapshot-creator.ts",
-                "packages/server/src/presentation/routes/settings-route.ts",
-                "packages/server/src/presentation/routes/backup-bundle-route.ts",
-                "packages/server/src/infrastructure/persistence/sqlite-backup-snapshot-creator.ts",
-                "packages/server/src/infrastructure/persistence/backup-bundle-transfer-service.ts",
-                "packages/server/src/infrastructure/persistence/repositories/settings-repository.ts",
-                "packages/electron/src/presentation/main.ts",
-                "packages/electron/src/presentation/settings/desktop-backup-scheduler.ts",
-                "packages/electron/src/presentation/settings/desktop-native-backup.ts"
-            ],
-            "contract": "Authors explicitly choose a local backup folder through Electron or a supported browser. Both write consistent SQLite snapshots with current Author Skills and immutable Skill Revision history. When daily backups are enabled, each startup attempts a backup after five seconds, then schedules attempts every 24 hours from the previous attempt's start while the application stays open. Each attempt reads the current policy and destination. Electron main owns native scheduling; browser scheduling uses its retained permission handle and never requests permission in the background. Failures produce a recoverable notification and the next scheduled attempt remains active. Native failures received while the renderer loads wait until its notification listener is ready. Shutdown stops native scheduling and waits for in-progress backup and retention work. Retention removes only older automatic backups and their Skill companions, leaving manual and legacy native snapshots untouched.",
-            "persistence": "app_settings.application-backup-policy plus the browser's local folder permission handle or Electron's runtime backup directory; backup bundles allow environment-variable names and references but exclude values and API keys. Schedule intervals are session-local and restart from startup.",
-            "limitations": [
-                "Browser bundle transfer supports files up to 100 MB and 500 MB total; larger backups require Electron."
-            ]
-        },
-        {
-            "id": "settings.delete-local-data",
-            "area": "Data & backups",
-            "title": "Explicit Electron local-data deletion",
-            "status": "implemented",
-            "owners": [
-                "packages/web/src/settings/components/DataBackupsSettingsSection.tsx",
-                "packages/shared/src/settings/settings.ts",
-                "packages/electron/src/presentation/settings/desktop-settings.ts",
-                "packages/electron/src/presentation/main.ts"
-            ],
-            "contract": "In Electron, an author can request deletion of the active resolved Warplyn data directory through a no-argument native operation. The native confirmation explains the irreversible scope and always shows a Create a backup before deletion checkbox, checked only when a separate backup directory is configured. A requested backup must succeed before deletion continues and includes Author Skills with their immutable Skill Revision history. It cancels without changes, closes SQLite and background work before deletion, then exits only after successful removal. The renderer cannot supply a filesystem path.",
-            "persistence": "The confirmed active local data directory is removed. Installer and uninstaller behavior remains data-preserving."
-        },
-        {
-            "id": "settings.restore-local-backup",
-            "area": "Data & backups",
-            "title": "Explicit local-backup restoration",
-            "status": "implemented",
-            "owners": [
-                "packages/web/src/settings/components/DataBackupsSettingsSection.tsx",
-                "packages/web/src/settings/web-backups.ts",
-                "packages/shared/src/settings/settings.ts",
-                "packages/server/src/index.ts",
-                "packages/server/src/presentation/routes/settings-route.ts",
-                "packages/server/src/presentation/routes/backup-bundle-route.ts",
-                "packages/server/src/infrastructure/persistence/backup-bundle-transfer-service.ts",
-                "packages/server/src/infrastructure/persistence/browser-restore-recovery.ts",
-                "packages/electron/src/presentation/settings/desktop-settings.ts",
-                "packages/electron/src/infrastructure/recovery/pending-restore.ts",
-                "packages/electron/src/infrastructure/recovery/author-skill-backup-manifest.ts",
-                "packages/electron/src/presentation/main.ts",
-                "packages/server/src/infrastructure/persistence/database.ts"
-            ],
-            "contract": "An author chooses a backup from the configured folder and explicitly confirms replacement. Browser restore uploads the selected manifest-bearing bundle through bounded local transfer sessions; the loopback service verifies file hashes and SQLite compatibility before replacing the database and exact saved Skill set, then reopens the application before browser reload. An interrupted browser switch rolls back from a startup recovery marker. Electron uses a staged native restart and verifies its Skill companion manifest before activation. Legacy Skladno backup names and manifest format 1 remain accepted. Validation opens a private copy to avoid writing SQLite sidecars beside the source. Older database-only snapshots leave existing Skills unchanged. The renderer cannot provide an active-data path. Warplyn retains a recovery copy of the database and Skill files and rolls back when restored data cannot open.",
-            "persistence": "A bundle replaces the active SQLite database, Author Skills and Skill Revision history. A legacy database-only snapshot replaces only SQLite. Native and browser restore preserve existing destination connections and model selections. A destination without connections imports only environment-variable references, marks them unchecked, and requires model selection. Backup and recovery snapshots rebuild allowed connection metadata and erase discarded bytes, excluding API keys, tokens, and environment-variable values. Other Settings are restored. Source backups and OS credentials remain unchanged. A private recovery copy of the previous database and Skill files remains available for rollback."
-        },
-        {
-            "id": "settings.preview-updates",
-            "area": "About",
-            "title": "Author-controlled desktop release checks",
-            "status": "implemented",
-            "owners": [
-                "packages/web/src/settings/components/UpdatesSettingsGroup.tsx",
-                "packages/web/src/workspace/components/ArticleLibraryPanel.tsx",
-                "packages/web/src/workspace/components/ArticleLibraryFrame.tsx",
-                "packages/electron/src/presentation/updates/desktop-updates.ts",
-                "packages/electron/src/presentation/updates/desktop-update-releases.ts"
-            ],
-            "contract": "About Settings asks the author in a confirmation dialog to allow GitHub update network access before any discovery request. After consent, it exposes automatic checks and a stable-only or prerelease-inclusive channel preference. Windows exposes explicit download, guarded restart, release notes, and recovery guidance; Linux exposes the newest matching Debian release and its release notes, but no in-app download or apply action. Available, downloading, and ready states show a warning-toned Security update badge for releases marked as security updates and display the selected GitHub Release body as complete escaped text up to 8,000 characters. Missing or invalid details show localized guidance without blocking update actions. An available release appears in the Article Library utility area and opens About Settings with Updates focused. Browser builds omit the group; Electron development builds expose the persisted preferences but no discovery or download actions.",
-            "persistence": "The desktop runtime file stores the network-permission, automatic-check, and prerelease-channel preferences plus non-content update recovery metadata. On Windows, Download also authorizes Squirrel installation on the next launch; Settings and workspace actions warn before download and the ready state explains automatic installation."
-        },
-        {
-            "id": "settings.about",
-            "area": "About",
-            "title": "Repository and license",
-            "status": "implemented",
-            "owners": [
-                "packages/web/src/settings/components/AboutSettingsSection.tsx"
-            ],
-            "contract": "About Settings provides compact external links to the user documentation, GitHub source repository, issue tracker, and MIT License. It keeps these details read-only and opens links in the system browser.",
-            "persistence": "Static application metadata; no author data is stored."
-        }
-    ],
-    "scenarios": [
-        {
-            "id": "settings.personal-dictionary-backup",
-            "title": "Desktop backups recover personal vocabulary without deleting existing words",
-            "capabilityIds": [
-                "settings.spelling-personal-words",
-                "settings.backup-policy",
-                "settings.restore-local-backup"
-            ],
-            "preconditions": [
-                "The desktop personal dictionary contains saved words."
-            ],
-            "event": "The Author creates and restores a desktop backup.",
-            "expected": [
-                "The manifest protects the personal word list alongside the database and Skills.",
-                "Restoration preserves exact case, Unicode, punctuation, and existing destination words.",
-                "Empty and older backups leave destination vocabulary unchanged.",
-                "Native failures and interrupted restoration roll back only the new words added by the restore."
-            ],
-            "forbidden": [
-                "Tampered or malformed vocabulary is restored.",
-                "Existing personal or OS words are deleted during restoration.",
-                "Personal words enter diagnostics or network requests."
-            ],
-            "evidence": {
-                "kind": "automated",
-                "path": "packages/electron/src/infrastructure/recovery/personal-dictionary-backup.test.ts"
-            }
-        },
-        {
-            "id": "settings.spelling-dictionaries",
-            "title": "Preloading keeps readiness truthful and Article checking independent",
-            "capabilityIds": [
-                "settings.spelling-dictionaries"
-            ],
-            "preconditions": [
-                "Desktop Spelling Settings has supported language dictionaries."
-            ],
-            "event": "The Author prepares multiple regional languages and resumes an Article.",
-            "expected": [
-                "Readiness follows native initialization, not saved requests or download success.",
-                "Loading and preparing statuses use the shared glowing activity indicator.",
-                "Failed preparation remains recoverable and returning to writing restores the latest Article language.",
-                "Requested language IDs preserve unrelated installation-local runtime settings."
-            ],
-            "forbidden": [
-                "Preloaded languages stay active alongside the Article language.",
-                "A renderer request supplies a path, URL, or unsupported native dictionary code."
-            ],
-            "evidence": {
-                "kind": "automated",
-                "path": "packages/electron/src/infrastructure/window/spelling-session.test.ts"
-            }
-        },
-        {
-            "id": "settings.spelling-personal-words",
-            "title": "Personal vocabulary preserves engineering terms and reports partial failure",
-            "capabilityIds": [
-                "settings.spelling-personal-words"
-            ],
-            "preconditions": [
-                "The native persistent personal dictionary is available."
-            ],
-            "event": "The Author adds technical terms and removes a saved word.",
-            "expected": [
-                "Exact duplicates do not fail; case, Unicode, and punctuation remain intact.",
-                "Invalid or failed words are returned for retry while successful words remain saved.",
-                "Native removal is confirmed and operating-system side effects are described."
-            ],
-            "forbidden": [
-                "Vocabulary changes create an Article Revision.",
-                "Personal words enter network requests or diagnostics."
-            ],
-            "evidence": {
-                "kind": "automated",
-                "path": "packages/electron/src/infrastructure/window/spelling-session.test.ts"
-            }
-        },
-        {
-            "id": "settings.default-assistant-edit-mode",
-            "title": "A saved Assistant edit default applies to new conversations",
-            "capabilityIds": [
-                "settings.assistant-preferences"
-            ],
-            "preconditions": [
-                "An Author opens AI assistant Settings."
-            ],
-            "event": "The Author chooses a default Assistant edit mode.",
-            "expected": [
-                "The choices distinguish reviewable Proposals from directly applied, explicitly requested edits.",
-                "The saved value initializes a new Article conversation; existing conversations keep their mode."
-            ],
-            "forbidden": [
-                "Changing the mode of an existing conversation without its own control."
-            ],
-            "evidence": {
-                "kind": "automated",
-                "path": "packages/web/src/settings/ApplicationSettings.general.test.tsx"
-            }
-        },
-        {
-            "id": "settings.assistant-request-timeout",
-            "title": "Assistant request time limit is configurable",
-            "capabilityIds": [
-                "settings.assistant-preferences"
-            ],
-            "preconditions": [
-                "The Author opens AI assistant Settings."
-            ],
-            "event": "The Author changes the Assistant request time limit.",
-            "expected": [
-                "The default is two minutes. A labeled control with persistent guidance saves the selected whole-minute limit."
-            ],
-            "forbidden": [
-                "An invalid limit disables the deadline."
-            ],
-            "evidence": {
-                "kind": "automated",
-                "path": "packages/web/src/settings/ApplicationSettings.general.test.tsx"
-            }
-        },
-        {
-            "id": "settings.general-time-zone-preferences",
-            "title": "General time-zone preferences persist with accessible guidance",
-            "capabilityIds": [
-                "settings.general-preferences"
-            ],
-            "preconditions": [
-                "The author opens General Settings."
-            ],
-            "event": "The author selects an explicit IANA time zone or restores the system setting.",
-            "expected": [
-                "The preference is saved with an accessible label, hint, and timestamp preview."
-            ],
-            "forbidden": [
-                "Changing display preferences rewrites saved timestamps or Revision history."
-            ],
-            "evidence": {
-                "kind": "automated",
-                "path": "packages/web/src/settings/ApplicationSettings.general.test.tsx"
-            }
-        },
-        {
-            "id": "settings.telemetry-consent",
-            "title": "Telemetry remains installation-local and controllable",
-            "capabilityIds": [
-                "settings.telemetry-consent"
-            ],
-            "preconditions": [
-                "The author opens General Settings in the Electron app."
-            ],
-            "event": "The author copies the Telemetry ID, then enables or disables diagnostic and usage data sharing.",
-            "expected": [
-                "A fresh supported installation leaves telemetry disabled until opt-in; existing granted and denied choices are preserved.",
-                "The main process confirms the persisted value before the switch changes.",
-                "The enabled-only Telemetry ID can be copied for a deletion request before opt-out clears it.",
-                "Each explicit Assistant or direct Editorial operation sends at most one finite terminal event, with no Article content.",
-                "Draft save/discard persistence attempts that started with telemetry enabled are emitted only as a bounded aggregate, with no Article content.",
-                "Electron snapshot creation emits one completed or failed finite backup event with no path or snapshot data.",
-                "Native backup and Article revision restoration emit one completed or failed recovery event only after their terminal outcome, with no Article content.",
-                "Opt-out clears the installation identity and future queued events."
-            ],
-            "forbidden": [
-                "Copying consent or the Telemetry ID through Article backup or restore."
-            ],
-            "evidence": {
-                "kind": "automated",
-                "path": "packages/server/src/presentation/editorial-integration.telemetry.test.ts"
-            }
-        },
-        {
-            "id": "settings.theme-appearance",
-            "title": "Theme preference applies to the application shell",
-            "capabilityIds": [
-                "settings.general-preferences"
-            ],
-            "preconditions": [
-                "The author has saved a System, Light, or Dark appearance preference."
-            ],
-            "event": "The application shell loads the preference or the device appearance changes while System is selected.",
-            "expected": [
-                "Semantic UI tokens apply the selected appearance, and System follows the current device preference.",
-                "Dark appearance uses neutral charcoal surfaces, near-white Article text on a near-black writing surface, and teal interaction accents.",
-                "Light appearance uses white Article and Assistant surfaces, neutral gray navigation and chrome, near-black Article text, and teal interaction accents."
-            ],
-            "forbidden": [
-                "Changing appearance modifies Article content or saved timestamps."
-            ],
-            "evidence": {
-                "kind": "automated",
-                "path": "packages/shared/src/settings/settings.test.ts"
-            }
-        },
-        {
-            "id": "settings.key-binding-overrides",
-            "title": "Key-binding overrides remain conflict-aware",
-            "capabilityIds": [
-                "settings.key-bindings"
-            ],
-            "preconditions": [
-                "The author configures an application shortcut."
-            ],
-            "event": "A key binding is normalized and checked against effective commands.",
-            "expected": [
-                "The override can be persisted and conflicts are identified."
-            ],
-            "forbidden": [
-                "An override silently replaces a conflicting command."
-            ],
-            "evidence": {
-                "kind": "automated",
-                "path": "packages/shared/src/cross-cutting/key-bindings.test.ts"
-            }
-        },
-        {
-            "id": "settings.ai-connection-lifecycle",
-            "title": "AI connection metadata is managed without secrets",
-            "capabilityIds": [
-                "settings.ai-connections"
-            ],
-            "preconditions": [
-                "The author is in the Providers Settings section."
-            ],
-            "event": "The author adds, activates, deactivates, or confirms removal of a connection.",
-            "expected": [
-                "Authors choose one of the six supported providers and an environment-variable or, in Electron, managed-credential method. Connections are active by default, may share an environment-variable name, and an API key can be verified and stored without being displayed or persisted in Warplyn data."
-            ],
-            "forbidden": [
-                "Displaying or persisting API key values."
-            ],
-            "evidence": {
-                "kind": "automated",
-                "path": "packages/web/src/settings/ApplicationSettings.ai-connections.test.tsx"
-            }
-        },
-        {
-            "id": "settings.model-preferences-human-reviewed",
-            "title": "Model preferences resolve for editorial and supporting work",
-            "capabilityIds": [
-                "settings.model-preferences"
-            ],
-            "preconditions": [
-                "A default model, app model, skill override, or reasoning effort is saved."
-            ],
-            "event": "A new editorial request is prepared.",
-            "expected": [
-                "Editorial work resolves the built-in-skill override or default model through its saved active connection, while Warplyn features resolve the separate app model or default-model fallback. Each selected OpenAI model receives its saved reasoning effort."
-            ],
-            "forbidden": [
-                "Exposing unknown legacy override keys."
-            ],
-            "evidence": {
-                "kind": "human-reviewed",
-                "path": "packages/server/src/presentation/server.ts"
-            }
-        },
-        {
-            "id": "settings.available-model-list",
-            "title": "Available models load automatically without becoming settings data",
-            "capabilityIds": [
-                "settings.available-model-list"
-            ],
-            "preconditions": [
-                "At least one active AI connection is configured."
-            ],
-            "event": "The author opens Providers Settings, changes an activation state, or manually refreshes the list.",
-            "expected": [
-                "Every active connection's current model list is offered for selection with its supplying connection, without persisting the refreshed list as preference data."
-            ],
-            "forbidden": [
-                "Persisting the refreshed list as a model preference."
-            ],
-            "evidence": {
-                "kind": "automated",
-                "path": "packages/web/src/settings/ApplicationSettings.ai-models.test.tsx"
-            }
-        },
-        {
-            "id": "settings.publish-profile-default",
-            "title": "Publishing defaults survive reload",
-            "capabilityIds": [
-                "settings.publishing-profiles"
-            ],
-            "preconditions": [
-                "The author selects a supported profile and may configure a custom name and non-negative limit."
-            ],
-            "event": "The service saves and reloads the profile default.",
-            "expected": [
-                "The selected publishing profile, custom configuration, and language defaults are returned for new Articles and translation requests."
-            ],
-            "forbidden": [
-                "Accepting an unknown profile."
-            ],
-            "evidence": {
-                "kind": "automated",
-                "path": "packages/server/src/presentation/server.article-and-publishing.test.ts"
-            }
-        },
-        {
-            "id": "settings.backup-policy-human-reviewed",
-            "title": "Backups are recoverable without interrupting editing",
-            "capabilityIds": [
-                "settings.backup-policy"
-            ],
-            "preconditions": [
-                "The author opens Data & backups Settings."
-            ],
-            "event": "The author chooses a backup folder, creates a manual backup, or the startup and 24-hour schedule runs.",
-            "expected": [
-                "A complete database and Author Skill bundle is written to the configured folder and automatic retention leaves manual backups untouched.",
-                "Native scheduled backups run after each startup and every 24 hours from the preceding attempt, re-read policy and destination, survive failures, and stop before database shutdown."
-            ],
-            "forbidden": [
-                "A backup failure interrupts Article editing or exposes environment-variable secrets."
-            ],
-            "evidence": {
-                "kind": "automated",
-                "path": "packages/electron/src/presentation/settings/desktop-backup-scheduler.test.ts"
-            }
-        },
-        {
-            "id": "settings.release-summary-details",
-            "title": "Packaged update details share the published summary safely",
-            "capabilityIds": ["settings.preview-updates"],
-            "preconditions": ["A packaged desktop release uses synthetic GitHub metadata."],
-            "event": "The Author allows update checks and opens the available version's details.",
-            "expected": [
-                "The complete release body appears as escaped text, including summaries longer than 1,000 characters and maintenance-only summaries.",
-                "Missing details leave applicable update actions usable; narrow layouts wrap the content.",
-                "No discovery occurs before consent, Windows Download remains explicit, and Linux offers notes without installation controls."
-            ],
-            "forbidden": ["Release content executes HTML, fetches images, or starts an update."],
-            "evidence": { "kind": "automated", "path": "packages/web/src/settings/ApplicationSettings.updates.test.tsx" }
-        },
-        {
-            "id": "settings.preview-update-controls",
-            "title": "Update controls require author action",
-            "capabilityIds": [
-                "settings.preview-updates"
-            ],
-            "preconditions": [
-                "A packaged desktop release exposes an available release."
-            ],
-            "event": "The author opens About Settings, allows update network access, and checks for updates.",
-            "expected": [
-                "The network-permission, automatic-check, and prerelease-channel switches are accessible, a confirmation dialog precedes the persisted network permission, no discovery request occurs before consent, Windows Download appears only after explicit discovery, Linux offers release notes without Download, and checking or downloading uses the shared glowing activity indicator beside its status."
-            ],
-            "forbidden": [
-                "A browser or development build exposes update controls, an update-discovery request occurs without consent, or a download starts automatically."
-            ],
-            "evidence": {
-                "kind": "automated",
-                "path": "packages/web/src/settings/ApplicationSettings.updates.test.tsx"
-            }
-        },
-        {
-            "id": "settings.delete-local-data",
-            "title": "Explicit local-data deletion is contained and backup-gated",
-            "capabilityIds": [
-                "settings.delete-local-data"
-            ],
-            "preconditions": [
-                "The author uses the Electron Data & backups Settings section with a resolved local data directory."
-            ],
-            "event": "The author cancels deletion, deletes after a native confirmation, or selects backup and deletion.",
-            "expected": [
-                "Cancellation leaves the data unchanged.",
-                "A requested backup must complete and be non-empty before deletion proceeds, including Author Skills and their immutable Skill Revision history.",
-                "Only the active resolved Warplyn data directory is deleted after background work and SQLite close, and Warplyn exits after success."
-            ],
-            "forbidden": [
-                "Deleting an unresolved or broad path.",
-                "Continuing to deletion after backup failure.",
-                "Deleting local author data during ordinary uninstall."
-            ],
-            "evidence": {
-                "kind": "automated",
-                "path": "packages/electron/src/presentation/settings/desktop-settings.delete.test.ts"
-            }
-        },
-        {
-            "id": "settings.restore-local-backup",
-            "title": "Backup restoration is staged and recoverable",
-            "capabilityIds": [
-                "settings.restore-local-backup"
-            ],
-            "preconditions": [
-                "The author has configured a backup folder containing a Warplyn bundle or legacy SQLite snapshot."
-            ],
-            "event": "The author selects a backup and confirms restoration.",
-            "expected": [
-                "Cancellation leaves active data unchanged.",
-                "Warplyn validates the selected snapshot, retains a recovery snapshot, and opens the restored Articles, Revisions, Draft checkpoints, Assistant history, style data, Settings, and any backed-up Author Skills with immutable Skill Revision history after restart or browser reload.",
-                "Native and browser restore preserve destination connections and model selections; a fresh destination imports only unchecked environment-variable references and requires model selection, never keys or variable values.",
-                "Source backups and OS credentials remain unchanged.",
-                "If restored startup fails, Warplyn rolls back to the recovery snapshot once, preserving the previous connections and model selections."
-            ],
-            "forbidden": [
-                "The renderer supplies an active-data path.",
-                "An invalid or incompatible snapshot replaces active data.",
-                "Warplyn claims success after a failed replacement or rollback."
-            ],
-            "evidence": {
-                "kind": "automated",
-                "path": "packages/electron/src/infrastructure/recovery/pending-restore.test.ts"
-            }
-        },
-        {
-            "id": "settings.browser-skill-backup-restore",
-            "title": "Browser backups recover Author Skills and history",
-            "capabilityIds": [
-                "settings.backup-policy",
-                "settings.restore-local-backup"
-            ],
-            "preconditions": [
-                "The Author has selected a browser backup folder."
-            ],
-            "event": "The Author creates and restores a directory backup containing a current Skill and a deleted Skill's history.",
-            "expected": [
-                "The browser transfers the database, current Skill files, and Skill history together, with the manifest written last and checked before restore."
-            ],
-            "forbidden": [
-                "A modified or incomplete bundle replaces active data.",
-                "A failed backup appears as complete."
-            ],
-            "evidence": {
-                "kind": "automated",
-                "path": "packages/web/src/settings/web-backups.bundle.test.ts"
-            }
-        }
-    ]
+  "schemaVersion": 2,
+  "area": "settings",
+  "capabilities": [
+    {
+      "id": "settings.spelling-dictionaries",
+      "area": "Spelling",
+      "title": "Prepare native language dictionaries for offline writing",
+      "status": "implemented",
+      "owners": [
+        "packages/web/src/settings/components/SpellingSettingsSection.tsx",
+        "packages/web/src/settings/use-spelling-settings.ts",
+        "packages/shared/src/application/desktop/desktop-spelling.ts",
+        "packages/electron/src/presentation/settings/desktop-spelling-settings.ts",
+        "packages/electron/src/infrastructure/window/spelling-session.ts"
+      ],
+      "contract": "Desktop Spelling groups language and personal controls in one column with inset left borders and dictionary row dividers. Sort supported Electron regions alphabetically within groups, confirmed downloads first. Filtering by localized name or code preserves selections. Pending-only checkboxes clear on completion. Use quiet Download, Unload and personal-word buttons. Only native initialization confirms Downloaded. Available indicates support regardless of cache. Unload deactivates for this session and removes preload preference without deleting cache. Outside editing, downloads extend preload choices without expanding Article languages. Preparation or writing re-enables spelling. Retry failures and timeouts without blocking writing. Resume with Article language or system fallback only. Browser explains desktop exclusivity.",
+      "persistence": "Requested language identifiers in installation-local runtime-settings.json; dictionaries in the native Electron profile cache. Readiness is observed in memory and reverified after restart.",
+      "limitations": [
+        "Dictionary acquisition needs internet access to the Chromium dictionary CDN before offline reuse.",
+        "Packaged Windows visual and screen-reader acceptance and Linux packaged acceptance require platform-specific manual verification."
+      ]
+    },
+    {
+      "id": "settings.spelling-personal-words",
+      "area": "Spelling",
+      "title": "Manage personal technical vocabulary",
+      "status": "implemented",
+      "owners": [
+        "packages/web/src/settings/components/SpellingSettingsSection.tsx",
+        "packages/web/src/settings/use-spelling-settings.ts",
+        "packages/shared/src/application/desktop/desktop-spelling.ts",
+        "packages/electron/src/infrastructure/window/spelling-session.ts",
+        "packages/electron/src/presentation/articles/desktop-article-spelling.ts",
+        "packages/electron/src/infrastructure/recovery/personal-dictionary-backup.ts",
+        "packages/electron/src/presentation/settings/desktop-native-backup.ts"
+      ],
+      "contract": "Personal words use horizontal row dividers. Authors search, add, and remove native personal words, individually or by bounded multiline paste. Exact duplicates are ignored, case and technical punctuation are preserved, and partial native failures retain failed entries for retry. A native spelling menu can add its misspelled word explicitly. One word list applies across Articles and languages. Settings explains native OS dictionary side effects on Windows. Vocabulary changes never change Article content, Drafts, Revisions, or Proposals and never send words to providers or telemetry. Word-entry guidance appears beside the Add words button, stacking below it on narrow screens, and remains associated with the text field for assistive technology.",
+      "persistence": "Electron's persistent custom dictionary and native OS custom dictionary where supported. Desktop manual, automatic, deletion-protective, and restore-recovery backups include a manifest-validated personal word list in the SQLite snapshot's companion folder. Restore merges saved words without removing existing vocabulary; failed or interrupted restoration journals and rolls back only its new additions. Older backups without words leave vocabulary unchanged. Browser backups do not include personal words; native language caches and preload preferences stay outside backups. Article-data deletion leaves native personal words unchanged. Explicit word removal is available in Settings."
+    },
+    {
+      "id": "settings.general-preferences",
+      "area": "General",
+      "title": "Appearance, locale, and date/time/time-zone",
+      "status": "implemented",
+      "owners": [
+        "packages/web/src/settings/ApplicationSettings.tsx",
+        "packages/web/src/settings/components/GeneralSettingsSection.tsx",
+        "packages/server/src/application/settings/application-settings-service.ts",
+        "packages/server/src/application/settings/settings-store.ts",
+        "packages/server/src/application/settings/system-date-time-format-provider.ts",
+        "packages/server/src/presentation/routes/settings-route.ts",
+        "packages/server/src/infrastructure/persistence/repositories/settings-repository.ts"
+      ],
+      "contract": "General Settings persists an Animations preference, enabled by default, that disables interface dimming, CSS animations, and transitions when off while respecting device reduced motion. It also persists a proposal diff stripes preference, off by default; Original and Proposed text retain semantic labels and precise word highlights in either style. General Settings persists a System, Light, or Dark appearance preference; the shared resolver maps System to the current device appearance for visual application. It also supports the Interface locale, device-local or explicit IANA time zones, device-local date and time formatting, and explicit date and time formats. Revision History honors saved formatting while generated supporting UI text uses the Interface locale independently of Article language.",
+      "persistence": "app_settings.application-general"
+    },
+    {
+      "id": "settings.assistant-preferences",
+      "area": "AI",
+      "title": "Assistant edit default, execution progress, and request time limit",
+      "status": "implemented",
+      "owners": [
+        "packages/web/src/settings/components/AssistantBehaviorSettings.tsx",
+        "packages/server/src/application/settings/application-settings-service.ts",
+        "packages/server/src/application/settings/settings-store.ts"
+      ],
+      "contract": "AI assistant Settings shows the default edit mode, execution progress preference, and request time limit together. Execution progress defaults to on, persists in General Settings, and can be disabled to retain basic Working feedback. Verified capability activity is shown in execution order, preserving repeated actions, with the current step as the disclosure trigger and earlier steps in a compact trail. Activity updates follow the chat while the Author is at the bottom and preserve their position when reading earlier messages. The time limit defaults to two minutes and accepts 1, 2, 3, 5, 10, 15, or 30 minutes, or no limit, applying to each new request or retry. The default edit mode proposes edits for review; direct application of explicitly requested edits is opt-in for new Article conversations and never changes an existing conversation. Other Proposals still require review.",
+      "persistence": "app_settings.application-general"
+    },
+    {
+      "id": "settings.telemetry-consent",
+      "area": "General",
+      "title": "Optional packaged-app telemetry consent",
+      "status": "partial",
+      "owners": [
+        "packages/web/src/settings/components/TelemetrySettingsGroup.tsx",
+        "packages/web/src/workspace/state/article-workspace-state.ts",
+        "packages/web/src/workspace/drafts/draft-checkpoint-telemetry.ts",
+        "packages/electron/src/infrastructure/runtime/runtime-settings.ts",
+        "packages/electron/src/infrastructure/telemetry/telemetry-owner.ts",
+        "packages/electron/src/infrastructure/telemetry/telemetry-delivery.ts",
+        "packages/electron/src/infrastructure/telemetry/telemetry-queue-store.ts",
+        "packages/electron/src/infrastructure/recovery/pending-restore.ts",
+        "packages/electron/src/presentation/telemetry/desktop-telemetry.ts",
+        "packages/electron/src/presentation/settings/desktop-settings.ts",
+        "packages/electron/src/presentation/updates/desktop-update-coordinator.ts",
+        "packages/electron/src/presentation/main.ts",
+        "packages/server/src/application/articles/article-service.ts",
+        "packages/server/src/application/assistant/assistant-service.ts",
+        "packages/server/src/application/editorial/editorial-service.ts",
+        "packages/server/src/application/telemetry/ai-operation-context.ts",
+        "packages/server/src/infrastructure/editorial/adapters/ai-stage-diagnostics.ts"
+      ],
+      "contract": "Only packaged Electron transmits. Default off with a localized keyboard-accessible switch. When supported but disabled, offer workspace details and confirmed opt-in. Remember dismissal in renderer local storage. Copy Telemetry ID only while enabled. Server emits one bounded terminal event per Assistant or direct Editorial operation after persisted completion, failure or cancellation. Never double-count stages. V5 model_used requires successful explicit completion and exact validated provider/model IDs. Main caps distinct operation/provider/model triples at 32 per consent generation across assistant and text_generation under existing queue bounds. V3 AI failure fields use allowlisted categories, validated HTTP status, random operation correlation ID and preparation, orchestration, tool, validation or completion stage. Apply consent and delivery bounds to stages. Stage events exclude Article/request IDs, model names, token usage, prompts, output and SDK tracing. Capture consent before persisting Proposal acceptance and emit only on successful Revision persistence. Aggregate Draft save/discard attempts begun with consent in memory for 30 seconds excluding no-ops. Emit one terminal event per manual, deletion-protective, restore-recovery or update-recovery SQLite snapshot. Bound startup, renderer and child failures while main survives. Main validates IPC/events, preserves failure categories, adds analyticsSource=desktop and only trusted platform, architecture and OS version. Disable without delivery config. Clear identity, consent and queue on opt-out. Deliver 100/minute maximum, retain 100, expire after 24 hours on check. Retry transient errors without redirects or blocking editing.",
+      "persistence": "Electron userData/runtime-settings.json holds identity and consent. Consent-bound userData/telemetry-queue.json preserves timestamps and random deduplication UUIDs through retries and restarts, assigning UUIDs to legacy entries on load. Exclude both from Article SQLite, backups and restore staging. V4 connection_verification_finished records only completed/failed for explicit tests and managed creation. Capture consent before verification and record success only after persistence. Exclude connection and provider metadata.",
+      "limitations": [
+        "A manually inspected opted-in packaged-beta deletion request, payload, dashboard definitions, and packaged Windows acceptance remain release prerequisites.",
+        "Assistant-step timings include tool execution and overlap engine generation. Not every Fact Check substage or background generator is measured. SDK-step completion is distinct from validated operation completion."
+      ]
+    },
+    {
+      "id": "settings.key-bindings",
+      "area": "Key bindings",
+      "title": "Configurable application shortcuts",
+      "status": "implemented",
+      "owners": [
+        "packages/web/src/settings/ApplicationSettings.tsx",
+        "packages/web/src/settings/components/KeyBindingSettings.tsx",
+        "packages/web/src/key-bindings",
+        "packages/server/src/application/settings/application-settings-service.ts",
+        "packages/server/src/application/settings/settings-store.ts",
+        "packages/server/src/presentation/routes/settings-route.ts"
+      ],
+      "contract": "Settings can persist command overrides and expose conflict-aware shortcut configuration. The Editorial Assistant also supports choosing Enter or Ctrl+Enter as the send key independently of command overrides.",
+      "persistence": "app_settings.application-key-bindings and app_settings.application-general",
+      "limitations": ["Complete workspace-action wiring remains tracked separately."]
+    },
+    {
+      "id": "settings.ai-connections",
+      "area": "AI",
+      "title": "AI connections and activation",
+      "status": "implemented",
+      "owners": [
+        "packages/web/src/settings/components/AiSettingsSection.tsx",
+        "packages/server/src/application/settings/application-settings-service.ts",
+        "packages/server/src/infrastructure/persistence/repositories/settings-repository.ts"
+      ],
+      "contract": "Configured connections use horizontal row dividers. Authors choose OpenAI, OpenCode Zen, Anthropic, Google Gemini API, xAI Grok, or DeepSeek before adding an environment-variable connection. In Electron, they first choose an environment variable or managed API key, which Warplyn verifies then stores in Windows Credential Manager or Linux Secret Service. If Secret Service is unavailable or locked, managed credentials report unavailable without a plaintext fallback; environment-variable connections remain usable. Connections are active by default; authors can activate or deactivate each one independently, rename them, test them, or confirm deletion without exposing secret values.",
+      "persistence": "app_settings.application-ai-connections"
+    },
+    {
+      "id": "settings.model-preferences",
+      "area": "AI",
+      "title": "Default, app, per-skill, reasoning, and favorite-model preferences",
+      "status": "implemented",
+      "owners": [
+        "packages/web/src/settings/components/AiSettingsSection.tsx",
+        "packages/server/src/application/settings/application-settings-service.ts",
+        "packages/server/src/application/settings/settings-store.ts"
+      ],
+      "contract": "Imported managed connections without a Warplyn key report actionable Add connection guidance; deleting them leaves the legacy namespace untouched. Each selected model records its active connection as well as its provider model ID, so duplicate model names remain routable and an OpenCode Zen model can disclose its underlying vendor. Default, app, per-skill, reasoning, and favorite-model preferences apply globally. The optional app model is a separate model preference for Warplyn features such as Proposal summaries, titles, and action-intent checks; it falls back to the default model. Authors can save favorite available models, search the available list, and filter it by recognized vendor. Low, medium, and high reasoning-level controls are offered only for selected OpenAI models. Presentation receives Settings through the application service, persistence uses focused repositories, and legacy preferences migrate to their formerly active connection without exposing unknown keys.",
+      "persistence": "Editorial preferences persist in app_settings.application-model-preferences; the independent app model persists in app_settings.application-app-model."
+    },
+    {
+      "id": "settings.available-model-list",
+      "area": "AI",
+      "title": "Available model list refresh",
+      "status": "implemented",
+      "owners": [
+        "packages/web/src/settings/ApplicationSettings.tsx",
+        "packages/web/src/settings/components/AiSettingsSection.tsx",
+        "packages/server/src/application/settings/application-settings-service.ts",
+        "packages/server/src/application/settings/available-models-provider.ts",
+        "packages/server/src/infrastructure/editorial/services/ai-connection-model-discovery-service.ts",
+        "packages/server/src/presentation/routes/settings-route.ts"
+      ],
+      "contract": "Opening Providers Settings loads the current model lists for every active OpenAI, OpenCode Zen, Anthropic, Google Gemini API, xAI Grok, or DeepSeek connection; authors can refresh them again to retry or retrieve provider changes. Each returned model retains the connection that supplied it. The OpenAI catalog admits only the gpt-5.5, gpt-5.6, gpt-6, and gpt-6.1 model families; Zen retains its complete returned catalog. A refreshed list is not proof that every Editorial Operation is supported.",
+      "persistence": "Server-side provider refresh only; the resulting list is not persisted."
+    },
+    {
+      "id": "settings.publishing-profiles",
+      "area": "Publishing",
+      "title": "Publishing profiles and language defaults",
+      "status": "partial",
+      "owners": [
+        "packages/web/src/settings/components/PublishingSettingsSection.tsx",
+        "packages/web/src/settings/components/LanguageDefaultsSettingsSection.tsx",
+        "packages/web/src/settings/settings-sections.ts",
+        "packages/server/src/presentation/routes/publish-settings-route.ts",
+        "packages/server/src/application/publishing",
+        "packages/server/src/infrastructure/persistence/repositories/settings-repository.ts"
+      ],
+      "contract": "Default, No restrictions, LinkedIn Post, LinkedIn Article and named non-negative custom limits provide guidance. Apply the selected default to new Articles. Authors can change each independently. Give custom rows stable IDs and horizontal dividers before add controls. Confirm removal and reset removed defaults to Default. Separate Publishing profiles and Language defaults in sidebar and compact navigation. Persist one Article language and distinct translation defaults excluding it. New translation… prefers viewed language then defaults. Confirm targets before generation. Align translation defaults without inset border. Follow heading and hint with one compact input and full-width removable rows spaced like Saved words. Support keyboard-accessible app suggestions, custom names, regional preferences and explicit Add.",
+      "persistence": "app_settings.publish-limit-profile",
+      "limitations": ["Publishing limits are advisory. Profiles do not enforce platform limits or publish Articles."]
+    },
+    {
+      "id": "settings.backup-policy",
+      "area": "Backups",
+      "title": "Local backup folder, startup and daily schedule, and retention",
+      "status": "implemented",
+      "owners": [
+        "packages/web/src/App.tsx",
+        "packages/web/src/settings/AutomaticBackups.tsx",
+        "packages/web/src/settings/ApplicationSettings.tsx",
+        "packages/web/src/settings/components/DataBackupsSettingsSection.tsx",
+        "packages/web/src/settings/web-backups.ts",
+        "packages/server/src/application/settings/application-settings-service.ts",
+        "packages/server/src/application/settings/backup-snapshot-creator.ts",
+        "packages/server/src/presentation/routes/settings-route.ts",
+        "packages/server/src/presentation/routes/backup-bundle-route.ts",
+        "packages/server/src/infrastructure/persistence/sqlite-backup-snapshot-creator.ts",
+        "packages/server/src/infrastructure/persistence/backup-bundle-transfer-service.ts",
+        "packages/server/src/infrastructure/persistence/repositories/settings-repository.ts",
+        "packages/electron/src/presentation/main.ts",
+        "packages/electron/src/presentation/settings/desktop-backup-scheduler.ts",
+        "packages/electron/src/presentation/settings/desktop-native-backup.ts"
+      ],
+      "contract": "Authors explicitly choose a local backup folder through Electron or a supported browser. Both write consistent SQLite snapshots with current Author Skills and immutable Skill Revision history. When daily backups are enabled, each startup attempts a backup after five seconds, then schedules attempts every 24 hours from the previous attempt's start while the application stays open. Each attempt reads the current policy and destination. Electron main owns native scheduling; browser scheduling uses its retained permission handle and never requests permission in the background. Failures produce a recoverable notification and the next scheduled attempt remains active. Native failures received while the renderer loads wait until its notification listener is ready. Shutdown stops native scheduling and waits for in-progress backup and retention work. Retention removes only older automatic backups and their Skill companions, leaving manual and legacy native snapshots untouched.",
+      "persistence": "app_settings.application-backup-policy plus the browser's local folder permission handle or Electron's runtime backup directory; backup bundles allow environment-variable names and references but exclude values and API keys. Schedule intervals are session-local and restart from startup.",
+      "limitations": ["Browser bundle transfer supports files up to 100 MB and 500 MB total; larger backups require Electron."]
+    },
+    {
+      "id": "settings.delete-local-data",
+      "area": "Data & backups",
+      "title": "Explicit Electron local-data deletion",
+      "status": "implemented",
+      "owners": [
+        "packages/web/src/settings/components/DataBackupsSettingsSection.tsx",
+        "packages/shared/src/settings/settings.ts",
+        "packages/electron/src/presentation/settings/desktop-settings.ts",
+        "packages/electron/src/presentation/main.ts"
+      ],
+      "contract": "In Electron, an author can request deletion of the active resolved Warplyn data directory through a no-argument native operation. The native confirmation explains the irreversible scope and always shows a Create a backup before deletion checkbox, checked only when a separate backup directory is configured. A requested backup must succeed before deletion continues and includes Author Skills with their immutable Skill Revision history. It cancels without changes, closes SQLite and background work before deletion, then exits only after successful removal. The renderer cannot supply a filesystem path.",
+      "persistence": "The confirmed active local data directory is removed. Installer and uninstaller behavior remains data-preserving."
+    },
+    {
+      "id": "settings.restore-local-backup",
+      "area": "Data & backups",
+      "title": "Explicit local-backup restoration",
+      "status": "implemented",
+      "owners": [
+        "packages/web/src/settings/components/DataBackupsSettingsSection.tsx",
+        "packages/web/src/settings/web-backups.ts",
+        "packages/shared/src/settings/settings.ts",
+        "packages/server/src/index.ts",
+        "packages/server/src/presentation/routes/settings-route.ts",
+        "packages/server/src/presentation/routes/backup-bundle-route.ts",
+        "packages/server/src/infrastructure/persistence/backup-bundle-transfer-service.ts",
+        "packages/server/src/infrastructure/persistence/browser-restore-recovery.ts",
+        "packages/electron/src/presentation/settings/desktop-settings.ts",
+        "packages/electron/src/infrastructure/recovery/pending-restore.ts",
+        "packages/electron/src/infrastructure/recovery/author-skill-backup-manifest.ts",
+        "packages/electron/src/presentation/main.ts",
+        "packages/server/src/infrastructure/persistence/database.ts"
+      ],
+      "contract": "An author chooses a backup from the configured folder and explicitly confirms replacement. Browser restore uploads the selected manifest-bearing bundle through bounded local transfer sessions; the loopback service verifies file hashes and SQLite compatibility before replacing the database and exact saved Skill set, then reopens the application before browser reload. An interrupted browser switch rolls back from a startup recovery marker. Electron uses a staged native restart and verifies its Skill companion manifest before activation. Legacy Skladno backup names and manifest format 1 remain accepted. Validation opens a private copy to avoid writing SQLite sidecars beside the source. Older database-only snapshots leave existing Skills unchanged. The renderer cannot provide an active-data path. Warplyn retains a recovery copy of the database and Skill files and rolls back when restored data cannot open.",
+      "persistence": "A bundle replaces the active SQLite database, Author Skills and Skill Revision history. A legacy database-only snapshot replaces only SQLite. Native and browser restore preserve existing destination connections and model selections. A destination without connections imports only environment-variable references, marks them unchecked, and requires model selection. Backup and recovery snapshots rebuild allowed connection metadata and erase discarded bytes, excluding API keys, tokens, and environment-variable values. Other Settings are restored. Source backups and OS credentials remain unchanged. A private recovery copy of the previous database and Skill files remains available for rollback."
+    },
+    {
+      "id": "settings.preview-updates",
+      "area": "About",
+      "title": "Author-controlled desktop release checks",
+      "status": "implemented",
+      "owners": [
+        "packages/web/src/settings/components/UpdatesSettingsGroup.tsx",
+        "packages/web/src/workspace/components/ArticleLibraryPanel.tsx",
+        "packages/web/src/workspace/components/ArticleLibraryFrame.tsx",
+        "packages/electron/src/presentation/updates/desktop-updates.ts",
+        "packages/electron/src/presentation/updates/desktop-update-releases.ts"
+      ],
+      "contract": "About Settings asks the author in a confirmation dialog to allow GitHub update network access before any discovery request. After consent, it exposes automatic checks and a stable-only or prerelease-inclusive channel preference. Windows exposes explicit download, guarded restart, release notes, and recovery guidance; Linux exposes the newest matching Debian release and its release notes, but no in-app download or apply action. Available, downloading, and ready states show a warning-toned Security update badge for releases marked as security updates and display the selected GitHub Release body as complete escaped text up to 8,000 characters. Missing or invalid details show localized guidance without blocking update actions. An available release appears in the Article Library utility area and opens About Settings with Updates focused. Browser builds omit the group; Electron development builds expose the persisted preferences but no discovery or download actions.",
+      "persistence": "The desktop runtime file stores the network-permission, automatic-check, and prerelease-channel preferences plus non-content update recovery metadata. On Windows, Download also authorizes Squirrel installation on the next launch; Settings and workspace actions warn before download and the ready state explains automatic installation."
+    },
+    {
+      "id": "settings.about",
+      "area": "About",
+      "title": "Repository and license",
+      "status": "implemented",
+      "owners": ["packages/web/src/settings/components/AboutSettingsSection.tsx"],
+      "contract": "About Settings provides compact external links to the user documentation, GitHub source repository, issue tracker, and MIT License. It keeps these details read-only and opens links in the system browser.",
+      "persistence": "Static application metadata; no author data is stored."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "settings.about-resources",
+      "title": "About links to the Warplyn project and documentation",
+      "capabilityIds": ["settings.about"],
+      "preconditions": ["Settings is open."],
+      "event": "The Author selects About.",
+      "expected": ["Source, issue tracker, MIT license and documentation links open externally with the correct destinations."],
+      "forbidden": ["Replacing the current workspace with a resource page."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/settings/ApplicationSettings.general.test.tsx" }
+    },
+    {
+      "id": "settings.personal-dictionary-backup",
+      "title": "Desktop backups recover personal vocabulary without deleting existing words",
+      "capabilityIds": ["settings.spelling-personal-words", "settings.backup-policy", "settings.restore-local-backup"],
+      "preconditions": ["The desktop personal dictionary contains saved words."],
+      "event": "The Author creates and restores a desktop backup.",
+      "expected": [
+        "The manifest protects the personal word list alongside the database and Skills.",
+        "Restoration preserves exact case, Unicode, punctuation, and existing destination words.",
+        "Empty and older backups leave destination vocabulary unchanged.",
+        "Native failures and interrupted restoration roll back only the new words added by the restore."
+      ],
+      "forbidden": [
+        "Tampered or malformed vocabulary is restored.",
+        "Existing personal or OS words are deleted during restoration.",
+        "Personal words enter diagnostics or network requests."
+      ],
+      "evidence": { "kind": "automated", "path": "packages/electron/src/infrastructure/recovery/personal-dictionary-backup.test.ts" }
+    },
+    {
+      "id": "settings.spelling-dictionaries",
+      "title": "Preloading keeps readiness truthful and Article checking independent",
+      "capabilityIds": ["settings.spelling-dictionaries"],
+      "preconditions": ["Desktop Spelling Settings has supported language dictionaries."],
+      "event": "The Author prepares multiple regional languages and resumes an Article.",
+      "expected": [
+        "Readiness follows native initialization, not saved requests or download success.",
+        "Loading and preparing statuses use the shared glowing activity indicator.",
+        "Failed preparation remains recoverable and returning to writing restores the latest Article language.",
+        "Requested language IDs preserve unrelated installation-local runtime settings."
+      ],
+      "forbidden": [
+        "Preloaded languages stay active alongside the Article language.",
+        "A renderer request supplies a path, URL, or unsupported native dictionary code."
+      ],
+      "evidence": { "kind": "automated", "path": "packages/electron/src/infrastructure/window/spelling-session.test.ts" }
+    },
+    {
+      "id": "settings.spelling-personal-words",
+      "title": "Personal vocabulary preserves engineering terms and reports partial failure",
+      "capabilityIds": ["settings.spelling-personal-words"],
+      "preconditions": ["The native persistent personal dictionary is available."],
+      "event": "The Author adds technical terms and removes a saved word.",
+      "expected": [
+        "Exact duplicates do not fail; case, Unicode, and punctuation remain intact.",
+        "Invalid or failed words are returned for retry while successful words remain saved.",
+        "Native removal is confirmed and operating-system side effects are described."
+      ],
+      "forbidden": ["Vocabulary changes create an Article Revision.", "Personal words enter network requests or diagnostics."],
+      "evidence": { "kind": "automated", "path": "packages/electron/src/infrastructure/window/spelling-session.test.ts" }
+    },
+    {
+      "id": "settings.default-assistant-edit-mode",
+      "title": "A saved Assistant edit default applies to new conversations",
+      "capabilityIds": ["settings.assistant-preferences"],
+      "preconditions": ["An Author opens AI assistant Settings."],
+      "event": "The Author chooses a default Assistant edit mode.",
+      "expected": [
+        "The choices distinguish reviewable Proposals from directly applied, explicitly requested edits.",
+        "The saved value initializes a new Article conversation; existing conversations keep their mode."
+      ],
+      "forbidden": ["Changing the mode of an existing conversation without its own control."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/settings/ApplicationSettings.general.test.tsx" }
+    },
+    {
+      "id": "settings.assistant-request-timeout",
+      "title": "Assistant request time limit is configurable",
+      "capabilityIds": ["settings.assistant-preferences"],
+      "preconditions": ["The Author opens AI assistant Settings."],
+      "event": "The Author changes the Assistant request time limit.",
+      "expected": ["The default is two minutes. A labeled control with persistent guidance saves the selected whole-minute limit."],
+      "forbidden": ["An invalid limit disables the deadline."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/settings/ApplicationSettings.general.test.tsx" }
+    },
+    {
+      "id": "settings.general-time-zone-preferences",
+      "title": "General time-zone preferences persist with accessible guidance",
+      "capabilityIds": ["settings.general-preferences"],
+      "preconditions": ["The author opens General Settings."],
+      "event": "The author selects an explicit IANA time zone or restores the system setting.",
+      "expected": ["The preference is saved with an accessible label, hint, and timestamp preview."],
+      "forbidden": ["Changing display preferences rewrites saved timestamps or Revision history."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/settings/ApplicationSettings.general.test.tsx" }
+    },
+    {
+      "id": "settings.telemetry-consent",
+      "title": "Telemetry remains installation-local and controllable",
+      "capabilityIds": ["settings.telemetry-consent"],
+      "preconditions": ["The author opens General Settings in the Electron app."],
+      "event": "The author copies the Telemetry ID, then enables or disables diagnostic and usage data sharing.",
+      "expected": [
+        "Default off on fresh supported installs. Preserve existing grants and denials.",
+        "Switch only after main confirms persistence.",
+        "Allow copying Telemetry ID for deletion only while enabled. Clear it on opt-out.",
+        "At most one bounded terminal event per explicit Assistant or direct Editorial operation, without Article content.",
+        "Send only bounded aggregates of Draft save/discard attempts begun with consent. Exclude Article content.",
+        "Emit one completed/failed backup event per Electron snapshot without paths or snapshot data.",
+        "Emit one completed/failed recovery event only after native backup or Article Revision restoration ends. Exclude Article content.",
+        "Opt-out clears installation identity and queued events."
+      ],
+      "forbidden": ["Copying consent or the Telemetry ID through Article backup or restore."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.telemetry.test.ts" }
+    },
+    {
+      "id": "settings.theme-appearance",
+      "title": "Theme preference applies to the application shell",
+      "capabilityIds": ["settings.general-preferences"],
+      "preconditions": ["The author has saved a System, Light, or Dark appearance preference."],
+      "event": "The application shell loads the preference or the device appearance changes while System is selected.",
+      "expected": [
+        "Semantic UI tokens apply the selected appearance, and System follows the current device preference.",
+        "Dark appearance uses neutral charcoal surfaces, near-white Article text on a near-black writing surface, and teal interaction accents.",
+        "Light appearance uses white Article and Assistant surfaces, neutral gray navigation and chrome, near-black Article text, and teal interaction accents."
+      ],
+      "forbidden": ["Changing appearance modifies Article content or saved timestamps."],
+      "evidence": { "kind": "automated", "path": "packages/shared/src/settings/settings.test.ts" }
+    },
+    {
+      "id": "settings.key-binding-overrides",
+      "title": "Key-binding overrides remain conflict-aware",
+      "capabilityIds": ["settings.key-bindings"],
+      "preconditions": ["The author configures an application shortcut."],
+      "event": "A key binding is normalized and checked against effective commands.",
+      "expected": ["The override can be persisted and conflicts are identified."],
+      "forbidden": ["An override silently replaces a conflicting command."],
+      "evidence": { "kind": "automated", "path": "packages/shared/src/cross-cutting/key-bindings.test.ts" }
+    },
+    {
+      "id": "settings.ai-connection-lifecycle",
+      "title": "AI connection metadata is managed without secrets",
+      "capabilityIds": ["settings.ai-connections"],
+      "preconditions": ["The author is in the Providers Settings section."],
+      "event": "The author adds, activates, deactivates, or confirms removal of a connection.",
+      "expected": ["Authors choose one of the six supported providers and an environment-variable or, in Electron, managed-credential method. Connections are active by default, may share an environment-variable name, and an API key can be verified and stored without being displayed or persisted in Warplyn data."],
+      "forbidden": ["Displaying or persisting API key values."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/settings/ApplicationSettings.ai-connections.test.tsx" }
+    },
+    {
+      "id": "settings.model-preferences-human-reviewed",
+      "title": "Model preferences resolve for editorial and supporting work",
+      "capabilityIds": ["settings.model-preferences"],
+      "preconditions": ["A default model, app model, skill override, or reasoning effort is saved."],
+      "event": "A new editorial request is prepared.",
+      "expected": ["Editorial work resolves the built-in-skill override or default model through its saved active connection, while Warplyn features resolve the separate app model or default-model fallback. Each selected OpenAI model receives its saved reasoning effort."],
+      "forbidden": ["Exposing unknown legacy override keys."],
+      "evidence": { "kind": "human-reviewed", "path": "packages/server/src/presentation/server.ts" }
+    },
+    {
+      "id": "settings.available-model-list",
+      "title": "Available models load automatically without becoming settings data",
+      "capabilityIds": ["settings.available-model-list"],
+      "preconditions": ["At least one active AI connection is configured."],
+      "event": "The author opens Providers Settings, changes an activation state, or manually refreshes the list.",
+      "expected": ["Every active connection's current model list is offered for selection with its supplying connection, without persisting the refreshed list as preference data."],
+      "forbidden": ["Persisting the refreshed list as a model preference."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/settings/ApplicationSettings.ai-models.test.tsx" }
+    },
+    {
+      "id": "settings.publish-profile-default",
+      "title": "Publishing defaults survive reload",
+      "capabilityIds": ["settings.publishing-profiles"],
+      "preconditions": ["The author selects a supported profile and may configure a custom name and non-negative limit."],
+      "event": "The service saves and reloads the profile default.",
+      "expected": ["The selected publishing profile, custom configuration, and language defaults are returned for new Articles and translation requests."],
+      "forbidden": ["Accepting an unknown profile."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/server.article-and-publishing.test.ts" }
+    },
+    {
+      "id": "settings.backup-policy-human-reviewed",
+      "title": "Backups are recoverable without interrupting editing",
+      "capabilityIds": ["settings.backup-policy"],
+      "preconditions": ["The author opens Data & backups Settings."],
+      "event": "The author chooses a backup folder, creates a manual backup, or the startup and 24-hour schedule runs.",
+      "expected": [
+        "A complete database and Author Skill bundle is written to the configured folder and automatic retention leaves manual backups untouched.",
+        "Native scheduled backups run after each startup and every 24 hours from the preceding attempt, re-read policy and destination, survive failures, and stop before database shutdown."
+      ],
+      "forbidden": ["A backup failure interrupts Article editing or exposes environment-variable secrets."],
+      "evidence": { "kind": "automated", "path": "packages/electron/src/presentation/settings/desktop-backup-scheduler.test.ts" }
+    },
+    {
+      "id": "settings.release-summary-details",
+      "title": "Packaged update details share the published summary safely",
+      "capabilityIds": ["settings.preview-updates"],
+      "preconditions": ["A packaged desktop release uses synthetic GitHub metadata."],
+      "event": "The Author allows update checks and opens the available version's details.",
+      "expected": [
+        "The complete release body appears as escaped text, including summaries longer than 1,000 characters and maintenance-only summaries.",
+        "Missing details leave applicable update actions usable; narrow layouts wrap the content.",
+        "No discovery occurs before consent, Windows Download remains explicit, and Linux offers notes without installation controls."
+      ],
+      "forbidden": ["Release content executes HTML, fetches images, or starts an update."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/settings/ApplicationSettings.updates.test.tsx" }
+    },
+    {
+      "id": "settings.preview-update-controls",
+      "title": "Update controls require author action",
+      "capabilityIds": ["settings.preview-updates"],
+      "preconditions": ["A packaged desktop release exposes an available release."],
+      "event": "The author opens About Settings, allows update network access, and checks for updates.",
+      "expected": ["The network-permission, automatic-check, and prerelease-channel switches are accessible, a confirmation dialog precedes the persisted network permission, no discovery request occurs before consent, Windows Download appears only after explicit discovery, Linux offers release notes without Download, and checking or downloading uses the shared glowing activity indicator beside its status."],
+      "forbidden": ["A browser or development build exposes update controls, an update-discovery request occurs without consent, or a download starts automatically."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/settings/ApplicationSettings.updates.test.tsx" }
+    },
+    {
+      "id": "settings.delete-local-data",
+      "title": "Explicit local-data deletion is contained and backup-gated",
+      "capabilityIds": ["settings.delete-local-data"],
+      "preconditions": ["The author uses the Electron Data & backups Settings section with a resolved local data directory."],
+      "event": "The author cancels deletion, deletes after a native confirmation, or selects backup and deletion.",
+      "expected": [
+        "Cancellation leaves the data unchanged.",
+        "A requested backup must complete and be non-empty before deletion proceeds, including Author Skills and their immutable Skill Revision history.",
+        "Only the active resolved Warplyn data directory is deleted after background work and SQLite close, and Warplyn exits after success."
+      ],
+      "forbidden": [
+        "Deleting an unresolved or broad path.",
+        "Continuing to deletion after backup failure.",
+        "Deleting local author data during ordinary uninstall."
+      ],
+      "evidence": { "kind": "automated", "path": "packages/electron/src/presentation/settings/desktop-settings.delete.test.ts" }
+    },
+    {
+      "id": "settings.restore-local-backup",
+      "title": "Backup restoration is staged and recoverable",
+      "capabilityIds": ["settings.restore-local-backup"],
+      "preconditions": ["The author has configured a backup folder containing a Warplyn bundle or legacy SQLite snapshot."],
+      "event": "The author selects a backup and confirms restoration.",
+      "expected": [
+        "Cancellation leaves active data unchanged.",
+        "Warplyn validates the selected snapshot, retains a recovery snapshot, and opens the restored Articles, Revisions, Draft checkpoints, Assistant history, style data, Settings, and any backed-up Author Skills with immutable Skill Revision history after restart or browser reload.",
+        "Native and browser restore preserve destination connections and model selections; a fresh destination imports only unchecked environment-variable references and requires model selection, never keys or variable values.",
+        "Source backups and OS credentials remain unchanged.",
+        "If restored startup fails, Warplyn rolls back to the recovery snapshot once, preserving the previous connections and model selections."
+      ],
+      "forbidden": [
+        "The renderer supplies an active-data path.",
+        "An invalid or incompatible snapshot replaces active data.",
+        "Warplyn claims success after a failed replacement or rollback."
+      ],
+      "evidence": { "kind": "automated", "path": "packages/electron/src/infrastructure/recovery/pending-restore.test.ts" }
+    },
+    {
+      "id": "settings.browser-skill-backup-restore",
+      "title": "Browser backups recover Author Skills and history",
+      "capabilityIds": ["settings.backup-policy", "settings.restore-local-backup"],
+      "preconditions": ["The Author has selected a browser backup folder."],
+      "event": "The Author creates and restores a directory backup containing a current Skill and a deleted Skill's history.",
+      "expected": ["The browser transfers the database, current Skill files, and Skill history together, with the manifest written last and checked before restore."],
+      "forbidden": ["A modified or incomplete bundle replaces active data.", "A failed backup appears as complete."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/settings/web-backups.bundle.test.ts" }
+    }
+  ]
 }

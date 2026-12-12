@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useArticleActionsMenu } from "./use-article-actions-menu.js";
 import { createPortal } from "react-dom";
 import { type Article, type KeyBindingOverrides, type UpdateArticleInput } from "@skladno/shared";
 import { Badge, Button, Dialog, Field, IconButton } from "../../ui/primitives.js";
@@ -8,7 +9,6 @@ import { useIntl } from "react-intl";
 import type { Notifications } from "../../notifications/notifications.js";
 import { getShortcutHint } from "../../key-bindings/shortcut-hint.js";
 import { KEY_BINDING_COMMAND } from "@skladno/shared";
-import { useArticleActionsMenu } from "./use-article-actions-menu.js";
 
 
 export function ArticleHeader(props: {
@@ -38,7 +38,7 @@ function LocalizedArticleHeader({ article, secondaryAction, updateArticle, save,
     const displayTitle = article.title.trim() || intl.formatMessage({ id: "article.defaultTitle" });
     const [editingTitle, setEditingTitle] = useState(false);
     const [deleteConfirmationOpen, setDeleteConfirmationOpen] = useState(false);
-    const { moreActions, moreActionsMenu, moreActionsOpen, setMoreActionsOpen, moreActionsPosition, closeMoreActions } = useArticleActionsMenu();
+    const { moreActions, moreActionsMenu, moreActionsOpen, moreActionsPosition, setMoreActionsOpen, closeMoreActions } = useArticleActionsMenu();
     const [fileFocusTarget, setFileFocusTarget] = useState<HTMLElement>();
     const renameTimer = useRef<ReturnType<typeof setTimeout>>();
     const pendingTitle = useRef<string>();
@@ -133,10 +133,10 @@ function LocalizedArticleHeader({ article, secondaryAction, updateArticle, save,
     return <header
         data-focus-area="article-header"
         onKeyDown={handleHeaderKeyDown}
-        className="bg-editor-surface"
+        className="border-b border-border bg-surface"
         aria-label={intl.formatMessage({ id: "articleHeader.metadata" })}>
         <div className="flex min-h-12 items-center gap-2 overflow-x-auto px-4 py-1.5">
-            <h1 className="min-w-0 flex-1 text-base font-medium">
+            <h1 className="min-w-0 flex-1 text-xl font-semibold tracking-tight">
                 {editingTitle
                     ? (
                         <Field

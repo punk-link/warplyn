@@ -2,11 +2,15 @@
 
 Status: manual release acceptance remains open. The 2026-09-30 record reported Warplyn v0.6.0 published and legacy announcement implementation merged in PR #249. Recheck remote state before continuing.
 
-Use this checklist to finish the legacy announcement and archival. The [local-data reference](../reference/local-data-compatibility-and-recovery.md#independent-installations-and-migration) owns installation isolation and compatibility. [ADR-010](../architecture/adr-010-author-controlled-preview-updates.md) owns update authority; the [release guide](../guides/mvp-release-and-recovery.md) owns publication and rollback. The [issue map](../reference/skladno-to-warplyn-issue-map.md) preserves all 60 transferred issue mappings.
+Use this checklist to finish the legacy announcement and archival. The [local-data reference](../reference/local-data-compatibility-and-recovery.md#independent-installations-and-migration) owns installation isolation and compatibility. [ADR-010](../architecture/adr-010-author-controlled-preview-updates.md) owns update authority; the [release guide](../guides/desktop-release-and-recovery-runbook.md) owns publication and rollback. The [issue map](../reference/skladno-to-warplyn-issue-map.md) preserves all 60 transferred issue mappings.
 
 ## Remaining acceptance
 
 Owner: release maintainer. Record versions, platforms, and pass/fail evidence using disposable Windows and Ubuntu profiles.
+
+Use the supported [migration procedure](https://warplyn.com/docs/migration.html): export through Skladno's manual backup, install Warplyn separately, restore with native replacement confirmation, re-add managed API keys, select replacement connection/model roles, and choose backup/network/telemetry preferences again. Never copy a live WAL database, runtime settings, `.env` values, or legacy credentials. Keep both profiles and source backup pairs available.
+
+Verify published Warplyn installers and the public migration page before the final legacy announcement. Pause deployment if documentation routes are broken. Never dispatch Warplyn builds from inherited Skladno tags.
 
 - Verify older Windows clients discover and safely install the final legacy announcement through stable-only and preview-inclusive checks. Legacy feeds contain only Skladno packages.
 - Restore backups from installed Skladno stable v0.5.5 and preview v0.4.0-preview.3, including default/custom folders, database-only snapshots, and Skills with history. Verify Article, Revision, Draft, Assistant history, publishing profiles, and Settings recovery and unchanged source hashes.

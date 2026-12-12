@@ -1,13 +1,16 @@
+import { createHash } from "node:crypto";
 import { readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { resolve, relative } from "node:path";
 import process from "node:process";
 import { error as logError, log } from "node:console";
 import Ajv from "ajv";
+import { productImpact, lookupProduct } from "./product-queries.mjs";
 
 
 const root = process.cwd();
 const modelDirectory = resolve(root, "product-model", "areas");
 const schemaPath = resolve(root, "product-model", "schema", "product-area.schema.json");
+const contractReviewLength = 1500;
 
 
 function relativePath(path) {
@@ -88,16 +91,20 @@ async function exists(path) {
 async function validateArea(area, path, validator, allCapabilityIds, evidenceMarkers) {
     const failures = [];
     if (!validator(area))
-        failures.push(`${relativePath(path)}: ${errorsFor(validator)}`);
+        return [`${relativePath(path)}: ${errorsFor(validator)}`];
 
     const capabilityIds = new Set();
     const scenarioIds = new Set();
+    const covered = new Set(area.scenarios.flatMap((scenario) => scenario.capabilityIds));
     for (const capability of area.capabilities ?? []) {
         if (capabilityIds.has(capability.id))
             failures.push(`${relativePath(path)}: duplicate capability ID ${capability.id}`);
 
         capabilityIds.add(capability.id);
-        if (capability.status === "partial" && capability.limitations?.length === 0)
+        if (capability.status === "implemented" && !covered.has(capability.id))
+            failures.push(`${relativePath(path)}: implemented capability ${capability.id} needs a scenario`);
+
+        if (capability.status === "partial" && !capability.limitations?.some((text) => text.trim()))
             failures.push(`${relativePath(path)}: partial capability ${capability.id} needs a concrete limitation`);
 
         if (capability.status === "deferred" && !capability.tracking)
@@ -166,22 +173,23 @@ function normalizeLineEndings(source) {
 
 
 function renderInventory(area) {
+    const source = `product-model/areas/${area.area}.json`;
+    const modelDigest = createHash("sha256").update(JSON.stringify(area)).digest("hex");
     const rows = area.capabilities.map((capability) => [
         capability.id,
         capability.title,
         titleCaseStatus(capability.status),
-        capability.contract,
-        capability.persistence,
         capability.relatedCapabilityIds?.join(", ") ?? "—",
     ].map((value) => value.replaceAll("|", "\\|")).join(" | "));
 
     return [
         `# ${titleCaseArea(area.area)} inventory`,
         "",
-        `This file is generated from \`product-model/areas/${area.area}.json\`. Edit the canonical product model, then run \`npm run product:docs -- ${area.area}\`.`,
+        `[Contracts, persistence and scenarios](../../../${source}) · Regenerate with \`npm run product:docs -- ${area.area}\`.`,
+        `<!-- Generated from model SHA-256 ${modelDigest} -->`,
         "",
-        "| ID | Feature | Status | Contract | Persistence | Related capabilities |",
-        "|---|---|---|---|---|---|",
+        "| ID | Feature | Status | Related capabilities |",
+        "|---|---|---|---|",
         ...rows.map((row) => `| ${row} |`),
         "",
     ].join("\n");
@@ -202,6 +210,29 @@ async function loadAreas(names = []) {
 }
 
 
+function checkGlobalIds(areas, collection, failures) {
+    const owners = new Map();
+    for (const area of areas) {
+        for (const { id } of area[collection]) {
+            const previous = owners.get(id);
+            if (previous && previous !== area.area)
+                failures.push(`Duplicate ${collection} ID ${id} in ${previous} and ${area.area}`);
+
+            owners.set(id, area.area);
+        }
+    }
+}
+
+
+function reportLongContracts(areas) {
+    const longContracts = areas.flatMap(({ capabilities }) => capabilities)
+        .filter(({ contract }) => contract.length > contractReviewLength)
+        .map(({ id, contract }) => `${id} (${contract.length})`);
+    if (longContracts.length)
+        logError(`Warning: review contracts over ${contractReviewLength} characters for repetition: ${longContracts.join(", ")}`);
+}
+
+
 async function check() {
     const schema = await readJson(schemaPath);
     const validator = new Ajv({ allErrors: true, strict: true }).compile(schema);
@@ -212,6 +243,8 @@ async function check() {
     const evidenceFiles = await testFiles();
     const evidenceMarkers = new Map(await Promise.all(evidenceFiles.map(async (path) => [path, new Set(productScenarioIds(await readFile(path, "utf8")))])));
     const failures = (await Promise.all(areas.map((area, index) => validateArea(area, files[index], validator, capabilityIds, evidenceMarkers)))).flat();
+    checkGlobalIds(areas, "capabilities", failures);
+    checkGlobalIds(areas, "scenarios", failures);
     for (const [path, markers] of evidenceMarkers) {
         for (const scenarioId of markers) {
             if (!scenarioIds.has(scenarioId))
@@ -235,6 +268,7 @@ async function check() {
         return;
     }
 
+    reportLongContracts(areas);
     log(`Validated ${areas.length} product-model area${areas.length === 1 ? "" : "s"}.`);
 }
 
@@ -249,26 +283,14 @@ async function generate() {
 }
 
 
-async function impact() {
-    const paths = process.argv.slice(3).map((path) => path.replaceAll("\\", "/"));
-    const areas = await loadAreas();
-    const matches = areas.flatMap((area) => {
-        const capabilities = area.capabilities.filter((capability) => capability.owners.some((owner) => paths.some((path) => path === owner || path.startsWith(`${owner}/`))));
-        const capabilityIds = new Set(capabilities.map((capability) => capability.id));
-
-        return capabilities.length === 0 ? [] : [{ area: area.area, capabilities, scenarios: area.scenarios.filter((scenario) => scenario.capabilityIds.some((id) => capabilityIds.has(id))) }];
-    });
-
-    log(JSON.stringify(matches, null, 2));
-}
-
-
 const command = process.argv[2] ?? "check";
 if (command === "check")
     await check();
 else if (command === "generate")
     await generate();
 else if (command === "impact")
-    await impact();
+    log(JSON.stringify(productImpact(await loadAreas(), process.argv.slice(3)), null, 2));
+else if (command === "lookup")
+    log(JSON.stringify(lookupProduct(await loadAreas(), process.argv.slice(3)), null, 2));
 else
     throw new Error(`Unknown product-model command: ${command}`);

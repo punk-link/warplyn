@@ -1,32 +1,27 @@
 ---
 name: refactoring
-description: Apply Warplyn's responsibility boundaries, file naming, and export rules when writing, reviewing, or planning code in this repository.
+description: Apply Warplyn structure, naming and export rules when planning, writing or reviewing code.
 ---
 
 # Refactoring
 
-Apply these rules within the requested scope. A review or plan does not authorize edits, and a local change does not authorize repository-wide cleanup. Follow the repository's AGENTS.md and affected architecture references before choosing an extraction boundary.
+Stay within the request. Plans and reviews alone authorize no edits. Follow AGENTS.md for architecture, product impact and verification.
 
-## Structure rules
+## Responsibilities
 
-- Keep each function and method within one semantic responsibility. Extract work that crosses a responsibility boundary into a focused function or, within a class, usually a private method. An orchestration method may sequence named operations while each operation owns its implementation.
-- Keep cognitive complexity below 10 as a target for every function and method, including callbacks. Scores 10–15 are a review range: simplify meaningful complexity when practical, but retain it when the code remains clear and extraction would not improve responsibility boundaries. Scores 16 or higher fail the configured check. Cognitive complexity is not cyclomatic complexity or line count; splitting arbitrary code fragments just to lower a score does not satisfy the responsibility rule.
-- Follow the parameter and data-property limits and counting rules in the [testing guide](../../../docs/development/guides/testing.md#commands).
-- Split larger declarations along semantic responsibilities. Each extracted group must represent one coherent domain concept and follow the same limit. Generic `options`, `context`, or `state` bags, arbitrary nesting, and inheritance used only to hide excess properties do not satisfy this rule. Coherence is required even below the numeric limit.
+- Give each function or method one responsibility. Orchestrators sequence named operations. Extract separate work into focused functions or private methods.
+- Target cognitive complexity below 10, including callbacks. Review 10–15 and simplify where clarity improves. Scores ≥16 fail. Avoid arbitrary splits to lower scores.
+- Follow [parameter and property counting rules](../../../docs/development/guides/testing.md#commands). Group properties by domain concept even below the limit. Each group must meet the limit. Avoid generic bags, nesting or inheritance to hide excess properties.
 
-## File names and exports
+## Files and exports
 
-- Keep source files under 300 lines where practical and always below 350 lines, counting blank lines and comments. Split larger files along meaningful responsibility boundaries; do not compress formatting to meet the limit.
-- Every file name must meaningfully identify its responsibility or principal declaration, using the repository's naming convention. Prefer domain-specific names such as `article-revision-store.ts` over vague names such as `helpers.ts`, `misc.ts`, or `manager.ts`. Required framework and tool filenames retain their required names.
-- Name classes and interfaces with the domain followed by their responsibility (`ArticleRepository`, `DraftLifecycleReducer`); name their files with the same domain and role in kebab case (`article-repository.ts`, `draft-lifecycle-reducer.ts`). Use role terms such as `service`, `repository`, `store`, `reducer`, `provider`, or `adapter` only when they describe the declaration's actual responsibility, and keep a principal declaration's name aligned with its filename.
-- Each source file has at most one major exported entry, such as a class, interface, type, or component. Separate independently meaningful exported declarations into appropriately named files. Private implementation helpers may remain beside their only caller.
-- Cohesive standalone functions may share a file. This exception does not permit an unrelated utility collection or multiple major classes or interfaces in the same file.
-- `packages/shared` is exempt from the one-major-export rule: related shared contract and synchronous primitive declarations may remain grouped. Preserve its feature organization and public exports. The naming, responsibility, and complexity rules still apply.
-- Re-export-only entry points may preserve the existing public API. They do not own multiple implementations.
+- Aim for fewer than 300 lines. Stay below 350 including comments and blanks. Split by responsibility without compressing formatting.
+- Name files for their responsibility. Match classes and interfaces to kebab-case files by domain and actual role, e.g. `ArticleRepository` in `article-repository.ts`. Keep required framework and tool names.
+- Allow one major export per source file (class, interface, type or component). Separate independently meaningful declarations. Keep private helpers with their sole caller. Cohesive standalone functions may share a file.
+- In `packages/shared`, related contracts and synchronous primitives may stay together. Preserve feature organization and public exports. Re-export-only entry points may preserve APIs elsewhere too.
 
-## Workflow and verification
+## Verify
 
-1. Locate the affected declarations, all direct callers, and existing focused tests. Identify the violated rule and the behavior to preserve. Follow repository product-impact requirements before moving behavior owners.
-2. Make the smallest change that satisfies the rules and preserves the applicable architecture. Update imports and callers when moving or renaming files. Keep unrelated work outside the diff.
-3. Check every added or changed function, file name, file line count, and export against the rules. Use an available cognitive-complexity analyzer when configured; otherwise review nesting and control flow manually and disclose that the limit was not tool-verified. Never present a cyclomatic-complexity check as evidence for this limit.
-4. Run the repository's required checks and focused behavior tests. Verify behavior through existing callers rather than adding a test for every extracted helper. Report checks run, unresolved violations, and any remaining manual verification.
+Identify the violation, behavior to preserve, callers and focused tests. Make the smallest compliant change and update affected imports and callers. Test through existing callers.
+
+Review changed functions, filenames, line counts and exports. Run `npm run complexity:check`. If unavailable, inspect nesting and control flow manually and disclose the missing measurement. Cyclomatic complexity cannot verify this limit. Report unresolved violations.
