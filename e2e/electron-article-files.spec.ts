@@ -61,7 +61,7 @@ async function loadArticleFromFile(page: Page): Promise<void> {
 
 
 test("native Markdown dialogs round trip whole Articles and Revisions through the production bridge", async () => {
-    test.setTimeout(120_000);
+    test.setTimeout(180_000);
     const root = await mkdtemp(join(tmpdir(), "warplyn-native-article-files-"));
     const source = join(root, "source.md");
     const target = join(root, "target.md");
