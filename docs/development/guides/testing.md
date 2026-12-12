@@ -2,7 +2,7 @@
 
 Start with the smallest check that can fail for the change. Run commands from the repository root unless specified.
 
-- **Documentation only** — inspect the diff, local links, paths and package scripts. Run `git diff --check`. Skip application checks unless code or configuration changes.
+- **Documentation only** — inspect the diff and run `npm run docs:check` and `git diff --check`. Check generated paths and examples manually. Skip application checks unless code or configuration changes.
 - **Product model** — run `npm run product:docs` then `npm run product:check`.
 - **Code or configuration** — run [focused tests](#focused-tests), then the [applicable gates](#pr-comparison-and-final-verification).
 
@@ -16,7 +16,9 @@ Start with the smallest check that can fail for the change. Run commands from th
 - `npm run lint` checks changed JS/TS lines (160 characters), import boundaries and ESLint rules. Functions and constructors allow nine parameters. Structured TypeScript declarations and inferred or explicit object literals allow 20 data properties. Count inherited, intersected and spread keys once. Exclude methods and callable properties, including arrow functions and optional or nullable callbacks. Count members that can hold other non-callable data. Explicit lookup tables with an index signature or mapped key type via annotation or `satisfies` are exempt. Group by domain concept. Property checks cover whole modified functions including unchanged returns. Legacy violations outside modified functions and declarations do not block unrelated work.
 - `npm run complexity:check` fails at cognitive complexity 16 or higher and reports scores 10–15 for review.
 - `npm run typecheck` checks the TypeScript project references.
-- `npm run product:impact -- <affected paths>` lists matching capabilities and scenarios. Add `--full` after the separator for the original JSON records, including contracts, persistence, expected and forbidden outcomes, and evidence.
+- `npm run product:impact -- <affected paths>` matches files, directories and their nested owners. Add `--full` after the separator for complete records.
+- `npm run product:lookup -- <IDs>` returns exact capability and scenario records for space-separated IDs. Shared IDs return both kinds. Unknown IDs fail the command.
+- `npm run docs:check` validates local Markdown links, named skills, source paths and npm scripts in agent instructions, skills and development docs.
 - `npm run product:check` validates canonical records, generated inventories, and product-scenario markers in workspace tests.
 
 ### PR comparison and final verification

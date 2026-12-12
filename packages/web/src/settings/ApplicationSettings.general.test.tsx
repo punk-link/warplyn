@@ -16,7 +16,7 @@ import { resetApplicationSettingsTestEnvironment, settingsSnapshot } from "./App
 
 
 // Product scenario: settings.general-time-zone-preferences
-// Product scenarios: cross-cutting.interface-locale-switching
+// Product scenarios: cross-cutting.interface-locale-switching, settings.about-resources
 
 describe("ApplicationSettings general", () => {
     afterEach(resetApplicationSettingsTestEnvironment);
@@ -146,8 +146,18 @@ describe("ApplicationSettings general", () => {
         expect(content.scrollTop).toBe(0);
         expect(screen.getByRole("heading", { name: getMessage("settings.about") })).toBeTruthy();
         expect(screen.getByText(getMessage("settings.aboutDescription"))).toBeTruthy();
-        expect(screen.getByRole("link", { name: getMessage("settings.sourceCode") }).getAttribute("href")).toBe("https://github.com/punk-link/warplyn");
-        expect(screen.getByRole("link", { name: getMessage("settings.documentation") }).getAttribute("href")).toBe("https://warplyn.com/docs/");
+        const repository = "https://github.com/punk-link/warplyn";
+        for (const [label, href] of [
+            ["settings.sourceCode", repository],
+            ["settings.reportProblem", `${repository}/issues`],
+            ["settings.mitLicense", `${repository}/blob/main/LICENSE`],
+            ["settings.documentation", "https://warplyn.com/docs/"],
+        ] as const) {
+            const link = screen.getByRole("link", { name: getMessage(label) });
+            expect(link.getAttribute("href")).toBe(href);
+            expect(link.getAttribute("target")).toBe("_blank");
+            expect(link.getAttribute("rel")).toBe("noreferrer");
+        }
     });
 
     it("persists the Editorial Assistant send-key preference", async () => {

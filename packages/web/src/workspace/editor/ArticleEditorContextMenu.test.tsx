@@ -60,6 +60,7 @@ it("opens using Shift+F10 without invoking an edit", async () => {
     expect(setContent).not.toHaveBeenCalled();
 });
 
+// Product scenarios: workspace.selection-skill-menu
 it("preserves selected text and orders built-in Skills before alphabetical Author Skills", async () => {
     const editor = createEditor({ namespace: "selection-menu", onError: (error) => {
         throw error;

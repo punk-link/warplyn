@@ -179,7 +179,10 @@
       "area": "Article Header",
       "title": "Title, Revision promotion, focus mode, archive, and confirmed Article deletion",
       "status": "implemented",
-      "owners": ["packages/web/src/workspace/components/ArticleHeader.tsx"],
+      "owners": [
+        "packages/web/src/workspace/components/ArticleHeader.tsx",
+        "packages/web/src/workspace/components/use-article-actions-menu.ts"
+      ],
       "contract": "Header action buttons use 4px gaps and retain 36px click targets, with visual dividers separating Revision/file actions, archive/delete actions, and focus mode. More Article actions uses a compact icon button with an accessible label; its popup remains visible outside the scrollable header. An archived Article displays an Archived badge beside its title. Metadata changes and archive state do not create a Revision. Archive applies to a source group, and deletion requires confirmation. Deleting an original deletes its translations atomically; deleting a translation preserves its source group. The writing-language dialog and translation target input both accept language names, regional variants, and codes through the shared Article language normalizer. Their labels and help describe these choices consistently. Source language and typography choices use the existing app language options without adding regional preset duplicates. Saved custom names, variants, and tags display without defaulting to English. Changing language does not create a Revision; typography resolves independently from interface locale.",
       "persistence": "Article metadata PATCH, group archive and deletion routes, and local target-language guidance."
     },
@@ -311,6 +314,26 @@
     }
   ],
   "scenarios": [
+    {
+      "id": "workspace.group-attention",
+      "title": "Dismissed group notifications stay cleared until new activity",
+      "capabilityIds": ["workspace.library.attention"],
+      "preconditions": ["An Article and its translation have pending notifications."],
+      "event": "The Author clears the group, reloads and receives another response.",
+      "expected": ["Clear both members, retain dismissal across reload and show the new response as unread."],
+      "forbidden": ["Suppressing new responses because earlier ones were dismissed."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/state/use-article-attention.test.tsx" }
+    },
+    {
+      "id": "workspace.selection-skill-menu",
+      "title": "The context menu prepares compatible Skills without editing selected text",
+      "capabilityIds": ["workspace.editor.context-menu"],
+      "preconditions": ["The Author selects all editor text."],
+      "event": "The Author opens the Skills submenu and chooses a compatible Skill.",
+      "expected": ["List built-ins before Author Skills, omit incompatible actions and prepare the chosen Skill."],
+      "forbidden": ["Offering whole-Article translation for a selection or changing the text during preparation."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/editor/ArticleEditorContextMenu.test.tsx" }
+    },
     {
       "id": "workspace.editor.notes-recovery",
       "title": "Editor notes reopen without changing Article prose or history",

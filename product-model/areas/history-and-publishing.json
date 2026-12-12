@@ -33,6 +33,7 @@
         "packages/web/src/workspace/state/article-files-state.ts",
         "packages/web/src/workspace/article-files",
         "packages/web/src/workspace/components/ArticleHeader.tsx",
+        "packages/web/src/workspace/components/use-article-actions-menu.ts",
         "packages/web/src/workspace/components/ArticleLibraryPanel.tsx",
         "packages/web/src/workspace/components/ArticleLibraryRowMenu.tsx",
         "packages/web/src/workspace/views/RevisionHistoryDetails.tsx",

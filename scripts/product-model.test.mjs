@@ -81,6 +81,9 @@ test("impact summarizes the same owner matches as full records", async (context)
     const { area, capabilities, scenarios } = model;
     const paths = ["packages\\example\\src\\example.test.mjs", "packages/example/src"];
     assert.deepEqual(impact(root, "--full", ...paths), [{ area, capabilities, scenarios }]);
+    for (const path of ["./packages/example/src/child.ts", "packages/example/", ".\\packages\\example\\src\\", "."])
+        assert.deepEqual(impact(root, "--full", path), [{ area, capabilities, scenarios }]);
+
     assert.deepEqual(impact(root, ...paths), [{
         area,
         capabilities: [{ id: "example.capability", title: "Example capability", status: "implemented" }],
@@ -106,4 +109,36 @@ test("compact inventories link to the model and detect changes to omitted fields
     const result = spawnSync(process.execPath, [checker, "check"], { cwd: root, encoding: "utf8" });
     assert.equal(result.status, 1);
     assert.ok(result.stderr.includes("example-inventory.md is out of date"));
+});
+
+
+test("lookup returns full records for exact IDs and rejects incomplete results", async (context) => {
+    const root = await fixture("example.scenario");
+    context.after(() => rm(root, { recursive: true, force: true }));
+    const lookup = (...ids) => spawnSync(process.execPath, [checker, "lookup", ...ids], { cwd: root, encoding: "utf8" });
+    const [full] = impact(root, "--full", ".");
+    assert.deepEqual(JSON.parse(lookup("example.scenario").stdout), [{ ...full, capabilities: [] }]);
+    assert.deepEqual(JSON.parse(lookup("example.capability", "example.scenario").stdout), [full]);
+    const invalid = lookup("example.capability", "example.unknown");
+    assert.equal(invalid.status, 1);
+    assert.ok(invalid.stderr.includes("Unknown product IDs: example.unknown"));
+    assert.equal(lookup().status, 1);
+});
+
+
+test("checker rejects duplicate IDs across areas, missing scenarios and unspecified partial limitations", async (context) => {
+    const root = await fixture("example.scenario");
+    context.after(() => rm(root, { recursive: true, force: true }));
+    const directory = resolve(root, "product-model/areas");
+    const model = JSON.parse(await readFile(resolve(directory, "example.json"), "utf8"));
+    model.area = "other";
+    const [capability] = model.capabilities;
+    model.capabilities.push({ ...capability, id: "other.uncovered" }, { ...capability, id: "other.partial", status: "partial" });
+    await writeFile(resolve(directory, "other.json"), JSON.stringify(model));
+    const result = spawnSync(process.execPath, [checker, "check"], { cwd: root, encoding: "utf8" });
+    assert.equal(result.status, 1);
+    assert.ok(result.stderr.includes("Duplicate capabilities ID example.capability"));
+    assert.ok(result.stderr.includes("Duplicate scenarios ID example.scenario"));
+    assert.ok(result.stderr.includes("other.uncovered needs a scenario"));
+    assert.ok(result.stderr.includes("other.partial needs a concrete limitation"));
 });

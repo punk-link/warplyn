@@ -172,7 +172,8 @@
         "packages/server/src/infrastructure/persistence/repositories/settings-repository.ts"
       ],
       "contract": "Custom profiles use horizontal row dividers. Default, No restrictions, LinkedIn Post, LinkedIn Article, and named custom non-negative limits provide guidance; the selected default applies to new Articles while Articles retain independent selection. Custom profiles have stable IDs, appear before add controls, and require confirmed removal; removing the selected default resets to Default. Publishing profiles and Language defaults have separate Settings navigation entries in the desktop sidebar and compact selector. Settings persists one default Article language and deduplicated translation languages excluding it. New translationâ€¦ offers configured defaults when no viewed language is available; Authors confirm selected targets, including custom language names and regional preferences before generation. The translation defaults section aligns with the other settings without an inset border: heading and hint, entry control, then the full-width list. Selected targets use removable rows with the Saved words spacing and one compact language input with app-styled suggestions with keyboard navigation plus an explicit Add action; the same input accepts custom names and regional preferences.",
-      "persistence": "app_settings.publish-limit-profile"
+      "persistence": "app_settings.publish-limit-profile",
+      "limitations": ["Publishing limits are advisory. Profiles do not enforce platform limits or publish Articles."]
     },
     {
       "id": "settings.backup-policy",
@@ -263,6 +264,16 @@
     }
   ],
   "scenarios": [
+    {
+      "id": "settings.about-resources",
+      "title": "About links to the Warplyn project and documentation",
+      "capabilityIds": ["settings.about"],
+      "preconditions": ["Settings is open."],
+      "event": "The Author selects About.",
+      "expected": ["Source, issue tracker, MIT license and documentation links open externally with the correct destinations."],
+      "forbidden": ["Replacing the current workspace with a resource page."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/settings/ApplicationSettings.general.test.tsx" }
+    },
     {
       "id": "settings.personal-dictionary-backup",
       "title": "Desktop backups recover personal vocabulary without deleting existing words",

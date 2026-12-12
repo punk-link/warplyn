@@ -4,6 +4,7 @@ import { resolve, relative } from "node:path";
 import process from "node:process";
 import { error as logError, log } from "node:console";
 import Ajv from "ajv";
+import { productImpact, lookupProduct } from "./product-queries.mjs";
 
 
 const root = process.cwd();
@@ -89,16 +90,20 @@ async function exists(path) {
 async function validateArea(area, path, validator, allCapabilityIds, evidenceMarkers) {
     const failures = [];
     if (!validator(area))
-        failures.push(`${relativePath(path)}: ${errorsFor(validator)}`);
+        return [`${relativePath(path)}: ${errorsFor(validator)}`];
 
     const capabilityIds = new Set();
     const scenarioIds = new Set();
+    const covered = new Set(area.scenarios.flatMap((scenario) => scenario.capabilityIds));
     for (const capability of area.capabilities ?? []) {
         if (capabilityIds.has(capability.id))
             failures.push(`${relativePath(path)}: duplicate capability ID ${capability.id}`);
 
         capabilityIds.add(capability.id);
-        if (capability.status === "partial" && capability.limitations?.length === 0)
+        if (capability.status === "implemented" && !covered.has(capability.id))
+            failures.push(`${relativePath(path)}: implemented capability ${capability.id} needs a scenario`);
+
+        if (capability.status === "partial" && !capability.limitations?.some((text) => text.trim()))
             failures.push(`${relativePath(path)}: partial capability ${capability.id} needs a concrete limitation`);
 
         if (capability.status === "deferred" && !capability.tracking)
@@ -204,6 +209,20 @@ async function loadAreas(names = []) {
 }
 
 
+function checkGlobalIds(areas, collection, failures) {
+    const owners = new Map();
+    for (const area of areas) {
+        for (const { id } of area[collection]) {
+            const previous = owners.get(id);
+            if (previous && previous !== area.area)
+                failures.push(`Duplicate ${collection} ID ${id} in ${previous} and ${area.area}`);
+
+            owners.set(id, area.area);
+        }
+    }
+}
+
+
 async function check() {
     const schema = await readJson(schemaPath);
     const validator = new Ajv({ allErrors: true, strict: true }).compile(schema);
@@ -214,6 +233,8 @@ async function check() {
     const evidenceFiles = await testFiles();
     const evidenceMarkers = new Map(await Promise.all(evidenceFiles.map(async (path) => [path, new Set(productScenarioIds(await readFile(path, "utf8")))])));
     const failures = (await Promise.all(areas.map((area, index) => validateArea(area, files[index], validator, capabilityIds, evidenceMarkers)))).flat();
+    checkGlobalIds(areas, "capabilities", failures);
+    checkGlobalIds(areas, "scenarios", failures);
     for (const [path, markers] of evidenceMarkers) {
         for (const scenarioId of markers) {
             if (!scenarioIds.has(scenarioId))
@@ -251,46 +272,14 @@ async function generate() {
 }
 
 
-function matchesOwner(paths, owner) {
-    return paths.some((path) => path === owner || path.startsWith(`${owner}/`));
-}
-
-
-function areaImpact({ area, capabilities, scenarios }, paths, full) {
-    const matched = capabilities.filter(({ owners }) => owners.some((owner) => matchesOwner(paths, owner)));
-    if (!matched.length)
-        return [];
-
-    const ids = new Set(matched.map(({ id }) => id));
-    const checks = scenarios.filter(({ capabilityIds }) => capabilityIds.some((id) => ids.has(id)));
-    if (full)
-        return [{ area, capabilities: matched, scenarios: checks }];
-
-    return [{
-        area,
-        capabilities: matched.map(({ id, title, status }) => ({ id, title, status })),
-        scenarios: checks.map(({ id, title, capabilityIds }) => ({ id, title, capabilityIds })),
-    }];
-}
-
-
-async function impact() {
-    const args = process.argv.slice(3);
-    const full = args.includes("--full");
-    const paths = args.filter((arg) => arg !== "--full").map((path) => path.replaceAll("\\", "/"));
-    const areas = await loadAreas();
-    const matches = areas.flatMap((area) => areaImpact(area, paths, full));
-
-    log(JSON.stringify(matches, null, 2));
-}
-
-
 const command = process.argv[2] ?? "check";
 if (command === "check")
     await check();
 else if (command === "generate")
     await generate();
 else if (command === "impact")
-    await impact();
+    log(JSON.stringify(productImpact(await loadAreas(), process.argv.slice(3)), null, 2));
+else if (command === "lookup")
+    log(JSON.stringify(lookupProduct(await loadAreas(), process.argv.slice(3)), null, 2));
 else
     throw new Error(`Unknown product-model command: ${command}`);
