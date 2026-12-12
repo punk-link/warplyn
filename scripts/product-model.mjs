@@ -10,6 +10,7 @@ import { productImpact, lookupProduct } from "./product-queries.mjs";
 const root = process.cwd();
 const modelDirectory = resolve(root, "product-model", "areas");
 const schemaPath = resolve(root, "product-model", "schema", "product-area.schema.json");
+const contractReviewLength = 1500;
 
 
 function relativePath(path) {
@@ -223,6 +224,15 @@ function checkGlobalIds(areas, collection, failures) {
 }
 
 
+function reportLongContracts(areas) {
+    const longContracts = areas.flatMap(({ capabilities }) => capabilities)
+        .filter(({ contract }) => contract.length > contractReviewLength)
+        .map(({ id, contract }) => `${id} (${contract.length})`);
+    if (longContracts.length)
+        logError(`Warning: review contracts over ${contractReviewLength} characters for repetition: ${longContracts.join(", ")}`);
+}
+
+
 async function check() {
     const schema = await readJson(schemaPath);
     const validator = new Ajv({ allErrors: true, strict: true }).compile(schema);
@@ -258,6 +268,7 @@ async function check() {
         return;
     }
 
+    reportLongContracts(areas);
     log(`Validated ${areas.length} product-model area${areas.length === 1 ? "" : "s"}.`);
 }
 

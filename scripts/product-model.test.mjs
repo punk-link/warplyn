@@ -94,6 +94,32 @@ test("impact summarizes the same owner matches as full records", async (context)
 });
 
 
+test("long contracts warn without blocking validation or changing lookup output", async (context) => {
+    const root = await fixture("example.scenario");
+    context.after(() => rm(root, { recursive: true, force: true }));
+    const path = resolve(root, "product-model/areas/example.json");
+    const model = JSON.parse(await readFile(path, "utf8"));
+    const options = { cwd: root, encoding: "utf8" };
+    for (const length of [1500, 1501]) {
+        model.capabilities[0].contract = "A".repeat(length);
+        await writeFile(path, JSON.stringify(model));
+        const generated = spawnSync(process.execPath, [checker, "generate"], options);
+        assert.equal(generated.status, 0, generated.stderr);
+        const checked = spawnSync(process.execPath, [checker, "check"], options);
+        assert.equal(checked.status, 0, checked.stderr);
+        if (length === 1500)
+            assert.equal(checked.stderr, "");
+        else
+            assert.ok(checked.stderr.includes("example.capability (1501)"));
+
+        const lookup = spawnSync(process.execPath, [checker, "lookup", "example.capability"], options);
+        assert.equal(lookup.status, 0, lookup.stderr);
+        assert.equal(lookup.stderr, "");
+        assert.deepEqual(JSON.parse(lookup.stdout)[0].capabilities, model.capabilities);
+    }
+});
+
+
 test("compact inventories link to the model and detect changes to omitted fields", async (context) => {
     const root = await fixture("example.scenario");
     context.after(() => rm(root, { recursive: true, force: true }));

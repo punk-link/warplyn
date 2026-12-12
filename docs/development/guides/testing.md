@@ -19,7 +19,7 @@ Start with the smallest check that can fail for the change. Run commands from th
 - `npm run product:impact -- <affected paths>` matches files, directories and their nested owners. Add `--full` after the separator for complete records.
 - `npm run product:lookup -- <IDs>` returns exact capability and scenario records for space-separated IDs. Shared IDs return both kinds. Unknown IDs fail the command.
 - `npm run docs:check` validates local Markdown links, named skills, source paths and npm scripts in agent instructions, skills and development docs.
-- `npm run product:check` validates canonical records, generated inventories, and product-scenario markers in workspace tests.
+- `npm run product:check` validates records, generated inventories and test markers. Contracts over 1,500 characters trigger a non-blocking review warning. Keep behavioral guarantees in contracts, examples and edge cases in scenarios, and implementation procedures in guides.
 
 ### PR comparison and final verification
 
