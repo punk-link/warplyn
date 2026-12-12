@@ -103,8 +103,9 @@ const iconButtonVariantClasses = {
 };
 
 
-export function IconButton({ label, children, className, variant = "default", round = false, ...props }: PropsWithChildren<ButtonHTMLAttributes<HTMLButtonElement> & { label: string; variant?: keyof typeof iconButtonVariantClasses; round?: boolean }>) {
+export const IconButton = forwardRef<HTMLButtonElement, PropsWithChildren<ButtonHTMLAttributes<HTMLButtonElement> & { label: string; variant?: keyof typeof iconButtonVariantClasses; round?: boolean }>>(function IconButton({ label, children, className, variant = "default", round = false, ...props }, ref) {
     return <button
+        ref={ref}
         {...props}
         className={joinClassNames(
             "inline-grid size-9 place-items-center border p-0 transition-colors active:translate-y-px focus:outline-none " +
@@ -116,7 +117,7 @@ export function IconButton({ label, children, className, variant = "default", ro
         aria-label={label}>
         {children}
     </button>;
-}
+});
 
 
 export const Field = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { state?: ControlState }>(function Field({ className, state = "default", ...props }, ref) {

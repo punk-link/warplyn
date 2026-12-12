@@ -73,7 +73,7 @@ export function AssistantMessageActions({ message,
 
     return <div className="mt-2 flex shrink-0 flex-wrap gap-1">
         {available.review && view && openView && (
-            <Button compact variant="quiet" onClick={() => openView?.(view)}>
+            <Button compact variant="secondary" onClick={() => openView?.(view)}>
                 {earlierSuggestion && view === "proposal" ? intl.formatMessage({ id: "views.earlierSuggestion" }) : getViewLabel(view, intl)}
             </Button>
         )}

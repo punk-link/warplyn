@@ -44,8 +44,8 @@ async function downloadArticle(page: Page): Promise<string> {
 
 
 async function openArticleAction(page: Page, action: string): Promise<void> {
-    await page.locator("[data-focus-area=article-header]").getByText("More Article actions", { exact: true }).click();
-    await page.getByRole("button", { name: action, exact: true }).click();
+    await page.locator("[data-focus-area=article-header]").getByRole("button", { name: "More Article actions" }).click();
+    await page.getByRole("menuitem", { name: action, exact: true }).click();
 }
 
 
@@ -102,7 +102,7 @@ test("Markdown files round trip whole Articles and saved Revisions in the browse
     await page.getByRole("alert").getByRole("button").click();
     await page.setViewportSize({ width: 900, height: 700 });
     await expect(page.getByRole("button", { name: "Expand Editorial Assistant Panel" })).toBeVisible();
-    await expect(page.locator("[data-focus-area=article-header]").getByText("More Article actions", { exact: true })).toBeInViewport();
+    await expect(page.locator("[data-focus-area=article-header]").getByRole("button", { name: "More Article actions" })).toBeInViewport();
     await expect(page.getByRole("button", { name: "Rename article: Imported café 🙂" })).toBeVisible();
     await openArticleAction(page, "Archive Article");
     const archivedPattern = /^Archived \(/;
@@ -114,7 +114,7 @@ test("Markdown files round trip whole Articles and saved Revisions in the browse
     const archivedPath = await (await archivedDownload).path();
     expect(await readFile(archivedPath!, "utf8")).toBe("# New Draft, not the saved Revision.");
     await page.getByRole("button", { name: "Collapse Article Library Panel" }).click();
-    await expect(page.locator("[data-focus-area=article-header]").getByText("More Article actions", { exact: true })).toBeInViewport();
+    await expect(page.locator("[data-focus-area=article-header]").getByRole("button", { name: "More Article actions" })).toBeInViewport();
 });
 
 

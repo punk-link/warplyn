@@ -64,7 +64,7 @@ export function WorkspaceTabBar({ view, setView, badges = {}, shortcutOverrides 
                 const badgeClassName = badgeClasses[badge?.tone ?? "default"];
                 let indicatorClassName = `ml-1.5 inline-flex rounded-control border px-1.5 py-0.5 text-micro font-semibold ${badgeClassName}`;
                 if (badge?.display === "dot")
-                    indicatorClassName = `ml-1.5 inline-block size-2 rounded-full ${dotClasses[badge.tone]}`;
+                    indicatorClassName = `ml-1.5 inline-block size-1.5 rounded-full ${dotClasses[badge.tone]}`;
 
                 return <Tab
                     key={item.id}

@@ -31,7 +31,7 @@ const loadFromFilePattern = /^Load from file/;
 
 async function runFileAction(name: string) {
     const user = userEvent.setup();
-    const actions = screen.getByText("More Article actions");
+    const actions = screen.getByRole("button", { name: "More Article actions" });
     if (!actions.closest("details")?.open)
         await user.click(actions);
 
@@ -68,7 +68,7 @@ describe("Article file actions", () => {
         expect(review.querySelector("ul ul")).toBeTruthy();
         await userEvent.click(within(review).getByRole("button", { name: "Cancel" }));
         expect(client.createArticle).not.toHaveBeenCalled();
-        await waitFor(() => expect(document.activeElement).toBe(screen.getByText("More Article actions")));
+        await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "More Article actions" })));
         await runFileAction("Load from file");
         await userEvent.click(within(await screen.findByRole("dialog", { name: "Review imported Article" })).getByRole("button", { name: "Import" }));
         await waitFor(() => expect(client.createArticle).toHaveBeenCalledWith(expect.objectContaining({ title: "Imported", content: expect.stringContaining("**bold**") })));
@@ -86,7 +86,7 @@ describe("Article file actions", () => {
         expect(within(dialog).getAllByRole("option")).toHaveLength(4);
         fireEvent(dialog, new Event("cancel", { cancelable: true }));
         expect(screen.queryByRole("dialog", { name: "Save to file…" })).toBeNull();
-        await waitFor(() => expect(document.activeElement).toBe(screen.getByText("More Article actions")));
+        await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "More Article actions" })));
         expect(HTMLAnchorElement.prototype.click).not.toHaveBeenCalled();
         vi.restoreAllMocks();
     });
@@ -134,7 +134,7 @@ describe("Article file actions", () => {
         render(<App client={createFakeClient()} />);
         await screen.findByRole("textbox", { name: "Article draft" });
         await runFileAction("Save to file");
-        await userEvent.click(screen.getByText("More Article actions"));
+        await userEvent.click(screen.getByRole("button", { name: "More Article actions" }));
         expect(screen.getByRole("button", { name: saveToFilePattern }).hasAttribute("disabled")).toBe(true);
         expect(screen.getByRole("button", { name: loadFromFilePattern }).hasAttribute("disabled")).toBe(true);
         const firstArticlePattern = /^First Article/;
@@ -174,7 +174,7 @@ describe("Article file actions", () => {
         expect(client.saveArticleRevision).not.toHaveBeenCalled();
         expect(client.createArticle).not.toHaveBeenCalled();
         expect(screen.getByText("Article saved to file")).toBeTruthy();
-        await waitFor(() => expect(document.activeElement).toBe(screen.getByText("More Article actions")));
+        await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "More Article actions" })));
     });
 
     it("imports through Article creation, retains the original Draft, and recovers both after reload", async () => {

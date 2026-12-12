@@ -73,6 +73,11 @@ export function ChevronDownIcon(props: SVGProps<SVGSVGElement>) {
 }
 
 
+export function MoreActionsIcon(props: SVGProps<SVGSVGElement>) {
+    return <Icon strokeWidth="2" {...props}><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></Icon>;
+}
+
+
 export function ChevronRightIcon(props: SVGProps<SVGSVGElement>) {
     return <Icon strokeWidth="1.8" {...props}><path d="m9 18 6-6-6-6" /></Icon>;
 }
