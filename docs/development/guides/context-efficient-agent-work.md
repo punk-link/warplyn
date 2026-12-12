@@ -10,7 +10,7 @@ For new or changed callers, test [ADR-007](../architecture/adr-007-completion-ga
 
 ## Plans and delegation
 
-Use `docs/development/plans` only for active work needing durable handoff. Group steps by capability. Name current files or symbols, design decisions, checks and expected results. Include relevant errors, accessibility, localization, diagnostics and tests. Planning alone grants no implementation authority.
+Use `docs/development/plans` only for active work needing durable handoff. Keep remaining work and unresolved checks in plans. Use Git history for completed implementation details and dated records for required acceptance evidence. Group steps by capability. Name current files or symbols, design decisions, checks and expected results. Include relevant errors, accessibility, localization, diagnostics and tests. Planning alone grants no implementation authority.
 
 Before execution, refresh stale assumptions, assignments and references against current code. Run authorized steps and checks. Verify implementation and product records before declaring a plan or ADR complete. Resolve in-scope discrepancies. Move lasting decisions into ADRs or guides and delete completed plans.
 

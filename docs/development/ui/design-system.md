@@ -24,7 +24,7 @@ Settings lists use horizontal dividers between rows and consistent vertical padd
 
 ## Accessibility
 
-For copy and locale formatting changes, follow the [internationalization guide](../guides/internationalization.md). For a release accessibility review, use the [walkthrough](../guides/accessibility-release-walkthrough.md) and its [finding routing rules](../guides/accessibility-review-routing.md).
+For copy and locale formatting changes, follow the [internationalization guide](../guides/internationalization.md). For a release accessibility review, use the [walkthrough](../guides/accessibility-release-walkthrough.md) and its [finding routing rules](../guides/accessibility-release-walkthrough.md#route-findings).
 
 - Resolve application-owned visible and accessible copy through the typed ICU catalog; never use translated text as logic or persisted values.
 - Give every focusable control a visible focus indicator, every icon-only control an accessible name, and every status a visible non-color cue.

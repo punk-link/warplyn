@@ -6,7 +6,7 @@ After submission, record the published URLs in the checklist and delete the corr
 
 ## Publication prerequisites
 
-- The workflow URL must return the guide, not a 404 or the homepage: https://warplyn.com/docs/revise-an-article-with-ai.html. It returned 404 during this audit.
+- The workflow URL must return the guide, not a 404 or the homepage: https://warplyn.com/docs/revise-an-article-with-ai.html.
 - Confirm current platform support, installer warnings, provider setup, and download links before posting.
 - The maintainer chooses the audience and authorizes publication. Submit under the maintainer's own account; do not invent personal motivations or solicit votes.
 
