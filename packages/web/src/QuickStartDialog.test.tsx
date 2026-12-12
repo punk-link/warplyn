@@ -31,7 +31,7 @@ describe("Quick start", () => {
 
         const dialog = await screen.findByRole("dialog", { name: "Welcome to Warplyn" });
         expect(showModal).toHaveBeenCalledWith();
-        expect(document.activeElement).toBe(within(dialog).getByRole("button", { name: "Add model key" }));
+        expect(document.activeElement).toBe(within(dialog).getByRole("button", { name: "Start writing" }));
         expect(within(dialog).getByRole("button", { name: "Close quick start" })).toBeTruthy();
         await user.keyboard("{Escape}");
         expect(screen.queryByRole("dialog")).toBeNull();
@@ -49,12 +49,12 @@ describe("Quick start", () => {
         const openQuickStart = screen.getByRole("button", { name: "Open quick start" });
         await user.click(openQuickStart);
         let reopenedDialog = await screen.findByRole("dialog", { name: "Welcome to Warplyn" });
-        expect(document.activeElement).toBe(within(reopenedDialog).getByRole("button", { name: "Add model key" }));
+        expect(document.activeElement).toBe(within(reopenedDialog).getByRole("button", { name: "Start writing" }));
         await user.click(within(reopenedDialog).getByRole("button", { name: "Close quick start" }));
         expect(document.activeElement).toBe(openQuickStart);
         await user.click(openQuickStart);
         reopenedDialog = await screen.findByRole("dialog", { name: "Welcome to Warplyn" });
-        await user.click(within(reopenedDialog).getByRole("button", { name: "Add model key" }));
+        await user.click(within(reopenedDialog).getByRole("button", { name: "Set up Assistant" }));
         expect(await screen.findByRole("heading", { name: "Connections" })).toBeTruthy();
         expect(client.updateArticle).not.toHaveBeenCalled();
     });
@@ -105,7 +105,7 @@ describe("Quick start", () => {
         const client = createFakeClient();
         client.getApplicationSettings = vi.fn().mockRejectedValue(new Error("service unavailable"));
         render(<App client={client} />);
-        expect(await screen.findByRole("button", { name: "Add model key" })).toBeTruthy();
+        expect(await screen.findByRole("button", { name: "Set up Assistant" })).toBeTruthy();
     });
 
     it("refreshes readiness when reopened", async () => {

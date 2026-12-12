@@ -27,6 +27,7 @@ export const articleHeaderMessages = {
     "articleHeader.focusMode": "Режим концентрации",
     "articleHeader.leaveFocusMode": "Выйти из режима концентрации",
     "articleHeader.metadata": "Контекст статьи",
+    "articleHeader.moreActions": "Другие действия со статьёй",
     "articleHeader.narrative": "Черновик текста",
     "articleHeader.rename": "Переименовать статью: {articleTitle}",
     "articleHeader.saveRevision": "Сохранить версию",

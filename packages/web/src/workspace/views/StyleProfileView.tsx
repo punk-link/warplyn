@@ -2,6 +2,7 @@ import { useEffect, useState, type ChangeEvent } from "react";
 import { defaultGeneralSettings, type ArticleRevisionSummary, type GeneralSettings, type StyleCorpus, type StyleReview } from "@skladno/shared";
 import { Banner, Button } from "../../ui/primitives.js";
 import { useIntl } from "react-intl";
+import { getDisplayLanguageName } from "../../i18n/display-language-name.js";
 import type { MessageId } from "../../i18n/messages.js";
 import { StyleProfileDialogs } from "./StyleProfileDialogs.js";
 import { StyleProfileInsights } from "./StyleProfileInsights.js";
@@ -279,7 +280,9 @@ function TypographyReviewStatus({ findings, currentVersion }: { findings: StyleR
         <div className="mb-4 space-y-2 text-xs text-muted" role="status">
             {typography.capture && (
                 <p>{intl.formatMessage({ id: "typography.reviewLanguage" }, {
-                    language: typography.capture.language ?? intl.formatMessage({ id: "typography.unknownLanguage" }),
+                    language: typography.capture.language
+                        ? getDisplayLanguageName(typography.capture.language, intl.locale)
+                        : intl.formatMessage({ id: "typography.unknownLanguage" }),
                 })}
                 </p>
             )}

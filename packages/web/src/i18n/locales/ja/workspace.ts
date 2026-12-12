@@ -12,7 +12,7 @@ export const workspaceMessages = {
     "workspace.badges.overLimit": "上限超過",
     "workspace.badges.ready": "準備完了",
     "workspace.badges.review": "要確認",
-    "workspace.badges.stale": "古い結果",
+    "workspace.badges.stale": "最新ではありません",
     "workspace.createArticleFailed": "記事を作成できませんでした。もう一度お試しください。",
     "workspace.createTranslationFailed": "翻訳記事を作成できませんでした。原文の記事は変更されていません。もう一度お試しください。",
     "workspace.deleteArticleFailed": "記事を削除できませんでした。引き続き利用できます。もう一度お試しください。",

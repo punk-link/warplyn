@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useScrollbarActivity } from "../../../ui/use-scrollbar-activity.js";
 import { getSkillPresentation } from "../../../i18n/skill-presentation.js";
 import { useIntl } from "react-intl";
 import type { AssistantMessage, AssistantSkillSummary, FactCheckClaimPreview, GeneralSettings } from "@skladno/shared";
@@ -46,6 +47,7 @@ export function AssistantTimeline({ data, actions }: { data: AssistantTimelineDa
     const { state, factCheckClaims, collapsed, assistantMessages, streamedMessage, authorSkills = [] } = data;
     const intl = useIntl();
     const timeline = useRef<HTMLDivElement>(null);
+    const showScrollbar = useScrollbarActivity();
     const followStream = useRef(true);
     const [atEnd, setAtEnd] = useState(true);
     const previousState = useRef(state);
@@ -147,10 +149,11 @@ export function AssistantTimeline({ data, actions }: { data: AssistantTimelineDa
             ref={timeline}
             data-focus-area-entry
             tabIndex={0}
-            onScroll={trackScroll}
-            className={("h-full select-text cursor-default flex flex-col gap-2 overflow-y-auto px-4 py-4 [scrollbar-color:var(--color-border-strong)_transparent] " +
-                "[scrollbar-width:thin] [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb]:rounded-full " +
-                "[&::-webkit-scrollbar-thumb]:bg-border-strong")}
+            onScroll={(event) => {
+                trackScroll();
+                showScrollbar(event);
+            }}
+            className="workspace-scroll h-full select-text cursor-default flex flex-col gap-2 overflow-y-auto px-4 py-4"
             aria-label={intl.formatMessage({ id: "assistant.response.conversation" })}
             aria-live="polite">
             <AssistantTimelineMessages
@@ -287,7 +290,7 @@ function AssistantTimelineStatus({ data, actions, activityTrail }: {
                 <div>
                     <p>{message}</p>
                     {hasUnavailableAiConnection && openSettings ? (
-                        <Button className="mt-2" variant="secondary" onClick={openSettings}>
+                        <Button className="mt-2" variant="contextual" onClick={openSettings}>
                             {intl.formatMessage({ id: "assistant.openSettings" })}
                         </Button>
                     ) : null}

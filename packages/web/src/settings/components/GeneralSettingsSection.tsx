@@ -78,6 +78,20 @@ export function GeneralSettingsSection({ general, save, applyTheme, telemetry }:
                     <span>{intl.formatMessage({ id: general.animationsEnabled ? "settings.on" : "settings.off" })}</span>
                 </button>
             </SettingRow>
+            <SettingRow headingLevel={3} label={intl.formatMessage({ id: "settings.proposalDiffStripes" })}
+                hint={intl.formatMessage({ id: "settings.proposalDiffStripesHint" })}>
+                <button
+                    type="button"
+                    role="switch"
+                    aria-checked={general.showProposalDiffStripes}
+                    aria-label={intl.formatMessage({ id: "settings.proposalDiffStripes" })}
+                    className={("group inline-flex min-h-9 appearance-none items-center gap-2 border-0 bg-transparent " +
+                        "px-0 py-1 text-xs font-semibold text-ink hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand")}
+                    onClick={() => void save({ ...general, showProposalDiffStripes: !general.showProposalDiffStripes })}>
+                    <SwitchIndicator checked={general.showProposalDiffStripes} />
+                    <span>{intl.formatMessage({ id: general.showProposalDiffStripes ? "settings.on" : "settings.off" })}</span>
+                </button>
+            </SettingRow>
         </section>
         <section className="mt-6 pt-6" aria-labelledby="settings-date-and-time">
             <h2 id="settings-date-and-time" className="text-base font-semibold">{intl.formatMessage({ id: "settings.dateAndTime" })}</h2>

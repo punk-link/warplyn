@@ -94,7 +94,6 @@ export function ScopedTypographyPanel({ data, actions }: {
         </label>
         <p id={languageHelpId} className="text-xs text-muted">{intl.formatMessage({ id: "typography.languageHint" })}</p>
         {!articleLanguage && <p role="status">{intl.formatMessage({ id: "typography.missingLanguage" })}</p>}
-        {articleLanguage && <p className="text-xs text-muted">{intl.formatMessage({ id: "typography.effectiveLanguage" }, { language: articleLanguage })}</p>}
         <label className="field-label">
             {intl.formatMessage({ id: "typography.scope" })}
             <Select value={scope} disabled={saving} onChange={(event) => activate(event.target.value, language)}>
@@ -105,7 +104,7 @@ export function ScopedTypographyPanel({ data, actions }: {
         {loadFailed && (
             <Banner tone="error" role="alert">
                 {intl.formatMessage({ id: "typography.loadFailed" })}
-                <Button onClick={() => setLoadAttempt((attempt) => attempt + 1)}>
+                <Button variant="contextual" onClick={() => setLoadAttempt((attempt) => attempt + 1)}>
                     {intl.formatMessage({ id: "typography.retryLoad" })}
                 </Button>
             </Banner>

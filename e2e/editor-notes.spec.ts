@@ -130,7 +130,8 @@ test("notes use quiet footnotes, persist, guide selection requests, and stay out
     expect(copied).not.toContain("Use ledger");
     expect(copied).not.toContain("Keep this private");
     const downloading = page.waitForEvent("download");
-    await page.locator("[data-focus-area=article-header]").getByRole("button", { name: "Save to file" }).click();
+    await page.locator("[data-focus-area=article-header]").getByRole("button", { name: "More Article actions" }).click();
+    await page.getByRole("menuitem", { name: "Save to file…", exact: true }).click();
     await page.getByRole("dialog", { name: "Save to file…" }).getByRole("button", { name: "Download" }).click();
     const downloadPath = await (await downloading).path();
     expect(downloadPath).toBeTruthy();

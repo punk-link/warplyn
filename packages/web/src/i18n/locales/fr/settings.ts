@@ -25,7 +25,7 @@ export const settingsMessages = {
         "nimations de votre appareil reste respecté."
     ),
     "settings.apiKey": "Clé API",
-    "settings.apiKeyHint": "Collez la clé de votre fournisseur d’IA.",
+    "settings.apiKeyHint": "Collez la clé de votre fournisseur d’IA, actualisez les modèles, puis choisissez un modèle par défaut.",
     "settings.apiKeyPlaceholder": "Collez votre clé API",
     "settings.appModel": "Modèle de l’application",
     "settings.appModelHint": (
@@ -171,6 +171,8 @@ export const settingsMessages = {
     "settings.provider.opencode": "OpenCode Zen",
     "settings.provider.xai": "xAI Grok",
     "settings.providerHint": "Choisissez le service qui a émis cette clé API.",
+    "settings.proposalDiffStripes": "Modifications proposées hachurées",
+    "settings.proposalDiffStripesHint": "Utilise des motifs diagonaux pour distinguer le texte original du texte proposé.",
     "settings.providerLimitations": (
         "Les opérations éditoriales disponibles dépendent du modèle choisi. La vérification des faits avec so" +
         "urces, les sorties structurées et les réglages du raisonnement peuvent être indisponibles."

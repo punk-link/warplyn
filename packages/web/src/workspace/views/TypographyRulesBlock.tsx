@@ -130,7 +130,7 @@ export function TypographyRulesBlock({ rules = emptyRules, save, check, busy = f
                         {intl.formatMessage({ id: "typography.save" })}
                     </Button>
                     <Button
-                        variant="secondary"
+                        variant="quiet"
                         disabled={pending || checkDisabled || dirty || !rules.some((rule) => rule.definition.kind !== "contextual")}
                         onClick={() => void check()}
                     >

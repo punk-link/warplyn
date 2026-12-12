@@ -12,7 +12,7 @@ export const workspaceMessages = {
     "workspace.badges.overLimit": "超过上限",
     "workspace.badges.ready": "已就绪",
     "workspace.badges.review": "待审核",
-    "workspace.badges.stale": "已过期",
+    "workspace.badges.stale": "已过时",
     "workspace.createArticleFailed": "无法创建文章。请重试。",
     "workspace.createTranslationFailed": "无法创建翻译文章。原文未更改。请重试。",
     "workspace.deleteArticleFailed": "无法删除文章。文章仍可用。请重试。",

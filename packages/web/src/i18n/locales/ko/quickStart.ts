@@ -2,7 +2,7 @@ import type { MessageId } from "../../messages.js";
 
 
 export const quickStartMessages = {
-    "quickStart.addModelKey": "모델 키 추가",
+    "quickStart.addModelKey": "Assistant 설정",
     "quickStart.assistant.description": "오른쪽 패널에서 편집, 검토, 번역, 팩트 체크를 요청하세요. AI의 변경 사항은 수락하기 전까지 제안으로 남으며, 검토 의견은 참고용입니다.",
     "quickStart.assistant.title": "도우미에게 요청하세요.",
     "quickStart.close": "시작 가이드 닫기",

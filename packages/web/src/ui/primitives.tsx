@@ -69,6 +69,8 @@ const buttonVariantClasses = {
     primary: "border-transparent bg-brand text-on-brand hover:bg-brand-hover",
     secondary: "border-border bg-surface-raised text-brand hover:border-brand/45 hover:bg-brand-soft",
     quiet: "border-transparent bg-transparent text-muted hover:bg-brand-soft hover:text-brand",
+    contextual: "border-current bg-transparent text-inherit hover:bg-current/10",
+    "contextual-quiet": "border-transparent bg-transparent text-inherit hover:bg-current/10",
     danger: "border-danger bg-danger text-on-brand hover:bg-danger/90",
 } as const;
 
@@ -99,12 +101,18 @@ const iconButtonVariantClasses = {
     quiet: `${buttonVariantClasses.quiet} aria-pressed:bg-brand-soft aria-pressed:text-brand`,
     danger: buttonVariantClasses.danger,
     "danger-quiet": "border-transparent text-muted hover:bg-danger-soft hover:text-danger",
+    contextual: buttonVariantClasses["contextual-quiet"],
     toolbar: "border-transparent text-brand hover:bg-brand-soft aria-pressed:border-brand aria-pressed:bg-brand-soft aria-pressed:shadow-raised",
 };
 
 
-export function IconButton({ label, children, className, variant = "default", round = false, ...props }: PropsWithChildren<ButtonHTMLAttributes<HTMLButtonElement> & { label: string; variant?: keyof typeof iconButtonVariantClasses; round?: boolean }>) {
+export const IconButton = forwardRef<HTMLButtonElement, PropsWithChildren<ButtonHTMLAttributes<HTMLButtonElement> & {
+    label: string;
+    variant?: keyof typeof iconButtonVariantClasses;
+    round?: boolean;
+}>>(function IconButton({ label, children, className, variant = "default", round = false, ...props }, ref) {
     return <button
+        ref={ref}
         {...props}
         className={joinClassNames(
             "inline-grid size-9 place-items-center border p-0 transition-colors active:translate-y-px focus:outline-none " +
@@ -116,7 +124,7 @@ export function IconButton({ label, children, className, variant = "default", ro
         aria-label={label}>
         {children}
     </button>;
-}
+});
 
 
 export const Field = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { state?: ControlState }>(function Field({ className, state = "default", ...props }, ref) {
@@ -125,7 +133,7 @@ export const Field = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
         {...props}
         className={joinClassNames(
             "min-h-10 w-full rounded-control border border-border bg-surface-raised px-3 py-2 text-sm font-normal " +
-                "leading-5 text-ink placeholder:text-ink/45",
+                "leading-5 text-ink placeholder:text-muted",
             controlStateClasses[state],
             className,
         )} />;
@@ -143,7 +151,7 @@ export function TextareaField({ className, state = "default", variant = "default
                 ? "block w-full resize-none border-0 bg-transparent p-0 [field-sizing:content] [font:inherit] text-inherit " +
                     "focus:outline-none"
                 : "min-h-10 w-full rounded-control border border-border bg-surface-raised px-3 py-2 text-sm font-normal " +
-                    "leading-5 text-ink placeholder:text-ink/45",
+                    "leading-5 text-ink placeholder:text-muted",
             controlStateClasses[state],
             className,
         )} />;
@@ -275,22 +283,34 @@ export function Tooltip({ children, content }: { children: ReactNode; content: s
 }
 
 
-export function Diff({ removed, added, layout = "stacked", state = "pending" }: { removed?: ReactNode; added?: ReactNode; layout?: "stacked" | "columns"; state?: "pending" | "accepted" | "rejected" }) {
+export function Diff({ removed, added, layout = "stacked", state = "pending", stripes = false }: {
+    removed?: ReactNode;
+    added?: ReactNode;
+    layout?: "stacked" | "columns";
+    state?: "pending" | "accepted" | "rejected";
+    stripes?: boolean;
+}) {
     const intl = useIntl();
     const removedContent = removed ?? <span className="italic text-muted">{intl.formatMessage({ id: "ui.noOriginal" })}</span>;
     const addedContent = added ?? <span className="italic text-muted">{intl.formatMessage({ id: "ui.noProposed" })}</span>;
 
     return (
-        <div className={joinClassNames("grid gap-3 rounded-panel border border-border bg-canvas p-3", layout === "columns" ? "md:grid-cols-2" : undefined)} aria-label={intl.formatMessage({ id: "ui.proposedChange" })}>
-            <del className={joinClassNames(("block min-w-0 whitespace-pre-wrap rounded-control border-l-4 border-danger " +
-                "bg-[repeating-linear-gradient(-45deg,var(--color-diff-removed)_0_6px,var(--color-diff-removed-stripe)_6px_12px)] " +
-                "p-4 no-underline"), state === "accepted" ? "opacity-55" : undefined)}>
+        <div
+            className={joinClassNames("grid gap-3", layout === "columns" ? "md:grid-cols-2" : undefined)}
+            aria-label={intl.formatMessage({ id: "ui.proposedChange" })}>
+            <del className={joinClassNames(
+                `block min-w-0 whitespace-pre-wrap border border-border text-ink ${stripes
+                    ? "bg-[repeating-linear-gradient(-45deg,var(--color-diff-removed)_0_6px,var(--color-diff-removed-stripe)_6px_12px)]"
+                    : "bg-diff-removed"} p-3 no-underline`,
+                state === "accepted" ? "opacity-55" : undefined)}>
                 <strong className="mb-3 block font-ui text-micro uppercase tracking-overline text-danger">{intl.formatMessage({ id: "ui.original" })}</strong>
                 {removedContent}
             </del>
-            <ins className={joinClassNames(("block min-w-0 whitespace-pre-wrap rounded-control border-l-4 border-success " +
-                "bg-[repeating-linear-gradient(-45deg,var(--color-diff-added)_0_6px,var(--color-diff-added-stripe)_6px_12px)] " +
-                "p-4 no-underline"), state === "rejected" ? "opacity-55" : undefined)}>
+            <ins className={joinClassNames(
+                `block min-w-0 whitespace-pre-wrap border border-border text-ink ${stripes
+                    ? "bg-[repeating-linear-gradient(-45deg,var(--color-diff-added)_0_6px,var(--color-diff-added-stripe)_6px_12px)]"
+                    : "bg-diff-added"} p-3 no-underline`,
+                state === "rejected" ? "opacity-55" : undefined)}>
                 <strong className="mb-3 block font-ui text-micro uppercase tracking-overline text-success">{intl.formatMessage({ id: "ui.proposed" })}</strong>
                 {addedContent}
             </ins>

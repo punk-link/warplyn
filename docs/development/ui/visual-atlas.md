@@ -8,7 +8,7 @@ This atlas maps visual roles to Tailwind utilities and semantic tokens. `package
 | --- | --- | --- |
 | Product UI | `font-ui` | Navigation, controls, metadata, headings, panels, dialogs, and status text |
 | Article content | `font-editor` | Article editing and article-length reading or review content |
-| Article title | `font-ui text-xl leading-7 font-semibold tracking-tight` | Current Article title |
+| Article title | `font-ui text-base font-medium` | Current Article title in the quiet, editor-colored header |
 | Article body | `font-editor text-xl leading-8` | Draft text and Article previews |
 | Panel title | `font-ui text-base leading-6 font-semibold` | Assistant and Workspace View titles |
 | Introductory copy | `font-ui text-base leading-8 text-muted` | Quiet explanatory copy |
@@ -45,18 +45,20 @@ Opacity-derived text color is reserved for established placeholder treatment. St
 | --- | --- | --- |
 | `canvas` | `bg-canvas` | Outermost application canvas |
 | `surface` | `bg-surface` | Supporting panels and quiet regions |
-| `surface-supporting` | `bg-surface-supporting` | Elevated Library, Assistant, and Settings Navigation panels |
+| `surface-supporting` | `bg-surface-supporting` | Library and Settings Navigation panels |
 | `surface-raised` | `bg-surface-raised` | Fields, menus, dialogs, and cards |
 | `editor-surface` | `bg-editor-surface` | Article writing and revision preview surfaces |
+| `assistant-surface` | `bg-assistant-surface` | Assistant panel and composer, matching the Article surface in both appearances |
 | `border` | `border-border` | Default separators and outlines |
 | `border-strong` | `border-border-strong` | Stronger structural separation |
 | `brand` | `text-brand`, `bg-brand`, `border-brand` | Primary actions, selection, identity, and links |
 | `brand-hover` | `bg-brand-hover` | Solid-action hover |
 | `brand-soft` | `bg-brand-soft` | Selected navigation and quiet hover |
 | `focus` | `outline-focus` | Keyboard focus |
+| `workspace-scrollbar` | CSS scrollbar color | Quiet Article and Assistant scroll thumbs; lighter in light appearance, strong-border color in dark appearance |
 | `status-glow` | `shadow-status-glow` | Active work indicators |
 
-Article body text uses `text-editor-ink`. In the dark theme it is softer and more neutral than the general UI ink so long-form reading stays legible without making every interface label brighter.
+Article body text uses `text-editor-ink`. The dark theme pairs near-white Article text with a near-black editor surface for approximately 17.6:1 contrast. Shell surfaces, borders, and secondary text use neutral grays; teal identifies interactions and selection, while semantic status and diff colors retain their meaning.
 
 Use each semantic status foreground with its matching `*-soft` background through `Status`, `Banner`, or the relevant control state.
 
@@ -71,7 +73,7 @@ Proposal diffs use `diff-added`, `diff-added-stripe`, `diff-removed`, and `diff-
 | Workspace Tab Bar | Workspace surface | Control label | Selected `brand` state |
 | Article Editor | `surface-raised` | Article body | Metadata |
 | Supporting Workspace Views | Workspace surface | Panel title and body | Metadata or status |
-| Editorial Assistant Panel | `surface` | Panel title and introductory copy | Body, controls, and status |
+| Editorial Assistant Panel | `assistant-surface` | Panel title and introductory copy | Body, controls, and status |
 | Article Status Bar | Inherited | Metadata | Semantic status |
 | Application Settings | `canvas` with `surface-supporting` navigation and `surface-raised` controls | Panel title and supporting copy | Controls and status |
 | Dialogs and menus | `surface-raised` | Panel title and body | Controls |

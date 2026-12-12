@@ -52,7 +52,7 @@
                 "packages/server/src/presentation/routes/settings-route.ts",
                 "packages/server/src/infrastructure/persistence/repositories/settings-repository.ts"
             ],
-            "contract": "General Settings persists an Animations preference, enabled by default, that disables interface dimming, CSS animations, and transitions when off while respecting device reduced motion. General Settings persists a System, Light, or Dark appearance preference; the shared resolver maps System to the current device appearance for visual application. It also supports the Interface locale, device-local or explicit IANA time zones, device-local date and time formatting, and explicit date and time formats. Revision History honors saved formatting while generated supporting UI text uses the Interface locale independently of Article language.",
+            "contract": "General Settings persists an Animations preference, enabled by default, that disables interface dimming, CSS animations, and transitions when off while respecting device reduced motion. It also persists a proposal diff stripes preference, off by default; Original and Proposed text retain semantic labels and precise word highlights in either style. General Settings persists a System, Light, or Dark appearance preference; the shared resolver maps System to the current device appearance for visual application. It also supports the Interface locale, device-local or explicit IANA time zones, device-local date and time formatting, and explicit date and time formats. Revision History honors saved formatting while generated supporting UI text uses the Interface locale independently of Article language.",
             "persistence": "app_settings.application-general"
         },
         {
@@ -449,7 +449,9 @@
             ],
             "event": "The application shell loads the preference or the device appearance changes while System is selected.",
             "expected": [
-                "Semantic UI tokens apply the selected appearance, and System follows the current device preference."
+                "Semantic UI tokens apply the selected appearance, and System follows the current device preference.",
+                "Dark appearance uses neutral charcoal surfaces, near-white Article text on a near-black writing surface, and teal interaction accents.",
+                "Light appearance uses white Article and Assistant surfaces, neutral gray navigation and chrome, near-black Article text, and teal interaction accents."
             ],
             "forbidden": [
                 "Changing appearance modifies Article content or saved timestamps."

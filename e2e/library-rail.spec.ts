@@ -101,7 +101,8 @@ for (const width of [1280, 760]) {
         const archivedTitlePattern = new RegExp(archivedTitle);
         const activeTitlePattern = new RegExp(activeTitle);
         await createAndNameArticle(page, archivedTitle);
-        await page.getByRole("button", { name: "Archive Article", exact: true }).click();
+        await page.getByRole("button", { name: "More Article actions" }).click();
+        await page.getByRole("menuitem", { name: "Archive Article", exact: true }).click();
         await createAndNameArticle(page, activeTitle);
         const draft = page.getByRole("textbox", { name: "Article draft" });
         const checkpoint = page.waitForResponse((response) => response.url().includes("/draft") && response.request().method() === "PUT");

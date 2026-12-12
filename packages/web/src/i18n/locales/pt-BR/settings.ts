@@ -22,7 +22,7 @@ export const settingsMessages = {
         " dispositivo ainda se aplicam."
     ),
     "settings.apiKey": "Chave de API",
-    "settings.apiKeyHint": "Cole a chave do seu provedor de IA.",
+    "settings.apiKeyHint": "Cole a chave do provedor de IA, atualize a lista de modelos e escolha um modelo padrão.",
     "settings.apiKeyPlaceholder": "Cole sua chave de API",
     "settings.appModel": "Modelo de aplicativo",
     "settings.appModelHint": "Usado para recursos do Warplyn, como resumos e títulos. Se não for definido, Warplyn usará o modelo padrão.",
@@ -162,6 +162,8 @@ export const settingsMessages = {
     "settings.provider.opencode": "OpenCode Zen",
     "settings.provider.xai": "xAI Grok",
     "settings.providerHint": "Escolha o serviço que emitiu esta chave de API.",
+    "settings.proposalDiffStripes": "Alterações propostas listradas",
+    "settings.proposalDiffStripesHint": "Use padrões diagonais para distinguir o texto original do proposto.",
     "settings.providerLimitations": (
         "As Operações Editoriais disponíveis dependem do modelo selecionado. A verificação de fatos originado" +
         "s, os resultados estruturados e os controles de raciocínio podem estar indisponíveis."

@@ -100,7 +100,7 @@ export function AiConnectionsSection(props: Pick<AiSettingsSectionProps, "settin
                                         { id: connection.active === false ? "settings.activateConnectionShort" : "settings.deactivateConnectionShort" }
                                     )}
                                 </Button>
-                                <Button compact variant="danger" onClick={() => props.onRequestConnectionRemoval(connection)}>
+                                <Button compact variant="quiet" onClick={() => props.onRequestConnectionRemoval(connection)}>
                                     {intl.formatMessage({ id: "settings.removeConnectionShort" })}
                                 </Button>
                             </div>

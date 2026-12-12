@@ -43,7 +43,7 @@ it("removes interactive choices when their conversation is rejected", async () =
     expect(client.updateArticle).not.toHaveBeenCalled();
 });
 
-it("selects and applies inside the reply before its final timestamp", async () => {
+it("selects and applies inside the reply without a completion timestamp", async () => {
     const client = createFakeClient();
     vi.mocked(client.updateArticle).mockResolvedValue(createArticleFixture("one", "Chat title"));
     renderLocalized(<NotificationProvider><Harness client={client} /></NotificationProvider>);
@@ -51,8 +51,7 @@ it("selects and applies inside the reply before its final timestamp", async () =
     const use = screen.getByRole("button", { name: "Use selected" });
     expect(use.hasAttribute("disabled")).toBe(true);
     expect(screen.getAllByText("Chat title")).toHaveLength(1);
-    const time = use.closest("article")?.querySelector("time");
-    expect(time && (use.compareDocumentPosition(time) & Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy();
+    expect(use.closest("article")?.querySelector("time")).toBeNull();
     fireEvent.click(radio);
     expect(client.updateArticle).not.toHaveBeenCalled();
     fireEvent.click(use);

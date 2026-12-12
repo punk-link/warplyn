@@ -20,20 +20,22 @@ describe("WorkspaceTabBar", () => {
             <WorkspaceTabBar view="write" setView={setView} badges={{
                 proposal: { label: "Review", accessibleLabel: "Review", tone: "default" },
                 "fact-check": { label: "2", accessibleLabel: "2 findings", tone: "default" },
-                translations: { label: "Stale", accessibleLabel: "Stale", tone: "warning" },
+                translations: { label: "Out of date", accessibleLabel: "Out of date", tone: "warning", display: "dot" },
             }} />
         </IntlProvider>);
 
         const write = screen.getByRole("tab", { name: getMessage("workspace.tabs.write") });
         const factCheck = screen.getByRole("tab", { name: `${getMessage("workspace.tabs.factCheck")}: 2 findings` });
-        const translations = screen.getByRole("tab", { name: `${getMessage("workspace.tabs.translations")}: Stale` });
+        const translations = screen.getByRole("tab", { name: `${getMessage("workspace.tabs.translations")}: Out of date` });
 
         expect(write.getAttribute("aria-selected")).toBe("true");
         const proposalTabName = /Proposals/;
         expect(screen.queryByRole("tab", { name: proposalTabName })).toBeNull();
         expect(factCheck.textContent).toContain("2");
-        expect(translations.textContent).not.toContain("Stale");
-        expect(translations.querySelector(".bg-warning.motion-safe\\:animate-pulse")).not.toBeNull();
+        expect(translations.textContent).not.toContain("Out of date");
+        expect(translations.querySelector(".bg-warning.motion-safe\\:animate-pulse")).toBeNull();
+        const staleIndicator = translations.querySelector('[aria-hidden="true"]');
+        expect(staleIndicator?.classList.contains("bg-warning/70")).toBe(true);
         expect(screen.getByRole("tab", { name: getMessage("workspace.tabs.revisions") }).textContent).toBe(getMessage("workspace.tabs.revisions"));
 
         write.focus();
@@ -50,7 +52,7 @@ describe("WorkspaceTabBar", () => {
 
         render(<IntlProvider locale="en" messages={messages}>
             <WorkspaceTabBar view="fact-check" setView={setView} badges={{
-                proposal: { label: "Stale", accessibleLabel: "Stale", tone: "warning" },
+                proposal: { label: "Out of date", accessibleLabel: "Out of date", tone: "warning", display: "dot" },
                 "fact-check": { label: "1", accessibleLabel: "1 finding", tone: "default" },
                 translations: { label: "Ready", accessibleLabel: "Ready", tone: "default" },
             }} />

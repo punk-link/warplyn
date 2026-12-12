@@ -6,8 +6,8 @@ import { presentProposalReview } from "./proposal-review-presentation.js";
 import { ProposalChangeDiff } from "./ProposalChangeDiff.js";
 
 
-export function ProposalFallbackDiff({ review, reliable, stale, displayMode, highlight }: {
-    review: TextProposal; reliable: boolean; stale: boolean; displayMode: "side-by-side" | "stacked"; highlight: boolean;
+export function ProposalFallbackDiff({ review, reliable, stale, displayMode, highlight, stripes }: {
+    review: TextProposal; reliable: boolean; stale: boolean; displayMode: "side-by-side" | "stacked"; highlight: boolean; stripes: boolean;
 }) {
     const intl = useIntl();
     if (reliable && !stale)
@@ -19,7 +19,8 @@ export function ProposalFallbackDiff({ review, reliable, stale, displayMode, hig
             original={review.baseContent}
             proposed={review.proposedContent}
             layout={displayMode === "side-by-side" ? "columns" : "stacked"}
-            highlight={highlight} />
+            highlight={highlight}
+            stripes={stripes} />
     </div>;
 }
 
@@ -31,13 +32,14 @@ export function ProposalWarnings({ warnings, dismissed, dismiss }: {
     if (!warnings.length || dismissed)
         return null;
 
-    return <div className="relative mb-4">
+    return <div className="relative mb-4 text-warning">
         <Status label={intl.formatMessage({ id: "views.preservationWarnings" })} tone="warning">
             <ul className="mt-1 list-disc pl-4 pr-8">
                 {warnings.map((warning) => <li key={warning}>{intl.formatMessage({ id: `views.warning.${warning}` as never })}</li>)}
             </ul>
         </Status>
         <IconButton
+            variant="contextual"
             className="absolute right-2 top-2"
             label={intl.formatMessage({ id: "views.dismissPreservationWarnings" })}
             onClick={dismiss}>

@@ -28,6 +28,7 @@ export const articleHeaderMessages = {
     "articleHeader.focusMode": "Fokusmodus",
     "articleHeader.leaveFocusMode": "Fokusmodus verlassen",
     "articleHeader.metadata": "Artikelkontext",
+    "articleHeader.moreActions": "Weitere Artikelaktionen",
     "articleHeader.narrative": "Erzählentwurf",
     "articleHeader.rename": "Artikel umbenennen: {articleTitle}",
     "articleHeader.saveRevision": "Fassung speichern",

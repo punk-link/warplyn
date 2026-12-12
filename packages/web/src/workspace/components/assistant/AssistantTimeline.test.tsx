@@ -57,10 +57,11 @@ describe("AssistantTimeline", () => {
             <RenderAssistantTimeline data={{ ...data, hasProposal: false }} actions={actions} />
         </IntlProvider>);
         expect(within(view.container).queryByRole("button", { name: "Review Proposal" })).toBeNull();
-        expect(within(view.container).getByText("Completed")).toBeTruthy();
+        expect(within(view.container).getByText("Proposal prepared")).toBeTruthy();
+        expect(within(view.container).queryByText("Completed")).toBeNull();
     });
 
-    it("keeps completion metadata after the activity trail inside the response", () => {
+    it("keeps successful completion receipts out of the response", () => {
         const timestamp = "2026-01-01T00:00:00.000Z";
         const view = render(<IntlProvider locale="en" messages={messages}>
             <RenderAssistantTimeline data={{
@@ -73,8 +74,8 @@ describe("AssistantTimeline", () => {
         const trail = screen.getByText("Proposal ready to review").closest("[role='status']")!;
         const response = trail.closest("article")!;
         expect(response).toBeTruthy();
-        expect(response.lastElementChild?.textContent).toContain("Completed");
-        expect(response.lastElementChild?.contains(trail)).toBe(false);
+        expect(response.textContent).not.toContain("Completed");
+        expect(response.querySelector("time")).toBeNull();
         view.unmount();
     });
 

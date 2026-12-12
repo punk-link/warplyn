@@ -12,13 +12,14 @@ function HighlightedText({ parts, tone }: { parts: ReturnType<typeof renderHighl
 }
 
 
-export function ProposalChangeDiff({ original, proposed, layout, decision = "pending", highlight, editing }: {
+export function ProposalChangeDiff({ original, proposed, layout, decision = "pending", highlight, editing, stripes = false }: {
     original: string;
     proposed: string;
     layout: "columns" | "stacked";
     decision?: ProposalDecision;
     highlight: boolean;
     editing?: { index: number; disabled: boolean; setText: (text: string) => void };
+    stripes?: boolean;
 }) {
     const intl = useIntl();
     const highlights = useMemo(() => highlight ? renderHighlightedText(original, proposed) : undefined, [highlight, original, proposed]);
@@ -46,6 +47,7 @@ export function ProposalChangeDiff({ original, proposed, layout, decision = "pen
     return <Diff
         layout={layout}
         state={decision}
+        stripes={stripes}
         removed={highlights ? <HighlightedText parts={highlights.original} tone="removed" /> : original}
         added={added} />;
 }

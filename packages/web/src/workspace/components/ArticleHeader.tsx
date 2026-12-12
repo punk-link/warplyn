@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { type Article, type KeyBindingOverrides, type UpdateArticleInput } from "@skladno/shared";
 import { Badge, Button, Dialog, Field, IconButton } from "../../ui/primitives.js";
-import { ArchiveIcon, DeleteIcon, FocusIcon, LeaveFocusIcon, SaveIcon, SaveFileIcon, LoadFileIcon } from "../../ui/icons.js";
+import { FocusIcon, LeaveFocusIcon, MoreActionsIcon, SaveIcon } from "../../ui/icons.js";
 import type { ArticleFilesState } from "../state/article-files-state.js";
 import { useIntl } from "react-intl";
 import type { Notifications } from "../../notifications/notifications.js";
 import { getShortcutHint } from "../../key-bindings/shortcut-hint.js";
 import { KEY_BINDING_COMMAND } from "@skladno/shared";
+import { useArticleActionsMenu } from "./use-article-actions-menu.js";
 
 
 export function ArticleHeader(props: {
@@ -36,7 +38,8 @@ function LocalizedArticleHeader({ article, secondaryAction, updateArticle, save,
     const displayTitle = article.title.trim() || intl.formatMessage({ id: "article.defaultTitle" });
     const [editingTitle, setEditingTitle] = useState(false);
     const [deleteConfirmationOpen, setDeleteConfirmationOpen] = useState(false);
-    const [fileFocusTarget, setFileFocusTarget] = useState<HTMLButtonElement>();
+    const { moreActions, moreActionsMenu, moreActionsOpen, setMoreActionsOpen, moreActionsPosition, closeMoreActions } = useArticleActionsMenu();
+    const [fileFocusTarget, setFileFocusTarget] = useState<HTMLElement>();
     const renameTimer = useRef<ReturnType<typeof setTimeout>>();
     const pendingTitle = useRef<string>();
     const selectedArticleId = useRef(article.id);
@@ -130,10 +133,10 @@ function LocalizedArticleHeader({ article, secondaryAction, updateArticle, save,
     return <header
         data-focus-area="article-header"
         onKeyDown={handleHeaderKeyDown}
-        className="border-b border-border bg-surface"
+        className="bg-editor-surface"
         aria-label={intl.formatMessage({ id: "articleHeader.metadata" })}>
         <div className="flex min-h-12 items-center gap-2 overflow-x-auto px-4 py-1.5">
-            <h1 className="min-w-0 flex-1 text-xl font-semibold tracking-tight">
+            <h1 className="min-w-0 flex-1 text-base font-medium">
                 {editingTitle
                     ? (
                         <Field
@@ -178,49 +181,91 @@ function LocalizedArticleHeader({ article, secondaryAction, updateArticle, save,
                     onClick={() => void save().catch(() => undefined)}>
                     <SaveIcon className="size-4" />
                 </IconButton>
-                {files && <>
-                    <IconButton
-                        variant="quiet"
-                        label={intl.formatMessage({ id: "articleFiles.save" })}
-                        title={intl.formatMessage({ id: "articleFiles.menuSave" })}
-                        disabled={files.pending}
-                        onClick={(event) => {
-                            const trigger = event.currentTarget;
-                            void files.saveArticle().then(() => setFileFocusTarget(trigger));
-                        }}>
-                        <SaveFileIcon className="size-4" />
-                    </IconButton>
-                    <IconButton
-                        variant="quiet"
-                        label={intl.formatMessage({ id: "articleFiles.load" })}
-                        title={intl.formatMessage({ id: "articleFiles.menuLoad" })}
-                        disabled={files.pending}
-                        onClick={(event) => {
-                            const trigger = event.currentTarget;
-                            void files.loadArticle().then((loaded) => {
-                                if (!loaded)
-                                    setFileFocusTarget(trigger);
-                            });
-                        }}>
-                        <LoadFileIcon className="size-4" />
-                    </IconButton>
-                </>}
-                <span aria-hidden="true" className="h-5 border-l border-border" />
                 <IconButton
+                    ref={moreActions}
                     variant="quiet"
-                    label={intl.formatMessage({ id: article.archived ? "articleHeader.unarchiveArticle" : "articleHeader.archiveArticle" })}
-                    title={intl.formatMessage({ id: article.archived ? "articleHeader.unarchiveArticle" : "articleHeader.archiveArticle" })}
-                    onClick={() => void archive()}>
-                    <ArchiveIcon className="size-4" />
+                    label={intl.formatMessage({ id: "articleHeader.moreActions" })}
+                    title={intl.formatMessage({ id: "articleHeader.moreActions" })}
+                    aria-haspopup="menu"
+                    aria-expanded={moreActionsOpen}
+                    onClick={() => setMoreActionsOpen((open) => !open)}>
+                    <MoreActionsIcon className="size-4" />
                 </IconButton>
-                <IconButton
-                    variant="danger-quiet"
-                    label={intl.formatMessage({ id: "articleHeader.deleteArticle" })}
-                    title={intl.formatMessage({ id: "articleHeader.deleteArticle" })}
-                    onClick={() => setDeleteConfirmationOpen(true)}>
-                    <DeleteIcon className="size-4" />
-                </IconButton>
-                <span aria-hidden="true" className="h-5 border-l border-border" />
+                {moreActionsOpen && createPortal(<div
+                    ref={moreActionsMenu}
+                    style={moreActionsPosition}
+                    role="menu"
+                    aria-label={intl.formatMessage({ id: "articleHeader.moreActions" })}
+                    className="fixed z-50 grid min-w-44 gap-1 rounded-panel border border-border bg-surface-raised p-1 shadow-raised"
+                    onKeyDown={(event) => {
+                        const items = [...event.currentTarget.querySelectorAll<HTMLButtonElement>("[role=menuitem]:not(:disabled)")];
+                        const index = items.indexOf(document.activeElement as HTMLButtonElement);
+                        if (event.key === "Tab")
+                            closeMoreActions(false);
+
+                        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                            event.preventDefault();
+                            items[(index + (event.key === "ArrowDown" ? 1 : items.length - 1)) % items.length]?.focus();
+                        }
+
+                        if (event.key === "Home" || event.key === "End") {
+                            event.preventDefault();
+                            items[event.key === "Home" ? 0 : items.length - 1]?.focus();
+                        }
+                    }}>
+                    {files && <>
+                        <Button
+                            compact
+                            variant="quiet"
+                            className="w-full justify-start"
+                            role="menuitem"
+                            disabled={files.pending}
+                            onClick={() => {
+                                closeMoreActions();
+                                void files.saveArticle().then(() => setFileFocusTarget(moreActions.current ?? undefined));
+                            }}>
+                            {intl.formatMessage({ id: "articleFiles.menuSave" })}
+                        </Button>
+                        <Button
+                            compact
+                            variant="quiet"
+                            className="w-full justify-start"
+                            role="menuitem"
+                            disabled={files.pending}
+                            onClick={() => {
+                                closeMoreActions();
+                                void files.loadArticle().then((loaded) => {
+                                    if (!loaded)
+                                        setFileFocusTarget(moreActions.current ?? undefined);
+                                });
+                            }}>
+                            {intl.formatMessage({ id: "articleFiles.menuLoad" })}
+                        </Button>
+                        <div role="separator" aria-orientation="horizontal" className="mx-2 border-t border-border" />
+                    </>}
+                    <Button
+                        compact
+                        variant="quiet"
+                        className="w-full justify-start"
+                        role="menuitem"
+                        onClick={() => {
+                            closeMoreActions();
+                            void archive();
+                        }}>
+                        {intl.formatMessage({ id: article.archived ? "articleHeader.unarchiveArticle" : "articleHeader.archiveArticle" })}
+                    </Button>
+                    <Button
+                        compact
+                        variant="quiet"
+                        className="w-full justify-start"
+                        role="menuitem"
+                        onClick={() => {
+                            closeMoreActions();
+                            setDeleteConfirmationOpen(true);
+                        }}>
+                        {intl.formatMessage({ id: "articleHeader.deleteArticle" })}
+                    </Button>
+                </div>, document.body)}
                 <IconButton
                     variant="quiet"
                     label={intl.formatMessage({ id: focusMode ? "articleHeader.leaveFocusMode" : "articleHeader.focusMode" })}

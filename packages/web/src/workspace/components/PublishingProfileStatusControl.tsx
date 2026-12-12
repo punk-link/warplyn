@@ -26,7 +26,7 @@ export function PublishingProfileStatusControl({ length, profile, customProfiles
         <button
             ref={trigger}
             className={[
-                "inline-flex h-6 items-center gap-1 border-x border-border px-1.5 hover:bg-brand-soft ",
+                "inline-flex h-6 items-center gap-1 rounded-control px-1.5 hover:bg-brand-soft ",
                 "hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ",
                 toneClasses[tone],
             ].join("")}

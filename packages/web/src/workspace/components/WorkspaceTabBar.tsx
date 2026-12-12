@@ -1,6 +1,6 @@
 import type { KeyboardEvent, ReactNode } from "react";
 import type { KeyBindingOverrides } from "@skladno/shared";
-import { ActivityIndicator, Tab, TabList } from "../../ui/primitives.js";
+import { Tab, TabList } from "../../ui/primitives.js";
 import { useIntl } from "react-intl";
 import { getShortcutHint } from "../../key-bindings/shortcut-hint.js";
 import { workspaceViewDefinitions, type WorkspaceView } from "../workspace-views.js";
@@ -45,11 +45,11 @@ export function WorkspaceTabBar({ view, setView, badges = {}, shortcutOverrides 
     }
 
 
-    return <div className="flex flex-wrap items-center justify-between bg-surface">
+    return <div className="flex flex-wrap items-center justify-between bg-editor-surface">
         <TabList
             data-focus-area="workspace-views"
             data-focus-area-native-tab
-            className="min-h-10 !border-b-0 bg-surface px-3"
+            className="min-h-10 !border-b-0 bg-editor-surface px-3"
             aria-label={intl.formatMessage({ id: "workspace.tabs.ariaLabel" })}>
             {workspaceViewDefinitions.map((item, index) => {
                 const badge = badges[item.id];
@@ -60,11 +60,11 @@ export function WorkspaceTabBar({ view, setView, badges = {}, shortcutOverrides 
                     warning: "border-warning bg-warning-soft text-warning",
                     default: "border-border-strong bg-surface text-ink"
                 };
-                const dotClasses = { warning: "bg-warning", error: "bg-danger", default: "bg-brand" };
+                const dotClasses = { warning: "bg-warning/70", error: "bg-danger", default: "bg-brand" };
                 const badgeClassName = badgeClasses[badge?.tone ?? "default"];
                 let indicatorClassName = `ml-1.5 inline-flex rounded-control border px-1.5 py-0.5 text-micro font-semibold ${badgeClassName}`;
                 if (badge?.display === "dot")
-                    indicatorClassName = `ml-1.5 inline-block size-2 rounded-full ${dotClasses[badge.tone]}`;
+                    indicatorClassName = `ml-1.5 inline-block size-1.5 rounded-full ${dotClasses[badge.tone]}`;
 
                 return <Tab
                     key={item.id}
@@ -79,11 +79,11 @@ export function WorkspaceTabBar({ view, setView, badges = {}, shortcutOverrides 
                     onClick={() => setView(item.id)}
                     onKeyDown={(event) => handleKeyDown(event, index)}>
                     {label}
-                    {badge?.tone === "warning" && <ActivityIndicator size="small" tone="warning" className="ml-1.5" />}
-                    {badge && badge.tone !== "warning" && (
+                    {badge && (
                         <span
                             aria-hidden="true"
-                            className={indicatorClassName}>
+                            className={indicatorClassName}
+                            title={badge.accessibleLabel}>
                             {badge.display !== "dot" && badge.label}
                         </span>
                     )}

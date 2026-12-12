@@ -29,9 +29,11 @@ export function CopyStatusControl({ copyMarkdown, copyPlainText, open, onToggle,
     }
 
 
-    return <div className="relative flex items-center">
+    return <div className={"relative flex items-center rounded-control text-muted transition-colors " +
+        "hover:bg-brand-soft hover:text-brand focus-within:bg-brand-soft focus-within:text-brand"}>
         <button
-            className={`inline-flex h-6 items-center gap-1 border-x border-border px-1.5 transition-colors hover:bg-brand-soft hover:text-brand ${copyStatus === "failed" ? "text-danger" : "text-muted"}`}
+            className={"inline-flex h-6 items-center gap-1 rounded-control px-1.5 " +
+                (copyStatus === "failed" ? "text-danger" : "text-inherit")}
             type="button"
             aria-live="polite"
             onClick={() => copy(copyMarkdown)}>
@@ -40,7 +42,7 @@ export function CopyStatusControl({ copyMarkdown, copyPlainText, open, onToggle,
         </button>
         <button
             ref={trigger}
-            className={("grid size-6 place-items-center border-r border-border text-muted transition-colors hover:bg-brand-soft hover:text-brand " +
+            className={("relative grid size-6 place-items-center rounded-control text-inherit " +
             "focus-visible:outline focus-visible:outline-brand")}
             type="button"
             aria-label={menuLabel}
@@ -54,6 +56,7 @@ export function CopyStatusControl({ copyMarkdown, copyPlainText, open, onToggle,
 
                 openStatusMenu(event, onOpen, menuId);
             }}>
+            <span aria-hidden="true" className="pointer-events-none absolute inset-y-1 left-0 border-l border-border-strong" />
             <ChevronDownIcon className={`size-3 transition-transform ${open ? "rotate-180" : ""}`} />
         </button>
         {open && (

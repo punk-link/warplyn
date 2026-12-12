@@ -77,7 +77,7 @@ export function TelemetryInvitation() {
                 <Button disabled={saving} onClick={() => void enable()}>
                     {intl.formatMessage({ id: "telemetry.enable" })}
                 </Button>
-                <Button variant="quiet" disabled={saving} onClick={dismiss}>
+                <Button variant="contextual-quiet" disabled={saving} onClick={dismiss}>
                     {intl.formatMessage({ id: "telemetry.dismiss" })}
                 </Button>
                 <a

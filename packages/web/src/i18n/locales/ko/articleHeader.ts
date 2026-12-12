@@ -24,6 +24,7 @@ export const articleHeaderMessages = {
     "articleHeader.focusMode": "집중 모드",
     "articleHeader.leaveFocusMode": "집중 모드 나가기",
     "articleHeader.metadata": "글 맥락",
+    "articleHeader.moreActions": "기타 글 작업",
     "articleHeader.narrative": "서술형 초안",
     "articleHeader.rename": "글 제목 바꾸기: {articleTitle}",
     "articleHeader.saveRevision": "버전 저장",

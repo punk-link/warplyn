@@ -24,6 +24,19 @@ function EditableDiff({ layout, disabled = false }: { layout: "columns" | "stack
 describe("Proposed text keyboard editing", () => {
     afterEach(cleanup);
 
+    it("uses readable semantic surfaces for the solid Proposal diff", () => {
+        render(<IntlProvider locale="en" messages={messages}>
+            <ProposalChangeDiff
+                original="Original"
+                proposed="Proposed"
+                layout="columns"
+                highlight={false} />
+        </IntlProvider>);
+
+        expect(screen.getByText("Original", { selector: "strong" }).closest("del")).toHaveClass("bg-diff-removed", "text-ink");
+        expect(screen.getByText("Proposed", { selector: "strong" }).closest("ins")).toHaveClass("bg-diff-added", "text-ink");
+    });
+
     it.each(["columns", "stacked"] as const)("edits multiline text with highlighting in %s layout", async (layout) => {
         const user = userEvent.setup();
         render(<EditableDiff layout={layout} />);

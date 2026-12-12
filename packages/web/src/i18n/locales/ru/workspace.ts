@@ -16,7 +16,7 @@ export const workspaceMessages = {
     "workspace.badges.overLimit": "Лимит превышен",
     "workspace.badges.ready": "Готово",
     "workspace.badges.review": "На проверке",
-    "workspace.badges.stale": "Устарело",
+    "workspace.badges.stale": "Не актуально",
     "workspace.createArticleFailed": "Не удалось создать статью. Повторите попытку.",
     "workspace.createTranslationFailed": "Не удалось создать статью перевода. Исходная статья не изменена. Повторите попытку.",
     "workspace.deleteArticleFailed": "Не удалось удалить статью. Она по-прежнему доступна. Повторите попытку.",

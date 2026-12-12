@@ -30,7 +30,7 @@ async function createBlankArticle(page: Page): Promise<void> {
 
 async function downloadArticle(page: Page): Promise<string> {
     const downloaded = page.waitForEvent("download");
-    await page.locator("[data-focus-area=article-header]").getByRole("button", { name: "Save to file" }).click();
+    await openArticleAction(page, "Save to file…");
     await page.getByRole("dialog", { name: "Save to file…" }).getByRole("button", { name: "Download" }).click();
     const download = await downloaded;
     const markdownExtensionPattern = /\.md$/;
@@ -40,6 +40,12 @@ async function downloadArticle(page: Page): Promise<string> {
         throw new Error("Expected a completed test download.");
 
     return readFile(path, "utf8");
+}
+
+
+async function openArticleAction(page: Page, action: string): Promise<void> {
+    await page.locator("[data-focus-area=article-header]").getByRole("button", { name: "More Article actions" }).click();
+    await page.getByRole("menuitem", { name: action, exact: true }).click();
 }
 
 
@@ -57,7 +63,7 @@ test("Markdown files round trip whole Articles and saved Revisions in the browse
     const originalTitle = await page.getByRole("button", { name: renameArticlePattern }).getAttribute("aria-label");
     const content = "# Imported café 🙂\n\nA **technical** term, [URL](https://example.com/docs).\n\n```ts\nconst value = 34;\n```";
     const choosing = page.waitForEvent("filechooser");
-    await page.getByRole("button", { name: "Load from file" }).click();
+    await openArticleAction(page, "Load from file…");
     await (await choosing).setFiles({ name: "import.md", mimeType: "text/markdown", buffer: Buffer.from(content) });
     await expect(page.getByRole("button", { name: "Rename article: Imported café 🙂" })).toBeVisible();
     await expect(editor).toContainText("const value = 34;");
@@ -96,10 +102,9 @@ test("Markdown files round trip whole Articles and saved Revisions in the browse
     await page.getByRole("alert").getByRole("button").click();
     await page.setViewportSize({ width: 900, height: 700 });
     await expect(page.getByRole("button", { name: "Expand Editorial Assistant Panel" })).toBeVisible();
-    await expect(page.locator("[data-focus-area=article-header]").getByRole("button", { name: "Save to file" })).toBeInViewport();
-    await expect(page.getByRole("button", { name: "Load from file" })).toBeInViewport();
+    await expect(page.locator("[data-focus-area=article-header]").getByRole("button", { name: "More Article actions" })).toBeInViewport();
     await expect(page.getByRole("button", { name: "Rename article: Imported café 🙂" })).toBeVisible();
-    await page.getByRole("button", { name: "Archive Article", exact: true }).click();
+    await openArticleAction(page, "Archive Article");
     const archivedPattern = /^Archived \(/;
     await page.getByRole("button", { name: archivedPattern }).click();
     await page.getByRole("button", { name: importedCafePattern }).click({ button: "right" });
@@ -109,8 +114,7 @@ test("Markdown files round trip whole Articles and saved Revisions in the browse
     const archivedPath = await (await archivedDownload).path();
     expect(await readFile(archivedPath!, "utf8")).toBe("# New Draft, not the saved Revision.");
     await page.getByRole("button", { name: "Collapse Article Library Panel" }).click();
-    await expect(page.locator("[data-focus-area=article-header]").getByRole("button", { name: "Save to file" })).toBeInViewport();
-    await expect(page.getByRole("button", { name: "Load from file" })).toBeInViewport();
+    await expect(page.locator("[data-focus-area=article-header]").getByRole("button", { name: "More Article actions" })).toBeInViewport();
 });
 
 
@@ -140,7 +144,7 @@ test("HTML, DOCX and RTF retain basic formatting through browser file import and
     const content = ("# Portable café 🙂\n\nFirst **bold** and *italic*.\n\nSecond paragraph.\n\n- One\n    - Nested\n- Two\n\n3. Three\n4. Four\n\n```\nconst value = " +
         "34;\nnext();\n```");
     const choosing = page.waitForEvent("filechooser");
-    await page.getByRole("button", { name: "Load from file" }).click();
+    await openArticleAction(page, "Load from file…");
     await (await choosing).setFiles({ name: "portable.md", mimeType: "text/markdown", buffer: Buffer.from(content) });
     const editor = page.getByRole("textbox", { name: "Article draft" });
     await expect(editor).toContainText("Portable café 🙂");
@@ -152,7 +156,7 @@ test("HTML, DOCX and RTF retain basic formatting through browser file import and
     });
     for (const format of ["html", "docx", "rtf"]) {
         const downloaded = page.waitForEvent("download");
-        await page.locator("[data-focus-area=article-header]").getByRole("button", { name: "Save to file" }).click();
+        await openArticleAction(page, "Save to file…");
         const dialog = page.getByRole("dialog", { name: "Save to file…" });
         await dialog.getByRole("combobox", { name: "File format" }).selectOption(format);
         await dialog.getByRole("button", { name: "Download" }).click();
@@ -164,7 +168,7 @@ test("HTML, DOCX and RTF retain basic formatting through browser file import and
             throw new Error("Missing format download");
 
         const picking = page.waitForEvent("filechooser");
-        await page.getByRole("button", { name: "Load from file" }).click();
+        await openArticleAction(page, "Load from file…");
         await (await picking).setFiles({ name: download.suggestedFilename(), mimeType: "application/octet-stream", buffer: await readFile(path) });
         const review = page.getByRole("dialog", { name: "Review imported Article" });
         await expect(review, `Import ${format}`).toBeVisible({ timeout: 20_000 });

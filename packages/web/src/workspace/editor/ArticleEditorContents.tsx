@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useScrollbarActivity } from "../../ui/use-scrollbar-activity.js";
 import { useIntl } from "react-intl";
 import { ContentEditable } from "@lexical/react/LexicalContentEditable";
 import { HistoryPlugin } from "@lexical/react/LexicalHistoryPlugin";
@@ -15,9 +16,10 @@ import { AssistantSelectionHighlight, EditorBridge, EditorSelectionBridge, Suppo
 export function ArticleEditorContents({ content, onChange, onSelectionChange, assistantSelection, language }: { content: string; onChange: (value: string) => void; onSelectionChange?: (value: AssistantSelectionSnapshot | undefined) => void; assistantSelection?: string; language?: string }) {
     const intl = useIntl();
     const [editor, setEditor] = useState<LexicalEditor>();
+    const showScrollbar = useScrollbarActivity();
     return <>{editor && <ArticleEditorLinkControl editor={editor} />}
-        <div data-focus-area="article-editor" className={("min-h-0 flex-1 overflow-y-auto bg-editor-surface [scrollbar-color:var(--color-border-strong)_transparent] [scrollbar-width:thin] " +
-            "[&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border-strong")}>
+        <div data-focus-area="article-editor" onScroll={showScrollbar}
+            className="workspace-scroll min-h-0 flex-1 overflow-y-auto bg-editor-surface">
             <div className="min-h-full px-8 pt-7 pb-32">
                 <div className="relative mx-auto w-full max-w-3xl">
                     <RichTextPlugin contentEditable={<ContentEditable

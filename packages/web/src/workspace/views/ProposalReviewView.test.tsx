@@ -229,7 +229,8 @@ describe("ProposalReviewView", () => {
 
         fireEvent.click(stacked);
         expect(stacked.getAttribute("aria-pressed")).toBe("true");
-        expect(screen.getByLabelText(getMessage("ui.proposedChange")).className).toContain("bg-canvas");
+        expect(screen.getByLabelText(getMessage("ui.proposedChange")).className).toContain("grid");
+        expect(screen.getByLabelText(getMessage("ui.proposedChange")).className).not.toContain("bg-canvas");
         expect(screen.getByText(getMessage("ui.original"))).toBeTruthy();
         expect(screen.getByText(getMessage("ui.proposed"))).toBeTruthy();
 
