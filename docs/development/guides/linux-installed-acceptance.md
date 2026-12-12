@@ -43,7 +43,7 @@ The Linux workflow uploads package checksums, source SHA, OS, architecture, date
 
 Local environment inspection on 2026-11-13 found Ubuntu 22.04.3 x86_64 under WSL with Xvfb and GNOME Keyring, but no Node executable, installed Warplyn, GNOME Shell or Orca. This is environment discovery only, not an acceptance pass.
 
-Follow [release acceptance](mvp-release-and-recovery.md) and the [testing gates](testing.md) using disposable OS accounts, synthetic writing, and test credentials. Never use a production profile. The package name is `warplyn`, application identity is `com.warplyn.desktop`, executable is `/usr/lib/warplyn/Warplyn`, and default Article storage is `~/.warplyn`.
+Follow [release acceptance](desktop-release-and-recovery-runbook.md) and the [testing gates](testing.md) using disposable OS accounts, synthetic writing, and test credentials. Never use a production profile. The package name is `warplyn`, application identity is `com.warplyn.desktop`, executable is `/usr/lib/warplyn/Warplyn`, and default Article storage is `~/.warplyn`.
 
 For each release candidate record the source SHA, package version and checksum, OS/version, desktop session, architecture, Electron version, keyring, date, and evidence links. Mark every row pass, fail, or not run and link defects. Do not record private paths, writing, or credentials.
 

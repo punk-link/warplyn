@@ -34,4 +34,4 @@ Authors gain native recovery and managed credentials without exposing secrets th
 
 ## Verification and references
 
-Test credential isolation, finite IPC, path authority, staged restore, retained recovery data, and bounded rollback. The [data reference](../reference/local-data-compatibility-and-recovery.md) specifies platform behavior and future relocation requirements. Run implemented desktop acceptance drills from the [release guide](../guides/mvp-release-and-recovery.md); relocation acceptance is required only before that capability ships.
+Test credential isolation, finite IPC, path authority, staged restore, retained recovery data, and bounded rollback. The [data reference](../reference/local-data-compatibility-and-recovery.md) specifies platform behavior and future relocation requirements. Run implemented desktop acceptance drills from the [release guide](../guides/desktop-release-and-recovery-runbook.md); relocation acceptance is required only before that capability ships.

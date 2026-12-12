@@ -40,4 +40,4 @@ Authors can defer any update and recover their data. Unsigned Windows packages m
 
 ## Verification and references
 
-[Desktop release and update policy](../reference/desktop-release-and-update-policy.md) owns tags, channels, scheduling, assets, and status presentation. The [release guide](../guides/mvp-release-and-recovery.md) owns publication and installed upgrade/recovery drills. Test state transitions, consent, checkpoint and snapshot gates, shutdown, and startup success.
+[Desktop release and update policy](../reference/desktop-release-and-update-policy.md) owns tags, channels, scheduling, assets, and status presentation. The [release guide](../guides/desktop-release-and-recovery-runbook.md) owns publication and installed upgrade/recovery drills. Test state transitions, consent, checkpoint and snapshot gates, shutdown, and startup success.

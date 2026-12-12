@@ -1,55 +1,39 @@
 # Internationalization
 
-Warplyn includes interface catalogs for English (`en`), neutral Spanish (`es`), Brazilian Portuguese (`pt-BR`), French (`fr`), German (`de`), Russian (`ru`), Japanese (`ja`), Simplified Chinese (`zh-CN`), Italian (`it`), Polish (`pl`), and Korean (`ko`). Application-owned renderer copy lives in `packages/web/src/i18n/messages.ts`; semantic IDs are stable and grouped by responsibility. Every installed catalog must contain exactly that inventory and preserve ICU arguments and rich-text tags. Native dialogs use the matching shared catalog.
+English (`en`) defines the renderer inventory in `packages/web/src/i18n/messages.ts`. Native dialogs use the matching shared catalog. Installed translations are drafts pending human approval. See [locale terminology](../i18n/locale-terminology.md) for languages, reviewers and the issue #114 installation exception.
 
-The ten new locales are translation drafts pending human review. For issue #114, the Author explicitly authorized implementation before named-reviewer approval. Kirill can review `es`, `pt-BR`, `ru`, and `pl`; reviewers for the other locales remain unassigned. Installation does not establish release approval. See [locale terminology](../i18n/locale-terminology.md) for terminology proposals and review status.
+Show native language names. Saving Settings immediately updates renderer copy and HTML language. Persist interface locale independently of Article language. Fall back to English for unknown values.
 
-The interface language selector shows each language's native name so it remains recognizable after switching languages. A successful Settings save changes renderer copy immediately, updates the HTML language, and persists the locale independently of Article language. Unknown persisted locale values fall back to English.
-
-The landing build emits static pages at `/<locale>/` using `site/locales`, including translated metadata and accessible labels. Footer language links provide explicit selection and a route back to English. Canonical URLs, language alternatives, and the sitemap include these pages. The plans page and linked user documentation remain in English.
-
-Use ICU messages for interpolation and count-dependent wording. Parameters are named data such as `{articleTitle}` and `{count}`; never concatenate translated fragments or treat author input as ICU source. Use `intl.formatNumber`/`FormattedNumber` for displayed numbers and `formatDateTime` for timestamps so General date and time preferences stay consistent.
-
-Accessible-only names have their own IDs. Do not translate Article text, proposals, findings, citations, user-entered names, model IDs, environment-variable names, paths, URLs, Markdown, or persisted enum values.
-
-Skill instruction bodies and model system prompts remain in English independently of the interface locale. This also applies to catalog entries sent as model instructions, such as `assistant.factCheckCorrectionPrompt` and `views.updateSuggestionPrompt`. Translate interface labels and help around Skills, without rewriting the instruction packages themselves.
+For the public site, update [landing catalogs](../../../site/landing-locales), [Plans catalogs](../../../site/plans-locales) and [localized help](../../../site/user-docs) as applicable. Localize metadata and accessible labels. Verify language links including English, canonical URLs, alternates and sitemap entries.
 
 ## Application terminology
 
-Use the [Warplyn glossary](../../../site/user-docs/glossary.md) as the authority for application concepts and their English names. Apply the same concepts across renderer copy, native dialogs, accessible names, and translated help. When introducing a concept or changing its meaning, update the glossary before translating it.
+Use the [glossary](../../../site/user-docs/glossary.md) across renderer copy, native dialogs, accessible names and help. For new or changed concepts, update English first and every translated glossary in the same change. Preserve distinctions, behavior and limitations.
 
-Preserve the glossary's distinctions in every locale. Keep qualifiers when shortening a term would make its meaning ambiguous.
+Translate complete ICU messages with named arguments such as `{articleTitle}` and `{count}`. Preserve arguments and rich-text tags. Never concatenate fragments or parse Author input as ICU. Use `intl.formatNumber` or `FormattedNumber` for numbers and `formatDateTime` for General timestamp preferences.
 
-When adding or changing a glossary concept, update the English glossary and every translated glossary in the same change. Match each locale's interface terminology and preserve the same behavior and limitations across definitions.
+Keep separate stable IDs for accessible-only names and distinct contexts even when English matches, e.g. `articleHeader.saveRevision` and `keyBindings.saveRevision`. Review repeated actions by concept across the whole locale. Allow native inflection, capitalization and word order. Avoid global word bans and substring matching.
 
-For each new locale, include a terminology record in the locale-specific issue. Map each glossary concept used in the interface to its approved local term, grammatical forms, capitalization conventions, and any context-specific variants. Include terms to avoid where a likely synonym would confuse two concepts. Obtain native-language review of this record before translating the catalog; keep it current when terminology changes. English uses the glossary as its terminology record.
-
-Keep contextual message IDs separate even when their English text matches. For example, `articleHeader.saveRevision` and `keyBindings.saveRevision` both refer to saving a Revision, but their translations may differ by context. Translate complete messages using the approved terminology; do not assemble sentences from separately translated term fragments. Inflection, word order, and capitalization follow the target language rather than English spelling rules.
-
-Review terminology by concept across the complete locale, including existing messages when adding new copy. Repeated command labels should express the same action while allowing reviewed grammatical differences. Catalog completeness and valid ICU syntax do not establish terminology consistency; native-language review remains required. Do not enforce identical substrings or ban ordinary words globally, since valid forms and unrelated uses vary by context.
+Preserve Article text, proposals, findings, citations, user names, model IDs, environment variables, paths, URLs, Markdown and persisted enums. Translate Skill labels and help. Keep Skill bodies and system instructions in English, including `assistant.factCheckCorrectionPrompt` and `views.updateSuggestionPrompt`.
 
 ## Command labels
 
-Look up existing control labels by message ID and locale in the generated [UI terminology reference](../i18n/ui-terminology.md) before writing interface copy or instructions that name a control. Use the catalog wording when referring to that control. For an intentional rename, edit the catalogs and update references in the affected documentation.
+Look up ID and locale in [UI terminology](../i18n/ui-terminology.md). Match controls in menus, buttons, tooltips and instructions. Rename in catalogs and affected documentation together.
 
-For every Author-facing UI change, regenerate `docs/development/i18n/ui-terminology.md` with `npm run docs:i18n-terminology`, even when no catalog entries changed. Include any generated changes with the UI work. Before handoff, run `npm run docs:i18n-terminology -- --check` to verify that the reference is current. Do not edit the generated table manually; regeneration may leave it unchanged when the interface wording is unchanged.
-
-Prefer single-line button captions at supported widths. Let the surrounding row or help carry redundant context while keeping distinctions between actions clear. Review each workspace tab set together for parallel, similarly concise wording.
-
-Append the single ellipsis character `…` to commands that require further Author input, such as choosing a file or entering options, before completing. Use matching wording and punctuation in menus, button labels, and tooltips. The file commands are `Save to file…` and `Load from file…` in both desktop and browser. Immediate actions and commands that only ask for confirmation, such as Archive and Delete, use plain labels without an ellipsis.
+- Prefer single-line captions at supported widths. Move redundant context into surrounding help. Review each workspace tab set for parallel wording.
+- Use `…` for actions requiring further input, including `Save to file…` and `Load from file…` on desktop and web. Omit it for immediate and confirmation-only actions such as Archive and Delete.
+- For every Author-facing UI change, even without catalog edits, run `npm run docs:i18n-terminology`. Include generated changes and run `npm run docs:i18n-terminology -- --check` before handoff. Never edit the generated table manually.
 
 ## Enforcement
 
-`npm run lint` and core verification require identical relative files and per-file message keys across renderer locale folders, using English as the reference. Group messages by their ID namespace in every language; keep update and backup settings in `settings-updates.ts` and `settings-backups.ts` so the Settings catalog stays within the file-size limit. Add or move a group in all eleven locales together.
-
-Production components consume the application-level `I18nProvider`; fixed-locale or component-local providers are test-only. ESLint rejects uncatalogued JSX copy and literal user-visible attributes, production `IntlProvider` instances, and selectors coupled to localized accessible labels. Intentional product identity text uses the narrow repository allowlist; other exceptions require a local suppression with a reason.
-
-React Intl message IDs are typed from the canonical catalog. Prefer explicit `Record<DomainValue, MessageId>` mappings for domain-to-copy boundaries; do not build unchecked IDs from runtime strings. Catalog tests require every installed locale to contain exactly the canonical IDs with valid ICU syntax. A pseudo-locale component test verifies that core workspace surfaces inherit the surrounding provider and exposes hard-coded English or provider shadowing.
-
-Translated text is presentation data, never an identifier, selector, branch condition, enum, transport value, or persisted control value. Use refs or stable data attributes for DOM behavior. A localized default may be stored only when it becomes author-editable Article content or metadata at creation; after persistence it is Article data and is not translated again.
-
-The local service sends stable `ApplicationErrorCode` payloads only. The renderer maps them in `i18n/errors.ts`; payload parameters must be safe presentation data and never include credentials, article bodies, provider output, paths, or stack traces.
+- Lint and core require identical relative files and per-file keys across locales. Move namespaces together. Keep update and backup settings in `settings-updates.ts` and `settings-backups.ts` for file-size limits.
+- Use application-level `I18nProvider`. Local or fixed providers belong in tests. ESLint rejects production `IntlProvider`, uncatalogued JSX and visible attributes, and localized accessible-label selectors. Use the narrow product identity allowlist. Other exceptions require a reasoned local suppression subject to repository approval rules.
+- Use typed IDs and explicit `Record<DomainValue, MessageId>` mappings. Catalog tests check exact IDs and ICU syntax. Pseudo-locale tests expose hard-coded English and provider shadowing.
+- Keep translations out of identifiers, selectors, control flow, enums, transport and persisted controls. Use DOM refs or stable data attributes. Only persist localized defaults as editable Article content or metadata at creation. Never retranslate stored content.
+- Send stable `ApplicationErrorCode` payloads from the service. Map in renderer `i18n/errors.ts`. Exclude credentials, Article bodies, provider output, paths and stack traces from parameters.
 
 ## Adding a locale
 
-Open a locale-specific issue naming the language and human reviewer. Prepare and review the terminology record described above. Copy the canonical inventory, translate every entry while preserving ICU arguments and rich-text placeholders, add metadata, and validate catalog completeness and ICU syntax. Run type, lint, catalog, pseudo-locale, and component tests; obtain native-language review before extending the installed registry and shared locale union. Check the complete locale against its approved terminology, including native dialogs and accessible names. Review responsive clipping, keyboard access, plural cases, dates/numbers, and English fallback behavior.
+1. Open an issue naming the language and human reviewer. Record interface glossary terms, forms, capitalization, contextual variants and confusing synonyms to avoid. Obtain native review before translation and maintain the record. English uses the glossary.
+2. Copy the canonical inventory, translate all entries and add metadata. Run type, lint, catalog, pseudo-locale and component checks.
+3. Obtain native review of all terminology, including dialogs and accessible names, before extending the installed registry and shared locale union. Check responsive clipping, keyboard access, plurals, dates, numbers and English fallback.

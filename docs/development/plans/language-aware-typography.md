@@ -2,7 +2,7 @@
 
 Status: engineering implemented; manual release checks remain.
 
-Architecture and extension procedures now live in [ADR-006](../architecture/adr-006-sqlite-lifecycle-and-recovery.md), [ADR-007](../architecture/adr-007-completion-gated-editorial-engine.md), and the [typography preset guide](../guides/typography-presets.md). Author instructions live in [Editorial Assistant](../../../site/user-docs/editorial-assistant.md#typography-rules).
+Architecture and extension procedures now live in [ADR-006](../architecture/adr-006-sqlite-lifecycle-and-recovery.md), [ADR-007](../architecture/adr-007-completion-gated-editorial-engine.md), and the [typography preset guide](../guides/typography-presets.md). Author instructions live in [Style Profile](../../../site/user-docs/style-profile.md#typography-rules).
 
 ## Remaining work
 
@@ -20,7 +20,5 @@ Final verification on Windows, 2026-10-15:
 - Browser: all 38 journeys passed after aligning the standard language options. Port 5173 was occupied by an existing development server, so a temporary configuration used port 5174 with matching service origin and clipboard permissions. The first alternate-port run failed two clipboard tests because their grants targeted port 5173; the corrected run passed. Desktop and 760-pixel screenshots were inspected; language, scope, and preset controls fit both layouts.
 - Desktop: `npm run package:electron` succeeded, then all 10 desktop journeys passed with one existing hidden-mode skip. A temporary configuration omitted server startup to preserve the existing renderer server on port 5173; native integration tests used it with isolated data. The real native spelling-marker journey still requires visible-window verification.
 - Documentation build and final lint passed. Manual screen-reader review and native-language preset approval have not been performed.
-
-Presets have one registration point, `packages/shared/src/style/typography-presets.ts`. Adding a module there supplies previews, rule resolution, and generic fixture coverage. Language pickers use the existing app language options independently of regional presets. This follow-up does not require additional preset-specific code in the app.
 
 Regional language choices are deferred for post-beta consideration in [GitHub issue #89](https://github.com/punk-link/warplyn/issues/89).

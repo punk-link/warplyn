@@ -1,6 +1,6 @@
 # Documentation structure and English copy
 
-This specifies public help changes for Luna. It does not create those pages during Sol's phase. Existing detailed guides remain authoritative for their tasks. Use the exact control names in the [terminology reference](../../i18n/ui-terminology.md), and the [user-docs skill](../../../../.codex/skills/warplyn-user-docs/SKILL.md).
+Fenced examples use destination-relative links. In D05, convert specification links to sibling links when writing in `site/user-docs`. Existing detailed guides remain authoritative for their tasks. Use the exact control names in the [terminology reference](../../i18n/ui-terminology.md), and the [user-docs skill](../../../../.codex/skills/warplyn-user-docs/SKILL.md).
 
 ## D01 Entry page
 
@@ -207,12 +207,12 @@ Purpose: explain decision-relevant limits in one destination. Action: decide whe
 
 | Owner | Exact addition or change | Verification |
 | --- | --- | --- |
-| `installation.md`, After installation | Add: "For a first session on your own text, follow [Get your first useful revision](getting-started.md). You can begin without AI." Retain setup and platform warnings. | Installation → first session works |
-| `revise-an-article-with-ai.md`, end | Add: "Next, [save guidance for recurring work](personal-editor.md), or return to [Getting Started](getting-started.md)." Keep existing screenshots and review details. | First-result path has a next step |
-| `style-profile.md`, introduction | Add: "For an example combining voice guidance with reusable tasks and passage notes, see [Build a personal editorial workflow](personal-editor.md)." | Readers can distinguish scopes |
-| `skills.md`, end | Add: "Combine reusable procedures with broader style guidance and passage-specific instructions in [a personal editorial workflow](personal-editor.md)." | Reciprocal link |
-| `writing-and-articles.md`, notes section | Add: "See [Build a personal editorial workflow](personal-editor.md) for an example using notes, Style Profile, and Skills together." | Preserve existing notes anchor |
-| `providers.md`, end | Add: "After setup, [review your first proposed revision](getting-started.md#ask-for-one-focused-revision)." | Setup returns to useful work |
+| `installation.md`, After installation | Add: "For a first session on your own text, follow [Get your first useful revision](../../../../site/user-docs/getting-started.md). You can begin without AI." Retain setup and platform warnings. | Installation → first session works |
+| `revise-an-article-with-ai.md`, end | Add: "Next, [save guidance for recurring work](../../../../site/user-docs/personal-editor.md), or return to [Getting Started](../../../../site/user-docs/getting-started.md)." Keep existing screenshots and review details. | First-result path has a next step |
+| `style-profile.md`, introduction | Add: "For an example combining voice guidance with reusable tasks and passage notes, see [Build a personal editorial workflow](../../../../site/user-docs/personal-editor.md)." | Readers can distinguish scopes |
+| `skills.md`, end | Add: "Combine reusable procedures with broader style guidance and passage-specific instructions in [a personal editorial workflow](../../../../site/user-docs/personal-editor.md)." | Reciprocal link |
+| `writing-and-articles.md`, notes section | Add: "See [Build a personal editorial workflow](../../../../site/user-docs/personal-editor.md) for an example using notes, Style Profile, and Skills together." | Preserve existing notes anchor |
+| `providers.md`, end | Add: "After setup, [review your first proposed revision](../../../../site/user-docs/getting-started.md#ask-for-one-focused-revision)." | Setup returns to useful work |
 | `provider-costs.md`, chat billing tip | Retain cautious subscription wording. Add link labeled "Start without AI" to `getting-started.md#start-without-ai`. | No mandatory provider purchase |
 
 Keep remaining guides unchanged unless fixing a contradiction required by these routes. Technical-author and regular-blogger examples belong on the landing; the help walkthroughs retain the River context. Existing Fact Check, terminology, and translation guides supply specialized workflow steps, so no new duplicate workflow pages are needed.

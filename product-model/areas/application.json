@@ -222,7 +222,7 @@
             "event": "A maintainer prepares and validates a release summary.",
             "expected": ["The correct ancestor baseline and reachable commits are selected, entries cite in-range evidence, and maintenance-only wording requires an explicit decision. Security classification requires a reviewed flag, justification, in-range evidence supporting a visible entry, and matching publication metadata. Stable security releases retain stable versions and begin their rendered notes with the security heading; preview security releases retain the existing suffix."],
             "forbidden": ["Unreviewed or stale notes, unsupported claims without evidence, or internal commit subjects automatically becoming benefits."],
-            "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/mvp-release-and-recovery.md" }
+            "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/desktop-release-and-recovery-runbook.md" }
         },
         {
             "id": "application.release-summary-publication",
@@ -232,7 +232,7 @@
             "event": "A platform creates or retries publication of the release.",
             "expected": ["Both platforms use the exact rendered body, and matching draft releases survive creation races and retries. The coordinating Windows workflow publishes only after both platform jobs succeed and all six nonempty assets are uploaded; a platform failure leaves an unpublished draft."],
             "forbidden": ["A workflow overwrites mismatched notes or uploads assets after a tag, body, or channel mismatch."],
-            "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/mvp-release-and-recovery.md" }
+            "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/desktop-release-and-recovery-runbook.md" }
         },
         {
             "id": "application.local-service-client-contract",
@@ -382,7 +382,7 @@
             ],
             "evidence": {
                 "kind": "human-reviewed",
-                "path": "docs/development/guides/mvp-release-and-recovery.md"
+                "path": "docs/development/guides/desktop-release-and-recovery-runbook.md"
             }
         },
         {
@@ -414,7 +414,7 @@
             ],
             "evidence": {
                 "kind": "human-reviewed",
-                "path": "docs/development/guides/mvp-release-and-recovery.md"
+                "path": "docs/development/guides/desktop-release-and-recovery-runbook.md"
             }
         },
         {
@@ -435,7 +435,7 @@
             ],
             "evidence": {
                 "kind": "human-reviewed",
-                "path": "docs/development/guides/mvp-release-and-recovery.md"
+                "path": "docs/development/guides/desktop-release-and-recovery-runbook.md"
             }
         },
         {

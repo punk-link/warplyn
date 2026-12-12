@@ -147,7 +147,7 @@ The hero's illustrative manuscript turns from -1° to 1° and lifts 8px over the
 | Concern | Owner |
 | --- | --- |
 | Page structure | [landing template](../../../site/index.html), [Plans template](../../../site/plans.html) |
-| Shared base styles and tokens | [site styles](../../../site/styles.css), [site tokens](../../../site/tokens.css) |
+| Shared base styles and tokens | [site styles](../../../site/styles.css), [source tokens](../../../packages/web/src/design-tokens.css) copied by [asset build](../../../scripts/copy-site-assets.mjs) |
 | Landing typography, hero details, caption, and editing dialogue | [editorial styles](../../../site/landing-editorial.css) |
 | Capability hierarchy and shared diff highlights | [capability styles](../../../site/landing-capabilities.css) |
 | Personal guidance, audience fit, and workflow comparison | [supporting-section styles](../../../site/landing-sections.css) |
