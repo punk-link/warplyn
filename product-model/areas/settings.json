@@ -383,7 +383,11 @@
       "capabilityIds": ["settings.general-preferences"],
       "preconditions": ["The author has saved a System, Light, or Dark appearance preference."],
       "event": "The application shell loads the preference or the device appearance changes while System is selected.",
-      "expected": ["Semantic UI tokens apply the selected appearance, and System follows the current device preference."],
+      "expected": [
+        "Semantic UI tokens apply the selected appearance, and System follows the current device preference.",
+        "Dark appearance uses neutral charcoal surfaces, near-white Article text on a near-black writing surface, and teal interaction accents.",
+        "Light appearance uses white Article and Assistant surfaces, neutral gray navigation and chrome, near-black Article text, and teal interaction accents."
+      ],
       "forbidden": ["Changing appearance modifies Article content or saved timestamps."],
       "evidence": { "kind": "automated", "path": "packages/shared/src/settings/settings.test.ts" }
     },

@@ -104,7 +104,7 @@ export function ScopedTypographyPanel({ data, actions }: {
         {loadFailed && (
             <Banner tone="error" role="alert">
                 {intl.formatMessage({ id: "typography.loadFailed" })}
-                <Button onClick={() => setLoadAttempt((attempt) => attempt + 1)}>
+                <Button variant="contextual" onClick={() => setLoadAttempt((attempt) => attempt + 1)}>
                     {intl.formatMessage({ id: "typography.retryLoad" })}
                 </Button>
             </Banner>

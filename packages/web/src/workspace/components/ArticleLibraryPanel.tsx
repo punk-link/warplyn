@@ -207,7 +207,9 @@ export function ArticleLibraryPanel({ data, navigation, mutations, files, respon
                         setMenuArticleId(article.id);
                     }
                 }}
-                className={`${child ? "ml-4 w-[calc(100%-1rem)] border-l border-border py-1" : "w-full py-1.5"} rounded-panel px-2 text-left transition-colors ${tone}`}
+                className={`${child ? "ml-4 w-[calc(100%-1rem)] border-l border-border py-1" : "w-full py-1.5"} ` +
+                    "rounded-panel px-2 text-left transition-colors focus-visible:outline-2 " +
+                    `focus-visible:outline-focus focus-visible:-outline-offset-2 ${tone}`}
                 aria-current={selectedRow ? "page" : undefined}
                 aria-expanded={childCount > 0 ? expanded : undefined}
                 tabIndex={hidden ? -1 : undefined}>
