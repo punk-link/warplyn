@@ -32,10 +32,10 @@ const loadFromFilePattern = /^Load from file/;
 async function runFileAction(name: string) {
     const user = userEvent.setup();
     const actions = screen.getByRole("button", { name: "More Article actions" });
-    if (!actions.closest("details")?.open)
+    if (actions.getAttribute("aria-expanded") !== "true")
         await user.click(actions);
 
-    await user.click(screen.getByRole("button", { name: name === "Save to file" ? saveToFilePattern : loadFromFilePattern }));
+    await user.click(screen.getByRole("menuitem", { name: name === "Save to file" ? saveToFilePattern : loadFromFilePattern }));
 }
 
 
@@ -135,15 +135,18 @@ describe("Article file actions", () => {
         await screen.findByRole("textbox", { name: "Article draft" });
         await runFileAction("Save to file");
         await userEvent.click(screen.getByRole("button", { name: "More Article actions" }));
-        expect(screen.getByRole("button", { name: saveToFilePattern }).hasAttribute("disabled")).toBe(true);
-        expect(screen.getByRole("button", { name: loadFromFilePattern }).hasAttribute("disabled")).toBe(true);
+        expect(screen.getByRole("menuitem", { name: saveToFilePattern }).hasAttribute("disabled")).toBe(true);
+        expect(screen.getByRole("menuitem", { name: loadFromFilePattern }).hasAttribute("disabled")).toBe(true);
+        await userEvent.keyboard("{Escape}");
         const firstArticlePattern = /^First Article/;
         fireEvent.contextMenu(screen.getByRole("button", { name: firstArticlePattern }));
         expect(screen.getByRole("menuitem", { name: "Save to file…" }).hasAttribute("disabled")).toBe(true);
         expect(screen.getByRole("menuitem", { name: "Load from file…" }).hasAttribute("disabled")).toBe(true);
         expect(files.saveFile).toHaveBeenCalledExactlyOnceWith({ ticket: "test-save", format: "markdown" }, new TextEncoder().encode("Draft"));
         await act(async () => finish());
-        await waitFor(() => expect(screen.getByRole("button", { name: loadFromFilePattern }).hasAttribute("disabled")).toBe(false));
+        await userEvent.keyboard("{Escape}");
+        await userEvent.click(screen.getByRole("button", { name: "More Article actions" }));
+        await waitFor(() => expect(screen.getByRole("menuitem", { name: loadFromFilePattern }).hasAttribute("disabled")).toBe(false));
     });
 
 

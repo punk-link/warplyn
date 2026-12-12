@@ -49,14 +49,14 @@ async function dismissNotifications(page: Page): Promise<void> {
 async function saveArticleToFile(page: Page): Promise<void> {
     await dismissNotifications(page);
     await page.locator("[data-focus-area=article-header]").getByRole("button", { name: "More Article actions" }).click();
-    await page.getByRole("button", { name: "Save to file…", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Save to file…", exact: true }).click();
 }
 
 
 async function loadArticleFromFile(page: Page): Promise<void> {
     await dismissNotifications(page);
     await page.locator("[data-focus-area=article-header]").getByRole("button", { name: "More Article actions" }).click();
-    await page.getByRole("button", { name: "Load from file…", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Load from file…", exact: true }).click();
 }
 
 
@@ -89,7 +89,7 @@ test("native Markdown dialogs round trip whole Articles and Revisions through th
         await expect(editor).toContainText("New Draft");
         await page.locator("[data-workspace-panel=article-library] [aria-current=page]").click({ button: "right" });
         await page.getByRole("menuitem", { name: "Save to file…" }).click();
-        await expect(page.locator("[data-focus-area=article-header] summary")).toBeVisible();
+        await expect(page.locator("[data-focus-area=article-header]").getByRole("button", { name: "More Article actions" })).toBeVisible();
         expect(await readFile(target, "utf8")).toBe("# New Draft");
         await page.getByRole("tab", { name: "Revisions" }).click();
         const saveRevision = page.getByRole("region", { name: "Saved Article content" }).getByRole("button", { name: "Save to file", exact: true });
@@ -129,7 +129,7 @@ test("native Markdown dialogs round trip whole Articles and Revisions through th
         await chooseNativePaths(app, null, null);
         await loadArticleFromFile(page);
         await expect(editor).toContainText("New Draft");
-        await expect(page.locator("[data-focus-area=article-header] summary")).toBeFocused();
+        await expect(page.locator("[data-focus-area=article-header]").getByRole("button", { name: "More Article actions" })).toBeFocused();
         await dismissNotifications(page);
 
         await chooseNativePaths(app, join(root, "missing.md"), target);

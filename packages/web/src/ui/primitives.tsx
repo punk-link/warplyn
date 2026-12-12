@@ -106,7 +106,11 @@ const iconButtonVariantClasses = {
 };
 
 
-export const IconButton = forwardRef<HTMLButtonElement, PropsWithChildren<ButtonHTMLAttributes<HTMLButtonElement> & { label: string; variant?: keyof typeof iconButtonVariantClasses; round?: boolean }>>(function IconButton({ label, children, className, variant = "default", round = false, ...props }, ref) {
+export const IconButton = forwardRef<HTMLButtonElement, PropsWithChildren<ButtonHTMLAttributes<HTMLButtonElement> & {
+    label: string;
+    variant?: keyof typeof iconButtonVariantClasses;
+    round?: boolean;
+}>>(function IconButton({ label, children, className, variant = "default", round = false, ...props }, ref) {
     return <button
         ref={ref}
         {...props}

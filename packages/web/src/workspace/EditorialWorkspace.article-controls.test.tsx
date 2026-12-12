@@ -1,4 +1,4 @@
-import { waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { IntlProvider } from "react-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -189,7 +189,8 @@ describe("Editorial Workspace article controls", () => {
             setFocusMode={vi.fn()} />);
         const headerScope = within(header.container);
 
-        await user.click(headerScope.getByRole("button", { name: "Delete article" }));
+        await user.click(headerScope.getByRole("button", { name: "More Article actions" }));
+        await user.click(screen.getByRole("menuitem", { name: "Delete article" }));
 
         expect(remove).not.toHaveBeenCalled();
         expect(headerScope.getByRole("heading", { name: "Delete Article?" })).toBeTruthy();

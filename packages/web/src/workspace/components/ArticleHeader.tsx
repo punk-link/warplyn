@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { type Article, type KeyBindingOverrides, type UpdateArticleInput } from "@skladno/shared";
 import { Badge, Button, Dialog, Field, IconButton } from "../../ui/primitives.js";
@@ -8,6 +8,7 @@ import { useIntl } from "react-intl";
 import type { Notifications } from "../../notifications/notifications.js";
 import { getShortcutHint } from "../../key-bindings/shortcut-hint.js";
 import { KEY_BINDING_COMMAND } from "@skladno/shared";
+import { useArticleActionsMenu } from "./use-article-actions-menu.js";
 
 
 export function ArticleHeader(props: {
@@ -37,10 +38,7 @@ function LocalizedArticleHeader({ article, secondaryAction, updateArticle, save,
     const displayTitle = article.title.trim() || intl.formatMessage({ id: "article.defaultTitle" });
     const [editingTitle, setEditingTitle] = useState(false);
     const [deleteConfirmationOpen, setDeleteConfirmationOpen] = useState(false);
-    const moreActions = useRef<HTMLButtonElement>(null);
-    const moreActionsMenu = useRef<HTMLDivElement>(null);
-    const [moreActionsOpen, setMoreActionsOpen] = useState(false);
-    const [moreActionsPosition, setMoreActionsPosition] = useState<{ top: number; left: number }>();
+    const { moreActions, moreActionsMenu, moreActionsOpen, setMoreActionsOpen, moreActionsPosition, closeMoreActions } = useArticleActionsMenu();
     const [fileFocusTarget, setFileFocusTarget] = useState<HTMLElement>();
     const renameTimer = useRef<ReturnType<typeof setTimeout>>();
     const pendingTitle = useRef<string>();
@@ -69,58 +67,6 @@ function LocalizedArticleHeader({ article, secondaryAction, updateArticle, save,
     useEffect(() => () => {
         clearTimeout(renameTimer.current);
     }, []);
-
-    useLayoutEffect(() => {
-        if (!moreActionsOpen || !moreActions.current || !moreActionsMenu.current)
-            return;
-
-        const updatePosition = () => {
-            const anchor = moreActions.current;
-            const menu = moreActionsMenu.current;
-            if (!anchor || !menu)
-                return;
-
-            const rect = anchor.getBoundingClientRect();
-            setMoreActionsPosition({
-                top: Math.max(0, Math.min(rect.bottom + 4, window.innerHeight - menu.offsetHeight)),
-                left: Math.max(0, Math.min(rect.right - menu.offsetWidth, window.innerWidth - menu.offsetWidth)),
-            });
-        };
-
-        updatePosition();
-        moreActionsMenu.current.querySelector<HTMLButtonElement>("[role=menuitem]:not(:disabled)")?.focus();
-        window.addEventListener("resize", updatePosition);
-        window.addEventListener("scroll", updatePosition, true);
-        return () => {
-            window.removeEventListener("resize", updatePosition);
-            window.removeEventListener("scroll", updatePosition, true);
-        };
-    }, [moreActionsOpen]);
-
-    useEffect(() => {
-        if (!moreActionsOpen)
-            return;
-
-        const dismiss = (event: PointerEvent) => {
-            if (event.target instanceof Node && !moreActions.current?.contains(event.target) && !moreActionsMenu.current?.contains(event.target))
-                setMoreActionsOpen(false);
-        };
-        const escape = (event: globalThis.KeyboardEvent) => {
-            if (event.key !== "Escape")
-                return;
-
-            event.preventDefault();
-            setMoreActionsOpen(false);
-            moreActions.current?.focus();
-        };
-
-        document.addEventListener("pointerdown", dismiss);
-        document.addEventListener("keydown", escape);
-        return () => {
-            document.removeEventListener("pointerdown", dismiss);
-            document.removeEventListener("keydown", escape);
-        };
-    }, [moreActionsOpen]);
 
 
     function persistTitle(value: string) {
@@ -181,13 +127,6 @@ function LocalizedArticleHeader({ article, secondaryAction, updateArticle, save,
 
         event.preventDefault();
         controls[(index + (event.key === "ArrowRight" ? 1 : controls.length - 1)) % controls.length]?.focus();
-    }
-
-
-    function closeMoreActions(restoreFocus = true) {
-        setMoreActionsOpen(false);
-        if (restoreFocus)
-            requestAnimationFrame(() => moreActions.current?.focus());
     }
 
 
