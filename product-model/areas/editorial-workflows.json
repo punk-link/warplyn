@@ -1,449 +1,566 @@
 {
-    "schemaVersion": 2,
-    "area": "editorial-workflows",
-    "capabilities": [
-        {
-            "id": "editorial-workflows.article-alternatives",
-            "area": "Article Workspace",
-            "title": "Optional title, opening, and discussion alternatives",
-            "status": "implemented",
-"owners": ["packages/web/src/workspace/components/ArticleAlternatives.tsx", "packages/web/src/workspace/components/assistant/AssistantAlternativeChoices.tsx", "packages/web/src/workspace/state/article-alternative-application.ts", "packages/server/src/application/assistant/capabilities/prepare-assistant-alternatives.ts", "packages/server/src/application/articles/article-service.ts", "packages/server/src/infrastructure/editorial/adapters/ai-sdk-article-title-generator-adapter.ts"],
-"contract": "Chat exposes generate_alternatives with a validated title, opening, or discussion type for whole-Article requests. Successful completion renders selectable suggestion cards and one Use selected action inside its chat reply, above the final activity, status and timestamp. Each completed reply retains its own session-local choices, guarded against stale sources. The header action retains the independent dialog. Selection-scoped requests cannot invoke this Article-wide tool. A secondary Article action with a distinct writing icon opens a compact dialog. Explicit generation sends the current text and title to the App Model provider and returns three separately reviewable suggestions. The dialog keeps a stable viewport-bounded height with a scrolling body, standard activity dot, and type-specific placement guidance. The chooser uses compact type buttons, a muted current-title reference, selectable suggestion rows and one Use selected action. Duplicate and unchanged titles are omitted. The three footer actions retain their nodes and widths across types, with Use selected disabled until a choice is available and no colour transitions on the changing actions. Regeneration is secondary after results arrive; each type retains its suggestions and selection while switching within the open dialog. Dismissal makes no content change. Changed source disables Use. Title use updates Article metadata; opening use replaces the first prose paragraph or prepends to a structural opening; discussion use appends a prompt. Body use checkpoints prior writing into history before saving the accepted text as another immutable Revision. Generation does not block editing or navigation and has a 30-second deadline.",
-            "persistence": "Both chat and dialog generations reuse saved Style Profile global and Article guidance, compact learned trait labels, confidence, and phrases to avoid, without sending corpus samples or evidence. The current chat request supplies additional Author instructions. Relevant Author instructions take precedence over Article rules, global rules, and learned traits in that order. Guidance can target titles, openings, or discussion prompts. No new style storage is introduced. Chat suggestions persist as ordinary completed conversation text; interactive choice snapshots remain session-local. Suggestions are transient and discarded on dialog dismissal or Article navigation. Accepted body changes use existing Draft and Revision persistence; title history is outside scope.",
-            "limitations": ["Requires a configured App Model. Source text is limited to 100000 UTF-16 code units."]
-        },
-        {
-            "id": "editorial-workflows.technical-terminology",
-            "area": "Editorial operations",
-            "title": "Opt-in technical terminology verification",
-            "status": "implemented",
-            "owners": ["packages/server/src/application/assistant/skills/built-in/technical-terminology/SKILL.md", "packages/shared/src/assistant/assistant-skills.ts", "packages/web/src/i18n/messages.ts"],
-            "contract": "An explicit technical terminology review uses the existing Fact Check capability on an Article or selection. Skill guidance targets contextual technical usage and inconsistent names with primary, version-specific sources, evidence-only citations, and explicit uncertainty. Unsupported evidence is unverifiable. Findings remain advisory and Revision-bound; Authors can accept usage as written or request a separate correction Proposal. Code and identifiers are preserved. Existing Fact Check provider prerequisites, safe errors, cancellation, and completion rules apply. Accuracy and false positives require Author review.",
-            "persistence": "Reuses existing Assistant requests, captured Skill guidance, Fact Check runs, and local advisory resolutions. No new storage or automatic Article changes."
-        },
-        {
-            "id": "editorial-workflows.assistant-foundation",
-            "area": "Assistant foundation",
-            "title": "Durable local conversation and built-in skill registry",
-            "status": "implemented",
-            "owners": ["packages/web/src/workspace/components/assistant", "packages/server/src/application/assistant", "packages/server/src/application/assistant/assistant-store.ts", "packages/server/src/application/assistant/assistant-artifact-store.ts", "packages/server/src/infrastructure/editorial/engines/ai-sdk-editorial-engine.ts", "packages/server/src/infrastructure/persistence/repositories/assistant-repository.ts", "packages/shared/src/assistant/assistant.ts"],
-            "contract": "Each Article has one persisted greeting and a durable local conversation for built-in Skills. Every persisted Author message is a checkpoint for atomically rejecting that request and the later active conversation. A linked checkpoint restores Article content by appending an immutable restore Revision; displaced Revisions stay available. Draft preservation is the default and explicit discard remains available. Quick Actions show the five most recently used built-in Skills (filled with catalog-order starters when fewer than five have been used), with a control to show all built-in Skills; slash filtering refreshes and includes matching Author Skills with their descriptions. Skills are marked recent when an explicit request is sent, while Send remains the sole request trigger. Quick Actions show localized hints and optional localized speed hints declared in Skill presentation metadata. The live Assistant uses a six-step bounded catalog-tool loop with catalog-owned validation, Skill discovery, conversation history, stale-Revision rejection, and one primary generated artifact. It can inspect Article context, Revisions, artifacts, publishing guidance, and Style Corpus state, and reject one explicitly identified prepared translation Proposal without changing Article history. A separate structured intent check using the configured Text Generation Model accepts explicit exact action requests in the Author's language and fails closed before server validation; orchestrating model tool calls and general Article conversation cannot authorize mutation. Selection-scoped requests retain the selected text as their source and edit target, with separate read-only context of up to 500 UTF-16 code units immediately before and after it, without splitting surrogate pairs. The composer discloses the additional provider exposure before sending. Routing starts without Article text and reads the bounded selection only when needed; it cannot call whole-Article capabilities or silently retrieve more context. The conversation shows the resolved Skill on the Author message while the request is running. Revision-bound requests retain their selected or resolved Skill, completed messages, execution metadata, and review artifacts. Fact Check shows Article-ordered claims as pending, checking, or checked, including reused unchanged supported claims. Develop key points prioritizes the active selection, then Author message, then Article. Turn ideas into a draft follows Author direction, develops only the selected source when present, and treats character limits as guidance. Every artifact capability follows the same terminal policy: necessary reads and authorized actions precede generation; identical calls share one execution, conflicting calls fail before a second generation, and the validated artifact finishes orchestration without another model reply. A failed replacement verification leaves a review Proposal available and cannot authorize an automatic edit.",
-            "persistence": "Assistant messages, requests, completed artifacts, and minimal per-capability execution history persist locally. The last five used built-in Skill IDs persist in device-local renderer storage for Quick Actions. Checkpoint restoration rejects tail artifacts without deleting their audit records and uses an opaque token to detect conversation, Revision, or Draft races. Execution history retains only capability ID, status, request ID, base Revision, and timestamps; Workflow Stage persistence is retired and legacy values remain untouched."
-        },
-        {
-            "id": "editorial-workflows.assistant-panel-streaming",
-            "area": "Assistant panel",
-            "title": "Streamed responses, progress, cancellation, and error recovery",
-            "status": "implemented",
-            "owners": ["packages/web/src/workspace/components/EditorialAssistantPanel.tsx", "packages/web/src/application/client.ts", "packages/electron/src/presentation/preload-bridge.ts", "packages/server/src/infrastructure/electron/electron-ipc-application-adapter.ts", "packages/server/src/application/assistant/assistant-service.ts", "packages/server/src/presentation/routes/assistant-route.ts"],
-            "contract": "Message actions appear above the final metadata and timestamp. Assistant requests stream typed status, renderer-safe capability activity, and response events. Conversational output reveals completed Markdown blocks without rewriting earlier blocks; review artifacts transition directly from the temporary stream to a short result card with a distinct raised action to their owning Workspace View, and the current View stays unchanged until the Author follows that action. Completed messages identify a used Skill and expose its localized name through a native title. Streaming follows only when the Author is already near the latest output; scrolling away exposes a return-to-end control, while completion brings the outcome control into view unless focus remains in the Assistant. Failed and cancelled requests expose a Retry action that replays only the local persisted input; an unavailable AI connection also offers Application Settings. Incomplete streams do not modify an Article.",
-            "persistence": "Only valid completed request output becomes local message or review-artifact state. Requests have a service-enforced deadline, defaulting to two minutes and configurable in General Settings. Timeout records a failed request and closes outstanding capability executions, aborts provider work, discards late output, and exposes retry guidance without changing the Article. The deadline also covers replacement verification, edit-intent verification, and Revision descriptions; delivery of a committed completion cannot change its terminal status."
-        },
-        {
-            "id": "editorial-workflows.author-skill-creation",
-            "area": "Assistant Skills",
-            "title": "Model-selected Skills and Author-requested Skill creation",
-            "status": "implemented",
-            "owners": ["packages/server/src/application/assistant/capabilities/assistant-capability-loop.ts", "packages/server/src/application/assistant/skills/author-skill-service.ts", "packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant.ts", "packages/server/src/infrastructure/skills/skill-revision-store.ts"],
-            "contract": "An untagged Assistant request uses the configured Assistant model and the discoverable Skill catalog rather than a default editorial workflow. The model may load a relevant Skill and, only for an explicit Author request, create or manage a validated local Markdown Skill through bounded server tools. Revision, restoration, and deletion require the exact Author-requested action and target plus the expected current package hash. Selecting Skill Creator keeps the Article as the chat host without promoting its Draft or using an Article selection as request context. The initial Assistant turn receives no Article body; a later classified editorial capability receives only the context it needs. Creator uncertainty remains conversational. Creation makes a valid Skill available immediately without a separate preview, Install action, or Draft trial. Invalid packages return a specific correction. The selected Creator path changes no Article content, Draft, Proposal, or Revision. Restoring an Assistant chat checkpoint does not change Skills. Built-in and Author packages share validated execution contracts, supported scopes, and reusable Proposal result policies. Explicit and inferred selection capture package guidance and identity for the run; complementary Skills cannot replace the primary contract. The catalog drives picker names, scope filtering, and per-Skill model settings, including custom IDs. Slash search uses names without synonym metadata. Skill Creator documents and generates the execution metadata; legacy packages remain supported. Startup recovery isolates unresolved Author Skill changes without blocking Articles or built-in Skills. A known conflict disables that Skill; unreadable or unidentifiable journal data disables Author Skills conservatively. Conflicting files, Skill history, and journal evidence remain preserved. AI Assistant Settings reports recovery status, offers a safe retry and access to Data & backups, and refreshes discovery after recovery. Retry does not roll back unrelated active changes.",
-            "persistence": "Completed creation, revision, or restoration makes the local Skill immediately discoverable and records an immutable file-backed Skill Revision. Deletion removes the live package while retaining history; an explicit Skill Revision restoration can recover it. Incomplete or failed Assistant runs leave no new installed Skill or Skill Revision. Startup recovery reconciles interrupted Skill writes with the durable Assistant request status. Skill Revision history is separate from Article history."
-        },
-        {
-            "id": "editorial-workflows.thesis-composition",
-            "area": "Editorial operations",
-            "title": "Thesis-to-narrative composition",
-            "status": "implemented",
-            "owners": ["packages/server/src/application/editorial", "packages/server/src/index.ts", "packages/server/src/presentation/routes/editorial-route.ts"],
-            "contract": "The server creates a body-only composition Proposal from author-supplied theses, keeping the existing Article title separate; it remains reviewable until acceptance.",
-            "persistence": "Completed proposal artifacts are local and revision-bound."
-        },
-        {
-            "id": "editorial-workflows.flow-revision",
-            "area": "Editorial operations",
-            "title": "Flow revision",
-            "status": "implemented",
-            "owners": ["packages/server/src/application/editorial", "packages/server/src/index.ts", "packages/server/src/presentation/routes/editorial-route.ts"],
-            "contract": "Flow revision generates a full-body Proposal with the existing Article title kept separate rather than silently editing the Article.",
-            "persistence": "Completed proposal artifacts are local and revision-bound."
-        },
-        {
-            "id": "editorial-workflows.concise-rewrite",
-            "area": "Editorial operations",
-            "title": "Shorten text",
-            "status": "implemented",
-            "owners": ["packages/shared/src/assistant/assistant-skills.ts", "packages/server/src/application/assistant", "packages/server/src/application/editorial/workflow-prompt.ts", "packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant-executor.ts", "packages/web/src/workspace/components/assistant", "packages/web/src/settings/components/AiModelSelect.tsx"],
-            "contract": "An explicitly selected or automatically loaded Shorten text Skill shortens an Article or selection through the existing flow-revision Proposal path. Requests to shorten, tighten, or cut repetition select Shorten text; readability and transitions alone retain Improve flow and clarity. The prompt preserves meaning, evidence, claims, numbers, URLs, quotations, citations, code, technical terms, Markdown, author voice, and certainty without adding facts, examples, or conclusions. Output retains prose form, follows explicit retention and cutting guidance, and is shorter or exactly unchanged when safe shortening is impossible. Completion rejects longer or same-length changed output and changed protected spans. Selection generation uses the excerpt and explicit Author guidance as source, with separate read-only neighboring context bounded to 500 UTF-16 code units per side without splitting surrogate pairs, and splices only the selected passage's replacement without changing surrounding Markdown. Shorten text always requires explicit Proposal acceptance, including in direct-edit mode. Semantic preservation remains subject to model quality and Author review.",
-            "persistence": "Uses existing revision-bound Assistant requests and Proposal artifacts, model overrides, cancellation, retry, stale guards, and immutable acceptance Revisions without new storage."
-        },
-        {
-            "id": "editorial-workflows.fact-check-request",
-            "area": "Editorial operations",
-            "title": "Fact-check request",
-            "status": "implemented",
-            "owners": ["packages/server/src/infrastructure/editorial/engines/create-editorial-engine.ts", "packages/server/src/application/editorial", "packages/server/src/index.ts", "packages/server/src/presentation/routes/editorial-route.ts"],
-            "contract": "An explicit Fact Check or Assistant request creates advisory findings. Assistant Fact Checks first show claim preparation, then a stable Article-ordered claim list with pending, checking, and checked states; highlighted checkbox rows let the Author deselect or reselect claims until the Assistant finishes, while completed rows are read-only. Deselected claims do not become findings. While a new check runs, the Fact Check View labels earlier completed findings as such and reports the current claim count; it updates after the new run completes. Previously checked claims still stated in the Article remain eligible alongside up to 12 additional claims; exact existing claims are retained even if extraction omits them. Up to three claims are researched and evaluated concurrently. If an Assistant time limit expires or an individual claim fails, completed claim findings are returned as an incomplete Fact Check; unfinished or failed claims are excluded. If no findings complete, the request fails. A fully checked Fact Check survives a timeout or failure in the Assistant's final reply. Exact or conservatively matched rewritten Facts can reuse sourced evidence; changed or uncertain claims are researched again. Accepted decisions follow unchanged Facts, while corrected or removed claims are rechecked if they reappear. A correction request verifies selected unresolved disputed or unverifiable occurrences against the current Revision on the server before generation and creates one reviewable Proposal.",
-            "persistence": "Durable Facts, separate Revision occurrences, findings, citations, checked times, and resolutions are stored locally without changing Article text."
-        },
-        {
-            "id": "editorial-workflows.style-review",
-            "area": "Editorial operations",
-            "title": "Style review",
-            "status": "implemented",
-            "owners": ["packages/server/src/application/editorial", "packages/server/src/index.ts", "packages/server/src/infrastructure/persistence/repositories/style-corpus-repository.ts", "packages/shared/src/style", "packages/server/src/application/editorial/style", "packages/server/src/application/assistant/assistant-engine-request.ts"],
-            "contract": "Style review captures the ready compact profile and Article-specific guidance. Mechanical typography is checked locally in safe prose spans and combines with contextual model output in one full-body Proposal, with the Article title separate. Check typography is an independent local action on the saved Revision requiring no AI configuration, provider context, automatic Draft promotion, or model summaries; changed Drafts must be saved explicitly first. Findings and changed Proposal ranges retain supporting typography rule IDs, definitions, and profile version; local Proposals recover after reload. Ambiguous quotation cases remain unchanged, contextual rules require full review, and changed profiles prompt rerun. Raw samples stay local, and corrections require explicit Author acceptance with existing Revision and Draft guards. Typography resolves the persisted Article language and effective scoped rules once for Editorial, Assistant, and bounded-capability reviews. Missing or unconfigured languages never inherit English rules and cannot report a successful local check. Explicit quotation pairs and punctuation spacing remain conservative and local. Recovered evidence retains its captured language, preset version, definitions, and provenance; changed conventions prompt rerun.",
-            "persistence": "Raw style corpus and derived review artifacts stay local; completion stores the captured profile and typography provenance, never a profile reread after generation. Completed typography artifacts retain a deterministic effective-configuration fingerprint; unrelated language preferences stay out of provider context."
-        },
-        {
-            "id": "editorial-workflows.translation-request",
-            "area": "Editorial operations",
-            "title": "Translation request",
-            "status": "implemented",
-            "owners": ["packages/server/src/application/editorial/translation/translation.ts", "packages/server/src/index.ts", "packages/server/src/presentation/routes/editorial-route.ts", "packages/web/src/workspace/state/assistant-request-state.ts", "packages/web/src/workspace/state/translation-request-batch.ts", "packages/server/src/application/assistant/capabilities/assistant-capability-loop.ts"],
-"contract": "Translation applies compact global Style Profile and Article rules plus learned traits, with low-confidence traits tentative. Current instructions override Article rules, then global rules, then traits. Language-specific preferences apply only to the target language. A missing profile does not block translation. Translation requests prepare a translated Article title and body in separate structured fields; the source Article is never overwritten. The generation dialog uses one visible entry heading, quiet editing actions, quiet scrolling for the target list and dialog, and a primary translation confirmation. Workspace generation uses removable target rows and a compact language input with app-styled suggestions with keyboard navigation and an explicit Add action before confirming selected languages, including custom names and regional preferences and whole-Article scope, then saves a changed Draft once. Unchanged content keeps its source Revision. Each confirmed attempt starts independent request identities, including the same language on an unchanged Revision; Retry retains the failed request's parameters. Batch languages share one source Revision and run at most three requests concurrently. Assistant history displays each explicit translation target beside the Author's Translation chip, including after reload. Each request binds its explicit target language and retains independent completion, failure, and recovery; Cancel stops all active requests and starts no queued languages. Active-Article request guards prevent duplicate starts. Earlier completed results and selection survive fresh request failure or cancellation; completion freshness gates reject changed source output.",
-            "persistence": "Translation review metadata is local and source linkage remains recoverable."
-        },
-        {
-            "id": "editorial-workflows.proposal-lifecycle",
-            "area": "Proposal lifecycle",
-            "title": "Summarized diff review, bulk acceptance or rejection, fallback, and stale protection",
-            "status": "implemented",
-            "owners": ["packages/shared/src/articles/revision/revisions.ts", "packages/web/src/workspace/views/ProposalReviewView.tsx", "packages/web/src/workspace/views/proposal-review-presentation.ts", "packages/server/src/infrastructure/persistence/repositories/articles-repository.ts"],
-            "owners": ["packages/shared/src/articles/revision/revisions.ts", "packages/web/src/workspace/views/ProposalDecisionMenu.tsx", "packages/web/src/workspace/views/proposal-review-presentation.ts", "packages/server/src/infrastructure/persistence/repositories/articles-repository.ts"],
-            "contract": "Authors may edit Proposed text in side-by-side and stacked layouts while Original remains read-only. Stable change IDs preserve decisions during editing. Exact-text highlighting keeps Proposed editable and shows its latest preview. Edited wording suppresses generated summaries and typography support. Authors may review non-authoritative Interface-locale summaries, decide every change locally, apply the latest accepted subset in one Revision or finish an all-rejected review by dismissing it without a Revision, mark all changes accepted or rejected or reset them to Pending through Set all decisions, retaining proposed-text edits, or dismiss unaccepted Proposals, including after Mark all rejected, without Article changes. Zero-change Proposals are labelled Unchanged. Accepted Proposals restore their accepted replacements with read-only decisions instead of becoming stale. Unedited fact corrections preserve blank-line formatting; explicit Author edits preserve their entered newlines. Summary failure does not block review. A stale warning and recovery actions replace decision actions in the review header. Quiet dismissal sits beside the title; counts sit above a wrapping control row with a styled bulk decision menu containing Mark all accepted, Mark all rejected, and Reset all decisions and one primary Apply action; preservation warnings remain above patterned diffs in scrolling review content. Labelled change navigation remains reachable outside it and scrolls and focuses the selected change at review start; stale or unreliable Proposals cannot be partially accepted or edited. Whole-Proposal fallback discloses its change count.",
-            "persistence": "Completed Proposal content, summaries with their Interface locale, and the base Revision remain locally recoverable in the unchanged Proposal artifact. Review decisions and unapplied Author replacements survive application restart in local application-profile storage scoped to Article, base Revision, and artifact identity; this review metadata is separate from database backups and data relocation. Acceptance creates one immutable Revision whose provenance links the artifact and retains accepted replacement strings; rejection leaves Article history unchanged. Edited fact corrections use selected-change provenance and leave Findings unresolved; exact generated full corrections retain automatic resolution. The acceptance transaction validates edited protected content against the selected generated result, including intentional generated fact corrections, and rejects Revision conflicts without writing.",
-            "relatedCapabilityIds": ["workspace.proposal.explicit-acceptance"]
-        },
-        {
-            "id": "editorial-workflows.ai-safety",
-            "area": "AI safety",
-            "title": "Explicit request and explicit proposal approval",
-            "status": "implemented",
-            "owners": ["packages/web/src/workspace/EditorialWorkspace.tsx", "packages/web/src/workspace/state/editorial-proposal-state.ts", "packages/web/src/workspace/state/assistant-messages-state.ts", "packages/server/src/application/editorial", "packages/server/src/index.ts", "packages/server/src/presentation/routes/editorial-route.ts", "packages/server/src/infrastructure/persistence/repositories/articles-repository.ts"],
-            "contract": "AI operations require an Author request. Ordinary generated text remains separate until explicit acceptance. One eligible conversational reply can be applied by an Author click; opt-in direct mode applies only a separately verified exact edit instruction after valid completion. Stale Revision and Draft conflicts block both paths.",
-            "persistence": "Only Author-clicked or explicitly requested direct edits create attributable immutable Revisions."
-        },
-        {
-            "id": "editorial-workflows.ai-connections",
-            "area": "AI connection",
-            "title": "Named multi-provider AI connections",
-            "status": "implemented",
-            "owners": ["packages/server/src/infrastructure/editorial/engines/configured-editorial-engine-resolver.ts", "packages/server/src/infrastructure/editorial/adapters/provider-model.ts", "packages/server/src/infrastructure/editorial/policies/editorial-model-capability-policy.ts"],
-            "contract": "A selected model resolves through its active OpenAI, OpenCode Zen, Anthropic, Google Gemini API, xAI Grok, or DeepSeek connection without exposing its credential. Basic text generation may use a configured manual model ID; Style review, Translation, and sourced Fact Check require a supported model capability. Unsupported work is rejected before Article content is sent with guidance to choose a capable model or connection.",
-            "persistence": "Connection metadata and each connection's activation state persist locally; environment credentials remain external and managed credentials remain in the supported operating-system credential store.",
-            "relatedCapabilityIds": ["settings.ai-connections"]
-        },
-        {
-            "id": "editorial-workflows.ai-model-selection",
-            "area": "AI model selection",
-            "title": "Refreshed model list and purpose-specific model preferences",
-            "status": "implemented",
-            "owners": ["packages/server/src/infrastructure/editorial/engines/configured-editorial-engine-resolver.ts", "packages/server/src/application/editorial/proposals/proposal-summary-service.ts"],
-            "contract": "Connection-bound default models and built-in-skill overrides determine editorial requests. A separate optional app model handles Skladno features such as Proposal summaries, titles, and action-intent checks and falls back to the default. Each adapter receives only model options it supports. Structured and sourced operations are capability-gated before the Article is sent.",
-            "persistence": "Connection-bound editorial preferences and the independent app model persist globally; refreshed provider model lists are not persisted.",
-            "relatedCapabilityIds": ["settings.model-preferences", "settings.available-model-list"]
-        }
-    ],
-    "scenarios": [
-        {
-            "id": "editorial-workflows.translation-language-clarification",
-            "title": "Inferred translation guidance permits asking for a target language",
-            "capabilityIds": ["editorial-workflows.assistant-foundation"],
-            "preconditions": ["An ordinary conversation request loads the translation Skill without a bound target language."],
-            "event": "The Assistant asks which language the Author wants before starting generation.",
-            "expected": ["The clarification persists as a completed conversational reply without an artifact or an Article change."],
-            "forbidden": ["Treating the clarification as invalid output, or relaxing artifact completion for explicit Skills or started operations."],
-            "evidence": {
-                "kind": "automated",
-                "path": "packages/server/src/test-support/assistant-evaluation/assistant-evaluation.test.ts"
-            }
-        },
-        {
-            "id": "editorial-workflows.assistant-alternatives",
-            "title": "Assistant prepares alternative wording without accepting edits",
-            "capabilityIds": ["editorial-workflows.article-alternatives"],
-            "preconditions": ["The Author explicitly requests alternatives for the current Article and an App Model is configured."],
-            "event": "The Assistant invokes generate_alternatives with title, opening, or discussion type.",
-            "expected": ["Valid completed suggestions are returned with their captured source snapshot.", "The current Article and title remain unchanged.", "A failed generation exposes no completed suggestions."],
-            "forbidden": ["Treating alternatives as an accepted edit or a full-body Proposal.", "Expanding a selection request to the whole Article."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.alternatives.test.ts" }
-        },
-        {
-            "id": "editorial-workflows.article-alternatives",
-            "title": "Review optional alternatives without changing the Article",
-            "capabilityIds": ["editorial-workflows.article-alternatives"],
-            "preconditions": ["An Article has writing and an App Model is configured."],
-            "event": "The Author explicitly generates alternatives and dismisses the dialog.",
-            "expected": ["Three suggestions remain separate from Article text.", "Current title and history remain unchanged until explicit use."],
-            "forbidden": ["Automatically replacing Article content with generated suggestions."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.article-alternatives.test.ts" }
-        },
-        {
-            "id": "editorial-workflows.skill-recovery-isolation",
-            "title": "Unresolved Author Skill recovery does not prevent local startup",
-            "capabilityIds": ["editorial-workflows.author-skill-creation"],
-            "preconditions": ["An interrupted Author Skill change conflicts with external edits, or journal data is unreadable."],
-            "event": "Warplyn starts and the Author retries recovery.",
-            "expected": [
-                "Articles and built-in Skills remain usable; a known conflict disables only that Author Skill.",
-                "Unidentifiable journal data disables Author Skills without changing preserved files or history.",
-                "Retry recovers only quarantined changes and leaves unrelated active changes alone."
-            ],
-            "forbidden": ["Overwriting external edits, discarding damaged evidence, or aborting startup solely because Skill recovery failed."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/local-application.skill-recovery.test.ts" }
-        },
-        {
-            "id": "editorial-workflows.skill-recovery-controls",
-            "title": "Authors can review Skill recovery and retry without leaving their writing behind",
-            "capabilityIds": ["editorial-workflows.author-skill-creation"],
-            "preconditions": ["Author Skills are quarantined after startup recovery."],
-            "event": "The Author opens the recovery notice and uses AI Assistant Settings.",
-            "expected": [
-                "A localized warning explains that Articles, built-in Skills, files, and history remain available or preserved.",
-                "Recovery controls offer retry and access to Data & backups; successful recovery refreshes Skill discovery.",
-                "Retry failures keep the recovery controls available and show a safe next step."
-            ],
-            "forbidden": ["Exposing journal paths, raw errors or Skill contents, or reloading Article state during retry."],
-            "evidence": { "kind": "automated", "path": "packages/web/src/ApplicationScreens.skill-recovery.test.tsx" }
-        },
-        {
-            "id": "editorial-workflows.proposal-body-only",
-            "title": "Copied Article titles cannot become body Proposals",
-            "capabilityIds": ["editorial-workflows.flow-revision"],
-            "preconditions": ["An Article has a separate title and a saved body."],
-            "event": "Direct Editorial or Assistant generation returns a new standalone copy of that title in the proposed body.",
-            "expected": ["Completion rejects the invalid output before persisting a Proposal. The Article, title, and Revision history stay unchanged."],
-            "forbidden": ["Persisting the copied title as a new body change or silently removing existing Author content."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.proposal-body.test.ts" }
-        },
-        {
-            "id": "editorial-workflows.technical-terminology-review",
-            "title": "Terminology review keeps sourced findings and Author overrides separate from Article edits",
-            "capabilityIds": ["editorial-workflows.technical-terminology"],
-            "preconditions": ["The Author explicitly selects Check technical terms for an Article or selection."],
-            "event": "The review completes and the Author accepts a usage as written.",
-            "expected": ["The captured terminology guidance reaches Fact Check; selection context excludes surrounding text. Sourced Findings and advisory resolution persist against the reviewed Revision without changing Article content or creating a Revision."],
-            "forbidden": ["Automatic terminology, code, or identifier rewrites, expanded selection context, or new permissions."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.technical-terminology.test.ts" }
-        },
-        {
-            "id": "editorial-workflows.skill-execution-contract",
-            "title": "Author-created Skills reuse the same execution and result policies as built-ins",
-            "capabilityIds": ["editorial-workflows.author-skill-creation", "editorial-workflows.concise-rewrite"],
-            "preconditions": ["An Author-created shortening Skill declares the same execution policy as Shorten text."],
-            "event": "The Author runs it on an Article or selection, including after editing its package during the request.",
-            "expected": ["The run retains its captured package guidance and contract.", "Only shorter protected-content-preserving or unchanged output becomes a review Proposal.", "Selection requests keep selected content as the source and edit target, use separate bounded read-only neighboring context, and preserve surrounding text.", "Direct-edit mode does not bypass the policy's review requirement."],
-            "forbidden": ["Skill metadata granting new capabilities or acceptance authority.", "Invalid output persisting as an artifact or Revision."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.skill-contract.test.ts" }
-        },
-        {
-            "id": "editorial-workflows.concise-rewrite-contract",
-            "title": "Shorten text has a distinct safe-shortening prompt contract",
-            "capabilityIds": ["editorial-workflows.concise-rewrite"],
-            "preconditions": ["The Author selects Shorten text for an Article or selection."],
-            "event": "The engine constructs the prompt with optional Author guidance.",
-            "expected": ["The prompt specifies safe deletion, protected content, prose output, complete body or selection replacement, and an exact no-op when shortening is unsafe."],
-            "forbidden": ["Applying Flow's specific-change-only instruction, retrieving Article context beyond the bounded read-only helper, or adding facts and certainty."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/application/editorial/workflow-prompt.test.ts" }
-        },
-        {
-            "id": "editorial-workflows.concise-rewrite-proposal",
-            "title": "Shorten text keeps shortened text under Author approval",
-            "capabilityIds": ["editorial-workflows.concise-rewrite", "editorial-workflows.ai-safety"],
-            "preconditions": ["The Author requests concise rewriting of an Article or selection, including in direct-edit mode."],
-            "event": "Generation completes, returns unchanged text, fails validation, or is cancelled and retried.",
-            "expected": ["A valid shorter or exact unchanged Proposal remains bound to its source Revision. Selection replacement preserves surrounding Markdown. Acceptance appends one immutable Revision, and stale acceptance fails. Cancellation and invalid output retain no generated artifact."],
-            "forbidden": ["Silent Article edits, persistence of unsafe output, or lost Skill identity during inferred concise routing."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.concise-rewrite.test.ts" }
-        },
-        {
-            "id": "editorial-workflows.assistant-request-timeout",
-            "title": "Assistant requests stop at their configured deadline",
-            "capabilityIds": ["editorial-workflows.assistant-panel-streaming"],
-            "preconditions": ["A capability or a required completion verification does not finish before the request time limit."],
-            "event": "The default or configured deadline expires.",
-            "expected": ["The provider signal is aborted. Translation and other unfinished operations fail without an artifact. A Fact Check with completed claim findings returns only those findings in a durable run marked incomplete; a fully checked Fact Check remains complete if only the Assistant reply times out."],
-            "forbidden": ["Late provider completion persists additional findings or changes the Article."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.timeout.test.ts" }
-        },
-        {
-            "id": "editorial-workflows.narrative-draft-source",
-            "title": "Turn ideas into a draft develops Author-controlled material",
-            "capabilityIds": ["editorial-workflows.assistant-foundation"],
-            "preconditions": ["The author explicitly selects Turn ideas into a draft."],
-            "event": "The author requests a narrative from an Article or selection, optionally with a composer message and publishing-profile limit." ,
-            "expected": ["Author direction has priority, an active selection replaces whole Article content as the Article source, and the selected character limit is advisory guidance for the resulting complete Article.", "The proposal develops supplied ideas simply unless the Author requests otherwise; the existing Article title remains separate from proposed body text."],
-            "forbidden": ["Inventing unsupported arguments, using unselected Article content, or treating the character hint as an output-token limit."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/application/editorial/workflow-prompt.test.ts" }
-        },
-        {
-            "id": "editorial-workflows.skill-id-boundary",
-            "title": "Assistant accepts current Skill IDs only",
-            "capabilityIds": ["editorial-workflows.assistant-foundation"],
-            "preconditions": ["An Assistant request names an Editorial operation as its Skill ID."],
-            "event": "The Assistant validates the request.",
-            "expected": ["The operation name is rejected as an unsupported Skill ID."],
-            "forbidden": ["Translating an Editorial operation name into a Skill ID or persisting a new request."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.assistant.test.ts" }
-        },
-        {
-            "id": "editorial-workflows.talking-points-source",
-            "title": "Develop key points uses the nearest Author input",
-            "capabilityIds": ["editorial-workflows.assistant-foundation"],
-            "preconditions": ["The author explicitly selects Develop key points."],
-            "event": "The author requests theses with or without a composer message.",
-            "expected": ["An Article selection is the primary thesis source when present and the Author message may guide or explicitly extend it; otherwise a non-empty Author message is used, then Article content.", "The default output is 3â€“5 theses, or focused clarifying questions when direction is ambiguous."],
-            "forbidden": ["Using unselected whole Article content when an Article selection is present."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/application/editorial/workflow-prompt.test.ts" }
-        },
-        {
-            "id": "editorial-workflows.assistant-request-proposal",
-            "title": "Assistant request produces a revision-bound proposal",
-            "capabilityIds": ["editorial-workflows.assistant-foundation"],
-            "preconditions": ["The author has an Article and requests a selected-text improvement."],
-            "event": "The Assistant resolves an eligible skill and completes its request." ,
-            "expected": ["The request, messages, and revision-bound Proposal artifact are retained locally."],
-            "forbidden": ["Silent changes to the source Article text."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.assistant.test.ts" }
-        },
-        {
-            "id": "editorial-workflows.author-skill-creation",
-            "title": "Author-requested Skills are managed without Article changes",
-            "capabilityIds": ["editorial-workflows.author-skill-creation"],
-            "preconditions": ["A configured Assistant model can use bounded Skill management tools."],
-            "event": "The Author explicitly asks the Assistant to create, revise, restore, or delete an Author Skill." ,
-            "expected": ["Creation, revision, and restoration update the live Skill and append immutable Skill Revisions; deletion removes the live package but retains history.", "The initial model request receives no Article body, and restoring an Assistant chat checkpoint never changes a Skill."],
-            "forbidden": ["A default Flow workflow, an Article or Draft change, or a Proposal created as part of Skill management."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.assistant-skills.test.ts" }
-        },
-        {
-            "id": "editorial-workflows.assistant-checkpoint-atomic",
-            "title": "Assistant checkpoint restoration preserves Author work atomically",
-            "capabilityIds": ["editorial-workflows.assistant-foundation"],
-            "preconditions": ["An Author message has a linked Revision and later conversation work."],
-            "event": "The Author confirms checkpoint restoration, preserving or explicitly discarding a current Draft.",
-            "expected": ["The selected request and complete later tail become inactive, generated artifacts become non-actionable, and linked Article content becomes current through a new restore Revision.", "A preserved Draft becomes an immutable Revision first; later displaced Revisions remain listed and restorable after restart."],
-            "forbidden": ["Partial restoration, hidden or deleted Revisions, stale late provider output, or fallback to conversation-only restoration for a mismatched Revision."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.assistant-records.test.ts" }
-        },
-        {
-            "id": "editorial-workflows.assistant-streaming-block-handoff",
-            "title": "Assistant streaming preserves completed blocks and hands off review artifacts",
-            "capabilityIds": ["editorial-workflows.assistant-panel-streaming"],
-            "preconditions": ["An Assistant request is streaming in the Assistant timeline."],
-            "event": "The provider sends partial Markdown text, then stages and completes a conversational or review response.",
-            "expected": ["Incomplete text remains hidden, completed blocks retain their rendered identity, and a review response becomes one result card without its full artifact body. Proposal replacements and acceptance controls belong to Proposal Review; chat exposes only the review handoff.", "Streaming does not pull a reader who has scrolled upward; completion exposes its outcome control unless focus is within the Assistant."],
-            "forbidden": ["An empty completion frame or duplicate Proposal content beside its review handoff."],
-            "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.assistant-proposals.test.tsx" }
-        },
-        {
-            "id": "editorial-workflows.assistant-stream-failure-safe",
-            "title": "Failed or cancelled Assistant work remains recoverable",
-            "capabilityIds": ["editorial-workflows.assistant-panel-streaming"],
-            "preconditions": ["An Assistant or editorial stream is in progress."],
-            "event": "The stream fails, is incomplete, or is cancelled." ,
-            "expected": ["A stable error can be shown and unfinished output is not persisted as valid work."],
-            "forbidden": ["Modifying the Article with incomplete output."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.requests.test.ts" }
-        },
-        {
-            "id": "editorial-workflows.proposal-operations-remain-separate",
-            "title": "Composition and flow revision remain proposals",
-            "capabilityIds": ["editorial-workflows.thesis-composition", "editorial-workflows.flow-revision", "editorial-workflows.ai-safety"],
-            "preconditions": ["The author explicitly requests an editorial operation."],
-            "event": "The server completes a composition or flow-revision operation." ,
-            "expected": ["A reviewable Proposal is produced with the source Article unchanged."],
-            "forbidden": ["Applying generated text without author approval."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.assistant.test.ts" }
-        },
-        {
-            "id": "editorial-workflows.fact-correction-proposal",
-            "title": "Selected Fact corrections require review and a current Revision",
-            "capabilityIds": ["editorial-workflows.fact-check-request", "editorial-workflows.proposal-lifecycle"],
-            "preconditions": ["A current Fact Check has disputed or unverifiable occurrences."],
-            "event": "The Author selects occurrences, reviews the correction Proposal, and accepts or dismisses it.",
-            "expected": ["The server rejects missing, resolved, or stale selections before model invocation; one completed Proposal retains the selected occurrence IDs; accepting the whole Proposal appends a Revision and resolves only its selected occurrences in one transaction."],
-            "forbidden": ["Generation from unverified findings, direct Article changes, resolution on dismissal, or resolution after a Revision conflict."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.corrections.test.ts" }
-        },
-        {
-            "id": "editorial-workflows.finding-operations-preserve-article",
-            "title": "Fact and style review preserve Article text",
-            "capabilityIds": ["editorial-workflows.fact-check-request", "editorial-workflows.style-review"],
-            "preconditions": ["The author explicitly requests a fact or style review."],
-            "event": "The review operation completes." ,
-            "expected": ["Revision-tied advisory findings and citations are retained."],
-            "forbidden": ["Review output overwriting Article text or sending raw style corpus text."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.findings.test.ts" }
-        },
-        {
-            "id": "editorial-workflows.translation-preserves-source",
-            "title": "Translation retains source independence",
-            "capabilityIds": ["editorial-workflows.translation-request"],
-            "preconditions": ["The author explicitly requests a translation target language."],
-            "event": "The translation operation completes and the author creates its linked Article." ,
-            "expected": ["The linked translation retains source metadata and protected spans. Completed translation bodies apply configured target-language typography locally, without inheriting source Article overrides or conventions from other languages."],
-            "forbidden": ["Overwriting the source Article."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.style-translation.test.ts" }
-        },
-        {
-            "id": "editorial-workflows.paragraph-change-alignment",
-            "title": "Paragraph changes retain alignment and independent acceptance",
-            "capabilityIds": ["editorial-workflows.proposal-lifecycle"],
-            "preconditions": ["A Proposal inserts, deletes, splits, or merges paragraphs."],
-            "event": "The author reviews and accepts selected change groups.",
-            "expected": ["Unchanged nonblank lines anchor change groups; replacements with matching paragraph structure remain independently reviewable; split and merged paragraphs stay grouped.", "Applying a group preserves unselected content, Article order, and unchanged protected content."],
-            "forbidden": ["Pairing unrelated paragraphs when their paragraph structure differs."],
-            "evidence": { "kind": "automated", "path": "packages/shared/src/articles/revision/revisions.test.ts" }
-        },
-        {
-            "id": "editorial-workflows.stale-proposal-blocked",
-            "title": "Stale proposal remains reviewable but cannot be accepted",
-            "capabilityIds": ["editorial-workflows.proposal-lifecycle", "editorial-workflows.ai-safety"],
-            "preconditions": ["A Proposal base Revision is no longer current."],
-            "event": "The author opens Proposal Review." ,
-            "expected": ["The stale warning and recovery actions appear in the review header, acceptance actions are absent, and proposal dismissal remains available."],
-            "forbidden": ["Creating a Revision from a stale Proposal."],
-            "evidence": { "kind": "automated", "path": "packages/web/src/workspace/views/ProposalReviewView.test.tsx" }
-        },
-        {
-            "id": "editorial-workflows.fresh-translation",
-            "title": "Repeated translation retains source Revision and independent request identities",
-            "capabilityIds": ["editorial-workflows.translation-request"],
-            "preconditions": ["An unchanged Article already has a completed translation."],
-            "event": "The Author confirms another translation, then encounters failure or cancellation.",
-            "expected": ["New request identities use the same source Revision. Earlier results and selection survive failure and cancellation."],
-            "forbidden": ["Synthetic source Revisions or loss of completed results."],
-            "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.fresh-translation.test.tsx" }
-        },
-        {
-            "id": "editorial-workflows.ai-connection-management",
-            "title": "Connection metadata stays distinct from secrets",
-            "capabilityIds": ["editorial-workflows.ai-connections"],
-            "preconditions": ["The author configures AI connection metadata."],
-            "event": "The author adds, selects, or removes a connection." ,
-            "expected": ["Only environment-variable references and active connection metadata persist."],
-            "forbidden": ["Storing or exposing secret values."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/presentation/server.ai-connections.test.ts" }
-        },
-        {
-            "id": "editorial-workflows.typography-local-review",
-            "title": "Local typography produces a recoverable rule-supported Proposal without AI",
-            "capabilityIds": ["editorial-workflows.style-review", "editorial-workflows.proposal-lifecycle", "editorial-workflows.ai-safety"],
-            "preconditions": ["A ready Style Profile has a mechanical typography rule and the Author selects an Article."],
-            "event": "The Author checks typography or runs full Style review.",
-            "expected": ["The local path works without an engine, retains the source Article, produces a completed Proposal with supporting rule IDs, and recovers the result after reload without model summary generation. Full review combines contextual and mechanical changes in one artifact."],
-            "forbidden": ["Sending local-check Article content to a provider, silent Article changes, or unsupported review modes."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.typography.test.ts" }
-        },
-        {
-            "id": "editorial-workflows.ai-model-preferences",
-            "title": "Model preferences resolve for new requests",
-            "capabilityIds": ["editorial-workflows.ai-model-selection"],
-            "preconditions": ["A default model, app model, or skill-specific override is configured."],
-            "event": "A new editorial request resolves its model." ,
-            "expected": ["The applicable editorial override, app-model preference, or default model is selected."],
-            "forbidden": ["Treating a refreshed provider list as persisted preference data."],
-            "evidence": { "kind": "automated", "path": "packages/server/src/presentation/server.ai-connections.test.ts" }
-        }
-    ]
+  "schemaVersion": 2,
+  "area": "editorial-workflows",
+  "capabilities": [
+    {
+      "id": "editorial-workflows.article-alternatives",
+      "area": "Article Workspace",
+      "title": "Optional title, opening, and discussion alternatives",
+      "status": "implemented",
+      "owners": [
+        "packages/web/src/workspace/components/ArticleAlternatives.tsx",
+        "packages/web/src/workspace/components/assistant/AssistantAlternativeChoices.tsx",
+        "packages/web/src/workspace/state/article-alternative-application.ts",
+        "packages/server/src/application/assistant/capabilities/prepare-assistant-alternatives.ts",
+        "packages/server/src/application/articles/article-service.ts",
+        "packages/server/src/infrastructure/editorial/adapters/ai-sdk-article-title-generator-adapter.ts"
+      ],
+      "contract": "Chat exposes generate_alternatives with a validated title, opening, or discussion type for whole-Article requests. Successful completion renders selectable suggestion cards and one Use selected action inside its chat reply, above the final activity, status and timestamp. Each completed reply retains its own session-local choices, guarded against stale sources. The header action retains the independent dialog. Selection-scoped requests cannot invoke this Article-wide tool. A secondary Article action with a distinct writing icon opens a compact dialog. Explicit generation sends the current text and title to the App Model provider and returns three separately reviewable suggestions. The dialog keeps a stable viewport-bounded height with a scrolling body, standard activity dot, and type-specific placement guidance. The chooser uses compact type buttons, a muted current-title reference, selectable suggestion rows and one Use selected action. Duplicate and unchanged titles are omitted. The three footer actions retain their nodes and widths across types, with Use selected disabled until a choice is available and no colour transitions on the changing actions. Regeneration is secondary after results arrive; each type retains its suggestions and selection while switching within the open dialog. Dismissal makes no content change. Changed source disables Use. Title use updates Article metadata; opening use replaces the first prose paragraph or prepends to a structural opening; discussion use appends a prompt. Body use checkpoints prior writing into history before saving the accepted text as another immutable Revision. Generation does not block editing or navigation and has a 30-second deadline.",
+      "persistence": "Both chat and dialog generations reuse saved Style Profile global and Article guidance, compact learned trait labels, confidence, and phrases to avoid, without sending corpus samples or evidence. The current chat request supplies additional Author instructions. Relevant Author instructions take precedence over Article rules, global rules, and learned traits in that order. Guidance can target titles, openings, or discussion prompts. No new style storage is introduced. Chat suggestions persist as ordinary completed conversation text; interactive choice snapshots remain session-local. Suggestions are transient and discarded on dialog dismissal or Article navigation. Accepted body changes use existing Draft and Revision persistence; title history is outside scope.",
+      "limitations": ["Requires a configured App Model. Source text is limited to 100000 UTF-16 code units."]
+    },
+    {
+      "id": "editorial-workflows.technical-terminology",
+      "area": "Editorial operations",
+      "title": "Opt-in technical terminology verification",
+      "status": "implemented",
+      "owners": [
+        "packages/server/src/application/assistant/skills/built-in/technical-terminology/SKILL.md",
+        "packages/shared/src/assistant/assistant-skills.ts",
+        "packages/web/src/i18n/messages.ts"
+      ],
+      "contract": "An explicit technical terminology review uses the existing Fact Check capability on an Article or selection. Skill guidance targets contextual technical usage and inconsistent names with primary, version-specific sources, evidence-only citations, and explicit uncertainty. Unsupported evidence is unverifiable. Findings remain advisory and Revision-bound; Authors can accept usage as written or request a separate correction Proposal. Code and identifiers are preserved. Existing Fact Check provider prerequisites, safe errors, cancellation, and completion rules apply. Accuracy and false positives require Author review.",
+      "persistence": "Reuses existing Assistant requests, captured Skill guidance, Fact Check runs, and local advisory resolutions. No new storage or automatic Article changes."
+    },
+    {
+      "id": "editorial-workflows.assistant-foundation",
+      "area": "Assistant foundation",
+      "title": "Durable local conversation and built-in skill registry",
+      "status": "implemented",
+      "owners": [
+        "packages/web/src/workspace/components/assistant",
+        "packages/server/src/application/assistant",
+        "packages/server/src/application/assistant/assistant-store.ts",
+        "packages/server/src/application/assistant/assistant-artifact-store.ts",
+        "packages/server/src/infrastructure/editorial/engines/ai-sdk-editorial-engine.ts",
+        "packages/server/src/infrastructure/persistence/repositories/assistant-repository.ts",
+        "packages/shared/src/assistant/assistant.ts"
+      ],
+      "contract": "Persist one greeting and a durable local conversation for built-in Skills per Article. Each persisted Author message checkpoints atomic rejection of that request and active tail. Linked restore appends an immutable Revision, retaining displaced history. Preserve Drafts unless explicitly discarded. Quick Actions show five recent built-ins, filling gaps in catalog order, plus show-all, localized hints and optional localized speed hints from Skill metadata. Slash filtering refreshes matching Author Skills with descriptions. Only Send triggers requests and updates recency. Show resolved Skill on the running Author message. Retain selected/resolved Skill, completed messages, metadata and review artifacts for Revision-bound requests. The six-step catalog tool loop validates through the catalog, discovers Skills, uses history, rejects stale Revisions and produces one primary artifact. Inspect Article context, Revisions, artifacts, publishing guidance and Style Corpus. Reject one explicitly identified prepared translation Proposal without changing history only after a separate structured Text Generation Model intent check in the Author’s language and server validation. Fail closed. Orchestrator tool calls and general conversation cannot authorize mutation. Route without Article text. For selections, disclose exposure before sending, read only as needed and edit only selected source. Allow separate read-only context up to 500 UTF-16 code units each side without splitting surrogate pairs. Forbid whole-Article capabilities and silent expansion. Fact Check shows pending/checking/checked claims in Article order including reused unchanged supported claims. Develop key points prefers selection, then message, then Article. Turn ideas into a draft follows Author direction, limits development to selected source when present and treats character limits as guidance. Finish necessary reads and authorized actions before generation. Share identical calls, fail conflicts before a second generation and end on validated artifact without another model reply. Failed replacement verification leaves a review Proposal and prevents automatic editing.",
+      "persistence": "Store messages, requests, completed artifacts and execution history locally. History contains only capability ID, status, request ID, base Revision and timestamps. Keep the last five used built-in Skill IDs in device-local renderer storage for Quick Actions. Checkpoint restore rejects tail artifacts, retains audit records and detects conversation, Revision or Draft races via opaque token. Stop writing Workflow Stage and preserve legacy values."
+    },
+    {
+      "id": "editorial-workflows.assistant-panel-streaming",
+      "area": "Assistant panel",
+      "title": "Streamed responses, progress, cancellation, and error recovery",
+      "status": "implemented",
+      "owners": [
+        "packages/web/src/workspace/components/EditorialAssistantPanel.tsx",
+        "packages/web/src/application/client.ts",
+        "packages/electron/src/presentation/preload-bridge.ts",
+        "packages/server/src/infrastructure/electron/electron-ipc-application-adapter.ts",
+        "packages/server/src/application/assistant/assistant-service.ts",
+        "packages/server/src/presentation/routes/assistant-route.ts"
+      ],
+      "contract": "Message actions appear above the final metadata and timestamp. Assistant requests stream typed status, renderer-safe capability activity, and response events. Conversational output reveals completed Markdown blocks without rewriting earlier blocks; review artifacts transition directly from the temporary stream to a short result card with a distinct raised action to their owning Workspace View, and the current View stays unchanged until the Author follows that action. Completed messages identify a used Skill and expose its localized name through a native title. Streaming follows only when the Author is already near the latest output; scrolling away exposes a return-to-end control, while completion brings the outcome control into view unless focus remains in the Assistant. Failed and cancelled requests expose a Retry action that replays only the local persisted input; an unavailable AI connection also offers Application Settings. Incomplete streams do not modify an Article.",
+      "persistence": "Only valid completed request output becomes local message or review-artifact state. Requests have a service-enforced deadline, defaulting to two minutes and configurable in General Settings. Timeout records a failed request and closes outstanding capability executions, aborts provider work, discards late output, and exposes retry guidance without changing the Article. The deadline also covers replacement verification, edit-intent verification, and Revision descriptions; delivery of a committed completion cannot change its terminal status."
+    },
+    {
+      "id": "editorial-workflows.author-skill-creation",
+      "area": "Assistant Skills",
+      "title": "Model-selected Skills and Author-requested Skill creation",
+      "status": "implemented",
+      "owners": [
+        "packages/server/src/application/assistant/capabilities/assistant-capability-loop.ts",
+        "packages/server/src/application/assistant/skills/author-skill-service.ts",
+        "packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant.ts",
+        "packages/server/src/infrastructure/skills/skill-revision-store.ts"
+      ],
+      "contract": "An untagged Assistant request uses the configured Assistant model and the discoverable Skill catalog rather than a default editorial workflow. The model may load a relevant Skill and, only for an explicit Author request, create or manage a validated local Markdown Skill through bounded server tools. Revision, restoration, and deletion require the exact Author-requested action and target plus the expected current package hash. Selecting Skill Creator keeps the Article as the chat host without promoting its Draft or using an Article selection as request context. The initial Assistant turn receives no Article body; a later classified editorial capability receives only the context it needs. Creator uncertainty remains conversational. Creation makes a valid Skill available immediately without a separate preview, Install action, or Draft trial. Invalid packages return a specific correction. The selected Creator path changes no Article content, Draft, Proposal, or Revision. Restoring an Assistant chat checkpoint does not change Skills. Built-in and Author packages share validated execution contracts, supported scopes, and reusable Proposal result policies. Explicit and inferred selection capture package guidance and identity for the run; complementary Skills cannot replace the primary contract. The catalog drives picker names, scope filtering, and per-Skill model settings, including custom IDs. Slash search uses names without synonym metadata. Skill Creator documents and generates the execution metadata; legacy packages remain supported. Startup recovery isolates unresolved Author Skill changes without blocking Articles or built-in Skills. A known conflict disables that Skill; unreadable or unidentifiable journal data disables Author Skills conservatively. Conflicting files, Skill history, and journal evidence remain preserved. AI Assistant Settings reports recovery status, offers a safe retry and access to Data & backups, and refreshes discovery after recovery. Retry does not roll back unrelated active changes.",
+      "persistence": "Completed creation, revision, or restoration makes the local Skill immediately discoverable and records an immutable file-backed Skill Revision. Deletion removes the live package while retaining history; an explicit Skill Revision restoration can recover it. Incomplete or failed Assistant runs leave no new installed Skill or Skill Revision. Startup recovery reconciles interrupted Skill writes with the durable Assistant request status. Skill Revision history is separate from Article history."
+    },
+    {
+      "id": "editorial-workflows.thesis-composition",
+      "area": "Editorial operations",
+      "title": "Thesis-to-narrative composition",
+      "status": "implemented",
+      "owners": [
+        "packages/server/src/application/editorial",
+        "packages/server/src/index.ts",
+        "packages/server/src/presentation/routes/editorial-route.ts"
+      ],
+      "contract": "The server creates a body-only composition Proposal from author-supplied theses, keeping the existing Article title separate; it remains reviewable until acceptance.",
+      "persistence": "Completed proposal artifacts are local and revision-bound."
+    },
+    {
+      "id": "editorial-workflows.flow-revision",
+      "area": "Editorial operations",
+      "title": "Flow revision",
+      "status": "implemented",
+      "owners": [
+        "packages/server/src/application/editorial",
+        "packages/server/src/index.ts",
+        "packages/server/src/presentation/routes/editorial-route.ts"
+      ],
+      "contract": "Flow revision generates a full-body Proposal with the existing Article title kept separate rather than silently editing the Article.",
+      "persistence": "Completed proposal artifacts are local and revision-bound."
+    },
+    {
+      "id": "editorial-workflows.concise-rewrite",
+      "area": "Editorial operations",
+      "title": "Shorten text",
+      "status": "implemented",
+      "owners": [
+        "packages/shared/src/assistant/assistant-skills.ts",
+        "packages/server/src/application/assistant",
+        "packages/server/src/application/editorial/workflow-prompt.ts",
+        "packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant-executor.ts",
+        "packages/web/src/workspace/components/assistant",
+        "packages/web/src/settings/components/AiModelSelect.tsx"
+      ],
+      "contract": "An explicitly selected or automatically loaded Shorten text Skill shortens an Article or selection through the existing flow-revision Proposal path. Requests to shorten, tighten, or cut repetition select Shorten text; readability and transitions alone retain Improve flow and clarity. The prompt preserves meaning, evidence, claims, numbers, URLs, quotations, citations, code, technical terms, Markdown, author voice, and certainty without adding facts, examples, or conclusions. Output retains prose form, follows explicit retention and cutting guidance, and is shorter or exactly unchanged when safe shortening is impossible. Completion rejects longer or same-length changed output and changed protected spans. Selection generation uses the excerpt and explicit Author guidance as source, with separate read-only neighboring context bounded to 500 UTF-16 code units per side without splitting surrogate pairs, and splices only the selected passage's replacement without changing surrounding Markdown. Shorten text always requires explicit Proposal acceptance, including in direct-edit mode. Semantic preservation remains subject to model quality and Author review.",
+      "persistence": "Uses existing revision-bound Assistant requests and Proposal artifacts, model overrides, cancellation, retry, stale guards, and immutable acceptance Revisions without new storage."
+    },
+    {
+      "id": "editorial-workflows.fact-check-request",
+      "area": "Editorial operations",
+      "title": "Fact-check request",
+      "status": "implemented",
+      "owners": [
+        "packages/server/src/infrastructure/editorial/engines/create-editorial-engine.ts",
+        "packages/server/src/application/editorial",
+        "packages/server/src/index.ts",
+        "packages/server/src/presentation/routes/editorial-route.ts"
+      ],
+      "contract": "An explicit Fact Check or Assistant request creates advisory findings. Assistant Fact Checks first show claim preparation, then a stable Article-ordered claim list with pending, checking, and checked states; highlighted checkbox rows let the Author deselect or reselect claims until the Assistant finishes, while completed rows are read-only. Deselected claims do not become findings. While a new check runs, the Fact Check View labels earlier completed findings as such and reports the current claim count; it updates after the new run completes. Previously checked claims still stated in the Article remain eligible alongside up to 12 additional claims; exact existing claims are retained even if extraction omits them. Up to three claims are researched and evaluated concurrently. If an Assistant time limit expires or an individual claim fails, completed claim findings are returned as an incomplete Fact Check; unfinished or failed claims are excluded. If no findings complete, the request fails. A fully checked Fact Check survives a timeout or failure in the Assistant's final reply. Exact or conservatively matched rewritten Facts can reuse sourced evidence; changed or uncertain claims are researched again. Accepted decisions follow unchanged Facts, while corrected or removed claims are rechecked if they reappear. A correction request verifies selected unresolved disputed or unverifiable occurrences against the current Revision on the server before generation and creates one reviewable Proposal.",
+      "persistence": "Durable Facts, separate Revision occurrences, findings, citations, checked times, and resolutions are stored locally without changing Article text."
+    },
+    {
+      "id": "editorial-workflows.style-review",
+      "area": "Editorial operations",
+      "title": "Style review",
+      "status": "implemented",
+      "owners": [
+        "packages/server/src/application/editorial",
+        "packages/server/src/index.ts",
+        "packages/server/src/infrastructure/persistence/repositories/style-corpus-repository.ts",
+        "packages/shared/src/style",
+        "packages/server/src/application/editorial/style",
+        "packages/server/src/application/assistant/assistant-engine-request.ts"
+      ],
+      "contract": "Style review captures the ready compact profile and Article-specific guidance. Mechanical typography is checked locally in safe prose spans and combines with contextual model output in one full-body Proposal, with the Article title separate. Check typography is an independent local action on the saved Revision requiring no AI configuration, provider context, automatic Draft promotion, or model summaries; changed Drafts must be saved explicitly first. Findings and changed Proposal ranges retain supporting typography rule IDs, definitions, and profile version; local Proposals recover after reload. Ambiguous quotation cases remain unchanged, contextual rules require full review, and changed profiles prompt rerun. Raw samples stay local, and corrections require explicit Author acceptance with existing Revision and Draft guards. Typography resolves the persisted Article language and effective scoped rules once for Editorial, Assistant, and bounded-capability reviews. Missing or unconfigured languages never inherit English rules and cannot report a successful local check. Explicit quotation pairs and punctuation spacing remain conservative and local. Recovered evidence retains its captured language, preset version, definitions, and provenance; changed conventions prompt rerun.",
+      "persistence": "Raw style corpus and derived review artifacts stay local; completion stores the captured profile and typography provenance, never a profile reread after generation. Completed typography artifacts retain a deterministic effective-configuration fingerprint; unrelated language preferences stay out of provider context."
+    },
+    {
+      "id": "editorial-workflows.translation-request",
+      "area": "Editorial operations",
+      "title": "Translation request",
+      "status": "implemented",
+      "owners": [
+        "packages/server/src/application/editorial/translation/translation.ts",
+        "packages/server/src/index.ts",
+        "packages/server/src/presentation/routes/editorial-route.ts",
+        "packages/web/src/workspace/state/assistant-request-state.ts",
+        "packages/web/src/workspace/state/translation-request-batch.ts",
+        "packages/server/src/application/assistant/capabilities/assistant-capability-loop.ts"
+      ],
+      "contract": "Translation applies compact global Style Profile and Article rules plus learned traits, with low-confidence traits tentative. Current instructions override Article rules, then global rules, then traits. Language-specific preferences apply only to the target language. A missing profile does not block translation. Translation requests prepare a translated Article title and body in separate structured fields; the source Article is never overwritten. The generation dialog uses one visible entry heading, quiet editing actions, quiet scrolling for the target list and dialog, and a primary translation confirmation. Workspace generation uses removable target rows and a compact language input with app-styled suggestions with keyboard navigation and an explicit Add action before confirming selected languages, including custom names and regional preferences and whole-Article scope, then saves a changed Draft once. Unchanged content keeps its source Revision. Each confirmed attempt starts independent request identities, including the same language on an unchanged Revision; Retry retains the failed request's parameters. Batch languages share one source Revision and run at most three requests concurrently. Assistant history displays each explicit translation target beside the Author's Translation chip, including after reload. Each request binds its explicit target language and retains independent completion, failure, and recovery; Cancel stops all active requests and starts no queued languages. Active-Article request guards prevent duplicate starts. Earlier completed results and selection survive fresh request failure or cancellation; completion freshness gates reject changed source output.",
+      "persistence": "Translation review metadata is local and source linkage remains recoverable."
+    },
+    {
+      "id": "editorial-workflows.proposal-lifecycle",
+      "area": "Proposal lifecycle",
+      "title": "Summarized diff review, bulk acceptance or rejection, fallback, and stale protection",
+      "status": "implemented",
+      "owners": [
+        "packages/shared/src/articles/revision/revisions.ts",
+        "packages/web/src/workspace/views/ProposalDecisionMenu.tsx",
+        "packages/web/src/workspace/views/proposal-review-presentation.ts",
+        "packages/server/src/infrastructure/persistence/repositories/articles-repository.ts"
+      ],
+      "contract": "Authors may edit Proposed text in side-by-side and stacked layouts while Original remains read-only. Stable change IDs preserve decisions during editing. Exact-text highlighting keeps Proposed editable and shows its latest preview. Edited wording suppresses generated summaries and typography support. Authors may review non-authoritative Interface-locale summaries, decide every change locally, apply the latest accepted subset in one Revision or finish an all-rejected review by dismissing it without a Revision, mark all changes accepted or rejected or reset them to Pending through Set all decisions, retaining proposed-text edits, or dismiss unaccepted Proposals, including after Mark all rejected, without Article changes. Zero-change Proposals are labelled Unchanged. Accepted Proposals restore their accepted replacements with read-only decisions instead of becoming stale. Unedited fact corrections preserve blank-line formatting; explicit Author edits preserve their entered newlines. Summary failure does not block review. A stale warning and recovery actions replace decision actions in the review header. Quiet dismissal sits beside the title; counts sit above a wrapping control row with a styled bulk decision menu containing Mark all accepted, Mark all rejected, and Reset all decisions and one primary Apply action; preservation warnings remain above patterned diffs in scrolling review content. Labelled change navigation remains reachable outside it and scrolls and focuses the selected change at review start; stale or unreliable Proposals cannot be partially accepted or edited. Whole-Proposal fallback discloses its change count.",
+      "persistence": "Completed Proposal content, summaries with their Interface locale, and the base Revision remain locally recoverable in the unchanged Proposal artifact. Review decisions and unapplied Author replacements survive application restart in local application-profile storage scoped to Article, base Revision, and artifact identity; this review metadata is separate from database backups and data relocation. Acceptance creates one immutable Revision whose provenance links the artifact and retains accepted replacement strings; rejection leaves Article history unchanged. Edited fact corrections use selected-change provenance and leave Findings unresolved; exact generated full corrections retain automatic resolution. The acceptance transaction validates edited protected content against the selected generated result, including intentional generated fact corrections, and rejects Revision conflicts without writing.",
+      "relatedCapabilityIds": ["workspace.proposal.explicit-acceptance"]
+    },
+    {
+      "id": "editorial-workflows.ai-safety",
+      "area": "AI safety",
+      "title": "Explicit request and explicit proposal approval",
+      "status": "implemented",
+      "owners": [
+        "packages/web/src/workspace/EditorialWorkspace.tsx",
+        "packages/web/src/workspace/state/editorial-proposal-state.ts",
+        "packages/web/src/workspace/state/assistant-messages-state.ts",
+        "packages/server/src/application/editorial",
+        "packages/server/src/index.ts",
+        "packages/server/src/presentation/routes/editorial-route.ts",
+        "packages/server/src/infrastructure/persistence/repositories/articles-repository.ts"
+      ],
+      "contract": "AI operations require an Author request. Ordinary generated text remains separate until explicit acceptance. One eligible conversational reply can be applied by an Author click; opt-in direct mode applies only a separately verified exact edit instruction after valid completion. Stale Revision and Draft conflicts block both paths.",
+      "persistence": "Only Author-clicked or explicitly requested direct edits create attributable immutable Revisions."
+    },
+    {
+      "id": "editorial-workflows.ai-connections",
+      "area": "AI connection",
+      "title": "Named multi-provider AI connections",
+      "status": "implemented",
+      "owners": [
+        "packages/server/src/infrastructure/editorial/engines/configured-editorial-engine-resolver.ts",
+        "packages/server/src/infrastructure/editorial/adapters/provider-model.ts",
+        "packages/server/src/infrastructure/editorial/policies/editorial-model-capability-policy.ts"
+      ],
+      "contract": "A selected model resolves through its active OpenAI, OpenCode Zen, Anthropic, Google Gemini API, xAI Grok, or DeepSeek connection without exposing its credential. Basic text generation may use a configured manual model ID; Style review, Translation, and sourced Fact Check require a supported model capability. Unsupported work is rejected before Article content is sent with guidance to choose a capable model or connection.",
+      "persistence": "Connection metadata and each connection's activation state persist locally; environment credentials remain external and managed credentials remain in the supported operating-system credential store.",
+      "relatedCapabilityIds": ["settings.ai-connections"]
+    },
+    {
+      "id": "editorial-workflows.ai-model-selection",
+      "area": "AI model selection",
+      "title": "Refreshed model list and purpose-specific model preferences",
+      "status": "implemented",
+      "owners": [
+        "packages/server/src/infrastructure/editorial/engines/configured-editorial-engine-resolver.ts",
+        "packages/server/src/application/editorial/proposals/proposal-summary-service.ts"
+      ],
+      "contract": "Connection-bound default models and built-in-skill overrides determine editorial requests. A separate optional app model handles Skladno features such as Proposal summaries, titles, and action-intent checks and falls back to the default. Each adapter receives only model options it supports. Structured and sourced operations are capability-gated before the Article is sent.",
+      "persistence": "Connection-bound editorial preferences and the independent app model persist globally; refreshed provider model lists are not persisted.",
+      "relatedCapabilityIds": ["settings.model-preferences", "settings.available-model-list"]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "editorial-workflows.translation-language-clarification",
+      "title": "Inferred translation guidance permits asking for a target language",
+      "capabilityIds": ["editorial-workflows.assistant-foundation"],
+      "preconditions": ["An ordinary conversation request loads the translation Skill without a bound target language."],
+      "event": "The Assistant asks which language the Author wants before starting generation.",
+      "expected": ["The clarification persists as a completed conversational reply without an artifact or an Article change."],
+      "forbidden": ["Treating the clarification as invalid output, or relaxing artifact completion for explicit Skills or started operations."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/test-support/assistant-evaluation/assistant-evaluation.test.ts" }
+    },
+    {
+      "id": "editorial-workflows.assistant-alternatives",
+      "title": "Assistant prepares alternative wording without accepting edits",
+      "capabilityIds": ["editorial-workflows.article-alternatives"],
+      "preconditions": ["The Author explicitly requests alternatives for the current Article and an App Model is configured."],
+      "event": "The Assistant invokes generate_alternatives with title, opening, or discussion type.",
+      "expected": [
+        "Valid completed suggestions are returned with their captured source snapshot.",
+        "The current Article and title remain unchanged.",
+        "A failed generation exposes no completed suggestions."
+      ],
+      "forbidden": [
+        "Treating alternatives as an accepted edit or a full-body Proposal.",
+        "Expanding a selection request to the whole Article."
+      ],
+      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.alternatives.test.ts" }
+    },
+    {
+      "id": "editorial-workflows.article-alternatives",
+      "title": "Review optional alternatives without changing the Article",
+      "capabilityIds": ["editorial-workflows.article-alternatives"],
+      "preconditions": ["An Article has writing and an App Model is configured."],
+      "event": "The Author explicitly generates alternatives and dismisses the dialog.",
+      "expected": [
+        "Three suggestions remain separate from Article text.",
+        "Current title and history remain unchanged until explicit use."
+      ],
+      "forbidden": ["Automatically replacing Article content with generated suggestions."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.article-alternatives.test.ts" }
+    },
+    {
+      "id": "editorial-workflows.skill-recovery-isolation",
+      "title": "Unresolved Author Skill recovery does not prevent local startup",
+      "capabilityIds": ["editorial-workflows.author-skill-creation"],
+      "preconditions": ["An interrupted Author Skill change conflicts with external edits, or journal data is unreadable."],
+      "event": "Warplyn starts and the Author retries recovery.",
+      "expected": [
+        "Articles and built-in Skills remain usable; a known conflict disables only that Author Skill.",
+        "Unidentifiable journal data disables Author Skills without changing preserved files or history.",
+        "Retry recovers only quarantined changes and leaves unrelated active changes alone."
+      ],
+      "forbidden": ["Overwriting external edits, discarding damaged evidence, or aborting startup solely because Skill recovery failed."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/local-application.skill-recovery.test.ts" }
+    },
+    {
+      "id": "editorial-workflows.skill-recovery-controls",
+      "title": "Authors can review Skill recovery and retry without leaving their writing behind",
+      "capabilityIds": ["editorial-workflows.author-skill-creation"],
+      "preconditions": ["Author Skills are quarantined after startup recovery."],
+      "event": "The Author opens the recovery notice and uses AI Assistant Settings.",
+      "expected": [
+        "A localized warning explains that Articles, built-in Skills, files, and history remain available or preserved.",
+        "Recovery controls offer retry and access to Data & backups; successful recovery refreshes Skill discovery.",
+        "Retry failures keep the recovery controls available and show a safe next step."
+      ],
+      "forbidden": ["Exposing journal paths, raw errors or Skill contents, or reloading Article state during retry."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/ApplicationScreens.skill-recovery.test.tsx" }
+    },
+    {
+      "id": "editorial-workflows.proposal-body-only",
+      "title": "Copied Article titles cannot become body Proposals",
+      "capabilityIds": ["editorial-workflows.flow-revision"],
+      "preconditions": ["An Article has a separate title and a saved body."],
+      "event": "Direct Editorial or Assistant generation returns a new standalone copy of that title in the proposed body.",
+      "expected": ["Completion rejects the invalid output before persisting a Proposal. The Article, title, and Revision history stay unchanged."],
+      "forbidden": ["Persisting the copied title as a new body change or silently removing existing Author content."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.proposal-body.test.ts" }
+    },
+    {
+      "id": "editorial-workflows.technical-terminology-review",
+      "title": "Terminology review keeps sourced findings and Author overrides separate from Article edits",
+      "capabilityIds": ["editorial-workflows.technical-terminology"],
+      "preconditions": ["The Author explicitly selects Check technical terms for an Article or selection."],
+      "event": "The review completes and the Author accepts a usage as written.",
+      "expected": ["The captured terminology guidance reaches Fact Check; selection context excludes surrounding text. Sourced Findings and advisory resolution persist against the reviewed Revision without changing Article content or creating a Revision."],
+      "forbidden": ["Automatic terminology, code, or identifier rewrites, expanded selection context, or new permissions."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.technical-terminology.test.ts" }
+    },
+    {
+      "id": "editorial-workflows.skill-execution-contract",
+      "title": "Author-created Skills reuse the same execution and result policies as built-ins",
+      "capabilityIds": ["editorial-workflows.author-skill-creation", "editorial-workflows.concise-rewrite"],
+      "preconditions": ["An Author-created shortening Skill declares the same execution policy as Shorten text."],
+      "event": "The Author runs it on an Article or selection, including after editing its package during the request.",
+      "expected": [
+        "The run retains its captured package guidance and contract.",
+        "Only shorter protected-content-preserving or unchanged output becomes a review Proposal.",
+        "Selection requests keep selected content as the source and edit target, use separate bounded read-only neighboring context, and preserve surrounding text.",
+        "Direct-edit mode does not bypass the policy's review requirement."
+      ],
+      "forbidden": [
+        "Skill metadata granting new capabilities or acceptance authority.",
+        "Invalid output persisting as an artifact or Revision."
+      ],
+      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.skill-contract.test.ts" }
+    },
+    {
+      "id": "editorial-workflows.concise-rewrite-contract",
+      "title": "Shorten text has a distinct safe-shortening prompt contract",
+      "capabilityIds": ["editorial-workflows.concise-rewrite"],
+      "preconditions": ["The Author selects Shorten text for an Article or selection."],
+      "event": "The engine constructs the prompt with optional Author guidance.",
+      "expected": ["The prompt specifies safe deletion, protected content, prose output, complete body or selection replacement, and an exact no-op when shortening is unsafe."],
+      "forbidden": ["Applying Flow's specific-change-only instruction, retrieving Article context beyond the bounded read-only helper, or adding facts and certainty."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/application/editorial/workflow-prompt.test.ts" }
+    },
+    {
+      "id": "editorial-workflows.concise-rewrite-proposal",
+      "title": "Shorten text keeps shortened text under Author approval",
+      "capabilityIds": ["editorial-workflows.concise-rewrite", "editorial-workflows.ai-safety"],
+      "preconditions": ["The Author requests concise rewriting of an Article or selection, including in direct-edit mode."],
+      "event": "Generation completes, returns unchanged text, fails validation, or is cancelled and retried.",
+      "expected": ["A valid shorter or exact unchanged Proposal remains bound to its source Revision. Selection replacement preserves surrounding Markdown. Acceptance appends one immutable Revision, and stale acceptance fails. Cancellation and invalid output retain no generated artifact."],
+      "forbidden": ["Silent Article edits, persistence of unsafe output, or lost Skill identity during inferred concise routing."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.concise-rewrite.test.ts" }
+    },
+    {
+      "id": "editorial-workflows.assistant-request-timeout",
+      "title": "Assistant requests stop at their configured deadline",
+      "capabilityIds": ["editorial-workflows.assistant-panel-streaming"],
+      "preconditions": ["A capability or a required completion verification does not finish before the request time limit."],
+      "event": "The default or configured deadline expires.",
+      "expected": ["The provider signal is aborted. Translation and other unfinished operations fail without an artifact. A Fact Check with completed claim findings returns only those findings in a durable run marked incomplete; a fully checked Fact Check remains complete if only the Assistant reply times out."],
+      "forbidden": ["Late provider completion persists additional findings or changes the Article."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.timeout.test.ts" }
+    },
+    {
+      "id": "editorial-workflows.narrative-draft-source",
+      "title": "Turn ideas into a draft develops Author-controlled material",
+      "capabilityIds": ["editorial-workflows.assistant-foundation"],
+      "preconditions": ["The author explicitly selects Turn ideas into a draft."],
+      "event": "The author requests a narrative from an Article or selection, optionally with a composer message and publishing-profile limit.",
+      "expected": [
+        "Author direction has priority, an active selection replaces whole Article content as the Article source, and the selected character limit is advisory guidance for the resulting complete Article.",
+        "The proposal develops supplied ideas simply unless the Author requests otherwise; the existing Article title remains separate from proposed body text."
+      ],
+      "forbidden": ["Inventing unsupported arguments, using unselected Article content, or treating the character hint as an output-token limit."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/application/editorial/workflow-prompt.test.ts" }
+    },
+    {
+      "id": "editorial-workflows.skill-id-boundary",
+      "title": "Assistant accepts current Skill IDs only",
+      "capabilityIds": ["editorial-workflows.assistant-foundation"],
+      "preconditions": ["An Assistant request names an Editorial operation as its Skill ID."],
+      "event": "The Assistant validates the request.",
+      "expected": ["The operation name is rejected as an unsupported Skill ID."],
+      "forbidden": ["Translating an Editorial operation name into a Skill ID or persisting a new request."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.assistant.test.ts" }
+    },
+    {
+      "id": "editorial-workflows.talking-points-source",
+      "title": "Develop key points uses the nearest Author input",
+      "capabilityIds": ["editorial-workflows.assistant-foundation"],
+      "preconditions": ["The author explicitly selects Develop key points."],
+      "event": "The author requests theses with or without a composer message.",
+      "expected": [
+        "An Article selection is the primary thesis source when present and the Author message may guide or explicitly extend it; otherwise a non-empty Author message is used, then Article content.",
+        "The default output is 3â€“5 theses, or focused clarifying questions when direction is ambiguous."
+      ],
+      "forbidden": ["Using unselected whole Article content when an Article selection is present."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/application/editorial/workflow-prompt.test.ts" }
+    },
+    {
+      "id": "editorial-workflows.assistant-request-proposal",
+      "title": "Assistant request produces a revision-bound proposal",
+      "capabilityIds": ["editorial-workflows.assistant-foundation"],
+      "preconditions": ["The author has an Article and requests a selected-text improvement."],
+      "event": "The Assistant resolves an eligible skill and completes its request.",
+      "expected": ["The request, messages, and revision-bound Proposal artifact are retained locally."],
+      "forbidden": ["Silent changes to the source Article text."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.assistant.test.ts" }
+    },
+    {
+      "id": "editorial-workflows.author-skill-creation",
+      "title": "Author-requested Skills are managed without Article changes",
+      "capabilityIds": ["editorial-workflows.author-skill-creation"],
+      "preconditions": ["A configured Assistant model can use bounded Skill management tools."],
+      "event": "The Author explicitly asks the Assistant to create, revise, restore, or delete an Author Skill.",
+      "expected": [
+        "Creation, revision, and restoration update the live Skill and append immutable Skill Revisions; deletion removes the live package but retains history.",
+        "The initial model request receives no Article body, and restoring an Assistant chat checkpoint never changes a Skill."
+      ],
+      "forbidden": ["A default Flow workflow, an Article or Draft change, or a Proposal created as part of Skill management."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.assistant-skills.test.ts" }
+    },
+    {
+      "id": "editorial-workflows.assistant-checkpoint-atomic",
+      "title": "Assistant checkpoint restoration preserves Author work atomically",
+      "capabilityIds": ["editorial-workflows.assistant-foundation"],
+      "preconditions": ["An Author message has a linked Revision and later conversation work."],
+      "event": "The Author confirms checkpoint restoration, preserving or explicitly discarding a current Draft.",
+      "expected": [
+        "The selected request and complete later tail become inactive, generated artifacts become non-actionable, and linked Article content becomes current through a new restore Revision.",
+        "A preserved Draft becomes an immutable Revision first; later displaced Revisions remain listed and restorable after restart."
+      ],
+      "forbidden": ["Partial restoration, hidden or deleted Revisions, stale late provider output, or fallback to conversation-only restoration for a mismatched Revision."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.assistant-records.test.ts" }
+    },
+    {
+      "id": "editorial-workflows.assistant-streaming-block-handoff",
+      "title": "Assistant streaming preserves completed blocks and hands off review artifacts",
+      "capabilityIds": ["editorial-workflows.assistant-panel-streaming"],
+      "preconditions": ["An Assistant request is streaming in the Assistant timeline."],
+      "event": "The provider sends partial Markdown text, then stages and completes a conversational or review response.",
+      "expected": [
+        "Hide incomplete text and retain rendered block identity. Show one review card without the full artifact. Chat hands off replacements and acceptance controls to Proposal Review.",
+        "Preserve scroll position for readers above the stream. Expose the outcome control on completion unless focus is inside Assistant."
+      ],
+      "forbidden": ["An empty completion frame or duplicate Proposal content beside its review handoff."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.assistant-proposals.test.tsx" }
+    },
+    {
+      "id": "editorial-workflows.assistant-stream-failure-safe",
+      "title": "Failed or cancelled Assistant work remains recoverable",
+      "capabilityIds": ["editorial-workflows.assistant-panel-streaming"],
+      "preconditions": ["An Assistant or editorial stream is in progress."],
+      "event": "The stream fails, is incomplete, or is cancelled.",
+      "expected": ["A stable error can be shown and unfinished output is not persisted as valid work."],
+      "forbidden": ["Modifying the Article with incomplete output."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.requests.test.ts" }
+    },
+    {
+      "id": "editorial-workflows.proposal-operations-remain-separate",
+      "title": "Composition and flow revision remain proposals",
+      "capabilityIds": ["editorial-workflows.thesis-composition", "editorial-workflows.flow-revision", "editorial-workflows.ai-safety"],
+      "preconditions": ["The author explicitly requests an editorial operation."],
+      "event": "The server completes a composition or flow-revision operation.",
+      "expected": ["A reviewable Proposal is produced with the source Article unchanged."],
+      "forbidden": ["Applying generated text without author approval."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.assistant.test.ts" }
+    },
+    {
+      "id": "editorial-workflows.fact-correction-proposal",
+      "title": "Selected Fact corrections require review and a current Revision",
+      "capabilityIds": ["editorial-workflows.fact-check-request", "editorial-workflows.proposal-lifecycle"],
+      "preconditions": ["A current Fact Check has disputed or unverifiable occurrences."],
+      "event": "The Author selects occurrences, reviews the correction Proposal, and accepts or dismisses it.",
+      "expected": ["The server rejects missing, resolved, or stale selections before model invocation; one completed Proposal retains the selected occurrence IDs; accepting the whole Proposal appends a Revision and resolves only its selected occurrences in one transaction."],
+      "forbidden": ["Generation from unverified findings, direct Article changes, resolution on dismissal, or resolution after a Revision conflict."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.corrections.test.ts" }
+    },
+    {
+      "id": "editorial-workflows.finding-operations-preserve-article",
+      "title": "Fact and style review preserve Article text",
+      "capabilityIds": ["editorial-workflows.fact-check-request", "editorial-workflows.style-review"],
+      "preconditions": ["The author explicitly requests a fact or style review."],
+      "event": "The review operation completes.",
+      "expected": ["Revision-tied advisory findings and citations are retained."],
+      "forbidden": ["Review output overwriting Article text or sending raw style corpus text."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.findings.test.ts" }
+    },
+    {
+      "id": "editorial-workflows.translation-preserves-source",
+      "title": "Translation retains source independence",
+      "capabilityIds": ["editorial-workflows.translation-request"],
+      "preconditions": ["The author explicitly requests a translation target language."],
+      "event": "The translation operation completes and the author creates its linked Article.",
+      "expected": ["The linked translation retains source metadata and protected spans. Completed translation bodies apply configured target-language typography locally, without inheriting source Article overrides or conventions from other languages."],
+      "forbidden": ["Overwriting the source Article."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.style-translation.test.ts" }
+    },
+    {
+      "id": "editorial-workflows.paragraph-change-alignment",
+      "title": "Paragraph changes retain alignment and independent acceptance",
+      "capabilityIds": ["editorial-workflows.proposal-lifecycle"],
+      "preconditions": ["A Proposal inserts, deletes, splits, or merges paragraphs."],
+      "event": "The author reviews and accepts selected change groups.",
+      "expected": [
+        "Unchanged nonblank lines anchor change groups; replacements with matching paragraph structure remain independently reviewable; split and merged paragraphs stay grouped.",
+        "Applying a group preserves unselected content, Article order, and unchanged protected content."
+      ],
+      "forbidden": ["Pairing unrelated paragraphs when their paragraph structure differs."],
+      "evidence": { "kind": "automated", "path": "packages/shared/src/articles/revision/revisions.test.ts" }
+    },
+    {
+      "id": "editorial-workflows.stale-proposal-blocked",
+      "title": "Stale proposal remains reviewable but cannot be accepted",
+      "capabilityIds": ["editorial-workflows.proposal-lifecycle", "editorial-workflows.ai-safety"],
+      "preconditions": ["A Proposal base Revision is no longer current."],
+      "event": "The author opens Proposal Review.",
+      "expected": ["The stale warning and recovery actions appear in the review header, acceptance actions are absent, and proposal dismissal remains available."],
+      "forbidden": ["Creating a Revision from a stale Proposal."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/views/ProposalReviewView.test.tsx" }
+    },
+    {
+      "id": "editorial-workflows.fresh-translation",
+      "title": "Repeated translation retains source Revision and independent request identities",
+      "capabilityIds": ["editorial-workflows.translation-request"],
+      "preconditions": ["An unchanged Article already has a completed translation."],
+      "event": "The Author confirms another translation, then encounters failure or cancellation.",
+      "expected": ["New request identities use the same source Revision. Earlier results and selection survive failure and cancellation."],
+      "forbidden": ["Synthetic source Revisions or loss of completed results."],
+      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.fresh-translation.test.tsx" }
+    },
+    {
+      "id": "editorial-workflows.ai-connection-management",
+      "title": "Connection metadata stays distinct from secrets",
+      "capabilityIds": ["editorial-workflows.ai-connections"],
+      "preconditions": ["The author configures AI connection metadata."],
+      "event": "The author adds, selects, or removes a connection.",
+      "expected": ["Only environment-variable references and active connection metadata persist."],
+      "forbidden": ["Storing or exposing secret values."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/server.ai-connections.test.ts" }
+    },
+    {
+      "id": "editorial-workflows.typography-local-review",
+      "title": "Local typography produces a recoverable rule-supported Proposal without AI",
+      "capabilityIds": ["editorial-workflows.style-review", "editorial-workflows.proposal-lifecycle", "editorial-workflows.ai-safety"],
+      "preconditions": ["A ready Style Profile has a mechanical typography rule and the Author selects an Article."],
+      "event": "The Author checks typography or runs full Style review.",
+      "expected": ["The local path works without an engine, retains the source Article, produces a completed Proposal with supporting rule IDs, and recovers the result after reload without model summary generation. Full review combines contextual and mechanical changes in one artifact."],
+      "forbidden": ["Sending local-check Article content to a provider, silent Article changes, or unsupported review modes."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.typography.test.ts" }
+    },
+    {
+      "id": "editorial-workflows.ai-model-preferences",
+      "title": "Model preferences resolve for new requests",
+      "capabilityIds": ["editorial-workflows.ai-model-selection"],
+      "preconditions": ["A default model, app model, or skill-specific override is configured."],
+      "event": "A new editorial request resolves its model.",
+      "expected": ["The applicable editorial override, app-model preference, or default model is selected."],
+      "forbidden": ["Treating a refreshed provider list as persisted preference data."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/server.ai-connections.test.ts" }
+    }
+  ]
 }

@@ -5,7 +5,7 @@ Local-first writing workspace. Electron is primary. Web supports development.
 ## Workflow
 
 1. Scope work to the request. Inspect the implementation and read matching references below. For broad discovery, multi-step coding, durable plans or delegation, use the [agent guide](docs/development/guides/context-efficient-agent-work.md). For code structure, use [refactoring](.codex/skills/refactoring/SKILL.md).
-2. Changing existing behavior or moving its owner? Run `npm run product:impact -- <affected paths>`. Preserve matched implemented capabilities unless explicitly changed. Edit `product-model/areas` only for capability, status, contract, persistence or visible behavior changes. Regenerate inventories, never hand-edit them.
+2. Changing behavior or moving its owner? Run `npm run product:impact -- <affected paths>`. Read relevant contracts and scenarios by ID in `product-model/areas` or rerun with `--full`. Preserve implemented behavior unless explicitly changed. Update records for capability, status, contract, persistence or visible changes. Regenerate inventories, never hand-edit them.
 3. Before push or handoff, run applicable [testing gates](docs/development/guides/testing.md). UI requires browser journeys and Electron integration requires desktop journeys after packaging. Report each gate separately, including failures, skips and remaining manual checks.
 
 Keep lint and static checks enforced on changed code despite legacy violations. Removing, weakening, disabling or bypassing checks requires direct user approval.

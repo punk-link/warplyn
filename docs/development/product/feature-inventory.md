@@ -1,6 +1,6 @@
-# Skladno feature inventories
+# Warplyn feature inventories
 
-The product inventory is separated by responsibility. Each inventory below is generated from its canonical JSON model in `product-model/areas/`.
+Each generated index links to its source in `product-model/areas/`. Search the source by ID for contracts, persistence, owners and scenario evidence.
 
 - [Application](application-inventory.md)
 - [Editorial workflows](editorial-workflows-inventory.md)

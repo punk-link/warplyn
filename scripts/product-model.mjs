@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { resolve, relative } from "node:path";
 import process from "node:process";
@@ -166,22 +167,23 @@ function normalizeLineEndings(source) {
 
 
 function renderInventory(area) {
+    const source = `product-model/areas/${area.area}.json`;
+    const modelDigest = createHash("sha256").update(JSON.stringify(area)).digest("hex");
     const rows = area.capabilities.map((capability) => [
         capability.id,
         capability.title,
         titleCaseStatus(capability.status),
-        capability.contract,
-        capability.persistence,
         capability.relatedCapabilityIds?.join(", ") ?? "—",
     ].map((value) => value.replaceAll("|", "\\|")).join(" | "));
 
     return [
         `# ${titleCaseArea(area.area)} inventory`,
         "",
-        `This file is generated from \`product-model/areas/${area.area}.json\`. Edit the canonical product model, then run \`npm run product:docs -- ${area.area}\`.`,
+        `[Contracts, persistence and scenarios](../../../${source}) · Regenerate with \`npm run product:docs -- ${area.area}\`.`,
+        `<!-- Generated from model SHA-256 ${modelDigest} -->`,
         "",
-        "| ID | Feature | Status | Contract | Persistence | Related capabilities |",
-        "|---|---|---|---|---|---|",
+        "| ID | Feature | Status | Related capabilities |",
+        "|---|---|---|---|",
         ...rows.map((row) => `| ${row} |`),
         "",
     ].join("\n");
@@ -249,15 +251,35 @@ async function generate() {
 }
 
 
-async function impact() {
-    const paths = process.argv.slice(3).map((path) => path.replaceAll("\\", "/"));
-    const areas = await loadAreas();
-    const matches = areas.flatMap((area) => {
-        const capabilities = area.capabilities.filter((capability) => capability.owners.some((owner) => paths.some((path) => path === owner || path.startsWith(`${owner}/`))));
-        const capabilityIds = new Set(capabilities.map((capability) => capability.id));
+function matchesOwner(paths, owner) {
+    return paths.some((path) => path === owner || path.startsWith(`${owner}/`));
+}
 
-        return capabilities.length === 0 ? [] : [{ area: area.area, capabilities, scenarios: area.scenarios.filter((scenario) => scenario.capabilityIds.some((id) => capabilityIds.has(id))) }];
-    });
+
+function areaImpact({ area, capabilities, scenarios }, paths, full) {
+    const matched = capabilities.filter(({ owners }) => owners.some((owner) => matchesOwner(paths, owner)));
+    if (!matched.length)
+        return [];
+
+    const ids = new Set(matched.map(({ id }) => id));
+    const checks = scenarios.filter(({ capabilityIds }) => capabilityIds.some((id) => ids.has(id)));
+    if (full)
+        return [{ area, capabilities: matched, scenarios: checks }];
+
+    return [{
+        area,
+        capabilities: matched.map(({ id, title, status }) => ({ id, title, status })),
+        scenarios: checks.map(({ id, title, capabilityIds }) => ({ id, title, capabilityIds })),
+    }];
+}
+
+
+async function impact() {
+    const args = process.argv.slice(3);
+    const full = args.includes("--full");
+    const paths = args.filter((arg) => arg !== "--full").map((path) => path.replaceAll("\\", "/"));
+    const areas = await loadAreas();
+    const matches = areas.flatMap((area) => areaImpact(area, paths, full));
 
     log(JSON.stringify(matches, null, 2));
 }

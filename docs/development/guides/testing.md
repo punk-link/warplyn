@@ -16,7 +16,7 @@ Start with the smallest check that can fail for the change. Run commands from th
 - `npm run lint` checks changed JS/TS lines (160 characters), import boundaries and ESLint rules. Functions and constructors allow nine parameters. Structured TypeScript declarations and inferred or explicit object literals allow 20 data properties. Count inherited, intersected and spread keys once. Exclude methods and callable properties, including arrow functions and optional or nullable callbacks. Count members that can hold other non-callable data. Explicit lookup tables with an index signature or mapped key type via annotation or `satisfies` are exempt. Group by domain concept. Property checks cover whole modified functions including unchanged returns. Legacy violations outside modified functions and declarations do not block unrelated work.
 - `npm run complexity:check` fails at cognitive complexity 16 or higher and reports scores 10–15 for review.
 - `npm run typecheck` checks the TypeScript project references.
-- `npm run product:impact -- <affected paths>` returns capabilities and scenarios that the change must preserve.
+- `npm run product:impact -- <affected paths>` lists matching capabilities and scenarios. Add `--full` after the separator for the original JSON records, including contracts, persistence, expected and forbidden outcomes, and evidence.
 - `npm run product:check` validates canonical records, generated inventories, and product-scenario markers in workspace tests.
 
 ### PR comparison and final verification

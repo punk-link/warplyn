@@ -12,6 +12,13 @@ const checker = resolve(scriptDirectory, "product-model.mjs");
 const schema = resolve(scriptDirectory, "..", "product-model", "schema", "product-area.schema.json");
 
 
+function impact(root, ...args) {
+    const result = spawnSync(process.execPath, [checker, "impact", ...args], { cwd: root, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+    return JSON.parse(result.stdout);
+}
+
+
 async function fixture(marker) {
     const root = await mkdtemp(resolve(tmpdir(), "skladno-product-model-"));
     await mkdir(resolve(root, "product-model", "areas"), { recursive: true });
@@ -64,4 +71,39 @@ test("product checker accepts linked scenarios and rejects unknown markers", asy
     assert.equal(invalid.status, 1);
     const referencesUnknownProductPattern = /references unknown product scenario example\.unknown/;
     assert.match(invalid.stderr, referencesUnknownProductPattern);
+});
+
+
+test("impact summarizes the same owner matches as full records", async (context) => {
+    const root = await fixture("example.scenario");
+    context.after(() => rm(root, { recursive: true, force: true }));
+    const model = JSON.parse(await readFile(resolve(root, "product-model/areas/example.json"), "utf8"));
+    const { area, capabilities, scenarios } = model;
+    const paths = ["packages\\example\\src\\example.test.mjs", "packages/example/src"];
+    assert.deepEqual(impact(root, "--full", ...paths), [{ area, capabilities, scenarios }]);
+    assert.deepEqual(impact(root, ...paths), [{
+        area,
+        capabilities: [{ id: "example.capability", title: "Example capability", status: "implemented" }],
+        scenarios: [{ id: "example.scenario", title: "Example scenario", capabilityIds: ["example.capability"] }],
+    }]);
+    assert.deepEqual(impact(root, "packages/example/src-other"), []);
+    assert.deepEqual(impact(root, "--full"), []);
+});
+
+
+test("compact inventories link to the model and detect changes to omitted fields", async (context) => {
+    const root = await fixture("example.scenario");
+    context.after(() => rm(root, { recursive: true, force: true }));
+    const index = await readFile(resolve(root, "docs/development/product/example-inventory.md"), "utf8");
+    assert.ok(index.includes("../../../product-model/areas/example.json"));
+    assert.ok(index.includes("| example.capability | Example capability | Implemented |"));
+    assert.ok(!index.includes("The example remains available."));
+    assert.ok(!index.includes("No persistence."));
+    const path = resolve(root, "product-model/areas/example.json");
+    const model = JSON.parse(await readFile(path, "utf8"));
+    model.capabilities[0].contract = "A changed contract.";
+    await writeFile(path, JSON.stringify(model));
+    const result = spawnSync(process.execPath, [checker, "check"], { cwd: root, encoding: "utf8" });
+    assert.equal(result.status, 1);
+    assert.ok(result.stderr.includes("example-inventory.md is out of date"));
 });
