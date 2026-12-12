@@ -449,7 +449,8 @@
             ],
             "event": "The application shell loads the preference or the device appearance changes while System is selected.",
             "expected": [
-                "Semantic UI tokens apply the selected appearance, and System follows the current device preference."
+                "Semantic UI tokens apply the selected appearance, and System follows the current device preference.",
+                "Dark appearance uses neutral charcoal surfaces, near-white Article text on a near-black writing surface, and teal interaction accents."
             ],
             "forbidden": [
                 "Changing appearance modifies Article content or saved timestamps."

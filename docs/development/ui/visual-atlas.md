@@ -56,7 +56,7 @@ Opacity-derived text color is reserved for established placeholder treatment. St
 | `focus` | `outline-focus` | Keyboard focus |
 | `status-glow` | `shadow-status-glow` | Active work indicators |
 
-Article body text uses `text-editor-ink`. In the dark theme it is softer and more neutral than the general UI ink so long-form reading stays legible without making every interface label brighter.
+Article body text uses `text-editor-ink`. The dark theme pairs near-white Article text with a near-black editor surface for approximately 17.6:1 contrast. Shell surfaces, borders, and secondary text use neutral grays; teal identifies interactions and selection, while semantic status and diff colors retain their meaning.
 
 Use each semantic status foreground with its matching `*-soft` background through `Status`, `Banner`, or the relevant control state.
 

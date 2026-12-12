@@ -32,13 +32,14 @@ export function ProposalWarnings({ warnings, dismissed, dismiss }: {
     if (!warnings.length || dismissed)
         return null;
 
-    return <div className="relative mb-4">
+    return <div className="relative mb-4 text-warning">
         <Status label={intl.formatMessage({ id: "views.preservationWarnings" })} tone="warning">
             <ul className="mt-1 list-disc pl-4 pr-8">
                 {warnings.map((warning) => <li key={warning}>{intl.formatMessage({ id: `views.warning.${warning}` as never })}</li>)}
             </ul>
         </Status>
         <IconButton
+            variant="contextual"
             className="absolute right-2 top-2"
             label={intl.formatMessage({ id: "views.dismissPreservationWarnings" })}
             onClick={dismiss}>

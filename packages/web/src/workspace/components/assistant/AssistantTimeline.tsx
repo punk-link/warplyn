@@ -287,7 +287,7 @@ function AssistantTimelineStatus({ data, actions, activityTrail }: {
                 <div>
                     <p>{message}</p>
                     {hasUnavailableAiConnection && openSettings ? (
-                        <Button className="mt-2" variant="secondary" onClick={openSettings}>
+                        <Button className="mt-2" variant="contextual" onClick={openSettings}>
                             {intl.formatMessage({ id: "assistant.openSettings" })}
                         </Button>
                     ) : null}

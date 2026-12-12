@@ -53,7 +53,7 @@ export function NotificationViewport({ notifications, label, dismissLabel, dismi
                     {notification.action && (
                         <button
                             className={("mt-2 min-h-9 rounded-control border border-current px-3 py-1 text-xs font-semibold leading-5 " +
-                            "hover:bg-surface-raised/45 active:translate-y-px")}
+                            "bg-transparent text-inherit hover:bg-current/10 active:translate-y-px")}
                             type="button"
                             onClick={() => {
                                 runNotificationActionIgnoringErrors(notification.action?.onAction);
@@ -63,7 +63,8 @@ export function NotificationViewport({ notifications, label, dismissLabel, dismi
                     )}
                 </div>
                 <button
-                    className="absolute right-1 top-1 grid size-9 place-items-center rounded-control hover:bg-surface-raised/45 active:translate-y-px"
+                    className={("absolute right-1 top-1 grid size-9 place-items-center rounded-control bg-transparent text-inherit " +
+                        "hover:bg-current/10 active:translate-y-px")}
                     type="button"
                     aria-label={dismissLabel(notification.title)}
                     onClick={() => dismiss(notification.id)}>

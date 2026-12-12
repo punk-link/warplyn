@@ -60,7 +60,7 @@
             "title": "Shared success and error provider with viewport",
             "status": "implemented",
             "owners": ["packages/web/src/notifications"],
-            "contract": "Recoverable failures are presented through a shared notification API with localized action-specific recovery guidance, without exposing sensitive values or repeating an identical active error notification.",
+            "contract": "Recoverable failures are presented through a shared notification API with localized action-specific recovery guidance, without exposing sensitive values or repeating an identical active error notification. Notification actions and dismiss controls inherit the feedback tone, with transparent resting backgrounds and subtle tone-matched hover fills.",
             "persistence": "Notifications are transient renderer state."
         },
         {
