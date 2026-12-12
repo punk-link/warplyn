@@ -105,7 +105,7 @@ export function ArticleWorkspace({ state, actions }: { state: ArticleWorkspaceVi
     const article = workspace.selectedArticle;
 
     if (!article)
-        return <EmptyState title={intl.formatMessage({ id: "navigation.noArticlesYet" })} className="pt-40">
+        return <EmptyState title={intl.formatMessage({ id: "navigation.noArticlesYet" })} className="h-full">
             <Button
                 data-focus-area="article-editor"
                 data-focus-area-entry
