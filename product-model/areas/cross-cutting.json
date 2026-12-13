@@ -21,7 +21,7 @@
         "site/user-docs/.vitepress/locales.mjs",
         "site/user-docs/.vitepress/locale-ui.json"
       ],
-      "contract": "Readers choose English, German, Spanish, French, Italian, Japanese, Korean, Polish, Brazilian Portuguese, Russian or Simplified Chinese. Landing and Plans localize static copy, accessible labels, metadata, canonicals and alternates. Each selector preserves its page. Both name the current interface language plus ten others. Landing lists native names with FAQ disclosure styling and motion. Preserve language across pages and docs, current guide on language change, and translated sidebars and configurable controls. The static editorial illustration needs no interaction or playback. Show original claim, request, proposal, reasoned Author decision, explicit Apply, resulting Revision and retained history. Explain provider API key setup.",
+      "contract": "Readers choose English, German, Spanish, French, Italian, Japanese, Korean, Polish, Brazilian Portuguese, Russian or Simplified Chinese. Landing and Plans localize static copy, accessible labels, metadata, canonicals and alternates. The landing footer uses a concise localized open-source and free tagline. Each selector preserves its page. Both name the current interface language plus ten others. Landing lists native names with FAQ disclosure styling and motion. Preserve language across pages and docs, current guide on language change, and translated sidebars and configurable controls. The static editorial illustration needs no interaction or playback. Show original claim, request, proposal, reasoned Author decision, explicit Apply, resulting Revision and retained history. Explain provider API key setup.",
       "persistence": "URL only. No stored visitor preference.",
       "limitations": [
         "Translation completeness checks do not replace native-language review.",
@@ -57,7 +57,6 @@
         "packages/web/src/i18n",
         "packages/electron/src/presentation/main.ts",
         "site/landing-localization.mjs",
-        "site/locales",
         "site/vite.config.mjs"
       ],
       "contract": "Installed interface catalogs cover en, es, pt-BR, fr, de, ru, ja, zh-CN, it, pl, and ko. Application copy, including Electron-native dialogs, skill-specific Assistant completion labels, and fallback Proposal summaries, is catalog-validated for completeness, ICU syntax, arguments, and rich-text tags. Settings shows recognizable native language names and applies renderer language changes after successful persistence. Unknown stored locales fall back to English. Production surfaces use the selected Interface locale, localized text is excluded from selectors and logic, and generated supporting UI text requests the active Interface locale independently of Article language.",
