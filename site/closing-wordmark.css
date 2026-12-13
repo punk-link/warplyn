@@ -9,11 +9,25 @@
   z-index: 0;
   left: 50%;
   bottom: -0.22em;
-  transform: translateX(-50%);
+  animation: closing-wordmark-float 72s ease-in-out infinite alternate;
   color: color-mix(in srgb, var(--teal-dark) 12%, transparent);
   font: 200 clamp(140px, 24vw, 420px)/0.85 var(--sans);
   letter-spacing: -0.065em;
   white-space: nowrap;
   pointer-events: none;
   user-select: none;
+}
+@keyframes closing-wordmark-float {
+  from {
+    transform: translateX(calc(-50% - clamp(6px, 0.8vw, 16px)));
+  }
+  to {
+    transform: translateX(calc(-50% + clamp(6px, 0.8vw, 16px)));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .closing-wordmark {
+    animation: none;
+    transform: translateX(-50%);
+  }
 }
