@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-08-08
-- Updated: 2026-10-28
+- Updated: 2026-12-13
 - Scope: `packages/server`, shared application contracts, and Electron integration
 
 ## Context
@@ -25,6 +25,8 @@ Local composition constructs Skill sources, revision storage, and the change jou
 Keep services focused, group dependencies by responsibility, and name operations for their domain effect consistently across ports and callers. Additional abstractions require a demonstrated need.
 
 Application decisions use typed results for expected validation, configuration, missing-resource, and conflict outcomes. Operation implementations compose these before dependent generation or persistence. Existing public service, client, and stream boundaries preserve safe error/status contracts and conflict recovery payloads. Unexpected faults remain exceptions. Transactions, streaming, cancellation, completion, rollback, and background work retain explicit orchestration. The [application result guide](../guides/application-results.md) records production owners, compatibility mappings, and the reviewed exceptions at trust, integrity, and lifecycle boundaries.
+
+Enforce the module boundaries in [ADR-014](adr-014-server-ai-boundaries.md) with executable import tests in CI. Composition binds feature ports in both runtimes. During migration, every temporary dependency exception needs a specific removal issue.
 
 ## Consequences
 

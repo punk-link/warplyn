@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-08-19
-- Updated: 2026-10-02
+- Updated: 2026-12-13
 - Scope: `packages/server`
 
 ## Context
@@ -16,6 +16,8 @@ Use one failure-isolated diagnostics boundary. Write JSON Lines to stdout for su
 Exclude raw errors and stacks, request URLs and identifiers, request and model bodies, Article content, and environment-variable values. Diagnostic writer failures must not fail the application. Skladno creates no diagnostic log store or renderer settings control; hosts may retain process streams externally.
 
 Remote telemetry is a separate, finite contract. It never forwards local diagnostic context or process streams. Packaged desktop consent, sender validation, and delivery restrictions are specified in the [runtime privacy and network policy](../reference/runtime-privacy-and-network-policy.md).
+
+For [model recovery](adr-016-model-recovery.md), classify failures inside the adapter. Allowlist stage, failure category, attempt count, elapsed time and terminal outcome individually. Preserve unknown values. Exclude tool arguments, validation excerpts, provider messages, continuation tokens and hashes of private instructions. Use synthetic fixtures for [quality evaluation](adr-017-ai-evaluation.md). This decision adds no collection, storage or export.
 
 ## Consequences
 

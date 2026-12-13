@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-08-21
-- Updated: 2026-10-25
+- Updated: 2026-12-13
 - Scope: AI generation, streaming, provider storage, and generated artifact persistence
 - Depends on: [ADR-001](adr-001-three-layer-server-and-electron.md), [ADR-005](adr-005-article-state-and-consistency.md)
 
@@ -12,7 +12,7 @@ Provider streams may fail, be cancelled, or contain invalid output. Provider mec
 
 ## Decision
 
-Application services depend on a provider-neutral Editorial Engine. Infrastructure adapters own provider SDKs, options, tools, metadata, errors, context bounding, and configured model resolution.
+Editorial workflows depend on a provider-neutral Editorial Engine. [ADR-014](adr-014-server-ai-boundaries.md) separates Assistant and supporting model calls as the combined engine is retired. Applications bound permitted context. Infrastructure adapters own SDK calls, tool encoding, provider options, metadata, error classification and configured model resolution.
 
 All App Model generations run as background work, including titles, Revision descriptions, Proposal summaries, and action-intent checks. Authors can keep editing and navigating while generation runs. Save, acceptance, restoration, and their resulting navigation must complete after the required local persistence without waiting for supporting generated metadata. Show an appropriate local fallback or pending state, then expose validated output when available.
 
@@ -33,6 +33,8 @@ All Assistant artifact capabilities share one execution and completion policy. I
 The explicit AI operation's deadline covers all required completion validation. Background App Model work has its own bounded lifetime and cannot extend that operation's completion wait. Delivery after committed completion cannot turn success into timeout or cancellation.
 
 Provider response storage is disabled by default where supported. Continuation requires explicit opt-in and matching Article, connection, provider, and model. Local completion identity is never sent to a provider. Raw provider errors, prompts, credentials, Article bodies, and SDK types stay outside application responses and diagnostics.
+
+Apply the completion gate across every attempt under [ADR-016](adr-016-model-recovery.md). Only the application owner can declare success after stream termination, validation and target checks. Preserve existing operation-specific persistence exceptions. A retry cannot extend the deadline, duplicate an artifact or reverse committed success.
 
 ## Consequences
 

@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-08-30
-- Updated: 2026-11-29
+- Updated: 2026-12-13
 - Scope: Assistant skills, application capabilities, tool execution, Workspace handoffs, and generated artifact completion
 - Depends on: [ADR-002](adr-002-shared-contract-organization.md), [ADR-003](adr-003-web-feature-oriented-react-architecture.md), [ADR-005](adr-005-article-state-and-consistency.md), [ADR-007](adr-007-completion-gated-editorial-engine.md), [ADR-008](adr-008-loopback-service-trust-boundary.md)
 
@@ -41,6 +41,8 @@ Keep progress quiet and renderer-safe. Completed artifacts provide explicit hand
 Alternative titles, openings, and discussion prompts use compact selectable choices in their originating chat reply. All message actions appear above the final metadata and timestamp. Header-started alternatives retain their dialog. Both entry points share application and freshness checks, and require explicit Author selection and use. Interactive chat snapshots remain session-local; completed suggestion text remains in conversation history.
 
 The supporting selection-context study and its limitations are recorded in [issue #51](https://github.com/punk-link/warplyn/issues/51).
+
+Under [ADR-014](adr-014-server-ai-boundaries.md), Assistant owns conversation and routing through its own agent port. Bind capabilities to the same application operations used by Workspace. Resolve Skills independently of chat and compose [reviewable instructions](adr-015-instruction-assets.md). Evaluate routing with controlled artifact outcomes under [ADR-017](adr-017-ai-evaluation.md). Any [recovery](adr-016-model-recovery.md) repeats authorization and target checks.
 
 ## Consequences
 
