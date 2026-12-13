@@ -12,6 +12,22 @@ import { reviewReleaseNotes } from "./release-notes-review.mjs";
 // Product scenario: application.release-summary-evidence
 
 
+test("release evidence reads Git output larger than the default subprocess buffer", (t) => {
+    const cwd = repository(t);
+    const content = "Release evidence line\n".repeat(60_000);
+    const head = commit(cwd, "Large source change", "large.md", content);
+    assert.equal(git(["show", `${head}:large.md`], cwd), content.trim());
+});
+
+
+test("oversized release Git output explains how to continue manually", (t) => {
+    const cwd = repository(t);
+    const head = commit(cwd, "Oversized source change", "large.md", "x".repeat(17 * 1024 * 1024));
+    const overflowMessage = /Release Git output exceeds 16 MiB.*--manual/;
+    assert.throws(() => git(["show", `${head}:large.md`], cwd), overflowMessage);
+});
+
+
 test("stale drafts regenerate automatically, preserve the previous draft, and require fresh approval", async (t) => {
     for (const fails of [false, true]) {
         const cwd = repository(t);

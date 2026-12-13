@@ -225,7 +225,10 @@
         "Same-version build retries reuse reviewed notes when subsequent changes are confined to scripts/, .github/, Electron forge.config.js, notes, and version-only metadata; other product changes require fresh notes and approval."
       ],
       "event": "A maintainer prepares and validates a release summary.",
-      "expected": ["Select the correct ancestor and reachable commits. Cite in-range evidence and explicitly decide maintenance-only status. Require reviewed security flag, justification, in-range commits supporting a visible entry and matching publication metadata. Stable security notes start with the security heading and retain stable versions. Preview security releases retain their suffix."],
+      "expected": [
+        "Select the correct ancestor and reachable commits. Cite in-range evidence and explicitly decide maintenance-only status. Require reviewed security flag, justification, in-range commits supporting a visible entry and matching publication metadata. Stable security notes start with the security heading and retain stable versions. Preview security releases retain their suffix.",
+        "Read Git evidence beyond the default 1 MiB subprocess buffer, bounded at 16 MiB per command. On overflow, stop with manual-review guidance without using partial output. Preserve the separate release-context size limit."
+      ],
       "forbidden": ["Unreviewed or stale notes, unsupported claims without evidence, or internal commit subjects automatically becoming benefits."],
       "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/desktop-release-and-recovery-runbook.md" }
     },

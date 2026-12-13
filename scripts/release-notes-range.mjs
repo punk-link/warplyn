@@ -5,10 +5,18 @@ import { execFileSync } from "node:child_process";
 const versionPattern = /^v?(\d+)\.(\d+)\.(\d+)(?:-preview\.(\d+)(\.security)?)?$/;
 const lineBreakPattern = /\r?\n/;
 const packagePattern = /^(?:com\.warplyn\.desktop-.+-full\.nupkg|warplyn_.+_amd64\.deb)$/;
+const gitOutputLimit = 16 * 1024 * 1024;
 
 
 export function git(args, cwd = process.cwd()) {
-    return execFileSync("git", args, { cwd, encoding: "utf8", stdio: "pipe" }).trim();
+    try {
+        return execFileSync("git", args, { cwd, encoding: "utf8", stdio: "pipe", maxBuffer: gitOutputLimit }).trim();
+    } catch (error) {
+        if (error.code === "ENOBUFS")
+            throw new Error("Release Git output exceeds 16 MiB. Use --manual to review these changes without AI generation.", { cause: error });
+
+        throw error;
+    }
 }
 
 
