@@ -206,17 +206,11 @@ test("persistent incompleteness stops at the minimum excerpt and can recover on 
 });
 
 
-test("authentication and evidence-integrity errors do not trigger subdivision", async () => {
-    for (const failure of ["auth", "evidence"]) {
-        let calls = 0;
-        await assert.rejects(() => generateReleaseNotes(config((input) => {
-            calls++;
-            if (failure === "auth")
-                return new Response("private provider error", { status: 401 });
-
-            const result = modelResult(input);
-            return { ...result, findings: [{ ...result.findings[0], evidenceIds: ["invented"] }] };
-        })));
-        assert.equal(calls, 1);
-    }
+test("authentication errors do not trigger subdivision or citation correction", async () => {
+    let calls = 0;
+    await assert.rejects(() => generateReleaseNotes(config(() => {
+        calls++;
+        return new Response("private provider error", { status: 401 });
+    })));
+    assert.equal(calls, 1);
 });

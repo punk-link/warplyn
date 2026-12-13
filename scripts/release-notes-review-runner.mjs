@@ -1,0 +1,95 @@
+import assert from "node:assert/strict";
+import Ajv from "ajv";
+import { releaseReviewCheckpoint } from "./release-notes-checkpoints.mjs";
+import { requestReleaseReview } from "./release-notes-request.mjs";
+import { releaseHistoryIndex, reviewCommitIds } from "./release-notes-history.mjs";
+import { ReleaseReviewIncompleteError } from "./release-notes-incomplete-error.mjs";
+import { ReleaseNotesCitationError } from "./release-notes-citation-error.mjs";
+import { releaseCitationContract } from "./release-notes-citation-contract.mjs";
+
+
+const citationCorrection = "Regenerate the review from the supplied evidence. Copy evidence IDs exactly from allowedEvidenceIds and " +
+    "commit IDs exactly from allowedCommitIds. File paths, invented IDs and IDs from other batches are invalid. Do not reuse the rejected findings.";
+
+
+function validatedCheckpoint(saved, request, validate) {
+    if (!saved || !new Ajv().validate(request.contract.schema, saved))
+        return undefined;
+
+    try {
+        validate(saved);
+        return saved;
+    } catch {
+        return undefined;
+    }
+}
+
+
+function validateScopedResult(result, allowedCommitIds, validate) {
+    validate(result);
+    if (result.findings && !result.findings.every((finding) => finding.commits.every((id) => allowedCommitIds.includes(id))))
+        throw new ReleaseNotesCitationError();
+}
+
+
+async function recoverReviewFailure(error, attempt, session) {
+    const { input, contract, validate, policy, request } = attempt;
+    if (error instanceof ReleaseNotesCitationError && !input.citationCorrection) {
+        session.checkpoint.write(request, { checkpoint: "correct-citations-v1" });
+        session.print(`Release review: correcting invalid ${input.stage} citations.`);
+        return runReviewRequest({ ...input, citationCorrection }, contract, validate, policy, session);
+    }
+
+    const incomplete = error instanceof ReleaseReviewIncompleteError || error instanceof ReleaseNotesCitationError;
+    if (policy.subdivide && incomplete) {
+        session.checkpoint.write(request, { checkpoint: "subdivide-v1" });
+        throw new ReleaseReviewIncompleteError();
+    }
+
+    throw error;
+}
+
+
+async function runReviewRequest(input, contract, validate, policy, session) {
+    const allowedCommitIds = reviewCommitIds(input, session.commits, session.historyIndex);
+    const request = releaseCitationContract({ ...input, allowedCommitIds }, contract);
+    assert(JSON.stringify(request.input).length <= 200_000, "Release review request exceeds its input limit.");
+    const validateResult = (result) => validateScopedResult(result, allowedCommitIds, validate);
+    const prior = session.checkpoint.read(request);
+    if (prior?.checkpoint === "correct-citations-v1" && !input.citationCorrection)
+        return runReviewRequest({ ...input, citationCorrection }, contract, validate, policy, session);
+
+    if (policy.subdivide && prior?.checkpoint === "subdivide-v1")
+        throw new ReleaseReviewIncompleteError();
+
+    const saved = validatedCheckpoint(prior, request, validateResult);
+    if (saved) {
+        session.print(`Release review: reused ${input.stage} checkpoint.`);
+        return saved;
+    }
+
+    try {
+        const result = await session.execute(request);
+        validateResult(result);
+        session.checkpoint.write(request, result);
+        return result;
+    } catch (error) {
+        return recoverReviewFailure(error, { input, contract, validate, policy, request }, session);
+    }
+}
+
+
+export function createReleaseReviewRunner(options, history) {
+    const { commits, cwd, print = console.log, maxRequests = 100 } = options;
+    assert(Number.isSafeInteger(maxRequests) && maxRequests > 0, "Release review request budget must be a positive integer.");
+    let requests = 0;
+    const session = { commits, print, checkpoint: releaseReviewCheckpoint(cwd, options.model), historyIndex: releaseHistoryIndex(history),
+        execute: async (request) => {
+            assert(requests < maxRequests,
+                "Release review request budget reached. Completed reviews were saved; rerun the same command to continue automatically.");
+            requests++;
+            print(`Release review: ${request.input.stage} (${requests}/${maxRequests} requests this run).`);
+            return requestReleaseReview(request.input, request.contract, options);
+        } };
+    return (input, contract, validate = () => undefined, policy = {}) => runReviewRequest(input, contract, validate, policy, session);
+}

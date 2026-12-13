@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import Ajv from "ajv";
 import { ReleaseReviewIncompleteError } from "./release-notes-incomplete-error.mjs";
+import { ReleaseNotesCitationError } from "./release-notes-citation-error.mjs";
+
+
+const citationPathPattern = /\/(?:evidenceIds|commits|entryEvidence|securityEvidenceIds|securityCommits)(?:\/|$)/;
 
 
 function completedOutput(payload) {
@@ -47,6 +51,13 @@ export async function requestReleaseReview(input, { instructions, schema, name =
     }
 
     const result = completedOutput(payload);
-    assert(new Ajv().validate(schema, result), "Generated release notes do not match the required format. Retry preparation.");
+    const validator = new Ajv();
+    const valid = validator.validate(schema, result);
+    const citationFailure = validator.errors?.some((error) =>
+        ["enum", "pattern"].includes(error.keyword) && citationPathPattern.test(error.instancePath));
+    if (!valid && citationFailure)
+        throw new ReleaseNotesCitationError();
+
+    assert(valid, "Generated release notes do not match the required format. Retry preparation.");
     return result;
 }

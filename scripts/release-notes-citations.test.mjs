@@ -1,0 +1,177 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import Ajv from "ajv";
+import { generateReleaseNotes } from "./generate-release-notes.mjs";
+import { git } from "./release-notes-range.mjs";
+
+
+// Product scenarios: application.release-summary-evidence
+const context = { previousCommit: "baseline", sourceCommit: "source", previousTag: "v1.0.0", version: "1.0.1",
+    changes: [{ path: "packages/web/src/recovery.ts", patch: "-restoreDraft = false\n+restoreDraft = true" }] };
+const draft = { maintenanceOnly: false, security: false, securityReason: "", securityCommits: [],
+    entries: [{ text: "Recover Drafts after restarting.", bugFix: true, commits: ["abc"] }] };
+
+
+function model(input) {
+    if (input.stage === "verify")
+        return { supported: true, contradicted: false, shippedBugFix: true, securityFix: false, reason: "Source establishes this change." };
+
+    const findings = input.findings ?? input.changes.map((change) => ({ text: "Draft recovery now works.", kind: "bugFix", commits: ["abc"],
+        evidenceIds: [change.id], uncertainty: "" }));
+    if (input.stage !== "synthesize")
+        return { complete: true, findings };
+
+    return { draft, entryEvidence: [[...new Set(findings.flatMap((finding) => finding.evidenceIds))]], securityEvidenceIds: [] };
+}
+
+
+function config(override, extra = {}) {
+    return { apiKey: "test-secret", model: "test-model", commits: ["abc"], context, print: () => undefined, ...extra,
+        fetchResponse: async (_url, options) => {
+            const request = JSON.parse(options.body);
+            const input = JSON.parse(request.input);
+            const result = override(input, request) ?? model(input);
+            return new Response(JSON.stringify({ status: "completed", output: [{ type: "message", status: "completed",
+                content: [{ type: "output_text", text: JSON.stringify(result) }] }] }));
+        } };
+}
+
+
+function repository(t) {
+    const cwd = mkdtempSync(join(tmpdir(), "warplyn-citation-test-"));
+    t.after(() => rmSync(cwd, { recursive: true, force: true }));
+    git(["init", "--initial-branch=main"], cwd);
+    return cwd;
+}
+
+
+test("review and synthesis schemas restrict citations to the exact evidence and commits supplied", async () => {
+    const seen = new Set();
+    const result = await generateReleaseNotes(config((input, request) => {
+        const properties = request.text.format.schema.properties;
+        if (input.stage === "review") {
+            seen.add("review");
+            assert.deepEqual(properties.findings.items.properties.evidenceIds.items.enum, input.allowedEvidenceIds);
+            assert.deepEqual(properties.findings.items.properties.commits.items.enum, input.allowedCommitIds);
+        }
+
+        if (input.stage === "synthesize") {
+            seen.add("synthesize");
+            assert.deepEqual(properties.entryEvidence.items.items.enum, input.allowedEvidenceIds);
+            assert.deepEqual(properties.draft.properties.entries.items.properties.commits.items.enum, input.allowedCommitIds);
+        }
+    }));
+    assert.deepEqual(result, draft);
+    assert.deepEqual([...seen], ["review", "synthesize"]);
+});
+
+
+test("large comparisons use short IDs and exact-match schemas without excessive enum values", async () => {
+    const changes = Array.from({ length: 262 }, (_, index) => ({ path: `packages/web/src/source-${index}.ts`, patch: "source evidence" }));
+    let checked = false;
+    assert.deepEqual(await generateReleaseNotes(config((input, request) => {
+        if (input.stage === "synthesize") {
+            checked = true;
+            assert(input.allowedEvidenceIds.includes("E262"));
+            const schema = request.text.format.schema.properties.entryEvidence.items.items;
+            assert.equal(schema.enum, undefined);
+            const validator = new Ajv();
+            assert(validator.validate(schema, "E1"));
+            assert(validator.validate(schema, "E262"));
+            assert(!validator.validate(schema, "E263"));
+            assert(!validator.validate(schema, "packages/web/src/source-1.ts"));
+        }
+    }, { context: { ...context, changes } })), draft);
+    assert(checked);
+});
+
+
+test("invented source or commit citations trigger regeneration from the unchanged original evidence", async () => {
+    for (const field of ["evidenceIds", "commits"]) {
+        const reviewed = [];
+        const result = await generateReleaseNotes(config((input) => {
+            if (input.stage !== "review")
+                return undefined;
+
+            reviewed.push(input);
+            if (!input.citationCorrection) {
+                const value = model(input);
+                return { ...value, findings: [{ ...value.findings[0], [field]: ["invented-reference"] }] };
+            }
+
+            assert(input.citationCorrection.includes("allowedEvidenceIds"));
+        }));
+        assert.deepEqual(result, draft);
+        assert.equal(reviewed.length, 2);
+        assert.deepEqual(reviewed[0].changes, reviewed[1].changes);
+    }
+});
+
+
+test("final synthesis also corrects unknown evidence citations before any source claim is accepted", async () => {
+    let attempts = 0;
+    assert.deepEqual(await generateReleaseNotes(config((input) => {
+        if (input.stage === "synthesize") {
+            attempts++;
+            if (!input.citationCorrection)
+                return { ...model(input), entryEvidence: [["wrong-source"]] };
+        }
+    })), draft);
+    assert.equal(attempts, 2);
+});
+
+
+test("correction consumes the request budget, resumes without repeating rejected requests, and never stores invalid output", async (t) => {
+    const cwd = repository(t);
+    let rejected = 0;
+    let calls = 0;
+    const override = (input) => {
+        calls++;
+        if (input.stage === "review" && !input.citationCorrection) {
+            rejected++;
+            const value = model(input);
+            return { ...value, findings: [{ ...value.findings[0], evidenceIds: ["wrong-source"], text: "INVALID FINDING" }] };
+        }
+    };
+    const budgetPattern = /budget reached/;
+    await assert.rejects(() => generateReleaseNotes(config(override, { cwd, maxRequests: 1 })), budgetPattern);
+    assert.equal(calls, 1);
+    assert.deepEqual(await generateReleaseNotes(config(override, { cwd })), draft);
+    assert.equal(rejected, 1);
+    const completedCalls = calls;
+    assert.deepEqual(await generateReleaseNotes(config(override, { cwd, maxRequests: 1 })), draft);
+    assert.equal(calls, completedCalls);
+    const directory = join(cwd, ".git/release-notes-cascade");
+    const saved = readdirSync(directory).map((name) => readFileSync(join(directory, name), "utf8")).join("\n");
+    assert(saved.includes("correct-citations-v1"));
+    assert(!saved.includes("wrong-source") && !saved.includes("INVALID FINDING") && !saved.includes("test-secret"));
+});
+
+
+test("persistent citation failures subdivide instead of accepting guessed or stripped citations", async () => {
+    let rejectedParents = 0;
+    const large = { ...context, changes: [{ ...context.changes[0], patch: "public source\n".repeat(1000) }] };
+    assert.deepEqual(await generateReleaseNotes(config((input) => {
+        if (input.stage === "review" && input.changes[0].patch.length > 8000) {
+            rejectedParents++;
+            const value = model(input);
+            return { ...value, findings: [{ ...value.findings[0], evidenceIds: ["wrong-source"] }] };
+        }
+    }, { context: large })), draft);
+    assert.equal(rejectedParents, 2);
+});
+
+
+test("persistent invalid citations on a minimum excerpt stop after one correction", async () => {
+    let attempts = 0;
+    const invalidPattern = /invalid source or commit citations after automatic correction/;
+    await assert.rejects(() => generateReleaseNotes(config((input) => {
+        attempts++;
+        const value = model(input);
+        return { ...value, findings: [{ ...value.findings[0], evidenceIds: ["wrong-source"] }] };
+    })), invalidPattern);
+    assert.equal(attempts, 2);
+});

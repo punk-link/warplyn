@@ -36,8 +36,9 @@ function evidenceChunks(change, limit) {
             const length = prefixLength(remaining, limit);
             const patch = remaining.slice(0, length);
             const part = chunks.length + 1;
-            const id = createHash("sha256").update(JSON.stringify([change.path, section, part, patch])).digest("hex");
-            chunks.push({ id, path: change.path, sourcePaths: change.sourcePaths, workingTree: Boolean(change.uncommittedPatch || change.workingTree),
+            const fingerprint = createHash("sha256").update(JSON.stringify([change.path, section, part, patch])).digest("hex");
+            chunks.push({ fingerprint, path: change.path, sourcePaths: change.sourcePaths,
+                workingTree: Boolean(change.uncommittedPatch || change.workingTree),
                 section, part, patch });
             remaining = remaining.slice(length);
         } while (remaining.length);
@@ -55,7 +56,8 @@ export function releaseContextBatches(context, limit = 120_000) {
     if (history)
         sources.push({ path: "(commit history)", patch: history });
 
-    const chunks = sources.flatMap((change) => evidenceChunks(change, Math.floor(limit / 2) - overhead - 1024));
+    const chunks = sources.flatMap((change) => evidenceChunks(change, Math.floor(limit / 2) - overhead - 1024))
+        .map((chunk, index) => ({ ...chunk, id: `E${index + 1}` }));
     const batches = [];
     let batch = [];
     for (const chunk of chunks) {

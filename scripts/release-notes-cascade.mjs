@@ -1,27 +1,10 @@
 import assert from "node:assert/strict";
-import Ajv from "ajv";
-import { releaseReviewCheckpoint } from "./release-notes-checkpoints.mjs";
-import { requestReleaseReview } from "./release-notes-request.mjs";
 import { verifyReleaseClaims } from "./release-notes-claim-review.mjs";
-import { releaseHistoryIndex, reviewCommitIds } from "./release-notes-history.mjs";
 import { reviewReleaseGroup } from "./release-notes-adaptive-review.mjs";
-import { ReleaseReviewIncompleteError } from "./release-notes-incomplete-error.mjs";
+import { createReleaseReviewRunner } from "./release-notes-review-runner.mjs";
 
 
 const contextLimit = 120_000;
-
-
-function validatedCheckpoint(saved, request, validate) {
-    if (!saved || !new Ajv().validate(request.contract.schema, saved))
-        return undefined;
-
-    try {
-        validate(saved);
-        return saved;
-    } catch {
-        return undefined;
-    }
-}
 
 
 function boundedGroups(items, metadata, key) {
@@ -41,51 +24,6 @@ function boundedGroups(items, metadata, key) {
         groups.push({ ...metadata, [key]: group });
 
     return groups;
-}
-
-
-function reviewRunner(options, history) {
-    const { commits, cwd, print = console.log, maxRequests = 100 } = options;
-    assert(Number.isSafeInteger(maxRequests) && maxRequests > 0, "Release review request budget must be a positive integer.");
-    const checkpoint = releaseReviewCheckpoint(cwd, options.model);
-    const historyIndex = releaseHistoryIndex(history);
-    let requests = 0;
-    return async (input, contract, validate = () => undefined, { subdivide = false } = {}) => {
-        const allowedCommitIds = reviewCommitIds(input, commits, historyIndex);
-        const request = { input: { ...input, allowedCommitIds }, contract };
-        assert(JSON.stringify(request.input).length <= 200_000, "Release review request exceeds its input limit.");
-        const validateResult = (result) => {
-            validate(result);
-            if (result.findings)
-                assert(result.findings.every((finding) => finding.commits.every((id) => allowedCommitIds.includes(id))),
-                    "Release review cited a commit outside the supplied evidence.");
-        };
-        const prior = checkpoint.read(request);
-        if (subdivide && prior?.checkpoint === "subdivide-v1")
-            throw new ReleaseReviewIncompleteError();
-
-        const saved = validatedCheckpoint(prior, request, validateResult);
-        if (saved) {
-            print(`Release review: reused ${input.stage} checkpoint.`);
-            return saved;
-        }
-
-        assert(requests < maxRequests,
-            "Release review request budget reached. Completed reviews were saved; rerun the same command to continue automatically.");
-        requests++;
-        print(`Release review: ${input.stage} (${requests}/${maxRequests} requests this run).`);
-        try {
-            const result = await requestReleaseReview(request.input, contract, options);
-            validateResult(result);
-            checkpoint.write(request, result);
-            return result;
-        } catch (error) {
-            if (subdivide && error instanceof ReleaseReviewIncompleteError)
-                checkpoint.write(request, { checkpoint: "subdivide-v1" });
-
-            throw error;
-        }
-    };
 }
 
 
@@ -141,7 +79,7 @@ function synthesisContract(draftContract) {
 export async function cascadeReleaseReview(context, batches, draftContract, options) {
     const { history, previousTag, version, previousCommit, sourceCommit } = context;
     const metadata = { previousTag, version, previousCommit, sourceCommit };
-    const run = reviewRunner(options, history);
+    const run = createReleaseReviewRunner(options, history);
     const leaves = batches.map((batch) => ({ ...batch, stage: "review" }));
     const findings = await reviewGroups(leaves, run, options);
     const merged = await consolidate(findings, metadata, run, options);

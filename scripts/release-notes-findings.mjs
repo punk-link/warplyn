@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { ReleaseReviewIncompleteError } from "./release-notes-incomplete-error.mjs";
+import { ReleaseNotesCitationError } from "./release-notes-citation-error.mjs";
 
 
 const stringList = { type: "array", items: { type: "string" } };
@@ -8,6 +9,8 @@ const reviewInstructions = [
     "Inspect actual net before/after behavior. Include every distinct Author-visible change, shipped bug fix, and possible shipped vulnerability fix.",
     "Classify each finding as change, bugFix, security, internal, or uncertain. A bugFix must correct behavior shipped in previousTag.",
     "For each finding cite its source evidence IDs and supporting allowed commit IDs. Never infer benefits from commit subjects alone.",
+    "Copy evidenceIds exactly from allowedEvidenceIds and commits exactly from allowedCommitIds. Never put file paths or commit IDs in evidenceIds.",
+    "Evidence IDs are short comparison-local E identifiers. Source fingerprints identify content and are not citation IDs.",
     "Group related implementation details. State uncertainties explicitly, including missing context, unavailable behavior and possible reversions.",
     "Do not limit findings to eight entries. Do not polish release notes or omit distinct behavior to meet a release-note length target.",
     "Account for every supplied evidence ID, using internal findings with a reason for excluded engineering or generated changes.",
@@ -48,8 +51,9 @@ export function validateFindings(result, { evidenceIds, commits, securityEvidenc
     for (const finding of result.findings) {
         assert(new Set(finding.evidenceIds).size === finding.evidenceIds.length, "Release review duplicated source evidence IDs.");
         assert(new Set(finding.commits).size === finding.commits.length, "Release review duplicated commit IDs.");
-        assert(finding.evidenceIds.every((id) => allowed.has(id)), "Release review cited unknown source evidence.");
-        assert(finding.commits.every((id) => allowedCommits.has(id)), "Release review cited an out-of-range commit.");
+        if (!finding.evidenceIds.every((id) => allowed.has(id)) || !finding.commits.every((id) => allowedCommits.has(id)))
+            throw new ReleaseNotesCitationError();
+
         for (const id of finding.evidenceIds)
             covered.add(id);
 

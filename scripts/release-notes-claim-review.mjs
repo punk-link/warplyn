@@ -44,7 +44,8 @@ function supportingSources(claim, ids, evidence, findings) {
 
 function verificationBatches(claim, sources, metadata, history = "") {
     const relevantHistory = history.split(commitStartPattern).filter((block) => claim.commits.some((id) => block.startsWith(id))).join("");
-    const historyChunks = releaseContextBatches({ history: relevantHistory }).flatMap((batch) => batch.changes);
+    const historyChunks = releaseContextBatches({ history: relevantHistory }).flatMap((batch) => batch.changes)
+        .map((chunk) => ({ ...chunk, id: `history-${chunk.id}` }));
     const groups = [];
     let changes = [];
     const base = { ...metadata, stage: "verify", claim };

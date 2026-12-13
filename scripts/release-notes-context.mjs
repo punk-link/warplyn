@@ -3,35 +3,25 @@ import { join } from "node:path";
 import { git, releaseCommits } from "./release-notes-range.mjs";
 import { productReleaseChanges } from "./release-notes-product-context.mjs";
 import { compactLocaleChanges } from "./release-notes-locale-context.mjs";
-import { compactDependencyChange } from "./release-notes-dependency-context.mjs";
 import { releaseGitEvidence } from "./release-notes-git-evidence.mjs";
 import { releaseSourceReaders } from "./release-notes-source-readers.mjs";
+import { isReleaseEvidencePath, releaseEvidenceHistory } from "./release-notes-evidence-policy.mjs";
 
 
-const publicSourcePattern = /^(?:packages\/[^/]+\/src\/|product-model\/areas\/|site\/user-docs\/|scripts\/|\.github\/workflows\/|README\.md$)/;
-const textExtensionPattern = /\.(?:[cm]?[jt]sx?|json|md|html|css|ya?ml)$/;
-const dependencyManifestPattern = /^(?:package(?:-lock)?\.json|packages\/[^/]+\/package\.json)$/;
-const excludedSourcePattern = /(?:\.(?:test|spec)\.|\/(?:test-support|fixtures|dist|out|node_modules|\.vitepress)\/)/;
 const nullSeparator = "\0";
 
 
-function publicSource(path) {
-    return (publicSourcePattern.test(path) || dependencyManifestPattern.test(path)) && textExtensionPattern.test(path) && !excludedSourcePattern.test(path);
-}
-
-
-function sourcePatch(path, record, { cwd, workingTree, readers, comparison }) {
+function sourcePatch(path, record, { cwd, workingTree, comparison }) {
     if (path.startsWith("product-model/areas/"))
         return JSON.stringify(productReleaseChanges(path, record, { workingTree, cwd }));
 
-    const dependency = compactDependencyChange(path, (file) => readers.historical(record.previousCommit, file), readers.current);
-    return dependency ?? releaseGitEvidence(["diff", "--no-ext-diff", "--no-textconv", "--unified=2", ...comparison, "--", path], cwd);
+    return releaseGitEvidence(["diff", "--no-ext-diff", "--no-textconv", "--unified=2", ...comparison, "--", path], cwd);
 }
 
 
 function appendWorkingTreeSources(changes, commits, cwd) {
     commits.push("working-tree");
-    const untracked = git(["ls-files", "--others", "--exclude-standard", "-z"], cwd).split(nullSeparator).filter(publicSource);
+    const untracked = git(["ls-files", "--others", "--exclude-standard", "-z"], cwd).split(nullSeparator).filter(isReleaseEvidencePath);
     for (const path of untracked) {
         const absolute = join(cwd, path);
         if (!lstatSync(absolute).isSymbolicLink())
@@ -56,27 +46,25 @@ function attachPendingSummaries(compacted, changes, compact, sourceCommit) {
 export function collectReleaseContext(record, { workingTree = false, cwd = process.cwd() } = {}) {
     const range = `${record.previousCommit}..${record.sourceCommit}`;
     const commits = releaseCommits(record.previousCommit, record.sourceCommit, cwd);
-    const history = releaseGitEvidence(["-c", "core.quotepath=false", "log", "--reverse", "--format=%H %s", "--name-only", range], cwd);
+    const history = releaseEvidenceHistory(releaseGitEvidence(
+        ["-c", "core.quotepath=false", "log", "--reverse", "--format=%H %s", "--name-only", range], cwd));
     const comparison = workingTree ? [record.previousCommit] : [record.previousCommit, record.sourceCommit];
-    const paths = git(["diff", "--name-only", "-z", ...comparison, "--"], cwd).split(nullSeparator).filter(publicSource);
+    const paths = git(["diff", "--name-only", "-z", ...comparison, "--"], cwd).split(nullSeparator).filter(isReleaseEvidencePath);
     const pendingPaths = workingTree ? git(["diff", "--name-only", "-z", record.sourceCommit, "--"], cwd).split(nullSeparator) : [];
     const pending = new Set(pendingPaths);
     const readers = releaseSourceReaders(record, { cwd, workingTree });
     const { historical, current } = readers;
     const changes = paths.map((path) => ({ path,
-        patch: sourcePatch(path, record, { cwd, workingTree, readers, comparison }),
+        patch: sourcePatch(path, record, { cwd, workingTree, comparison }),
         ...(pending.has(path) ? {
             uncommittedPatch: sourcePatch(path, { ...record, previousCommit: record.sourceCommit },
-                { cwd, workingTree, readers, comparison: [record.sourceCommit] }),
+                { cwd, workingTree, comparison: [record.sourceCommit] }),
         } : {}),
     }));
     if (workingTree)
         appendWorkingTreeSources(changes, commits, cwd);
 
-    const compact = (items, ref) => compactLocaleChanges(items, (path) => historical(ref, path), current).map((change) => {
-        const patch = compactDependencyChange(change.path, (path) => historical(ref, path), current);
-        return patch === undefined ? change : { ...change, patch };
-    });
+    const compact = (items, ref) => compactLocaleChanges(items, (path) => historical(ref, path), current);
     const compacted = compact(changes, record.previousCommit);
     if (workingTree)
         attachPendingSummaries(compacted, changes, compact, record.sourceCommit);
