@@ -37,7 +37,8 @@ export async function prepareReleaseNotes({ version, releases, previousTag, cwd 
     assert.equal(resolveCommit("HEAD", cwd), sourceCommit, "The source changed during generation. Rerun release.");
     const backupPath = saveReleaseDraft(destination, record, original, cwd);
     const reviewPath = git(["rev-parse", "--git-path", `release-notes-${version}-review.txt`], cwd);
-    const instructions = "Review the diffs and net result. Combine related visible changes; omit internal or reverted effects.\n";
+    const instructions = "Review the proposed wording; inspect cited diffs for claims needing closer review. " +
+        "Combine related visible changes; omit internal or reverted effects.\n";
     writeFileSync(resolve(cwd, reviewPath), instructions + material, "utf8");
     return { record, reviewPath, backupPath };
 }

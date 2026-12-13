@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { releaseGitEvidence } from "./release-notes-git-evidence.mjs";
 
 
 const versionPattern = /^v?(\d+)\.(\d+)\.(\d+)(?:-preview\.(\d+)(\.security)?)?$/;
@@ -99,7 +100,7 @@ export function releaseCommits(previousCommit, sourceCommit, cwd) {
 export function reviewMaterial(record, cwd) {
     const commits = releaseCommits(record.previousCommit, record.sourceCommit, cwd);
     return commits.map((commit) => {
-        const description = git(["show", "--format=fuller", "--stat", "--no-renames", commit], cwd);
+        const description = releaseGitEvidence(["show", "--format=fuller", "--stat", "--no-renames", commit], cwd);
         return `${description}\nInspect: git show ${commit}\n`;
     }).join("\n");
 }

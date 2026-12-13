@@ -1,9 +1,11 @@
-import assert from "node:assert/strict";
 import { lstatSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { git, releaseCommits } from "./release-notes-range.mjs";
 import { productReleaseChanges } from "./release-notes-product-context.mjs";
 import { compactLocaleChanges } from "./release-notes-locale-context.mjs";
+import { compactDependencyChange } from "./release-notes-dependency-context.mjs";
+import { releaseGitEvidence } from "./release-notes-git-evidence.mjs";
+import { releaseSourceReaders } from "./release-notes-source-readers.mjs";
 
 
 const publicSourcePattern = /^(?:packages\/[^/]+\/src\/|product-model\/areas\/|site\/user-docs\/|scripts\/|\.github\/workflows\/|README\.md$)/;
@@ -18,64 +20,73 @@ function publicSource(path) {
 }
 
 
+function sourcePatch(path, record, { cwd, workingTree, readers, comparison }) {
+    if (path.startsWith("product-model/areas/"))
+        return JSON.stringify(productReleaseChanges(path, record, { workingTree, cwd }));
+
+    const dependency = compactDependencyChange(path, (file) => readers.historical(record.previousCommit, file), readers.current);
+    return dependency ?? releaseGitEvidence(["diff", "--no-ext-diff", "--no-textconv", "--unified=2", ...comparison, "--", path], cwd);
+}
+
+
+function appendWorkingTreeSources(changes, commits, cwd) {
+    commits.push("working-tree");
+    const untracked = git(["ls-files", "--others", "--exclude-standard", "-z"], cwd).split(nullSeparator).filter(publicSource);
+    for (const path of untracked) {
+        const absolute = join(cwd, path);
+        if (!lstatSync(absolute).isSymbolicLink())
+            changes.push({ path, workingTree: true, patch: `New working-tree file:\n${readFileSync(absolute, "utf8")}` });
+    }
+}
+
+
+function attachPendingSummaries(compacted, changes, compact, sourceCommit) {
+    const pendingChanges = changes.filter((change) => change.uncommittedPatch)
+        .map((change) => ({ path: change.path, patch: change.uncommittedPatch }));
+    for (const summary of compact(pendingChanges, sourceCommit)) {
+        const existing = compacted.find((change) => change.path === summary.path);
+        if (existing)
+            existing.uncommittedPatch = summary.patch;
+        else
+            compacted.push({ ...summary, uncommittedPatch: summary.patch });
+    }
+}
+
+
 export function collectReleaseContext(record, { workingTree = false, cwd = process.cwd() } = {}) {
     const range = `${record.previousCommit}..${record.sourceCommit}`;
     const commits = releaseCommits(record.previousCommit, record.sourceCommit, cwd);
-    const history = git(["log", "--reverse", "--format=%H %s", "--name-only", range], cwd);
+    const history = releaseGitEvidence(["-c", "core.quotepath=false", "log", "--reverse", "--format=%H %s", "--name-only", range], cwd);
     const comparison = workingTree ? [record.previousCommit] : [record.previousCommit, record.sourceCommit];
     const paths = git(["diff", "--name-only", "-z", ...comparison, "--"], cwd).split(nullSeparator).filter(publicSource);
     const pendingPaths = workingTree ? git(["diff", "--name-only", "-z", record.sourceCommit, "--"], cwd).split(nullSeparator) : [];
     const pending = new Set(pendingPaths);
+    const readers = releaseSourceReaders(record, { cwd, workingTree });
+    const { historical, current } = readers;
     const changes = paths.map((path) => ({ path,
-        patch: path.startsWith("product-model/areas/")
-            ? JSON.stringify(productReleaseChanges(path, record, { workingTree, cwd }))
-            : git(["diff", "--no-ext-diff", "--no-textconv", "--unified=2", ...comparison, "--", path], cwd),
+        patch: sourcePatch(path, record, { cwd, workingTree, readers, comparison }),
         ...(pending.has(path) ? {
-            uncommittedPatch: git(["diff", "--no-ext-diff", "--no-textconv", "--unified=2", record.sourceCommit, "--", path], cwd),
+            uncommittedPatch: sourcePatch(path, { ...record, previousCommit: record.sourceCommit },
+                { cwd, workingTree, readers, comparison: [record.sourceCommit] }),
         } : {}),
     }));
-    if (workingTree) {
-        commits.push("working-tree");
-        const untracked = git(["ls-files", "--others", "--exclude-standard", "-z"], cwd).split(nullSeparator).filter(publicSource);
-        for (const path of untracked) {
-            const absolute = join(cwd, path);
-            if (!lstatSync(absolute).isSymbolicLink())
-                changes.push({ path, patch: `New working-tree file:\n${readFileSync(absolute, "utf8")}` });
-        }
-    }
+    if (workingTree)
+        appendWorkingTreeSources(changes, commits, cwd);
 
-    const historical = (ref, path) => {
-        const exists = git(["ls-tree", "--name-only", ref, "--", path], cwd);
-        return exists ? git(["show", `${ref}:${path}`], cwd) : "";
-    };
-    const current = (path) => {
-        if (!workingTree)
-            return historical(record.sourceCommit, path);
+    const compact = (items, ref) => compactLocaleChanges(items, (path) => historical(ref, path), current).map((change) => {
+        const patch = compactDependencyChange(change.path, (path) => historical(ref, path), current);
+        return patch === undefined ? change : { ...change, patch };
+    });
+    const compacted = compact(changes, record.previousCommit);
+    if (workingTree)
+        attachPendingSummaries(compacted, changes, compact, record.sourceCommit);
 
-        try {
-            return readFileSync(join(cwd, path), "utf8");
-        } catch (error) {
-            if (error.code === "ENOENT")
-                return "";
-
-            throw error;
-        }
-    };
-    const compacted = compactLocaleChanges(changes, (path) => historical(record.previousCommit, path), current);
-    if (workingTree) {
-        const pendingChanges = changes.filter((change) => change.uncommittedPatch)
-            .map((change) => ({ path: change.path, patch: change.uncommittedPatch }));
-        const summaries = compactLocaleChanges(pendingChanges, (path) => historical(record.sourceCommit, path), current);
-        for (const summary of summaries.filter((change) => !pending.has(change.path)))
-            compacted.push({ ...summary, uncommittedPatch: summary.patch });
-    }
-
-    const context = { previousTag: record.previousTag, version: record.version, history, changes: compacted };
+    const context = { previousTag: record.previousTag, version: record.version,
+        previousCommit: record.previousCommit, sourceCommit: record.sourceCommit, history, changes: compacted };
     const size = JSON.stringify(context).length;
     const largest = compacted.map((change) => ({ path: change.path, size: JSON.stringify(change).length }))
         .sort((a, b) => b.size - a.size).slice(0, 5).map((change) => `${change.path}: ${change.size}`).join(", ");
     console.log(`Release context: ${record.previousTag} (${record.previousCommit}) -> ${record.sourceCommit}` +
         `${workingTree ? " + working tree" : ""}; ${commits.length} commits; ${size} characters. Largest: ${largest}`);
-    assert(size <= 2_000_000, `Release context exceeds 2,000,000 characters. Largest sources: ${largest}. Use --manual to review these changes.`);
-    return { context, commits };
+    return { context, commits, cwd };
 }

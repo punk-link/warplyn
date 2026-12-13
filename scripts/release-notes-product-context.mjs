@@ -2,17 +2,14 @@ import assert from "node:assert/strict";
 import { existsSync, lstatSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { git } from "./release-notes-range.mjs";
+import { releaseGitEvidence } from "./release-notes-git-evidence.mjs";
 
 
 function historicalArea(ref, path, cwd) {
-    let content;
-    try {
-        content = git(["show", `${ref}:${path}`], cwd);
-    } catch {
+    if (!git(["ls-tree", "--name-only", ref, "--", path], cwd))
         return { capabilities: [] };
-    }
 
-    return JSON.parse(content);
+    return JSON.parse(releaseGitEvidence(["show", `${ref}:${path}`], cwd));
 }
 
 

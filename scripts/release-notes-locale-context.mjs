@@ -7,47 +7,57 @@ const localePath = /^(packages\/(?:web\/src\/i18n|shared\/src\/application\/desk
 export function compactLocaleChanges(changes, readBefore, readAfter) {
     const catalogs = new Map();
     const retained = [];
-    for (const change of changes) {
-        const match = localePath.exec(change.path);
-        if (!match) {
+    for (const change of changes)
+        if (!addCatalogChange(catalogs, change, readBefore, readAfter))
             retained.push(change);
-            continue;
-        }
-
-        const before = literalMessages(readBefore(change.path));
-        const after = literalMessages(readAfter(change.path));
-        if (!before || !after) {
-            retained.push(change);
-            continue;
-        }
-
-        const catalog = catalogs.get(match[1]) || { before: new Map(), after: new Map(), paths: [] };
-        catalog.paths.push(change.path);
-        for (const [key, value] of before)
-            catalog.before.set(key, value);
-
-        for (const [key, value] of after)
-            catalog.after.set(key, value);
-
-        catalogs.set(match[1], catalog);
-    }
 
     for (const [path, catalog] of catalogs) {
-        const messages = [];
-        let unchanged = 0;
-        for (const key of new Set([...catalog.before.keys(), ...catalog.after.keys()])) {
-            const before = catalog.before.get(key);
-            const after = catalog.after.get(key);
-            if (before === after)
-                unchanged++;
-            else
-                messages.push({ key, before, after });
-        }
-
-        retained.push({ path, patch: JSON.stringify({ paths: catalog.paths, unchanged, messages }) });
+        const summary = catalogSummary(catalog);
+        retained.push({ path, sourcePaths: catalog.paths, workingTree: catalog.workingTree,
+            patch: JSON.stringify({ paths: catalog.paths, ...summary }) });
     }
 
     return retained;
+}
+
+
+function addCatalogChange(catalogs, change, readBefore, readAfter) {
+    const match = localePath.exec(change.path);
+    if (!match)
+        return false;
+
+    const before = literalMessages(readBefore(change.path));
+    const after = literalMessages(readAfter(change.path));
+    if (!before || !after)
+        return false;
+
+    const catalog = catalogs.get(match[1]) || { before: new Map(), after: new Map(), paths: [], workingTree: false };
+    catalog.paths.push(change.path);
+    catalog.workingTree ||= Boolean(change.workingTree || change.uncommittedPatch);
+    for (const [key, value] of before)
+        catalog.before.set(key, value);
+
+    for (const [key, value] of after)
+        catalog.after.set(key, value);
+
+    catalogs.set(match[1], catalog);
+    return true;
+}
+
+
+function catalogSummary(catalog) {
+    const messages = [];
+    let unchanged = 0;
+    for (const key of new Set([...catalog.before.keys(), ...catalog.after.keys()])) {
+        const before = catalog.before.get(key);
+        const after = catalog.after.get(key);
+        if (before === after)
+            unchanged++;
+        else
+            messages.push({ key, before, after });
+    }
+
+    return { unchanged, messages };
 }
 
 
@@ -56,25 +66,8 @@ function literalMessages(content) {
         return new Map();
 
     const source = ts.createSourceFile("catalog.ts", content, ts.ScriptTarget.Latest, true);
-    if (source.parseDiagnostics.length)
+    if (source.parseDiagnostics.length || !source.statements.every(literalCatalogStatement))
         return null;
-
-    for (const statement of source.statements) {
-        if (ts.isImportDeclaration(statement) && statement.importClause?.isTypeOnly)
-            continue;
-
-        if (!ts.isVariableStatement(statement))
-            return null;
-
-        for (const declaration of statement.declarationList.declarations) {
-            let value = declaration.initializer;
-            while (value && (ts.isSatisfiesExpression(value) || ts.isAsExpression(value) || ts.isParenthesizedExpression(value)))
-                value = value.expression;
-
-            if (!value || !ts.isObjectLiteralExpression(value))
-                return null;
-        }
-    }
 
     const messages = new Map();
     let unsupported = false;
@@ -99,6 +92,29 @@ function literalMessages(content) {
 
     visit(source);
     return unsupported || !messages.size ? null : messages;
+}
+
+
+function literalCatalogStatement(statement) {
+    if (ts.isImportDeclaration(statement) && statement.importClause?.isTypeOnly)
+        return true;
+
+    if (!ts.isVariableStatement(statement))
+        return false;
+
+    return statement.declarationList.declarations.every((declaration) => {
+        const value = unwrappedInitializer(declaration.initializer);
+        return value && ts.isObjectLiteralExpression(value);
+    });
+}
+
+
+function unwrappedInitializer(initializer) {
+    let value = initializer;
+    while (value && (ts.isSatisfiesExpression(value) || ts.isAsExpression(value) || ts.isParenthesizedExpression(value)))
+        value = value.expression;
+
+    return value;
 }
 
 

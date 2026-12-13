@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import Ajv from "ajv";
 import { renderReleaseDraft } from "./release-notes-record.mjs";
 import { releaseContextBatches } from "./release-notes-batches.mjs";
+import { cascadeReleaseReview } from "./release-notes-cascade.mjs";
 
 
 const plainEntryPattern = "^[^<>\\[\\]`*_\\r\\n]+$";
@@ -39,7 +39,7 @@ const instructions = [
 ].join("\n");
 
 
-function outputSchema(commits) {
+function outputSchema() {
     return {
         type: "object", additionalProperties: false,
         required: ["maintenanceOnly", "entries", "security", "securityReason", "securityCommits"],
@@ -47,13 +47,13 @@ function outputSchema(commits) {
             maintenanceOnly: { type: "boolean" },
             security: { type: "boolean" },
             securityReason: { type: "string", maxLength: 600 },
-            securityCommits: { type: "array", items: { type: "string", enum: commits.length ? commits : ["no-commits-in-range"] } },
+            securityCommits: { type: "array", items: { type: "string" } },
             entries: { type: "array", maxItems: 8, items: {
                 type: "object", additionalProperties: false, required: ["text", "commits", "bugFix"],
                 properties: {
                     bugFix: { type: "boolean" },
                     text: { type: "string", minLength: 1, maxLength: 600, pattern: plainEntryPattern },
-                    commits: { type: "array", minItems: 1, items: { type: "string", enum: commits.length ? commits : ["no-commits-in-range"] } },
+                    commits: { type: "array", minItems: 1, items: { type: "string" } },
                 },
             } },
         },
@@ -61,80 +61,13 @@ function outputSchema(commits) {
 }
 
 
-function completedOutput(payload) {
-    assert(payload?.status === "completed" && Array.isArray(payload.output), "Release-note generation did not complete. Retry preparation.");
-    const messages = payload.output.filter((item) => item.type === "message");
-    assert(messages.length > 0 && messages.every((item) => item.status === "completed" && Array.isArray(item.content)),
-        "Release-note generation returned an incomplete message. Retry preparation.");
-    const content = messages.flatMap((item) => item.content);
-    assert(content.every((part) => part.type === "output_text" && typeof part.text === "string"),
-        "Release-note generation was refused or returned unsupported content. Review the changes manually.");
-    try {
-        return JSON.parse(content.map((part) => part.text).join(""));
-    } catch {
-        throw new Error("Release-note generation returned unreadable JSON. Retry preparation.");
-    }
-}
-
-
 export async function generateReleaseNotes({ context, commits, apiKey = process.env.OPENAI_COMMIT_GENERATION_KEY,
-    model = process.env.OPENAI_COMMIT_GENERATION_MODEL || "gpt-6-luna", fetchResponse = fetch }) {
+    model = process.env.OPENAI_COMMIT_GENERATION_MODEL || "gpt-6-luna", fetchResponse = fetch, cwd, print = console.log,
+    maxRequests = Number(process.env.WARPLYN_RELEASE_REVIEW_MAX_REQUESTS || 100) }) {
     assert(typeof apiKey === "string" && apiKey.trim(), "Set OPENAI_COMMIT_GENERATION_KEY before preparing notes, or use --manual.");
     const batches = releaseContextBatches(context);
-    const options = { commits, apiKey, model, fetchResponse };
-    if (batches.length === 1)
-        return generateBatch(batches[0], options);
-
-    const candidates = [];
-    for (let index = 0; index < batches.length; index += 3) {
-        const completed = await Promise.all(batches.slice(index, index + 3).map((batch) => generateBatch(batch, options)));
-        candidates.push(...completed);
-    }
-
-    const consolidation = { previousTag: context.previousTag, version: context.version,
-        history: context.history, candidateSummaries: candidates, sourceContracts: authorContracts(context.changes),
-        uncommittedProductChanges: uncommittedProductChanges(context.changes) };
-    assert(JSON.stringify(consolidation).length <= 200_000, "Generated candidates exceed the consolidation limit. Review notes manually.");
-    return generateBatch(consolidation, options);
-}
-
-
-function authorContracts(changes = []) {
-    return changes.filter((change) => change.path.startsWith("product-model/areas/") || change.path.startsWith("site/user-docs/"));
-}
-
-
-function uncommittedProductChanges(changes = []) {
-    return changes.filter((change) => change.path.startsWith("packages/") && change.uncommittedPatch)
-        .map((change) => ({ path: change.path, patch: change.uncommittedPatch }));
-}
-
-
-async function generateBatch(context, { commits, apiKey, model, fetchResponse }) {
-    const schema = outputSchema(commits);
-    let response;
-    try {
-        response = await fetchResponse("https://api.openai.com/v1/responses", {
-            method: "POST", redirect: "error", signal: AbortSignal.timeout(120_000),
-            headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-            body: JSON.stringify({ model, store: false, max_output_tokens: 10000, reasoning: { effort: "medium" }, instructions,
-                input: JSON.stringify({ ...context, allowedCommitIds: commits }),
-                text: { format: { type: "json_schema", name: "release_summary", strict: true, schema } } }),
-        });
-    } catch {
-        throw new Error("Could not reach OpenAI for release-note generation. Check connectivity and retry; no notes were saved.");
-    }
-
-    assert(response.ok, `Release-note generation failed with HTTP ${response.status}. Check API access, billing, and model configuration.`);
-    let payload;
-    try {
-        payload = await response.json();
-    } catch {
-        throw new Error("OpenAI returned an unreadable response. Retry preparation; no notes were saved.");
-    }
-
-    const draft = completedOutput(payload);
-    assert(new Ajv().validate(schema, draft), "Generated release notes do not match the required format. Retry preparation.");
-    renderReleaseDraft(draft, new Set(commits));
-    return draft;
+    const contract = { instructions, schema: outputSchema() };
+    const validateDraft = (draft) => renderReleaseDraft(draft, new Set(commits));
+    const options = { commits, apiKey, model, fetchResponse, cwd, print, maxRequests, validateDraft };
+    return cascadeReleaseReview(context, batches, contract, options);
 }

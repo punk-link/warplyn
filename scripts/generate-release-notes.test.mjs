@@ -8,13 +8,13 @@ import { collectReleaseContext } from "./release-notes-context.mjs";
 import { git, resolveCommit } from "./release-notes-range.mjs";
 import { prepareReleaseNotes } from "./release-notes.mjs";
 import { renderReleaseNotes } from "./release-notes-record.mjs";
-import { releaseContextBatches } from "./release-notes-batches.mjs";
 import { productReleaseChanges } from "./release-notes-product-context.mjs";
 
 
 const ordinary = { security: false, securityReason: "", securityCommits: [] };
 const draft = { ...ordinary, maintenanceOnly: false,
     entries: [{ text: "Review typography without an AI connection.", commits: ["abc"], bugFix: false }] };
+const sourceContext = { changes: [{ path: "packages/web/src/typography.ts", patch: "-requiresAI = true\n+requiresAI = false" }] };
 
 
 function completed(value = draft) {
@@ -22,8 +22,31 @@ function completed(value = draft) {
 }
 
 
+function reviewResponse(input, value) {
+    if (input.stage === "verify")
+        return { supported: true, contradicted: false, shippedBugFix: true, securityFix: true, reason: "Verified against source." };
+
+    const items = input.findings ?? input.changes.map((change) => ({ kind: value.security ? "security" : "change",
+        text: "Typography is available locally.", commits: input.allowedCommitIds, evidenceIds: [change.id], uncertainty: "" }));
+    if (input.stage !== "synthesize")
+        return { complete: true, findings: items };
+
+    const ids = [...new Set(items.flatMap((finding) => finding.evidenceIds))];
+    return { draft: value, entryEvidence: value.entries.map(() => ids), securityEvidenceIds: value.security ? ids : [] };
+}
+
+
+function generationTransport(value = draft, payload) {
+    return async (_url, options) => {
+        const input = JSON.parse(JSON.parse(options.body).input);
+        const result = input.stage === "synthesize" && payload ? payload : completed(reviewResponse(input, value));
+        return new Response(JSON.stringify(result));
+    };
+}
+
+
 test("generation uses the dedicated secret, disables storage, and validates structured evidence", async () => {
-    const result = await generateReleaseNotes({ apiKey: "test-secret", model: "test-model", context: { changes: [] }, commits: ["abc"],
+    const result = await generateReleaseNotes({ apiKey: "test-secret", model: "test-model", context: sourceContext, commits: ["abc"],
         fetchResponse: async (url, options) => {
             assert.equal(url, "https://api.openai.com/v1/responses");
             assert.equal(options.headers.Authorization, "Bearer test-secret");
@@ -34,13 +57,16 @@ test("generation uses the dedicated secret, disables storage, and validates stru
             assert.deepEqual(request.reasoning, { effort: "medium" });
             assert.equal(request.text.format.type, "json_schema");
             assert.equal(request.text.format.strict, true);
-            assert(request.text.format.schema.required.includes("security"));
-            assert(request.instructions.includes("actual vulnerability"));
-            assert(request.instructions.includes("broken behavior shipped in the previous release identified by previousTag"));
-            assert(request.instructions.includes("Set bugFix=false and merge its correction"));
-            assert(request.instructions.includes("correct candidate classifications that treat an unshipped defect as a bug fix"));
+            if (request.text.format.name === "release_synthesis") {
+                assert(request.text.format.schema.properties.draft.required.includes("security"));
+                assert(request.instructions.includes("actual vulnerability"));
+                assert(request.instructions.includes("broken behavior shipped in the previous release identified by previousTag"));
+                assert(request.instructions.includes("Set bugFix=false and merge its correction"));
+                assert(request.instructions.includes("correct candidate classifications that treat an unshipped defect as a bug fix"));
+            }
+
             assert(!request.input.includes("test-secret"));
-            return new Response(JSON.stringify(completed()));
+            return new Response(JSON.stringify(completed(reviewResponse(JSON.parse(request.input), draft))));
         } });
     assert.deepEqual(result, draft);
 });
@@ -49,8 +75,8 @@ test("generation uses the dedicated secret, disables storage, and validates stru
 test("generated bug fixes render separately from other changes", async () => {
     const fix = { text: "Recover Drafts after restarting.", commits: ["abc"], bugFix: true };
     const value = { ...draft, entries: [fix, ...draft.entries] };
-    const result = await generateReleaseNotes({ apiKey: "test-secret", context: {}, commits: ["abc"],
-        fetchResponse: async () => new Response(JSON.stringify(completed(value))) });
+    const result = await generateReleaseNotes({ apiKey: "test-secret", context: sourceContext, commits: ["abc"],
+        fetchResponse: generationTransport(value) });
     assert.equal(renderReleaseNotes({ ...result, reviewed: true }, new Set(["abc"])),
         "## Changes\n\n- Review typography without an AI connection.\n\n## Bug fixes\n\n- Recover Drafts after restarting.");
     assert.equal(renderReleaseNotes({ ...result, reviewed: true, entries: [fix] }, new Set(["abc"])),
@@ -76,8 +102,8 @@ test("failed, incomplete, refused, malformed, duplicated, and unsupported output
         completed({ ...draft, entries: [{ text: "<b>Unsafe</b>", commits: ["abc"] }] }),
     ];
     for (const payload of variants) {
-        await assert.rejects(() => generateReleaseNotes({ apiKey: "test-secret", context: {}, commits: ["abc"],
-            fetchResponse: async () => new Response(JSON.stringify(payload)) }));
+        await assert.rejects(() => generateReleaseNotes({ apiKey: "test-secret", context: sourceContext, commits: ["abc"],
+            fetchResponse: generationTransport(draft, payload) }));
     }
 
     await assert.rejects(() => generateReleaseNotes({ apiKey: "", context: {}, commits: [] }));
@@ -93,7 +119,7 @@ test("failed, incomplete, refused, malformed, duplicated, and unsupported output
     } }), couldReachOpenaiPattern);
     const maintenance = { ...ordinary, maintenanceOnly: true, entries: [] };
     assert.deepEqual(await generateReleaseNotes({ apiKey: "test-secret", context: {}, commits: [],
-        fetchResponse: async () => new Response(JSON.stringify(completed(maintenance))) }), maintenance);
+        fetchResponse: generationTransport(maintenance) }), maintenance);
 });
 
 
@@ -162,7 +188,7 @@ test("preparation preserves an evidenced security suggestion without approving i
         securityCommits: [record.sourceCommit], entries: [{ text: "Import Articles safely.", commits: [record.sourceCommit], bugFix: true }] };
     const result = await prepareReleaseNotes({ cwd: record.cwd, version: "0.6.0-preview.1", releases: [], previousTag: record.previousTag,
         generate: (evidence) => generateReleaseNotes({ ...evidence, apiKey: "test-secret",
-            fetchResponse: async () => new Response(JSON.stringify(completed(security))) }) });
+            fetchResponse: generationTransport(security) }) });
     assert.equal(result.record.reviewed, false);
     assert.equal(result.record.security, true);
     assert.equal(result.record.securityReason, security.securityReason);
@@ -170,45 +196,23 @@ test("preparation preserves an evidenced security suggestion without approving i
 });
 
 
-test("large comparisons preserve all diffs in bounded batches and consolidate the generated candidates", async () => {
-    const changes = ["first", "second", "third"].map((path) => ({ path, patch: "x".repeat(100_000) }));
-    const seen = [];
-    let consolidated = false;
-    const result = await generateReleaseNotes({ apiKey: "test-secret", context: { history: "abc Feature", changes }, commits: ["abc"],
-        fetchResponse: async (_url, options) => {
-            const input = JSON.parse(JSON.parse(options.body).input);
-            if (input.candidateSummaries) {
-                assert.equal(input.candidateSummaries.length, 3);
-                consolidated = true;
-            } else {
-                seen.push(...input.changes.map((change) => change.path));
-            }
+test("source-verification failures save checkpoints without persisting unverified release notes", async (t) => {
+    const record = repository(t);
+    const value = { ...draft, entries: [{ ...draft.entries[0], commits: [record.sourceCommit] }] };
+    const fallback = generationTransport(value);
+    const fetchResponse = async (url, options) => {
+        const input = JSON.parse(JSON.parse(options.body).input);
+        if (input.stage === "verify")
+            return new Response(JSON.stringify(completed({ supported: false, contradicted: true, shippedBugFix: false,
+                securityFix: false, reason: "The capability is unavailable in the source." })));
 
-            return new Response(JSON.stringify(completed()));
-        } });
-    assert.deepEqual(seen.sort(), ["first", "second", "third"]);
-    assert.equal(consolidated, true);
-    assert.deepEqual(result, draft);
-    assert.throws(() => releaseContextBatches({ changes: [{ patch: "x".repeat(200_000) }] }));
-});
-
-
-test("batch consolidation receives and preserves evidenced security fixes", async () => {
-    const security = { ...draft, security: true, securityReason: "Fixes an Article import vulnerability.", securityCommits: ["abc"] };
-    let consolidated = false;
-    const result = await generateReleaseNotes({ apiKey: "test-secret", commits: ["abc"],
-        context: { changes: [{ path: "first", patch: "x".repeat(100_000) }, { path: "second", patch: "x".repeat(100_000) }] },
-        fetchResponse: async (_url, options) => {
-            const input = JSON.parse(JSON.parse(options.body).input);
-            if (input.candidateSummaries) {
-                assert(input.candidateSummaries.some((candidate) => candidate.security && candidate.securityCommits.includes("abc")));
-                consolidated = true;
-            }
-
-            return new Response(JSON.stringify(completed(security)));
-        } });
-    assert.equal(consolidated, true);
-    assert.deepEqual(result, security);
+        return fallback(url, options);
+    };
+    const targetedPattern = /Release claim needs targeted review/;
+    await assert.rejects(() => prepareReleaseNotes({ cwd: record.cwd, version: record.version, releases: [], previousTag: record.previousTag,
+        generate: (evidence) => generateReleaseNotes({ ...evidence, apiKey: "test-secret", print: () => undefined, fetchResponse }) }), targetedPattern);
+    assert.equal(existsSync(join(record.cwd, "release-notes/0.6.0.json")), false);
+    assert(existsSync(join(record.cwd, ".git/release-notes-cascade")));
 });
 
 
