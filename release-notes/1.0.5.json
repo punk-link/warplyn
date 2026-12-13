@@ -3,74 +3,127 @@
     "previousTag": "v1.0.4",
     "previousCommit": "6c867b1f4e9c38eb8836850043651baf05da818c",
     "baseline": "published",
-    "sourceCommit": "c8edf8f43b14ab94e19e19e6e9d5a98f1273b3b4",
+    "sourceCommit": "83911e44a6147a82fe52757fd88b25765b678030",
     "reviewed": false,
     "maintenanceOnly": false,
     "entries": [
         {
             "bugFix": false,
-            "text": "Choose striped backgrounds for proposal changes in General Settings; solid highlights remain the default.",
+            "text": "Find save, load, archive, and delete actions for an Article in the More Actions menu. The menu also supports keyboard navigation and dismissal.",
             "commits": [
-                "c8edf8f43b14ab94e19e19e6e9d5a98f1273b3b4",
-                "ad363f65f3604946cccaa134affcad5d1b386e65",
-                "aa83276fab60ff17f40ddfeceae5697d7cd2e55b",
-                "797a1bd30acdac0e2c81480d0c7aef17a2413a5b",
-                "6b1ca7246a1394dc89927b14879c394bd314340f",
-                "204cda0c9f090a80b7dd555a884a00715224b77c",
-                "742748896121e41ce2fc5ff9ced8f45681b0550b",
-                "4186441db8885011ba2637daf74abb7bec593eda",
-                "b99419a09ab60838f8ba41cff39a5e7b25e9d315",
-                "43854cf4937d19da8e91f7283f00cf8759a9ac20",
+                "204c4f36b56d67f987b46e6f2880f4ef79d73750",
+                "8fc06ec207b000b9c32f06d5b8c695d75a51585c",
                 "9e4a22601a24320bba21087f3e3af63d403f601c",
-                "080ea5337b22d7a0651d88d582429ae43a3d8ed0",
-                "c7f8d788d060757c0ee7b7e08f3ae6e11b3df272",
-                "8fc06ec207b000b9c32f06d5b8c695d75a51585c"
-            ]
-        },
-        {
-            "bugFix": false,
-            "text": "Find file, archive, unarchive, and delete actions together in the article's More actions menu.",
-            "commits": [
-                "c8edf8f43b14ab94e19e19e6e9d5a98f1273b3b4",
-                "ad363f65f3604946cccaa134affcad5d1b386e65",
-                "aa83276fab60ff17f40ddfeceae5697d7cd2e55b",
                 "797a1bd30acdac0e2c81480d0c7aef17a2413a5b",
-                "6b1ca7246a1394dc89927b14879c394bd314340f",
-                "204cda0c9f090a80b7dd555a884a00715224b77c",
-                "742748896121e41ce2fc5ff9ced8f45681b0550b",
-                "4186441db8885011ba2637daf74abb7bec593eda",
-                "b99419a09ab60838f8ba41cff39a5e7b25e9d315",
-                "43854cf4937d19da8e91f7283f00cf8759a9ac20",
-                "9e4a22601a24320bba21087f3e3af63d403f601c",
                 "080ea5337b22d7a0651d88d582429ae43a3d8ed0",
+                "a95a574fbbf3414d395ca4c33af5dc46d6d178f7",
+                "c5ad6c79ecc7c2e06ba935390763ffab4d7d1995",
+                "b99419a09ab60838f8ba41cff39a5e7b25e9d315",
                 "c7f8d788d060757c0ee7b7e08f3ae6e11b3df272",
-                "8fc06ec207b000b9c32f06d5b8c695d75a51585c"
+                "ad363f65f3604946cccaa134affcad5d1b386e65",
+                "1e19b4a5eda0ce872e464a496d23c869ec0547b2",
+                "204cda0c9f090a80b7dd555a884a00715224b77c",
+                "fd6e689d7e46e585b1bc5d32eba8f27c7f9e315d",
+                "452d23e271369e9cb076b05967c9afd71e9e3591"
             ]
         },
         {
             "bugFix": false,
-            "text": "Quick Start now puts Start writing first, with adding a model key as a secondary choice.",
+            "text": "Choose striped highlighting for added and removed text in proposal diffs with a new setting; solid highlighting remains the default.",
             "commits": [
-                "c8edf8f43b14ab94e19e19e6e9d5a98f1273b3b4"
+                "204c4f36b56d67f987b46e6f2880f4ef79d73750",
+                "8fc06ec207b000b9c32f06d5b8c695d75a51585c",
+                "9e4a22601a24320bba21087f3e3af63d403f601c",
+                "797a1bd30acdac0e2c81480d0c7aef17a2413a5b",
+                "080ea5337b22d7a0651d88d582429ae43a3d8ed0",
+                "a95a574fbbf3414d395ca4c33af5dc46d6d178f7",
+                "c5ad6c79ecc7c2e06ba935390763ffab4d7d1995",
+                "b99419a09ab60838f8ba41cff39a5e7b25e9d315",
+                "c7f8d788d060757c0ee7b7e08f3ae6e11b3df272",
+                "ad363f65f3604946cccaa134affcad5d1b386e65",
+                "1e19b4a5eda0ce872e464a496d23c869ec0547b2",
+                "204cda0c9f090a80b7dd555a884a00715224b77c",
+                "fd6e689d7e46e585b1bc5d32eba8f27c7f9e315d",
+                "452d23e271369e9cb076b05967c9afd71e9e3591"
             ]
         },
         {
             "bugFix": false,
-            "text": "Scrollbars in the article editor and Assistant conversation appear while you scroll and fade after a pause.",
+            "text": "Quick Start presents Start Writing and Add Model Key together, with Start Writing as the primary action, instead of changing the primary action based on AI connection readiness.",
             "commits": [
-                "c8edf8f43b14ab94e19e19e6e9d5a98f1273b3b4"
+                "204c4f36b56d67f987b46e6f2880f4ef79d73750",
+                "8fc06ec207b000b9c32f06d5b8c695d75a51585c",
+                "9e4a22601a24320bba21087f3e3af63d403f601c",
+                "797a1bd30acdac0e2c81480d0c7aef17a2413a5b",
+                "080ea5337b22d7a0651d88d582429ae43a3d8ed0",
+                "a95a574fbbf3414d395ca4c33af5dc46d6d178f7",
+                "c5ad6c79ecc7c2e06ba935390763ffab4d7d1995",
+                "b99419a09ab60838f8ba41cff39a5e7b25e9d315",
+                "c7f8d788d060757c0ee7b7e08f3ae6e11b3df272",
+                "ad363f65f3604946cccaa134affcad5d1b386e65",
+                "1e19b4a5eda0ce872e464a496d23c869ec0547b2",
+                "204cda0c9f090a80b7dd555a884a00715224b77c",
+                "fd6e689d7e46e585b1bc5d32eba8f27c7f9e315d",
+                "452d23e271369e9cb076b05967c9afd71e9e3591"
             ]
         },
         {
             "bugFix": false,
-            "text": "New and revised guides cover getting started, writing workflows, personalization, local storage and backups, AI costs, and product expectations.",
+            "text": "When you request a translation without naming a target language, the assistant can accept a resolved translation skill instead of rejecting it for the missing language.",
             "commits": [
+                "204c4f36b56d67f987b46e6f2880f4ef79d73750",
+                "8fc06ec207b000b9c32f06d5b8c695d75a51585c",
+                "9e4a22601a24320bba21087f3e3af63d403f601c",
+                "797a1bd30acdac0e2c81480d0c7aef17a2413a5b",
+                "080ea5337b22d7a0651d88d582429ae43a3d8ed0",
+                "a95a574fbbf3414d395ca4c33af5dc46d6d178f7",
+                "c5ad6c79ecc7c2e06ba935390763ffab4d7d1995",
+                "b99419a09ab60838f8ba41cff39a5e7b25e9d315",
+                "c7f8d788d060757c0ee7b7e08f3ae6e11b3df272",
+                "ad363f65f3604946cccaa134affcad5d1b386e65",
+                "1e19b4a5eda0ce872e464a496d23c869ec0547b2",
+                "204cda0c9f090a80b7dd555a884a00715224b77c",
+                "fd6e689d7e46e585b1bc5d32eba8f27c7f9e315d",
+                "452d23e271369e9cb076b05967c9afd71e9e3591"
+            ]
+        },
+        {
+            "bugFix": false,
+            "text": "Editor and assistant surfaces have updated colors. Scrollbars appear while you scroll and fade after you stop.",
+            "commits": [
+                "204c4f36b56d67f987b46e6f2880f4ef79d73750",
+                "8fc06ec207b000b9c32f06d5b8c695d75a51585c",
+                "9e4a22601a24320bba21087f3e3af63d403f601c",
+                "797a1bd30acdac0e2c81480d0c7aef17a2413a5b",
+                "080ea5337b22d7a0651d88d582429ae43a3d8ed0",
+                "a95a574fbbf3414d395ca4c33af5dc46d6d178f7",
+                "c5ad6c79ecc7c2e06ba935390763ffab4d7d1995",
+                "b99419a09ab60838f8ba41cff39a5e7b25e9d315",
+                "c7f8d788d060757c0ee7b7e08f3ae6e11b3df272",
+                "ad363f65f3604946cccaa134affcad5d1b386e65",
+                "1e19b4a5eda0ce872e464a496d23c869ec0547b2",
+                "204cda0c9f090a80b7dd555a884a00715224b77c",
+                "fd6e689d7e46e585b1bc5d32eba8f27c7f9e315d",
+                "452d23e271369e9cb076b05967c9afd71e9e3591"
+            ]
+        },
+        {
+            "bugFix": false,
+            "text": "Updated localized guides explain getting started, focused revisions, saving and recovering work, personalizing the editor, and understanding AI data use and costs. They also clarify product limitations such as the lack of direct publishing, cloud sync, and live collaboration.",
+            "commits": [
+                "d935a19282d6318634dfd5d261cdb4bc276cdf6a",
+                "e896ce9b6533d232231035b932c208557160b579",
                 "c8edf8f43b14ab94e19e19e6e9d5a98f1273b3b4",
+                "32c5d82f1af2d164eca428d18543e0844519eccf",
+                "8fc06ec207b000b9c32f06d5b8c695d75a51585c",
+                "431dfc560d5b5c47f464fbd19b6605c391ea369e",
+                "a6ea7554217344f3c4cac27335f0ab2a10566bcf",
+                "797a1bd30acdac0e2c81480d0c7aef17a2413a5b",
+                "742748896121e41ce2fc5ff9ced8f45681b0550b",
                 "5785e31ad575477a70d98110a4363c3e9e7e01b9",
                 "13f10dea6041acd78e353f6cdf948747f1f852fe",
                 "bf2328830b60019d3a096f893b9df94e5fa421c4",
                 "4186441db8885011ba2637daf74abb7bec593eda",
-                "742748896121e41ce2fc5ff9ced8f45681b0550b",
                 "080ea5337b22d7a0651d88d582429ae43a3d8ed0"
             ]
         }

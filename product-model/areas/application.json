@@ -95,6 +95,7 @@
         "scripts/assistant-evaluation-impact.mjs",
         "scripts/assistant-evaluation-presentation-impact.mjs",
         "scripts/assistant-evaluation-release.mjs",
+        "scripts/assistant-evaluation-source-provenance.mjs",
         "scripts/assistant-evaluation-evidence.mjs",
         "scripts/assistant-evaluation-dashboard.mjs",
         "scripts/assistant-evaluation-dashboard.css",
@@ -230,6 +231,7 @@
       "event": "A maintainer reviews a release affecting Assistant behavior.",
       "expected": [
         "Relevant changed and deleted paths select scenarios without provider calls. Missing evidence blocks normal readiness. Manual gaps require a reason bound to both comparison commits and remain visible in the saved report.",
+        "Reuse clean passing evidence across descendant commits only with verified identical evaluated inputs and report-bound Git metadata provenance. Preserve separate evaluated and release commits. Changed or dirty runtime, configuration, dependencies or rubric, unrelated sources, altered reports, failed samples, missing repeats and unknown usage remain blocking.",
         "Exclude documentation, reporting/selection tooling, offline tests and exclusively development-only AI dependency changes from live selection. Preserve production dependency changes, unknown dependency scope, evaluation execution/rubric/configuration changes and real Assistant behavior coverage.",
         "Recognize the diff-stripe Settings flag as presentation-only only when parsed snapshots differ solely in its boolean contract/default and known pure validation/normalization. Preserve presentation journeys and classify mixed, unfamiliar or unavailable Settings changes conservatively."
       ],
