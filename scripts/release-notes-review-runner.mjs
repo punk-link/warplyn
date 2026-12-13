@@ -6,6 +6,7 @@ import { releaseHistoryIndex, reviewCommitIds } from "./release-notes-history.mj
 import { ReleaseReviewIncompleteError } from "./release-notes-incomplete-error.mjs";
 import { ReleaseNotesCitationError } from "./release-notes-citation-error.mjs";
 import { releaseCitationContract } from "./release-notes-citation-contract.mjs";
+import { normalizeReleaseCitations } from "./release-notes-citation-normalization.mjs";
 
 
 const citationCorrection = "Regenerate the review from the supplied evidence. Copy evidence IDs exactly from allowedEvidenceIds and " +
@@ -17,8 +18,9 @@ function validatedCheckpoint(saved, request, validate) {
         return undefined;
 
     try {
-        validate(saved);
-        return saved;
+        const normalized = normalizeReleaseCitations(saved);
+        validate(normalized);
+        return normalized;
     } catch {
         return undefined;
     }
@@ -69,7 +71,7 @@ async function runReviewRequest(input, contract, validate, policy, session) {
     }
 
     try {
-        const result = await session.execute(request);
+        const result = normalizeReleaseCitations(await session.execute(request));
         validateResult(result);
         session.checkpoint.write(request, result);
         return result;

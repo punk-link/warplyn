@@ -6,6 +6,7 @@ import test from "node:test";
 import Ajv from "ajv";
 import { generateReleaseNotes } from "./generate-release-notes.mjs";
 import { git } from "./release-notes-range.mjs";
+import { normalizeReleaseCitations } from "./release-notes-citation-normalization.mjs";
 
 
 // Product scenarios: application.release-summary-evidence
@@ -66,6 +67,52 @@ test("review and synthesis schemas restrict citations to the exact evidence and 
     }));
     assert.deepEqual(result, draft);
     assert.deepEqual([...seen], ["review", "synthesize"]);
+});
+
+
+test("repeated citations are normalized once without model retries and checkpoints retain normalized evidence", async (t) => {
+    const cwd = repository(t);
+    const calls = [];
+    const options = config((input) => {
+        calls.push(input.stage);
+        const value = structuredClone(model(input));
+        if (value.findings)
+            for (const finding of value.findings) {
+                finding.commits.push(...finding.commits);
+                finding.evidenceIds.push(...finding.evidenceIds);
+            }
+
+        if (value.draft) {
+            value.draft.entries[0].commits.push("abc", "abc");
+            value.entryEvidence[0].push(...value.entryEvidence[0]);
+        }
+
+        return value;
+    }, { cwd });
+    assert.deepEqual(await generateReleaseNotes(options), draft);
+    assert.deepEqual(calls, ["review", "synthesize", "verify"]);
+    assert.deepEqual(await generateReleaseNotes(options), draft);
+    assert.equal(calls.length, 3);
+    for (const name of readdirSync(join(cwd, ".git/release-notes-cascade"))) {
+        const saved = JSON.parse(readFileSync(join(cwd, ".git/release-notes-cascade", name), "utf8"));
+        assert.deepEqual(saved, normalizeReleaseCitations(saved));
+    }
+});
+
+
+test("citation normalization preserves distinct IDs, invalid references, security and uncertainty without mutating input", () => {
+    const value = { complete: true, findings: [{ kind: "security", uncertainty: "Needs confirmation", commits: ["abc", "bad", "abc"],
+        evidenceIds: ["E2", "E1", "E2", "unknown", "unknown"] }], draft: { security: true, securityCommits: ["abc", "abc", "bad"],
+        entries: [{ text: "Fix", commits: ["abc", "abc", "bad"] }] }, entryEvidence: [["E2", "E2", "E1"]],
+    securityEvidenceIds: ["E2", "E1", "E2"] };
+    const before = structuredClone(value);
+    const normalized = normalizeReleaseCitations(value);
+    assert.deepEqual(value, before);
+    assert.deepEqual(normalized.findings[0], { ...value.findings[0], commits: ["abc", "bad"], evidenceIds: ["E2", "E1", "unknown"] });
+    assert.deepEqual(normalized.draft.securityCommits, ["abc", "bad"]);
+    assert.deepEqual(normalized.draft.entries[0].commits, ["abc", "bad"]);
+    assert.deepEqual(normalized.entryEvidence, [["E2", "E1"]]);
+    assert.deepEqual(normalized.securityEvidenceIds, ["E2", "E1"]);
 });
 
 
