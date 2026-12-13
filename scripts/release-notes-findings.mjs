@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { ReleaseReviewIncompleteError } from "./release-notes-incomplete-error.mjs";
 
 
 const stringList = { type: "array", items: { type: "string" } };
@@ -12,7 +13,10 @@ const reviewInstructions = [
     "Account for every supplied evidence ID, using internal findings with a reason for excluded engineering or generated changes.",
     "For consolidation, preserve all distinct findings and uncertainties, source IDs and security evidence. Merge duplicates without losing support.",
     "Read dependency changes for actual vulnerability evidence; version or checksum changes alone do not prove a security fix.",
-    "Set complete=true only after reviewing all supplied evidence. If unable to finish, return complete=false.",
+    "Evidence chunks may be excerpts of larger diffs or JSON, with excerpt offsets describing the supplied portion of the original evidence ID.",
+    "Review only the supplied excerpts. Missing surrounding context is an uncertainty to record, not a reason to mark the review incomplete.",
+    "Set complete=true after examining every supplied excerpt, including those classified internal or uncertain. " +
+        "Use complete=false only if you stopped before examining all supplied evidence.",
 ].join("\n");
 
 
@@ -33,7 +37,9 @@ export function findingsRequest() {
 
 
 export function validateFindings(result, { evidenceIds, commits, securityEvidenceIds = [], uncertainEvidenceIds = [] }) {
-    assert(result.complete, "Release evidence review was incomplete. Retry to resume completed reviews.");
+    if (!result.complete)
+        throw new ReleaseReviewIncompleteError();
+
     const allowed = new Set(evidenceIds);
     const allowedCommits = new Set(commits);
     const covered = new Set();
@@ -54,7 +60,9 @@ export function validateFindings(result, { evidenceIds, commits, securityEvidenc
             finding.evidenceIds.forEach((id) => uncertain.add(id));
     }
 
-    assert(evidenceIds.every((id) => covered.has(id)), "Release review omitted source evidence. Retry to resume completed reviews.");
+    if (!evidenceIds.every((id) => covered.has(id)))
+        throw new ReleaseReviewIncompleteError();
+
     assert(securityEvidenceIds.every((id) => security.has(id)), "Release consolidation dropped security evidence. Retry preparation.");
     assert(uncertainEvidenceIds.every((id) => uncertain.has(id)), "Release consolidation dropped unresolved uncertainty. Retry preparation.");
 }

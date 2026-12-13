@@ -116,6 +116,8 @@
         "scripts/release-notes-product-context.mjs",
         "scripts/release-notes-batches.mjs",
         "scripts/release-notes-cascade.mjs",
+        "scripts/release-notes-adaptive-review.mjs",
+        "scripts/release-notes-incomplete-error.mjs",
         "scripts/release-notes-checkpoints.mjs",
         "scripts/release-notes-claim-review.mjs",
         "scripts/release-notes-dependency-context.mjs",
@@ -137,7 +139,7 @@
         ".github/workflows/electron-linux.yml"
       ],
       "contract": "The release and release:preview commands require explicit terminal approval of wording and security classification, core/browser verification, version and record commit, tag and atomic push. Compare published Warplyn ancestors (stable for stable, stable or preview for previews, explicit v0.5.5 initially). Comparison includes uncommitted public source without publishing. Draft missing notes manually or via OpenAI (OPENAI_COMMIT_GENERATION_KEY, bounded source/manifest diffs and commit evidence). Group net Author-visible changes only. Show evidenced Bug fixes after Changes and retain legacy rendering. Save only valid completions. Justify shipped vulnerability fixes with commits. Both platforms render one deterministic reviewed body. Only security preview package versions and tags gain .security. Keep record filenames and versions unsuffixed. Stable security notes start with the exact Security release heading and blank line. Reject conflicting releases, stale records, invalid evidence or tag/classification conflicts, unrelated edits and verification-time changes. Regenerate after product commits, archiving prior drafts in Git metadata and retaining originals on failure. Edit/reload invalid or manual drafts, reapprove changes, resume cancellations without regeneration and require reviewed records noninteractively. Show named step durations and periodic async progress outside prompts.",
-      "persistence": "Reviewed release-notes/<version>.json pins source and baseline commits. Disable provider response storage and never persist the API key. Keep comparisons and validated cascade responses in local Git metadata. Request hashes bind checkpoints to source, model, instructions and schema; do not checkpoint raw input patches. Installed summaries read GitHub Release bodies without provider calls or Author data storage."
+      "persistence": "Reviewed release-notes/<version>.json pins source and baseline commits. Disable provider response storage and never persist the API key. Keep comparisons, validated cascade responses and subdivision decisions in local Git metadata. Request hashes bind checkpoints to source, model, instructions and schema; do not checkpoint raw input patches or partial model findings. Installed summaries read GitHub Release bodies without provider calls or Author data storage."
     },
     {
       "id": "application.electron-windows-preview",
@@ -239,6 +241,7 @@
         "Select the correct ancestor and reachable commits. Cite in-range evidence and explicitly decide maintenance-only status. Require reviewed security flag, justification, in-range commits supporting a visible entry and matching publication metadata. Stable security notes start with the security heading and retain stable versions. Preview security releases retain their suffix.",
         "Collect large public Git evidence without subprocess pipe overflow. Deterministically compact dependency, locale and product records while retaining security-relevant changes; unsupported formats retain raw evidence. Split large files, history and oversized lines losslessly with stable source IDs, without a total two-million-character cutoff.",
         "Review every chunk before wording. Recursively consolidate findings while preserving source coverage, security evidence and unresolved uncertainty. Verify final claims and shipped-bug/security classifications against source chunks; try one automatic wording correction before reporting a specific unsupported claim. Never save partial, incomplete or unverified release notes.",
+        "When an evidence or consolidation review is unfinished, omits coverage or exhausts provider output, discard its partial findings and automatically subdivide. Split individual source chunks losslessly with original evidence IDs and excerpt offsets; require every child review to complete. Preserve the global concurrency and request budgets. Cache subdivision decisions and completed children so retries do not repeat failed parent requests. Bound subdivision depth and minimum excerpt size; persistent failure names the reduced review without accepting partial notes.",
         "Bound request inputs and concurrency. On request-budget exhaustion, retain validated local checkpoints so the same command resumes automatically. Changed source, model, instructions or evidence invalidates affected checkpoints; credentials and raw input patches are excluded. Final wording and publication still require explicit approval."
       ],
       "forbidden": ["Unreviewed or stale notes, unsupported claims without evidence, or internal commit subjects automatically becoming benefits."],

@@ -159,17 +159,14 @@ test("a dependency update without vulnerability evidence cannot become a securit
 });
 
 
-test("incomplete review, missing coverage, invented evidence, and lost security or uncertainty stop the cascade", async () => {
-    for (const mode of ["missing", "unknown", "security", "uncertain", "incomplete", "commit"]) {
+test("invented evidence and lost security or uncertainty stop the cascade", async () => {
+    for (const mode of ["unknown", "security", "uncertain", "commit"]) {
         await assert.rejects(() => generateReleaseNotes(options({ fetchResponse: transport((input) => {
             let kind = "bugFix";
             if (mode === "security" || mode === "uncertain")
                 kind = mode;
 
             const result = findings(input, kind);
-            if (mode === "missing" && input.stage === "review")
-                return { complete: true, findings: [] };
-
             if (mode === "unknown" && input.stage === "review")
                 return { ...result, findings: [{ ...result.findings[0], evidenceIds: ["invented"] }] };
 
@@ -181,9 +178,6 @@ test("incomplete review, missing coverage, invented evidence, and lost security 
 
             if (mode === "uncertain" && input.stage === "consolidate")
                 return { ...result, findings: result.findings.map((finding) => ({ ...finding, kind: "change", uncertainty: "" })) };
-
-            if (mode === "incomplete" && input.stage === "review")
-                return { ...result, complete: false };
 
             if (mode === "commit" && input.stage === "review")
                 return { ...result, findings: result.findings.map((finding) => ({ ...finding, commits: ["unknown"] })) };

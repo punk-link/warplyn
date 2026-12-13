@@ -1,10 +1,17 @@
 import assert from "node:assert/strict";
 import Ajv from "ajv";
+import { ReleaseReviewIncompleteError } from "./release-notes-incomplete-error.mjs";
 
 
 function completedOutput(payload) {
+    if (payload?.status === "incomplete")
+        throw new ReleaseReviewIncompleteError();
+
     assert(payload?.status === "completed" && Array.isArray(payload.output), "Release-note generation did not complete. Retry preparation.");
     const messages = payload.output.filter((item) => item.type === "message");
+    if (messages.some((item) => item.status === "incomplete"))
+        throw new ReleaseReviewIncompleteError();
+
     assert(messages.length > 0 && messages.every((item) => item.status === "completed" && Array.isArray(item.content)),
         "Release-note generation returned an incomplete message. Retry preparation.");
     const content = messages.flatMap((item) => item.content);
