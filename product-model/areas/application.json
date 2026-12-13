@@ -93,6 +93,7 @@
       "owners": [
         "scripts/assistant-evaluation.mjs",
         "scripts/assistant-evaluation-impact.mjs",
+        "scripts/assistant-evaluation-presentation-impact.mjs",
         "scripts/assistant-evaluation-release.mjs",
         "scripts/assistant-evaluation-evidence.mjs",
         "scripts/assistant-evaluation-dashboard.mjs",
@@ -227,7 +228,11 @@
       "capabilityIds": ["application.assistant-evaluation"],
       "preconditions": ["The release record identifies exact source and baseline commits."],
       "event": "A maintainer reviews a release affecting Assistant behavior.",
-      "expected": ["Relevant changed and deleted paths select scenarios without provider calls. Missing evidence blocks normal readiness. Manual gaps require a reason bound to both comparison commits and remain visible in the saved report."],
+      "expected": [
+        "Relevant changed and deleted paths select scenarios without provider calls. Missing evidence blocks normal readiness. Manual gaps require a reason bound to both comparison commits and remain visible in the saved report.",
+        "Exclude documentation, reporting/selection tooling, offline tests and exclusively development-only AI dependency changes from live selection. Preserve production dependency changes, unknown dependency scope, evaluation execution/rubric/configuration changes and real Assistant behavior coverage.",
+        "Recognize the diff-stripe Settings flag as presentation-only only when parsed snapshots differ solely in its boolean contract/default and known pure validation/normalization. Preserve presentation journeys and classify mixed, unfamiliar or unavailable Settings changes conservatively."
+      ],
       "forbidden": ["Automatic paid release evaluations, silently passing missing evidence, or an override for a different source."],
       "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/assistant-evaluation.md" }
     },

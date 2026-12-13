@@ -4,6 +4,7 @@ import { join, resolve } from "node:path";
 import { changedAiDependencies, classifyAssistantImpact } from "./assistant-evaluation-impact.mjs";
 import { evaluationFingerprint, evaluationGit, evidenceReadiness } from "./assistant-evaluation-evidence.mjs";
 import { execFileSync } from "node:child_process";
+import { isPresentationOnlySettingsChange } from "./assistant-evaluation-presentation-impact.mjs";
 
 
 function collectImpact(record, cwd) {
@@ -11,7 +12,11 @@ function collectImpact(record, cwd) {
         const paths = evaluationGit(cwd, "diff", "--name-only", "--no-renames", "-z", record.previousCommit, record.sourceCommit)
             .split(String.fromCharCode(0)).filter(Boolean);
         const lock = (commit) => JSON.parse(evaluationGit(cwd, "show", `${commit}:package-lock.json`));
-        return classifyAssistantImpact(paths, changedAiDependencies(lock(record.previousCommit), lock(record.sourceCommit)));
+        const presentationOnly = paths.filter((path) => isPresentationOnlySettingsChange(path, {
+            before: () => evaluationGit(cwd, "show", `${record.previousCommit}:${path}`),
+            after: () => evaluationGit(cwd, "show", `${record.sourceCommit}:${path}`),
+        }));
+        return classifyAssistantImpact(paths, changedAiDependencies(lock(record.previousCommit), lock(record.sourceCommit)), true, presentationOnly);
     } catch {
         return classifyAssistantImpact([], [], false);
     }

@@ -34,6 +34,33 @@ test("lockfile classification ignores unrelated dependencies and catches nested 
     assert.equal(classifyAssistantImpact([], changedAiDependencies(before, after)).live, true);
 });
 
+
+test("development tooling, docs and offline tests do not select live model evaluations", () => {
+    const impact = classifyAssistantImpact(["docs/development/guides/assistant-evaluation.md", "scripts/assistant-evaluation-impact.mjs",
+        "scripts/assistant-evaluation-release.mjs", "scripts/assistant-evaluation-dashboard.mjs", "scripts/assistant-evaluation-dashboard.css",
+        "e2e/assistant-evaluation-dashboard.spec.mjs", "packages/server/src/test-support/assistant-evaluation/assistant-evaluation.test.ts"]);
+    assert.equal(impact.live, false);
+    assert.equal(impact.uncertain, false);
+    assert.deepEqual(impact.matches, []);
+    assert.equal(classifyAssistantImpact(["packages/server/src/test-support/assistant-evaluation/evaluation-scenarios.ts"]).live, true);
+    assert.equal(classifyAssistantImpact(["scripts/assistant-evaluation-grading.mjs"]).live, true);
+    assert.equal(classifyAssistantImpact(["assistant-evaluation.example.json"]).live, true);
+});
+
+
+test("AI dependencies used exclusively by development tools are excluded without hiding runtime transitions", () => {
+    const path = "node_modules/promptfoo/node_modules/ai";
+    const before = { packages: {} };
+    const after = { packages: { [path]: { version: "1", dev: true } } };
+    assert.deepEqual(changedAiDependencies(before, after), []);
+    assert.deepEqual(changedAiDependencies(after, before), []);
+    after.packages[path].dev = false;
+    assert.deepEqual(changedAiDependencies(before, after), [path]);
+    const unknown = { packages: { [path]: { version: "2" } } };
+    assert.deepEqual(changedAiDependencies(after, unknown), [path]);
+    assert.deepEqual(changedAiDependencies(unknown, before), [path]);
+});
+
 test("release evidence retains failures across repeats and rejects stale, incomplete and simulated evidence", () => {
     const identity = { source: "source", fingerprint: "fingerprint" };
     const report = { ...identity, config: { liveWorkflow: true }, usage: { unknownCalls: 0, reservedDollars: 0 },

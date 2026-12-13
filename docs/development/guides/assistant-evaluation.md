@@ -55,9 +55,11 @@ The first ten-scenario `gpt-6-luna` pilot on 2026-12-02 used 29 model calls, 24,
 
 ## Release selection and overrides
 
-Release preparation compares the record's `previousCommit` and exact `sourceCommit`. It includes deleted/renamed paths and relevant AI SDK/schema/Skill-parser dependency changes. A deterministic mapping selects decision, execution, presentation, dependency, or uncertain impact. Unknown shared changes and unavailable comparison evidence require triage. Unrelated lockfile changes select no live scenarios.
+Release preparation compares the record's `previousCommit` and exact `sourceCommit`. It includes deleted/renamed paths and runtime AI SDK/schema/Skill-parser dependency changes. Packages marked exclusively developmental in both available lockfile snapshots are excluded; production removals, additions, transitions and unknown dependency scope remain covered. A deterministic mapping selects decision, execution, presentation, dependency, evaluation, or uncertain impact. Documentation, dashboards, release-selection tooling and offline tests do not select paid scenarios by name alone. Evaluation execution, scenarios, grading and model configuration still select live checks because they change what the evidence establishes.
 
-Detection spends nothing. It prints the run command and saves `release-assistant-evaluation.json` under Git metadata. Decision, execution, and relevant dependency changes currently select all 22 curated cases conservatively. Presentation changes select journey checks. Narrow selection only when suite evidence supports it. Existing core/browser/desktop requirements remain independent.
+The Proposal diff-stripe preference is classified as presentation-only when parsing both Settings snapshots proves that only its boolean contract/default and known pure validation/normalization changed. Formatting and comments do not affect this comparison; string and template contents do. Mixed Assistant settings changes, unfamiliar expressions, invalid syntax and unavailable snapshots remain uncertain. Other unknown shared changes and unavailable comparison evidence still require triage. Presentation checks remain required independently.
+
+Detection spends nothing. It prints the run command and saves `release-assistant-evaluation.json` under Git metadata. Decision, execution, relevant dependency and evaluation-runtime changes currently select all 22 curated cases conservatively. Presentation changes select journey checks. Narrow selection only when suite evidence supports it. Existing core/browser/desktop requirements remain independent.
 
 ## Review and maintenance
 

@@ -4,34 +4,50 @@ const presentationPaths = /packages\/web\/src\/.*(?:assistant|Assistant)|package
 const sharedPaths = /packages\/(?:shared|server)\//u;
 const testPaths = /(?:\.(?:test|spec)\.[cm]?[jt]sx?$|\/test-support\/)/u;
 const aiDependency = /(?:^|\/node_modules\/|^node_modules\/)(?:ai|zod|yaml|@ai-sdk\/[^/]+)$/u;
+const evaluationRuntimePaths = /^(?:scripts\/assistant-evaluation(?:-grading)?\.mjs|assistant-evaluation\.example\.json)$/u;
+const evaluationFixturePaths = /^packages\/server\/src\/test-support\/assistant-evaluation\/[^/]+\.ts$/u;
 
 
 export function changedAiDependencies(before, after) {
     const paths = new Set([...Object.keys(before.packages ?? {}), ...Object.keys(after.packages ?? {})]);
     return [...paths].filter((path) => aiDependency.test(path) &&
+        (isRuntimeDependency(before.packages?.[path]) || isRuntimeDependency(after.packages?.[path])) &&
         JSON.stringify(before.packages?.[path]) !== JSON.stringify(after.packages?.[path]));
 }
 
 
-export function classifyAssistantImpact(paths, dependencies = [], baselineKnown = true) {
-    const matches = [];
-    for (const path of paths) {
-        if (testPaths.test(path) && !path.includes("assistant-evaluation"))
-            continue;
+function isRuntimeDependency(entry) {
+    return Boolean(entry && entry.dev !== true);
+}
 
-        let category;
-        if (decisionPaths.test(path) || path.includes("assistant-evaluation") || path.includes("evaluation-scenarios"))
-            category = "decisions";
-        else if (presentationPaths.test(path))
-            category = "presentation";
-        else if (executionPaths.test(path))
-            category = "execution";
-        else if (sharedPaths.test(path))
-            category = "uncertain";
 
-        if (category)
-            matches.push({ path, category });
-    }
+function pathCategory(path, presentationOnly) {
+    const testFilePattern = /\.(?:test|spec)\.[cm]?[jt]sx?$/u;
+    if (evaluationRuntimePaths.test(path) || evaluationFixturePaths.test(path) && !testFilePattern.test(path))
+        return "evaluation";
+
+    if (testPaths.test(path))
+        return undefined;
+
+    if (presentationOnly.has(path) || presentationPaths.test(path))
+        return "presentation";
+
+    if (decisionPaths.test(path))
+        return "decisions";
+
+    if (executionPaths.test(path))
+        return "execution";
+
+    if (sharedPaths.test(path))
+        return "uncertain";
+
+    return undefined;
+}
+
+
+export function classifyAssistantImpact(paths, dependencies = [], baselineKnown = true, presentationOnlyPaths = []) {
+    const presentationOnly = new Set(presentationOnlyPaths);
+    const matches = paths.map((path) => ({ path, category: pathCategory(path, presentationOnly) })).filter((match) => match.category);
 
     for (const path of dependencies)
         matches.push({ path, category: "dependencies" });
@@ -40,7 +56,7 @@ export function classifyAssistantImpact(paths, dependencies = [], baselineKnown 
         matches.push({ path: "comparison", category: "uncertain" });
 
     const categories = new Set(matches.map((match) => match.category));
-    const live = ["decisions", "execution", "dependencies"].some((category) => categories.has(category));
+    const live = ["decisions", "execution", "dependencies", "evaluation"].some((category) => categories.has(category));
     return { matches, relevant: matches.length > 0, uncertain: categories.has("uncertain"), live,
         checks: { core: matches.length > 0, browser: categories.has("presentation"), desktop: categories.has("presentation") },
         scenarios: live ? ["discover-article", "prepared-translations", "no-tool", "clarify-language", "unavailable-publish",
