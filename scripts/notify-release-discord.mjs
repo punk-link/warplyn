@@ -10,9 +10,9 @@ export function createReleasePayload(release, tag) {
         avatar_url: "https://github.com/punk-link.png",
         allowed_mentions: { parse: [] },
         embeds: [{
-            title: `Warplyn ${tag}`,
+            title: `Warplyn release ${tag}`,
             url: release.url,
-            description,
+            description: `**Changes**\n${description}`,
             fields: [{ name: "Download", value: `[View release assets](${release.url})` }],
         }],
     };
