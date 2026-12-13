@@ -165,15 +165,13 @@ export function getAssistantStepOptions(
 
 
 export function createAssistantConversationPrompt(
-    request: Pick<EditorialAssistantRequest, "article" | "selectionContext" | "history" | "message" | "scope">,
+    request: Pick<EditorialAssistantRequest, "article" | "selectionContext" | "history" | "message" | "scope"> &
+        Partial<Pick<EditorialAssistantRequest, "tools">>,
 ): ModelMessage[] {
-    const unreadContext = request.scope === "selection"
-        ? "An Article selection is available through read_selection. For a question about this writing, read it before answering."
-        : "No Article context was provided for this request.";
     const context = request.article
         ? `${request.scope === "selection" ? "Selected Article context" : "Current Article context"}:\n${getBoundedArticleContext(request.article)}` +
             formatSelectionContext(request.selectionContext)
-        : unreadContext;
+        : getUnreadAssistantContext(request);
 
     return [
         ...request.history.map((turn): ModelMessage => ({ role: turn.role === "author" ? "user" : "assistant", content: turn.content })),
@@ -182,4 +180,17 @@ export function createAssistantConversationPrompt(
             content: `Author request:\n${request.message}\n\n${context}`,
         },
     ];
+}
+
+
+function getUnreadAssistantContext(request: Pick<EditorialAssistantRequest, "scope"> & Partial<Pick<EditorialAssistantRequest, "tools">>): string {
+    if (request.scope === "selection")
+        return "An Article selection is available through read_selection. For a question about this writing, read it before answering.";
+
+    if (request.tools?.some((candidate) => candidate.capability === EDITORIAL_CAPABILITY.INSPECT_ARTICLE))
+        return "The current Article is available through inspect_article after capability discovery; its text has not been read yet. " +
+            "For a question about this writing, use the available read tool before answering or asking the Author to paste it. " +
+            "For general advice or conversation that does not need Article data, answer directly without reading or discovery.";
+
+    return "No Article context was provided for this request.";
 }

@@ -13,7 +13,7 @@ test("Assistant distinguishes prepared translations from linked translation Arti
     const instructions = createAssistantInstructions({ instructions: [], skills: [], interfaceLocale: "en", scope: "article" });
     const serviceMessagesInterfacePattern = /service messages.*Interface locale en.*ordinary conversational answers.*language of the Author's question/s;
     assert.match(instructions, serviceMessagesInterfacePattern);
-    const matchesAvailableSkillPattern = /matches an available Skill, load that Skill before choosing capabilities/;
+    const matchesAvailableSkillPattern = /requested Workspace task matches an available Skill, load that Skill before choosing capabilities/;
     assert.match(instructions, matchesAvailableSkillPattern);
     const inspectTranslationsFirstPattern = /inspect_translations first.*artifactId.*reject_translation.*never use inspect_linked_articles/s;
     assert.match(instructions, inspectTranslationsFirstPattern);

@@ -43,6 +43,8 @@
         "packages/server/src/application/assistant/assistant-store.ts",
         "packages/server/src/application/assistant/assistant-artifact-store.ts",
         "packages/server/src/infrastructure/editorial/engines/ai-sdk-editorial-engine.ts",
+        "packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant.ts",
+        "packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant-executor.ts",
         "packages/server/src/infrastructure/persistence/repositories/assistant-repository.ts",
         "packages/shared/src/assistant/assistant.ts"
       ],
@@ -399,6 +401,20 @@
       ],
       "forbidden": ["Using unselected whole Article content when an Article selection is present."],
       "evidence": { "kind": "automated", "path": "packages/server/src/application/editorial/workflow-prompt.test.ts" }
+    },
+    {
+      "id": "editorial-workflows.assistant-local-context-routing",
+      "title": "Conversation avoids unnecessary tools and current-writing questions use available reads",
+      "capabilityIds": ["editorial-workflows.assistant-foundation"],
+      "preconditions": ["The Assistant receives an untagged conversational request or a question about the current writing."],
+      "event": "The Assistant prepares its model instructions and context availability metadata.",
+      "expected": [
+        "General advice and formatting the chat reply require no discovery or implicit Skill loading when no Workspace data or operation is needed. Explicit Skills and Workspace tasks retain their contracts.",
+        "Tool-accessible Article text is identified as available but unread. Questions about current writing, including paraphrases without the word Article, read the permitted context before answering or requesting pasted text. Discovery results are not Article content.",
+        "Initial routing still sends no Article body. Selection questions use the bounded selection reader, preserve read-only adjacent context and cannot expand to whole-Article reads."
+      ],
+      "forbidden": ["Eager Article reads for general advice, treating reply formatting as an Article edit, or claiming available unread context is absent."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant-conversation.test.ts" }
     },
     {
       "id": "editorial-workflows.assistant-request-proposal",
