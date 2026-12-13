@@ -143,6 +143,54 @@ test("cascade preserves vulnerability evidence and verifies the security reason 
 });
 
 
+test("synthesis omissions are corrected automatically without repeating source review", async (t) => {
+    const secure = { ...draft, security: true, securityReason: "Fixes an Article import vulnerability.", securityCommits: ["abc"] };
+    for (const omission of ["security", "securityEvidence", "entryEvidence", "visible"]) {
+        const cwd = repository(t);
+        let attempts = 0;
+        let reviews = 0;
+        let securityChecks = 0;
+        const fetchResponse = transport((input) => {
+            if (input.stage === "review" || input.stage === "consolidate") {
+                reviews++;
+                return findings(input, "security");
+            }
+
+            if (input.stage === "synthesize") {
+                attempts++;
+                assert(input.requiredSecurityEvidenceIds.length > 0);
+                const result = synthesis(input, secure);
+                if (input.claimFeedback) {
+                    assert(input.claimFeedback.includes("Release synthesis"));
+                    return result;
+                }
+
+                if (omission === "security")
+                    return synthesis(input);
+
+                if (omission === "securityEvidence")
+                    return { ...result, securityEvidenceIds: [] };
+
+                if (omission === "entryEvidence")
+                    return { ...result, entryEvidence: [] };
+
+                return { ...result, draft: { ...secure, maintenanceOnly: true, entries: [] }, entryEvidence: [] };
+            }
+
+            if (input.claim?.security)
+                securityChecks++;
+        });
+        const config = options({ cwd, fetchResponse });
+        assert.deepEqual(await generateReleaseNotes(config), secure);
+        assert.equal(attempts, 2);
+        assert(securityChecks > 0);
+        const reviewed = reviews;
+        assert.deepEqual(await generateReleaseNotes(config), secure);
+        assert.equal(reviews, reviewed);
+    }
+});
+
+
 test("a dependency update without vulnerability evidence cannot become a security release", async () => {
     const secure = { ...draft, security: true, securityReason: "Fixes an Article import vulnerability.", securityCommits: ["abc"] };
     const targetedPattern = /Release claim needs targeted review: Fixes an Article import vulnerability/;

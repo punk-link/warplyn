@@ -64,7 +64,10 @@ async function consolidate(findings, metadata, run, options) {
 function synthesisContract(draftContract) {
     return { name: "release_synthesis", instructions: `${draftContract.instructions}\n` +
         "Use reviewed findings to draft notes. Cite exact supporting source evidence IDs for each entry, separately from commit IDs. " +
-        "Do not promote unresolved uncertainty into a claim. Include every supported security fix. Do not cite internal findings as benefits.",
+        "Do not promote unresolved uncertainty into a claim. Include every supported security fix. " +
+        "When requiredSecurityEvidenceIds is nonempty, retain security=true and cover those IDs in securityEvidenceIds; " +
+        "the vulnerability claim will be verified against original source. Correct every issue in claimFeedback. " +
+        "Do not cite internal findings as benefits.",
     schema: {
         type: "object", additionalProperties: false, required: ["draft", "entryEvidence", "securityEvidenceIds"],
         properties: {
@@ -91,26 +94,44 @@ export async function cascadeReleaseReview(context, batches, draftContract, opti
 async function synthesizeVerifiedDraft(material, { run, draftContract, options }) {
     const { metadata, findings, evidence } = material;
     const allowed = new Set(evidence.map((item) => item.id));
+    const requiredSecurityFindings = findings.filter((finding) => finding.kind === "security");
+    const requiredSecurityEvidenceIds = [...new Set(requiredSecurityFindings.flatMap((finding) => finding.evidenceIds))];
     let claimFeedback = "";
     for (let attempt = 0; attempt < 2; attempt++) {
-        const synthesis = await run({ ...metadata, stage: "synthesize", findings, claimFeedback }, synthesisContract(draftContract), (result) => {
-            options.validateDraft(result.draft);
-            assert(result.entryEvidence.length === result.draft.entries.length, "Release synthesis omitted entry evidence.");
-            const ids = [...result.entryEvidence.flat(), ...result.securityEvidenceIds];
-            assert(ids.every((id) => allowed.has(id)), "Release synthesis cited unknown source evidence.");
-            const visible = findings.some((finding) => ["change", "bugFix", "security"].includes(finding.kind) && !finding.uncertainty);
-            assert(!visible || !result.draft.maintenanceOnly, "Release synthesis discarded visible findings as maintenance-only.");
-            if (findings.some((finding) => finding.kind === "security"))
-                assert(result.draft.security, "Release synthesis dropped security findings.");
-        });
         try {
+            const synthesis = await run({ ...metadata, stage: "synthesize", findings, requiredSecurityEvidenceIds, claimFeedback },
+                synthesisContract(draftContract), (result) => {
+                    validateSynthesisDraft(result.draft, options.validateDraft);
+                    assert(result.entryEvidence.length === result.draft.entries.length, "Release synthesis omitted entry evidence.");
+                    const ids = [...result.entryEvidence.flat(), ...result.securityEvidenceIds];
+                    assert(ids.every((id) => allowed.has(id)), "Release synthesis cited unknown source evidence.");
+                    const visible = findings.some((finding) => ["change", "bugFix", "security"].includes(finding.kind) && !finding.uncertainty);
+                    assert(!visible || !result.draft.maintenanceOnly, "Release synthesis discarded visible findings as maintenance-only.");
+                    if (requiredSecurityFindings.length)
+                        assert(result.draft.security, "Release synthesis dropped security findings.");
+                });
             await verifyReleaseClaims(synthesis, { ...material, run });
             return synthesis.draft;
         } catch (error) {
-            if (!error.message.startsWith("Release claim needs targeted review:") || attempt === 1)
+            const correctable = error.message.startsWith("Release claim needs targeted review:") ||
+                error.message.startsWith("Release synthesis ") || error.message === "Ordinary release synthesis contains security evidence.";
+            if (!correctable || attempt === 1)
                 throw error;
 
             claimFeedback = error.message;
+            options.print("Release review: correcting synthesis against reviewed findings and original evidence.");
         }
+    }
+}
+
+
+function validateSynthesisDraft(draft, validate) {
+    try {
+        validate(draft);
+    } catch (error) {
+        if (!(error instanceof assert.AssertionError))
+            throw error;
+
+        throw new Error(`Release synthesis produced an invalid draft: ${error.message}`, { cause: error });
     }
 }

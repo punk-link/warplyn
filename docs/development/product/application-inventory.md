@@ -1,7 +1,7 @@
 # Application inventory
 
 [Contracts, persistence and scenarios](../../../product-model/areas/application.json) · Regenerate with `npm run product:docs -- application`.
-<!-- Generated from model SHA-256 0c77e73f7dfb0c652a391a290db6f8227bdb0b018a8c51613a8c9e2590f0a1f4 -->
+<!-- Generated from model SHA-256 c48457a534226476582a4a898ce3ece490ae9430932983e3847e2721641232e2 -->
 
 | ID | Feature | Status | Related capabilities |
 |---|---|---|---|
