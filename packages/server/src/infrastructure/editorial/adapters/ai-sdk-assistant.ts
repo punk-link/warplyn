@@ -189,8 +189,9 @@ function getUnreadAssistantContext(request: Pick<EditorialAssistantRequest, "sco
 
     if (request.tools?.some((candidate) => candidate.capability === EDITORIAL_CAPABILITY.INSPECT_ARTICLE))
         return "The current Article is available through inspect_article after capability discovery; its text has not been read yet. " +
-            "For a question about this writing, use the available read tool before answering or asking the Author to paste it. " +
-            "For general advice or conversation that does not need Article data, answer directly without reading or discovery.";
+            "This is context availability metadata, not a request to read the Article. " +
+            "Use the read tool only for an Article-dependent request. For questions answered by the supplied conversation history, " +
+            "general advice, or chat formatting, answer directly without reading or discovery.";
 
     return "No Article context was provided for this request.";
 }

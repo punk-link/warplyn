@@ -409,7 +409,7 @@
       "preconditions": ["The Assistant receives an untagged conversational request or a question about the current writing."],
       "event": "The Assistant prepares its model instructions and context availability metadata.",
       "expected": [
-        "General advice and formatting the chat reply require no discovery or implicit Skill loading when no Workspace data or operation is needed. Explicit Skills and Workspace tasks retain their contracts.",
+        "General advice, formatting the chat reply and recall from supplied conversation history require no discovery or implicit Skill loading when no Workspace data or operation is needed. Context availability metadata is not a request to read an open Article. Explicit Skills and Workspace tasks retain their contracts.",
         "Tool-accessible Article text is identified as available but unread. Questions about current writing, including paraphrases without the word Article, read the permitted context before answering or requesting pasted text. Discovery results are not Article content.",
         "Initial routing still sends no Article body. Selection questions use the bounded selection reader, preserve read-only adjacent context and cannot expand to whole-Article reads."
       ],

@@ -12,8 +12,10 @@ test("conversational advice and chat formatting do not require discovery or impl
     const instructions = createAssistantInstructions({ instructions: [], skills: [], scope: "article" });
     const directAnswerPattern = /general writing advice.*answer directly/s;
     const noDiscoveryPattern = /Do not call find_capabilities or load_skill.*no Workspace data or operation.*no Skill was explicitly selected/s;
+    const historyPriorityPattern = /earlier messages.*supplied conversation history.*answer directly without tools/s;
     assert.match(instructions, directAnswerPattern);
     assert.match(instructions, noDiscoveryPattern);
+    assert.match(instructions, historyPriorityPattern);
 });
 
 
@@ -29,6 +31,8 @@ test("tool-accessible Article context is available rather than absent, without r
     assert.match(serialized, availablePattern);
     assert(!serialized.includes("No Article context was provided") && !serialized.includes("PRIVATE_ARTICLE_CONTENT"));
     assert.equal(reads, 0);
+    assert(serialized.includes("not a request to read the Article"));
+    assert(serialized.includes("supplied conversation history"));
     const selection = createAssistantConversationPrompt({ article: "", scope: "selection", history: [], message: "Explain this selection." });
     assert(JSON.stringify(selection).includes("read_selection"));
     assert(!JSON.stringify(selection).includes("inspect_article"));
