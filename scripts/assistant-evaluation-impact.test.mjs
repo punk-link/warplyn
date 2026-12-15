@@ -7,9 +7,10 @@ import { evidenceReadiness } from "./assistant-evaluation-evidence.mjs";
 test("release selection and the runnable example cover the same curated scenarios", () => {
     const config = JSON.parse(readFileSync(new URL("../assistant-evaluation.example.json", import.meta.url), "utf8"));
     const impact = classifyAssistantImpact(["packages/server/src/application/assistant/example.ts"]);
-    assert.equal(config.scenarios.length, 22);
+    assert.equal(config.scenarios.length, 23);
     assert.deepEqual(new Set(impact.scenarios), new Set(config.scenarios));
     assert.ok(config.repeatScenarios.every((id) => config.scenarios.includes(id)));
+    assert.equal(impact.scenarios.includes("step-exhaustion"), false, "Fixture-only exhaustion remains outside paid live runs.");
 });
 
 test("Assistant impact distinguishes decisions, execution, UI, uncertainty and unrelated changes", () => {

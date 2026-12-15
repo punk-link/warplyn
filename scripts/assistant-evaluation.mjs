@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { evaluationFingerprint, evaluationGit, evaluationRubric, evaluationSourceClean } from "./assistant-evaluation-evidence.mjs";
+import { evaluationFingerprint, evaluationGit, evaluationPackageVersions, evaluationRubric, evaluationSourceClean } from "./assistant-evaluation-evidence.mjs";
 
 
 export async function runAssistantEvaluation(args = process.argv.slice(2), cwd = process.cwd()) {
@@ -23,12 +23,13 @@ export async function runAssistantEvaluation(args = process.argv.slice(2), cwd =
     if (values.estimate)
         return;
 
-    const { evaluationScenarios } = await import("../packages/server/dist/test-support/assistant-evaluation/evaluation-scenarios.js");
+    const { evaluationDatasetVersion, evaluationScenarios } = await import("../packages/server/dist/test-support/assistant-evaluation/evaluation-scenarios.js");
     const { runEvaluationScenario } = await import("../packages/server/dist/test-support/assistant-evaluation/run-evaluation-scenario.js");
     const execution = createEvaluationExecution(config, Number(values.budget), process.env.WARPLYN_EVAL_API_KEY);
     const selected = execution.config.scenarios.map((id) => {
         const scenario = evaluationScenarios.find((candidate) => candidate.id === id);
         assert(scenario, `Unknown scenario: ${id}`);
+        assert(!scenario.offlineOnly, `Scenario ${id} is a deterministic fixture case; it cannot be run against a live model.`);
         return scenario;
     });
     assert.equal(new Set(execution.config.scenarios).size, selected.length, "Scenario IDs must be unique. Use repeats for independent samples.");
@@ -37,7 +38,7 @@ export async function runAssistantEvaluation(args = process.argv.slice(2), cwd =
     const cleanSource = evaluationSourceClean(cwd);
     const fingerprint = evaluationFingerprint(cwd, execution.config);
     const output = resolve(cwd, ".assistant-evaluations");
-    const fullSuite = selected.length === evaluationScenarios.length;
+    const fullSuite = selected.length === evaluationScenarios.filter((scenario) => !scenario.offlineOnly).length;
     const reportPath = resolve(output, fullSuite ? "latest.json" : "latest-targeted.json");
     const viewerPath = resolve(output, fullSuite ? "promptfoo.html" : "promptfoo-targeted.html");
     mkdirSync(output, { recursive: true });
@@ -45,7 +46,8 @@ export async function runAssistantEvaluation(args = process.argv.slice(2), cwd =
     process.env.PROMPTFOO_DISABLE_UPDATE = "true";
     process.env.PROMPTFOO_CONFIG_DIR = resolve(output, "promptfoo");
     const { evaluate } = await import("promptfoo");
-    const report = { source, cleanSource, fingerprint, rubric: evaluationRubric(cwd, execution.config),
+    const report = { source, cleanSource, fingerprint, rubric: evaluationRubric(cwd, execution.config), datasetVersion: evaluationDatasetVersion,
+        packageVersions: evaluationPackageVersions(cwd),
         createdAt: new Date().toISOString(), config: execution.config, allowanceDollars: Number(values.budget),
         usage: execution.budget.usage, results: [], promptfooId: null };
     const save = () => writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);
@@ -60,7 +62,8 @@ export async function runAssistantEvaluation(args = process.argv.slice(2), cwd =
             assert(scenario, "Evaluation scenario missing.");
             if (execution.budget.exhausted) {
                 const skipped = { id: scenario.id, category: scenario.category, mode: "not-run", status: "skipped",
-                    checks: [{ name: "Budget or usage unresolved; case not run", pass: false }], calls: [], text: "", latencyMs: 0 };
+                    checks: [{ dimension: "completion", name: "Budget or usage unresolved; case not run", pass: false }],
+                    routing: { calls: [], discoveries: [], instructionHashes: [] }, text: "", artifacts: [], latencyMs: 0 };
                 report.results.push(skipped);
                 save();
                 return { output: skipped };

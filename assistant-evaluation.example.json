@@ -16,6 +16,7 @@
         "no-tool",
         "clarify-language",
         "unavailable-publish",
+        "typography-handoff",
         "transient-read",
         "artifact-failure",
         "selection-context",

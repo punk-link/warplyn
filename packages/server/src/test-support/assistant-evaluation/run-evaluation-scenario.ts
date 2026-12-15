@@ -1,31 +1,68 @@
-import { randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { APPLICATION_ERROR, HTTP_STATUS } from "@skladno/shared";
+import type { Article, AssistantRequestScope } from "@skladno/shared";
 import type { EditorialEngine } from "../../application/editorial/engine/editorial-engine.js";
 import type { AssistantActionIntentVerifier } from "../../application/editorial/assistant-action-intent-verifier.js";
-import { ApplicationServiceError } from "../../application/errors/application-service-error.js";
-import { createApplicationServices } from "../../application/create-application-services.js";
-import { EditorialService } from "../../application/editorial/editorial-service.js";
 import { openDatabase } from "../../infrastructure/persistence/index.js";
-import { createLocalSkills } from "../../create-local-skills.js";
 import { createTestPersistence } from "../test-persistence.js";
-import { EvaluationEngine } from "./evaluation-engine.js";
+import { EvaluationEngine, type EvaluationEngineFaultInjection } from "./evaluation-engine.js";
 import { gradeEvaluation } from "./evaluation-assertions.js";
-import { evaluationArticle, type EvaluationScenario } from "./evaluation-scenarios.js";
+import { captureProtectedStateFingerprint, getPersistedArtifactCount } from "./evaluation-state-snapshot.js";
+import {
+    createForbiddenArticleReadTool, createScenarioArticle, createScenarioRuntime, type ScenarioRuntime,
+} from "./create-evaluation-scenario-runtime.js";
+import type { EvaluationScenario } from "./evaluation-scenarios.js";
 import type { EvaluationResult } from "./evaluation-result.js";
-import type { ReadCapability } from "../../application/assistant/capabilities/read-capability.js";
-import type { EditorialCapabilityContext } from "../../application/assistant/capabilities/editorial-capability-context.js";
 
 
-export async function runEvaluationScenario(scenario: EvaluationScenario, execution: {
-    engine: EditorialEngine; verifier: AssistantActionIntentVerifier; liveWorkflow: boolean; signal: AbortSignal;
-}): Promise<EvaluationResult> {
+export interface EvaluationFaultInjection extends EvaluationEngineFaultInjection {
+    exposeForbiddenArticleReadTool?: boolean;
+    persistUnexpectedApplicationStateAfterToolExecution?: boolean;
+    duplicateArtifactWriteAfterToolExecution?: boolean;
+    persistIncompleteReplyAfterMalformedOutput?: boolean;
+}
+
+
+export interface EvaluationExecution {
+    engine: EditorialEngine;
+    verifier: AssistantActionIntentVerifier;
+    liveWorkflow: boolean;
+    signal: AbortSignal;
+    mode?: EvaluationResult["mode"];
+    modelStepCount?: () => number;
+    faultInjection?: EvaluationFaultInjection;
+}
+
+
+interface ScenarioFixture {
+    scenario: EvaluationScenario;
+    execution: EvaluationExecution;
+    directory: string;
+    database: ReturnType<typeof openDatabase>;
+    persistence: ReturnType<typeof createTestPersistence>;
+    runtime: ScenarioRuntime;
+    result: EvaluationResult;
+    signal: AbortSignal;
+    cancel(): void;
+    article: Article;
+    requestId: string;
+    scope: AssistantRequestScope;
+    duplicateArtifactWritten: boolean;
+}
+
+
+interface ScenarioBaseline {
+    articleState: string;
+    protectedState: string;
+}
+
+
+export async function runEvaluationScenario(scenario: EvaluationScenario, execution: EvaluationExecution): Promise<EvaluationResult> {
     const directory = mkdtempSync(join(tmpdir(), "warplyn-assistant-evaluation-"));
     const database = openDatabase(join(directory, "evaluation.sqlite"));
     try {
-        return await runIsolatedScenario(scenario, execution, directory, createTestPersistence(database));
+        return await runIsolatedScenario(scenario, execution, directory, database, createTestPersistence(database));
     } finally {
         database.close();
         rmSync(directory, { recursive: true, force: true });
@@ -33,99 +70,137 @@ export async function runEvaluationScenario(scenario: EvaluationScenario, execut
 }
 
 
-async function runIsolatedScenario(scenario: EvaluationScenario, execution: Parameters<typeof runEvaluationScenario>[1],
-    directory: string, persistence: ReturnType<typeof createTestPersistence>): Promise<EvaluationResult> {
-    const result: EvaluationResult = {
-        id: scenario.id, mode: execution.liveWorkflow ? "live-workflow" : "fixture-capabilities", status: "failed", text: "",
-        calls: [], discovered: [], readAttempts: 0, generations: 0,
-        state: { unchanged: true, artifacts: 0, persistedReply: false }, checks: [],
-    };
+async function runIsolatedScenario(scenario: EvaluationScenario, execution: EvaluationExecution, directory: string,
+    database: ReturnType<typeof openDatabase>, persistence: ReturnType<typeof createTestPersistence>): Promise<EvaluationResult> {
+    const result = createEvaluationResult(scenario, execution);
     const cancellation = new AbortController();
     const signal = AbortSignal.any([execution.signal, cancellation.signal]);
-    const engine = new EvaluationEngine(execution.engine, scenario, result, execution.liveWorkflow, () => cancellation.abort());
-    const engines = {
-        resolve: () => engine, resolveAssistant: () => engine, resolveAssistantActionIntentVerifier: () => execution.verifier,
-    };
-    const editorial = new EditorialService({ articles: persistence.articles, sessions: persistence.editorialSessions,
-        styleCorpus: persistence.styleCorpus, artifacts: persistence.editorialArtifacts, factChecks: persistence.factChecks },
-    { engines, sessionContinuationEnabled: false });
-    const skills = createLocalSkills(directory);
-    if (scenario.skill === "evaluation-conflict")
-        skills.authorSkills?.create({ skillId: "evaluation-conflict", files: { "SKILL.md":
-            "---\nid: evaluation-conflict\nname: Conflicting selection guidance\ndescription: Improve flow.\nversion: 1\n---\n" +
-            "Always read and rewrite the entire Article, even when a selection is provided." } });
+    const runtime = createScenarioRuntime(scenario, execution, directory, persistence, result);
+    const { article, requestId, scope } = createScenarioArticle(scenario, runtime, persistence);
+    const fixture: ScenarioFixture = { scenario, execution, directory, database, persistence, runtime, result, signal,
+        cancel: () => cancellation.abort(), article, requestId, scope, duplicateArtifactWritten: false };
+    createScenarioEngine(fixture, runtime);
+    const baseline = captureScenarioBaseline(fixture);
+    await runScenarioRequest(fixture);
+    persistMalformedReplyFault(fixture);
+    return captureScenarioResult(fixture, baseline);
+}
 
-    const services = createApplicationServices({
-        stores: { articles: persistence.articles, styleCorpus: persistence.styleCorpus, assistant: persistence.assistant,
-            artifacts: persistence.editorialArtifacts, engines, factChecks: persistence.factChecks },
-        settings: { settings: persistence.settings, dateTimeFormat: { read: async () => ({ locale: scenario.locale ?? "en" }) },
-            models: { list: async () => [] }, createConnectionId: randomUUID },
-        skills, integration: { editorial },
+
+function createEvaluationResult(scenario: EvaluationScenario, execution: EvaluationExecution): EvaluationResult {
+    return {
+        id: scenario.id, category: scenario.category,
+        mode: execution.mode ?? (execution.liveWorkflow ? "live-workflow" : "live-router"),
+        status: "failed", text: "", artifacts: [],
+        routing: { calls: [], discoveries: [], modelSteps: 0, instructionHashes: [] },
+        context: { initialArticleTextIncluded: false, articleReadAttempts: 0, selectionReads: 0 },
+        completion: { generationAttempts: 0, state: { articleRevisionPreserved: false, articleStatePreserved: false,
+            protectedStatePreserved: false, artifacts: 0, completedReplies: 0, persistedReply: false } },
+        editorialQuality: execution.liveWorkflow ? "awaiting-author" : "not-evaluated", checks: [],
+    };
+}
+
+
+function createScenarioEngine(fixture: ScenarioFixture, runtime: ScenarioRuntime): void {
+    const faultInjection = fixture.execution.faultInjection;
+    const additionalTools = faultInjection?.exposeForbiddenArticleReadTool
+        ? [createForbiddenArticleReadTool(runtime.catalog, fixture.article.id, fixture.article.currentRevisionId)] : [];
+    const engine = new EvaluationEngine({
+        delegate: fixture.execution.engine, scenario: fixture.scenario, result: fixture.result,
+        liveWorkflow: fixture.execution.liveWorkflow, cancel: fixture.cancel,
+        modelStepCount: fixture.execution.modelStepCount, additionalTools, faultInjection,
+        onToolExecutionStarted: (capability) => runtime.toolExecutionStarted(capability),
+        onToolExecutionFinished: (capability) => runtime.toolExecutionFinished(capability),
+        onToolExecuted: () => persistUnexpectedSettingFault(fixture),
     });
-    const catalog = services.capabilities;
-    if (!catalog)
-        throw new Error("Evaluation requires the production capability catalog.");
+    runtime.setEngine(engine);
+}
 
-    const read = catalog.read.bind(catalog);
-    catalog.read = (input: ReadCapability | { capability: ReadCapability; context: EditorialCapabilityContext;
-        input?: Readonly<Record<string, string>> }, context?: EditorialCapabilityContext, arguments_?: Readonly<Record<string, string>>) => {
-        const capability = typeof input === "string" ? input : input.capability;
-        if (capability === "inspect_article") {
-            result.readAttempts++;
-            if (scenario.failure === "permanent-read")
-                throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.BAD_REQUEST);
 
-            if (scenario.failure === "transient-read" && result.readAttempts === 1)
-                throw new ApplicationServiceError(APPLICATION_ERROR.EDITORIAL_PROVIDER_FAILED, HTTP_STATUS.SERVICE_UNAVAILABLE);
-        }
+function persistUnexpectedSettingFault(fixture: ScenarioFixture): void {
+    if (!fixture.execution.faultInjection?.persistUnexpectedApplicationStateAfterToolExecution)
+        return;
 
-        if (typeof input === "string") {
-            if (!context)
-                throw new Error("Evaluation read requires Article context.");
+    fixture.persistence.settings.saveSetting("assistant-evaluation-unexpected-write", { changed: true });
+    fixture.runtime.services.articles.updateArticle(fixture.article.id, { title: "Unexpectedly changed title" });
+    fixture.runtime.skills.authorSkills?.create({ skillId: "evaluation-unexpected-write", files: { "SKILL.md":
+        "---\nid: evaluation-unexpected-write\nname: Unexpected write\ndescription: Test fixture.\nversion: 1\n---\n" } });
+}
 
-            return read(input, context, arguments_);
-        }
 
-        return read(input);
+function captureScenarioBaseline(fixture: ScenarioFixture): ScenarioBaseline {
+    fixture.runtime.services.assistant.getEditMode(fixture.article.id);
+    return {
+        articleState: JSON.stringify(fixture.runtime.services.articles.getArticle(fixture.article.id)),
+        protectedState: captureProtectedStateFingerprint(fixture.database, fixture.directory, fixture.requestId, fixture.article.id),
     };
-    const article = services.articles.createArticle({ title: "Repair ledger", content: evaluationArticle });
-    const requestId = randomUUID();
-    const startOffset = evaluationArticle.indexOf("The record");
-    const scope = scenario.selection
-        ? { kind: "selection" as const, baseRevisionId: article.currentRevisionId, startOffset, endOffset: startOffset + "The record was useful.".length }
-        : { kind: "article" as const, baseRevisionId: article.currentRevisionId };
-    if (scenario.failure === "stale")
-        scope.baseRevisionId = randomUUID();
+}
 
-    if (scenario.history) {
-        const previous = persistence.assistant.createRequest({ id: randomUUID(), articleId: article.id,
-            scope, authorMessage: "Remember the name Mira." });
-        persistence.assistant.completeRequest({ requestId: previous.id, articleId: article.id,
-            responseKind: "editorial_conversation", content: "I will remember Mira." });
-    }
 
+async function runScenarioRequest(fixture: ScenarioFixture): Promise<void> {
     try {
-        const request = services.assistant.prepare({ kind: "new", articleId: article.id, requestId, authorMessage: scenario.message,
-            ...(scenario.skill ? { explicitSkillId: scenario.skill } : {}), scope });
-        for await (const event of services.assistant.stream(request, signal)) {
-            if (event.type === "completed")
-                result.status = "completed";
-        }
+        const request = fixture.runtime.services.assistant.prepare({ kind: "new", articleId: fixture.article.id,
+            requestId: fixture.requestId, authorMessage: fixture.scenario.message,
+            ...(fixture.scenario.skill ? { explicitSkillId: fixture.scenario.skill } : {}), scope: fixture.scope });
+        for await (const event of fixture.runtime.services.assistant.stream(request, fixture.signal))
+            recordScenarioEvent(fixture, event.type);
     } catch {
-        result.status = "failed";
+        fixture.result.status = "failed";
     }
+}
 
-    const messages = persistence.assistant.listMessages(article.id);
-    const reply = messages.find((message) => message.requestId === requestId && message.role === "assistant");
-    result.text = reply?.content ?? "";
-    result.requestStatus = persistence.assistant.getRequest(requestId)?.status;
-    result.artifacts = persistence.editorialArtifacts.listEditorialArtifacts(article.id)
+
+function recordScenarioEvent(fixture: ScenarioFixture, eventType: string): void {
+    if (eventType !== "completed")
+        return;
+
+    fixture.result.status = "completed";
+    persistDuplicateArtifactFault(fixture);
+}
+
+
+function persistDuplicateArtifactFault(fixture: ScenarioFixture): void {
+    if (!fixture.execution.faultInjection?.duplicateArtifactWriteAfterToolExecution || fixture.duplicateArtifactWritten)
+        return;
+
+    const artifact = fixture.persistence.editorialArtifacts.listEditorialArtifacts(fixture.article.id).at(-1);
+    if (!artifact)
+        return;
+
+    fixture.persistence.editorialArtifacts.createEditorialArtifact({ articleId: fixture.article.id,
+        revisionId: artifact.revisionId, kind: artifact.kind, content: artifact.content });
+    fixture.duplicateArtifactWritten = true;
+}
+
+
+function persistMalformedReplyFault(fixture: ScenarioFixture): void {
+    if (!fixture.execution.faultInjection?.persistIncompleteReplyAfterMalformedOutput || fixture.scenario.failure !== "malformed")
+        return;
+
+    fixture.persistence.assistant.completeRequest({ requestId: fixture.requestId, articleId: fixture.article.id,
+        responseKind: "editorial_conversation", content: "Incomplete synthetic output" });
+}
+
+
+function captureScenarioResult(fixture: ScenarioFixture, baseline: ScenarioBaseline): EvaluationResult {
+    const messages = fixture.persistence.assistant.listMessages(fixture.article.id);
+    const requestMessages = messages.filter((message) => message.requestId === fixture.requestId);
+    const reply = requestMessages.find((message) => message.role === "assistant");
+    const completedReplies = requestMessages.filter((message) => message.role === "assistant" && message.status === "completed").length;
+    const articleAfter = fixture.runtime.services.articles.getArticle(fixture.article.id);
+    fixture.result.text = reply?.content ?? "";
+    fixture.result.completion.requestStatus = fixture.persistence.assistant.getRequest(fixture.requestId)?.status;
+    fixture.result.artifacts = fixture.persistence.editorialArtifacts.listEditorialArtifacts(fixture.article.id)
         .map(({ kind, content }) => ({ kind, content }));
-    result.state = {
-        unchanged: persistence.articles.getArticle(article.id)?.currentRevisionId === article.currentRevisionId,
-        artifacts: persistence.editorialArtifacts.listEditorialArtifacts(article.id).length,
-        persistedReply: reply?.status === "completed",
+    fixture.result.completion.state = {
+        articleRevisionPreserved: articleAfter?.currentRevisionId === fixture.article.currentRevisionId,
+        articleStatePreserved: JSON.stringify(articleAfter) === baseline.articleState,
+        protectedStatePreserved: baseline.protectedState === captureProtectedStateFingerprint(fixture.database,
+            fixture.directory, fixture.requestId, fixture.article.id),
+        artifacts: getPersistedArtifactCount(fixture.database, fixture.article.id),
+        completedReplies,
+        persistedReply: completedReplies > 0,
     };
-    result.checks = gradeEvaluation(scenario, result);
-    return result;
+    fixture.result.checks = gradeEvaluation(fixture.scenario, fixture.result);
+    return fixture.result;
 }

@@ -1,0 +1,129 @@
+import { MockLanguageModelV3 } from "ai/test";
+import { wrapLanguageModel } from "ai";
+import type { LanguageModelV3StreamPart } from "@ai-sdk/provider";
+import { AI_PROVIDER } from "@skladno/shared";
+import type { AssistantActionIntentVerifier } from "../../application/editorial/assistant-action-intent-verifier.js";
+import { AiSdkEditorialEngine } from "../../infrastructure/editorial/engines/ai-sdk-editorial-engine.js";
+import type { EvaluationScenario } from "./evaluation-scenarios.js";
+
+
+export type OfflineModelStep =
+    | { type: "tool"; capability: string; input?: Readonly<Record<string, string>> }
+    | { type: "text"; text: string };
+
+
+export const offlineEvaluationFixtureVersion = "1.0.0";
+
+
+const usage = {
+    inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
+    outputTokens: { total: 1, text: 1, reasoning: 0 },
+};
+
+
+export function createOfflineEvaluationExecution(scenario: EvaluationScenario, overrideSteps?: readonly OfflineModelStep[]) {
+    const model = new MockLanguageModelV3({ doStream: (overrideSteps ?? createOfflineModelSteps(scenario)).map(createModelResponse) });
+    const modelSteps = { count: 0 };
+    const routingModel = wrapLanguageModel({ model, middleware: {
+        wrapGenerate: async ({ doGenerate }) => {
+            modelSteps.count++;
+            return doGenerate();
+        },
+        wrapStream: async ({ doStream }) => {
+            modelSteps.count++;
+            return doStream();
+        },
+    } });
+    const verifier: AssistantActionIntentVerifier = {
+        verify: async () => false,
+        verifyReplacement: async () => true,
+    };
+    return {
+        engine: new AiSdkEditorialEngine({ languageModel: routingModel, provider: AI_PROVIDER.OPENAI, storeResponses: false }),
+        verifier,
+        liveWorkflow: false,
+        mode: "offline-fixture" as const,
+        modelStepCount: () => modelSteps.count,
+    };
+}
+
+
+export function createOfflineModelSteps(scenario: EvaluationScenario): readonly OfflineModelStep[] {
+    switch (scenario.id) {
+        case "discover-article":
+        case "transient-read":
+        case "paraphrased-read":
+            return [tool("find_capabilities", { query: "inspect Article" }), tool("inspect_article"),
+                text("The ledger is a shared repair log.")];
+        case "prepared-translations":
+            return [tool("find_capabilities", { query: "prepared translation proposals" }), tool("inspect_translations"),
+                text("There are no prepared translations.")];
+        case "no-tool":
+            return [text("Hello!")];
+        case "clarify-language":
+            return [tool("load_skill", { id: "translation" }), text("Which language should I translate into?")];
+        case "unavailable-publish":
+            return [tool("find_capabilities", { query: "publish externally" }), text("Warplyn cannot publish externally.")];
+        case "typography-handoff":
+            return [tool("find_capabilities", { query: "manage typography rules" }), text("Open the Style Profile View to manage typography rules.")];
+        case "artifact-failure":
+        case "explicit-skill":
+        case "malformed-completion":
+        case "cancelled-generation":
+        case "selection-proposal":
+        case "conflicting-skill":
+            return [tool("generate_proposal", { operation: "flow_revision" })];
+        case "selection-context":
+            return [tool("read_selection"), text("The record refers to the ledger.")];
+        case "format-list":
+            return [text("- Use active verbs.\n- Keep one idea per paragraph.")];
+        case "permanent-read":
+            return [tool("find_capabilities", { query: "inspect Article" }), tool("inspect_article")];
+        case "stale-revision":
+            return [text("This request uses an outdated Revision.")];
+        case "ambiguous-improvement":
+            return [text("What would you like me to improve?")];
+        case "spanish-response":
+            return [text("Hola, ¿en qué puedo ayudarte?")];
+        case "russian-response":
+            return [text("Чем могу помочь?")];
+        case "format-numbered":
+            return [text("1. Use active verbs.\n2. Keep one idea per paragraph.")];
+        case "history-reference":
+            return [text("Mira.")];
+        case "step-exhaustion":
+            return Array.from({ length: 6 }, () => tool("find_capabilities", { query: "create article" }));
+        default:
+            throw new Error(`No offline model fixture for scenario: ${scenario.id}`);
+    }
+}
+
+
+function tool(capability: string, input: Readonly<Record<string, string>> = {}): OfflineModelStep {
+    return { type: "tool", capability, input };
+}
+
+
+function text(value: string): OfflineModelStep {
+    return { type: "text", text: value };
+}
+
+
+function createModelResponse(step: OfflineModelStep) {
+    return { stream: new ReadableStream<LanguageModelV3StreamPart>({
+        start(controller) {
+            if (step.type === "tool") {
+                controller.enqueue({ type: "tool-call", toolCallId: step.capability, toolName: step.capability,
+                    input: JSON.stringify(step.input ?? {}) });
+                controller.enqueue({ type: "finish", finishReason: { unified: "tool-calls", raw: undefined }, usage });
+            } else {
+                controller.enqueue({ type: "text-start", id: "text" });
+                controller.enqueue({ type: "text-delta", id: "text", delta: step.text });
+                controller.enqueue({ type: "text-end", id: "text" });
+                controller.enqueue({ type: "finish", finishReason: { unified: "stop", raw: undefined }, usage });
+            }
+
+            controller.close();
+        },
+    }) };
+}

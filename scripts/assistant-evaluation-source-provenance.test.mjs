@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
-import { evaluationFingerprint, evidenceReadiness } from "./assistant-evaluation-evidence.mjs";
+import { evaluationFingerprint, evaluationPackageVersions, evidenceReadiness } from "./assistant-evaluation-evidence.mjs";
 import { matchEvaluationEvidenceSource } from "./assistant-evaluation-source-provenance.mjs";
 
 
@@ -52,6 +52,22 @@ function readiness(repo, report, target) {
     const match = matchEvaluationEvidenceSource(report, target, repo.cwd);
     return match.kind === "stale" ? "missing or stale evidence" : evidenceReadiness(report, match.identity, config.scenarios);
 }
+
+
+test("evaluation metadata records locked Promptfoo and AI SDK package versions", (t) => {
+    const repo = repository(t);
+    repo.write("package-lock.json", JSON.stringify({ packages: {
+        "node_modules/ai": { version: "7.0.58" },
+        "node_modules/promptfoo": { version: "0.126.0" },
+        "node_modules/@ai-sdk/openai": { version: "4.0.36" },
+        "node_modules/@ai-sdk/openai/node_modules/zod": { version: "4.4.0" },
+    } }));
+    assert.deepEqual(evaluationPackageVersions(repo.cwd), {
+        "@ai-sdk/openai": "4.0.36",
+        ai: "7.0.58",
+        promptfoo: "0.126.0",
+    });
+});
 
 
 test("notes-only commits reuse the passing evidence while preserving its original evaluated SHA", (t) => {
