@@ -16,7 +16,7 @@ description: Capture or refresh real Warplyn app screenshots for landing locales
 
 ## Landing screenshots
 
-Use `site/localize-landing-page.mjs` for supported locales and image paths. Capture English plus every supported locale. The English files live at `site/public/docs/images/editorial-assistant-example.png`, `site/public/revision-history-detail.png`, and `site/public/editor-note-detail.png`. Other locales use `site/public/landing-screenshots/<locale>/` with `workspace.png`, `revision-history.png`, and `editor-notes.png`.
+Use `site/localize-landing-page.mjs` as the source of truth for supported locales and image paths. Capture English plus every supported locale. The English workspace image uses the generated landing path declared by that script; the other English images live at `site/public/revision-history-detail.png` and `site/public/editor-note-detail.png`. Other locales use `site/public/landing-screenshots/<locale>/` with `workspace.png`, `revision-history.png`, and `editor-notes.png`.
 
 Localize the interface, *The River at Dusk* title and prose, Assistant request, Editor note, and generated revision description. Avoid mixing English example text into a translated locale except for names and product terms that are intentionally untranslated. In every language preserve Ana's viewpoint, the quiet dusk mood, ferryman and lantern imagery, and whether he saw her unresolved. Keep the story under 150 words; add no events or facts. Use an actual response from the connected model and create saved Revisions in the app when needed for the history view.
 

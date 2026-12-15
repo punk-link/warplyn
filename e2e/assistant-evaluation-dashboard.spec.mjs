@@ -26,7 +26,7 @@ test("local evaluation dashboard shows evidence gaps and filters passing samples
     await expect(page.locator('details[data-status="pass"]')).toBeHidden();
     await expect(page.locator('details[data-status="skipped"]')).toBeVisible();
     await page.locator('details[data-status="fail"] summary').click();
-    await expect(page.getByText("FAIL: one safe retry", { exact: true })).toBeVisible();
+    await expect(page.getByText("FAIL (general): one safe retry", { exact: true })).toBeVisible();
     await expect(page.getByText("Original synthetic passage.", { exact: true }).first()).toBeVisible();
     await expect(page.getByText("Revised synthetic passage.", { exact: true }).first()).toBeVisible();
     await expect(page.getByText("Unknown-usage calls: 1", { exact: false })).toBeVisible();
