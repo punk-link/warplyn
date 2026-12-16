@@ -1,0 +1,75 @@
+import { AI_PROVIDER } from "@skladno/shared";
+import { MockLanguageModelV3 } from "ai/test";
+
+import { AiSdkAssistantActionIntentVerifier } from "../../infrastructure/editorial/adapters/ai-sdk-assistant-action-intent-verifier.js";
+import { AiSdkArticleTitleGeneratorAdapter } from "../../infrastructure/editorial/adapters/ai-sdk-article-title-generator-adapter.js";
+import { AiSdkProposalSummaryGeneratorAdapter } from "../../infrastructure/editorial/adapters/ai-sdk-proposal-summary-generator-adapter.js";
+import { AiSdkRevisionDescriptionGeneratorAdapter } from "../../infrastructure/editorial/adapters/ai-sdk-revision-description-generator-adapter.js";
+import { getSupportingTextProviderOptions } from "../../infrastructure/editorial/adapters/ai-sdk-provider.js";
+import { generated, projectCall } from "../effective-model-call-fixture-utils.js";
+
+
+export async function captureIntentCalls() {
+    const model = new MockLanguageModelV3({
+        doGenerate: [generated('{"authorized":true}'), generated('{"authorized":true}')],
+    });
+    const providerOptions = getSupportingTextProviderOptions(AI_PROVIDER.OPENAI, "medium");
+    const verifier = new AiSdkAssistantActionIntentVerifier(model, providerOptions);
+    const signal = new AbortController().signal;
+    await verifier.verify("Apply that edit to the selection.", "apply_article_edit", { target: "selection" }, signal,
+        [{ role: "assistant", content: "I can simplify the selected sentence." }]);
+    await verifier.verifyReplacement("Apply that edit.", "Synthetic original sentence.", "Synthetic replacement sentence.", "selection", signal);
+
+    return model.doGenerateCalls.map(projectCall);
+}
+
+
+export async function captureSupportingCalls() {
+    const providerOptions = getSupportingTextProviderOptions(AI_PROVIDER.OPENAI, "medium");
+    const signal = new AbortController().signal;
+    const titleModel = new MockLanguageModelV3({
+        doGenerate: [
+            generated('{"suggestions":["Huertos cercanos","Cultivar en comunidad","Un jardín compartido"]}'),
+            generated('{"suggestions":["Un huerto para el barrio","La primera cosecha","Sembrar en comunidad"]}'),
+            generated('{"suggestions":["¿Quién cuida el huerto?","¿Qué sembraríamos juntos?","¿Cómo compartir la cosecha?"]}'),
+            generated('{"title":"Huertos comunitarios","confident":true}'),
+        ],
+    });
+    const titleGenerator = new AiSdkArticleTitleGeneratorAdapter(titleModel, providerOptions);
+    const alternativesInput = {
+        baseRevisionId: "revision-synthetic",
+        content: "Synthetic community garden writing.",
+        title: "Synthetic title",
+        language: "es",
+        style: {
+            globalRules: "Prefer concrete verbs.",
+            articleRules: "Keep this Article's title literal.",
+            learnedTraits: ["Conversational"],
+            phrasesToAvoid: ["in conclusion"],
+            confidence: "low",
+        },
+        authorInstructions: "Use the vocabulary of the local community.",
+    };
+    await titleGenerator.alternatives({ ...alternativesInput, kind: "title" }, signal);
+    await titleGenerator.alternatives({ ...alternativesInput, kind: "opening" }, signal);
+    await titleGenerator.alternatives({ ...alternativesInput, kind: "discussion" }, signal);
+    await titleGenerator.generate("Synthetic community garden writing.", signal, "es");
+
+    const revisionModel = new MockLanguageModelV3({ doGenerate: generated("Ajusta el término principal.") });
+    await new AiSdkRevisionDescriptionGeneratorAdapter(revisionModel, providerOptions).generate(
+        "Introducción sintética. El huerto abrió pronto.", "Introducción sintética. El jardín abrió pronto.", "es", signal);
+
+    const summaryModel = new MockLanguageModelV3({
+        doGenerate: generated('{"summaries":[{"changeId":"change-synthetic","summary":"Aclara la afirmación principal."}]}'),
+    });
+    await new AiSdkProposalSummaryGeneratorAdapter(summaryModel, providerOptions).summarize([
+        { id: "change-synthetic", baseStart: 0, baseEnd: 1, baseLines: ["Synthetic original."], proposalLines: ["Synthetic revision."] },
+    ], "es", signal);
+
+    return {
+        alternatives: titleModel.doGenerateCalls.slice(0, 3).map(projectCall),
+        titleGeneration: titleModel.doGenerateCalls.slice(3).map(projectCall),
+        revisionDescription: revisionModel.doGenerateCalls.map(projectCall),
+        proposalSummary: summaryModel.doGenerateCalls.map(projectCall),
+    };
+}

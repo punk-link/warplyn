@@ -4,7 +4,10 @@ import { formatSelectionContext, getSelectionContext } from "../../editorial/sel
 import { getEditorNoteGuidance } from "../../editorial/editor-note-guidance.js";
 
 
-export function createAssistantSelectionReader(request: PreparedAssistantRequest, validate: () => unknown): EditorialAssistantTool[] {
+export function createAssistantSelectionReader(
+    request: Pick<PreparedAssistantRequest, "scope" | "resolvedSkill" | "article">,
+    validate: () => unknown,
+): EditorialAssistantTool[] {
     if (request.scope.kind !== "selection" || request.resolvedSkill?.execution?.capability === "manage_skills")
         return [];
 
