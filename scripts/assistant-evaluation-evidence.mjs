@@ -11,6 +11,17 @@ export function evaluationGit(cwd, ...args) {
 }
 
 
+export function evaluationPackageVersions(cwd) {
+    const lock = JSON.parse(readFileSync(join(cwd, "package-lock.json"), "utf8"));
+    return Object.fromEntries(Object.entries(lock.packages ?? {})
+        .filter(([path, entry]) => (path === "node_modules/ai" || path === "node_modules/promptfoo" ||
+            path.startsWith("node_modules/@ai-sdk/") && !path.slice("node_modules/@ai-sdk/".length).includes("/node_modules/")) &&
+            typeof entry?.version === "string")
+        .map(([path, entry]) => [path.slice("node_modules/".length), entry.version])
+        .sort(([left], [right]) => left.localeCompare(right)));
+}
+
+
 export function evaluationSourceClean(cwd) {
     return evaluationGit(cwd, "status", "--porcelain", "--untracked-files=normal", "--", ...evaluationSourcePaths).length === 0;
 }

@@ -53,4 +53,25 @@ test("Promptfoo custom provider, function assertion, no-cache and static HTML ex
     const results = await evaluation.getResults();
     assert.equal(results.filter((result) => result.success).length, 1);
     assert.ok(readFileSync(outputPath, "utf8").includes("Offline integration"));
+    const grade = gradeEvaluationOutput({ editorialQuality: "not-evaluated", checks: [{ dimension: "routing", name: "route", pass: true }] });
+    assert.equal(grade.routingScore, 1);
+    assert.equal(grade.editorialQuality, "not-evaluated");
+});
+
+
+test("offline dashboard separates route accuracy, repeatability, and unmeasured editorial quality", () => {
+    const sample = { id: "read", category: "selection", mode: "offline-fixture", status: "completed", text: "Synthetic answer",
+        checks: [{ dimension: "routing", name: "calls inspect_article", pass: true }],
+        routing: { calls: [{ capability: "inspect_article", input: {}, status: "completed" }], discoveries: [],
+            instructionHashes: [{ stage: "assistant", hash: "synthetic-hash" }] },
+        context: { initialArticleTextIncluded: false, articleReadAttempts: 1, selectionReads: 0 } };
+    const report = { datasetVersion: "1.0.0", source: "source", createdAt: "today",
+        config: { provider: "fixture", model: "MockLanguageModelV3", scenarios: ["read"] },
+        usage: { calls: 0, inputTokens: null, outputTokens: null, estimatedDollars: 0, reservedDollars: 0, unknownCalls: 0 },
+        results: [sample, { ...sample, sample: 2 }] };
+    const html = renderEvaluationDashboard(report, { stale: false, offline: true });
+    for (const expected of ["Offline deterministic baseline", "Dataset 1.0.0", "Routing checks", "2/2",
+        "Route repeatability", "1/1", "Editorial quality", "Not evaluated", "Effective instruction hashes",
+        "Tokens: Unknown input, Unknown output"])
+        assert.ok(html.includes(expected), expected);
 });

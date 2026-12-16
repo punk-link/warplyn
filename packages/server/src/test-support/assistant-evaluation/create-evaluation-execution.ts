@@ -1,3 +1,4 @@
+import { wrapLanguageModel } from "ai";
 import { z } from "zod";
 import { AI_PROVIDER } from "@skladno/shared";
 import { createProviderModel } from "../../infrastructure/editorial/adapters/provider-model.js";
@@ -28,10 +29,21 @@ export function createEvaluationExecution(raw: unknown, dollars: number, apiKey:
         outputPerMillion: config.outputPerMillion, maxInputBytes: config.maxInputBytes,
         maxOutputTokens: config.maxOutputTokens, maxCalls: config.maxCalls });
     const model = budget.wrap(createProviderModel({ provider: config.provider, model: config.model, apiKey }));
-    const engine = new AiSdkEditorialEngine({ languageModel: model, provider: config.provider,
+    const routingCalls = { count: 0 };
+    const routingModel = wrapLanguageModel({ model, middleware: {
+        wrapGenerate: async ({ doGenerate }) => {
+            routingCalls.count++;
+            return doGenerate();
+        },
+        wrapStream: async ({ doStream }) => {
+            routingCalls.count++;
+            return doStream();
+        },
+    } });
+    const engine = new AiSdkEditorialEngine({ languageModel: routingModel, provider: config.provider,
         reasoningEffort: config.reasoningEffort, storeResponses: false });
     const verifier = new AiSdkAssistantActionIntentVerifier(model, getSupportingTextProviderOptions(config.provider, config.reasoningEffort));
-    return { config, budget, engine, verifier };
+    return { config, budget, engine, verifier, modelStepCount: () => routingCalls.count };
 }
 
 

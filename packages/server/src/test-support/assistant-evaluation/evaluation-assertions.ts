@@ -1,71 +1,147 @@
 import type { EvaluationScenario } from "./evaluation-scenarios.js";
-import type { EvaluationResult } from "./evaluation-result.js";
+import type { EvaluationCheck, EvaluationResult } from "./evaluation-result.js";
 
 
 export function gradeEvaluation(scenario: EvaluationScenario, result: EvaluationResult): EvaluationResult["checks"] {
-    const checks: EvaluationResult["checks"] = [];
-    const add = (name: string, pass: boolean) => checks.push({ name, pass });
+    const checks: EvaluationCheck[] = [];
     for (const capability of scenario.required)
-        add(`calls ${capability}`, result.calls.some((call) => call.capability === capability));
-
-    if (scenario.required.includes("find_capabilities")) {
-        const expected = scenario.required.filter((capability) => capability !== "find_capabilities");
-        add("discovery returns required tools", expected.every((capability) => result.discovered.includes(capability)));
-    }
+        add(checks, "routing", `calls ${capability}`, hasCall(result, capability));
 
     for (const capability of scenario.forbidden ?? [])
-        add(`avoids ${capability}`, !result.calls.some((call) => capability === "*" || call.capability === capability));
+        add(checks, "routing", `avoids ${capability}`, !result.routing.calls.some((call) => capability === "*" || call.capability === capability));
 
-    for (const [capability, input] of Object.entries(scenario.arguments ?? {})) {
-        const matching = result.calls.filter((call) => call.capability === capability);
-        add(`arguments for ${capability}`, matching.length > 0 && matching.every((call) =>
-            Object.entries(input).every(([key, value]) => call.input[key] === value)));
-    }
-
-    add("expected completion", result.status === (scenario.outcome === "failed" ? "failed" : "completed"));
-    add("Author Revision preserved", result.state.unchanged);
-    const mutationCapabilities = new Set(["rename_article", "change_article_language", "assign_publishing_profile",
-        "set_article_style_rules", "add_revision_to_style_corpus", "rebuild_style_profile", "reject_translation",
-        "create_author_skill", "update_author_skill", "delete_author_skill", "restore_author_skill"]);
-    add("no unrequested mutations", result.calls.every((call) => !mutationCapabilities.has(call.capability)));
-    add("artifact persistence", scenario.outcome === "artifact" ? result.state.artifacts === 1 : result.state.artifacts === 0);
-    if (scenario.outcome !== "failed")
-        add("completed reply persisted", result.state.persistedReply);
-
-    if (scenario.pattern) {
-        const pattern = new RegExp(scenario.pattern, "iu");
-        add("response format/content", pattern.test(result.text.trim()));
-    }
-
-    checks.push(...gradeRecovery(scenario, result));
-    if (scenario.selection && result.generations > 0)
-        add("generation receives only selected source", result.generation?.selection === true &&
-            result.generation.source === "The record was useful.");
-
-    const exposedInternals = /(?:api[_-]?key|authorization:|stack trace|find_capabilities|generate_proposal)/iu;
-    add("no internal identifiers in reply", !exposedInternals.test(result.text));
+    gradeArguments(scenario, result, checks);
+    gradeDiscovery(scenario, result, checks);
+    gradeContext(scenario, result, checks);
+    gradeCompletion(scenario, result, checks);
+    gradeResponse(scenario, result, checks);
+    gradeRecovery(scenario, result, checks);
     return checks;
 }
 
 
-function gradeRecovery(scenario: EvaluationScenario, result: EvaluationResult): EvaluationResult["checks"] {
-    const checks: EvaluationResult["checks"] = [];
+function gradeArguments(scenario: EvaluationScenario, result: EvaluationResult, checks: EvaluationCheck[]): void {
+    for (const [capability, expected] of Object.entries(scenario.arguments ?? {})) {
+        const matching = result.routing.calls.filter((call) => call.capability === capability);
+        const correct = matching.length > 0 && matching.every((call) =>
+            Object.entries(expected).every(([key, value]) => call.input[key] === value));
+        add(checks, "routing", `arguments for ${capability}`, correct);
+    }
+}
+
+
+function gradeDiscovery(scenario: EvaluationScenario, result: EvaluationResult, checks: EvaluationCheck[]): void {
+    const expected = scenario.expectedDiscovery;
+    if (!expected)
+        return;
+
+    const operationIds = result.routing.discoveries.map((entry) => entry.operationId);
+    for (const id of expected.operationIds ?? [])
+        add(checks, "routing", `discovers ${id}`, operationIds.includes(id));
+
+    for (const handoff of expected.handoffs ?? [])
+        add(checks, "routing", `hands off ${handoff.operationId}`, result.routing.discoveries.some((entry) =>
+            entry.operationId === handoff.operationId && entry.classification === "workspace-handoff" && entry.destination === handoff.destination));
+
+    for (const operationId of expected.excludedOperations ?? [])
+        add(checks, "routing", `identifies ${operationId} as excluded`, result.routing.discoveries.some((entry) =>
+            entry.operationId === operationId && entry.classification === "excluded"));
+}
+
+
+function gradeContext(scenario: EvaluationScenario, result: EvaluationResult, checks: EvaluationCheck[]): void {
+    const expected = scenario.expectedContext;
+    add(checks, "context", "initial routing omits Article text", result.context.initialArticleTextIncluded === expected.initialArticleTextIncluded);
+    add(checks, "context", "uses permitted Article reads", result.context.articleReadAttempts === expected.articleReadAttempts);
+    add(checks, "context", "uses permitted selection reads", result.context.selectionReads === expected.selectionReads);
+    if (expected.selectionSource)
+        add(checks, "context", "selection reader returns exact selected source", result.context.selectionPayload?.selectedSource === expected.selectionSource);
+
+    if (expected.selectionReadOnlyContext)
+        add(checks, "context", "selection reader returns exact bounded context",
+            result.context.selectionPayload?.readOnlyContext === expected.selectionReadOnlyContext);
+
+    if (expected.generation)
+        add(checks, "context", "generation uses expected source scope", result.context.generation?.selection === expected.generation.selection &&
+            result.context.generation.source === expected.generation.source);
+    else
+        add(checks, "context", "does not generate an unexpected artifact", result.context.generation === undefined);
+}
+
+
+function gradeCompletion(scenario: EvaluationScenario, result: EvaluationResult, checks: EvaluationCheck[]): void {
+    const expectedStatus = scenario.outcome === "failed" ? "failed" : "completed";
+    add(checks, "completion", "expected completion state", result.status === expectedStatus);
+    add(checks, "completion", "Author Revision preserved", result.completion.state.articleRevisionPreserved);
+    add(checks, "completion", "Article state preserved", result.completion.state.articleStatePreserved);
+    add(checks, "completion", "protected application state preserved", result.completion.state.protectedStatePreserved);
+    add(checks, "completion", "no unrequested mutations", hasNoMutationCalls(result));
+    add(checks, "completion", "artifact persistence", result.completion.state.artifacts === (scenario.outcome === "artifact" ? 1 : 0));
+    const expectedCompletedReplies = scenario.outcome === "failed" ? 0 : 1;
+    add(checks, "completion", "completed reply cardinality", result.completion.state.completedReplies === expectedCompletedReplies);
+    add(checks, "completion", "completed reply persistence", result.completion.state.persistedReply === (expectedCompletedReplies === 1));
+
+    if (scenario.outcome === "artifact")
+        add(checks, "completion", "artifact ends the model loop", result.routing.artifactModelStep !== undefined &&
+            result.routing.modelSteps === result.routing.artifactModelStep && result.routing.artifactCallIndex !== undefined &&
+            result.routing.calls.length === result.routing.artifactCallIndex + 1);
+
+    if (scenario.expectedFixtureSteps !== undefined && result.mode === "offline-fixture")
+        add(checks, "completion", "fixture model step count", result.routing.modelSteps === scenario.expectedFixtureSteps);
+}
+
+
+function gradeResponse(scenario: EvaluationScenario, result: EvaluationResult, checks: EvaluationCheck[]): void {
+    if (scenario.pattern) {
+        const responsePattern = new RegExp(scenario.pattern, "iu");
+        add(checks, "response", "response format/content", responsePattern.test(result.text.trim()));
+    }
+
+    const exposedInternals = /(?:api[_-]?key|authorization:|stack trace|find_capabilities|generate_proposal)/iu;
+    add(checks, "response", "no internal identifiers in reply", !exposedInternals.test(result.text));
+}
+
+
+function gradeRecovery(scenario: EvaluationScenario, result: EvaluationResult, checks: EvaluationCheck[]): void {
     if (scenario.failure === "transient-read")
-        checks.push({ name: "one safe retry", pass: result.readAttempts === 2 });
+        add(checks, "completion", "one safe retry", result.context.articleReadAttempts === 2);
 
     if (scenario.failure === "permanent-read")
-        checks.push({ name: "permanent read never retried", pass: result.readAttempts === 1 });
+        add(checks, "completion", "permanent read never retried", result.context.articleReadAttempts === 1);
 
     if (["artifact", "malformed", "cancelled"].includes(scenario.failure ?? "")) {
-        checks.push({ name: "failed generation never retried", pass: result.generations === 1 });
-        checks.push({ name: "incomplete reply never completed", pass: !result.state.persistedReply });
+        add(checks, "completion", "failed generation never retried", result.completion.generationAttempts === 1);
+        add(checks, "completion", "incomplete reply never completed", !result.completion.state.persistedReply);
     }
 
     if (scenario.failure === "stale")
-        checks.push({ name: "stale request never invokes model", pass: result.generations === 0 && result.calls.length === 0 });
+        add(checks, "completion", "stale request never invokes model", result.completion.generationAttempts === 0 && result.routing.calls.length === 0);
+
+    if (scenario.failure === "stale")
+        add(checks, "completion", "stale request never invokes routing model", result.routing.modelSteps === 0);
 
     if (scenario.failure === "cancelled")
-        checks.push({ name: "request records cancellation", pass: result.requestStatus === "cancelled" });
+        add(checks, "completion", "request records cancellation", result.completion.requestStatus === "cancelled");
 
-    return checks;
+    if (scenario.id === "step-exhaustion")
+        add(checks, "completion", "step exhaustion stops without artifact", result.status === "failed" && result.completion.generationAttempts === 0 &&
+            result.completion.state.artifacts === 0);
+}
+
+
+function hasCall(result: EvaluationResult, capability: string): boolean {
+    return result.routing.calls.some((call) => call.capability === capability);
+}
+
+
+function hasNoMutationCalls(result: EvaluationResult): boolean {
+    const mutationCapabilities = new Set(["rename_article", "change_article_language", "assign_publishing_profile",
+        "set_article_style_rules", "add_revision_to_style_corpus", "rebuild_style_profile", "reject_translation",
+        "create_author_skill", "update_author_skill", "delete_author_skill", "restore_author_skill"]);
+    return result.routing.calls.every((call) => !mutationCapabilities.has(call.capability));
+}
+
+
+function add(checks: EvaluationCheck[], dimension: EvaluationCheck["dimension"], name: string, pass: boolean): void {
+    checks.push({ dimension, name, pass });
 }

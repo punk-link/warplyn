@@ -13,6 +13,7 @@ const headingPattern = /^#{1,6}\s+(.+)$/gm;
 const punctuation = /[^\p{L}\p{N}_ -]/gu;
 const scriptPattern = /\bnpm run ([\w:-]+)/g;
 const sourcePattern = /`((?:packages|scripts|site|docs|product-model|\.github|\.codex\/skills)\/[\w./-]+)`/g;
+const generatedLandingAssetRoot = "site/public/docs/";
 const skillPattern = /\$([a-z][a-z0-9-]*)\b/g;
 const fencePattern = /^\s*(?:```|~~~)/;
 const historicalResult = /accessibility-results[/\\]\d{4}-\d\d-\d\d\.md$/;
@@ -49,10 +50,29 @@ function checkExamples(line, location) {
             failures.push(`${location} unknown npm script ${command}`);
     }
 
-    for (const [, path] of line.matchAll(sourcePattern)) {
-        if (!existsSync(path))
-            failures.push(`${location} missing source path ${path}`);
-    }
+    for (const [, path] of line.matchAll(sourcePattern))
+        checkSourcePath(path, location);
+}
+
+
+function checkSourcePath(path, location) {
+    if (existsSync(path) || isMappedLandingAsset(path))
+        return;
+
+    failures.push(`${location} missing source path ${path}`);
+}
+
+
+function isMappedLandingAsset(path) {
+    if (!path.startsWith(generatedLandingAssetRoot))
+        return false;
+
+    const mappingPath = "site/localize-landing-page.mjs";
+    if (!existsSync(mappingPath))
+        return false;
+
+    const publicPath = `/docs/${path.slice(generatedLandingAssetRoot.length)}`;
+    return readFileSync(mappingPath, "utf8").includes(`"${publicPath}"`);
 }
 
 
