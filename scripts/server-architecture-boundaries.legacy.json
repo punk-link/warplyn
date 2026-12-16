@@ -1,0 +1,725 @@
+{
+    "schemaVersion":  1,
+    "exceptions":  [
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/assistant-engine-request.ts",
+                           "to":  "packages/server/src/application/editorial/editor-note-guidance.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/assistant-engine-request.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-engine-error.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/assistant-engine-request.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-engine-errors.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/assistant-engine-request.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-engine-event.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/assistant-engine-request.ts",
+                           "to":  "packages/server/src/application/editorial/fact-checking/reusable-fact-findings.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/assistant-engine-request.ts",
+                           "to":  "packages/server/src/application/editorial/selection-context.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/assistant-engine-request.ts",
+                           "to":  "packages/server/src/application/editorial/style/style-corpus-store.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/assistant-engine-request.ts",
+                           "to":  "packages/server/src/application/editorial/style/typography-review.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/assistant-service.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-engine-error.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/assistant-service.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-engine-errors.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/assistant-service.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-engine-event.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/assistant-service.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-engine-events.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/assistant-service.ts",
+                           "to":  "packages/server/src/application/editorial/style/style-corpus-store.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/assistant-action-authorization.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-engine-resolver.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/assistant-artifact-executor.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-engine-error.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/assistant-artifact-executor.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-engine-errors.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/assistant-artifact-progress.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-engine-event.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/assistant-artifact-progress.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-engine-events.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/assistant-capability-loop.ts",
+                           "to":  "packages/server/src/application/editorial/editor-note-guidance.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/assistant-capability-loop.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-assistant-tool.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/assistant-capability-loop.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-engine-error.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/assistant-capability-loop.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-engine-errors.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/assistant-capability-loop.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-engine-event.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/assistant-capability-loop.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-engine-events.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/assistant-capability-loop.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-engine-resolver.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/assistant-selection-reader.ts",
+                           "to":  "packages/server/src/application/editorial/editor-note-guidance.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/assistant-selection-reader.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-assistant-tool.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/assistant-selection-reader.ts",
+                           "to":  "packages/server/src/application/editorial/selection-context.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/assistant-stream-context.ts",
+                           "to":  "packages/server/src/application/editorial/editor-note-guidance.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/assistant-stream-context.ts",
+                           "to":  "packages/server/src/application/editorial/selection-context.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/assistant-tool-progress-tracker.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-engine-event.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/editorial-capability-catalog-readers.ts",
+                           "to":  "packages/server/src/application/editorial/style/style-corpus-service.ts",
+                           "owner":  "Assistant capability registry",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/190",
+                           "reason":  "Bind the capability handler through the classified registry."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/editorial-capability-catalog.ts",
+                           "to":  "packages/server/src/application/editorial/editorial-service.ts",
+                           "owner":  "Assistant capability registry",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/190",
+                           "reason":  "Bind the capability handler through the classified registry."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/editorial-capability-catalog.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-engine-event.ts",
+                           "owner":  "Assistant capability registry",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/190",
+                           "reason":  "Bind the capability handler through the classified registry."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/editorial-capability-catalog.ts",
+                           "to":  "packages/server/src/application/editorial/style/style-corpus-service.ts",
+                           "owner":  "Assistant capability registry",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/190",
+                           "reason":  "Bind the capability handler through the classified registry."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/editorial-stream-context.ts",
+                           "to":  "packages/server/src/application/editorial/editorial-request.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/editorial-stream-context.ts",
+                           "to":  "packages/server/src/application/editorial/selection-context.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/completion/assistant-completion-service.ts",
+                           "to":  "packages/server/src/application/editorial/fact-checking/persist-fact-check-artifact.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/completion/assistant-completion-service.ts",
+                           "to":  "packages/server/src/application/editorial/proposals/proposal-result-policy.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/completion/assistant-completion-service.ts",
+                           "to":  "packages/server/src/application/editorial/style/style-corpus-store.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/completion/assistant-completion-service.ts",
+                           "to":  "packages/server/src/application/editorial/style/typography-review-scope.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/completion/authorize-completed-edit.ts",
+                           "to":  "packages/server/src/application/editorial/proposals/proposal-result-policy.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/completion/completion-event.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-engine-event.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/requests/assistant-request-error-code.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-engine-error.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/requests/assistant-request-error-code.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-engine-errors.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/requests/assistant-request-preparer.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-engine-resolver.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/requests/assistant-request-preparer.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-engine.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/requests/assistant-request-preparer.ts",
+                           "to":  "packages/server/src/application/editorial/selection-context.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/requests/assistant-request-preparer.ts",
+                           "to":  "packages/server/src/application/editorial/style/capture-style-typography.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/requests/assistant-request-preparer.ts",
+                           "to":  "packages/server/src/application/editorial/style/style-corpus-store.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/requests/assistant-selected-fact-check.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-engine-event.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/requests/prepared-assistant-request.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-engine.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Remove the combined Assistant and Editorial application dependency."
+                       },
+                       {
+                           "rule":  "server-assistant-no-private-skill-imports",
+                           "from":  "packages/server/src/application/assistant/assistant-engine-request.ts",
+                           "to":  "packages/server/src/application/assistant/skills/create-skill-guidance.ts",
+                           "owner":  "Skill resolution and recovery",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/187",
+                           "reason":  "Move Skill resolution and recovery behind public Skill contracts."
+                       },
+                       {
+                           "rule":  "server-assistant-no-private-skill-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/assistant-capability-loop.ts",
+                           "to":  "packages/server/src/application/assistant/skills/assistant-skill-catalog.ts",
+                           "owner":  "Assistant capability registry",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/190",
+                           "reason":  "Bind Skill capability actions through the classified registry."
+                       },
+                       {
+                           "rule":  "server-assistant-no-private-skill-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/assistant-capability-loop.ts",
+                           "to":  "packages/server/src/application/assistant/skills/author-skill-chat-actions.ts",
+                           "owner":  "Assistant capability registry",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/190",
+                           "reason":  "Bind Skill capability actions through the classified registry."
+                       },
+                       {
+                           "rule":  "server-assistant-no-private-skill-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/assistant-capability-loop.ts",
+                           "to":  "packages/server/src/application/assistant/skills/author-skill-service.ts",
+                           "owner":  "Assistant capability registry",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/190",
+                           "reason":  "Bind Skill capability actions through the classified registry."
+                       },
+                       {
+                           "rule":  "server-assistant-no-private-skill-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/assistant-capability-loop.ts",
+                           "to":  "packages/server/src/application/assistant/skills/committed-author-skill-change.ts",
+                           "owner":  "Assistant capability registry",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/190",
+                           "reason":  "Bind Skill capability actions through the classified registry."
+                       },
+                       {
+                           "rule":  "server-assistant-no-private-skill-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/assistant-capability-loop.ts",
+                           "to":  "packages/server/src/application/assistant/skills/resolve-request-skill.ts",
+                           "owner":  "Skill resolution and recovery",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/187",
+                           "reason":  "Move Skill resolution and recovery behind public Skill contracts."
+                       },
+                       {
+                           "rule":  "server-assistant-no-private-skill-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/assistant-capability-loop.ts",
+                           "to":  "packages/server/src/application/assistant/skills/skill-execution.ts",
+                           "owner":  "Skill resolution and recovery",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/187",
+                           "reason":  "Move Skill resolution and recovery behind public Skill contracts."
+                       },
+                       {
+                           "rule":  "server-assistant-no-private-skill-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/assistant-stream-context.ts",
+                           "to":  "packages/server/src/application/assistant/skills/create-skill-guidance.ts",
+                           "owner":  "Skill resolution and recovery",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/187",
+                           "reason":  "Move Skill resolution and recovery behind public Skill contracts."
+                       },
+                       {
+                           "rule":  "server-assistant-no-private-skill-imports",
+                           "from":  "packages/server/src/application/assistant/capabilities/editorial-stream-context.ts",
+                           "to":  "packages/server/src/application/assistant/skills/skill-guidance.ts",
+                           "owner":  "Skill resolution and recovery",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/187",
+                           "reason":  "Move Skill resolution and recovery behind public Skill contracts."
+                       },
+                       {
+                           "rule":  "server-assistant-no-private-skill-imports",
+                           "from":  "packages/server/src/application/assistant/requests/assistant-request-preparer.ts",
+                           "to":  "packages/server/src/application/assistant/skills/assistant-skill-catalog.ts",
+                           "owner":  "Skill resolution and recovery",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/187",
+                           "reason":  "Move Skill resolution and recovery behind public Skill contracts."
+                       },
+                       {
+                           "rule":  "server-assistant-no-private-skill-imports",
+                           "from":  "packages/server/src/application/assistant/requests/assistant-request-preparer.ts",
+                           "to":  "packages/server/src/application/assistant/skills/assistant-skill-package.ts",
+                           "owner":  "Skill resolution and recovery",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/187",
+                           "reason":  "Move Skill resolution and recovery behind public Skill contracts."
+                       },
+                       {
+                           "rule":  "server-assistant-no-private-skill-imports",
+                           "from":  "packages/server/src/application/assistant/requests/assistant-request-preparer.ts",
+                           "to":  "packages/server/src/application/assistant/skills/skill-execution.ts",
+                           "owner":  "Skill resolution and recovery",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/187",
+                           "reason":  "Move Skill resolution and recovery behind public Skill contracts."
+                       },
+                       {
+                           "rule":  "server-assistant-no-private-skill-imports",
+                           "from":  "packages/server/src/application/assistant/requests/prepared-assistant-request.ts",
+                           "to":  "packages/server/src/application/assistant/skills/assistant-skill-package.ts",
+                           "owner":  "Skill resolution and recovery",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/187",
+                           "reason":  "Move Skill resolution and recovery behind public Skill contracts."
+                       },
+                       {
+                           "rule":  "server-assistant-no-private-skill-imports",
+                           "from":  "packages/server/src/application/assistant/requests/prepared-assistant-request.ts",
+                           "to":  "packages/server/src/application/assistant/skills/author-skill-change.ts",
+                           "owner":  "Skill resolution and recovery",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/187",
+                           "reason":  "Move Skill resolution and recovery behind public Skill contracts."
+                       },
+                       {
+                           "rule":  "server-editorial-no-skill-imports",
+                           "from":  "packages/server/src/application/editorial/editorial-request.ts",
+                           "to":  "packages/server/src/application/assistant/skills/skill-guidance.ts",
+                           "owner":  "Skill resolution and recovery",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/187",
+                           "reason":  "Inject resolved Skill guidance without importing Skill implementation."
+                       },
+                       {
+                           "rule":  "server-editorial-no-skill-imports",
+                           "from":  "packages/server/src/application/editorial/engine/editorial-engine-request.ts",
+                           "to":  "packages/server/src/application/assistant/skills/skill-guidance.ts",
+                           "owner":  "Skill resolution and recovery",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/187",
+                           "reason":  "Inject resolved Skill guidance without importing Skill implementation."
+                       },
+                       {
+                           "rule":  "server-editorial-no-skill-imports",
+                           "from":  "packages/server/src/application/editorial/workflow-prompt.ts",
+                           "to":  "packages/server/src/application/assistant/skills/assistant-skill-source.ts",
+                           "owner":  "Skill resolution and recovery",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/187",
+                           "reason":  "Inject resolved Skill guidance without importing Skill implementation."
+                       },
+                       {
+                           "rule":  "server-editorial-no-skill-imports",
+                           "from":  "packages/server/src/application/editorial/workflow-prompt.ts",
+                           "to":  "packages/server/src/application/assistant/skills/create-skill-guidance.ts",
+                           "owner":  "Skill resolution and recovery",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/187",
+                           "reason":  "Inject resolved Skill guidance without importing Skill implementation."
+                       },
+                       {
+                           "rule":  "server-editorial-no-skill-imports",
+                           "from":  "packages/server/src/application/editorial/workflow-prompt.ts",
+                           "to":  "packages/server/src/application/assistant/skills/skill-guidance.ts",
+                           "owner":  "Skill resolution and recovery",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/187",
+                           "reason":  "Inject resolved Skill guidance without importing Skill implementation."
+                       },
+                       {
+                           "rule":  "server-no-cycles",
+                           "from":  "packages/server/src/application/assistant/assistant-store.ts",
+                           "to":  "packages/server/src/application/assistant/requests/conversation-history.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Separate the combined request/history or Editorial stream interfaces."
+                       },
+                       {
+                           "rule":  "server-no-cycles",
+                           "from":  "packages/server/src/application/assistant/skills/author-skill-change-journal.ts",
+                           "to":  "packages/server/src/application/assistant/skills/author-skill-journal-entry.ts",
+                           "owner":  "Skill history and recovery",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/187",
+                           "reason":  "Separate the Skill journal entry contract from its journal owner."
+                       },
+                       {
+                           "rule":  "server-no-cycles",
+                           "from":  "packages/server/src/application/create-application-services-options.ts",
+                           "to":  "packages/server/src/application/create-application-services.ts",
+                           "owner":  "Assistant capability registry composition",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/190",
+                           "reason":  "Keep service options independent from the service composition module."
+                       },
+                       {
+                           "rule":  "server-no-cycles",
+                           "from":  "packages/server/src/application/editorial/editorial-service.ts",
+                           "to":  "packages/server/src/application/editorial/prepare-editorial-stream.ts",
+                           "owner":  "Assistant and Editorial boundaries",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                           "reason":  "Separate the combined request/history or Editorial stream interfaces."
+                       },
+                       {
+                           "rule":  "server-presentation-no-infrastructure",
+                           "from":  "packages/server/src/presentation/routes/assistant-route.ts",
+                           "to":  "packages/server/src/infrastructure/diagnostics/local-diagnostics.ts",
+                           "owner":  "Server presentation boundary",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/201",
+                           "reason":  "Inject an application-owned or layer-neutral contract at composition."
+                       },
+                       {
+                           "rule":  "server-presentation-no-infrastructure",
+                           "from":  "packages/server/src/presentation/routes/backup-bundle-route.ts",
+                           "to":  "packages/server/src/infrastructure/persistence/backup-bundle-transfer-service.ts",
+                           "owner":  "Server presentation boundary",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/201",
+                           "reason":  "Inject an application-owned or layer-neutral contract at composition."
+                       },
+                       {
+                           "rule":  "server-presentation-no-infrastructure",
+                           "from":  "packages/server/src/presentation/routes/create-presentation-router.ts",
+                           "to":  "packages/server/src/infrastructure/diagnostics/local-diagnostics.ts",
+                           "owner":  "Server presentation boundary",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/201",
+                           "reason":  "Inject an application-owned or layer-neutral contract at composition."
+                       },
+                       {
+                           "rule":  "server-presentation-no-infrastructure",
+                           "from":  "packages/server/src/presentation/routes/create-presentation-router.ts",
+                           "to":  "packages/server/src/infrastructure/persistence/backup-bundle-transfer-service.ts",
+                           "owner":  "Server presentation boundary",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/201",
+                           "reason":  "Inject an application-owned or layer-neutral contract at composition."
+                       },
+                       {
+                           "rule":  "server-presentation-no-infrastructure",
+                           "from":  "packages/server/src/presentation/routes/settings-route.ts",
+                           "to":  "packages/server/src/infrastructure/diagnostics/local-diagnostics.ts",
+                           "owner":  "Server presentation boundary",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/201",
+                           "reason":  "Inject an application-owned or layer-neutral contract at composition."
+                       },
+                       {
+                           "rule":  "server-presentation-no-infrastructure",
+                           "from":  "packages/server/src/presentation/server.ts",
+                           "to":  "packages/server/src/infrastructure/configuration/config.ts",
+                           "owner":  "Server presentation boundary",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/201",
+                           "reason":  "Inject an application-owned or layer-neutral contract at composition."
+                       },
+                       {
+                           "rule":  "server-presentation-no-infrastructure",
+                           "from":  "packages/server/src/presentation/server.ts",
+                           "to":  "packages/server/src/infrastructure/diagnostics/local-diagnostics.ts",
+                           "owner":  "Server presentation boundary",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/201",
+                           "reason":  "Inject an application-owned or layer-neutral contract at composition."
+                       },
+                       {
+                           "rule":  "server-presentation-no-infrastructure",
+                           "from":  "packages/server/src/presentation/server.ts",
+                           "to":  "packages/server/src/infrastructure/persistence/backup-bundle-transfer-service.ts",
+                           "owner":  "Server presentation boundary",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/201",
+                           "reason":  "Inject an application-owned or layer-neutral contract at composition."
+                       },
+                       {
+                           "rule":  "server-provider-sdk-only-infrastructure",
+                           "from":  "packages/server/src/application/editorial/workflow-prompt.ts",
+                           "to":  "node_modules/ai/dist/index.js",
+                           "owner":  "Provider-neutral model execution",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/188",
+                           "reason":  "Move SDK invocation behind the provider-neutral model adapter."
+                       },
+                       {
+                           "rule":  "server-skills-no-assistant-execution-imports",
+                           "from":  "packages/server/src/application/assistant/skills/assistant-skill-recovery-service.ts",
+                           "to":  "packages/server/src/application/assistant/assistant-store.ts",
+                           "owner":  "Skill resolution and recovery",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/187",
+                           "reason":  "Replace Assistant execution imports with injected recovery status."
+                       },
+                       {
+                           "rule":  "server-skills-no-assistant-execution-imports",
+                           "from":  "packages/server/src/application/assistant/skills/author-skill-chat-actions.ts",
+                           "to":  "packages/server/src/application/assistant/requests/prepared-assistant-request.ts",
+                           "owner":  "Skill resolution and recovery",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/187",
+                           "reason":  "Replace Assistant execution imports with injected recovery status."
+                       },
+                       {
+                           "rule":  "server-skills-no-assistant-execution-imports",
+                           "from":  "packages/server/src/application/assistant/skills/resolve-request-skill.ts",
+                           "to":  "packages/server/src/application/assistant/assistant-store.ts",
+                           "owner":  "Skill resolution and recovery",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/187",
+                           "reason":  "Replace Assistant execution imports with injected recovery status."
+                       },
+                       {
+                           "rule":  "server-skills-no-assistant-execution-imports",
+                           "from":  "packages/server/src/application/assistant/skills/resolve-request-skill.ts",
+                           "to":  "packages/server/src/application/assistant/requests/prepared-assistant-request.ts",
+                           "owner":  "Skill resolution and recovery",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/187",
+                           "reason":  "Replace Assistant execution imports with injected recovery status."
+                       },
+                       {
+                           "rule":  "server-skills-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/skills/author-skill-chat-actions.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-assistant-tool.ts",
+                           "owner":  "Skill resolution and recovery",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/187",
+                           "reason":  "Keep chat actions in Assistant and remove Skill-to-Editorial imports."
+                       },
+                       {
+                           "rule":  "server-skills-no-editorial-imports",
+                           "from":  "packages/server/src/application/assistant/skills/author-skill-chat-actions.ts",
+                           "to":  "packages/server/src/application/editorial/engine/editorial-engine-resolver.ts",
+                           "owner":  "Skill resolution and recovery",
+                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/187",
+                           "reason":  "Keep chat actions in Assistant and remove Skill-to-Editorial imports."
+                       }
+                   ]
+}
