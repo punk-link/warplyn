@@ -25,6 +25,18 @@ test("documentation checks relative links, headings, commands, source paths and 
     const valid = check();
     assert.equal(valid.status, 0, valid.stderr);
 
+    await mkdir(resolve(root, "site"), { recursive: true });
+    await writeFile(resolve(skill, "SKILL.md"), "`site/public/docs/images/editorial-assistant-example.png`");
+    const landingMap = resolve(root, "site/localize-landing-page.mjs");
+    await writeFile(landingMap, 'new Map([["/docs/images/editorial-assistant-example.png", "workspace.png"]]);');
+    const mappedLandingAsset = check();
+    assert.equal(mappedLandingAsset.status, 0, mappedLandingAsset.stderr);
+
+    await writeFile(landingMap, 'new Map([["/docs/images/other.png", "workspace.png"]]);');
+    const unmappedLandingAsset = check();
+    assert.equal(unmappedLandingAsset.status, 1);
+    assert.ok(unmappedLandingAsset.stderr.includes("site/public/docs/images/editorial-assistant-example.png"), unmappedLandingAsset.stderr);
+
     await writeFile(resolve(skill, "agents/openai.yaml"), 'default_prompt: "Use $unknown"');
     await writeFile(resolve(root, "AGENTS.md"), [
         "[Missing](missing.md)", "[Heading](docs/development/guide.md#unknown)", "`npm run missing`", "`scripts/missing.mjs`",
