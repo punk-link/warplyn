@@ -35,6 +35,7 @@ import { getAssistantArticleExcerpt } from "../assistant-engine-request.js";
 import { createAssistantSelectionReader } from "./assistant-selection-reader.js";
 import { getAssistantEditModeInstructions } from "./assistant-edit-mode-instructions.js";
 import { getEditorNoteGuidance } from "../../editorial/editor-note-guidance.js";
+import { ASSISTANT_FIND_CAPABILITIES_DESCRIPTION } from "./assistant-capability-descriptions.js";
 
 
 export class AssistantCapabilityLoop {
@@ -188,7 +189,7 @@ export class AssistantCapabilityLoop {
 
         tools.push({
             capability: "find_capabilities",
-            description: "Find only classified Warplyn Editorial capabilities, Workspace handoffs, or exclusions for the requested outcome.",
+            description: ASSISTANT_FIND_CAPABILITIES_DESCRIPTION,
             input: "capability-query",
             execute: async (input) => this.dependencies.capabilities!.discover(input.query ?? "", request.scope.kind),
         });
