@@ -2,6 +2,71 @@
 
 This inventory records the current production model-call boundary before the Assistant and Editorial split. Update it when adding or moving a production model call. The synthetic request fixtures live in `packages/server/src/test-support/effective-model-call-instruction-fixtures.json`; their test invokes the current builders and compares the SDK-bound message roles, exact text, order, structured response schemas, provider tools, and active tools.
 
+The lint gate compares these registered sites and model-adapter packages with imports and invocation expressions in every production server source file. It detects direct AI SDK generation functions, `Agent.generate`/`Agent.stream` calls on instances created from the SDK or its agent factory, and low-level model `do*` calls; it also handles aliased, dynamic, and CommonJS SDK imports. It fails on a new or stale entry and requires each site to map to a captured instruction fixture. The Assistant request fixtures run the production application capability loop with synthetic SQLite state and capture the SDK-bound requests for an unscoped chat, Article discovery/read, prepared translations, and a selection-scoped Proposal.
+
+### Registered model adapter packages
+
+<!-- model-call-packages:start -->
+`@ai-sdk/anthropic`
+`@ai-sdk/deepseek`
+`@ai-sdk/google`
+`@ai-sdk/openai`
+`@ai-sdk/openai-compatible`
+`@ai-sdk/xai`
+`ai`
+<!-- model-call-packages:end -->
+
+### Registered model invocation sites
+
+<!-- model-call-sites:start -->
+`packages/server/src/infrastructure/editorial/adapters/ai-sdk-article-title-generator-adapter.ts#AiSdkArticleTitleGeneratorAdapter.alternatives:generateText[1]`
+`packages/server/src/infrastructure/editorial/adapters/ai-sdk-article-title-generator-adapter.ts#AiSdkArticleTitleGeneratorAdapter.generate:generateText[1]`
+`packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant-action-intent-verifier.ts#AiSdkAssistantActionIntentVerifier.generateAuthorization:generateText[1]`
+`packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant-executor.ts#AiSdkAssistantExecutor.stream:ToolLoopAgent.stream[1]`
+`packages/server/src/infrastructure/editorial/adapters/ai-sdk-proposal-summary-generator-adapter.ts#AiSdkProposalSummaryGeneratorAdapter.summarize:generateText[1]`
+`packages/server/src/infrastructure/editorial/adapters/ai-sdk-revision-description-generator-adapter.ts#AiSdkRevisionDescriptionGeneratorAdapter.generate:generateText[1]`
+`packages/server/src/infrastructure/editorial/adapters/fact-claim-matcher.ts#createFactClaimMatcher:generateText[1]`
+`packages/server/src/infrastructure/editorial/adapters/native-fact-check-research.ts#createNativeFactCheckResearch:generateText[1]`
+`packages/server/src/infrastructure/editorial/adapters/native-fact-check-research.ts#createNativeFactCheckResearch:generateText[2]`
+`packages/server/src/infrastructure/editorial/adapters/native-fact-check-research.ts#createNativeFactCheckResearch:generateText[3]`
+`packages/server/src/infrastructure/editorial/adapters/openai-fact-check-provider.ts#extractClaims:generateText[1]`
+`packages/server/src/infrastructure/editorial/adapters/openai-fact-check-provider.ts#researchClaims:generateText[1]`
+`packages/server/src/infrastructure/editorial/adapters/openai-fact-check-provider.ts#evaluateClaims:generateText[1]`
+`packages/server/src/infrastructure/editorial/adapters/sourced-fact-check-provider.ts#module.extractClaims:generateText[1]`
+`packages/server/src/infrastructure/editorial/adapters/sourced-fact-check-provider.ts#module.evaluateClaims:generateText[1]`
+`packages/server/src/infrastructure/editorial/engines/ai-sdk-editorial-engine.ts#AiSdkEditorialEngine.streamProposal:streamText[1]`
+`packages/server/src/infrastructure/editorial/engines/ai-sdk-editorial-engine.ts#AiSdkEditorialEngine.streamStyleReview:generateText[1]`
+`packages/server/src/infrastructure/editorial/engines/ai-sdk-editorial-engine.ts#AiSdkEditorialEngine.streamTranslation:generateText[1]`
+<!-- model-call-sites:end -->
+
+### Model invocation fixture coverage
+
+Each production call site maps to one or more nonempty arrays in the generated request fixture. The lint gate rejects missing and stale mappings or paths without captured requests; the fixture test regenerates requests through production builders and compares them with the checked-in snapshot.
+
+<!-- model-call-fixtures:start -->
+`packages/server/src/infrastructure/editorial/adapters/ai-sdk-article-title-generator-adapter.ts#AiSdkArticleTitleGeneratorAdapter.alternatives:generateText[1] => supporting.alternatives`
+`packages/server/src/infrastructure/editorial/adapters/ai-sdk-article-title-generator-adapter.ts#AiSdkArticleTitleGeneratorAdapter.generate:generateText[1] => supporting.titleGeneration`
+`packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant-action-intent-verifier.ts#AiSdkAssistantActionIntentVerifier.generateAuthorization:generateText[1] => intent`
+`packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant-executor.ts#AiSdkAssistantExecutor.stream:ToolLoopAgent.stream[1] => assistantCapabilityContracts.no-tool`
+`packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant-executor.ts#AiSdkAssistantExecutor.stream:ToolLoopAgent.stream[1] => assistantCapabilityContracts.discover-article`
+`packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant-executor.ts#AiSdkAssistantExecutor.stream:ToolLoopAgent.stream[1] => assistantCapabilityContracts.prepared-translations`
+`packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant-executor.ts#AiSdkAssistantExecutor.stream:ToolLoopAgent.stream[1] => assistantCapabilityContracts.selection-proposal`
+`packages/server/src/infrastructure/editorial/adapters/ai-sdk-proposal-summary-generator-adapter.ts#AiSdkProposalSummaryGeneratorAdapter.summarize:generateText[1] => supporting.proposalSummary`
+`packages/server/src/infrastructure/editorial/adapters/ai-sdk-revision-description-generator-adapter.ts#AiSdkRevisionDescriptionGeneratorAdapter.generate:generateText[1] => supporting.revisionDescription`
+`packages/server/src/infrastructure/editorial/adapters/fact-claim-matcher.ts#createFactClaimMatcher:generateText[1] => factCheck.sourcedProvider`
+`packages/server/src/infrastructure/editorial/adapters/native-fact-check-research.ts#createNativeFactCheckResearch:generateText[1] => factCheck.nativeProviderResearch.anthropic`
+`packages/server/src/infrastructure/editorial/adapters/native-fact-check-research.ts#createNativeFactCheckResearch:generateText[2] => factCheck.nativeProviderResearch.google`
+`packages/server/src/infrastructure/editorial/adapters/native-fact-check-research.ts#createNativeFactCheckResearch:generateText[3] => factCheck.nativeProviderResearch.xai`
+`packages/server/src/infrastructure/editorial/adapters/openai-fact-check-provider.ts#extractClaims:generateText[1] => factCheck.openAiProvider`
+`packages/server/src/infrastructure/editorial/adapters/openai-fact-check-provider.ts#researchClaims:generateText[1] => factCheck.openAiProvider`
+`packages/server/src/infrastructure/editorial/adapters/openai-fact-check-provider.ts#evaluateClaims:generateText[1] => factCheck.openAiProvider`
+`packages/server/src/infrastructure/editorial/adapters/sourced-fact-check-provider.ts#module.extractClaims:generateText[1] => factCheck.sourcedProvider`
+`packages/server/src/infrastructure/editorial/adapters/sourced-fact-check-provider.ts#module.evaluateClaims:generateText[1] => factCheck.sourcedProvider`
+`packages/server/src/infrastructure/editorial/engines/ai-sdk-editorial-engine.ts#AiSdkEditorialEngine.streamProposal:streamText[1] => editorial.proposalSelection`
+`packages/server/src/infrastructure/editorial/engines/ai-sdk-editorial-engine.ts#AiSdkEditorialEngine.streamStyleReview:generateText[1] => editorial.styleReview`
+`packages/server/src/infrastructure/editorial/engines/ai-sdk-editorial-engine.ts#AiSdkEditorialEngine.streamTranslation:generateText[1] => editorial.translationWithProfile`
+<!-- model-call-fixtures:end -->
+
 ## Shared request behavior
 
 `packages/server/src/infrastructure/editorial/adapters/ai-sdk-provider.ts` is the common Vercel AI SDK options builder. At this baseline, the lockfile resolves `ai@7.0.58`, `@ai-sdk/openai@4.0.36`, `@ai-sdk/anthropic@4.0.49`, `@ai-sdk/google@4.0.64`, and `@ai-sdk/xai@4.0.54`. It passes the selected model, caller `AbortSignal`, disabled SDK telemetry, optional provider options, and local diagnostics. It does not set a per-call timeout, retry count, temperature, or output-token limit.
@@ -39,4 +104,4 @@ Fixtures use only fixed synthetic content. They cover routing after a conflictin
 
 Four built-in proposal Skills are resolved through the production `builtInSkillSource`: flow and clarity, narrative draft, talking points, and concise rewrite. Their calls use synthetic Article content. The first two resolve through the operation-to-Skill mapping; the latter two use their built-in Skill IDs.
 
-An intentional prompt or tool change requires an explicit fixture diff review. The comparison is order-sensitive; tests mutate synthetic section order and assert the editorial selection policy follows conflicting Skill text.
+An intentional prompt or tool change requires an explicit fixture diff review. The comparison is order-sensitive; the section-order regression test submits reversed synthetic Skill sections through the production Editorial engine and compares its captured request with the reviewed fixture. A separate test asserts the editorial selection policy follows conflicting Skill text.

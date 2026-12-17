@@ -1,7 +1,7 @@
 # Article Workspace inventory
 
 [Contracts, persistence and scenarios](../../../product-model/areas/article-workspace.json) · Regenerate with `npm run product:docs -- article-workspace`.
-<!-- Generated from model SHA-256 70a6641cdaec80048c8ba22a4fbf12780b639feeda48e179fd52b752d1421a00 -->
+<!-- Generated from model SHA-256 929479742380a39a14a8441b8c6ca09061aa7e9735054b4416ed29b0c4f42299 -->
 
 | ID | Feature | Status | Related capabilities |
 |---|---|---|---|

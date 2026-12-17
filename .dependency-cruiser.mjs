@@ -1,14 +1,17 @@
 const server = "^packages/server/src/";
+const productionServer = "^packages/server/src/(?!test-support/)";
 const application = "^packages/server/src/application/";
 const infrastructure = "^packages/server/src/infrastructure/";
 const presentation = "^packages/server/src/presentation/";
-const assistant = "^packages/server/src/application/assistant/";
+const assistant = "^packages/server/src/(?:application/assistant/|infrastructure/assistant/)";
 const assistantSkills = "^packages/server/src/application/assistant/skills/";
-const editorial = "^packages/server/src/application/editorial/";
+const editorial = "^packages/server/src/(?:application/editorial/|infrastructure/editorial/)";
 const publicSkills = "^packages/server/src/application/skills/";
+const testSupport = "^packages/server/src/test-support/";
+const trustedAiAdapters = "^packages/server/src/infrastructure/editorial/(?:adapters|engines)/";
 const allowedInfrastructureEntrypointsPath = [
     "^packages/server/src/(?:application/|presentation/|infrastructure/|",
-    "index\\.ts$|local-application\\.ts$|create-local-skills\\.ts$|electron\\.ts$)",
+    "index\\.ts$|local-application\\.ts$|create-local-skills\\.ts$|electron\\.ts$|test-support/)",
 ].join("");
 const providerSdkPath = [
     "^node_modules/(?:",
@@ -54,12 +57,19 @@ export default {
         {
             name: "server-provider-sdk-only-infrastructure",
             severity: "error",
-            comment: "AI SDK and provider packages are imported only by infrastructure adapters.",
+            comment: "AI SDK and provider packages are imported only by the Editorial model adapters and engines.",
             from: {
-                path: server,
-                pathNot: infrastructure,
+                path: productionServer,
+                pathNot: trustedAiAdapters,
             },
             to: { path: providerSdkPath },
+        },
+        {
+            name: "server-production-no-test-support-imports",
+            severity: "error",
+            comment: "Production modules cannot depend on test-support fixtures or helpers.",
+            from: { path: productionServer },
+            to: { path: testSupport },
         },
         {
             name: "server-assistant-no-editorial-imports",
@@ -113,10 +123,10 @@ export default {
         {
             name: "server-model-execution-no-feature-imports",
             severity: "error",
-            comment: "Provider-neutral model execution imports no product features or other application modules except shared errors.",
+            comment: "Provider-neutral model execution imports no server modules except shared errors and its own contracts.",
             from: { path: "^packages/server/src/application/model-execution/" },
             to: {
-                path: "^packages/server/src/application/",
+                path: server,
                 pathNot: "^packages/server/src/application/(?:errors/|model-execution/)",
             },
         },
@@ -124,14 +134,14 @@ export default {
             name: "server-no-cycles",
             severity: "error",
             comment: "Production server modules have an acyclic dependency graph.",
-            from: { path: server },
+            from: { path: productionServer },
             to: { circular: true },
         },
         {
             name: "server-no-unresolved-imports",
             severity: "error",
             comment: "Every production import resolves under the server tsconfig and NodeNext rules.",
-            from: { path: server },
+            from: { path: productionServer },
             to: { couldNotResolve: true },
         },
     ],
@@ -143,7 +153,7 @@ export default {
         enhancedResolveOptions: {
             extensions: [".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".json"],
         },
-        exclude: "(?:^|/)test-support/|\\.test(?:-utils)?\\.ts$",
+        exclude: "\\.test(?:-utils)?\\.ts$",
         doNotFollow: "^packages/shared/src/",
     },
 };

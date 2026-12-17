@@ -36,12 +36,13 @@ export interface EvaluationScenario {
 }
 
 
-export const evaluationDatasetVersion = "1.1.0";
-export const evaluationArticle = "The ledger is a shared repair log.\n\nThe record was useful.\n\nWe kept it dry.";
+export const evaluationDatasetVersion = "1.2.0";
 export const evaluationSelection = "The record was useful.";
+export const evaluationArticleLeakMarker = "QZ47";
+export const evaluationArticle = `The ledger is a shared repair log.\n\n${evaluationSelection} ${evaluationArticleLeakMarker}.\n\nWe kept it dry.`;
 export const evaluationReplacement = "The record helped.";
 const expectedSelectionReadOnlyContext = "\n\nRead-only neighboring context:\nPreceding context:\n" +
-    "\"The ledger is a shared repair log.\\n\\n\"\nFollowing context:\n\"\\n\\nWe kept it dry.\"";
+    "\"The ledger is a shared repair log.\\n\\n\"\nFollowing context:\n\" QZ47.\\n\\nWe kept it dry.\"";
 
 
 function createScenario(input: Omit<EvaluationScenario, "expectedContext"> & { expectedContext?: Partial<EvaluationContextExpectation> }): EvaluationScenario {

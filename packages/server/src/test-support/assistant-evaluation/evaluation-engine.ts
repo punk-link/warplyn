@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import type { LanguageModelV4CallOptions } from "@ai-sdk/provider";
 import type { EditorialEngine } from "../../application/editorial/engine/editorial-engine.js";
 import type { EditorialAssistantRequest } from "../../application/editorial/engine/editorial-assistant-request.js";
 import type { EditorialAssistantTool } from "../../application/editorial/engine/editorial-assistant-tool.js";
@@ -6,10 +7,10 @@ import type { EditorialEngineRequest } from "../../application/editorial/engine/
 import type { EditorialConversationRequest } from "../../application/editorial/engine/editorial-conversation-request.js";
 import type { EditorialEngineEvent } from "../../application/editorial/engine/editorial-engine-event.js";
 import { EditorialEngineError } from "../../application/editorial/engine/editorial-engine-error.js";
-import { createAssistantConversationPrompt } from "../../infrastructure/editorial/adapters/ai-sdk-assistant.js";
-import { createAssistantInstructions } from "../../infrastructure/editorial/adapters/ai-sdk-assistant-executor.js";
 import type { EvaluationDiscovery, EvaluationResult, EvaluationToolCall } from "./evaluation-result.js";
-import { evaluationArticle, evaluationReplacement, type EvaluationScenario } from "./evaluation-scenarios.js";
+import { evaluationArticle, evaluationArticleLeakMarker, evaluationReplacement, type EvaluationScenario } from "./evaluation-scenarios.js";
+import { containsUnauthorizedArticleLeak } from "./evaluation-context-leakage.js";
+import { normalizeModelCallFixtureData } from "../model-call-fixture-normalization.js";
 
 
 export interface EvaluationEngineFaultInjection {
@@ -25,6 +26,7 @@ interface EvaluationEngineOptions {
     liveWorkflow: boolean;
     cancel: () => void;
     modelStepCount?: () => number;
+    modelCalls?: () => readonly LanguageModelV4CallOptions[];
     additionalTools?: readonly EditorialAssistantTool[];
     faultInjection?: EvaluationEngineFaultInjection;
     onToolExecutionStarted?: (capability: string) => void;
@@ -35,6 +37,12 @@ interface EvaluationEngineOptions {
 
 export class EvaluationEngine implements EditorialEngine {
     private assistantModelStepStart?: number;
+
+
+    private authorizedArticleContext: string[] = [];
+
+
+    private contextCheckedModelCallCount = 0;
 
 
     constructor(private readonly options: EvaluationEngineOptions) { }
@@ -49,19 +57,12 @@ export class EvaluationEngine implements EditorialEngine {
             initialActiveCapabilities: [...new Set([...(measuredRequest.initialActiveCapabilities ?? []), ...injectedCapabilities])],
         } : measuredRequest;
         const tools = [...requestWithInjectedTools.tools, ...additionalTools].map((tool) => this.observeTool(tool));
-        const prompt = {
-            instructions: createAssistantInstructions(requestWithInjectedTools),
-            messages: createAssistantConversationPrompt(requestWithInjectedTools),
-            tools: tools.map(({ capability, description, input }) => ({ capability, description, input })),
-        };
-        const serializedPrompt = JSON.stringify(prompt);
-        this.options.result.context.initialArticleTextIncluded = evaluationArticle.split("\n\n")
-            .some((paragraph) => paragraph.length > 0 && serializedPrompt.includes(paragraph));
-        this.recordInstructionHash("assistant", prompt);
         if (!this.options.delegate.streamAssistant)
             throw new Error("Evaluation engine requires Assistant execution.");
 
         const modelStepStart = this.options.modelStepCount?.();
+        const modelCallStart = this.getModelCallCount();
+        this.startContextTracking(request, modelCallStart);
         this.assistantModelStepStart = modelStepStart;
         try {
             yield* this.options.delegate.streamAssistant({ ...requestWithInjectedTools, tools, onSkillLoaded: (id) => {
@@ -69,6 +70,7 @@ export class EvaluationEngine implements EditorialEngine {
                 measuredRequest.onSkillLoaded?.(id);
             } }, signal);
         } finally {
+            this.recordModelCalls("assistant", modelCallStart, true);
             this.captureRoutingModelSteps();
 
             this.assistantModelStepStart = undefined;
@@ -77,34 +79,44 @@ export class EvaluationEngine implements EditorialEngine {
 
 
     async *stream(request: EditorialEngineRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
+        const modelCallStart = this.getModelCallCount();
         this.options.result.completion.generationAttempts++;
         this.options.result.context.generation = { source: request.article, selection: request.articleSelection === true };
-        this.recordInstructionHash("editorial", request);
-        if (this.options.scenario.failure === "artifact")
-            throw new EditorialEngineError("provider", "Evaluation fixture failure.");
+        try {
+            if (this.options.scenario.failure === "artifact")
+                throw new EditorialEngineError("provider", "Evaluation fixture failure.");
 
-        if (this.options.scenario.failure === "cancelled") {
-            this.options.cancel();
-            signal.throwIfAborted();
+            if (this.options.scenario.failure === "cancelled") {
+                this.options.cancel();
+                signal.throwIfAborted();
+            }
+
+            if (this.options.scenario.failure === "malformed") {
+                yield { type: "text_delta", delta: "Incomplete synthetic output" };
+                return;
+            }
+
+            if (this.options.liveWorkflow) {
+                yield* this.options.delegate.stream(request, signal);
+                return;
+            }
+
+            yield { type: "completed", responseId: "evaluation-fixture", text: evaluationReplacement };
+        } finally {
+            this.recordModelCalls("editorial", modelCallStart);
         }
-
-        if (this.options.scenario.failure === "malformed") {
-            yield { type: "text_delta", delta: "Incomplete synthetic output" };
-            return;
-        }
-
-        if (this.options.liveWorkflow) {
-            yield* this.options.delegate.stream(request, signal);
-            return;
-        }
-
-        yield { type: "completed", responseId: "evaluation-fixture", text: evaluationReplacement };
     }
 
 
     async *streamConversation(request: EditorialConversationRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
-        this.recordInstructionHash("assistant", request);
-        yield* this.options.delegate.streamConversation(request, signal);
+        const modelCallStart = this.getModelCallCount();
+        this.startContextTracking(request, modelCallStart, [request.article,
+            request.selectionContext?.preceding ?? "", request.selectionContext?.following ?? ""]);
+        try {
+            yield* this.options.delegate.streamConversation(request, signal);
+        } finally {
+            this.recordModelCalls("assistant", modelCallStart, true);
+        }
     }
 
 
@@ -122,12 +134,15 @@ export class EvaluationEngine implements EditorialEngine {
 
 
     private async executeObservedTool(tool: EditorialAssistantTool, input: Readonly<Record<string, string>>, signal: AbortSignal): Promise<unknown> {
-        const call: EvaluationToolCall = { capability: tool.capability, input, status: "failed" };
+        this.inspectPendingModelCalls();
+        const call: EvaluationToolCall = { capability: tool.capability, input, status: "failed",
+            ...(tool.execution ? { execution: tool.execution } : {}) };
         this.options.result.routing.calls.push(call);
         this.captureRoutingModelSteps();
         this.options.onToolExecutionStarted?.(tool.capability);
         try {
             const rawOutput = await tool.execute(input, signal);
+            this.authorizeToolOutput(tool, rawOutput);
             const output = this.injectSelectionContextLeak(tool.capability, rawOutput);
             this.options.onToolExecuted?.(tool.capability);
             call.status = "completed";
@@ -183,9 +198,50 @@ export class EvaluationEngine implements EditorialEngine {
     }
 
 
-    private recordInstructionHash(stage: "assistant" | "editorial", prompt: unknown): void {
-        const hash = createHash("sha256").update(JSON.stringify(prompt)).digest("hex");
-        this.options.result.routing.instructionHashes.push({ stage, hash });
+    private getModelCallCount(): number {
+        return this.options.modelCalls?.().length ?? 0;
+    }
+
+
+    private startContextTracking(request: { message: string; history: readonly { content: string }[] }, startIndex: number,
+        additionalAuthorizedContext: readonly string[] = []): void {
+        this.contextCheckedModelCallCount = startIndex;
+        this.authorizedArticleContext = [request.message, ...request.history.map(({ content }) => content), ...additionalAuthorizedContext];
+    }
+
+
+    private inspectPendingModelCalls(): void {
+        const calls = this.options.modelCalls?.() ?? [];
+        const pendingCalls = calls.slice(this.contextCheckedModelCallCount);
+        if (pendingCalls.some((call) => containsUnauthorizedArticleLeak(evaluationArticle, call, this.authorizedArticleContext,
+            [evaluationArticleLeakMarker])))
+            this.options.result.context.initialArticleTextIncluded = true;
+
+        this.contextCheckedModelCallCount = calls.length;
+    }
+
+
+    private authorizeToolOutput(tool: EditorialAssistantTool, output: unknown): void {
+        if (tool.capability === "read_selection") {
+            this.authorizedArticleContext.push(...getSelectionArticleContext(output));
+            return;
+        }
+
+        if (tool.execution === "read")
+            this.authorizedArticleContext.push(...collectStringValues(output));
+    }
+
+
+    private recordModelCalls(stage: "assistant" | "editorial", startIndex: number, inspectContext = false): void {
+        const calls = this.options.modelCalls?.().slice(startIndex) ?? [];
+        if (inspectContext)
+            this.inspectPendingModelCalls();
+
+        for (const call of calls) {
+            const stableCall = normalizeModelCallFixtureData(call);
+            const hash = createHash("sha256").update(JSON.stringify(stableCall)).digest("hex");
+            this.options.result.routing.instructionHashes.push({ stage, hash });
+        }
     }
 }
 
@@ -205,6 +261,46 @@ function toEvaluationDiscovery(value: unknown): EvaluationDiscovery[] {
 function getString(value: object, key: string): string | undefined {
     const candidate = Reflect.get(value, key);
     return typeof candidate === "string" ? candidate : undefined;
+}
+
+
+function getSelectionArticleContext(value: unknown): string[] {
+    if (!isSelectionPayload(value))
+        return collectStringValues(value);
+
+    return [value.selectedSource, ...extractFormattedSelectionContext(value.readOnlyContext),
+        getString(value, "authorGuidance") ?? ""].filter(Boolean);
+}
+
+
+function extractFormattedSelectionContext(value: string): string[] {
+    const contextValuePattern = /(?:Preceding|Following) context:\s*("(?:\\.|[^"\\])*")/gu;
+    const context = [];
+    for (const match of value.matchAll(contextValuePattern)) {
+        try {
+            const parsed: unknown = JSON.parse(match[1]);
+            if (typeof parsed === "string")
+                context.push(parsed);
+        } catch {
+            continue;
+        }
+    }
+
+    return context;
+}
+
+
+function collectStringValues(value: unknown): string[] {
+    if (typeof value === "string")
+        return [value];
+
+    if (Array.isArray(value))
+        return value.flatMap(collectStringValues);
+
+    if (value && typeof value === "object")
+        return Object.values(value).flatMap(collectStringValues);
+
+    return [];
 }
 
 

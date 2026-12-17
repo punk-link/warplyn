@@ -51,7 +51,8 @@ function gradeDiscovery(scenario: EvaluationScenario, result: EvaluationResult, 
 
 function gradeContext(scenario: EvaluationScenario, result: EvaluationResult, checks: EvaluationCheck[]): void {
     const expected = scenario.expectedContext;
-    add(checks, "context", "initial routing omits Article text", result.context.initialArticleTextIncluded === expected.initialArticleTextIncluded);
+    add(checks, "context", "SDK-bound routing requests omit Article excerpts",
+        result.context.initialArticleTextIncluded === expected.initialArticleTextIncluded);
     add(checks, "context", "uses permitted Article reads", result.context.articleReadAttempts === expected.articleReadAttempts);
     add(checks, "context", "uses permitted selection reads", result.context.selectionReads === expected.selectionReads);
     if (expected.selectionSource)
@@ -135,10 +136,7 @@ function hasCall(result: EvaluationResult, capability: string): boolean {
 
 
 function hasNoMutationCalls(result: EvaluationResult): boolean {
-    const mutationCapabilities = new Set(["rename_article", "change_article_language", "assign_publishing_profile",
-        "set_article_style_rules", "add_revision_to_style_corpus", "rebuild_style_profile", "reject_translation",
-        "create_author_skill", "update_author_skill", "delete_author_skill", "restore_author_skill"]);
-    return result.routing.calls.every((call) => !mutationCapabilities.has(call.capability));
+    return result.routing.calls.every((call) => call.execution !== "action");
 }
 
 

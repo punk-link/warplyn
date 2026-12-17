@@ -96,7 +96,7 @@ export async function captureEditorialCalls() {
 }
 
 
-async function captureProposal(request: EditorialEngineRequest) {
+export async function captureProposal(request: EditorialEngineRequest) {
     const model = new MockLanguageModelV3({ doStream: textStream("Synthetic proposed revision.") });
     const engine = new AiSdkEditorialEngine({ provider: AI_PROVIDER.OPENAI, languageModel: model, storeResponses: false });
     await drain(engine.stream(request, new AbortController().signal));

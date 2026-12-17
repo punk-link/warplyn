@@ -15,14 +15,12 @@ import type { AssistantSkillSource } from "../assistant/skills/assistant-skill-s
 import { createSkillGuidance } from "../assistant/skills/create-skill-guidance.js";
 import type { SkillGuidance } from "../assistant/skills/skill-guidance.js";
 import { formatSelectionContext, type SelectionContext } from "./selection-context.js";
-import { selectionContextPolicy } from "./selection-context-policy.js";
 
 
-interface EditorialPromptInput {
+interface EditorialPromptBaseInput {
     operation: EditorialOperation;
     article: string;
     articleTitle?: string;
-    articleSelection?: boolean;
     selectionContext?: SelectionContext;
     authorContext: string;
     skillId?: string;
@@ -35,7 +33,16 @@ interface EditorialPromptInput {
 }
 
 
-export const authorControlInstruction = "Do not claim that you saved or changed the Article.";
+type EditorialPromptInput = EditorialPromptBaseInput & (
+    | { articleSelection: true; selectionContextPolicy: string }
+    | { articleSelection?: false; selectionContextPolicy?: never }
+);
+
+
+function assertValidSelectionContextPolicy(input: EditorialPromptInput): void {
+    if (input.articleSelection && (typeof input.selectionContextPolicy !== "string" || !input.selectionContextPolicy.trim()))
+        throw new Error("Selection-scoped editorial prompts require a nonblank selection context policy.");
+}
 
 
 function getSkillInstructions(input: EditorialPromptInput): string {
@@ -234,6 +241,8 @@ function createReplacementPrompt(input: EditorialPromptInput): ModelMessage[] {
 
 
 export function createEditorialMessages(input: EditorialPromptInput, builtIns: AssistantSkillSource): ModelMessage[] {
+    assertValidSelectionContextPolicy(input);
+
     if (!input.skill) {
         const skillId = input.skillId ?? editorialOperationSkillMap[input.operation];
         const summary = builtIns.summaries().find((skill) => skill.reference.id === skillId);
@@ -254,7 +263,7 @@ export function createEditorialMessages(input: EditorialPromptInput, builtIns: A
 
     if (input.articleSelection)
         return messages.map((message) => message.role === "system"
-            ? { ...message, content: `${message.content}\n\n${selectionContextPolicy}` }
+            ? { ...message, content: `${message.content}\n\n${input.selectionContextPolicy}` }
             : message);
 
     return messages;

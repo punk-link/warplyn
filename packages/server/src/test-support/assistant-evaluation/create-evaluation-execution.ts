@@ -1,4 +1,3 @@
-import { wrapLanguageModel } from "ai";
 import { z } from "zod";
 import { AI_PROVIDER } from "@skladno/shared";
 import { createProviderModel } from "../../infrastructure/editorial/adapters/provider-model.js";
@@ -6,6 +5,7 @@ import { AiSdkEditorialEngine } from "../../infrastructure/editorial/engines/ai-
 import { AiSdkAssistantActionIntentVerifier } from "../../infrastructure/editorial/adapters/ai-sdk-assistant-action-intent-verifier.js";
 import { getSupportingTextProviderOptions } from "../../infrastructure/editorial/adapters/ai-sdk-provider.js";
 import { EvaluationBudget } from "./evaluation-budget.js";
+import { captureEvaluationModelCalls } from "./evaluation-model-call-capture.js";
 
 const configuration = z.object({
     provider: z.enum(AI_PROVIDER), model: z.string().min(1),
@@ -29,21 +29,11 @@ export function createEvaluationExecution(raw: unknown, dollars: number, apiKey:
         outputPerMillion: config.outputPerMillion, maxInputBytes: config.maxInputBytes,
         maxOutputTokens: config.maxOutputTokens, maxCalls: config.maxCalls });
     const model = budget.wrap(createProviderModel({ provider: config.provider, model: config.model, apiKey }));
-    const routingCalls = { count: 0 };
-    const routingModel = wrapLanguageModel({ model, middleware: {
-        wrapGenerate: async ({ doGenerate }) => {
-            routingCalls.count++;
-            return doGenerate();
-        },
-        wrapStream: async ({ doStream }) => {
-            routingCalls.count++;
-            return doStream();
-        },
-    } });
-    const engine = new AiSdkEditorialEngine({ languageModel: routingModel, provider: config.provider,
+    const routing = captureEvaluationModelCalls(model);
+    const engine = new AiSdkEditorialEngine({ languageModel: routing.model, provider: config.provider,
         reasoningEffort: config.reasoningEffort, storeResponses: false });
     const verifier = new AiSdkAssistantActionIntentVerifier(model, getSupportingTextProviderOptions(config.provider, config.reasoningEffort));
-    return { config, budget, engine, verifier, modelStepCount: () => routingCalls.count };
+    return { config, budget, engine, verifier, modelStepCount: routing.count, modelCalls: () => routing.calls };
 }
 
 

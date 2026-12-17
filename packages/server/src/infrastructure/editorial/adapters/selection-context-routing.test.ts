@@ -4,8 +4,11 @@ import { MockLanguageModelV3 } from "ai/test";
 import type { LanguageModelV3StreamPart } from "@ai-sdk/provider";
 import { AiSdkAssistantExecutor, createAssistantInstructions } from "./ai-sdk-assistant-executor.js";
 import { createAssistantConversationPrompt } from "./ai-sdk-assistant.js";
-import { selectionContextPolicy } from "../../../application/editorial/selection-context-policy.js";
 import { AiSdkEditorialEngine } from "../engines/ai-sdk-editorial-engine.js";
+import { AssistantInstructionSource } from "../../instructions/assistant-instruction-source.js";
+
+
+const selectionContextPolicy = new AssistantInstructionSource().render("assistant.selection-context-policy", {}).text;
 
 
 function modelStream(parts: LanguageModelV3StreamPart[]) {

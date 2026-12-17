@@ -1,4 +1,8 @@
-import type { LanguageModelV3CallOptions, LanguageModelV3GenerateResult, LanguageModelV3StreamPart, LanguageModelV3StreamResult } from "@ai-sdk/provider";
+import type {
+    LanguageModelV3CallOptions, LanguageModelV3GenerateResult, LanguageModelV3StreamPart, LanguageModelV3StreamResult,
+    LanguageModelV4CallOptions,
+} from "@ai-sdk/provider";
+import { normalizeModelCallFixtureData } from "./model-call-fixture-normalization.js";
 
 
 const usage = {
@@ -7,9 +11,9 @@ const usage = {
 };
 
 
-export function projectCall(call: LanguageModelV3CallOptions): Record<string, unknown> {
-    const { prompt, responseFormat, tools, toolChoice, providerOptions } = call;
-    return JSON.parse(JSON.stringify({ prompt, responseFormat, tools, toolChoice, providerOptions })) as Record<string, unknown>;
+export function projectCall(call: LanguageModelV3CallOptions | LanguageModelV4CallOptions): Record<string, unknown> {
+    const completeCall = { ...call, abortSignal: call.abortSignal ? { present: true } : undefined };
+    return normalizeModelCallFixtureData(JSON.parse(JSON.stringify(completeCall)) as Record<string, unknown>) as Record<string, unknown>;
 }
 
 

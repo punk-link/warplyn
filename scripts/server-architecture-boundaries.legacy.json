@@ -720,6 +720,110 @@
                            "owner":  "Skill resolution and recovery",
                            "removalIssue":  "https://github.com/punk-link/warplyn/issues/187",
                            "reason":  "Keep chat actions in Assistant and remove Skill-to-Editorial imports."
-                       }
+                        },
+                        {
+                            "rule":  "server-editorial-no-assistant-imports",
+                            "from":  "packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant.ts",
+                            "to":  "packages/server/src/application/assistant/capabilities/editorial-capability-id.ts",
+                            "owner":  "Assistant and Editorial boundaries",
+                            "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                            "reason":  "Move the Assistant capability identifier behind an explicit feature contract."
+                        },
+                        {
+                            "rule":  "server-feature-imports-only-public-contracts",
+                            "from":  "packages/server/src/application/articles/article-service.ts",
+                            "to":  "packages/server/src/application/editorial/alternative-style-guidance.ts",
+                            "owner":  "Application feature contract boundaries",
+                            "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                            "reason":  "Route this existing cross-feature dependency through an explicit public contract."
+                        },
+                        {
+                            "rule":  "server-feature-imports-only-public-contracts",
+                            "from":  "packages/server/src/application/assistant/assistant-service.ts",
+                            "to":  "packages/server/src/application/settings/application-settings-normalizers.ts",
+                            "owner":  "Application feature contract boundaries",
+                            "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                            "reason":  "Route this existing cross-feature dependency through an explicit public contract."
+                        },
+                        {
+                            "rule":  "server-feature-imports-only-public-contracts",
+                            "from":  "packages/server/src/application/assistant/assistant-service.ts",
+                            "to":  "packages/server/src/application/telemetry/ai-failure-category.ts",
+                            "owner":  "Application feature contract boundaries",
+                            "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                            "reason":  "Route this existing cross-feature dependency through an explicit public contract."
+                        },
+                        {
+                            "rule":  "server-feature-imports-only-public-contracts",
+                            "from":  "packages/server/src/application/assistant/assistant-service.ts",
+                            "to":  "packages/server/src/application/telemetry/ai-operation-context.ts",
+                            "owner":  "Application feature contract boundaries",
+                            "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                            "reason":  "Route this existing cross-feature dependency through an explicit public contract."
+                        },
+                        {
+                            "rule":  "server-feature-imports-only-public-contracts",
+                            "from":  "packages/server/src/application/assistant/assistant-edit-service.ts",
+                            "to":  "packages/server/src/application/settings/application-settings-normalizers.ts",
+                            "owner":  "Application feature contract boundaries",
+                            "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                            "reason":  "Route this existing cross-feature dependency through an explicit public contract."
+                        },
+                        {
+                            "rule":  "server-feature-imports-only-public-contracts",
+                            "from":  "packages/server/src/application/editorial/editorial-service.ts",
+                            "to":  "packages/server/src/application/telemetry/ai-failure-category.ts",
+                            "owner":  "Application feature contract boundaries",
+                            "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                            "reason":  "Route this existing cross-feature dependency through an explicit public contract."
+                        },
+                        {
+                            "rule":  "server-feature-imports-only-public-contracts",
+                            "from":  "packages/server/src/application/editorial/editorial-service.ts",
+                            "to":  "packages/server/src/application/telemetry/ai-operation-context.ts",
+                            "owner":  "Application feature contract boundaries",
+                            "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                            "reason":  "Route this existing cross-feature dependency through an explicit public contract."
+                        },
+                        {
+                            "rule":  "server-feature-imports-only-public-contracts",
+                            "from":  "packages/server/src/application/assistant/requests/assistant-request-deadline.ts",
+                            "to":  "packages/server/src/application/settings/application-settings-normalizers.ts",
+                            "owner":  "Application feature contract boundaries",
+                            "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                            "reason":  "Route this existing cross-feature dependency through an explicit public contract."
+                        },
+                        {
+                            "rule":  "server-feature-imports-only-public-contracts",
+                            "from":  "packages/server/src/application/assistant/requests/capture-preparation-failure.ts",
+                            "to":  "packages/server/src/application/telemetry/ai-failure-category.ts",
+                            "owner":  "Application feature contract boundaries",
+                            "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                            "reason":  "Route this existing cross-feature dependency through an explicit public contract."
+                        },
+                        {
+                            "rule":  "server-feature-imports-only-public-contracts",
+                            "from":  "packages/server/src/application/assistant/requests/capture-preparation-failure.ts",
+                            "to":  "packages/server/src/application/telemetry/ai-operation-context.ts",
+                            "owner":  "Application feature contract boundaries",
+                            "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                            "reason":  "Route this existing cross-feature dependency through an explicit public contract."
+                        },
+                        {
+                            "rule":  "server-feature-imports-only-public-contracts",
+                            "from":  "packages/server/src/infrastructure/editorial/adapters/ai-stage-diagnostics.ts",
+                            "to":  "packages/server/src/application/telemetry/ai-operation-context.ts",
+                            "owner":  "Application feature contract boundaries",
+                            "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                            "reason":  "Route this existing cross-feature dependency through an explicit public contract."
+                        },
+                        {
+                            "rule":  "server-feature-imports-only-public-contracts",
+                            "from":  "packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant-executor.ts",
+                            "to":  "packages/server/src/application/telemetry/ai-failure-category.ts",
+                            "owner":  "Application feature contract boundaries",
+                            "removalIssue":  "https://github.com/punk-link/warplyn/issues/191",
+                            "reason":  "Route this existing cross-feature dependency through an explicit public contract."
+                        }
                    ]
 }

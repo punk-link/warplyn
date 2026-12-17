@@ -12,6 +12,7 @@ import { createTelemetryOwner } from "../infrastructure/telemetry/telemetry-owne
 import { createTelemetryDelivery, readTelemetryDelivery } from "../infrastructure/telemetry/telemetry-delivery.js";
 import { createApplicationFailureEvent } from "./telemetry/application-failure-telemetry.js";
 import { getBuiltInSkillRoot } from "./desktop-skill-path.js";
+import { getAssistantInstructionRoot } from "./desktop-instruction-path.js";
 import { backup } from "node:sqlite";
 import { waitForBackups } from "../infrastructure/recovery/backup-lifecycle.js";
 import { registerDesktopSettingsAdapter } from "./settings/desktop-settings.js";
@@ -204,7 +205,9 @@ if (supportsNativeUpdates() && squirrelStartup) {
 
         loadServerEnvironment();
         const config = loadServerConfig();
-        process.env.WARPLYN_BUILT_IN_SKILLS_DIR = getBuiltInSkillRoot({ packaged: app.isPackaged, appPath: app.getAppPath(), resourcesPath: process.resourcesPath });
+        const assetPathOptions = { packaged: app.isPackaged, appPath: app.getAppPath(), resourcesPath: process.resourcesPath };
+        process.env.WARPLYN_BUILT_IN_SKILLS_DIR = getBuiltInSkillRoot(assetPathOptions);
+        process.env.WARPLYN_ASSISTANT_INSTRUCTIONS_DIR = getAssistantInstructionRoot(assetPathOptions);
         const runtimePath = join(app.getPath("userData"), "runtime-settings.json");
         const telemetryDelivery = createTelemetryDelivery({
             packaged: app.isPackaged,

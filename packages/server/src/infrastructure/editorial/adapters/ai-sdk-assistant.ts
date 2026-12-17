@@ -5,6 +5,7 @@ import { EDITORIAL_CAPABILITY } from "../../../application/assistant/capabilitie
 import type { EditorialAssistantRequest } from "../../../application/editorial/engine/editorial-assistant-request.js";
 import { getBoundedArticleContext } from "../models/editorial-context.js";
 import { formatSelectionContext } from "../../../application/editorial/selection-context.js";
+import { AssistantInstructionSource } from "../../instructions/assistant-instruction-source.js";
 
 type AssistantToolExecutor = (capability: string, input: Readonly<Record<string, string>>) => Promise<unknown>;
 type AssistantTool = EditorialAssistantRequest["tools"][number];
@@ -167,11 +168,12 @@ export function getAssistantStepOptions(
 export function createAssistantConversationPrompt(
     request: Pick<EditorialAssistantRequest, "article" | "selectionContext" | "history" | "message" | "scope"> &
         Partial<Pick<EditorialAssistantRequest, "tools">>,
+    instructionSource = new AssistantInstructionSource(),
 ): ModelMessage[] {
     const context = request.article
         ? `${request.scope === "selection" ? "Selected Article context" : "Current Article context"}:\n${getBoundedArticleContext(request.article)}` +
             formatSelectionContext(request.selectionContext)
-        : getUnreadAssistantContext(request);
+        : getUnreadAssistantContext(request, instructionSource);
 
     return [
         ...request.history.map((turn): ModelMessage => ({ role: turn.role === "author" ? "user" : "assistant", content: turn.content })),
@@ -183,15 +185,15 @@ export function createAssistantConversationPrompt(
 }
 
 
-function getUnreadAssistantContext(request: Pick<EditorialAssistantRequest, "scope"> & Partial<Pick<EditorialAssistantRequest, "tools">>): string {
+function getUnreadAssistantContext(
+    request: Pick<EditorialAssistantRequest, "scope"> & Partial<Pick<EditorialAssistantRequest, "tools">>,
+    instructionSource: AssistantInstructionSource,
+): string {
     if (request.scope === "selection")
-        return "An Article selection is available through read_selection. For a question about this writing, read it before answering.";
+        return instructionSource.renderComposition({ name: "chatContext", kind: "selection" }).text;
 
     if (request.tools?.some((candidate) => candidate.capability === EDITORIAL_CAPABILITY.INSPECT_ARTICLE))
-        return "The current Article is available through inspect_article after capability discovery; its text has not been read yet. " +
-            "This is context availability metadata, not a request to read the Article. " +
-            "Use the read tool only for an Article-dependent request. For questions answered by the supplied conversation history, " +
-            "general advice, or chat formatting, answer directly without reading or discovery.";
+        return instructionSource.renderComposition({ name: "chatContext", kind: "article-unread" }).text;
 
-    return "No Article context was provided for this request.";
+    return instructionSource.renderComposition({ name: "chatContext", kind: "no-article" }).text;
 }

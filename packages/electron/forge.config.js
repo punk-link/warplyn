@@ -29,6 +29,7 @@ export default {
         extraResource: [
             path.join(import.meta.dirname, "..", "web", "dist"),
             path.join(import.meta.dirname, "..", "server", "src", "application", "assistant", "skills", "built-in"),
+            path.join(import.meta.dirname, "..", "server", "src", "application", "assistant", "instructions"),
             ...(existsSync(telemetryConfig) ? [telemetryConfig] : [])
         ],
     },

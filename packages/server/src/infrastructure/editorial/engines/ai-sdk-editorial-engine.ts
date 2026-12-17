@@ -11,17 +11,17 @@ import { EDITORIAL_ENGINE_EVENT } from "../../../application/editorial/engine/ed
 import { EditorialEngineError } from "../../../application/editorial/engine/editorial-engine-error.js";
 import type { EditorialEngineRequest } from "../../../application/editorial/engine/editorial-engine-request.js";
 import { protectArticleSpans, restoreProtectedSpans } from "../../../application/editorial/translation/translation.js";
-import { authorControlInstruction, createEditorialMessages } from "../../../application/editorial/workflow-prompt.js";
+import { createEditorialMessages } from "../../../application/editorial/workflow-prompt.js";
 import { builtInSkillSource } from "../../skills/built-in-skill-source.js";
 import { getBuiltInSkillInstructions } from "../../skills/get-built-in-skill-instructions.js";
 import { streamFactCheck } from "../workflows/fact-check-workflow.js";
 import type { FactCheckProvider } from "../models/fact-check-provider.js";
 import { getBoundedArticleContext } from "../models/editorial-context.js";
 import { formatSelectionContext } from "../../../application/editorial/selection-context.js";
-import { selectionContextPolicy } from "../../../application/editorial/selection-context-policy.js";
 import { createAiSdkGenerationOptions, getContinuationToken, getEditorialProviderOptions, isAcceptedFinish, createProviderError } from "../adapters/ai-sdk-provider.js";
 import { AiSdkAssistantExecutor } from "../adapters/ai-sdk-assistant-executor.js";
 import { mapStyleReview, styleReviewSchema, translationSchema } from "../models/ai-sdk-editorial-output.js";
+import { AssistantInstructionSource } from "../../instructions/assistant-instruction-source.js";
 
 export { createAssistantConversationPrompt, getAssistantStepOptions } from "../adapters/ai-sdk-assistant.js";
 
@@ -34,6 +34,7 @@ interface AiSdkEditorialEngineOptions {
     continuationScope?: { connectionId: string; provider: AiProvider; model: string };
     storeResponses: boolean;
     reasoningEffort?: "low" | "medium" | "high";
+    instructionSource?: AssistantInstructionSource;
 }
 
 
@@ -44,9 +45,13 @@ export class AiSdkEditorialEngine implements EditorialEngine {
     private readonly assistant;
 
 
+    private readonly instructionSource: AssistantInstructionSource;
+
+
     constructor(private readonly options: AiSdkEditorialEngineOptions) {
         this.continuationScope = options.continuationScope;
-        this.assistant = new AiSdkAssistantExecutor(options);
+        this.instructionSource = options.instructionSource ?? new AssistantInstructionSource();
+        this.assistant = new AiSdkAssistantExecutor({ ...options, instructionSource: this.instructionSource });
     }
 
 
@@ -85,13 +90,15 @@ export class AiSdkEditorialEngine implements EditorialEngine {
                 operation: request.operation,
                 article: request.article,
                 articleTitle: request.articleTitle,
-                articleSelection: request.articleSelection,
                 authorContext: request.authorContext,
                 skillId: request.skillId,
                 skill: request.skill,
                 surroundingArticleCharacterCount: request.surroundingArticleCharacterCount,
                 selectionContext: request.selectionContext,
                 targetArticleCharacterLimit: request.targetArticleCharacterLimit,
+                ...(request.articleSelection
+                    ? { articleSelection: true, selectionContextPolicy: this.getSelectionContextPolicy() }
+                    : { articleSelection: false }),
             }, builtInSkillSource);
 
             yield* this.streamProposal(modelMessage, signal, request.previousResponseId);
@@ -105,27 +112,24 @@ export class AiSdkEditorialEngine implements EditorialEngine {
 
 
     async *streamConversation(request: EditorialConversationRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
-        const contextPolicy = request.scope === "selection" ? `\n\n${selectionContextPolicy}` : "";
-        const messages: ModelMessage[] = [{
-            role: "system",
-            content: "You are Warplyn's editorial assistant. Answer conversationally and help the author decide what to do next. " +
-                `${authorControlInstruction} Do not turn the Article into a proposal unless the author explicitly asks for an editorial operation.` +
-                contextPolicy,
-        }];
-
-        if (request.article)
-            messages.push({
-                role: request.scope === "selection" ? "user" : "system",
-                content: `${request.scope === "selection" ? "Selected Article context" : "Current Article context"}:\n` +
-                    getBoundedArticleContext(request.article) +
-                    formatSelectionContext(request.selectionContext)
-            });
-
-        messages.push(...request.history.slice(-12).map((turn): ModelMessage => ({ role: turn.role === "author" ? "user" : "assistant", content: turn.content })));
-
-        messages.push({ role: "user", content: request.message });
-
         try {
+            const conversationInstructions = this.instructionSource.renderComposition({ name: "chatReply", scope: request.scope }).text;
+            const messages: ModelMessage[] = [{ role: "system", content: conversationInstructions }];
+
+            if (request.article)
+                messages.push({
+                    role: request.scope === "selection" ? "user" : "system",
+                    content: `${request.scope === "selection" ? "Selected Article context" : "Current Article context"}:\n` +
+                        getBoundedArticleContext(request.article) +
+                        formatSelectionContext(request.selectionContext)
+                });
+
+            messages.push(...request.history.slice(-12).map((turn): ModelMessage => ({
+                role: turn.role === "author" ? "user" : "assistant",
+                content: turn.content,
+            })));
+            messages.push({ role: "user", content: request.message });
+
             yield* this.streamProposal(messages, signal);
         } catch (error) {
             if (error instanceof EditorialEngineError || signal.aborted)
@@ -137,7 +141,14 @@ export class AiSdkEditorialEngine implements EditorialEngine {
 
 
     async *streamAssistant(request: EditorialAssistantRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
-        yield* this.assistant.stream(request, signal);
+        try {
+            yield* this.assistant.stream(request, signal);
+        } catch (error) {
+            if (error instanceof EditorialEngineError || signal.aborted)
+                throw error;
+
+            throw createProviderError(error, false);
+        }
     }
 
 
@@ -208,12 +219,14 @@ export class AiSdkEditorialEngine implements EditorialEngine {
                     operation: request.operation,
                     article: getBoundedArticleContext(request.article),
                     articleTitle: request.articleTitle,
-                    articleSelection: request.articleSelection,
                     selectionContext: request.selectionContext,
                     authorContext: request.authorContext,
                     skill: request.skill,
                     styleProfile: request.styleProfile,
                     articleStyleRules: request.articleStyleRules,
+                    ...(request.articleSelection
+                        ? { articleSelection: true, selectionContextPolicy: this.getSelectionContextPolicy() }
+                        : { articleSelection: false }),
                 }, builtInSkillSource),
                 signal,
                 previousResponseId: request.previousResponseId,
@@ -280,5 +293,10 @@ export class AiSdkEditorialEngine implements EditorialEngine {
             text,
             translation: { targetLanguage, protectedSpans: protectedArticle.protectedSpans, title }
         };
+    }
+
+
+    private getSelectionContextPolicy(): string {
+        return this.instructionSource.render("assistant.selection-context-policy", {}).text;
     }
 }

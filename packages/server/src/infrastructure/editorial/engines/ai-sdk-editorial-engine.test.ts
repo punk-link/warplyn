@@ -9,6 +9,7 @@ import { AiSdkEditorialEngine, createAssistantConversationPrompt, getAssistantSt
 import { getSupportingTextProviderOptions } from "../adapters/ai-sdk-provider.js";
 import { getOpenAiResponsesProviderOptions } from "../adapters/openai-responses.js";
 import type { FactCheckProvider } from "../models/fact-check-provider.js";
+import type { AssistantInstructionSource } from "../../instructions/assistant-instruction-source.js";
 
 
 test("keeps previous Assistant output separate from the next Author request", () => {
@@ -99,6 +100,32 @@ test("editorial prompts route system messages through AI SDK 7 instructions", as
     assert.ok(telemetry[0]?.kind === "ai_stage_finished");
     assert.equal(telemetry[0].stage, "editorial_generation");
     assert.equal(telemetry[0].outcome, "completed");
+});
+
+
+test("selection prompt policy failure stops the engine before a model call", async () => {
+    const model = new MockLanguageModelV3({});
+    const instructionSource = {
+        render: () => ({ text: " \t\n ", versionHash: "synthetic" }),
+    } as unknown as AssistantInstructionSource;
+    const engine = new AiSdkEditorialEngine({
+        provider: AI_PROVIDER.OPENAI,
+        languageModel: model,
+        storeResponses: false,
+        instructionSource,
+    });
+
+    await assert.rejects(async () => {
+        for await (const event of engine.stream({
+            operation: EDITORIAL_OPERATION.FLOW_REVISION,
+            article: "Selected excerpt.",
+            articleSelection: true,
+            authorContext: "Revise this passage.",
+        }, new AbortController().signal))
+            assert.fail(`Unexpected event: ${event.type}`);
+    });
+
+    assert.equal(model.doStreamCalls.length, 0);
 });
 
 
