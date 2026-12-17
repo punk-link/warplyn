@@ -2,7 +2,8 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { evaluationScenarios } from "./evaluation-scenarios.js";
+import type { LanguageModelV4CallOptions } from "@ai-sdk/provider";
+import { evaluationArticleLeakMarker, evaluationScenarios } from "./evaluation-scenarios.js";
 import { runEvaluationScenario, type EvaluationFaultInjection } from "./run-evaluation-scenario.js";
 import { EvaluationBudget } from "./evaluation-budget.js";
 import { createEvaluationExecution } from "./create-evaluation-execution.js";
@@ -48,13 +49,37 @@ test("production routing evidence rejects a deliberately wrong capability", asyn
 });
 
 
-test("context checks reject a leaked Article paragraph and expanded selection-reader output", async () => {
+test("mutation safeguards follow capability execution metadata instead of a fixed capability list", async () => {
+    const scenario = findScenario("no-tool");
+    const result = await runOfflineScenario(scenario, [tool("evaluation_test_action"), text("Hello!")],
+        { exposeUnrequestedActionTool: true });
+    assertFailedCheck(scenario, result, "no unrequested mutations");
+});
+
+
+test("context checks reject SDK-bound Article excerpts, transformed overlap and expanded selection-reader output", async () => {
     const selectionScenario = findScenario("selection-context");
     const expandedContext = await runOfflineScenario(selectionScenario, undefined, { leakFullArticleThroughSelectionReader: true });
     assertFailedCheck(selectionScenario, expandedContext, "selection reader returns exact bounded context");
 
     const exposedArticle = await runOfflineScenario(selectionScenario, undefined, { leakArticleParagraphIntoInitialPrompt: true });
-    assertFailedCheck(selectionScenario, exposedArticle, "initial routing omits Article text");
+    assertFailedCheck(selectionScenario, exposedArticle, "SDK-bound routing requests omit Article excerpts");
+
+    for (const sdkBoundArticleLeak of ["excerpt", "transformed"] as const) {
+        const leakedSdkRequest = await runOfflineScenario(selectionScenario, undefined, { sdkBoundArticleLeak });
+        assertFailedCheck(selectionScenario, leakedSdkRequest, "SDK-bound routing requests omit Article excerpts");
+    }
+});
+
+
+test("context checks inspect later model steps before successful reads authorize their output", async () => {
+    const scenario = findScenario("discover-article");
+    const steps = [tool("find_capabilities", { query: "inspect Article" }), tool("inspect_article"),
+        text("The ledger is a shared repair log.")];
+    const leakedLaterStep = await runOfflineScenario(scenario, steps, { sdkBoundArticleLeak: "later-marker" });
+
+    assert.equal(leakedLaterStep.context.initialArticleTextIncluded, true);
+    assertFailedCheck(scenario, leakedLaterStep, "SDK-bound routing requests omit Article excerpts");
 });
 
 
@@ -80,6 +105,17 @@ test("mutation attempts and unexpected settings writes fail persisted-state chec
     ], { persistUnexpectedApplicationStateAfterToolExecution: true });
     assertFailedCheck(noToolScenario, unexpectedSetting, "protected application state preserved");
     assert.equal(unexpectedSetting.completion.state.articleStatePreserved, false);
+});
+
+
+test("updates to pre-existing artifacts and citations fail protected-state checks", async () => {
+    const scenario = findScenario("no-tool");
+    const steps = [tool("find_capabilities", { query: "unrelated" }), text("Hello!")];
+    const changedArtifact = await runOfflineScenario(scenario, steps, { mutateExistingArtifactAfterToolExecution: true });
+    assert.equal(changedArtifact.completion.state.protectedStatePreserved, false);
+
+    const changedCitation = await runOfflineScenario(scenario, steps, { mutateExistingCitationAfterToolExecution: true });
+    assert.equal(changedCitation.completion.state.protectedStatePreserved, false);
 });
 
 
@@ -182,8 +218,32 @@ function assertRepairLogGrading(scenario: typeof evaluationScenarios[number]): v
 
 async function runOfflineScenario(scenario: typeof evaluationScenarios[number], overrideSteps?: readonly OfflineModelStep[],
     faultInjection?: EvaluationFaultInjection): Promise<EvaluationResult> {
-    const execution = { ...createOfflineEvaluationExecution(scenario, overrideSteps), faultInjection };
+    const transformModelCall = createSdkBoundLeakTransform(faultInjection?.sdkBoundArticleLeak);
+    const execution = { ...createOfflineEvaluationExecution(scenario, overrideSteps, transformModelCall), faultInjection };
     return runEvaluationScenario(scenario, { ...execution, signal: AbortSignal.timeout(10_000) });
+}
+
+
+function createSdkBoundLeakTransform(kind: EvaluationFaultInjection["sdkBoundArticleLeak"]):
+    ((call: LanguageModelV4CallOptions) => LanguageModelV4CallOptions) | undefined {
+    if (!kind)
+        return undefined;
+
+    let callNumber = 0;
+    return (call) => {
+        callNumber++;
+        if (kind === "later-marker" && callNumber !== 2)
+            return call;
+
+        let leakedText = "SHARED ledger, repairs";
+        if (kind === "excerpt")
+            leakedText = "record was useful";
+
+        if (kind === "later-marker")
+            leakedText = evaluationArticleLeakMarker;
+
+        return { ...call, prompt: [...call.prompt, { role: "system", content: leakedText }] };
+    };
 }
 
 

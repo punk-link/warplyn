@@ -15,6 +15,7 @@ const staticChecks = [
     { name: "Changed source line length", args: ["scripts/check-line-length.mjs"] },
     { name: "Import boundaries", args: ["scripts/web-import-boundaries.mjs"] },
     { name: "Server architecture boundaries", args: ["scripts/server-architecture-boundaries.mjs"] },
+    { name: "Model call inventory", args: ["scripts/model-call-inventory.mjs"] },
     { name: "ESLint", args: ["node_modules/eslint/bin/eslint.js", ".", "--max-warnings", "0"] },
     { name: "Changed data properties", args: ["scripts/check-data-properties.mjs"] },
     { name: "Typecheck", args: ["node_modules/typescript/bin/tsc", "-b"] },

@@ -1,10 +1,10 @@
 import { MockLanguageModelV3 } from "ai/test";
-import { wrapLanguageModel } from "ai";
-import type { LanguageModelV3StreamPart } from "@ai-sdk/provider";
+import type { LanguageModelV3StreamPart, LanguageModelV4CallOptions } from "@ai-sdk/provider";
 import { AI_PROVIDER } from "@skladno/shared";
 import type { AssistantActionIntentVerifier } from "../../application/editorial/assistant-action-intent-verifier.js";
 import { AiSdkEditorialEngine } from "../../infrastructure/editorial/engines/ai-sdk-editorial-engine.js";
 import type { EvaluationScenario } from "./evaluation-scenarios.js";
+import { captureEvaluationModelCalls } from "./evaluation-model-call-capture.js";
 
 
 export type OfflineModelStep =
@@ -21,29 +21,22 @@ const usage = {
 };
 
 
-export function createOfflineEvaluationExecution(scenario: EvaluationScenario, overrideSteps?: readonly OfflineModelStep[]) {
+export function createOfflineEvaluationExecution(scenario: EvaluationScenario, overrideSteps?: readonly OfflineModelStep[],
+    transformModelCall?: (call: LanguageModelV4CallOptions) => LanguageModelV4CallOptions) {
     const model = new MockLanguageModelV3({ doStream: (overrideSteps ?? createOfflineModelSteps(scenario)).map(createModelResponse) });
-    const modelSteps = { count: 0 };
-    const routingModel = wrapLanguageModel({ model, middleware: {
-        wrapGenerate: async ({ doGenerate }) => {
-            modelSteps.count++;
-            return doGenerate();
-        },
-        wrapStream: async ({ doStream }) => {
-            modelSteps.count++;
-            return doStream();
-        },
-    } });
+    const routing = captureEvaluationModelCalls(model, transformModelCall);
     const verifier: AssistantActionIntentVerifier = {
         verify: async () => false,
         verifyReplacement: async () => true,
     };
     return {
-        engine: new AiSdkEditorialEngine({ languageModel: routingModel, provider: AI_PROVIDER.OPENAI, storeResponses: false }),
+        engine: new AiSdkEditorialEngine({ languageModel: routing.model, provider: AI_PROVIDER.OPENAI, storeResponses: false }),
         verifier,
         liveWorkflow: false,
         mode: "offline-fixture" as const,
-        modelStepCount: () => modelSteps.count,
+        modelStepCount: routing.count,
+        modelCalls: () => routing.calls,
+        ...(transformModelCall ? { transformModelCall } : {}),
     };
 }
 

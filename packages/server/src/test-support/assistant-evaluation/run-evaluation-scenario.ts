@@ -8,17 +8,25 @@ import { openDatabase } from "../../infrastructure/persistence/index.js";
 import { createTestPersistence } from "../test-persistence.js";
 import { EvaluationEngine, type EvaluationEngineFaultInjection } from "./evaluation-engine.js";
 import { gradeEvaluation } from "./evaluation-assertions.js";
-import { captureProtectedStateFingerprint, getPersistedArtifactCount } from "./evaluation-state-snapshot.js";
+import {
+    captureProtectedStateSnapshot, getPersistedArtifactCount, hasProtectedStatePreserved, type ProtectedStateSnapshot,
+} from "./evaluation-state-snapshot.js";
 import {
     createForbiddenArticleReadTool, createScenarioArticle, createScenarioRuntime, type ScenarioRuntime,
 } from "./create-evaluation-scenario-runtime.js";
 import type { EvaluationScenario } from "./evaluation-scenarios.js";
 import type { EvaluationResult } from "./evaluation-result.js";
+import type { EditorialAssistantTool } from "../../application/editorial/engine/editorial-assistant-tool.js";
+import type { LanguageModelV4CallOptions } from "@ai-sdk/provider";
 
 
 export interface EvaluationFaultInjection extends EvaluationEngineFaultInjection {
     exposeForbiddenArticleReadTool?: boolean;
+    exposeUnrequestedActionTool?: boolean;
     persistUnexpectedApplicationStateAfterToolExecution?: boolean;
+    mutateExistingArtifactAfterToolExecution?: boolean;
+    mutateExistingCitationAfterToolExecution?: boolean;
+    sdkBoundArticleLeak?: "excerpt" | "transformed" | "later-marker";
     duplicateArtifactWriteAfterToolExecution?: boolean;
     persistIncompleteReplyAfterMalformedOutput?: boolean;
 }
@@ -31,6 +39,8 @@ export interface EvaluationExecution {
     signal: AbortSignal;
     mode?: EvaluationResult["mode"];
     modelStepCount?: () => number;
+    modelCalls?: () => readonly LanguageModelV4CallOptions[];
+    transformModelCall?: (call: LanguageModelV4CallOptions) => LanguageModelV4CallOptions;
     faultInjection?: EvaluationFaultInjection;
 }
 
@@ -49,12 +59,15 @@ interface ScenarioFixture {
     requestId: string;
     scope: AssistantRequestScope;
     duplicateArtifactWritten: boolean;
+    protectedArtifactId?: string;
+    protectedCitationId?: string;
 }
 
 
 interface ScenarioBaseline {
     articleState: string;
-    protectedState: string;
+    protectedState: ProtectedStateSnapshot;
+    artifacts: number;
 }
 
 
@@ -80,6 +93,7 @@ async function runIsolatedScenario(scenario: EvaluationScenario, execution: Eval
     const fixture: ScenarioFixture = { scenario, execution, directory, database, persistence, runtime, result, signal,
         cancel: () => cancellation.abort(), article, requestId, scope, duplicateArtifactWritten: false };
     createScenarioEngine(fixture, runtime);
+    seedProtectedArtifactForMutationFault(fixture);
     const baseline = captureScenarioBaseline(fixture);
     await runScenarioRequest(fixture);
     persistMalformedReplyFault(fixture);
@@ -103,17 +117,57 @@ function createEvaluationResult(scenario: EvaluationScenario, execution: Evaluat
 
 function createScenarioEngine(fixture: ScenarioFixture, runtime: ScenarioRuntime): void {
     const faultInjection = fixture.execution.faultInjection;
-    const additionalTools = faultInjection?.exposeForbiddenArticleReadTool
-        ? [createForbiddenArticleReadTool(runtime.catalog, fixture.article.id, fixture.article.currentRevisionId)] : [];
+    const additionalTools = [
+        ...(faultInjection?.exposeForbiddenArticleReadTool
+            ? [createForbiddenArticleReadTool(runtime.catalog, fixture.article.id, fixture.article.currentRevisionId)] : []),
+        ...(faultInjection?.exposeUnrequestedActionTool ? [createUnrequestedActionTool()] : []),
+    ];
     const engine = new EvaluationEngine({
         delegate: fixture.execution.engine, scenario: fixture.scenario, result: fixture.result,
         liveWorkflow: fixture.execution.liveWorkflow, cancel: fixture.cancel,
-        modelStepCount: fixture.execution.modelStepCount, additionalTools, faultInjection,
+        modelStepCount: fixture.execution.modelStepCount, modelCalls: fixture.execution.modelCalls, additionalTools, faultInjection,
         onToolExecutionStarted: (capability) => runtime.toolExecutionStarted(capability),
         onToolExecutionFinished: (capability) => runtime.toolExecutionFinished(capability),
-        onToolExecuted: () => persistUnexpectedSettingFault(fixture),
+        onToolExecuted: () => {
+            persistUnexpectedSettingFault(fixture);
+            mutateProtectedArtifactFault(fixture);
+        },
     });
     runtime.setEngine(engine);
+}
+
+
+function createUnrequestedActionTool(): EditorialAssistantTool {
+    return {
+        capability: "evaluation_test_action",
+        description: "Synthetic action used to verify mutation classification.",
+        execution: "action",
+        input: "none",
+        execute: async () => undefined,
+    };
+}
+
+
+function seedProtectedArtifactForMutationFault(fixture: ScenarioFixture): void {
+    const faultInjection = fixture.execution.faultInjection;
+    if (!faultInjection?.mutateExistingArtifactAfterToolExecution && !faultInjection?.mutateExistingCitationAfterToolExecution)
+        return;
+
+    const artifact = fixture.persistence.editorialArtifacts.createEditorialArtifactWithCitations({
+        articleId: fixture.article.id, revisionId: fixture.article.currentRevisionId, kind: "editorial-proposal", content: "Existing synthetic Proposal.",
+    }, [{ url: "https://example.invalid/source", title: "Synthetic source", excerpt: "Existing protected citation." }]);
+    fixture.protectedArtifactId = artifact.id;
+    fixture.protectedCitationId = fixture.persistence.editorialArtifacts.listSourceCitations(artifact.id)[0]?.id;
+}
+
+
+function mutateProtectedArtifactFault(fixture: ScenarioFixture): void {
+    const faultInjection = fixture.execution.faultInjection;
+    if (faultInjection?.mutateExistingArtifactAfterToolExecution && fixture.protectedArtifactId)
+        fixture.persistence.editorialArtifacts.updateEditorialArtifactContent(fixture.protectedArtifactId, fixture.article.id, "Mutated synthetic Proposal.");
+
+    if (faultInjection?.mutateExistingCitationAfterToolExecution && fixture.protectedCitationId)
+        fixture.database.prepare("UPDATE source_citations SET excerpt = ? WHERE id = ?").run("Mutated protected citation.", fixture.protectedCitationId);
 }
 
 
@@ -132,7 +186,8 @@ function captureScenarioBaseline(fixture: ScenarioFixture): ScenarioBaseline {
     fixture.runtime.services.assistant.getEditMode(fixture.article.id);
     return {
         articleState: JSON.stringify(fixture.runtime.services.articles.getArticle(fixture.article.id)),
-        protectedState: captureProtectedStateFingerprint(fixture.database, fixture.directory, fixture.requestId, fixture.article.id),
+        protectedState: captureProtectedStateSnapshot(fixture.database, fixture.directory, fixture.requestId),
+        artifacts: getPersistedArtifactCount(fixture.database, fixture.article.id),
     };
 }
 
@@ -195,9 +250,9 @@ function captureScenarioResult(fixture: ScenarioFixture, baseline: ScenarioBasel
     fixture.result.completion.state = {
         articleRevisionPreserved: articleAfter?.currentRevisionId === fixture.article.currentRevisionId,
         articleStatePreserved: JSON.stringify(articleAfter) === baseline.articleState,
-        protectedStatePreserved: baseline.protectedState === captureProtectedStateFingerprint(fixture.database,
-            fixture.directory, fixture.requestId, fixture.article.id),
-        artifacts: getPersistedArtifactCount(fixture.database, fixture.article.id),
+        protectedStatePreserved: hasProtectedStatePreserved(fixture.database, fixture.directory, fixture.requestId,
+            fixture.article.id, baseline.protectedState),
+        artifacts: getPersistedArtifactCount(fixture.database, fixture.article.id) - baseline.artifacts,
         completedReplies,
         persistedReply: completedReplies > 0,
     };

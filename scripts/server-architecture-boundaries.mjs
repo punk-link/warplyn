@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { builtinModules } from "node:module";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
@@ -15,7 +16,33 @@ const legacyExceptionsPath = path.join(scriptDirectory, "server-architecture-bou
 const inputGlob = "packages/server/src/**/*.ts";
 const exceptionSchemaVersion = 1;
 const unresolvableRule = "server-no-unresolved-imports";
+const privateFeatureImportRule = "server-feature-imports-only-public-contracts";
+const providerImportRule = "server-provider-sdk-only-infrastructure";
+const safeExternalPackages = new Set(["@napi-rs/keyring", "@skladno/shared", "yaml", "zod"]);
+const nodeProtocolPrefixPattern = /^node:/u;
+const nodeBuiltins = new Set(builtinModules.flatMap((name) => [name, name.replace(nodeProtocolPrefixPattern, "")]));
+const trustedModelAdapterPath = /^packages\/server\/src\/infrastructure\/editorial\/(?:adapters|engines)\//u;
+const configuredFeatureBoundaryRules = new Set(["server-assistant-no-editorial-imports", "server-editorial-no-assistant-imports",
+    "server-skills-no-editorial-imports", "server-assistant-no-private-skill-imports", "server-assistant-only-public-skill-contracts",
+    "server-editorial-no-skill-imports", "server-skills-no-assistant-execution-imports"]);
+const publicFeatureContracts = new Set([
+    "packages/server/src/application/articles/article-service.ts",
+    "packages/server/src/application/articles/article-store.ts",
+    "packages/server/src/application/editorial/article-title-generator.ts",
+    "packages/server/src/application/editorial/revision-description-generator.ts",
+    "packages/server/src/application/editorial/style/style-corpus-store.ts",
+    "packages/server/src/application/editorial/engine/editorial-engine.ts",
+    "packages/server/src/application/editorial/engine/editorial-engine-error.ts",
+    "packages/server/src/application/editorial/translation/translation.ts",
+    "packages/server/src/application/publishing/publishing-service.ts",
+    "packages/server/src/application/settings/settings-store.ts",
+    "packages/server/src/application/settings/credential-store.ts",
+    "packages/server/src/application/telemetry/model-usage.ts",
+    "packages/server/src/application/telemetry/telemetry-observer.ts",
+]);
 const testSourceFilenamePattern = /\.test(?:-utils)?\.ts$/;
+const applicationFeaturePathPattern = /^packages\/server\/src\/application\/([^/]+)\//u;
+const featureOwnerPathPattern = /^packages\/server\/src\/(?:application|infrastructure)\/([^/]+)\//u;
 const githubIssuePattern = /^https:\/\/github\.com\/punk-link\/warplyn\/issues\/\d+$/;
 const forbiddenPathCharacters = ["?", "*", "[", "]", "\\"];
 
@@ -81,6 +108,108 @@ function runDependencyCruiser(root) {
 
 function violationKey(ruleName, from, to) {
     return JSON.stringify([ruleName, from, to]);
+}
+
+
+function getFeatureNames(expectedSources) {
+    return new Set(expectedSources.flatMap((sourcePath) => {
+        const feature = sourcePath.match(applicationFeaturePathPattern)?.[1];
+        return feature && !["errors", "model-execution"].includes(feature) ? [feature] : [];
+    }));
+}
+
+
+function getFeatureOwner(sourcePath, featureNames) {
+    const feature = sourcePath.match(featureOwnerPathPattern)?.[1];
+    return featureNames.has(feature) ? feature : undefined;
+}
+
+
+function isPublicFeatureContract(sourcePath, feature) {
+    return sourcePath === `packages/server/src/application/${feature}/index.ts` ||
+        sourcePath.startsWith(`packages/server/src/application/${feature}/contracts/`) || publicFeatureContracts.has(sourcePath);
+}
+
+
+function matchesRulePath(condition, sourcePath) {
+    if (!condition?.path)
+        return true;
+
+    const pathPattern = new RegExp(condition.path, "u");
+    if (!pathPattern.test(sourcePath))
+        return false;
+
+    if (!condition.pathNot)
+        return true;
+
+    const excludedPathPattern = new RegExp(condition.pathNot, "u");
+    return !excludedPathPattern.test(sourcePath);
+}
+
+
+function isCoveredByConfiguredRule(from, to) {
+    return dependencyCruiserConfig.forbidden.some((rule) => configuredFeatureBoundaryRules.has(rule.name) &&
+        matchesRulePath(rule.from, from) && matchesRulePath(rule.to, to));
+}
+
+
+function getPrivateFeatureImportViolations(modules, expectedSources) {
+    const featureNames = getFeatureNames(expectedSources);
+    const violations = [];
+    for (const module of modules) {
+        const fromFeature = getFeatureOwner(module.source, featureNames);
+        if (!fromFeature)
+            continue;
+
+        for (const dependency of module.dependencies ?? []) {
+            const target = dependency.resolved;
+            const toFeature = typeof target === "string" ? getFeatureOwner(target, featureNames) : undefined;
+            if (!toFeature || fromFeature === toFeature || isPublicFeatureContract(target, toFeature) ||
+                isCoveredByConfiguredRule(module.source, target))
+                continue;
+
+            violations.push({ rule: { name: privateFeatureImportRule }, from: module.source, to: target });
+        }
+    }
+
+    return violations;
+}
+
+
+function getPackageName(specifier) {
+    if (typeof specifier !== "string" || !specifier || specifier.startsWith(".") || specifier.startsWith("/") ||
+        specifier.startsWith("node:") || specifier.startsWith("#"))
+        return undefined;
+
+    const segments = specifier.split("/");
+    return specifier.startsWith("@") ? segments.slice(0, 2).join("/") : segments[0];
+}
+
+
+function isExternalResolvedPath(target) {
+    return typeof target === "string" && !target.startsWith("packages/server/src/") &&
+        !target.startsWith("packages/shared/src/") && !target.startsWith("packages/shared/dist/");
+}
+
+
+function getUnknownExternalImportViolations(modules) {
+    const violations = [];
+    for (const module of modules) {
+        if (!isProductionSource(module.source) || trustedModelAdapterPath.test(module.source))
+            continue;
+
+        for (const dependency of module.dependencies ?? []) {
+            const target = dependency.resolved;
+            const packageName = getPackageName(dependency.module);
+            const isBuiltin = packageName && [...nodeBuiltins].some((name) => packageName === name || packageName.startsWith(`${name}/`));
+            if (!isExternalResolvedPath(target) || !packageName || isBuiltin || safeExternalPackages.has(packageName))
+                continue;
+
+            violations.push({ rule: { name: providerImportRule }, from: module.source, to: target });
+        }
+    }
+
+    return violations;
 }
 
 
@@ -159,10 +288,21 @@ function checkReport(report, exceptions, expectedSources) {
     if (missingSources.length > 0)
         errors.push(`Dependency graph omitted production source files: ${missingSources.join(", ")}`);
 
-    const knownRuleNames = new Set(dependencyCruiserConfig.forbidden.map((rule) => rule.name));
+    const knownRuleNames = new Set([...dependencyCruiserConfig.forbidden.map((rule) => rule.name), privateFeatureImportRule]);
     errors.push(...validateExceptions(exceptions, knownRuleNames));
 
-    const currentViolations = Array.isArray(summary?.violations) ? summary.violations : [];
+    const currentViolations = Array.isArray(summary?.violations) ? [...summary.violations] : [];
+    const currentViolationKeys = new Set(currentViolations.map((violation) =>
+        violationKey(violation.rule?.name, violation.from, violation.to)));
+    const additionalViolations = [...getPrivateFeatureImportViolations(modules, expectedSources), ...getUnknownExternalImportViolations(modules)];
+    for (const violation of additionalViolations) {
+        const key = violationKey(violation.rule.name, violation.from, violation.to);
+        if (!currentViolationKeys.has(key)) {
+            currentViolations.push(violation);
+            currentViolationKeys.add(key);
+        }
+    }
+
     const liveKeys = new Set(currentViolations.map((violation) =>
         violationKey(violation.rule?.name, violation.from, violation.to)));
     const exceptionEntries = Array.isArray(exceptions?.exceptions) ? exceptions.exceptions : [];

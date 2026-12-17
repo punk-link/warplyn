@@ -139,16 +139,21 @@ test("empty, nonproduction-only, incomplete and unparsed scans fail closed", asy
 
 test("test files and test support stay outside production architecture rules", async () => {
     const result = await checkFixture({
-        "packages/server/src/application/production.ts": "export {};\n",
+        "packages/server/src/application/production.ts": [
+            'import type { Fixture } from "../test-support/fixture.js";',
+            "export type ProductionFixture = Fixture;",
+        ].join("\n"),
         "packages/server/src/application/imports.test.ts": 'import type { Config } from "../infrastructure/configuration.js";\n',
         "packages/server/src/application/imports.test-utils.ts": 'import type { Config } from "../infrastructure/configuration.js";\n',
         "packages/server/src/test-support/imports.ts": 'import type { Config } from "../infrastructure/configuration.js";\n',
+        "packages/server/src/test-support/fixture.ts": "export interface Fixture {}\n",
         "packages/server/src/infrastructure/configuration.ts": "export interface Config {}\n",
     });
 
-    assert.deepEqual(result.errors, []);
+    expectViolation(result, "server-production-no-test-support-imports", "packages/server/src/application/production.ts",
+        "packages/server/src/test-support/fixture.ts");
     assert.equal(result.productionSourceCount, 2);
-    assert.equal(result.violationCount, 0);
+    assert.equal(result.violationCount, 1);
 });
 
 
@@ -158,9 +163,10 @@ test("production rules detect type and value imports, aliases, re-exports, dynam
             'import type { Config } from "../infrastructure/configuration.js";',
             'import type { LanguageModel } from "ai";',
             'import type { AnthropicClient } from "@anthropic-ai/sdk";',
+            'import type { NewProviderClient } from "@new-provider/sdk";',
             'import "./missing-module.js";',
             "export type { Config, LanguageModel };",
-            "export type { AnthropicClient };",
+            "export type { AnthropicClient, NewProviderClient };",
         ].join("\n"),
         "packages/server/src/application/alias-use-case.ts": 'import { readConfig } from "@server-infra/configuration.js";\nexport { readConfig };\n',
         "packages/server/src/application/infrastructure/configuration.ts": "export function readConfig() {}\nexport interface Config {}\n",
@@ -198,13 +204,24 @@ test("production rules detect type and value imports, aliases, re-exports, dynam
             'import "../articles/article-service.js";',
             'import "../publishing/publish.js";',
             'import "../errors/application-error.js";',
+            'import "../../infrastructure/configuration.js";',
         ].join("\n"),
         "packages/server/src/application/articles/article-service.ts": "export function createArticle() {}\n",
+        "packages/server/src/application/articles/article-workflow.ts": 'import "../editorial/internal-rules.js";\n',
+        "packages/server/src/application/articles/article-contract.ts": [
+            'import type { Workflow } from "../editorial/contracts/workflow.js";',
+            "export type ArticleWorkflow = Workflow;",
+        ].join("\n"),
         "packages/server/src/application/publishing/publish.ts": "export function publish() {}\n",
+        "packages/server/src/application/editorial/internal-rules.ts": "export const rules = {};\n",
+        "packages/server/src/application/editorial/contracts/workflow.ts": "export interface Workflow {}\n",
         "packages/server/src/application/errors/application-error.ts": "export class ApplicationError extends Error {}\n",
         "packages/server/src/application/cycle-a.ts": 'import "./cycle-b.js";\n',
         "packages/server/src/application/cycle-b.ts": 'import "./cycle-a.js";\n',
         "packages/server/src/infrastructure/configuration.ts": "export interface Configuration {}\n",
+        "packages/server/src/infrastructure/assistant/bridge.ts": 'import "../editorial/engine.js";\n',
+        "packages/server/src/infrastructure/assistant/private.ts": "export {};\n",
+        "packages/server/src/infrastructure/editorial/engine.ts": 'import "../assistant/private.js";\n',
         "packages/server/src/skills-stub.ts": "export interface Skill {}\n",
         "node_modules/ai/package.json": JSON.stringify({ name: "ai", main: "index.js", types: "index.d.ts" }),
         "node_modules/ai/index.js": "export {};\n",
@@ -212,7 +229,13 @@ test("production rules detect type and value imports, aliases, re-exports, dynam
         "node_modules/@anthropic-ai/sdk/package.json": JSON.stringify({ name: "@anthropic-ai/sdk", main: "index.js", types: "index.d.ts" }),
         "node_modules/@anthropic-ai/sdk/index.js": "export {};\n",
         "node_modules/@anthropic-ai/sdk/index.d.ts": "export interface AnthropicClient {}\n",
-        "packages/server/src/infrastructure/ai-adapter.ts": 'import { AnthropicClient } from "@anthropic-ai/sdk";\nexport { AnthropicClient };\n',
+        "node_modules/@new-provider/sdk/package.json": JSON.stringify({ name: "@new-provider/sdk", main: "index.js", types: "index.d.ts" }),
+        "node_modules/@new-provider/sdk/index.js": "export {};\n",
+        "node_modules/@new-provider/sdk/index.d.ts": "export interface NewProviderClient {}\n",
+        "packages/server/src/infrastructure/editorial/adapters/ai-adapter.ts": [
+            'import { AnthropicClient } from "@anthropic-ai/sdk";',
+            "export { AnthropicClient };",
+        ].join("\n"),
         "packages/shared/src/index.ts": "export interface Article {}\n",
     });
 
@@ -222,10 +245,13 @@ test("production rules detect type and value imports, aliases, re-exports, dynam
         ["server-application-no-presentation", "application/presentation-leak.ts", "presentation/configuration-route.ts"],
         ["server-presentation-no-infrastructure", "presentation/configuration-route.ts", "infrastructure/configuration.ts"],
         ["server-provider-sdk-only-infrastructure", "application/use-case.ts", "node_modules/ai/index.js"],
+        ["server-provider-sdk-only-infrastructure", "application/use-case.ts", "node_modules/@new-provider/sdk/index.js"],
         ["server-provider-sdk-only-infrastructure", "root-sdk-import.ts", "node_modules/@anthropic-ai/sdk/index.js"],
         ["server-provider-sdk-only-infrastructure", "helpers/bridge.ts", "node_modules/@anthropic-ai/sdk/index.js"],
         ["server-assistant-no-editorial-imports", "application/assistant/editorial-bridge.ts", "application/editorial/editorial-service.ts"],
+        ["server-assistant-no-editorial-imports", "infrastructure/assistant/bridge.ts", "infrastructure/editorial/engine.ts"],
         ["server-editorial-no-assistant-imports", "application/editorial/workflow.ts", "application/assistant/assistant-engine.ts"],
+        ["server-editorial-no-assistant-imports", "infrastructure/editorial/engine.ts", "infrastructure/assistant/private.ts"],
         ["server-infrastructure-only-named-entrypoints", "unauthorized-composition.ts", "infrastructure/configuration.ts"],
         ["server-infrastructure-only-named-entrypoints", "helpers/bridge.ts", "infrastructure/configuration.ts"],
         ["server-assistant-no-private-skill-imports", "application/assistant/assistant-engine.ts", "application/assistant/skills/private-skill.ts"],
@@ -236,6 +262,8 @@ test("production rules detect type and value imports, aliases, re-exports, dynam
         ["server-model-execution-no-feature-imports", "application/model-execution/model-runner.ts", "application/assistant/assistant-engine.ts"],
         ["server-model-execution-no-feature-imports", "application/model-execution/model-runner.ts", "application/articles/article-service.ts"],
         ["server-model-execution-no-feature-imports", "application/model-execution/model-runner.ts", "application/publishing/publish.ts"],
+        ["server-model-execution-no-feature-imports", "application/model-execution/model-runner.ts", "infrastructure/configuration.ts"],
+        ["server-feature-imports-only-public-contracts", "application/articles/article-workflow.ts", "application/editorial/internal-rules.ts"],
         ["server-no-cycles", "application/cycle-a.ts", "application/cycle-b.ts"],
         ["server-no-unresolved-imports", "application/use-case.ts", "./missing-module.js"],
     ];

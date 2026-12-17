@@ -64,11 +64,13 @@ export async function runOfflineAssistantEvaluation(cwd = process.cwd()) {
         vars: { scenario: scenario.id, repeat },
         assert: [{ type: "javascript", value: gradeEvaluationOutput }],
     })));
+    let repeatabilityFailures;
     try {
         const evaluation = await evaluate({ description: `Warplyn offline Assistant baseline ${source}`,
             prompts: ["{{scenario}}"], providers: [provider], tests, sharing: false, writeLatestResults: false, outputPath: viewerPath },
         { cache: false, maxConcurrency: 1 });
         report.promptfooId = evaluation.id;
+        repeatabilityFailures = addOfflineRepeatabilityChecks(report.results, offlineRepeats, evaluationScenarios.map(({ id }) => id));
     } finally {
         report.cleanSource = report.cleanSource && evaluationFingerprint(cwd, config) === fingerprint;
         save();
@@ -77,9 +79,44 @@ export async function runOfflineAssistantEvaluation(cwd = process.cwd()) {
     }
 
     assert.equal(evaluationFingerprint(cwd, config), fingerprint, "Source changed during offline evaluation; baseline is stale.");
+    assert.equal(repeatabilityFailures.length, 0, "Offline Assistant routes differed between repeated scenario runs.");
     assert(report.results.length === tests.length && report.results.every((result) => result.checks.every((check) => check.pass)),
         "Offline Assistant baseline failed. Inspect the local report; no provider calls were made.");
     console.log(`Saved ${reportPath}. Run npm run assistant:eval:dashboard -- --offline to inspect the baseline.`);
+}
+
+
+export function addOfflineRepeatabilityChecks(results, expectedRepeats, expectedScenarioIds = [...new Set(results.map(({ id }) => id))]) {
+    const groups = Map.groupBy(results, (result) => result.id);
+    const failures = [];
+    const expectedIds = new Set(expectedScenarioIds);
+    for (const scenarioId of expectedIds) {
+        const samples = groups.get(scenarioId) ?? [];
+        const traces = new Set(samples.map(getOfflineRouteTrace));
+        const passed = samples.length === expectedRepeats && traces.size === 1;
+        if (!passed)
+            failures.push(scenarioId);
+
+        for (const sample of samples)
+            sample.checks.push({ dimension: "routing", name: "repeated route traces match", pass: passed });
+    }
+
+    for (const [scenarioId, samples] of groups) {
+        if (expectedIds.has(scenarioId))
+            continue;
+
+        failures.push(scenarioId);
+        for (const sample of samples)
+            sample.checks.push({ dimension: "routing", name: "repeated route traces match", pass: false });
+    }
+
+    return [...new Set(failures)];
+}
+
+
+function getOfflineRouteTrace(result) {
+    return JSON.stringify({ calls: result.routing.calls, discoveries: result.routing.discoveries,
+        effectiveRequests: result.routing.instructionHashes });
 }
 
 
