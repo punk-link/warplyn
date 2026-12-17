@@ -16,7 +16,28 @@ test("production model builders match the reviewed synthetic request fixtures", 
     const expected = JSON.parse(readFileSync(fixturePath, "utf8"));
     const actual = await captureEffectiveModelCallFixtures();
 
-    assert.deepEqual(actual, expected);
+    assert.deepEqual(normalizeLineEndings(actual), normalizeLineEndings(expected));
+});
+
+
+function normalizeLineEndings(value: unknown): unknown {
+    const windowsLineEndingPattern = /\r\n/gu;
+    if (typeof value === "string")
+        return value.replace(windowsLineEndingPattern, "\n");
+
+    if (Array.isArray(value))
+        return value.map(normalizeLineEndings);
+
+    if (value && typeof value === "object")
+        return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, normalizeLineEndings(item)]));
+
+    return value;
+}
+
+
+test("fixture comparison ignores only platform line endings", () => {
+    assert.deepEqual(normalizeLineEndings({ content: ["alpha\r\nbeta"] }), { content: ["alpha\nbeta"] });
+    assert.notDeepEqual(normalizeLineEndings("alpha\r\nbeta"), normalizeLineEndings("beta\nalpha"));
 });
 
 
