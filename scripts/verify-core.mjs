@@ -16,10 +16,14 @@ const staticChecks = [
     { name: "Import boundaries", args: ["scripts/web-import-boundaries.mjs"] },
     { name: "Server architecture boundaries", args: ["scripts/server-architecture-boundaries.mjs"] },
     { name: "Model call inventory", args: ["scripts/model-call-inventory.mjs"] },
+    { name: "Assistant instruction assets", args: [process.env.npm_execpath, "run", "instructions:check"] },
     { name: "ESLint", args: ["node_modules/eslint/bin/eslint.js", ".", "--max-warnings", "0"] },
     { name: "Changed data properties", args: ["scripts/check-data-properties.mjs"] },
     { name: "Typecheck", args: ["node_modules/typescript/bin/tsc", "-b"] },
     { name: "UI terminology table", args: ["--import", "tsx", "scripts/generate-ui-terminology.mjs", "--check"] },
 ];
-const tests = [{ name: "Script and workspace tests", args: [process.env.npm_execpath, "test"] }];
+const tests = [
+    { name: "Assistant instruction tests", args: [process.env.npm_execpath, "run", "instructions:test"] },
+    { name: "Script and workspace tests", args: [process.env.npm_execpath, "test"] },
+];
 process.exitCode = runVerificationChecklist(staticChecks, tests) ? 0 : 1;

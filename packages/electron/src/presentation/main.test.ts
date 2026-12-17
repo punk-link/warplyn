@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 import { getBuiltInSkillRoot } from "./desktop-skill-path.js";
+import { getAssistantInstructionRoot } from "./desktop-instruction-path.js";
 
 
 test("development and packaged Electron resolve built-in Skills from application roots", () => {
@@ -18,6 +19,21 @@ test("development and packaged Electron resolve built-in Skills from application
         assert.ok(existsSync(join(root, directory, "SKILL.md")));
 
     assert.equal(getBuiltInSkillRoot({ packaged: true, appPath, resourcesPath }), join(resourcesPath, "built-in"));
+});
+
+
+test("development and packaged Electron resolve Assistant guidance from application roots", () => {
+    const appPath = resolve("workspace", "packages", "electron");
+    const resourcesPath = resolve("workspace", "resources");
+
+    assert.equal(
+        getAssistantInstructionRoot({ packaged: false, appPath, resourcesPath }),
+        resolve("workspace", "packages", "server", "src", "application", "assistant", "instructions"),
+    );
+    assert.equal(
+        getAssistantInstructionRoot({ packaged: true, appPath, resourcesPath }),
+        join(resourcesPath, "instructions"),
+    );
 });
 
 

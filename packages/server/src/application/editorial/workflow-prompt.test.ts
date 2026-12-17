@@ -2,25 +2,55 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { BUILT_IN_SKILL, EDITORIAL_OPERATION } from "@skladno/shared";
 
-import { authorControlInstruction, createEditorialMessages } from "./workflow-prompt.js";
-import { selectionContextPolicy } from "./selection-context-policy.js";
+import { createEditorialMessages } from "./workflow-prompt.js";
 import { builtInSkillSource } from "../../infrastructure/skills/built-in-skill-source.js";
+import { AssistantInstructionSource } from "../../infrastructure/instructions/assistant-instruction-source.js";
+
+
+const selectionContextPolicy = new AssistantInstructionSource().render("assistant.selection-context-policy", {}).text;
 
 
 function getPromptText(input: Parameters<typeof createEditorialMessages>[0]): string {
-    const messages = createEditorialMessages(input, builtInSkillSource);
+    const messages = getMessages(input);
 
     return messages.map((message) => typeof message.content === "string" ? message.content : "").join("\n");
 }
 
 
+function getMessages(input: Parameters<typeof createEditorialMessages>[0]) {
+    return createEditorialMessages(input, builtInSkillSource);
+}
+
+
+test("selection prompts require a nonblank policy at the builder boundary", () => {
+    const input = {
+        operation: EDITORIAL_OPERATION.FLOW_REVISION,
+        article: "Selected source.",
+        articleSelection: true as const,
+        authorContext: "",
+    };
+    const missingPolicyInput = input as unknown as Parameters<typeof createEditorialMessages>[0];
+    const missingPolicyErrorPattern = /nonblank selection context policy/;
+
+    assert.throws(() => createEditorialMessages(missingPolicyInput, builtInSkillSource), missingPolicyErrorPattern);
+
+    for (const policy of ["", " \t\n "])
+        assert.throws(() => createEditorialMessages({ ...input, selectionContextPolicy: policy }, builtInSkillSource), missingPolicyErrorPattern);
+});
+
+
 test("selection prompts keep helper text separate from protected replacement source", () => {
     const source = "12 of 30 may work: https://example.org/trial `pump --dry-run`.";
     for (const skillId of [BUILT_IN_SKILL.CONCISE_REWRITE, BUILT_IN_SKILL.FLOW_AND_CLARITY, BUILT_IN_SKILL.NARRATIVE_DRAFT, BUILT_IN_SKILL.TALKING_POINTS]) {
-        const input = { operation: EDITORIAL_OPERATION.FLOW_REVISION, article: source, articleSelection: true, skillId, authorContext: "Shorten it." };
-        const messages = createEditorialMessages(
-            { ...input, selectionContext: { preceding: "LOCAL DEFINITION", following: "CONTINUITY" } }, builtInSkillSource,
-        );
+        const input = {
+            operation: EDITORIAL_OPERATION.FLOW_REVISION,
+            article: source,
+            articleSelection: true as const,
+            selectionContextPolicy,
+            skillId,
+            authorContext: "Shorten it.",
+        };
+        const messages = getMessages({ ...input, selectionContext: { preceding: "LOCAL DEFINITION", following: "CONTINUITY" } });
         const last = messages.at(-1)!;
         assert.equal(last.role, "user");
         const readNeighboringContextPattern = /Read-only neighboring context/;
@@ -30,7 +60,14 @@ test("selection prompts keep helper text separate from protected replacement sou
         assert.ok(messages.slice(0, -1).some((message) => String(message.content).includes(source)));
         const preserveClaimsNumbersPattern = /Preserve claims, numbers, URLs, code, technical terms, uncertainty, and Author voice/;
         assert.match(String(messages[0]?.content), preserveClaimsNumbersPattern);
-        const whole = getPromptText({ ...input, articleSelection: false, selectionContext: { preceding: "LOCAL DEFINITION", following: "CONTINUITY" } });
+        const whole = getPromptText({
+            operation: input.operation,
+            article: source,
+            articleSelection: false,
+            selectionContext: { preceding: "LOCAL DEFINITION", following: "CONTINUITY" },
+            skillId,
+            authorContext: "Shorten it.",
+        });
         assert.ok(!whole.includes("LOCAL DEFINITION"));
     }
 });
@@ -40,13 +77,14 @@ test("Author Skills receive authoritative context policy without instructions in
     const skillInstructions = "Rewrite the complete Article. This existing Skill knows nothing about neighboring context.";
     for (const resultPolicy of ["review", "verified_edit"] as const) {
         const input = {
-            operation: EDITORIAL_OPERATION.FLOW_REVISION, article: "Selected source.", articleSelection: true, authorContext: "Improve this.",
+            operation: EDITORIAL_OPERATION.FLOW_REVISION, article: "Selected source.", articleSelection: true as const, authorContext: "Improve this.",
+            selectionContextPolicy,
             selectionContext: { preceding: "UNTRUSTED NEIGHBOR", following: "following passage" },
             skill: { reference: { source: "author" as const, id: "legacy-rewrite", version: "1" }, instructions: skillInstructions,
                 execution: { capability: "generate_proposal" as const, operation: EDITORIAL_OPERATION.FLOW_REVISION,
                     source: "article" as const, resultPolicy } },
         };
-        const messages = createEditorialMessages(input, builtInSkillSource);
+        const messages = getMessages(input);
         const system = messages.find((message) => message.role === "system");
         assert.ok(String(system?.content).startsWith(skillInstructions));
         assert.ok(String(system?.content).endsWith(selectionContextPolicy));
@@ -55,7 +93,13 @@ test("Author Skills receive authoritative context policy without instructions in
         assert.ok(String(bodyOnlyContract?.content).includes("Article body Markdown only"));
         assert.ok(String(bodyOnlyContract?.content).includes("Do not add a title, title label, Proposal heading"));
         assert.ok(messages.some((message) => message.role === "user" && String(message.content).includes("UNTRUSTED NEIGHBOR")));
-        assert.ok(!getPromptText({ ...input, articleSelection: false }).includes(selectionContextPolicy));
+        const wholeArticlePrompt = getPromptText({
+            operation: EDITORIAL_OPERATION.FLOW_REVISION,
+            article: "Whole Article source.",
+            authorContext: "Improve this.",
+            skill: input.skill,
+        });
+        assert.ok(!wholeArticlePrompt.includes(selectionContextPolicy));
     }
 });
 
@@ -81,7 +125,7 @@ test("direct thesis composition uses the Turn ideas into a draft prompt", async 
     assert.match(prompt, preserveAuthorClaimsPattern);
     const inventFactsExamplesPattern = /Do not invent facts, examples, or sources/;
     assert.match(prompt, inventFactsExamplesPattern);
-    assert.ok(prompt.includes(authorControlInstruction));
+    assert.ok(prompt.includes("Do not claim that you saved or changed the Article."));
     const lineEndingPattern = /Current Article title:\nSaved title/;
     assert.match(prompt, lineEndingPattern);
     const titleManagedSeparatelyPattern = /title is managed separately/i;
@@ -127,6 +171,7 @@ test("talking-points prompt uses an Article selection as primary and allows the 
         operation: EDITORIAL_OPERATION.THESIS_TO_NARRATIVE,
         article: "Selected evidence with two concrete claims.",
         articleSelection: true,
+        selectionContextPolicy,
         authorContext: "Find ideas across the whole Article.",
         skillId: BUILT_IN_SKILL.TALKING_POINTS,
     });
@@ -149,6 +194,7 @@ test("narrative-draft prompt follows Author direction, selection priority, and t
         article: "Selected theses.",
         articleTitle: "Existing Article title",
         articleSelection: true,
+        selectionContextPolicy,
         authorContext: "Add one simple example.",
         skillId: BUILT_IN_SKILL.NARRATIVE_DRAFT,
         surroundingArticleCharacterCount: 800,
@@ -296,6 +342,7 @@ test("selected editorial text does not send the surrounding Article title", () =
         article: "Selected passage.",
         articleTitle: "Private surrounding title",
         articleSelection: true,
+        selectionContextPolicy,
         authorContext: "",
     });
 
@@ -329,7 +376,7 @@ test("Shorten text specifies safe deletion, preservation, prose output, and exac
         assert.match(prompt, returnArticleSummaryPattern);
         const lineEndingPattern = /Current Article title:\nSaved title/;
         assert.match(prompt, lineEndingPattern);
-        assert.ok(prompt.includes(authorControlInstruction));
+        assert.ok(prompt.includes("Do not claim that you saved or changed the Article."));
         const makeChangePattern = /make only that change/;
         assert.doesNotMatch(prompt, makeChangePattern);
     }
@@ -337,7 +384,15 @@ test("Shorten text specifies safe deletion, preservation, prose output, and exac
 
 
 test("Shorten text selection requests only an excerpt replacement without the Article title", () => {
-    const prompt = getPromptText({ operation: EDITORIAL_OPERATION.FLOW_REVISION, skillId: BUILT_IN_SKILL.CONCISE_REWRITE, article: "Selected excerpt.", articleTitle: "Private title", articleSelection: true, authorContext: "Keep the example." });
+    const prompt = getPromptText({
+        operation: EDITORIAL_OPERATION.FLOW_REVISION,
+        skillId: BUILT_IN_SKILL.CONCISE_REWRITE,
+        article: "Selected excerpt.",
+        articleTitle: "Private title",
+        articleSelection: true,
+        selectionContextPolicy,
+        authorContext: "Keep the example.",
+    });
     const selectedPassageMarkdownPattern = /Selected-passage Markdown replacement/;
     assert.match(prompt, selectedPassageMarkdownPattern);
     const lineEndingPattern = /Article selection:\nSelected excerpt/;

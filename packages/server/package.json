@@ -8,7 +8,7 @@
     },
     "scripts": {
         "dev": "tsx watch src/index.ts",
-        "build": "tsc -b && node ../../scripts/copy-skill-assets.mjs src/application/assistant/skills/built-in dist/application/assistant/skills/built-in",
+        "build": "tsc -b && node ../../scripts/copy-skill-assets.mjs src/application/assistant/skills/built-in dist/application/assistant/skills/built-in && node ../../scripts/copy-skill-assets.mjs src/application/assistant/instructions dist/application/assistant/instructions",
         "test": "tsx --test src/**/*.test.ts"
     },
     "dependencies": {

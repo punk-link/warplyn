@@ -5,7 +5,10 @@ import type { EditorialEngine } from "../application/editorial/engine/editorial-
 import { MockLanguageModelV3 } from "ai/test";
 import type { LanguageModelV3StreamPart } from "@ai-sdk/provider";
 import { AiSdkEditorialEngine } from "../infrastructure/editorial/engines/ai-sdk-editorial-engine.js";
-import { selectionContextPolicy } from "../application/editorial/selection-context-policy.js";
+import { AssistantInstructionSource } from "../infrastructure/instructions/assistant-instruction-source.js";
+
+
+const selectionContextPolicy = new AssistantInstructionSource().render("assistant.selection-context-policy", {}).text;
 
 
 test("invalid or stale selections fail before an engine can receive neighboring context", async () => {

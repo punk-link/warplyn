@@ -54,7 +54,7 @@
       "status": "implemented",
       "owners": [
         "packages/server/src/application/editorial/selection-context.ts",
-        "packages/server/src/application/editorial/selection-context-policy.ts",
+        "packages/server/src/application/assistant/instructions/selection-context-policy.md",
         "packages/server/src/application/assistant/assistant-engine-request.ts",
         "packages/server/src/application/assistant/capabilities/assistant-capability-loop.ts",
         "packages/web/src/workspace/components/assistant/AssistantComposer.tsx"
