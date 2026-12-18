@@ -48,12 +48,31 @@ async function checkInstructionAssets() {
         assertValidAssets("packaged Electron", packagedSource);
         assert.deepEqual(packagedSource.getVersionHashes(), source.getVersionHashes(), "Packaged Electron instructions differ from source assets.");
         assert.deepEqual(getCompositionHashes(packagedSource), getCompositionHashes(source), "Packaged Electron compositions differ from source compositions.");
+        assertMissingPackagedGuidanceIsDetected(sourceRoot, resourcesPath, appPath);
 
         const assetCount = Object.keys(source.getVersionHashes()).length;
         console.log(`Assistant instructions checked: ${assetCount} assets; source, built server, and packaged Electron paths match.`);
     } finally {
         rmSync(resourcesPath, { recursive: true, force: true });
     }
+}
+
+
+function assertMissingPackagedGuidanceIsDetected(sourceRoot, resourcesPath, appPath) {
+    const incompleteResourcesPath = resolve(resourcesPath, "incomplete-package");
+    const incompleteInstructionsRoot = resolve(incompleteResourcesPath, "instructions");
+    cpSync(sourceRoot, incompleteInstructionsRoot, { recursive: true });
+    rmSync(resolve(incompleteInstructionsRoot, "editorial", "translation-policy.md"));
+
+    const incompleteRoot = getAssistantInstructionRoot({ packaged: true, appPath, resourcesPath: incompleteResourcesPath });
+    const incompleteSource = withInstructionRoot(incompleteRoot, () => new AssistantInstructionSource());
+    assert.ok(incompleteSource.validate().includes("editorial.translation-policy: missing_asset"),
+        "Packaged instruction validation must identify missing translation guidance.");
+    assert.throws(() => incompleteSource.render("editorial.translation-policy", {}), {
+        name: "AssistantInstructionError",
+        code: "missing_asset",
+        message: "assistant_instruction_unavailable",
+    });
 }
 
 

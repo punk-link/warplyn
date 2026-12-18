@@ -13,6 +13,7 @@ import type { FactCheckResearch } from "../models/fact-check-research.js";
 import type { FactCheckFindingDraft } from "../models/fact-check-finding-draft.js";
 import type { FactCheckProvider } from "../models/fact-check-provider.js";
 import { claimSchema, findingSchema } from "../models/fact-check-schemas.js";
+import { AssistantInstructionSource } from "../../instructions/assistant-instruction-source.js";
 
 
 interface OpenAIFactCheckProviderOptions {
@@ -22,22 +23,40 @@ interface OpenAIFactCheckProviderOptions {
 }
 
 
-export function createOpenAIFactCheckProvider({ client, model, providerOptions }: OpenAIFactCheckProviderOptions): FactCheckProvider {
+export function createOpenAIFactCheckProvider(
+    { client, model, providerOptions }: OpenAIFactCheckProviderOptions,
+    instructionSource = new AssistantInstructionSource(),
+): FactCheckProvider {
     return {
         researchStage: "openai_web_research",
-        extractClaims: (article, instructions, signal, previousFindings) => extractClaims(article, instructions, signal, previousFindings ?? [], client, model, providerOptions),
-        researchClaims: (claims, instructions, signal) => researchClaims(claims, instructions, signal, client, model, providerOptions),
-        evaluateClaims: (research, instructions, signal) => evaluateClaims(research, instructions, signal, client, model, providerOptions),
+        extractClaims: (article, instructions, signal, previousFindings) => extractClaims(
+            article, instructions, signal, previousFindings ?? [], client, model, providerOptions, instructionSource,
+        ),
+        researchClaims: (claims, instructions, signal) => researchClaims(
+            claims, instructions, signal, client, model, providerOptions, instructionSource,
+        ),
+        evaluateClaims: (research, instructions, signal) => evaluateClaims(
+            research, instructions, signal, client, model, providerOptions, instructionSource,
+        ),
     };
 }
 
 
-async function extractClaims(article: string, instructions: string, signal: AbortSignal, previousFindings: { claim: string }[], client: OpenAIFactCheckProviderOptions["client"], model: string, providerOptions: OpenAIFactCheckProviderOptions["providerOptions"]): Promise<{ responseId: string; claims: { claim: string }[] }> {
+async function extractClaims(
+    article: string,
+    instructions: string,
+    signal: AbortSignal,
+    previousFindings: { claim: string }[],
+    client: OpenAIFactCheckProviderOptions["client"],
+    model: string,
+    providerOptions: OpenAIFactCheckProviderOptions["providerOptions"],
+    instructionSource: AssistantInstructionSource,
+): Promise<{ responseId: string; claims: { claim: string }[] }> {
     const executor = new AiSdkStructuredModelExecutor(client.responses(model), providerOptions());
     const result = await executor.generate({
         signal,
         system: instructions,
-        prompt: createFactCheckClaimPrompt(article, previousFindings),
+        prompt: createFactCheckClaimPrompt(article, previousFindings, instructionSource),
         schema: z.object({ claims: z.array(claimSchema).max(12 + previousFindings.length) }),
     });
     if (!result.output || !isAcceptedFinish(result.finishReason))
@@ -47,7 +66,15 @@ async function extractClaims(article: string, instructions: string, signal: Abor
 }
 
 
-async function researchClaims(claims: { claim: string }[], instructions: string, signal: AbortSignal, client: OpenAIFactCheckProviderOptions["client"], model: string, providerOptions: OpenAIFactCheckProviderOptions["providerOptions"]): Promise<FactCheckResearch[]> {
+async function researchClaims(
+    claims: { claim: string }[],
+    instructions: string,
+    signal: AbortSignal,
+    client: OpenAIFactCheckProviderOptions["client"],
+    model: string,
+    providerOptions: OpenAIFactCheckProviderOptions["providerOptions"],
+    instructionSource: AssistantInstructionSource,
+): Promise<FactCheckResearch[]> {
     const research: FactCheckResearch[] = [];
     for (const { claim } of claims) {
         const executor = new AiSdkTextModelExecutor(client.responses(model), providerOptions(), {
@@ -57,7 +84,7 @@ async function researchClaims(claims: { claim: string }[], instructions: string,
         const result = await executor.generate({
             signal,
             system: instructions,
-            prompt: `Phase: web research\n\nClaim:\n${claim}`,
+            prompt: instructionSource.render("fact-check.openai-research-user", { claim }).text,
         });
 
         if (!isAcceptedFinish(result.finishReason))
@@ -70,12 +97,22 @@ async function researchClaims(claims: { claim: string }[], instructions: string,
 }
 
 
-async function evaluateClaims(research: FactCheckResearch[], instructions: string, signal: AbortSignal, client: OpenAIFactCheckProviderOptions["client"], model: string, providerOptions: OpenAIFactCheckProviderOptions["providerOptions"]): Promise<{ responseId: string; findings: FactCheckFindingDraft[] }> {
+async function evaluateClaims(
+    research: FactCheckResearch[],
+    instructions: string,
+    signal: AbortSignal,
+    client: OpenAIFactCheckProviderOptions["client"],
+    model: string,
+    providerOptions: OpenAIFactCheckProviderOptions["providerOptions"],
+    instructionSource: AssistantInstructionSource,
+): Promise<{ responseId: string; findings: FactCheckFindingDraft[] }> {
     const executor = new AiSdkStructuredModelExecutor(client.responses(model), providerOptions());
     const result = await executor.generate({
         signal,
         system: instructions,
-        prompt: `Phase: evidence evaluation\n\nResearch evidence:\n${JSON.stringify(research)}`,
+        prompt: instructionSource.render("fact-check.openai-evidence-user", {
+            researchEvidence: JSON.stringify(research),
+        }).text,
         schema: z.object({ findings: z.array(findingSchema) }),
     });
     if (!result.output || !isAcceptedFinish(result.finishReason))

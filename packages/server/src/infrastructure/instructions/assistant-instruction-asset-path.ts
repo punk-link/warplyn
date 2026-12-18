@@ -2,5 +2,11 @@ import { isAbsolute } from "node:path";
 
 
 export function isSafeAssistantInstructionAssetName(value: string): boolean {
-    return !isAbsolute(value) && !value.includes("/") && !value.includes("\\") && value.endsWith(".md");
+    if (isAbsolute(value) || value.includes("\\") || !value.endsWith(".md"))
+        return false;
+
+    const segments = value.split("/");
+    return segments.every((segment, index) => segment.length > 0 &&
+        segment !== "." && segment !== ".." &&
+        (index < segments.length - 1 || segment.endsWith(".md")));
 }

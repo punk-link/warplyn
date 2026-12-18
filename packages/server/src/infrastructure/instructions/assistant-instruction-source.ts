@@ -14,6 +14,7 @@ import {
     type AssistantInstructionId,
     type AssistantInstructionVariables,
 } from "../../application/assistant/instructions/assistant-instruction-registry.js";
+import type { EditorialInstructionRenderer } from "../../application/editorial/contracts/editorial-instruction-renderer.js";
 import { AssistantInstructionError } from "./assistant-instruction-error.js";
 import { isSafeAssistantInstructionAssetName } from "./assistant-instruction-asset-path.js";
 import { validateAssistantInstructionAssets } from "./assistant-instruction-validation.js";
@@ -25,7 +26,7 @@ const windowsLineBreakPattern = /\r\n/g;
 const currentAssetSchemaVersion = 1;
 
 
-export class AssistantInstructionSource {
+export class AssistantInstructionSource implements EditorialInstructionRenderer {
     private readonly root: string;
 
 
@@ -59,6 +60,7 @@ export class AssistantInstructionSource {
     renderComposition(input: AssistantInstructionCompositionInput): { text: string; versionHash: string } {
         const context = getCompositionRenderContext(input);
         const composition = assistantInstructionCompositions[input.name];
+        const separator = "separator" in composition ? composition.separator : "\n\n";
         const sections = composition.sections.flatMap((section) => {
             if ("when" in section && section.when && !context.conditions[section.when])
                 return [];
@@ -72,7 +74,7 @@ export class AssistantInstructionSource {
             return [this.render(section.id, variables as never).text];
         });
 
-        return { text: sections.join("\n\n"), versionHash: this.getCompositionVersionHash(input.name) };
+        return { text: sections.join(separator), versionHash: this.getCompositionVersionHash(input.name) };
     }
 
 
@@ -93,10 +95,18 @@ export class AssistantInstructionSource {
 
     getCompositionVersionHash(name: AssistantInstructionCompositionName): string {
         const composition = assistantInstructionCompositions[name];
+        const separator = "separator" in composition ? composition.separator : "\n\n";
         const sections = composition.sections.map((section) => section.kind === "asset"
             ? { ...section, versionHash: this.getVersionHash(section.id) }
             : section);
-        return hash(JSON.stringify({ schemaVersion: currentAssetSchemaVersion, name, version: composition.version, sections }));
+
+        return hash(JSON.stringify({
+            schemaVersion: currentAssetSchemaVersion,
+            name,
+            version: composition.version,
+            separator,
+            sections,
+        }));
     }
 
 
@@ -181,6 +191,10 @@ function getCompositionRenderContext(input: AssistantInstructionCompositionInput
             return { conditions: {}, assetVariables: {}, runtimeValues: {} };
         case "chatContext":
             return { conditions: { [input.kind]: true }, assetVariables: {}, runtimeValues: {} };
+        case "alternativeTitle":
+        case "alternativeOpening":
+        case "alternativeDiscussion":
+            return { conditions: {}, assetVariables: {}, runtimeValues: {} };
     }
 }
 
