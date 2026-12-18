@@ -10,9 +10,14 @@ import { createFactCheckClaimPrompt } from "./fact-check-claim-prompt.js";
 import type { FactCheckProvider } from "../models/fact-check-provider.js";
 import type { FactCheckResearch } from "../models/fact-check-research.js";
 import { claimSchema, findingSchema } from "../models/fact-check-schemas.js";
+import { AssistantInstructionSource } from "../../instructions/assistant-instruction-source.js";
 
 
-export function createSourcedFactCheckProvider(model: LanguageModel, research: FactCheckProvider["researchClaims"]): FactCheckProvider {
+export function createSourcedFactCheckProvider(
+    model: LanguageModel,
+    research: FactCheckProvider["researchClaims"],
+    instructionSource = new AssistantInstructionSource(),
+): FactCheckProvider {
     const executor = new AiSdkStructuredModelExecutor(model);
     return {
         researchStage: "web_research",
@@ -20,7 +25,7 @@ export function createSourcedFactCheckProvider(model: LanguageModel, research: F
             const result = await executor.generate({
                 signal,
                 system: instructions,
-                prompt: createFactCheckClaimPrompt(article, previousFindings),
+                prompt: createFactCheckClaimPrompt(article, previousFindings, instructionSource),
                 schema: z.object({ claims: z.array(claimSchema).max(12 + previousFindings.length) }),
             });
             if (!result.output || !isAcceptedFinish(result.finishReason))
@@ -33,7 +38,9 @@ export function createSourcedFactCheckProvider(model: LanguageModel, research: F
             const result = await executor.generate({
                 signal,
                 system: instructions,
-                prompt: `Phase: evidence evaluation. Cite only URLs present in the research evidence. If evidence is insufficient, classify as unverifiable.\n\nResearch evidence:\n${JSON.stringify(findings)}`,
+                prompt: instructionSource.render("fact-check.sourced-evidence-user", {
+                    researchEvidence: JSON.stringify(findings),
+                }).text,
                 schema: z.object({ findings: z.array(findingSchema) }),
             });
             if (!result.output || !isAcceptedFinish(result.finishReason))

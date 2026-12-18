@@ -8,6 +8,7 @@ import { EditorialEngineError } from "../../../application/editorial/engine/edit
 import { isAcceptedFinish, type SupportingTextProviderOptions } from "./ai-sdk-provider.js";
 import type { StructuredModelExecutor } from "../../../application/model-execution/structured-model-executor.js";
 import { AiSdkStructuredModelExecutor } from "./model-execution/ai-sdk-structured-model-executor.js";
+import { AssistantInstructionSource } from "../../instructions/assistant-instruction-source.js";
 
 
 const summariesSchema = z.object({
@@ -22,7 +23,12 @@ export class AiSdkProposalSummaryGeneratorAdapter implements ProposalSummaryGene
     private readonly executor: StructuredModelExecutor;
 
 
-    constructor(model: LanguageModel, providerOptions: SupportingTextProviderOptions = undefined, executor?: StructuredModelExecutor) {
+    constructor(
+        model: LanguageModel,
+        providerOptions: SupportingTextProviderOptions = undefined,
+        executor?: StructuredModelExecutor,
+        private readonly instructionSource = new AssistantInstructionSource(),
+    ) {
         this.executor = executor ?? new AiSdkStructuredModelExecutor(model, providerOptions);
     }
 
@@ -31,14 +37,16 @@ export class AiSdkProposalSummaryGeneratorAdapter implements ProposalSummaryGene
         if (changes.length === 0)
             return [];
 
-        const instructions = "Summarize each proposed editorial change in one short, neutral sentence for the Author reviewing it. " +
-            `Write every summary in the interface locale ${interfaceLocale}, regardless of the Article language. ` +
-            "Describe only what changed and why it helps when that is evident. " +
-            "Do not endorse the change, invent facts, or repeat the full text. Preserve each changeId exactly.";
-
         const result = await this.executor.generate({
             signal,
-            prompt: `${instructions}\n\n${JSON.stringify(changes.map((change) => ({ changeId: change.id, original: change.baseLines.join("\n").slice(0, 6000), proposed: change.proposalLines.join("\n").slice(0, 6000) })))}`,
+            prompt: this.instructionSource.render("supporting.proposal-summary", {
+                interfaceLocale,
+                changes: JSON.stringify(changes.map((change) => ({
+                    changeId: change.id,
+                    original: change.baseLines.join("\n").slice(0, 6000),
+                    proposed: change.proposalLines.join("\n").slice(0, 6000),
+                }))),
+            }).text,
             schema: summariesSchema,
         });
 

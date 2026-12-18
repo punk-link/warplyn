@@ -5,15 +5,20 @@ import { createEditorialMessages } from "./create-editorial-messages.js";
 import { createEditorialMessages as createResolvedMessages } from "../../application/editorial/contracts/prompt.js";
 import { AssistantSkillCatalog, createSkillGuidance } from "../../application/skills/contracts/index.js";
 import { builtInSkillSource } from "../skills/built-in-skill-source.js";
+import { AssistantInstructionSource } from "./assistant-instruction-source.js";
 
 const input = { operation: EDITORIAL_OPERATION.FLOW_REVISION, article: "Synthetic text.", authorContext: "" };
+const instructionSource = new AssistantInstructionSource();
 
 test("Workspace defaults and explicit chat guidance produce identical Editorial messages", () => {
     const catalog = new AssistantSkillCatalog([builtInSkillSource]);
     const summary = catalog.discover().find((skill) => skill.reference.id === BUILT_IN_SKILL.FLOW_AND_CLARITY)!;
     const [primary] = catalog.load([summary.reference]);
     const skill = createSkillGuidance(primary);
-    assert.deepEqual(createEditorialMessages(input), createResolvedMessages({ ...input, skill }));
+    assert.deepEqual(
+        createEditorialMessages(input, builtInSkillSource, instructionSource),
+        createResolvedMessages({ ...input, skill }, instructionSource),
+    );
 });
 
 test("resolved primary and complementary guidance bypass catalog lookup and retain primary execution", () => {
@@ -36,5 +41,8 @@ test("resolved primary and complementary guidance bypass catalog lookup and reta
             throw new Error("Resolved guidance must not reload packages");
         },
     };
-    assert.deepEqual(createEditorialMessages({ ...input, skill }, inaccessible), createResolvedMessages({ ...input, skill }));
+    assert.deepEqual(
+        createEditorialMessages({ ...input, skill }, inaccessible, instructionSource),
+        createResolvedMessages({ ...input, skill }, instructionSource),
+    );
 });

@@ -26,6 +26,56 @@ The lint gate compares these registered sites and model-adapter packages with im
 `packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-structured-request-executor.ts#AiSdkStructuredRequestExecutor.generate:generateText[1]`
 <!-- model-call-sites:end -->
 
+### Registered instruction assets
+
+Every static model instruction is registered by ID and mapped to at least one synthetic request fixture. `instructions:test` checks that this mapping covers the registration exactly and references existing fixture groups.
+
+<!-- model-instruction-assets:start -->
+`assistant.routing` => `assistantRouting`
+`assistant.chat.selection-context` => `assistantChat`
+`assistant.chat.article-unread` => `assistantChat`
+`assistant.chat.no-article` => `assistantChat`
+`assistant.chat.reply` => `assistantChat`
+`assistant.action-intent` => `intent`
+`assistant.replacement-intent` => `intent`
+`assistant.selection-context-policy` => `assistantRouting, assistantChat, editorial`
+`editorial.output-contract` => `editorial`
+`editorial.output-selected-passage` => `editorial`
+`editorial.narrative-output-article` => `editorial`
+`editorial.replacement-output-article` => `editorial`
+`editorial.talking-points-user` => `editorial`
+`editorial.talking-points-author-guidance` => `editorial`
+`editorial.narrative-draft-user` => `editorial`
+`editorial.narrative-author-direction` => `editorial`
+`editorial.narrative-size-guidance` => `editorial`
+`editorial.narrative-selection-size-guidance` => `editorial`
+`editorial.article-title-context` => `editorial`
+`editorial.style-review-user` => `editorial`
+`editorial.translation-policy` => `editorial`
+`editorial.translation-typography-rules` => `editorial`
+`editorial.translation-global-rules` => `editorial`
+`editorial.translation-learned-traits` => `editorial`
+`editorial.translation-phrases-to-avoid` => `editorial`
+`editorial.translation-article-rules` => `editorial`
+`editorial.translation-user` => `editorial`
+`editorial.flow-revision-system` => `editorial`
+`editorial.flow-revision-user` => `editorial`
+`editorial.replacement-user` => `editorial`
+`fact-check.claim-extraction-user` => `factCheck`
+`fact-check.native-research-user` => `factCheck`
+`fact-check.openai-research-user` => `factCheck`
+`fact-check.sourced-evidence-user` => `factCheck`
+`fact-check.openai-evidence-user` => `factCheck`
+`fact-check.claim-matching-system` => `factCheck`
+`supporting.alternative-common` => `supporting`
+`supporting.alternative-title` => `supporting`
+`supporting.alternative-opening` => `supporting`
+`supporting.alternative-discussion` => `supporting`
+`supporting.generated-title` => `supporting`
+`supporting.revision-description` => `supporting`
+`supporting.proposal-summary` => `supporting`
+<!-- model-instruction-assets:end -->
+
 ### Model invocation fixture coverage
 
 Each production call site maps to one or more nonempty arrays in the generated request fixture. The lint gate rejects missing and stale mappings or paths without captured requests; the fixture test regenerates requests through production builders and compares them with the checked-in snapshot.

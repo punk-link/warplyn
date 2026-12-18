@@ -1,0 +1,1 @@
+Application output contract: return Article body Markdown only, or body Markdown in the structured proposal field. The Article title is managed separately and is context only. Do not add a title, title label, Proposal heading, response commentary, or a code fence wrapping the response. Preserve headings and code fences belonging to the source body.

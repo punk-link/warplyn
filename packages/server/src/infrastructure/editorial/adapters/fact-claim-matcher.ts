@@ -6,17 +6,19 @@ import { EditorialEngineError } from "../../../application/editorial/engine/edit
 import { isAcceptedFinish } from "./ai-sdk-provider.js";
 import { AiSdkStructuredModelExecutor } from "./model-execution/ai-sdk-structured-model-executor.js";
 import type { FactCheckProvider } from "../models/fact-check-provider.js";
+import { AssistantInstructionSource } from "../../instructions/assistant-instruction-source.js";
 
 
 /** A match is reused only when the model confirms every material qualifier remains unchanged. */
-export function createFactClaimMatcher(model: LanguageModel): NonNullable<FactCheckProvider["matchClaims"]> {
+export function createFactClaimMatcher(
+    model: LanguageModel,
+    instructionSource = new AssistantInstructionSource(),
+): NonNullable<FactCheckProvider["matchClaims"]> {
     const executor = new AiSdkStructuredModelExecutor(model);
     return async (claims, candidates, signal) => {
         const result = await executor.generate({
             signal,
-            system: ("Compare factual claims for identity after editing. Match only when they assert the same fact with the same entities, quantities, dates, " +
-                "scope, certainty, and negation. Wording and sentence structure may change. Omit uncertain or materially changed claims. Each candidate may " +
-                "match at most once. Do not research or infer truth."),
+            system: instructionSource.render("fact-check.claim-matching-system", {}).text,
             prompt: JSON.stringify({ claims: claims.map((claim, claimIndex) => ({ claimIndex, claim })), candidates }),
             schema: z.object({ matches: z.array(z.object({ claimIndex: z.number().int().nonnegative(), factId: z.string() })) }),
         });

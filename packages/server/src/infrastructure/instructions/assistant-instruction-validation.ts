@@ -1,4 +1,5 @@
 import { readdirSync } from "node:fs";
+import { resolve } from "node:path";
 
 import { EDITORIAL_CAPABILITY } from "../../application/assistant/capabilities/editorial-capability-id.js";
 import {
@@ -39,12 +40,23 @@ type RegisteredInstruction = typeof assistantInstructionRegistry[number];
 export function validateAssistantInstructionAssets(context: InstructionValidationContext): string[] {
     let files: string[];
     try {
-        files = readdirSync(context.root).filter((file) => file.endsWith(".md")).sort();
+        files = listMarkdownAssets(context.root).sort();
     } catch {
         return ["assistant instruction assets: missing_directory"];
     }
 
     return [...validateRegisteredAssets(files, context), ...validateRegisteredCompositions(context)];
+}
+
+
+function listMarkdownAssets(directory: string, prefix = ""): string[] {
+    return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+        const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name;
+        if (entry.isDirectory())
+            return listMarkdownAssets(resolve(directory, entry.name), relativePath);
+
+        return entry.isFile() && entry.name.endsWith(".md") ? [relativePath] : [];
+    });
 }
 
 

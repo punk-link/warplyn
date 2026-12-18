@@ -102,7 +102,7 @@ export class AiSdkEditorialEngine implements EditorialEngine {
                 ...(request.articleSelection
                     ? { articleSelection: true, selectionContextPolicy: this.getSelectionContextPolicy() }
                     : { articleSelection: false }),
-            });
+            }, undefined, this.instructionSource);
 
             yield* this.streamProposal(modelMessage, signal, request.previousResponseId);
         } catch (error) {
@@ -209,7 +209,7 @@ export class AiSdkEditorialEngine implements EditorialEngine {
                     ...(request.articleSelection
                         ? { articleSelection: true, selectionContextPolicy: this.getSelectionContextPolicy() }
                         : { articleSelection: false }),
-                }),
+                }, undefined, this.instructionSource),
                 signal,
                 previousResponseId: request.previousResponseId,
             }),
@@ -245,7 +245,7 @@ export class AiSdkEditorialEngine implements EditorialEngine {
             styleProfile: request.styleProfile,
             skill: request.skill,
             targetLanguage
-        });
+        }, undefined, this.instructionSource);
         const result = await new AiSdkStructuredRequestExecutor({
             ...this.createGenerationOptions({
                 messages: editorialMessage,

@@ -9,12 +9,14 @@ import { EDITORIAL_ENGINE_ERROR } from "../../../application/editorial/engine/ed
 import { EditorialEngineError } from "../../../application/editorial/engine/editorial-engine-error.js";
 import type { FactCheckProvider } from "../models/fact-check-provider.js";
 import { isAcceptedFinish } from "./ai-sdk-provider.js";
+import { AssistantInstructionSource } from "../../instructions/assistant-instruction-source.js";
 
 
 export function createNativeFactCheckResearch(
     provider: AiProvider,
     apiKey: string,
     model: LanguageModel,
+    instructionSource = new AssistantInstructionSource(),
 ): FactCheckProvider["researchClaims"] | undefined {
     if (provider === AI_PROVIDER.ANTHROPIC) {
         const tool = createAnthropic({ apiKey }).tools.webSearch_20250305({ maxUses: 3 });
@@ -22,7 +24,7 @@ export function createNativeFactCheckResearch(
         return (claims, instructions, signal) => researchClaims(claims, async (claim) => executor.generate({
             signal,
             system: instructions,
-            prompt: createResearchPrompt(claim),
+            prompt: createResearchPrompt(claim, instructionSource),
         }));
     }
 
@@ -32,7 +34,7 @@ export function createNativeFactCheckResearch(
         return (claims, instructions, signal) => researchClaims(claims, async (claim) => executor.generate({
             signal,
             system: instructions,
-            prompt: createResearchPrompt(claim),
+            prompt: createResearchPrompt(claim, instructionSource),
         }));
     }
 
@@ -42,7 +44,7 @@ export function createNativeFactCheckResearch(
         return (claims, instructions, signal) => researchClaims(claims, async (claim) => executor.generate({
             signal,
             system: instructions,
-            prompt: createResearchPrompt(claim),
+            prompt: createResearchPrompt(claim, instructionSource),
         }));
     }
 
@@ -50,8 +52,8 @@ export function createNativeFactCheckResearch(
 }
 
 
-function createResearchPrompt(claim: string): string {
-    return `Research this claim and identify dated sources:\n${claim}`;
+function createResearchPrompt(claim: string, instructionSource: AssistantInstructionSource): string {
+    return instructionSource.render("fact-check.native-research-user", { claim }).text;
 }
 
 

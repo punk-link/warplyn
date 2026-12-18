@@ -1,16 +1,15 @@
 import type { ModelMessage } from "../model-execution/model-message.js";
 import {
-    APPLICATION_ERROR,
     EDITORIAL_OPERATION,
-    typographyRuleId,
-    typographyRuleLabel,
     type EditorialOperation,
     type StyleProfile,
 } from "@skladno/shared";
 
-import { failure, success, type ApplicationResult } from "../errors/application-result.js";
+import { success, type ApplicationResult } from "../errors/application-result.js";
 import { unwrapApplicationResult } from "../errors/unwrap-application-result.js";
+import type { EditorialInstructionRenderer } from "./contracts/editorial-instruction-renderer.js";
 import type { EditorialSkillGuidance } from "./contracts/editorial-skill-guidance.js";
+import { EditorialStylePrompts } from "./editorial-style-prompts.js";
 import { formatSelectionContext, type SelectionContext } from "./selection-context.js";
 
 
@@ -52,24 +51,12 @@ function createAuthorGuidance(authorContext: string): string {
 }
 
 
-function formatStyleTraits(profile: StyleProfile): string {
-    return profile.traits
-        .map((trait) => `- ${trait.id}: ${trait.label} (${trait.evidence})`)
-        .join("\n");
-}
-
-
-function formatNumberedRules(rules: string, prefix: string): string {
-    return rules.split("\n").map((rule) => rule.trim()).filter(Boolean).map((rule, index) => `- ${prefix}-${index + 1}: ${rule}`).join("\n") || "None.";
-}
-
-
 export function isEditorialOperation(value: string): value is EditorialOperation {
     return Object.values(EDITORIAL_OPERATION).includes(value as EditorialOperation);
 }
 
 
-function createTalkingPointsPrompt(input: EditorialPromptInput): ModelMessage[] {
+function createTalkingPointsPrompt(input: EditorialPromptInput, instructions: EditorialInstructionRenderer): ModelMessage[] {
     const authorMessage = input.authorContext.trim();
     const source = input.articleSelection ? input.article.trim() : authorMessage || input.article.trim();
     let sourceLabel = "Article content";
@@ -79,8 +66,8 @@ function createTalkingPointsPrompt(input: EditorialPromptInput): ModelMessage[] 
     if (input.articleSelection)
         sourceLabel = "Article selection";
 
-    const guidance = input.articleSelection && authorMessage
-        ? `\n\nAuthor message (supplementary direction or material that may extend the selection):\n${authorMessage}`
+    const authorGuidance = input.articleSelection && authorMessage
+        ? `\n\n${instructions.render("editorial.talking-points-author-guidance", { authorMessage }).text}`
         : "";
 
     return [
@@ -90,31 +77,45 @@ function createTalkingPointsPrompt(input: EditorialPromptInput): ModelMessage[] 
         },
         {
             role: "user",
-            content: `${sourceLabel}:\n${source || "No source content was provided."}${guidance}`
+            content: instructions.render("editorial.talking-points-user", {
+                sourceLabel,
+                source: source || "No source content was provided.",
+                authorGuidance,
+            }).text,
         },
     ];
 }
 
 
-function createArticleTitleContext(input: EditorialPromptInput): string {
+function createArticleTitleContext(input: EditorialPromptInput, instructions: EditorialInstructionRenderer): string {
     if (input.articleSelection)
         return "";
 
-    return `Current Article title:\n${input.articleTitle ?? ""}\n\n`;
+    return `${instructions.render("editorial.article-title-context", { articleTitle: input.articleTitle ?? "" }).text}\n\n`;
 }
 
 
-function createNarrativeDraftPrompt(input: EditorialPromptInput): ModelMessage[] {
+function createNarrativeDraftPrompt(input: EditorialPromptInput, instructions: EditorialInstructionRenderer): ModelMessage[] {
     const authorMessage = input.authorContext.trim();
     const sourceLabel = input.articleSelection ? "Article selection" : "Article content";
-    const authorDirection = authorMessage ? `\n\nAuthor message (highest-priority direction and supplementary material):\n${authorMessage}` : "";
+    const authorDirection = authorMessage
+        ? `\n\n${instructions.render("editorial.narrative-author-direction", { authorMessage }).text}`
+        : "";
+    const selectionHint = input.articleSelection
+        ? instructions.render("editorial.narrative-selection-size-guidance", {
+            surroundingCharacterCount: String(input.surroundingArticleCharacterCount ?? 0),
+        }).text
+        : "";
     const lengthHint = input.targetArticleCharacterLimit
-        ? `\n\nAdvisory target for the resulting complete Article: about ${input.targetArticleCharacterLimit} characters. This is a composition hint, not a hard limit on your response.${input.articleSelection ? ` The unchanged surrounding Article currently contains ${input.surroundingArticleCharacterCount ?? 0} characters; size this replacement with the complete Article in mind.` : ""}`
+        ? `\n\n${instructions.render("editorial.narrative-size-guidance", {
+            targetCharacterLimit: String(input.targetArticleCharacterLimit),
+            selectionHint,
+        }).text}`
         : "";
     const outputFormat = input.articleSelection
-        ? "Selected-passage Markdown replacement."
-        : "Full Article Markdown proposal.";
-    const titleContext = createArticleTitleContext(input);
+        ? instructions.render("editorial.output-selected-passage", {}).text
+        : instructions.render("editorial.narrative-output-article", {}).text;
+    const titleContext = createArticleTitleContext(input, instructions);
 
     return [
         {
@@ -123,130 +124,80 @@ function createNarrativeDraftPrompt(input: EditorialPromptInput): ModelMessage[]
         },
         {
             role: "user",
-            content: `Output format:\n${outputFormat}\n\n${titleContext}${sourceLabel}:\n${input.article.trim() || "No Article content was provided."}${authorDirection}${lengthHint}`
+            content: instructions.render("editorial.narrative-draft-user", {
+                outputFormat,
+                titleContext,
+                sourceLabel,
+                article: input.article.trim() || "No Article content was provided.",
+                authorDirection,
+                lengthHint,
+            }).text,
         },
     ];
 }
 
 
-function createStyleReviewPrompt(input: EditorialPromptInput): ApplicationResult<ModelMessage[]> {
-    if (!input.styleProfile)
-        return failure(APPLICATION_ERROR.STYLE_CORPUS_REQUIRED);
-
-    return success([
-        {
-            role: "system",
-            content: getSkillInstructions(input),
-        },
-        {
-            role: "user",
-            content:
-                `${createArticleTitleContext(input)}Current article:\n${input.article}\n\n` +
-                `Corpus confidence: ${input.styleProfile.confidence} (${input.styleProfile.corpusItemCount} item(s), ` +
-                `${input.styleProfile.characterCount} characters).\n\n` +
-                `Typography language: ${input.styleProfile.rules.typographyCapture?.language ?? "Unspecified"}.\n` +
-                "Use only supplied typography conventions; do not default to English for an unspecified language.\n\n" +
-                `Supplied corpus traits:\n${formatStyleTraits(input.styleProfile)}\n\nGlobal rules:\n` +
-                `${formatNumberedRules(input.styleProfile.rules.manual, "global-rule")}\n\n` +
-                `Contextual typography rules:\n${input.styleProfile.rules.typography
-                    .filter((rule) => rule.definition.kind === "contextual")
-                    .map((rule) => `${typographyRuleId(rule)}: ${typographyRuleLabel(rule)}`)
-                    .join("\n") || "None"
-                }\n` +
-                "Mechanical typography is checked locally after your Proposal. Preserve numbers, code, URLs, and quoted words. " +
-                "If guidance conflicts, leave disputed text unchanged and explain which supplied rules need clarification in a Finding.\n\n" +
-                `This Article rules:\n${formatNumberedRules(input.articleStyleRules ?? "", "article-rule")}\n\n` +
-                `Author guidance:\n${createAuthorGuidance(input.authorContext)}`,
-        },
-    ]);
-}
-
-
-function createTranslationStyleSections(input: EditorialPromptInput): string[] {
-    const typography = input.styleProfile?.rules.typography
-        .filter((rule) => rule.definition.kind === "contextual")
-        .map((rule) => `${typographyRuleId(rule)}: ${typographyRuleLabel(rule)}`).join("\n");
-    const sections: string[] = [];
-    if (typography)
-        sections.push(`Supplied typography rules (use only if applicable to target language):\n${typography}`);
-
-    if (input.styleProfile)
-        sections.push(
-            `Global rules:\n${formatNumberedRules(input.styleProfile.rules.manual, "global-rule")}`,
-            `Learned traits (confidence: ${input.styleProfile.confidence}):\n${formatStyleTraits(input.styleProfile)}`,
-            `Phrases to avoid when applicable to target language:\n${input.styleProfile.phrasesToAvoid.join("\n")}`,
-        );
-
-    sections.push(`Article rules:\n${formatNumberedRules(input.articleStyleRules ?? "", "article-rule")}`);
-    return sections;
-}
-
-
-function createTranslationInstructions(input: EditorialPromptInput): string {
-    const preservation = "Preserve meaning, claims, numbers, URLs, code, technical terms, and Author voice.";
-    const precedence = "For conflicting style guidance, current translation instructions take precedence over Article rules, " +
-        "then global rules, then learned traits.";
-    const languageApplicability = "Apply language-specific rules only when applicable to the target language. " +
-        "Do not impose source-language typography on the translation. Respect target-language vocabulary, " +
-        "sentence complexity, tone, and proficiency preferences.";
-    const traitConfidence = "Low-confidence learned traits are tentative. ";
-    const policy = [preservation, precedence, languageApplicability, traitConfidence].join(" ");
-    return [getSkillInstructions(input), policy, ...createTranslationStyleSections(input)].join("\n\n");
-}
-
-
-function createTranslationPrompt(input: EditorialPromptInput): ApplicationResult<ModelMessage[]> {
-    if (!input.targetLanguage?.trim())
-        return failure(APPLICATION_ERROR.TARGET_LANGUAGE_REQUIRED);
-
-    return success([
-        {
-            role: "system",
-            content: createTranslationInstructions(input)
-        },
-        {
-            role: "user",
-            content: `Target language:\n${input.targetLanguage.trim()}\n\nCurrent Article title:\n${input.articleTitle ?? ""}\n\nCurrent article:\n${input.article}\n\nAuthor guidance:\n${createAuthorGuidance(input.authorContext)}`
-        },
-    ]);
-}
-
-
-function createFlowRevisionPrompt(input: EditorialPromptInput): ModelMessage[] {
+function createFlowRevisionPrompt(input: EditorialPromptInput, instructions: EditorialInstructionRenderer): ModelMessage[] {
     const sourceLabel = input.articleSelection ? "Article selection" : "Current article";
     return [
         {
             role: "system",
-            content: `${getSkillInstructions(input)}\n\nWhen Author guidance requests a specific textual change, make only that change. Preserve all other wording, punctuation, and formatting exactly.`
+            content: instructions.render("editorial.flow-revision-system", {
+                skillInstructions: getSkillInstructions(input),
+            }).text,
         },
         {
             role: "user",
-            content: `${createArticleTitleContext(input)}${sourceLabel}:\n${input.article}\n\nAuthor guidance:\n${createAuthorGuidance(input.authorContext)}`
+            content: instructions.render("editorial.flow-revision-user", {
+                articleTitleContext: createArticleTitleContext(input, instructions),
+                sourceLabel,
+                article: input.article,
+                authorGuidance: createAuthorGuidance(input.authorContext),
+            }).text,
         },
     ];
 }
 
 
-function createReplacementPrompt(input: EditorialPromptInput): ModelMessage[] {
+function createReplacementPrompt(input: EditorialPromptInput, instructions: EditorialInstructionRenderer): ModelMessage[] {
     const sourceLabel = input.articleSelection ? "Article selection" : "Current article";
-    const outputFormat = input.articleSelection ? "Selected-passage Markdown replacement." : "Full Article body Markdown proposal.";
+    const outputFormat = input.articleSelection
+        ? instructions.render("editorial.output-selected-passage", {}).text
+        : instructions.render("editorial.replacement-output-article", {}).text;
     return [
         { role: "system", content: getSkillInstructions(input) },
-        { role: "user", content: `Output format:\n${outputFormat}\n\n${createArticleTitleContext(input)}${sourceLabel}:\n${input.article}\n\nAuthor guidance:\n${createAuthorGuidance(input.authorContext)}` },
+        {
+            role: "user",
+            content: instructions.render("editorial.replacement-user", {
+                outputFormat,
+                articleTitleContext: createArticleTitleContext(input, instructions),
+                sourceLabel,
+                article: input.article,
+                authorGuidance: createAuthorGuidance(input.authorContext),
+            }).text,
+        },
     ];
 }
 
 
-export function createEditorialMessages(input: EditorialPromptInput): ModelMessage[] {
+function createStylePrompts(input: EditorialPromptInput, instructions: EditorialInstructionRenderer): EditorialStylePrompts {
+    return new EditorialStylePrompts(
+        input,
+        instructions,
+        createArticleTitleContext(input, instructions),
+        createAuthorGuidance(input.authorContext),
+    );
+}
+
+
+export function createEditorialMessages(input: EditorialPromptInput, instructions: EditorialInstructionRenderer): ModelMessage[] {
     assertValidSelectionContextPolicy(input);
 
-    const messages = unwrapApplicationResult(createSourceMessages(input));
+    const messages = unwrapApplicationResult(createSourceMessages(input, instructions));
     if (input.operation !== EDITORIAL_OPERATION.TRANSLATION && input.operation !== EDITORIAL_OPERATION.FACT_CHECK)
         messages.push({
             role: "system",
-            content: "Application output contract: return Article body Markdown only, or body Markdown in the structured proposal field. " +
-                "The Article title is managed separately and is context only. Do not add a title, title label, Proposal heading, " +
-                "response commentary, or a code fence wrapping the response. Preserve headings and code fences belonging to the source body.",
+            content: instructions.render("editorial.output-contract", {}).text,
         });
 
     if (input.articleSelection && input.selectionContext)
@@ -261,26 +212,28 @@ export function createEditorialMessages(input: EditorialPromptInput): ModelMessa
 }
 
 
-function createSourceMessages(input: EditorialPromptInput): ApplicationResult<ModelMessage[]> {
+function createSourceMessages(input: EditorialPromptInput, instructions: EditorialInstructionRenderer): ApplicationResult<ModelMessage[]> {
     const skill = input.skill;
     if (skill?.execution.capability === "generate_proposal") {
         if (skill.execution.source === "author_or_article")
-            return success(createTalkingPointsPrompt(input));
+            return success(createTalkingPointsPrompt(input, instructions));
 
         if (skill.execution.operation === "thesis_to_narrative")
-            return success(createNarrativeDraftPrompt(input));
+            return success(createNarrativeDraftPrompt(input, instructions));
 
-        return success(skill.execution.resultPolicy === "verified_edit" ? createFlowRevisionPrompt(input) : createReplacementPrompt(input));
+        return success(skill.execution.resultPolicy === "verified_edit"
+            ? createFlowRevisionPrompt(input, instructions)
+            : createReplacementPrompt(input, instructions));
     }
 
     if (input.operation === EDITORIAL_OPERATION.THESIS_TO_NARRATIVE)
-        return success(createNarrativeDraftPrompt(input));
+        return success(createNarrativeDraftPrompt(input, instructions));
 
     if (input.operation === EDITORIAL_OPERATION.STYLE_REVIEW)
-        return createStyleReviewPrompt(input);
+        return createStylePrompts(input, instructions).createStyleReviewPrompt();
 
     if (input.operation === EDITORIAL_OPERATION.TRANSLATION)
-        return createTranslationPrompt(input);
+        return createStylePrompts(input, instructions).createTranslationPrompt();
 
-    return success(createFlowRevisionPrompt(input));
+    return success(createFlowRevisionPrompt(input, instructions));
 }

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -7,6 +7,8 @@ import { MockLanguageModelV3 } from "ai/test";
 
 import { AssistantInstructionError } from "./assistant-instruction-error.js";
 import { AssistantInstructionSource } from "./assistant-instruction-source.js";
+import { assistantInstructionRegistry } from "../../application/assistant/instructions/assistant-instruction-registry.js";
+import { editorialInstructionIds } from "../../application/editorial/contracts/editorial-instruction-renderer.js";
 import { AiSdkAssistantActionIntentVerifier } from "../editorial/adapters/ai-sdk-assistant-action-intent-verifier.js";
 import { AiSdkEditorialEngine } from "../editorial/engines/ai-sdk-editorial-engine.js";
 import { AI_PROVIDER } from "@skladno/shared";
@@ -19,6 +21,24 @@ const versionHashPattern = /^[0-9a-f]{64}$/;
 
 test("registered Assistant instruction assets validate from the source tree", () => {
     assert.deepEqual(source.validate(), []);
+});
+
+
+test("model-call inventory maps every registered asset to a captured fixture group", () => {
+    const inventory = readFileSync(new URL("../../../../../docs/development/guides/model-call-inventory.md", import.meta.url), "utf8");
+    const fixtureData = readFileSync(new URL("../../test-support/effective-model-call-instruction-fixtures.json", import.meta.url), "utf8");
+    const fixtureGroups = Object.keys(JSON.parse(fixtureData));
+    const mappings = getRegisteredInstructionMappings(inventory);
+    const registeredIds = assistantInstructionRegistry.map(({ id }) => id).sort();
+    const registeredEditorialIds = registeredIds.filter((id) => id.startsWith("editorial."));
+
+    assert.deepEqual(mappings.map(([id]) => id).sort(), registeredIds);
+    assert.deepEqual(registeredEditorialIds, [...editorialInstructionIds].sort());
+    assert.equal(new Set(mappings.map(([id]) => id)).size, mappings.length);
+    for (const [id, groups] of mappings) {
+        for (const group of groups.split(", "))
+            assert.ok(fixtureGroups.includes(group), `${id} references missing fixture group ${group}`);
+    }
 });
 
 
@@ -166,3 +186,16 @@ test("missing verifier guidance denies authorization before the model call", asy
         rmSync(root, { recursive: true, force: true });
     }
 });
+
+
+function getRegisteredInstructionMappings(inventory: string): [string, string][] {
+    const sectionStart = "<!-- model-instruction-assets:start -->";
+    const sectionEnd = "<!-- model-instruction-assets:end -->";
+    const instructionMappingPattern = /^`([^`]+)` => `([^`]+)`$/gmu;
+    const start = inventory.indexOf(sectionStart);
+    const end = inventory.indexOf(sectionEnd);
+    assert.ok(start >= 0 && end > start, "The model-call inventory must list registered instruction assets.");
+
+    const section = inventory.slice(start + sectionStart.length, end);
+    return [...section.matchAll(instructionMappingPattern)].map(([, id, groups]) => [id!, groups!]);
+}
