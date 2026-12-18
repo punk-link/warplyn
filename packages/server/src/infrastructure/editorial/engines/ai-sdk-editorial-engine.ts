@@ -1,4 +1,8 @@
-import { generateText, Output, streamText, type LanguageModel, type ModelMessage, type SystemModelMessage } from "ai";
+import { type LanguageModel } from "ai";
+import type { ModelMessage } from "../../../application/model-execution/model-message.js";
+import { prepareModelRequest } from "../adapters/model-execution/prepare-model-request.js";
+import { AiSdkStructuredRequestExecutor } from "../adapters/model-execution/ai-sdk-structured-request-executor.js";
+import { AiSdkModelStreamExecutor } from "../adapters/model-execution/ai-sdk-model-stream-executor.js";
 import { randomUUID } from "node:crypto";
 import { BUILT_IN_SKILL, EDITORIAL_OPERATION, type AiProvider, type TelemetryCaptureSource } from "@skladno/shared";
 
@@ -17,7 +21,7 @@ import { streamFactCheck } from "../workflows/fact-check-workflow.js";
 import type { FactCheckProvider } from "../models/fact-check-provider.js";
 import { getBoundedArticleContext } from "../models/editorial-context.js";
 import { formatSelectionContext } from "../../../application/editorial/selection-context.js";
-import { createAiSdkGenerationOptions, getContinuationToken, getEditorialProviderOptions, isAcceptedFinish, createProviderError } from "../adapters/ai-sdk-provider.js";
+import { getContinuationToken, isAcceptedFinish, createProviderError } from "../adapters/ai-sdk-provider.js";
 import { AiSdkAssistantExecutor } from "../adapters/ai-sdk-assistant-executor.js";
 import { mapStyleReview, styleReviewSchema, translationSchema } from "../models/ai-sdk-editorial-output.js";
 import { AssistantInstructionSource } from "../../instructions/assistant-instruction-source.js";
@@ -152,55 +156,34 @@ export class AiSdkEditorialEngine implements EditorialEngine {
 
 
     private createGenerationOptions({ messages, signal, previousResponseId }: { messages: ModelMessage[]; signal: AbortSignal; previousResponseId?: string }) {
-        const instructions: SystemModelMessage[] = [];
-        const promptMessages: ModelMessage[] = [];
-        for (const message of messages) {
-            if (message.role === "system")
-                instructions.push(message);
-            else
-                promptMessages.push(message);
-        }
-
-        return {
-            ...createAiSdkGenerationOptions({
-                model: this.options.languageModel,
-                telemetry: this.options.telemetry,
-                signal,
-                providerOptions: getEditorialProviderOptions({
-                    provider: this.options.provider,
-                    storeResponses: this.options.storeResponses,
-                    previousResponseId,
-                    reasoningEffort: this.options.reasoningEffort,
-                }),
-            }),
-            instructions,
-            messages: promptMessages,
-        };
+        return prepareModelRequest({ messages, signal, previousResponseId }, this.options);
     }
 
 
     private async *streamProposal(messages: ModelMessage[], signal: AbortSignal, previousResponseId?: string): AsyncIterable<EditorialEngineEvent> {
-        const result = streamText(this.createGenerationOptions({ messages, signal, previousResponseId }));
+        const executor = new AiSdkModelStreamExecutor(this.createGenerationOptions({ messages, signal, previousResponseId }),
+            (metadata) => getContinuationToken({ provider: this.options.provider, storeResponses: this.options.storeResponses, metadata }));
         let text = "";
         let finished = false;
+        let token: string | undefined;
 
-        for await (const part of result.stream) {
+        for await (const part of executor.stream(signal)) {
             switch (part.type) {
-                case "text-delta":
+                case "text":
                     text += part.text;
                     yield { type: EDITORIAL_ENGINE_EVENT.TEXT_DELTA, delta: part.text };
                     break;
-                case "error":
+                case "failed":
                     throw createProviderError(part.error, Boolean(previousResponseId));
-                case "finish":
+                case "finished":
                     finished ||= isAcceptedFinish(part.finishReason);
+                    token = part.continuation;
                     break;
-                case "abort":
+                case "aborted":
                     throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INCOMPLETE_STREAM, EDITORIAL_ENGINE_ERROR.INCOMPLETE_STREAM);
             }
         }
 
-        const token = getContinuationToken({ provider: this.options.provider, storeResponses: this.options.storeResponses, metadata: (await result.finalStep).providerMetadata });
         if (!finished || !text.trim())
             throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INCOMPLETE_STREAM, EDITORIAL_ENGINE_ERROR.INCOMPLETE_STREAM);
 
@@ -212,7 +195,7 @@ export class AiSdkEditorialEngine implements EditorialEngine {
         if (!request.styleProfile)
             throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
 
-        const result = await generateText({
+        const result = await new AiSdkStructuredRequestExecutor({
             ...this.createGenerationOptions({
                 messages: createEditorialMessages({
                     operation: request.operation,
@@ -230,13 +213,13 @@ export class AiSdkEditorialEngine implements EditorialEngine {
                 signal,
                 previousResponseId: request.previousResponseId,
             }),
-            output: Output.object({ schema: styleReviewSchema }),
-        });
+        }, (metadata) => getContinuationToken({ provider: this.options.provider, storeResponses: this.options.storeResponses, metadata }))
+            .generate(styleReviewSchema);
 
         if (!result.output || !isAcceptedFinish(result.finishReason))
             throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
 
-        const token = getContinuationToken({ provider: this.options.provider, storeResponses: this.options.storeResponses, metadata: result.providerMetadata });
+        const token = result.continuation;
         yield {
             type: EDITORIAL_ENGINE_EVENT.COMPLETED,
             responseId: randomUUID(),
@@ -263,13 +246,13 @@ export class AiSdkEditorialEngine implements EditorialEngine {
             skill: request.skill,
             targetLanguage
         });
-        const result = await generateText({
+        const result = await new AiSdkStructuredRequestExecutor({
             ...this.createGenerationOptions({
                 messages: editorialMessage,
                 signal,
             }),
-            output: Output.object({ schema: translationSchema(targetLanguage) }),
-        });
+        }, (metadata) => getContinuationToken({ provider: this.options.provider, storeResponses: this.options.storeResponses, metadata }))
+            .generate(translationSchema(targetLanguage));
 
         if (!result.output || !isAcceptedFinish(result.finishReason) || result.output.targetLanguage.trim() !== targetLanguage)
             throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
@@ -279,11 +262,7 @@ export class AiSdkEditorialEngine implements EditorialEngine {
         if (!text || title === undefined)
             throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
 
-        const token = getContinuationToken({
-            provider: this.options.provider,
-            storeResponses: this.options.storeResponses,
-            metadata: result.providerMetadata
-        });
+        const token = result.continuation;
 
         yield {
             type: EDITORIAL_ENGINE_EVENT.COMPLETED,

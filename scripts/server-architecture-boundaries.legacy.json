@@ -505,14 +505,6 @@
                            "removalIssue":  "https://github.com/punk-link/warplyn/issues/201",
                            "reason":  "Inject an application-owned or layer-neutral contract at composition."
                        },
-                       {
-                           "rule":  "server-provider-sdk-only-infrastructure",
-                           "from":  "packages/server/src/application/editorial/workflow-prompt.ts",
-                           "to":  "node_modules/ai/dist/index.js",
-                           "owner":  "Provider-neutral model execution",
-                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/188",
-                           "reason":  "Move SDK invocation behind the provider-neutral model adapter."
-                       },
                         {
                             "rule":  "server-editorial-no-assistant-imports",
                             "from":  "packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant.ts",

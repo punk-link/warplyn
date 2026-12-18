@@ -6,7 +6,8 @@ import type { SettingsStore } from "../../../application/settings/settings-store
 import type { ServerConfig } from "../../configuration/config.js";
 import { createEditorialEngine } from "./create-editorial-engine.js";
 import { AiSdkProposalSummaryGeneratorAdapter } from "../adapters/ai-sdk-proposal-summary-generator-adapter.js";
-import { AiSdkArticleTitleGeneratorAdapter } from "../adapters/ai-sdk-article-title-generator-adapter.js";
+import { ArticleTitleGenerator } from "../adapters/article-title-generator.js";
+import { AiSdkStructuredModelExecutor } from "../adapters/model-execution/ai-sdk-structured-model-executor.js";
 import { AiSdkRevisionDescriptionGeneratorAdapter } from "../adapters/ai-sdk-revision-description-generator-adapter.js";
 import { AiSdkAssistantActionIntentVerifier } from "../adapters/ai-sdk-assistant-action-intent-verifier.js";
 import type { CredentialStore } from "../../../application/settings/credential-store.js";
@@ -99,7 +100,10 @@ export class ConfiguredEditorialEngineResolver implements EditorialEngineResolve
         if (!configuration)
             return undefined;
 
-        return new AiSdkArticleTitleGeneratorAdapter(createProviderModel(configuration), getSupportingTextProviderOptions(configuration.provider, configuration.reasoningEffort));
+        const model = createProviderModel(configuration);
+        const options = getSupportingTextProviderOptions(configuration.provider, configuration.reasoningEffort);
+
+        return new ArticleTitleGenerator(new AiSdkStructuredModelExecutor(model, options));
     }
 
 

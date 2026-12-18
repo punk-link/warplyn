@@ -19,24 +19,11 @@ The lint gate compares these registered sites and model-adapter packages with im
 ### Registered model invocation sites
 
 <!-- model-call-sites:start -->
-`packages/server/src/infrastructure/editorial/adapters/ai-sdk-article-title-generator-adapter.ts#AiSdkArticleTitleGeneratorAdapter.alternatives:generateText[1]`
-`packages/server/src/infrastructure/editorial/adapters/ai-sdk-article-title-generator-adapter.ts#AiSdkArticleTitleGeneratorAdapter.generate:generateText[1]`
-`packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant-action-intent-verifier.ts#AiSdkAssistantActionIntentVerifier.generateAuthorization:generateText[1]`
 `packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant-executor.ts#AiSdkAssistantExecutor.stream:ToolLoopAgent.stream[1]`
-`packages/server/src/infrastructure/editorial/adapters/ai-sdk-proposal-summary-generator-adapter.ts#AiSdkProposalSummaryGeneratorAdapter.summarize:generateText[1]`
-`packages/server/src/infrastructure/editorial/adapters/ai-sdk-revision-description-generator-adapter.ts#AiSdkRevisionDescriptionGeneratorAdapter.generate:generateText[1]`
-`packages/server/src/infrastructure/editorial/adapters/fact-claim-matcher.ts#createFactClaimMatcher:generateText[1]`
-`packages/server/src/infrastructure/editorial/adapters/native-fact-check-research.ts#createNativeFactCheckResearch:generateText[1]`
-`packages/server/src/infrastructure/editorial/adapters/native-fact-check-research.ts#createNativeFactCheckResearch:generateText[2]`
-`packages/server/src/infrastructure/editorial/adapters/native-fact-check-research.ts#createNativeFactCheckResearch:generateText[3]`
-`packages/server/src/infrastructure/editorial/adapters/openai-fact-check-provider.ts#extractClaims:generateText[1]`
-`packages/server/src/infrastructure/editorial/adapters/openai-fact-check-provider.ts#researchClaims:generateText[1]`
-`packages/server/src/infrastructure/editorial/adapters/openai-fact-check-provider.ts#evaluateClaims:generateText[1]`
-`packages/server/src/infrastructure/editorial/adapters/sourced-fact-check-provider.ts#module.extractClaims:generateText[1]`
-`packages/server/src/infrastructure/editorial/adapters/sourced-fact-check-provider.ts#module.evaluateClaims:generateText[1]`
-`packages/server/src/infrastructure/editorial/engines/ai-sdk-editorial-engine.ts#AiSdkEditorialEngine.streamProposal:streamText[1]`
-`packages/server/src/infrastructure/editorial/engines/ai-sdk-editorial-engine.ts#AiSdkEditorialEngine.streamStyleReview:generateText[1]`
-`packages/server/src/infrastructure/editorial/engines/ai-sdk-editorial-engine.ts#AiSdkEditorialEngine.streamTranslation:generateText[1]`
+`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-structured-model-executor.ts#AiSdkStructuredModelExecutor.generate:generateText[1]`
+`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-text-model-executor.ts#AiSdkTextModelExecutor.generate:generateText[1]`
+`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-model-stream-executor.ts#AiSdkModelStreamExecutor.stream:streamText[1]`
+`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-structured-request-executor.ts#AiSdkStructuredRequestExecutor.generate:generateText[1]`
 <!-- model-call-sites:end -->
 
 ### Model invocation fixture coverage
@@ -44,27 +31,24 @@ The lint gate compares these registered sites and model-adapter packages with im
 Each production call site maps to one or more nonempty arrays in the generated request fixture. The lint gate rejects missing and stale mappings or paths without captured requests; the fixture test regenerates requests through production builders and compares them with the checked-in snapshot.
 
 <!-- model-call-fixtures:start -->
-`packages/server/src/infrastructure/editorial/adapters/ai-sdk-article-title-generator-adapter.ts#AiSdkArticleTitleGeneratorAdapter.alternatives:generateText[1] => supporting.alternatives`
-`packages/server/src/infrastructure/editorial/adapters/ai-sdk-article-title-generator-adapter.ts#AiSdkArticleTitleGeneratorAdapter.generate:generateText[1] => supporting.titleGeneration`
-`packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant-action-intent-verifier.ts#AiSdkAssistantActionIntentVerifier.generateAuthorization:generateText[1] => intent`
+`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-structured-model-executor.ts#AiSdkStructuredModelExecutor.generate:generateText[1] => supporting.alternatives`
+`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-structured-model-executor.ts#AiSdkStructuredModelExecutor.generate:generateText[1] => supporting.titleGeneration`
+`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-structured-model-executor.ts#AiSdkStructuredModelExecutor.generate:generateText[1] => intent`
 `packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant-executor.ts#AiSdkAssistantExecutor.stream:ToolLoopAgent.stream[1] => assistantCapabilityContracts.no-tool`
 `packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant-executor.ts#AiSdkAssistantExecutor.stream:ToolLoopAgent.stream[1] => assistantCapabilityContracts.discover-article`
 `packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant-executor.ts#AiSdkAssistantExecutor.stream:ToolLoopAgent.stream[1] => assistantCapabilityContracts.prepared-translations`
 `packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant-executor.ts#AiSdkAssistantExecutor.stream:ToolLoopAgent.stream[1] => assistantCapabilityContracts.selection-proposal`
-`packages/server/src/infrastructure/editorial/adapters/ai-sdk-proposal-summary-generator-adapter.ts#AiSdkProposalSummaryGeneratorAdapter.summarize:generateText[1] => supporting.proposalSummary`
-`packages/server/src/infrastructure/editorial/adapters/ai-sdk-revision-description-generator-adapter.ts#AiSdkRevisionDescriptionGeneratorAdapter.generate:generateText[1] => supporting.revisionDescription`
-`packages/server/src/infrastructure/editorial/adapters/fact-claim-matcher.ts#createFactClaimMatcher:generateText[1] => factCheck.sourcedProvider`
-`packages/server/src/infrastructure/editorial/adapters/native-fact-check-research.ts#createNativeFactCheckResearch:generateText[1] => factCheck.nativeProviderResearch.anthropic`
-`packages/server/src/infrastructure/editorial/adapters/native-fact-check-research.ts#createNativeFactCheckResearch:generateText[2] => factCheck.nativeProviderResearch.google`
-`packages/server/src/infrastructure/editorial/adapters/native-fact-check-research.ts#createNativeFactCheckResearch:generateText[3] => factCheck.nativeProviderResearch.xai`
-`packages/server/src/infrastructure/editorial/adapters/openai-fact-check-provider.ts#extractClaims:generateText[1] => factCheck.openAiProvider`
-`packages/server/src/infrastructure/editorial/adapters/openai-fact-check-provider.ts#researchClaims:generateText[1] => factCheck.openAiProvider`
-`packages/server/src/infrastructure/editorial/adapters/openai-fact-check-provider.ts#evaluateClaims:generateText[1] => factCheck.openAiProvider`
-`packages/server/src/infrastructure/editorial/adapters/sourced-fact-check-provider.ts#module.extractClaims:generateText[1] => factCheck.sourcedProvider`
-`packages/server/src/infrastructure/editorial/adapters/sourced-fact-check-provider.ts#module.evaluateClaims:generateText[1] => factCheck.sourcedProvider`
-`packages/server/src/infrastructure/editorial/engines/ai-sdk-editorial-engine.ts#AiSdkEditorialEngine.streamProposal:streamText[1] => editorial.proposalSelection`
-`packages/server/src/infrastructure/editorial/engines/ai-sdk-editorial-engine.ts#AiSdkEditorialEngine.streamStyleReview:generateText[1] => editorial.styleReview`
-`packages/server/src/infrastructure/editorial/engines/ai-sdk-editorial-engine.ts#AiSdkEditorialEngine.streamTranslation:generateText[1] => editorial.translationWithProfile`
+`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-structured-model-executor.ts#AiSdkStructuredModelExecutor.generate:generateText[1] => supporting.proposalSummary`
+`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-text-model-executor.ts#AiSdkTextModelExecutor.generate:generateText[1] => supporting.revisionDescription`
+`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-structured-model-executor.ts#AiSdkStructuredModelExecutor.generate:generateText[1] => factCheck.sourcedProvider`
+`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-text-model-executor.ts#AiSdkTextModelExecutor.generate:generateText[1] => factCheck.nativeProviderResearch.anthropic`
+`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-text-model-executor.ts#AiSdkTextModelExecutor.generate:generateText[1] => factCheck.nativeProviderResearch.google`
+`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-text-model-executor.ts#AiSdkTextModelExecutor.generate:generateText[1] => factCheck.nativeProviderResearch.xai`
+`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-structured-model-executor.ts#AiSdkStructuredModelExecutor.generate:generateText[1] => factCheck.openAiProvider`
+`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-text-model-executor.ts#AiSdkTextModelExecutor.generate:generateText[1] => factCheck.openAiProvider`
+`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-model-stream-executor.ts#AiSdkModelStreamExecutor.stream:streamText[1] => editorial.proposalSelection`
+`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-structured-request-executor.ts#AiSdkStructuredRequestExecutor.generate:generateText[1] => editorial.styleReview`
+`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-structured-request-executor.ts#AiSdkStructuredRequestExecutor.generate:generateText[1] => editorial.translationWithProfile`
 <!-- model-call-fixtures:end -->
 
 ## Shared request behavior
@@ -87,8 +71,8 @@ Timeouts and cancellation are caller-owned. Assistant streams use the configurab
 | Style review | Editorial; `AiSdkEditorialEngine.streamStyleReview` | Bounded Article, required style profile, Article rules, Author guidance and Skill instructions. No tools. Uses `getEditorialProviderOptions`. | `styleReviewSchema`, accepted finish reason, and trait IDs mapped against supplied profile and rules. | Editorial stream connection cancellation; no additional call deadline. |
 | Translation | Editorial; `AiSdkEditorialEngine.streamTranslation` | Bounded Article and title, target language, optional profile, Skill and Author guidance. Protected spans are represented in the request and restored after generation. No tools. Uses `getEditorialProviderOptions`. | `translationSchema(targetLanguage)`, accepted finish reason, exact target-language match, and protected-span restoration. | Editorial stream connection cancellation; no additional call deadline. |
 | Intent verification | Assistant; `adapters/ai-sdk-assistant-action-intent-verifier.ts` | Action verification includes current message, history, proposed capability and arguments. Replacement verification includes message, source, replacement and target. No tools. Uses `getSupportingTextProviderOptions`. | `{ authorized: boolean }`, accepted finish reason, and explicit `authorized === true`; false or invalid output stops the dependent action. | Inherits Assistant request deadline and cancellation signal. |
-| Alternative suggestions | Editorial metadata; `adapters/ai-sdk-article-title-generator-adapter.ts` | Title, opening paragraph, or discussion prompt; Article language and text, optional profile guidance and Author instructions. No tools. Uses `getSupportingTextProviderOptions`. | Three typed suggestions, accepted finish reason, and per-type character limits. | Article operation’s 30-second signal. |
-| Generated title | Editorial metadata; `adapters/ai-sdk-article-title-generator-adapter.ts` | Article language and up to 12,000 code points of text. No tools. Uses `getSupportingTextProviderOptions`. | `{ title, confident }`, accepted finish, confidence and nonempty title. | Background title generation’s 15-second signal and revision-cancellation signal. |
+| Alternative suggestions | Editorial metadata; `adapters/article-title-generator.ts` | Title, opening paragraph, or discussion prompt; Article language and text, optional profile guidance and Author instructions. No tools. Uses `getSupportingTextProviderOptions`. | Three typed suggestions, accepted finish reason, and per-type character limits. | Article operation’s 30-second signal. |
+| Generated title | Editorial metadata; `adapters/article-title-generator.ts` | Article language and up to 12,000 code points of text. No tools. Uses `getSupportingTextProviderOptions`. | `{ title, confident }`, accepted finish, confidence and nonempty title. | Background title generation’s 15-second signal and revision-cancellation signal. |
 | Revision description | Editorial metadata; `adapters/ai-sdk-revision-description-generator-adapter.ts` | Interface locale and changed sentence context from before/after text, each bounded to 12,000 characters. No tools. Uses `getSupportingTextProviderOptions`. | Accepted finish, punctuation and whitespace cleanup, nonempty result, 120-character cap. | Background description’s 15-second signal. |
 | Proposal summaries | Editorial metadata; `adapters/ai-sdk-proposal-summary-generator-adapter.ts` | Interface locale and each change’s original/proposed lines, bounded to 6,000 characters per side. Empty change lists skip the call. No tools. Uses `getSupportingTextProviderOptions`. | Structured summaries with bounded text; returned change IDs are filtered to the requested IDs. | Caller/connection cancellation; no additional fixed timeout. |
 | Fact Check claim extraction | Editorial Fact Check; `adapters/openai-fact-check-provider.ts` or `sourced-fact-check-provider.ts` | Article text, Fact Check Skill instructions and previously checked claims. No tools. OpenAI uses configured Responses storage/reasoning options; sourced providers use shared options. | Claim schema and a maximum of 12 new claims plus carried-forward findings; accepted finish reason. | Inherits the outer Assistant deadline or Editorial stream cancellation; stage timing is diagnostic only. |

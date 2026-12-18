@@ -1,13 +1,14 @@
 import { createAnthropic } from "@ai-sdk/anthropic";
 import { createGoogle } from "@ai-sdk/google";
 import { createXai } from "@ai-sdk/xai";
-import { generateText, type LanguageModel, type ToolSet } from "ai";
+import type { LanguageModel, ToolSet } from "ai";
+import { AiSdkTextModelExecutor } from "./model-execution/ai-sdk-text-model-executor.js";
 import { AI_PROVIDER, type AiProvider } from "@skladno/shared";
 
 import { EDITORIAL_ENGINE_ERROR } from "../../../application/editorial/engine/editorial-engine-errors.js";
 import { EditorialEngineError } from "../../../application/editorial/engine/editorial-engine-error.js";
 import type { FactCheckProvider } from "../models/fact-check-provider.js";
-import { createAiSdkGenerationOptions, isAcceptedFinish } from "./ai-sdk-provider.js";
+import { isAcceptedFinish } from "./ai-sdk-provider.js";
 
 
 export function createNativeFactCheckResearch(
@@ -17,31 +18,31 @@ export function createNativeFactCheckResearch(
 ): FactCheckProvider["researchClaims"] | undefined {
     if (provider === AI_PROVIDER.ANTHROPIC) {
         const tool = createAnthropic({ apiKey }).tools.webSearch_20250305({ maxUses: 3 });
-        return (claims, instructions, signal) => researchClaims(claims, async (claim) => generateText({
-            ...createAiSdkGenerationOptions({ model, signal }),
+        const executor = new AiSdkTextModelExecutor(model, undefined, { tools: { web_search: tool } as ToolSet });
+        return (claims, instructions, signal) => researchClaims(claims, async (claim) => executor.generate({
+            signal,
             system: instructions,
             prompt: createResearchPrompt(claim),
-            tools: { web_search: tool } as ToolSet,
         }));
     }
 
     if (provider === AI_PROVIDER.GOOGLE) {
         const tool = createGoogle({ apiKey }).tools.googleSearch({});
-        return (claims, instructions, signal) => researchClaims(claims, async (claim) => generateText({
-            ...createAiSdkGenerationOptions({ model, signal }),
+        const executor = new AiSdkTextModelExecutor(model, undefined, { tools: { web_search: tool } as ToolSet });
+        return (claims, instructions, signal) => researchClaims(claims, async (claim) => executor.generate({
+            signal,
             system: instructions,
             prompt: createResearchPrompt(claim),
-            tools: { web_search: tool } as ToolSet,
         }));
     }
 
     if (provider === AI_PROVIDER.XAI) {
         const tool = createXai({ apiKey }).tools.webSearch();
-        return (claims, instructions, signal) => researchClaims(claims, async (claim) => generateText({
-            ...createAiSdkGenerationOptions({ model, signal }),
+        const executor = new AiSdkTextModelExecutor(model, undefined, { tools: { web_search: tool } as ToolSet });
+        return (claims, instructions, signal) => researchClaims(claims, async (claim) => executor.generate({
+            signal,
             system: instructions,
             prompt: createResearchPrompt(claim),
-            tools: { web_search: tool } as ToolSet,
         }));
     }
 

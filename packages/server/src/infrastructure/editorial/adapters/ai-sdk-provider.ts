@@ -1,15 +1,17 @@
 import type { LanguageModel } from "ai";
-import { AI_PROVIDER, type AiProvider, type ReasoningEffort, type TelemetryCaptureSource } from "@skladno/shared";
+import { type AiProvider, type ReasoningEffort, type TelemetryCaptureSource } from "@skladno/shared";
 
-import { getOpenAiResponseId, getOpenAiResponsesProviderOptions, type OpenAiResponsesProviderOptions } from "./openai-responses.js";
+import { type OpenAiResponsesProviderOptions } from "./openai-responses.js";
 import { getAiStageDiagnostics } from "./ai-stage-diagnostics.js";
+import { acceptsModelCompletion } from "../../../application/model-execution/model-execution-policy.js";
+import { createResponseProviderOptions, readResponseContinuation } from "./model-execution/ai-sdk-response-policy.js";
 
 
 export { createProviderError } from "./editorial-provider-error.js";
 
 
 export function isAcceptedFinish(reason: string): boolean {
-    return reason === "stop" || reason === "tool-calls";
+    return acceptsModelCompletion(reason);
 }
 
 
@@ -31,21 +33,15 @@ export function createAiSdkGenerationOptions({ model, signal, providerOptions, s
 
 
 export function getSupportingTextProviderOptions(provider: AiProvider, reasoningEffort?: ReasoningEffort): SupportingTextProviderOptions {
-    return provider === AI_PROVIDER.OPENAI
-        ? getOpenAiResponsesProviderOptions(false, undefined, reasoningEffort)
-        : undefined;
+    return createResponseProviderOptions({ provider, storeResponses: false, reasoningEffort });
 }
 
 
 export function getEditorialProviderOptions({ provider, storeResponses, previousResponseId, reasoningEffort }: { provider: AiProvider; storeResponses: boolean; previousResponseId?: string; reasoningEffort?: ReasoningEffort }): SupportingTextProviderOptions {
-    return provider === AI_PROVIDER.OPENAI
-        ? getOpenAiResponsesProviderOptions(storeResponses, previousResponseId, reasoningEffort)
-        : undefined;
+    return createResponseProviderOptions({ provider, storeResponses, previousResponseId, reasoningEffort });
 }
 
 
 export function getContinuationToken({ provider, storeResponses, metadata }: { provider: AiProvider; storeResponses: boolean; metadata: unknown }): string | undefined {
-    return provider === AI_PROVIDER.OPENAI && storeResponses
-        ? getOpenAiResponseId(metadata)
-        : undefined;
+    return readResponseContinuation({ provider, storeResponses }, metadata);
 }

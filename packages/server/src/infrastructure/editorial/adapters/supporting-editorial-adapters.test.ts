@@ -5,7 +5,8 @@ import type { LanguageModelV3GenerateResult } from "@ai-sdk/provider";
 
 import { EDITORIAL_ENGINE_ERROR } from "../../../application/editorial/engine/editorial-engine-errors.js";
 import { AiSdkProposalSummaryGeneratorAdapter } from "./ai-sdk-proposal-summary-generator-adapter.js";
-import { AiSdkArticleTitleGeneratorAdapter } from "./ai-sdk-article-title-generator-adapter.js";
+import { ArticleTitleGenerator } from "./article-title-generator.js";
+import { AiSdkStructuredModelExecutor } from "./model-execution/ai-sdk-structured-model-executor.js";
 import { AiSdkRevisionDescriptionGeneratorAdapter } from "./ai-sdk-revision-description-generator-adapter.js";
 
 
@@ -24,7 +25,7 @@ function generated(text: string, finishReason: LanguageModelV3GenerateResult["fi
 
 test("title generation rejects output stopped by the token limit", async () => {
     const model = new MockLanguageModelV3({ doGenerate: generated("Partial title", { unified: "length", raw: undefined }) });
-    const adapter = new AiSdkArticleTitleGeneratorAdapter(model);
+    const adapter = new ArticleTitleGenerator(new AiSdkStructuredModelExecutor(model));
 
     await assert.rejects(adapter.generate("Article", new AbortController().signal), { code: EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT });
 });
@@ -32,17 +33,17 @@ test("title generation rejects output stopped by the token limit", async () => {
 
 test("alternatives require three complete validated suggestions", async () => {
     const input = { kind: "title", baseRevisionId: "revision", content: "Source writing", title: "Original" } as const;
-    const valid = new AiSdkArticleTitleGeneratorAdapter(new MockLanguageModelV3({
+    const valid = new ArticleTitleGenerator(new AiSdkStructuredModelExecutor(new MockLanguageModelV3({
         doGenerate: generated('{"suggestions":["One","Two","Three"]}', { unified: "stop", raw: undefined }),
-    }));
+    })));
     assert.deepEqual(await valid.alternatives(input, new AbortController().signal), ["One", "Two", "Three"]);
-    const partial = new AiSdkArticleTitleGeneratorAdapter(new MockLanguageModelV3({
+    const partial = new ArticleTitleGenerator(new AiSdkStructuredModelExecutor(new MockLanguageModelV3({
         doGenerate: generated('{"suggestions":["One","Two","Three"]}', { unified: "length", raw: undefined }),
-    }));
+    })));
     await assert.rejects(partial.alternatives(input, new AbortController().signal));
-    const malformed = new AiSdkArticleTitleGeneratorAdapter(new MockLanguageModelV3({
+    const malformed = new ArticleTitleGenerator(new AiSdkStructuredModelExecutor(new MockLanguageModelV3({
         doGenerate: generated('{"suggestions":["One"]}', { unified: "stop", raw: undefined }),
-    }));
+    })));
     await assert.rejects(malformed.alternatives(input, new AbortController().signal));
 });
 
@@ -52,7 +53,7 @@ test("alternatives send saved style guidance and current Author instructions to 
         doGenerate: generated('{"suggestions":["One","Two","Three"]}', { unified: "stop", raw: undefined }),
     });
     const style = { globalRules: "Factual titles", articleRules: "Short titles", learnedTraits: ["Conversational"], phrasesToAvoid: ["Click here"] };
-    await new AiSdkArticleTitleGeneratorAdapter(model).alternatives({
+    await new ArticleTitleGenerator(new AiSdkStructuredModelExecutor(model)).alternatives({
         kind: "title", baseRevisionId: "revision", content: "Source writing", title: "Original", style, authorInstructions: "Use a question",
     }, new AbortController().signal);
     const prompt = model.doGenerateCalls[0]?.prompt;
@@ -74,7 +75,7 @@ test("alternatives send saved style guidance and current Author instructions to 
 test("title generation validates confidence, structured output, language and cancellation", async () => {
     for (const output of ['{"title":"Community gardens","confident":true}', '{"title":"Guess","confident":false}', '{"title":"","confident":true}', "malformed"]) {
         const model = new MockLanguageModelV3({ doGenerate: generated(output, { unified: "stop", raw: undefined }) });
-        const adapter = new AiSdkArticleTitleGeneratorAdapter(model);
+        const adapter = new ArticleTitleGenerator(new AiSdkStructuredModelExecutor(model));
         if (output.includes("Community")) {
             assert.equal(await adapter.generate("Community gardens", new AbortController().signal, "es"), "Community gardens");
             assert.ok(JSON.stringify(model.doGenerateCalls[0]?.prompt).includes('\\"language\\":\\"es\\"'));
@@ -86,7 +87,7 @@ test("title generation validates confidence, structured output, language and can
     const controller = new AbortController();
     controller.abort();
     const model = new MockLanguageModelV3({ doGenerate: generated('{"title":"Community gardens","confident":true}', { unified: "stop", raw: undefined }) });
-    await assert.rejects(new AiSdkArticleTitleGeneratorAdapter(model).generate("Community gardens", controller.signal));
+    await assert.rejects(new ArticleTitleGenerator(new AiSdkStructuredModelExecutor(model)).generate("Community gardens", controller.signal));
 });
 
 
