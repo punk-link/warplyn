@@ -25,7 +25,7 @@
       "title": "Opt-in technical terminology verification",
       "status": "implemented",
       "owners": [
-        "packages/server/src/application/assistant/skills/built-in/technical-terminology/SKILL.md",
+        "packages/server/src/application/skills/built-in/technical-terminology/SKILL.md",
         "packages/shared/src/assistant/assistant-skills.ts",
         "packages/web/src/i18n/messages.ts"
       ],
@@ -41,6 +41,7 @@
         "packages/web/src/workspace/components/assistant",
         "packages/server/src/application/assistant",
         "packages/server/src/application/assistant/assistant-store.ts",
+        "packages/server/src/application/skills",
         "packages/server/src/application/assistant/assistant-artifact-store.ts",
         "packages/server/src/infrastructure/editorial/engines/ai-sdk-editorial-engine.ts",
         "packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant.ts",
@@ -74,7 +75,8 @@
       "status": "implemented",
       "owners": [
         "packages/server/src/application/assistant/capabilities/assistant-capability-loop.ts",
-        "packages/server/src/application/assistant/skills/author-skill-service.ts",
+        "packages/server/src/application/skills/author-skill-service.ts",
+        "packages/server/src/application/assistant/actions",
         "packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant.ts",
         "packages/server/src/infrastructure/skills/skill-revision-store.ts"
       ],

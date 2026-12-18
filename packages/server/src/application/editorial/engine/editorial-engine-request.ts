@@ -1,5 +1,5 @@
 import type { EditorialOperation, FactCheckFinding, StyleProfile } from "@skladno/shared";
-import type { SkillGuidance } from "../../assistant/skills/skill-guidance.js";
+import type { EditorialSkillGuidance as SkillGuidance } from "../contracts/editorial-skill-guidance.js";
 
 
 export interface EditorialEngineRequest {

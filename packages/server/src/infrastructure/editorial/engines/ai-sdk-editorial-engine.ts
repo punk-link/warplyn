@@ -11,9 +11,8 @@ import { EDITORIAL_ENGINE_EVENT } from "../../../application/editorial/engine/ed
 import { EditorialEngineError } from "../../../application/editorial/engine/editorial-engine-error.js";
 import type { EditorialEngineRequest } from "../../../application/editorial/engine/editorial-engine-request.js";
 import { protectArticleSpans, restoreProtectedSpans } from "../../../application/editorial/translation/translation.js";
-import { createEditorialMessages } from "../../../application/editorial/workflow-prompt.js";
-import { builtInSkillSource } from "../../skills/built-in-skill-source.js";
-import { getBuiltInSkillInstructions } from "../../skills/get-built-in-skill-instructions.js";
+import { createEditorialMessages } from "../../instructions/create-editorial-messages.js";
+import { getBuiltInSkillInstructions } from "../../instructions/built-in-skill-instructions.js";
 import { streamFactCheck } from "../workflows/fact-check-workflow.js";
 import type { FactCheckProvider } from "../models/fact-check-provider.js";
 import { getBoundedArticleContext } from "../models/editorial-context.js";
@@ -99,7 +98,7 @@ export class AiSdkEditorialEngine implements EditorialEngine {
                 ...(request.articleSelection
                     ? { articleSelection: true, selectionContextPolicy: this.getSelectionContextPolicy() }
                     : { articleSelection: false }),
-            }, builtInSkillSource);
+            });
 
             yield* this.streamProposal(modelMessage, signal, request.previousResponseId);
         } catch (error) {
@@ -227,7 +226,7 @@ export class AiSdkEditorialEngine implements EditorialEngine {
                     ...(request.articleSelection
                         ? { articleSelection: true, selectionContextPolicy: this.getSelectionContextPolicy() }
                         : { articleSelection: false }),
-                }, builtInSkillSource),
+                }),
                 signal,
                 previousResponseId: request.previousResponseId,
             }),
@@ -263,7 +262,7 @@ export class AiSdkEditorialEngine implements EditorialEngine {
             styleProfile: request.styleProfile,
             skill: request.skill,
             targetLanguage
-        }, builtInSkillSource);
+        });
         const result = await generateText({
             ...this.createGenerationOptions({
                 messages: editorialMessage,

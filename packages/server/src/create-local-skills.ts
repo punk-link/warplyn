@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import type { ApplicationSkillServices } from "./application/application-skill-services.js";
-import { AssistantSkillCatalog } from "./application/assistant/skills/assistant-skill-catalog.js";
-import { AuthorSkillService } from "./application/assistant/skills/author-skill-service.js";
+import { AssistantSkillCatalog } from "./application/skills/assistant-skill-catalog.js";
+import { AuthorSkillService } from "./application/skills/author-skill-service.js";
 import { createBuiltInSkillSource } from "./infrastructure/skills/create-built-in-skill-source.js";
 import { FileAssistantSkillSource } from "./infrastructure/skills/file-assistant-skill-source.js";
 import { SkillChangeJournal } from "./infrastructure/skills/skill-change-journal.js";

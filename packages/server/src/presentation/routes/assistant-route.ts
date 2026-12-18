@@ -2,7 +2,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { APPLICATION_ERROR, HTTP_STATUS, type AssistantCheckpointDraftMode, type AssistantEditMode, type AssistantEvent, type AssistantRequestScope, type StartAssistantRequest } from "@skladno/shared";
 
 import { AssistantService, type PreparedAssistantRequest } from "../../application/assistant/assistant-service.js";
-import type { AssistantSkillCatalog } from "../../application/assistant/skills/assistant-skill-catalog.js";
+import type { AssistantSkillCatalog } from "../../application/skills/assistant-skill-catalog.js";
 import { EDITORIAL_ENGINE_ERROR } from "../../application/editorial/engine/editorial-engine-errors.js";
 import { EditorialEngineError } from "../../application/editorial/engine/editorial-engine-error.js";
 import { ApplicationServiceError } from "../errors/application-error.js";

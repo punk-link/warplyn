@@ -2,7 +2,7 @@ import { APPLICATION_ERROR, EDITORIAL_OPERATION, type StyleProfile } from "@skla
 import { failure, success, type ApplicationResult } from "../errors/application-result.js";
 import { unwrapApplicationResult } from "../errors/unwrap-application-result.js";
 import { reviewTypography } from "../editorial/style/typography-review.js";
-import { createSkillGuidance } from "./skills/create-skill-guidance.js";
+import { createSkillGuidance } from "../skills/contracts/index.js";
 
 import { getReusableFactFindings } from "../editorial/fact-checking/reusable-fact-findings.js";
 import type { StyleCorpusStore } from "../editorial/style/style-corpus-store.js";

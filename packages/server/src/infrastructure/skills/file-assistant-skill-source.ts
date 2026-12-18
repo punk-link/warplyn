@@ -4,13 +4,13 @@ import { dirname, resolve } from "node:path";
 
 import type { AssistantSkillReference, AssistantSkillSummary } from "@skladno/shared";
 
-import type { AssistantSkillPackage } from "../../application/assistant/skills/assistant-skill-package.js";
-import type { AuthorSkillPackageStatus } from "../../application/assistant/skills/author-skill-package-status.js";
-import { normalizeSkillName } from "../../application/assistant/skills/normalize-skill-name.js";
+import type { AssistantSkillPackage } from "../../application/skills/assistant-skill-package.js";
+import type { AuthorSkillPackageStatus } from "../../application/skills/author-skill-package-status.js";
+import { normalizeSkillName } from "../../application/skills/normalize-skill-name.js";
 import { loadSkillPackage } from "./load-skill-package.js";
 import { success } from "../../application/errors/application-result.js";
-import { skillWriteFailure, unwrapSkillWrite, type SkillWriteResult } from "../../application/assistant/skills/skill-write-result.js";
-import type { AuthorSkillSource } from "../../application/assistant/skills/author-skill-source.js";
+import { skillWriteFailure, unwrapSkillWrite, type SkillWriteResult } from "../../application/skills/skill-write-result.js";
+import type { AuthorSkillSource } from "../../application/skills/author-skill-source.js";
 
 
 export class FileAssistantSkillSource implements AuthorSkillSource {

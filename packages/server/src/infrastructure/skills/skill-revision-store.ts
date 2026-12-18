@@ -2,9 +2,9 @@ import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync
 import { randomUUID } from "node:crypto";
 import { dirname, join, relative, resolve, sep } from "node:path";
 
-import type { AuthorSkillRevisionStore } from "../../application/assistant/skills/author-skill-revision-store.js";
-import type { CreateAuthorSkillRevisionInput } from "../../application/assistant/skills/create-author-skill-revision-input.js";
-import type { AuthorSkillRevision } from "../../application/assistant/skills/author-skill-revision.js";
+import type { AuthorSkillRevisionStore } from "../../application/skills/author-skill-revision-store.js";
+import type { CreateAuthorSkillRevisionInput } from "../../application/skills/create-author-skill-revision-input.js";
+import type { AuthorSkillRevision } from "../../application/skills/author-skill-revision.js";
 
 
 const skillId = /^[a-z][a-z0-9_-]{2,63}$/;

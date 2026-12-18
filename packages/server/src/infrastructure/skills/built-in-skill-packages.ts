@@ -1,12 +1,12 @@
 import { readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
-import type { AssistantSkillPackage } from "../../application/assistant/skills/assistant-skill-package.js";
+import type { AssistantSkillPackage } from "../../application/skills/assistant-skill-package.js";
 import { loadSkillPackage } from "./load-skill-package.js";
 
 
 export function loadBuiltInSkillPackages(
-    root = process.env.WARPLYN_BUILT_IN_SKILLS_DIR ?? resolve(import.meta.dirname, "../../application/assistant/skills/built-in"),
+    root = process.env.WARPLYN_BUILT_IN_SKILLS_DIR ?? resolve(import.meta.dirname, "../../application/skills/built-in"),
 ): readonly AssistantSkillPackage[] {
     const packages: AssistantSkillPackage[] = [];
     for (const entry of readdirSync(root, { withFileTypes: true })) {

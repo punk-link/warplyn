@@ -108,6 +108,7 @@
         "packages/server/src/infrastructure/electron",
         "packages/server/src/index.ts",
         "packages/server/src/application/assistant",
+        "packages/server/src/application/skills",
         "packages/server/src/application/settings/application-settings-service.ts",
         "packages/electron/src"
       ],

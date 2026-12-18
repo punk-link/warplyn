@@ -1,5 +1,5 @@
 import { loadBuiltInSkillPackages } from "./built-in-skill-packages.js";
-import type { AssistantSkillSource } from "../../application/assistant/skills/assistant-skill-source.js";
+import type { AssistantSkillSource } from "../../application/skills/assistant-skill-source.js";
 
 
 export function createBuiltInSkillSource(root?: string): AssistantSkillSource {

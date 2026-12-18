@@ -1,4 +1,4 @@
-import { AssistantSkillCatalog } from "../application/assistant/skills/assistant-skill-catalog.js";
+import { AssistantSkillCatalog } from "../application/skills/assistant-skill-catalog.js";
 import { builtInSkillSource } from "../infrastructure/skills/built-in-skill-source.js";
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";

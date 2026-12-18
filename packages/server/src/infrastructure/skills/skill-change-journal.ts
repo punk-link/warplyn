@@ -1,9 +1,9 @@
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { AuthorSkillChangeJournal, PendingSkillChange } from "../../application/assistant/skills/author-skill-change-journal.js";
-import type { AuthorSkillJournalEntry } from "../../application/assistant/skills/author-skill-journal-entry.js";
-import { parseSkillPackage } from "../../application/assistant/skills/skill-package-parser.js";
+import type { AuthorSkillChangeJournal, PendingSkillChange } from "../../application/skills/author-skill-change-journal.js";
+import type { AuthorSkillJournalEntry } from "../../application/skills/author-skill-journal-entry.js";
+import { parseSkillPackage } from "../../application/skills/skill-package-parser.js";
 
 
 const maximumJournalBytes = 2 * 1024 * 1024;
