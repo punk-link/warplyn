@@ -1,26 +1,14 @@
-import type { ReasoningEffort } from "@skladno/shared";
+import { AI_PROVIDER, type ReasoningEffort } from "@skladno/shared";
+import { createResponseProviderOptions, readResponseContinuation } from "./model-execution/ai-sdk-response-policy.js";
 
 
 export function getOpenAiResponseId(metadata: unknown): string | undefined {
-    if (!metadata || typeof metadata !== "object" || !("openai" in metadata))
-        return undefined;
-
-    const openai = metadata.openai;
-    if (!openai || typeof openai !== "object" || !("responseId" in openai))
-        return undefined;
-
-    return typeof openai.responseId === "string" ? openai.responseId : undefined;
+    return readResponseContinuation({ provider: AI_PROVIDER.OPENAI, storeResponses: true }, metadata);
 }
 
 
 export function getOpenAiResponsesProviderOptions(storeResponses: boolean, previousResponseId?: string, reasoningEffort?: ReasoningEffort) {
-    return {
-        openai: {
-            store: storeResponses,
-            ...(storeResponses && previousResponseId ? { previousResponseId } : {}),
-            ...(reasoningEffort ? { reasoningEffort } : {}),
-        },
-    };
+    return createResponseProviderOptions({ provider: AI_PROVIDER.OPENAI, storeResponses, previousResponseId, reasoningEffort })!;
 }
 
 

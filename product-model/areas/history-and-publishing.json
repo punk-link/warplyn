@@ -12,7 +12,7 @@
         "packages/server/src/application/articles/article-service.ts",
         "packages/server/src/application/assistant/assistant-edit-service.ts",
         "packages/server/src/application/assistant/completion/complete-promoted-edit.ts",
-        "packages/server/src/infrastructure/editorial/adapters/ai-sdk-article-title-generator-adapter.ts",
+        "packages/server/src/infrastructure/editorial/adapters/article-title-generator.ts",
         "packages/server/src/infrastructure/persistence/repositories/article-title-query.ts",
         "packages/web/src/workspace/state/article-title-notification.ts",
         "packages/web/src/workspace/state/use-pending-article-titles.ts"

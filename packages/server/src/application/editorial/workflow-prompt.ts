@@ -1,4 +1,4 @@
-import type { ModelMessage } from "ai";
+import type { ModelMessage } from "../model-execution/model-message.js";
 import {
     APPLICATION_ERROR,
     EDITORIAL_OPERATION,

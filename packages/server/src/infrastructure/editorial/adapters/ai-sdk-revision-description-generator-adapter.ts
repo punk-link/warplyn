@@ -1,13 +1,20 @@
-import { generateText, type LanguageModel } from "ai";
+import type { LanguageModel } from "ai";
 
 import type { RevisionDescriptionGenerator } from "../../../application/editorial/revision-description-generator.js";
 import { EDITORIAL_ENGINE_ERROR } from "../../../application/editorial/engine/editorial-engine-errors.js";
 import { EditorialEngineError } from "../../../application/editorial/engine/editorial-engine-error.js";
-import { createAiSdkGenerationOptions, isAcceptedFinish, type SupportingTextProviderOptions } from "./ai-sdk-provider.js";
+import { isAcceptedFinish, type SupportingTextProviderOptions } from "./ai-sdk-provider.js";
+import type { TextModelExecutor } from "../../../application/model-execution/text-model-executor.js";
+import { AiSdkTextModelExecutor } from "./model-execution/ai-sdk-text-model-executor.js";
 
 
 export class AiSdkRevisionDescriptionGeneratorAdapter implements RevisionDescriptionGenerator {
-    constructor(private readonly model: LanguageModel, private readonly providerOptions: SupportingTextProviderOptions = undefined) { }
+    private readonly executor: TextModelExecutor;
+
+
+    constructor(model: LanguageModel, providerOptions: SupportingTextProviderOptions = undefined, executor?: TextModelExecutor) {
+        this.executor = executor ?? new AiSdkTextModelExecutor(model, providerOptions);
+    }
 
 
     async generate(previousContent: string, content: string, interfaceLocale: string, signal: AbortSignal): Promise<string> {
@@ -15,8 +22,8 @@ export class AiSdkRevisionDescriptionGeneratorAdapter implements RevisionDescrip
         if (!changedContext.removed && !changedContext.added)
             throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
 
-        const result = await generateText({
-            ...createAiSdkGenerationOptions({ model: this.model, signal, providerOptions: this.providerOptions }),
+        const result = await this.executor.generate({
+            signal,
             prompt: [
                 `Write a short Revision title in the interface locale ${interfaceLocale}, regardless of the Article language.`,
                 "Describe the most meaningful editorial change and its purpose only when supported by the before and after text.",

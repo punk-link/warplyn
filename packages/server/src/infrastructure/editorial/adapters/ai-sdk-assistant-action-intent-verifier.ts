@@ -1,4 +1,4 @@
-import { generateText, Output, type LanguageModel } from "ai";
+import type { LanguageModel } from "ai";
 import { z } from "zod";
 import type { AssistantAuthorizedAction, TelemetryCaptureSource } from "@skladno/shared";
 
@@ -6,6 +6,7 @@ import type { AssistantActionIntentVerifier } from "../../../application/editori
 import { createAiSdkGenerationOptions, createProviderError, isAcceptedFinish } from "./ai-sdk-provider.js";
 import type { SupportingTextProviderOptions } from "./ai-sdk-provider.js";
 import { AssistantInstructionSource } from "../../instructions/assistant-instruction-source.js";
+import { AiSdkStructuredModelExecutor } from "./model-execution/ai-sdk-structured-model-executor.js";
 
 
 const resultSchema = z.object({ authorized: z.boolean() });
@@ -42,7 +43,8 @@ export class AiSdkAssistantActionIntentVerifier implements AssistantActionIntent
     private async generateAuthorization({ stage, signal, system, prompt }: { stage: "action_intent_verification" | "replacement_verification"; signal: AbortSignal; system: string; prompt: string }): Promise<boolean> {
         const options = createAiSdkGenerationOptions({ model: this.model, signal, providerOptions: this.providerOptions, stage, telemetry: this.telemetry });
         try {
-            const result = await generateText({ ...options, system, prompt, output: Output.object({ schema: resultSchema }) });
+            const executor = new AiSdkStructuredModelExecutor(this.model, this.providerOptions, { stage, telemetry: this.telemetry });
+            const result = await executor.generate({ signal, system, prompt, schema: resultSchema });
             return isAcceptedFinish(result.finishReason) && result.output?.authorized === true;
         } catch (error) {
             options.onError({ error });

@@ -2,7 +2,8 @@ import { AI_PROVIDER } from "@skladno/shared";
 import { MockLanguageModelV3 } from "ai/test";
 
 import { AiSdkAssistantActionIntentVerifier } from "../../infrastructure/editorial/adapters/ai-sdk-assistant-action-intent-verifier.js";
-import { AiSdkArticleTitleGeneratorAdapter } from "../../infrastructure/editorial/adapters/ai-sdk-article-title-generator-adapter.js";
+import { ArticleTitleGenerator } from "../../infrastructure/editorial/adapters/article-title-generator.js";
+import { AiSdkStructuredModelExecutor } from "../../infrastructure/editorial/adapters/model-execution/ai-sdk-structured-model-executor.js";
 import { AiSdkProposalSummaryGeneratorAdapter } from "../../infrastructure/editorial/adapters/ai-sdk-proposal-summary-generator-adapter.js";
 import { AiSdkRevisionDescriptionGeneratorAdapter } from "../../infrastructure/editorial/adapters/ai-sdk-revision-description-generator-adapter.js";
 import { getSupportingTextProviderOptions } from "../../infrastructure/editorial/adapters/ai-sdk-provider.js";
@@ -35,7 +36,8 @@ export async function captureSupportingCalls() {
             generated('{"title":"Huertos comunitarios","confident":true}'),
         ],
     });
-    const titleGenerator = new AiSdkArticleTitleGeneratorAdapter(titleModel, providerOptions);
+
+    const titleGenerator = new ArticleTitleGenerator(new AiSdkStructuredModelExecutor(titleModel, providerOptions));
     const alternativesInput = {
         baseRevisionId: "revision-synthetic",
         content: "Synthetic community garden writing.",
@@ -62,6 +64,7 @@ export async function captureSupportingCalls() {
     const summaryModel = new MockLanguageModelV3({
         doGenerate: generated('{"summaries":[{"changeId":"change-synthetic","summary":"Aclara la afirmación principal."}]}'),
     });
+
     await new AiSdkProposalSummaryGeneratorAdapter(summaryModel, providerOptions).summarize([
         { id: "change-synthetic", baseStart: 0, baseEnd: 1, baseLines: ["Synthetic original."], proposalLines: ["Synthetic revision."] },
     ], "es", signal);
