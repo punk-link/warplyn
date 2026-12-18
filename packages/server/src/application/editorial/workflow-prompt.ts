@@ -2,7 +2,6 @@ import type { ModelMessage } from "ai";
 import {
     APPLICATION_ERROR,
     EDITORIAL_OPERATION,
-    editorialOperationSkillMap,
     typographyRuleId,
     typographyRuleLabel,
     type EditorialOperation,
@@ -11,9 +10,7 @@ import {
 
 import { failure, success, type ApplicationResult } from "../errors/application-result.js";
 import { unwrapApplicationResult } from "../errors/unwrap-application-result.js";
-import type { AssistantSkillSource } from "../assistant/skills/assistant-skill-source.js";
-import { createSkillGuidance } from "../assistant/skills/create-skill-guidance.js";
-import type { SkillGuidance } from "../assistant/skills/skill-guidance.js";
+import type { EditorialSkillGuidance } from "./contracts/editorial-skill-guidance.js";
 import { formatSelectionContext, type SelectionContext } from "./selection-context.js";
 
 
@@ -24,7 +21,7 @@ interface EditorialPromptBaseInput {
     selectionContext?: SelectionContext;
     authorContext: string;
     skillId?: string;
-    skill?: SkillGuidance;
+    skill?: EditorialSkillGuidance;
     surroundingArticleCharacterCount?: number;
     styleProfile?: StyleProfile;
     articleStyleRules?: string;
@@ -240,14 +237,8 @@ function createReplacementPrompt(input: EditorialPromptInput): ModelMessage[] {
 }
 
 
-export function createEditorialMessages(input: EditorialPromptInput, builtIns: AssistantSkillSource): ModelMessage[] {
+export function createEditorialMessages(input: EditorialPromptInput): ModelMessage[] {
     assertValidSelectionContextPolicy(input);
-
-    if (!input.skill) {
-        const skillId = input.skillId ?? editorialOperationSkillMap[input.operation];
-        const summary = builtIns.summaries().find((skill) => skill.reference.id === skillId);
-        input = { ...input, skill: createSkillGuidance(summary ? builtIns.load(summary.reference) : undefined) };
-    }
 
     const messages = unwrapApplicationResult(createSourceMessages(input));
     if (input.operation !== EDITORIAL_OPERATION.TRANSLATION && input.operation !== EDITORIAL_OPERATION.FACT_CHECK)

@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { parse } from "yaml";
 import type { AssistantSkillSummary } from "@skladno/shared";
 
-const root = resolve(process.cwd(), "../server/src/application/assistant/skills/built-in");
+const root = resolve(process.cwd(), "../server/src/application/skills/built-in");
 
 
 export const skillCatalogFixture: AssistantSkillSummary[] = readdirSync(root).map((directory) => {

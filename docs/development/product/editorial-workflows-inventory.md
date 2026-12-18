@@ -1,7 +1,7 @@
 # Editorial Workflows inventory
 
 [Contracts, persistence and scenarios](../../../product-model/areas/editorial-workflows.json) · Regenerate with `npm run product:docs -- editorial-workflows`.
-<!-- Generated from model SHA-256 0c27cde2cfe645dce5528cb614117662d4de108306388d3207a36673c37f77e1 -->
+<!-- Generated from model SHA-256 ae74943981a305611a342ffe7629f40ba08a09bd039e1c75356686de46c66d9a -->
 
 | ID | Feature | Status | Related capabilities |
 |---|---|---|---|

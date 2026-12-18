@@ -1,5 +1,5 @@
 import type { EditorialOperation } from "@skladno/shared";
-import type { SkillGuidance } from "../skills/skill-guidance.js";
+import type { SkillGuidance } from "../../skills/contracts/index.js";
 
 import type { EditorialCapabilityContext } from "./editorial-capability-context.js";
 import type { EditorialCapabilityId } from "./editorial-capability-id.js";

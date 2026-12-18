@@ -28,7 +28,7 @@ export default {
         icon: path.join(import.meta.dirname, "assets", process.platform === "win32" ? "icon.ico" : "icon.png"),
         extraResource: [
             path.join(import.meta.dirname, "..", "web", "dist"),
-            path.join(import.meta.dirname, "..", "server", "src", "application", "assistant", "skills", "built-in"),
+            path.join(import.meta.dirname, "..", "server", "src", "application", "skills", "built-in"),
             path.join(import.meta.dirname, "..", "server", "src", "application", "assistant", "instructions"),
             ...(existsSync(telemetryConfig) ? [telemetryConfig] : [])
         ],

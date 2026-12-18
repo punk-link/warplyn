@@ -1,6 +1,6 @@
 import { getSelectionContext } from "../../editorial/selection-context.js";
 import { getEditorNoteGuidance } from "../../editorial/editor-note-guidance.js";
-import { createSkillGuidance } from "../skills/create-skill-guidance.js";
+import { createSkillGuidance } from "../../skills/contracts/index.js";
 import type { PreparedAssistantRequest } from "../requests/prepared-assistant-request.js";
 import type { EditorialCapabilityDefinition } from "./editorial-capability-definition.js";
 import type { StreamContext } from "./editorial-stream-context.js";

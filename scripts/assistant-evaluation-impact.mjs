@@ -1,4 +1,4 @@
-const decisionPaths = /packages\/server\/src\/(?:application\/assistant|infrastructure\/(?:editorial|skills))\/|packages\/shared\/src\/assistant\//u;
+const decisionPaths = /packages\/server\/src\/(?:application\/(?:assistant|skills)|infrastructure\/(?:editorial|skills))\/|packages\/shared\/src\/assistant\//u;
 const executionPaths = /packages\/server\/src\/(?:application\/editorial|infrastructure\/persistence|presentation)\//u;
 const presentationPaths = /packages\/web\/src\/.*(?:assistant|Assistant)|packages\/electron\//u;
 const sharedPaths = /packages\/(?:shared|server)\//u;

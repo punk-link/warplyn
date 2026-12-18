@@ -10,9 +10,9 @@ import { getCapabilityForEditorialOperation, type EditorialCapabilityCatalog } f
 import type { PreparedAssistantRequest } from "./prepared-assistant-request.js";
 import type { ReplayedAssistantRequest } from "./replayed-assistant-request.js";
 import type { AssistantServiceRequest } from "./assistant-service-request.js";
-import type { AssistantSkillCatalog } from "../skills/assistant-skill-catalog.js";
-import type { AssistantSkillPackage } from "../skills/assistant-skill-package.js";
-import { prepareSkillExecution } from "../skills/skill-execution.js";
+import type { SkillCatalog as AssistantSkillCatalog } from "../../skills/contracts/index.js";
+import type { AssistantSkillPackage } from "../../skills/contracts/index.js";
+import { prepareSkillExecution } from "../../skills/contracts/index.js";
 import { prepareStyleTypography } from "../../editorial/style/capture-style-typography.js";
 import { checkSelectionOffsets } from "../../editorial/selection-context.js";
 import type { AssistantPreparationResult } from "./assistant-preparation-result.js";

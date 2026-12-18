@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { BUILT_IN_SKILL, EDITORIAL_OPERATION } from "@skladno/shared";
 
-import { createEditorialMessages } from "./workflow-prompt.js";
+import { createEditorialMessages } from "../../infrastructure/instructions/create-editorial-messages.js";
 import { builtInSkillSource } from "../../infrastructure/skills/built-in-skill-source.js";
 import { AssistantInstructionSource } from "../../infrastructure/instructions/assistant-instruction-source.js";
 

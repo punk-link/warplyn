@@ -3,7 +3,7 @@ import test from "node:test";
 import { BUILT_IN_SKILL } from "@skladno/shared";
 import { AssistantCapabilityLoop } from "./assistant-capability-loop.js";
 import { editorialCapabilityDefinitions } from "./editorial-capability-registry.js";
-import { AssistantSkillCatalog } from "../skills/assistant-skill-catalog.js";
+import { AssistantSkillCatalog } from "../../skills/contracts/index.js";
 import { builtInSkillSource } from "../../../infrastructure/skills/built-in-skill-source.js";
 import type { PreparedAssistantRequest } from "../requests/prepared-assistant-request.js";
 import type { EditorialAssistantRequest } from "../../editorial/engine/editorial-assistant-request.js";

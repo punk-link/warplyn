@@ -25,7 +25,7 @@ import { getConversationHistory } from "./assistant/requests/conversation-histor
 import type { EditorialService } from "./editorial/editorial-service.js";
 import type { TelemetryObserver } from "./telemetry/telemetry-observer.js";
 import { CreateApplicationServicesOptions } from "./create-application-services-options.js";
-import { AssistantSkillRecoveryService } from "./assistant/skills/assistant-skill-recovery-service.js";
+import { AssistantSkillRecoveryService } from "./skills/assistant-skill-recovery-service.js";
 
 
 export interface ApplicationServiceStores {
@@ -58,6 +58,8 @@ export function createApplicationServices({
     stores, settings, integration = {}, skills: { catalog: skills, authorSkills: authorSkillService },
 }: CreateApplicationServicesOptions): ApplicationServices {
     const factChecks = stores.factChecks ?? { listFactChecks: () => [], resolveFactCheckFinding: () => undefined, saveFactCheckRun: () => undefined };
+    const skillRecovery = new AssistantSkillRecoveryService(authorSkillService,
+        (requestId) => stores.assistant.getRequest(requestId)?.status === "completed");
     const articleService = new ArticleService(stores.articles, stores.assistant, integration.telemetry,
         () => stores.engines.resolveRevisionDescriptionGenerator?.(), () => stores.engines.resolveArticleTitleGenerator?.(), stores.styleCorpus);
     const publishing = new PublishingService(settings.settings);
@@ -86,7 +88,7 @@ export function createApplicationServices({
         proposalSummaries: new ProposalSummaryService(stores.engines, stores.artifacts),
         factChecks: factCheckService,
         skills,
-        skillRecovery: new AssistantSkillRecoveryService(authorSkillService, stores.assistant),
+        skillRecovery,
         ...(authorSkillService ? { authorSkills: authorSkillService } : {}),
         ...(capabilities ? { capabilities } : {}),
     };

@@ -16,6 +16,7 @@ test("release selection and the runnable example cover the same curated scenario
 test("Assistant impact distinguishes decisions, execution, UI, uncertainty and unrelated changes", () => {
     assert.equal(classifyAssistantImpact(["site/index.html", "docs/example.md"]).relevant, false);
     assert.equal(classifyAssistantImpact(["packages/server/src/application/assistant/requests/example.ts"]).live, true);
+    assert.equal(classifyAssistantImpact(["packages/server/src/application/skills/assistant-skill-catalog.ts"]).live, true);
     assert.equal(classifyAssistantImpact(["packages/server/src/application/editorial/example.ts"]).live, true);
     const ui = classifyAssistantImpact(["packages/web/src/workspace/components/AssistantPanel.tsx"]);
     assert.equal(ui.live, false);

@@ -7,13 +7,13 @@ import { BUILT_IN_SKILL, type AssistantSkillReference, type AssistantSkillSummar
 
 import { AssistantCapabilityLoop } from "./assistant-capability-loop.js";
 import { editorialCapabilityDefinitions } from "./editorial-capability-registry.js";
-import { AssistantSkillCatalog } from "../skills/assistant-skill-catalog.js";
-import type { AssistantSkillSource } from "../skills/assistant-skill-source.js";
+import { AssistantSkillCatalog } from "../../skills/contracts/index.js";
+import type { AssistantSkillSource } from "../../skills/contracts/index.js";
 import { builtInSkillSource } from "../../../infrastructure/skills/built-in-skill-source.js";
 import type { PreparedAssistantRequest } from "../requests/prepared-assistant-request.js";
 import type { EditorialAssistantRequest } from "../../editorial/engine/editorial-assistant-request.js";
 import { EDITORIAL_ENGINE_EVENT } from "../../editorial/engine/editorial-engine-events.js";
-import { AuthorSkillService } from "../skills/author-skill-service.js";
+import { AuthorSkillService } from "../../skills/contracts/index.js";
 import { FileAssistantSkillSource } from "../../../infrastructure/skills/file-assistant-skill-source.js";
 import { SkillRevisionStore } from "../../../infrastructure/skills/skill-revision-store.js";
 import { formatSelectionContext } from "../../editorial/selection-context.js";

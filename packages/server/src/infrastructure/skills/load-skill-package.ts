@@ -1,9 +1,9 @@
 import { lstatSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { dirname, relative, resolve, sep } from "node:path";
 import { failure } from "@skladno/shared";
-import { parseSkillPackage } from "../../application/assistant/skills/skill-package-parser.js";
-import type { SkillPackageParseResult } from "../../application/assistant/skills/skill-package-parse-result.js";
-import type { SkillPackageIssue } from "../../application/assistant/skills/skill-package-issue.js";
+import { parseSkillPackage } from "../../application/skills/skill-package-parser.js";
+import type { SkillPackageParseResult } from "../../application/skills/skill-package-parse-result.js";
+import type { SkillPackageIssue } from "../../application/skills/skill-package-issue.js";
 
 const maximumPackageBytes = 96 * 1024;
 const maximumReferenceBytes = 16 * 1024;

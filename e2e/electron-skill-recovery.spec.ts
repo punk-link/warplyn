@@ -32,7 +32,7 @@ test("packaged startup quarantines a damaged journal while preserving Articles a
         stdio: "pipe",
         env: {
             ...process.env,
-            WARPLYN_BUILT_IN_SKILLS_DIR: resolve("packages/server/src/application/assistant/skills/built-in"),
+            WARPLYN_BUILT_IN_SKILLS_DIR: resolve("packages/server/src/application/skills/built-in"),
         },
     });
 

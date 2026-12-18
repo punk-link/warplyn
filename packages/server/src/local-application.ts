@@ -12,6 +12,7 @@ import { SqliteBackupSnapshotCreator } from "./infrastructure/persistence/sqlite
 import { WindowsCredentialStore } from "./infrastructure/configuration/windows-credential-store.js";
 import { LinuxCredentialStore } from "./infrastructure/configuration/linux-credential-store.js";
 import { createLocalSkills } from "./create-local-skills.js";
+import { AssistantSkillRecoveryService } from "./application/skills/contracts/index.js";
 import type { CredentialStore } from "./application/settings/credential-store.js";
 import { ArticlesRepository, AssistantRepository, EditorialArtifactsRepository, EditorialSessionsRepository, FactChecksRepository, SettingsRepository, StyleCorpusRepository, openDatabase } from "./infrastructure/persistence/index.js";
 import type { TelemetryObserver } from "./application/telemetry/telemetry-observer.js";
@@ -51,7 +52,8 @@ export function createLocalApplication(config: ServerConfig = loadServerConfig()
     assistant.seedGreetings();
 
     const skills = createLocalSkills(dirname(config.databasePath), skillPackages?.builtInRoot);
-    skills.authorSkills?.recoverIncompleteChanges((requestId) => assistant.getRequest(requestId)?.status === "completed");
+    new AssistantSkillRecoveryService(skills.authorSkills,
+        (requestId) => assistant.getRequest(requestId)?.status === "completed").recover();
 
     const editorial = new EditorialService(
         { articles, sessions: editorialSessions, styleCorpus, artifacts: editorialArtifacts, factChecks },

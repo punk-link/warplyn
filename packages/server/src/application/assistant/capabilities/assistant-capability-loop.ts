@@ -20,16 +20,15 @@ import type { ReadCapability } from "./read-capability.js";
 import type { AssistantStore } from "../assistant-store.js";
 import type { EditorialEngineResolver } from "../../editorial/engine/editorial-engine-resolver.js";
 import type { ConversationHistory } from "../requests/conversation-history.js";
-import { AssistantSkillCatalog } from "../skills/assistant-skill-catalog.js";
+import type { SkillCatalog, AuthorSkillManagement, CommittedAuthorSkillChange } from "../../skills/contracts/index.js";
 import { AssistantToolProgressTracker } from "./assistant-tool-progress-tracker.js";
 import { captureArtifactProgress } from "./assistant-artifact-progress.js";
-import type { AuthorSkillService } from "../skills/author-skill-service.js";
-import { AuthorSkillChatActions } from "../skills/author-skill-chat-actions.js";
-import type { CommittedAuthorSkillChange } from "../skills/committed-author-skill-change.js";
+import { AuthorSkillChatActions } from "../actions/author-skill-chat-actions.js";
+import { createAuthorSkillIntentAuthorizer } from "../actions/create-author-skill-intent-authorizer.js";
 import { AssistantArtifactExecutor } from "./assistant-artifact-executor.js";
 import { getExactCharacterReplacement } from "./assistant-character-replacement.js";
-import { resolveRequestSkill } from "../skills/resolve-request-skill.js";
-import { getSkillCapabilities, getSkillOrchestrationInstructions } from "../skills/skill-execution.js";
+import { resolveRequestSkill } from "../actions/resolve-request-skill.js";
+import { getSkillCapabilities, getSkillOrchestrationInstructions } from "../../skills/contracts/index.js";
 import { createAssistantStreamContext } from "./assistant-stream-context.js";
 import { getAssistantArticleExcerpt } from "../assistant-engine-request.js";
 import { createAssistantSelectionReader } from "./assistant-selection-reader.js";
@@ -46,12 +45,13 @@ export class AssistantCapabilityLoop {
         assistant: Pick<AssistantStore, "setExecution" | "resolveRequest">;
         engines: Pick<EditorialEngineResolver, "resolveAssistantActionIntentVerifier">;
         capabilities?: Pick<EditorialCapabilityCatalog, "getDefinitions" | "discover" | "read" | "executeAction" | "stream" | "generateAlternatives">;
-        authorSkills?: AuthorSkillService;
-        skills: AssistantSkillCatalog;
+        authorSkills?: AuthorSkillManagement;
+        skills: SkillCatalog;
         conversationHistory: (articleId: string, limit?: number) => ConversationHistory;
     }) {
         if (dependencies.authorSkills)
-            this.authorSkillActions = new AuthorSkillChatActions(dependencies.authorSkills, dependencies.engines);
+            this.authorSkillActions = new AuthorSkillChatActions(dependencies.authorSkills,
+                createAuthorSkillIntentAuthorizer(() => dependencies.engines.resolveAssistantActionIntentVerifier?.()));
     }
 
 
