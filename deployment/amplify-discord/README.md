@@ -1,6 +1,6 @@
 # Amplify Discord notifications
 
-This stack sends Amplify deployment success and failure events to Discord. It looks up the job summary to include the commit and links to the build in the Amplify console. EventBridge delivery is best effort.
+This stack sends Amplify deployment success and failure events to Discord. Notifications link to warplyn.com, show the changes introduced by the deployment relative to the merge commit's first parent, and link to the build in the Amplify console. EventBridge delivery is best effort.
 
 ## 1. Find the Amplify app ID and region
 
@@ -60,8 +60,15 @@ sam deploy `
 
 Review the change set and confirm deployment if prompted. In **CloudFormation → Stacks**, wait for `warplyn-amplify-discord` to reach `CREATE_COMPLETE`. The stack listens for `SUCCEED` and `FAILED` events from every branch in that Amplify app.
 
-## 5. Confirm the full setup
+## 5. Gate landing deployments on site changes
 
-You already added the GitHub repository Actions secret `DISCORD_WEBHOOK_URL`. After the AWS stack reaches `CREATE_COMPLETE`, push a small change to an Amplify-connected branch to trigger a deployment. A success or failure should appear in Discord. GitHub sends its notification after both platform builds finish and the release is published.
+The GitHub Actions `Site` workflow checks changes under `site/` and the shared site build inputs. On a push to `main`, it builds the site and then calls an Amplify incoming webhook. To avoid Amplify also building every repository push:
+
+1. In **Amplify → App settings → Branch settings**, disable automatic builds for the `main` branch.
+2. In **Amplify → Hosting → Build settings**, create an incoming webhook for the `main` branch and copy its URL.
+3. In the GitHub repository, add an Actions secret named `AMPLIFY_DEPLOY_WEBHOOK_URL` with that URL. This is separate from the Discord `DISCORD_WEBHOOK_URL` secret.
+4. Push a change under one of the workflow's configured paths. The Site workflow should pass its build, start an Amplify deployment, and the deployment status should appear in Discord.
+
+Changes outside those paths will not start the Site workflow or an Amplify deployment. Use **Run workflow** to run the site build manually; that manual run does not call Amplify.
 
 The webhook display name and avatar default to `Warplyn Deployments` and `https://github.com/punk-link.png`. To change them, pass `WebhookUsername` and `WebhookAvatarUrl` as additional `ParameterKey=...,ParameterValue=...` entries to `--parameter-overrides`.

@@ -43,7 +43,7 @@ def handler(event, _context):
         f"https://{region}.console.aws.amazon.com/amplify/home?region={region}"
         f"#/{app_id}/{quote(branch, safe='')}/{job_id}"
     )
-    commit_url = f"https://github.com/punk-link/warplyn/commit/{quote(commit_id, safe='')}"
+    commit_url = f"https://github.com/punk-link/warplyn/compare/{quote(commit_id, safe='')}%5E...{quote(commit_id, safe='')}"
     webhook_secret = secrets.get_secret_value(SecretId=os.environ["WEBHOOK_SECRET_ARN"])["SecretString"]
     webhook_url = get_webhook_url(webhook_secret)
     payload = {
@@ -55,8 +55,8 @@ def handler(event, _context):
             "url": build_url,
             "description": commit_subject,
             "fields": [
-                {"name": "Branch", "value": branch, "inline": True},
-                {"name": "Commit", "value": f"[View {commit_id[:7]}]({commit_url})", "inline": True},
+                {"name": "Website", "value": "[Open warplyn.com](https://warplyn.com/)"},
+                {"name": "Changes", "value": f"[View changes]({commit_url})", "inline": True},
                 {"name": "Build", "value": f"[Open build {job_id}]({build_url})"},
             ],
         }],
