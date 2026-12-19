@@ -2,12 +2,12 @@ import { APPLICATION_ERROR, EDITORIAL_OPERATION, type Article, type EditorialOpe
 
 import { failure, success, type ApplicationResult } from "../../errors/application-result.js";
 import { unwrapApplicationResult } from "../../errors/unwrap-application-result.js";
-import type { ArticleService } from "../../articles/article-service.js";
-import type { EditorialService } from "../../editorial/editorial-service.js";
-import type { PublishingService } from "../../publishing/publishing-service.js";
+import type { ArticleCatalog as ArticleService } from "./article-catalog.js";
+import type { CatalogEventStreamer } from "../../capabilities/contracts/catalog-event-streamer.js";
+import type { PublishingSettingsReader as PublishingService } from "./publishing-settings-reader.js";
 import type { EditorialEngineEvent } from "../../editorial/engine/editorial-engine-event.js";
-import type { StyleCorpusService } from "../../editorial/style/style-corpus-service.js";
-import type { AssistantStore } from "../assistant-store.js";
+import type { StyleCorpusManager as StyleCorpusService } from "./style-corpus-manager.js";
+import type { ActionCapabilityHandlers } from "./action-capability-handlers.js";
 import { EDITORIAL_CAPABILITY } from "./editorial-capability-id.js";
 import { EDITORIAL_CAPABILITY_INPUT } from "./editorial-capability-input.js";
 import type { EditorialCapabilityContext } from "./editorial-capability-context.js";
@@ -138,10 +138,10 @@ export class EditorialCapabilityCatalog {
         private readonly articles: ArticleService,
         private readonly artifacts: ArtifactStore,
         private readonly publishing: PublishingService,
-        private readonly editorial: EditorialService,
+        private readonly editorial: CatalogEventStreamer<ReturnType<typeof createEditorialRequest>, EditorialEngineEvent>,
         private readonly styleCorpus: StyleCorpusService,
-        private readonly factChecks: FactChecksStore = { listFactChecks: () => [] },
-        private readonly assistant?: Pick<AssistantStore, "rejectTranslation">
+        private readonly factChecks: FactChecksStore,
+        private readonly actions: ActionCapabilityHandlers
     ) { }
 
 
@@ -252,31 +252,7 @@ export class EditorialCapabilityCatalog {
         if (!article.ok)
             return article;
 
-        const current = article.value;
-        switch (capability) {
-            case EDITORIAL_CAPABILITY.RENAME_ARTICLE:
-                return success(this.articles.updateArticle(current.id, { title: input.title!.trim() }));
-            case EDITORIAL_CAPABILITY.CHANGE_ARTICLE_LANGUAGE:
-                return success(this.articles.updateArticle(current.id, { language: input.language! }));
-            case EDITORIAL_CAPABILITY.ASSIGN_PUBLISHING_PROFILE: {
-                const settings = this.publishing.getSettings();
-                if (input.profileId!.startsWith("custom-") && !settings.customProfiles.some((profile) => profile.id === input.profileId))
-                    return failure(APPLICATION_ERROR.UNSUPPORTED_PUBLISHING_PROFILE);
-
-                return success(this.articles.updateArticle(current.id, { publishingProfileId: input.profileId! }));
-            }
-            case EDITORIAL_CAPABILITY.SET_ARTICLE_STYLE_RULES:
-                return success({ rules: this.styleCorpus.setArticleRules(current.id, input.rules ?? "") });
-            case EDITORIAL_CAPABILITY.ADD_REVISION_TO_STYLE_CORPUS:
-                return this.styleCorpus.includeArticleRevision(current.id, current.currentRevisionId);
-            case EDITORIAL_CAPABILITY.REBUILD_STYLE_PROFILE:
-                return success(this.styleCorpus.rebuild());
-            case EDITORIAL_CAPABILITY.REJECT_TRANSLATION:
-                if (!this.assistant?.rejectTranslation(current.id, input.artifactId!))
-                    return failure(APPLICATION_ERROR.INVALID_REQUEST);
-
-                return success({ rejected: true });
-        }
+        return this.actions[capability](article.value, input);
     }
 
 

@@ -1,4 +1,5 @@
 import type { ApplicationServices } from "./application-services.js";
+import { createActionCapabilityHandlers } from "./create-action-capability-handlers.js";
 import { ArticleService } from "./articles/article-service.js";
 import { AssistantService } from "./assistant/assistant-service.js";
 import type { AvailableModelsProvider } from "./settings/available-models-provider.js";
@@ -66,7 +67,8 @@ export function createApplicationServices({
     const factCheckService = new FactCheckService(factChecks);
     const styleCorpusService = new StyleCorpusService(stores.styleCorpus, stores.engines, stores.articles, stores.artifacts);
     const capabilities = integration.editorial
-        ? new EditorialCapabilityCatalog(articleService, stores.artifacts, publishing, integration.editorial, styleCorpusService, factChecks, stores.assistant)
+        ? new EditorialCapabilityCatalog(articleService, stores.artifacts, publishing, integration.editorial, styleCorpusService, factChecks,
+            createActionCapabilityHandlers({ articles: articleService, publishing, styleCorpus: styleCorpusService, assistant: stores.assistant }))
         : undefined;
     const preparation = new AssistantRequestPreparer({
         articles: stores.articles, assistant: stores.assistant, styleCorpus: stores.styleCorpus,
