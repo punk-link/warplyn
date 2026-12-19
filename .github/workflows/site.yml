@@ -2,9 +2,27 @@ name: Site
 
 on:
     pull_request:
+        paths:
+            - "site/**"
+            - "packages/web/src/design-tokens.css"
+            - "packages/web/src/ui/warplyn-light.svg"
+            - "scripts/copy-site-assets.mjs"
+            - "package.json"
+            - "package-lock.json"
+            - ".nvmrc"
+            - "amplify.yml"
     push:
         branches:
             - main
+        paths:
+            - "site/**"
+            - "packages/web/src/design-tokens.css"
+            - "packages/web/src/ui/warplyn-light.svg"
+            - "scripts/copy-site-assets.mjs"
+            - "package.json"
+            - "package-lock.json"
+            - ".nvmrc"
+            - "amplify.yml"
     workflow_dispatch:
 
 permissions:
@@ -31,3 +49,14 @@ jobs:
               env:
                   VITE_POSTHOG_PROJECT_KEY: ${{ vars.WARPLYN_POSTHOG_PROJECT_KEY }}
               run: npm run build:site
+
+            - name: Start Amplify deployment
+              if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+              env:
+                  AMPLIFY_DEPLOY_WEBHOOK_URL: ${{ secrets.AMPLIFY_DEPLOY_WEBHOOK_URL }}
+              run: |
+                  if [ -z "$AMPLIFY_DEPLOY_WEBHOOK_URL" ]; then
+                    echo "AMPLIFY_DEPLOY_WEBHOOK_URL is not configured."
+                    exit 1
+                  fi
+                  curl --fail-with-body --silent --show-error --request POST "$AMPLIFY_DEPLOY_WEBHOOK_URL"

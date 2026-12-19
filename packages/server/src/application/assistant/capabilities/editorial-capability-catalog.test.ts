@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createActionCapabilityHandlers } from "../../create-action-capability-handlers.js";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -22,7 +23,11 @@ function withCatalog(run: (catalog: EditorialCapabilityCatalog, article: import(
             { articles: persistence.articles, sessions: persistence.editorialSessions, styleCorpus: persistence.styleCorpus, artifacts: persistence.editorialArtifacts, factChecks: persistence.factChecks },
             { engines, sessionContinuationEnabled: false },
         );
-        run(new EditorialCapabilityCatalog(persistence.articleService, persistence.editorialArtifacts, new PublishingService(persistence.settings), editorial, new StyleCorpusService(persistence.styleCorpus, engines, persistence.articles), undefined, persistence.assistant), article, persistence);
+        const publishing = new PublishingService(persistence.settings);
+        const styleCorpus = new StyleCorpusService(persistence.styleCorpus, engines, persistence.articles);
+        const actions = createActionCapabilityHandlers({ articles: persistence.articleService, publishing, styleCorpus, assistant: persistence.assistant });
+        run(new EditorialCapabilityCatalog(persistence.articleService, persistence.editorialArtifacts, publishing, editorial, styleCorpus,
+            { listFactChecks: () => [] }, actions), article, persistence);
     } finally {
         database.close();
         rmSync(directory, { recursive: true, force: true });

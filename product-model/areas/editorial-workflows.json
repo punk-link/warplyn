@@ -40,6 +40,8 @@
       "owners": [
         "packages/web/src/workspace/components/assistant",
         "packages/server/src/application/assistant",
+        "packages/server/src/application/capabilities/contracts",
+        "packages/server/src/application/create-action-capability-handlers.ts",
         "packages/server/src/application/assistant/assistant-store.ts",
         "packages/server/src/application/skills",
         "packages/server/src/application/assistant/assistant-artifact-store.ts",

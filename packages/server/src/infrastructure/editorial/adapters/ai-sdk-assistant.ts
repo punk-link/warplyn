@@ -1,5 +1,6 @@
 import { tool, type ModelMessage, type ToolSet } from "ai";
 import { z } from "zod";
+import { editorialCapabilitySchemas } from "../../../application/capabilities/contracts/editorial-capability-schemas.js";
 
 import { EDITORIAL_CAPABILITY } from "../../../application/assistant/capabilities/editorial-capability-id.js";
 import type { EditorialAssistantRequest } from "../../../application/editorial/engine/editorial-assistant-request.js";
@@ -12,62 +13,22 @@ type AssistantTool = EditorialAssistantRequest["tools"][number];
 
 
 function createAssistantTool(candidate: AssistantTool, execute: AssistantToolExecutor) {
+    if (candidate.input in editorialCapabilitySchemas) {
+        const inputSchema: z.ZodType<Readonly<Record<string, string>>> =
+            editorialCapabilitySchemas[candidate.input as keyof typeof editorialCapabilitySchemas];
+        const description = candidate.input === "alternative-kind"
+            ? "Generate three alternative titles, opening paragraphs, or closing discussion prompts for the current Article. " +
+            "Use for explicit requests for alternatives. Chat presents choices for explicit Author approval; never apply or rename automatically."
+            : candidate.description;
+
+        return tool({
+            description,
+            inputSchema,
+            execute: (input) => execute(candidate.capability, input),
+        });
+    }
+
     switch (candidate.input) {
-        case "alternative-kind":
-            return tool({
-                description: "Generate three alternative titles, opening paragraphs, or closing discussion prompts for the current Article. " +
-                    "Use for explicit requests for alternatives. Chat presents choices for explicit Author approval; never apply or rename automatically.",
-                inputSchema: z.object({ type: z.enum(["title", "opening", "discussion"]) }),
-                execute: ({ type }) => execute(candidate.capability, { type }),
-            });
-        case "proposal-operation":
-            return tool({
-                description: candidate.description,
-                inputSchema: z.object({ operation: z.enum(["thesis_to_narrative", "flow_revision"]) }),
-                execute: ({ operation }) => execute(candidate.capability, { operation })
-            });
-        case "target-language":
-            return tool({
-                description: candidate.description,
-                inputSchema: z.object({ targetLanguage: z.string().min(1) }),
-                execute: ({ targetLanguage }) => execute(candidate.capability, { targetLanguage })
-            });
-        case "title":
-            return tool({
-                description: candidate.description,
-                inputSchema: z.object({ title: z.string().min(1) }),
-                execute: ({ title }) => execute(candidate.capability, { title })
-            });
-        case "language":
-            return tool({
-                description: candidate.description,
-                inputSchema: z.object({ language: z.string().min(1) }),
-                execute: ({ language }) => execute(candidate.capability, { language })
-            });
-        case "publishing-profile":
-            return tool({
-                description: candidate.description,
-                inputSchema: z.object({ profileId: z.string().min(1) }),
-                execute: ({ profileId }) => execute(candidate.capability, { profileId })
-            });
-        case "style-rules":
-            return tool({
-                description: candidate.description,
-                inputSchema: z.object({ rules: z.string() }),
-                execute: ({ rules }) => execute(candidate.capability, { rules })
-            });
-        case "artifact-id":
-            return tool({
-                description: candidate.description,
-                inputSchema: z.object({ artifactId: z.string().min(1) }),
-                execute: ({ artifactId }) => execute(candidate.capability, { artifactId })
-            });
-        case "finding-ids":
-            return tool({
-                description: candidate.description,
-                inputSchema: z.object({ findingIds: z.string().min(1) }),
-                execute: ({ findingIds }) => execute(candidate.capability, { findingIds })
-            });
         case "capability-query":
             return tool({
                 description: candidate.description,
@@ -117,8 +78,7 @@ function createAssistantTool(candidate: AssistantTool, execute: AssistantToolExe
                 execute: () => execute(candidate.capability, {})
             });
         default: {
-            const _exhaustive: never = candidate.input;
-            return _exhaustive;
+            throw new Error("Unregistered Assistant tool input.");
         }
     }
 }
@@ -172,7 +132,7 @@ export function createAssistantConversationPrompt(
 ): ModelMessage[] {
     const context = request.article
         ? `${request.scope === "selection" ? "Selected Article context" : "Current Article context"}:\n${getBoundedArticleContext(request.article)}` +
-            formatSelectionContext(request.selectionContext)
+        formatSelectionContext(request.selectionContext)
         : getUnreadAssistantContext(request, instructionSource);
 
     return [

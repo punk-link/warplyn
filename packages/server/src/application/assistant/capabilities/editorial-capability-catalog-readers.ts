@@ -2,9 +2,9 @@ import { APPLICATION_ERROR, getPublishLimitProfile, isPublishLimitProfileId, typ
 import { resolveTypography } from "@skladno/shared";
 
 import { failure, success, type ApplicationResult } from "../../errors/application-result.js";
-import type { ArticleService } from "../../articles/article-service.js";
-import type { PublishingService } from "../../publishing/publishing-service.js";
-import type { StyleCorpusService } from "../../editorial/style/style-corpus-service.js";
+import type { ArticleCatalog as ArticleService } from "./article-catalog.js";
+import type { PublishingSettingsReader as PublishingService } from "./publishing-settings-reader.js";
+import type { StyleCorpusManager as StyleCorpusService } from "./style-corpus-manager.js";
 import { EDITORIAL_CAPABILITY } from "./editorial-capability-id.js";
 import type { ReadCapability } from "./read-capability.js";
 

@@ -251,32 +251,8 @@
                        },
                        {
                            "rule":  "server-assistant-no-editorial-imports",
-                           "from":  "packages/server/src/application/assistant/capabilities/editorial-capability-catalog-readers.ts",
-                           "to":  "packages/server/src/application/editorial/style/style-corpus-service.ts",
-                           "owner":  "Assistant capability registry",
-                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/190",
-                           "reason":  "Bind the capability handler through the classified registry."
-                       },
-                       {
-                           "rule":  "server-assistant-no-editorial-imports",
-                           "from":  "packages/server/src/application/assistant/capabilities/editorial-capability-catalog.ts",
-                           "to":  "packages/server/src/application/editorial/editorial-service.ts",
-                           "owner":  "Assistant capability registry",
-                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/190",
-                           "reason":  "Bind the capability handler through the classified registry."
-                       },
-                       {
-                           "rule":  "server-assistant-no-editorial-imports",
                            "from":  "packages/server/src/application/assistant/capabilities/editorial-capability-catalog.ts",
                            "to":  "packages/server/src/application/editorial/engine/editorial-engine-event.ts",
-                           "owner":  "Assistant capability registry",
-                           "removalIssue":  "https://github.com/punk-link/warplyn/issues/190",
-                           "reason":  "Bind the capability handler through the classified registry."
-                       },
-                       {
-                           "rule":  "server-assistant-no-editorial-imports",
-                           "from":  "packages/server/src/application/assistant/capabilities/editorial-capability-catalog.ts",
-                           "to":  "packages/server/src/application/editorial/style/style-corpus-service.ts",
                            "owner":  "Assistant capability registry",
                            "removalIssue":  "https://github.com/punk-link/warplyn/issues/190",
                            "reason":  "Bind the capability handler through the classified registry."

@@ -1,14 +1,8 @@
-import { EDITORIAL_OPERATION, normalizeWritingLanguage, isPublishLimitProfileId } from "@skladno/shared";
+import { EDITORIAL_OPERATION } from "@skladno/shared";
 import { EDITORIAL_CAPABILITY } from "./editorial-capability-id.js";
-import { EDITORIAL_CAPABILITY_INPUT } from "./editorial-capability-input.js";
+import { editorialCapabilitySchemas } from "../../capabilities/contracts/editorial-capability-schemas.js";
 import type { EditorialCapabilityId } from "./editorial-capability-id.js";
 import { editorialCapabilityDefinitions as definitions, editorialOperationClassifications, transportEvaluations } from "./editorial-capability-registry.js";
-
-
-function hasExactKeys(input: Readonly<Record<string, string>>, key?: string): boolean {
-    const keys = Object.keys(input);
-    return key ? keys.length === 1 && keys[0] === key && Boolean(input[key]?.trim()) : keys.length === 0;
-}
 
 
 export function isValidatedEditorialCapabilityCall(capability: string, input: Readonly<Record<string, string>>): capability is EditorialCapabilityId {
@@ -16,28 +10,7 @@ export function isValidatedEditorialCapabilityCall(capability: string, input: Re
     if (!definition)
         return false;
 
-    switch (definition.input) {
-        case EDITORIAL_CAPABILITY_INPUT.ALTERNATIVE_KIND:
-            return hasExactKeys(input, "type") && ["title", "opening", "discussion"].includes(input.type);
-        case EDITORIAL_CAPABILITY_INPUT.NONE:
-            return hasExactKeys(input);
-        case EDITORIAL_CAPABILITY_INPUT.PROPOSAL_OPERATION:
-            return hasExactKeys(input, "operation") && (input.operation === EDITORIAL_OPERATION.THESIS_TO_NARRATIVE || input.operation === EDITORIAL_OPERATION.FLOW_REVISION);
-        case EDITORIAL_CAPABILITY_INPUT.TARGET_LANGUAGE:
-            return hasExactKeys(input, "targetLanguage");
-        case EDITORIAL_CAPABILITY_INPUT.TITLE:
-            return hasExactKeys(input, "title");
-        case EDITORIAL_CAPABILITY_INPUT.LANGUAGE:
-            return hasExactKeys(input, "language") && normalizeWritingLanguage(input.language) !== undefined;
-        case EDITORIAL_CAPABILITY_INPUT.PUBLISHING_PROFILE:
-            return hasExactKeys(input, "profileId") && isPublishLimitProfileId(input.profileId);
-        case EDITORIAL_CAPABILITY_INPUT.STYLE_RULES:
-            return Object.keys(input).length === 1 && Object.keys(input)[0] === "rules";
-        case EDITORIAL_CAPABILITY_INPUT.ARTIFACT_ID:
-            return hasExactKeys(input, "artifactId");
-        case EDITORIAL_CAPABILITY_INPUT.FINDING_IDS:
-            return hasExactKeys(input, "findingIds") && input.findingIds.split(",").every((id) => Boolean(id.trim()));
-    }
+    return editorialCapabilitySchemas[definition.input].safeParse(input).success;
 }
 
 
@@ -67,9 +40,23 @@ function validateOperationClassifications(operations: Set<string>, capabilities:
 
 
 function validateCapabilityClassifications(capabilities: Set<EditorialCapabilityId>) {
-    for (const definition of definitions)
+    const registered = new Set<EditorialCapabilityId>();
+    for (const definition of definitions) {
+        if (registered.has(definition.id))
+            throw new Error(`Duplicate capability definition: ${definition.id}`);
+
+        registered.add(definition.id);
         if (!capabilities.has(definition.id))
             throw new Error(`Capability has no Editorial operation classification: ${definition.id}`);
+    }
+
+    for (const capability of Object.values(EDITORIAL_CAPABILITY))
+        if (!registered.has(capability))
+            throw new Error(`Capability has no definition: ${capability}`);
+
+    for (const capability of capabilities)
+        if (!registered.has(capability))
+            throw new Error(`Classification references an unknown capability: ${capability}`);
 }
 
 
