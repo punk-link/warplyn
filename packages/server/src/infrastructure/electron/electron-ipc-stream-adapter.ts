@@ -1,14 +1,19 @@
-import { APPLICATION_ERROR, EDITORIAL_ERROR_CATEGORY, EDITORIAL_OPERATION, ELECTRON_IPC_CHANNEL, type ApplicationErrorCode, type ElectronStreamEvent, type ElectronStreamRequest, type EditorialEvent } from "@skladno/shared";
+import {
+    APPLICATION_ERROR, EDITORIAL_ERROR_CATEGORY, EDITORIAL_OPERATION, ELECTRON_IPC_CHANNEL,
+    type ElectronStreamEvent, type ElectronStreamRequest,
+} from "@skladno/shared";
 
 import type { ApplicationServices } from "../../application/application-services.js";
-import { ApplicationServiceError } from "../../application/errors/application-service-error.js";
+import { getAssistantRequestErrorCode } from "../../application/assistant/requests/assistant-request-error-code.js";
 import type { EditorialService } from "../../application/editorial/editorial-service.js";
 import type { EditorialServiceRequest } from "../../application/editorial/editorial-request.js";
-import { EDITORIAL_ENGINE_ERROR } from "../../application/editorial/engine/editorial-engine-errors.js";
 import { EDITORIAL_ENGINE_EVENT } from "../../application/editorial/engine/editorial-engine-events.js";
-import { EditorialEngineError } from "../../application/editorial/engine/editorial-engine-error.js";
+import { mapEditorialFailure } from "../../application/editorial/editorial-failure-mapping.js";
 import { isEditorialOperation } from "../../application/editorial/workflow-prompt.js";
 import type { ElectronIpcMain, ElectronIpcMainEvent } from "./electron-ipc-types.js";
+
+
+type EditorialStreamRequest = Extract<ElectronStreamRequest, { kind: "editorial" }>;
 
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -83,51 +88,6 @@ function send(event: ElectronIpcMainEvent, value: ElectronStreamEvent): void {
 }
 
 
-function getAssistantErrorCode(error: unknown) {
-    if (error instanceof ApplicationServiceError)
-        return error.code;
-
-    return error instanceof EditorialEngineError && error.code === EDITORIAL_ENGINE_ERROR.INCOMPLETE_STREAM
-        ? APPLICATION_ERROR.EDITORIAL_STREAM_INCOMPLETE
-        : APPLICATION_ERROR.EDITORIAL_PROVIDER_FAILED;
-}
-
-
-function createEditorialFailure(error: unknown): { category: Extract<EditorialEvent, { type: "error" }>["code"]; errorCode: ApplicationErrorCode } {
-    if (error instanceof ApplicationServiceError)
-        return {
-            category:
-                error.code === APPLICATION_ERROR.EDITORIAL_CONFIGURATION_MISSING
-                    ? EDITORIAL_ERROR_CATEGORY.CONFIGURATION
-                    : EDITORIAL_ERROR_CATEGORY.INVALID_OUTPUT,
-            errorCode: error.code,
-        };
-
-    return {
-        category: editorialFailureCategory(error),
-        errorCode: error instanceof EditorialEngineError && error.code === EDITORIAL_ENGINE_ERROR.INCOMPLETE_STREAM
-            ? APPLICATION_ERROR.EDITORIAL_STREAM_INCOMPLETE
-            : APPLICATION_ERROR.EDITORIAL_PROVIDER_FAILED
-    };
-}
-
-
-function editorialFailureCategory(error: unknown): Extract<EditorialEvent, { type: "error" }>["code"] {
-    const networkFetchConnectPattern = /network|fetch|connect|timeout|ECONN|ENOTFOUND/i;
-    if (error instanceof EditorialEngineError) {
-        if (error.code === EDITORIAL_ENGINE_ERROR.NETWORK)
-            return EDITORIAL_ERROR_CATEGORY.NETWORK;
-
-        if (error.code === EDITORIAL_ENGINE_ERROR.SESSION_EXPIRED)
-            return EDITORIAL_ERROR_CATEGORY.SESSION_EXPIRED;
-    } else if (error instanceof Error && networkFetchConnectPattern.test(error.message)) {
-        return EDITORIAL_ERROR_CATEGORY.NETWORK;
-    }
-
-    return EDITORIAL_ERROR_CATEGORY.PROVIDER;
-}
-
-
 async function streamAssistant(event: ElectronIpcMainEvent, request: Extract<ElectronStreamRequest, { kind: "assistant" }>, services: ApplicationServices, controller: AbortController): Promise<void> {
     const input = request.input;
     try {
@@ -136,33 +96,79 @@ async function streamAssistant(event: ElectronIpcMainEvent, request: Extract<Ele
             send(event, { streamId: request.streamId, kind: "assistant", event: item });
     } catch (error) {
         if (!controller.signal.aborted)
-            send(event, { streamId: request.streamId, kind: "assistant", event: { type: "error", requestId: input.requestId, errorCode: getAssistantErrorCode(error), retryable: true } });
+            send(event, {
+                streamId: request.streamId,
+                kind: "assistant",
+                event: {
+                    type: "error", requestId: input.requestId,
+                    errorCode: getAssistantRequestErrorCode(error), retryable: true,
+                },
+            });
     }
 }
 
 
-async function streamEditorial(event: ElectronIpcMainEvent, request: Extract<ElectronStreamRequest, { kind: "editorial" }>, editorial: EditorialService, controller: AbortController): Promise<void> {
+function rejectEditorialRequest(event: ElectronIpcMainEvent, request: Extract<ElectronStreamRequest, { kind: "editorial" }>): boolean {
+    const { input } = request;
+    let errorCode: typeof APPLICATION_ERROR.EDITORIAL_OPERATION_UNSUPPORTED | typeof APPLICATION_ERROR.TARGET_LANGUAGE_REQUIRED | undefined;
+    if (!isEditorialOperation(input.operation))
+        errorCode = APPLICATION_ERROR.EDITORIAL_OPERATION_UNSUPPORTED;
+    else if (input.operation === EDITORIAL_OPERATION.TRANSLATION && !input.targetLanguage?.trim())
+        errorCode = APPLICATION_ERROR.TARGET_LANGUAGE_REQUIRED;
+
+    if (!errorCode)
+        return false;
+
+    send(event, {
+        streamId: request.streamId,
+        kind: "editorial",
+        event: { type: "error", requestId: input.requestId, code: EDITORIAL_ERROR_CATEGORY.CONFIGURATION, errorCode, retryable: false },
+    });
+
+    return true;
+}
+
+
+function reportIncompleteEditorialStream(event: ElectronIpcMainEvent, request: EditorialStreamRequest, completed: boolean, signal: AbortSignal): void {
+    if (completed || signal.aborted)
+        return;
+
+    send(event, {
+        streamId: request.streamId,
+        kind: "editorial",
+        event: {
+            type: "error", requestId: request.input.requestId,
+            code: EDITORIAL_ERROR_CATEGORY.MALFORMED_STREAM,
+            errorCode: APPLICATION_ERROR.EDITORIAL_STREAM_INCOMPLETE,
+            retryable: true,
+        },
+    });
+}
+
+
+function reportEditorialStreamFailure(event: ElectronIpcMainEvent, request: EditorialStreamRequest, signal: AbortSignal, error: unknown): void {
+    if (signal.aborted)
+        return;
+
+    const failure = mapEditorialFailure(error);
+    send(event, {
+        streamId: request.streamId,
+        kind: "editorial",
+        event: { type: "error", requestId: request.input.requestId, code: failure.code, errorCode: failure.errorCode, retryable: true },
+    });
+}
+
+
+async function streamEditorial(
+    event: ElectronIpcMainEvent,
+    request: EditorialStreamRequest,
+    editorial: EditorialService,
+    controller: AbortController,
+): Promise<void> {
+    if (rejectEditorialRequest(event, request))
+        return;
+
     const input = request.input;
-    const requestId = input.requestId;
-    if (!isEditorialOperation(input.operation)) {
-        send(event, {
-            streamId: request.streamId,
-            kind: "editorial",
-            event: { type: "error", requestId, code: EDITORIAL_ERROR_CATEGORY.CONFIGURATION, errorCode: APPLICATION_ERROR.EDITORIAL_OPERATION_UNSUPPORTED, retryable: false }
-        });
-
-        return;
-    }
-
-    if (input.operation === EDITORIAL_OPERATION.TRANSLATION && !input.targetLanguage?.trim()) {
-        send(event, {
-            streamId: request.streamId,
-            kind: "editorial",
-            event: { type: "error", requestId, code: EDITORIAL_ERROR_CATEGORY.CONFIGURATION, errorCode: APPLICATION_ERROR.TARGET_LANGUAGE_REQUIRED, retryable: false }
-        });
-
-        return;
-    }
 
     const serviceRequest: EditorialServiceRequest = {
         requestId: input.requestId,
@@ -179,18 +185,9 @@ async function streamEditorial(event: ElectronIpcMainEvent, request: Extract<Ele
     };
     try {
         const completed = await relayEditorialStream(event, request.streamId, serviceRequest, editorial, controller.signal);
-
-        if (!completed && !controller.signal.aborted)
-            send(event, {
-                streamId: request.streamId,
-                kind: "editorial",
-                event: { type: "error", requestId, code: EDITORIAL_ERROR_CATEGORY.MALFORMED_STREAM, errorCode: APPLICATION_ERROR.EDITORIAL_STREAM_INCOMPLETE, retryable: true }
-            });
+        reportIncompleteEditorialStream(event, request, completed, controller.signal);
     } catch (error) {
-        if (!controller.signal.aborted) {
-            const failure = createEditorialFailure(error);
-            send(event, { streamId: request.streamId, kind: "editorial", event: { type: "error", requestId, code: failure.category, errorCode: failure.errorCode, retryable: true } });
-        }
+        reportEditorialStreamFailure(event, request, controller.signal, error);
     }
 }
 

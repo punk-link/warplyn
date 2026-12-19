@@ -4,9 +4,8 @@ import { APPLICATION_ERROR, EDITORIAL_ERROR_CATEGORY, EDITORIAL_OPERATION, HTTP_
 import { EditorialService } from "../../application/editorial/editorial-service.js";
 import type { EditorialServiceRequest } from "../../application/editorial/editorial-request.js";
 import { ApplicationServiceError } from "../../application/errors/application-service-error.js";
-import { EDITORIAL_ENGINE_ERROR } from "../../application/editorial/engine/editorial-engine-errors.js";
 import { EDITORIAL_ENGINE_EVENT } from "../../application/editorial/engine/editorial-engine-events.js";
-import { EditorialEngineError } from "../../application/editorial/engine/editorial-engine-error.js";
+import { mapEditorialFailure } from "../../application/editorial/editorial-failure-mapping.js";
 import { isEditorialOperation } from "../../application/editorial/workflow-prompt.js";
 import { parseObject, readJson, parseString } from "../transport/json.js";
 
@@ -86,42 +85,6 @@ function rejectMissingTargetLanguage(response: ServerResponse, request: Editoria
 }
 
 
-function createEditorialError(error: unknown): { category: Extract<EditorialEvent, { type: "error" }>["code"]; errorCode: ApplicationErrorCode } {
-    if (error instanceof ApplicationServiceError)
-        return {
-            category:
-                error.code === APPLICATION_ERROR.EDITORIAL_CONFIGURATION_MISSING
-                    ? EDITORIAL_ERROR_CATEGORY.CONFIGURATION
-                    : EDITORIAL_ERROR_CATEGORY.INVALID_OUTPUT,
-            errorCode: error.code,
-        };
-
-    return {
-        category: editorialErrorCategory(error),
-        errorCode: error instanceof EditorialEngineError && error.code === EDITORIAL_ENGINE_ERROR.INCOMPLETE_STREAM
-            ? APPLICATION_ERROR.EDITORIAL_STREAM_INCOMPLETE
-            : APPLICATION_ERROR.EDITORIAL_PROVIDER_FAILED,
-    };
-}
-
-
-function editorialErrorCategory(error: unknown): Extract<EditorialEvent, { type: "error" }>["code"] {
-    if (error instanceof EditorialEngineError)
-        return ({
-            [EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT]: EDITORIAL_ERROR_CATEGORY.INVALID_OUTPUT,
-            [EDITORIAL_ENGINE_ERROR.INCOMPLETE_STREAM]: EDITORIAL_ERROR_CATEGORY.MALFORMED_STREAM,
-            [EDITORIAL_ENGINE_ERROR.NETWORK]: EDITORIAL_ERROR_CATEGORY.NETWORK,
-            [EDITORIAL_ENGINE_ERROR.PROVIDER]: EDITORIAL_ERROR_CATEGORY.PROVIDER,
-            [EDITORIAL_ENGINE_ERROR.SESSION_EXPIRED]: EDITORIAL_ERROR_CATEGORY.SESSION_EXPIRED,
-        } as const)[error.code];
-
-    const networkFetchConnectPattern = /network|fetch|connect|timeout|ECONN|ENOTFOUND/i;
-    return error instanceof Error && networkFetchConnectPattern.test(error.message)
-        ? EDITORIAL_ERROR_CATEGORY.NETWORK
-        : EDITORIAL_ERROR_CATEGORY.PROVIDER;
-}
-
-
 async function streamEditorialEvents(response: ServerResponse, editorial: EditorialService, request: EditorialServiceRequest, controller: AbortController): Promise<void> {
     try {
         const completed = await writeEditorialStream(response, editorial, request, controller.signal);
@@ -132,8 +95,8 @@ async function streamEditorialEvents(response: ServerResponse, editorial: Editor
         }
     } catch (error) {
         if (!controller.signal.aborted) {
-            const failure = createEditorialError(error);
-            writeEditorialEvent(response, createEditorialErrorEvent(request.requestId, failure.category, failure.errorCode, true));
+            const failure = mapEditorialFailure(error);
+            writeEditorialEvent(response, createEditorialErrorEvent(request.requestId, failure.code, failure.errorCode, true));
         }
     }
 }

@@ -2,9 +2,8 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { APPLICATION_ERROR, HTTP_STATUS, type AssistantCheckpointDraftMode, type AssistantEditMode, type AssistantEvent, type AssistantRequestScope, type StartAssistantRequest } from "@skladno/shared";
 
 import { AssistantService, type PreparedAssistantRequest } from "../../application/assistant/assistant-service.js";
+import { getAssistantRequestErrorCode } from "../../application/assistant/requests/assistant-request-error-code.js";
 import type { AssistantSkillCatalog } from "../../application/skills/assistant-skill-catalog.js";
-import { EDITORIAL_ENGINE_ERROR } from "../../application/editorial/engine/editorial-engine-errors.js";
-import { EditorialEngineError } from "../../application/editorial/engine/editorial-engine-error.js";
 import { ApplicationServiceError } from "../errors/application-error.js";
 import type { LocalDiagnostics } from "../../infrastructure/diagnostics/local-diagnostics.js";
 import { parseObject, parseString, readJson, writeJson } from "../transport/json.js";
@@ -99,16 +98,6 @@ function createAssistantResponseStream(response: ServerResponse): AbortControlle
 }
 
 
-function getAssistantStreamErrorCode(error: unknown) {
-    if (error instanceof ApplicationServiceError)
-        return error.code;
-
-    return error instanceof EditorialEngineError && error.code === EDITORIAL_ENGINE_ERROR.INCOMPLETE_STREAM
-        ? APPLICATION_ERROR.EDITORIAL_STREAM_INCOMPLETE
-        : APPLICATION_ERROR.EDITORIAL_PROVIDER_FAILED;
-}
-
-
 async function streamAssistantRequest(request: PreparedAssistantRequest, incomingRequest: IncomingMessage, response: ServerResponse, assistant: AssistantService, diagnostics?: LocalDiagnostics): Promise<void> {
     const controller = createAssistantResponseStream(response);
     incomingRequest.once("aborted", () => controller.abort());
@@ -124,7 +113,7 @@ async function streamAssistantRequest(request: PreparedAssistantRequest, incomin
         diagnostics?.write("request.failed", context, error);
 
         if (!controller.signal.aborted)
-            writeAssistantEvent(response, { type: "error", requestId: request.requestId, errorCode: getAssistantStreamErrorCode(error), retryable: true });
+            writeAssistantEvent(response, { type: "error", requestId: request.requestId, errorCode: getAssistantRequestErrorCode(error), retryable: true });
     }
 
     response.end();

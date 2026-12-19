@@ -18,16 +18,18 @@ export function isAcceptedFinish(reason: string): boolean {
 export type SupportingTextProviderOptions = OpenAiResponsesProviderOptions | undefined;
 
 
-export function createAiSdkGenerationOptions({ model, signal, providerOptions, stage = "editorial_generation", telemetry }: {
+export function createAiSdkGenerationOptions({
+    model, signal, providerOptions, stage = "editorial_generation", telemetry, hadPreviousResponseId,
+}: {
     model: LanguageModel; signal: AbortSignal; providerOptions?: SupportingTextProviderOptions;
-    stage?: Parameters<typeof getAiStageDiagnostics>[0]; telemetry?: TelemetryCaptureSource;
+    stage?: Parameters<typeof getAiStageDiagnostics>[0]; telemetry?: TelemetryCaptureSource; hadPreviousResponseId?: boolean;
 }) {
     return {
         model,
         abortSignal: signal,
         telemetry: { isEnabled: false },
         providerOptions,
-        ...getAiStageDiagnostics(stage, telemetry, signal),
+        ...getAiStageDiagnostics(stage, telemetry, signal, { hadPreviousResponseId }),
     };
 }
 
