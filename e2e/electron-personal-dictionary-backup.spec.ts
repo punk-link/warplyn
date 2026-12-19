@@ -3,6 +3,7 @@ import { copyFile, cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/p
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { _electron, expect, test, type ElectronApplication, type Page } from "@playwright/test";
+import { evaluateIdempotent } from "./electron-evaluation.js";
 
 
 async function addNativeWord(page: Page, word: string): Promise<void> {
@@ -63,14 +64,19 @@ test("desktop backups restore native personal words at startup without removing 
         expect(JSON.parse(await readFile(runtimePath, "utf8")).pendingRestore).toBeUndefined();
         expect(JSON.parse(await readFile(join(`${selected.path}.skills`, "personal-dictionary.json"), "utf8"))).toContain(savedWord);
     } finally {
-        if (app) {
-            await app.evaluate(({ session }, words) => {
-                for (const word of words)
-                    session.defaultSession.removeWordFromSpellCheckerDictionary(word);
-            }, [savedWord, localWord]);
-            await app.close();
+        try {
+            const runningApp = app;
+            if (runningApp)
+                await evaluateIdempotent(() => runningApp.evaluate(({ session }, words) => {
+                    for (const word of words)
+                        session.defaultSession.removeWordFromSpellCheckerDictionary(word);
+                }, [savedWord, localWord]));
+        } finally {
+            try {
+                await app?.close();
+            } finally {
+                await rm(root, { recursive: true, force: true });
+            }
         }
-
-        await rm(root, { recursive: true, force: true });
     }
 });
