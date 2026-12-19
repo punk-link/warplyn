@@ -32,6 +32,7 @@ export function prepareModelRequest(input: {
     return {
         ...createAiSdkGenerationOptions({
             model: configuration.languageModel, telemetry: configuration.telemetry, signal: input.signal,
+            hadPreviousResponseId: Boolean(input.previousResponseId),
             providerOptions: getEditorialProviderOptions({ ...configuration, previousResponseId: input.previousResponseId }),
         }),
         instructions, messages,

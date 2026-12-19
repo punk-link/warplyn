@@ -5,9 +5,15 @@ import type { EditorialEngine } from "../application/editorial/engine/editorial-
 import type { EditorialEngineEvent } from "../application/editorial/engine/editorial-engine-event.js";
 import { EDITORIAL_ENGINE_EVENT } from "../application/editorial/engine/editorial-engine-events.js";
 import { EditorialEngineError } from "../application/editorial/engine/editorial-engine-error.js";
+import { EDITORIAL_ENGINE_ERROR } from "../application/editorial/engine/editorial-engine-errors.js";
 import { FixtureEngine, createEmptyConversationStream, withService } from "./editorial-integration.test-utils.js";
 
 // Product scenarios: editorial-workflows.assistant-stream-failure-safe
+const invalidOutputEventPattern = /"type":"error","requestId":"request-invalid-output","code":"invalid_output"/;
+const genericProviderErrorPattern = /"errorCode":"editorial_provider_failed"/;
+const privateProviderOutputPattern = /private provider output sentinel/;
+
+
 test("editorial endpoint streams a typed proposal and saves context only after completion", async () => {
     const engine = new FixtureEngine([
         { type: EDITORIAL_ENGINE_EVENT.TEXT_DELTA, delta: "A " },
@@ -154,7 +160,7 @@ test("expired provider session is cleared and can be retried as a fresh session"
 test("provider errors are actionable and leave the article unchanged", async () => {
     const engine: EditorialEngine = {
         async *stream(): AsyncIterable<EditorialEngineEvent> {
-            throw new Error("OpenAI could not complete this request (429). Check your connection and API settings, then retry.");
+            throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.NETWORK, "network");
         },
         streamConversation: createEmptyConversationStream,
     };
@@ -173,6 +179,32 @@ test("provider errors are actionable and leave the article unchanged", async () 
         const errorcodeEditorialProviderPattern = /"errorCode":"editorial_provider_failed"/;
         assert.match(body, errorcodeEditorialProviderPattern);
         assert.equal(repositories.editorialSessions.getEditorialSession(article.id), undefined);
+        assert.deepEqual(repositories.editorialArtifacts.listEditorialArtifacts(article.id), []);
+        assert.equal(repositories.articles.getArticle(article.id)?.currentRevision.content, "Original article");
+    });
+});
+
+
+test("invalid model output maps to a safe editorial event without persisting its details", async () => {
+    const engine: EditorialEngine = {
+        async *stream(): AsyncIterable<EditorialEngineEvent> {
+            throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, "private provider output sentinel");
+        },
+        streamConversation: createEmptyConversationStream,
+    };
+
+    await withService(engine, async (baseUrl, repositories) => {
+        const article = repositories.articleService.createArticle({ title: "Draft", content: "Original article" });
+        const response = await fetch(`${baseUrl}/api/articles/${article.id}/editorial`, {
+            method: HTTP_METHOD.POST,
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ requestId: "request-invalid-output", operation: EDITORIAL_OPERATION.FLOW_REVISION }),
+        });
+        const body = await response.text();
+
+        assert.match(body, invalidOutputEventPattern);
+        assert.match(body, genericProviderErrorPattern);
+        assert.doesNotMatch(body, privateProviderOutputPattern);
         assert.deepEqual(repositories.editorialArtifacts.listEditorialArtifacts(article.id), []);
         assert.equal(repositories.articles.getArticle(article.id)?.currentRevision.content, "Original article");
     });

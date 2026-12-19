@@ -1,15 +1,21 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { APICallError, RetryError } from "ai";
 import { MockLanguageModelV3 } from "ai/test";
 import type { LanguageModelV3StreamPart } from "@ai-sdk/provider";
-import { AI_PROVIDER, type TelemetryEvent } from "@skladno/shared";
+import { AI_PROVIDER, APPLICATION_ERROR, HTTP_STATUS, type TelemetryEvent } from "@skladno/shared";
 import { AiSdkAssistantExecutor } from "./ai-sdk-assistant-executor.js";
 import { AiSdkAssistantActionIntentVerifier } from "./ai-sdk-assistant-action-intent-verifier.js";
 import { getAiStageDiagnostics } from "./ai-stage-diagnostics.js";
+import { prepareModelRequest } from "./model-execution/prepare-model-request.js";
+import { ApplicationServiceError } from "../../../application/errors/application-service-error.js";
 import { EDITORIAL_ENGINE_ERROR } from "../../../application/editorial/engine/editorial-engine-errors.js";
 
 
 // Product scenario: cross-cutting.private-diagnostics
+const privateProviderDiagnosticPattern = /sentinel|provider\.invalid/;
+const privateContinuationDiagnosticPattern = /private sentinel|provider\.invalid/;
+const privateTimeoutDiagnosticPattern = /private deadline sentinel/;
 test("provider stream errors use safe diagnostics instead of SDK raw-error logging", async (context) => {
     const telemetry: TelemetryEvent[] = [];
     const lines: string[] = [];
@@ -29,7 +35,7 @@ test("provider stream errors use safe diagnostics instead of SDK raw-error loggi
     await assert.rejects(async () => {
         for await (const event of executor.stream({ message: "Private prompt", article: "", scope: "article", instructions: [], history: [], skills: [], tools: [] }, new AbortController().signal))
             events.push(event.type);
-    }, { code: EDITORIAL_ENGINE_ERROR.PROVIDER, message: EDITORIAL_ENGINE_ERROR.PROVIDER });
+    }, { code: EDITORIAL_ENGINE_ERROR.NETWORK, message: EDITORIAL_ENGINE_ERROR.NETWORK });
     assert.deepEqual(events, []);
     assert.equal(rawLog.mock.callCount(), 0);
     assert.equal(lines.length, 1);
@@ -43,7 +49,7 @@ test("provider stream errors use safe diagnostics instead of SDK raw-error loggi
     assert.ok(telemetry[0]?.kind === "ai_stage_finished");
     assert.equal(telemetry[0].stage, "assistant_step");
     assert.equal(telemetry[0].outcome, "failed");
-    assert.equal(telemetry[0].failure, "provider");
+    assert.equal(telemetry[0].failure, "network");
     assert.equal(telemetry[0].httpStatus, 503);
     assert.doesNotMatch(JSON.stringify(telemetry), privateArticleSecretPattern);
 });
@@ -114,4 +120,118 @@ test("diagnostics allowlist finish reasons and HTTP failure status", (context) =
     assert.equal(JSON.parse(lines[1]!).status, undefined);
     const privateFinishMetadataPattern = /private finish metadata|private status|private payload/;
     assert.doesNotMatch(lines.join(""), privateFinishMetadataPattern);
+});
+
+
+test("wrapped provider failures expose only a safe category and status", (context) => {
+    const telemetry: TelemetryEvent[] = [];
+    const lines: string[] = [];
+    context.mock.method(process.stderr, "write", (line: string | Uint8Array) => {
+        lines.push(String(line));
+        return true;
+    });
+    const wrapped = new RetryError({
+        message: "sentinel wrapper secret",
+        reason: "maxRetriesExceeded",
+        errors: [new APICallError({
+            message: "sentinel provider message",
+            url: "https://provider.invalid/private-endpoint",
+            requestBodyValues: { article: "sentinel Article" },
+            responseBody: JSON.stringify({ error: { code: "sentinel-provider-code", message: "sentinel payload" } }),
+            data: { error: { code: "sentinel-provider-code", message: "sentinel payload" } },
+            statusCode: 503,
+        })],
+    });
+    const callbacks = getAiStageDiagnostics("editorial_generation", { beginCapture: () => (event) => telemetry.push(event) });
+
+    callbacks.onError({ error: wrapped });
+
+    assert.equal(lines.length, 1);
+    const diagnostic = JSON.parse(lines[0]!);
+    assert.equal(diagnostic.category, "network");
+    assert.equal(diagnostic.status, 503);
+    assert.equal(telemetry.length, 1);
+    assert.ok(telemetry[0]?.kind === "ai_stage_finished");
+    assert.equal(telemetry[0].failure, "network");
+    assert.equal(telemetry[0].httpStatus, 503);
+    assert.doesNotMatch(JSON.stringify({ lines, telemetry }), privateProviderDiagnosticPattern);
+});
+
+
+test("prepared continuation requests classify expired response diagnostics consistently", (context) => {
+    const telemetry: TelemetryEvent[] = [];
+    const lines: string[] = [];
+    context.mock.method(process.stderr, "write", (line: string | Uint8Array) => {
+        lines.push(String(line));
+        return true;
+    });
+    const request = prepareModelRequest({
+        messages: [], signal: new AbortController().signal, previousResponseId: "synthetic-response-id",
+    }, {
+        languageModel: new MockLanguageModelV3({}), provider: AI_PROVIDER.OPENAI, storeResponses: true,
+        telemetry: { beginCapture: () => (event) => telemetry.push(event) },
+    });
+    const error = new APICallError({
+        message: "The previous response was not found",
+        url: "https://provider.invalid/v1/responses",
+        requestBodyValues: { previousResponseId: "synthetic-response-id" },
+        statusCode: 404,
+        responseBody: JSON.stringify({ error: { code: "previous_response_not_found", message: "private sentinel" } }),
+    });
+
+    request.onError?.({ error });
+
+    assert.equal(JSON.parse(lines[0]!).category, "session_expired");
+    assert.equal(telemetry.length, 1);
+    assert.ok(telemetry[0]?.kind === "ai_stage_finished");
+    assert.equal(telemetry[0].outcome, "failed");
+    assert.equal(telemetry[0].failure, "session_expired");
+    assert.equal(telemetry[0].httpStatus, 404);
+    assert.doesNotMatch(JSON.stringify({ lines, telemetry }), privateContinuationDiagnosticPattern);
+});
+
+
+test("timeout abort reasons remain network failures in error and abort callbacks", (context) => {
+    const lines: string[] = [];
+    context.mock.method(process.stderr, "write", (line: string | Uint8Array) => {
+        lines.push(String(line));
+        return true;
+    });
+    const timeoutReasons = [
+        new DOMException("private deadline sentinel", "TimeoutError"),
+        new ApplicationServiceError(APPLICATION_ERROR.ASSISTANT_REQUEST_TIMED_OUT, HTTP_STATUS.BAD_REQUEST),
+    ];
+    const errorTelemetryByReason: TelemetryEvent[][] = [];
+    const abortTelemetryByReason: TelemetryEvent[][] = [];
+
+    for (const timeoutReason of timeoutReasons) {
+        const controller = new AbortController();
+        controller.abort(timeoutReason);
+        const error = Object.assign(new Error("request aborted"), { name: "AbortError", cause: timeoutReason });
+        const errorTelemetry: TelemetryEvent[] = [];
+        const abortTelemetry: TelemetryEvent[] = [];
+        errorTelemetryByReason.push(errorTelemetry);
+        abortTelemetryByReason.push(abortTelemetry);
+
+        getAiStageDiagnostics("editorial_generation", { beginCapture: () => (event) => errorTelemetry.push(event) }, controller.signal)
+            .onError({ error });
+        getAiStageDiagnostics("editorial_generation", { beginCapture: () => (event) => abortTelemetry.push(event) }, controller.signal)
+            .onAbort();
+    }
+
+    assert.equal(lines.length, 2);
+    for (const line of lines) {
+        const diagnostic = JSON.parse(line);
+        assert.equal(diagnostic.category, "network");
+        assert.equal(diagnostic.status, undefined);
+    }
+
+    for (const events of [...errorTelemetryByReason, ...abortTelemetryByReason]) {
+        assert.ok(events[0]?.kind === "ai_stage_finished");
+        assert.equal(events[0].outcome, "failed");
+        assert.equal(events[0].failure, "network");
+        assert.equal(events[0].httpStatus, undefined);
+    }
+
+    assert.doesNotMatch(JSON.stringify({ lines, errorTelemetryByReason, abortTelemetryByReason }), privateTimeoutDiagnosticPattern);
 });

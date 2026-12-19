@@ -1,16 +1,27 @@
 import { EDITORIAL_ENGINE_ERROR } from "../../../application/editorial/engine/editorial-engine-errors.js";
 import { EditorialEngineError } from "../../../application/editorial/engine/editorial-engine-error.js";
+import { classifyModelFailure } from "./model-failure-classifier.js";
 
 
 export function createProviderError(error: unknown, hadPreviousResponseId: boolean): EditorialEngineError {
-    const message = error instanceof Error ? error.message : EDITORIAL_ENGINE_ERROR.PROVIDER;
-    const previousResponseFoundPattern = /previous[_ ]response|response.*not found|not found/i;
-    if (hadPreviousResponseId && previousResponseFoundPattern.test(message))
-        return new EditorialEngineError(EDITORIAL_ENGINE_ERROR.SESSION_EXPIRED, EDITORIAL_ENGINE_ERROR.SESSION_EXPIRED);
+    const classification = classifyModelFailure(error, { hadPreviousResponseId });
+    const code = getPublicErrorCode(classification.category);
 
-    const networkFetchConnectPattern = /network|fetch|connect|timeout|ECONN|ENOTFOUND/i;
-    if (networkFetchConnectPattern.test(message))
-        return new EditorialEngineError(EDITORIAL_ENGINE_ERROR.NETWORK, EDITORIAL_ENGINE_ERROR.NETWORK);
+    return new EditorialEngineError(code, code);
+}
 
-    return new EditorialEngineError(EDITORIAL_ENGINE_ERROR.PROVIDER, EDITORIAL_ENGINE_ERROR.PROVIDER);
+
+function getPublicErrorCode(category: ReturnType<typeof classifyModelFailure>["category"]): EditorialEngineError["code"] {
+    switch (category) {
+        case "network":
+            return EDITORIAL_ENGINE_ERROR.NETWORK;
+        case "invalid_output":
+            return EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT;
+        case "incomplete_stream":
+            return EDITORIAL_ENGINE_ERROR.INCOMPLETE_STREAM;
+        case "session_expired":
+            return EDITORIAL_ENGINE_ERROR.SESSION_EXPIRED;
+        default:
+            return EDITORIAL_ENGINE_ERROR.PROVIDER;
+    }
 }
