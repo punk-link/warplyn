@@ -1,6 +1,7 @@
 import type { AssistantAuthorizedAction, AssistantEditMode, EditorialOperation, FactCheck } from "@skladno/shared";
 
-import type { EditorialEngine } from "../../editorial/engine/editorial-engine.js";
+import type { AssistantAgentEvent } from "../agent/assistant-agent-event.js";
+import type { AssistantAgent } from "../agent/assistant-agent.js";
 import type { ActionCapability } from "../capabilities/action-capability.js";
 import type { AuthorSkillChange } from "../../skills/contracts/index.js";
 import type { ReplayedAssistantRequest } from "./replayed-assistant-request.js";
@@ -25,7 +26,8 @@ export interface PreparedAssistantRequest extends ReplayedAssistantRequest {
     loadedSkills?: AssistantSkillPackage[];
     execution: {
         operation?: EditorialOperation;
-        engine: EditorialEngine;
+        streamGeneration?: (request: PreparedAssistantRequest, signal: AbortSignal) => AsyncIterable<AssistantAgentEvent>;
+        agent: AssistantAgent;
         usesCapabilityLoop: boolean;
         completedCapability?: string;
         partialFactCheck?: FactCheck;

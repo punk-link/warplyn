@@ -2,7 +2,7 @@ import { isTelemetryEvent, type TimedTelemetryCapture } from "@skladno/shared";
 import type { EditorialEngine } from "../editorial/engine/editorial-engine.js";
 
 
-export function captureModelUsage(observed: TimedTelemetryCapture, engine: EditorialEngine,
+export function captureModelUsage(observed: TimedTelemetryCapture, engine: Pick<EditorialEngine, "continuationScope">,
     operation: "assistant" | "text_generation"): void {
     const scope = engine.continuationScope;
     if (!scope)

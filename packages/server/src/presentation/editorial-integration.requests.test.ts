@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { EDITORIAL_OPERATION, HTTP_METHOD } from "@skladno/shared";
-import type { EditorialEngine } from "../application/editorial/engine/editorial-engine.js";
+import type { EditorialEngine as GenerationEngine } from "../application/editorial/engine/editorial-engine.js";
+import type { AssistantAgent } from "../application/assistant/agent/assistant-agent.js";
+
+type EditorialEngine = GenerationEngine & AssistantAgent;
 import type { EditorialEngineEvent } from "../application/editorial/engine/editorial-engine-event.js";
 import { EDITORIAL_ENGINE_EVENT } from "../application/editorial/engine/editorial-engine-events.js";
-import { EditorialEngineError } from "../application/editorial/engine/editorial-engine-error.js";
-import { EDITORIAL_ENGINE_ERROR } from "../application/editorial/engine/editorial-engine-errors.js";
+import { ModelExecutionError } from "../application/model-execution/model-execution-error.js";
+import { MODEL_EXECUTION_ERROR } from "../application/model-execution/model-execution-errors.js";
 import { FixtureEngine, createEmptyConversationStream, withService } from "./editorial-integration.test-utils.js";
 
 // Product scenarios: editorial-workflows.assistant-stream-failure-safe
@@ -97,7 +100,11 @@ test("storage-disabled editorial requests clear hidden session continuation", as
 
     await withService(engine, async (baseUrl, repositories) => {
         const article = repositories.articleService.createArticle({ title: "Draft", content: "Original article" });
-        repositories.editorialSessions.saveEditorialSession(article.id, { continuationToken: "resp-old", connectionId: "connection-1", provider: "openai", model: "gpt-5" });
+        repositories.editorialSessions.saveEditorialSession(article.id,
+            { continuationToken: "resp-old",
+                connectionId: "connection-1",
+                provider: "openai",
+                model: "gpt-5" });
 
         await fetch(`${baseUrl}/api/articles/${article.id}/editorial`, {
             method: HTTP_METHOD.POST,
@@ -117,7 +124,11 @@ test("editorial continuation stays within its Article", async () => {
     await withService(engine, async (baseUrl, repositories) => {
         const firstArticle = repositories.articleService.createArticle({ title: "First", content: "First Article" });
         const secondArticle = repositories.articleService.createArticle({ title: "Second", content: "Second Article" });
-        repositories.editorialSessions.saveEditorialSession(firstArticle.id, { continuationToken: "resp-first", connectionId: "connection-1", provider: "openai", model: "gpt-5" });
+        repositories.editorialSessions.saveEditorialSession(firstArticle.id,
+            { continuationToken: "resp-first",
+                connectionId: "connection-1",
+                provider: "openai",
+                model: "gpt-5" });
 
         for (const [article, requestId] of [[firstArticle, "request-first"], [secondArticle, "request-second"]] as const) {
             await fetch(`${baseUrl}/api/articles/${article.id}/editorial`, {
@@ -136,14 +147,18 @@ test("editorial continuation stays within its Article", async () => {
 test("expired provider session is cleared and can be retried as a fresh session", async () => {
     const engine: EditorialEngine = {
         async *stream(): AsyncIterable<EditorialEngineEvent> {
-            throw new EditorialEngineError("session_expired", "The saved editorial session is no longer available. Retry to start a fresh session.");
+            throw new ModelExecutionError("session_expired", "The saved editorial session is no longer available. Retry to start a fresh session.");
         },
         streamConversation: createEmptyConversationStream,
     };
 
     await withService(engine, async (baseUrl, repositories) => {
         const article = repositories.articleService.createArticle({ title: "Draft", content: "Original article" });
-        repositories.editorialSessions.saveEditorialSession(article.id, { continuationToken: "resp-expired", connectionId: "connection-1", provider: "openai", model: "gpt-5" });
+        repositories.editorialSessions.saveEditorialSession(article.id,
+            { continuationToken: "resp-expired",
+                connectionId: "connection-1",
+                provider: "openai",
+                model: "gpt-5" });
         const response = await fetch(`${baseUrl}/api/articles/${article.id}/editorial`, {
             method: HTTP_METHOD.POST,
             headers: { "content-type": "application/json" },
@@ -160,7 +175,7 @@ test("expired provider session is cleared and can be retried as a fresh session"
 test("provider errors are actionable and leave the article unchanged", async () => {
     const engine: EditorialEngine = {
         async *stream(): AsyncIterable<EditorialEngineEvent> {
-            throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.NETWORK, "network");
+            throw new ModelExecutionError(MODEL_EXECUTION_ERROR.NETWORK, "network");
         },
         streamConversation: createEmptyConversationStream,
     };
@@ -188,7 +203,7 @@ test("provider errors are actionable and leave the article unchanged", async () 
 test("invalid model output maps to a safe editorial event without persisting its details", async () => {
     const engine: EditorialEngine = {
         async *stream(): AsyncIterable<EditorialEngineEvent> {
-            throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, "private provider output sentinel");
+            throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, "private provider output sentinel");
         },
         streamConversation: createEmptyConversationStream,
     };

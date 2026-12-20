@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { HTTP_METHOD } from "@skladno/shared";
-import type { EditorialEngine } from "../application/editorial/engine/editorial-engine.js";
+import type { EditorialEngine as GenerationEngine } from "../application/editorial/engine/editorial-engine.js";
+import type { AssistantAgent } from "../application/assistant/agent/assistant-agent.js";
+
+type EditorialEngine = GenerationEngine & AssistantAgent;
 import type { EditorialEngineEvent } from "../application/editorial/engine/editorial-engine-event.js";
-import type { EditorialAssistantRequest } from "../application/editorial/engine/editorial-assistant-request.js";
-import type { AssistantActionIntentVerifier } from "../application/editorial/assistant-action-intent-verifier.js";
+import type { AssistantAgentRequest } from "../application/assistant/agent/assistant-agent-request.js";
+import type { AssistantActionIntentVerifier } from "../application/assistant/agent/assistant-action-intent-verifier.js";
 import { EDITORIAL_ENGINE_EVENT } from "../application/editorial/engine/editorial-engine-events.js";
 import { CapabilityFixtureEngine, createEmptyConversationStream, withService } from "./editorial-integration.test-utils.js";
 
@@ -37,6 +40,7 @@ test("the Assistant model creates an Author-requested Skill without changing the
     ], "create_author_skill", {
         skillId: "no-em-dashes",
         skillMarkdown: "---\nid: no-em-dashes\nname: No em dashes\ndescription: Rephrase writing without em dashes.\nversion: 1\n---\n# Rewrite\n\nRewrite without em dashes.\n",
+
     });
 
     const verifier: AssistantActionIntentVerifier = {
@@ -69,7 +73,7 @@ test("a Skill tool call followed by an incomplete run installs nothing", async (
             return;
         },
         streamConversation: createEmptyConversationStream,
-        async *streamAssistant(request: EditorialAssistantRequest) {
+        async *streamAssistant(request: AssistantAgentRequest) {
             const creator = request.tools.find((tool) => tool.capability === "create_author_skill");
             assert.ok(creator);
             await creator.execute({
@@ -87,7 +91,11 @@ test("a Skill tool call followed by an incomplete run installs nothing", async (
         const response = await fetch(`${baseUrl}/api/articles/${article.id}/assistant/requests`, {
             method: HTTP_METHOD.POST,
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ requestId: "incomplete-skill", authorMessage: "Create a reusable Skill without em dashes.", scope: { kind: "article", baseRevisionId: article.currentRevisionId } }),
+            body: JSON.stringify({ requestId: "incomplete-skill",
+                authorMessage: "Create a reusable Skill without em dashes.",
+                scope: { kind: "article",
+                    baseRevisionId: article.currentRevisionId } }),
+
         });
 
         const typeCompletedPattern = /"type":"completed"/;
@@ -110,7 +118,11 @@ test("invalid Skill metadata returns a correction and installs nothing", async (
         const response = await fetch(`${baseUrl}/api/articles/${article.id}/assistant/requests`, {
             method: HTTP_METHOD.POST,
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ requestId: "invalid-skill", authorMessage: "Create a reusable Skill.", scope: { kind: "article", baseRevisionId: article.currentRevisionId } }),
+            body: JSON.stringify({ requestId: "invalid-skill",
+                authorMessage: "Create a reusable Skill.",
+                scope: { kind: "article",
+                    baseRevisionId: article.currentRevisionId } }),
+
         });
         const errorcodeSkillInvalidPattern = /"errorCode":"skill_invalid_metadata"/;
         assert.match(await response.text(), errorcodeSkillInvalidPattern);
@@ -126,7 +138,7 @@ test("a failed completion rolls back the created Skill and its history", async (
             return;
         },
         streamConversation: createEmptyConversationStream,
-        async *streamAssistant(request: EditorialAssistantRequest) {
+        async *streamAssistant(request: AssistantAgentRequest) {
             const creator = request.tools.find((tool) => tool.capability === "create_author_skill");
             assert.ok(creator);
             await creator.execute({
@@ -149,7 +161,11 @@ test("a failed completion rolls back the created Skill and its history", async (
         const response = await fetch(`${baseUrl}/api/articles/${article.id}/assistant/requests`, {
             method: HTTP_METHOD.POST,
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ requestId: "stale-skill", authorMessage: "Create a reusable Skill without em dashes.", scope: { kind: "article", baseRevisionId: article.currentRevisionId } }),
+            body: JSON.stringify({ requestId: "stale-skill",
+                authorMessage: "Create a reusable Skill without em dashes.",
+                scope: { kind: "article",
+                    baseRevisionId: article.currentRevisionId } }),
+
         });
 
         const typeCompletedPattern = /"type":"completed"/;
@@ -186,11 +202,17 @@ test("an Author Skill persists its Article result as a Proposal instead of chat"
             skillId: "no-em-dashes",
             requestId: "create-author-skill",
             files: { "SKILL.md": "---\nid: no-em-dashes\nname: No em dashes\ndescription: Rephrase writing without em dashes.\nversion: 1\n---\n# Rewrite\n\nRewrite without em dashes.\n" },
+
         });
         const response = await fetch(`${baseUrl}/api/articles/${article.id}/assistant/requests`, {
             method: HTTP_METHOD.POST,
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ requestId: "author-skill-proposal", authorMessage: "", explicitSkillId: "no-em-dashes", scope: { kind: "article", baseRevisionId: article.currentRevisionId } }),
+            body: JSON.stringify({ requestId: "author-skill-proposal",
+                authorMessage: "",
+                explicitSkillId: "no-em-dashes",
+                scope: { kind: "article",
+                    baseRevisionId: article.currentRevisionId } }),
+
         });
 
         const responsekindProposalPreparedPattern = /"responseKind":"proposal_prepared"/;
@@ -210,7 +232,7 @@ test("Assistant chat revises, restores, and deletes an Author Skill only on expl
             return;
         },
         streamConversation: createEmptyConversationStream,
-        async *streamAssistant(request: EditorialAssistantRequest) {
+        async *streamAssistant(request: AssistantAgentRequest) {
             const selected = request.tools.find((tool) => tool.capability === capability);
             assert.ok(selected);
             await selected.execute(input, new AbortController().signal);
@@ -223,18 +245,26 @@ test("Assistant chat revises, restores, and deletes an Author Skill only on expl
 
     await withService(engine, async (baseUrl, repositories, services) => {
         const article = repositories.articleService.createArticle({ title: "Draft", content: "Original Article" });
-        const initial = services.authorSkills!.create({ skillId: "author-review", files: { "SKILL.md": "---\nid: author-review\nname: Author review\ndescription: Review writing.\nversion: 1\n---\n# Review\n" } });
+        const initial = services.authorSkills!.create({ skillId: "author-review",
+            files: { "SKILL.md": "---\nid: author-review\nname: Author review\ndescription: Review writing.\nversion: 1\n---\n# Review\n" } });
         const send = async (requestId: string, authorMessage: string) => {
             const response = await fetch(`${baseUrl}/api/articles/${article.id}/assistant/requests`, {
                 method: HTTP_METHOD.POST,
                 headers: { "content-type": "application/json" },
-                body: JSON.stringify({ requestId, authorMessage, explicitSkillId: "skill_creator", scope: { kind: "article", baseRevisionId: article.currentRevisionId } }),
+                body: JSON.stringify({ requestId,
+                    authorMessage,
+                    explicitSkillId: "skill_creator",
+                    scope: { kind: "article",
+                        baseRevisionId: article.currentRevisionId } }),
+
             });
             const typeCompletedPattern = /"type":"completed"/;
             assert.match(await response.text(), typeCompletedPattern);
         };
 
-        input = { skillId: "author-review", expectedHash: services.authorSkills!.readCurrent("author-review")!.contentHash, skillMarkdown: "---\nid: author-review\nname: Author review\ndescription: Review writing.\nversion: 1\n---\n# Revised review\n" };
+        input = { skillId: "author-review",
+            expectedHash: services.authorSkills!.readCurrent("author-review")!.contentHash,
+            skillMarkdown: "---\nid: author-review\nname: Author review\ndescription: Review writing.\nversion: 1\n---\n# Revised review\n" };
         await send("revise-skill", "Revise author-review to use the new review procedure.");
         assert.equal(services.authorSkills!.readCurrent("author-review")?.files["SKILL.md"]?.includes("# Revised review"), true);
         assert.equal(services.authorSkills!.listRevisions("author-review").length, 2);

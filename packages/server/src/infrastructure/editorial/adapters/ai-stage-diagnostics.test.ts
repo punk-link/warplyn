@@ -4,12 +4,12 @@ import { APICallError, RetryError } from "ai";
 import { MockLanguageModelV3 } from "ai/test";
 import type { LanguageModelV3StreamPart } from "@ai-sdk/provider";
 import { AI_PROVIDER, APPLICATION_ERROR, HTTP_STATUS, type TelemetryEvent } from "@skladno/shared";
-import { AiSdkAssistantExecutor } from "./ai-sdk-assistant-executor.js";
-import { AiSdkAssistantActionIntentVerifier } from "./ai-sdk-assistant-action-intent-verifier.js";
-import { getAiStageDiagnostics } from "./ai-stage-diagnostics.js";
-import { prepareModelRequest } from "./model-execution/prepare-model-request.js";
+import { AiSdkAssistantExecutor } from "../../assistant/ai-sdk-assistant-executor.js";
+import { AiSdkAssistantActionIntentVerifier } from "../../assistant/ai-sdk-assistant-action-intent-verifier.js";
+import { getAiStageDiagnostics } from "../../model-execution/ai-stage-diagnostics.js";
+import { prepareModelRequest } from "../../model-execution/prepare-model-request.js";
 import { ApplicationServiceError } from "../../../application/errors/application-service-error.js";
-import { EDITORIAL_ENGINE_ERROR } from "../../../application/editorial/engine/editorial-engine-errors.js";
+import { MODEL_EXECUTION_ERROR } from "../../../application/model-execution/model-execution-errors.js";
 
 
 // Product scenario: cross-cutting.private-diagnostics
@@ -33,9 +33,16 @@ test("provider stream errors use safe diagnostics instead of SDK raw-error loggi
         telemetry: { beginCapture: () => (event) => telemetry.push(event) } });
     const events: string[] = [];
     await assert.rejects(async () => {
-        for await (const event of executor.stream({ message: "Private prompt", article: "", scope: "article", instructions: [], history: [], skills: [], tools: [] }, new AbortController().signal))
+        for await (const event of executor.stream({ message: "Private prompt",
+            article: "",
+            scope: "article",
+            instructions: [],
+            history: [],
+            skills: [],
+            tools: [] },
+        new AbortController().signal))
             events.push(event.type);
-    }, { code: EDITORIAL_ENGINE_ERROR.NETWORK, message: EDITORIAL_ENGINE_ERROR.NETWORK });
+    }, { code: MODEL_EXECUTION_ERROR.NETWORK, message: MODEL_EXECUTION_ERROR.NETWORK });
     assert.deepEqual(events, []);
     assert.equal(rawLog.mock.callCount(), 0);
     assert.equal(lines.length, 1);
@@ -66,7 +73,12 @@ test("verification failures identify the failed stage without leaking provider d
         throw new Error("private verifier payload");
     } });
     const verifier = new AiSdkAssistantActionIntentVerifier(model, undefined, { beginCapture: () => (event) => telemetry.push(event) });
-    await assert.rejects(verifier.verifyReplacement("Private prompt", "Private source", "Private replacement", "article", new AbortController().signal), { code: EDITORIAL_ENGINE_ERROR.PROVIDER });
+    await assert.rejects(verifier.verifyReplacement("Private prompt",
+        "Private source",
+        "Private replacement",
+        "article",
+        new AbortController().signal),
+    { code: MODEL_EXECUTION_ERROR.PROVIDER });
     assert.equal(lines.length, 1);
     assert.equal(JSON.parse(lines[0]!).stage, "replacement_verification");
     const privateVerifierPayloadPattern = /private verifier payload|Private prompt|Private source|Private replacement/;

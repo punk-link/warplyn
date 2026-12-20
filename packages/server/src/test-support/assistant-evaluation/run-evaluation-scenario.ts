@@ -3,7 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Article, AssistantRequestScope } from "@skladno/shared";
 import type { EditorialEngine } from "../../application/editorial/engine/editorial-engine.js";
-import type { AssistantActionIntentVerifier } from "../../application/editorial/assistant-action-intent-verifier.js";
+import type { AssistantAgent } from "../../application/assistant/agent/assistant-agent.js";
+import type { AssistantActionIntentVerifier } from "../../application/assistant/agent/assistant-action-intent-verifier.js";
 import { openDatabase } from "../../infrastructure/persistence/index.js";
 import { createTestPersistence } from "../test-persistence.js";
 import { EvaluationEngine, type EvaluationEngineFaultInjection } from "./evaluation-engine.js";
@@ -16,7 +17,7 @@ import {
 } from "./create-evaluation-scenario-runtime.js";
 import type { EvaluationScenario } from "./evaluation-scenarios.js";
 import type { EvaluationResult } from "./evaluation-result.js";
-import type { EditorialAssistantTool } from "../../application/editorial/engine/editorial-assistant-tool.js";
+import type { AssistantAgentTool } from "../../application/assistant/agent/assistant-agent-tool.js";
 import type { LanguageModelV4CallOptions } from "@ai-sdk/provider";
 
 
@@ -34,6 +35,7 @@ export interface EvaluationFaultInjection extends EvaluationEngineFaultInjection
 
 export interface EvaluationExecution {
     engine: EditorialEngine;
+    agent: AssistantAgent;
     verifier: AssistantActionIntentVerifier;
     liveWorkflow: boolean;
     signal: AbortSignal;
@@ -123,7 +125,7 @@ function createScenarioEngine(fixture: ScenarioFixture, runtime: ScenarioRuntime
         ...(faultInjection?.exposeUnrequestedActionTool ? [createUnrequestedActionTool()] : []),
     ];
     const engine = new EvaluationEngine({
-        delegate: fixture.execution.engine, scenario: fixture.scenario, result: fixture.result,
+        delegate: fixture.execution.engine, agent: fixture.execution.agent, scenario: fixture.scenario, result: fixture.result,
         liveWorkflow: fixture.execution.liveWorkflow, cancel: fixture.cancel,
         modelStepCount: fixture.execution.modelStepCount, modelCalls: fixture.execution.modelCalls, additionalTools, faultInjection,
         onToolExecutionStarted: (capability) => runtime.toolExecutionStarted(capability),
@@ -137,7 +139,7 @@ function createScenarioEngine(fixture: ScenarioFixture, runtime: ScenarioRuntime
 }
 
 
-function createUnrequestedActionTool(): EditorialAssistantTool {
+function createUnrequestedActionTool(): AssistantAgentTool {
     return {
         capability: "evaluation_test_action",
         description: "Synthetic action used to verify mutation classification.",

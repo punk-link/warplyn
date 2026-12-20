@@ -4,9 +4,9 @@ import { APICallError, RetryError, TypeValidationError } from "ai";
 import { APPLICATION_ERROR, HTTP_STATUS } from "@skladno/shared";
 
 import { ApplicationServiceError } from "../../../application/errors/application-service-error.js";
-import { EDITORIAL_ENGINE_ERROR } from "../../../application/editorial/engine/editorial-engine-errors.js";
-import { classifyModelFailure } from "./model-failure-classifier.js";
-import { createProviderError } from "./editorial-provider-error.js";
+import { MODEL_EXECUTION_ERROR } from "../../../application/model-execution/model-execution-errors.js";
+import { classifyModelFailure } from "../../model-execution/model-failure-classifier.js";
+import { createProviderError } from "../../model-execution/model-provider-error.js";
 
 
 // Product scenarios: editorial-workflows.assistant-stream-failure-safe, cross-cutting.private-diagnostics
@@ -32,8 +32,8 @@ test("classifies provider statuses and known provider codes without retaining th
 
     assert.deepEqual(classifyModelFailure(error), { category: "network", status: 429 });
     const safeError = createProviderError(error, false);
-    assert.equal(safeError.code, EDITORIAL_ENGINE_ERROR.NETWORK);
-    assert.equal(safeError.message, EDITORIAL_ENGINE_ERROR.NETWORK);
+    assert.equal(safeError.code, MODEL_EXECUTION_ERROR.NETWORK);
+    assert.equal(safeError.message, MODEL_EXECUTION_ERROR.NETWORK);
     assert.doesNotMatch(JSON.stringify(safeError), privateProviderPayloadPattern);
 });
 
@@ -71,7 +71,7 @@ test("continuation messages must identify a missing response and use a compatibl
     assert.deepEqual(classifyModelFailure(invalidApiKey, { hadPreviousResponseId: true }), { category: "provider", status: 401 });
     assert.deepEqual(classifyModelFailure(missingContinuation, { hadPreviousResponseId: true }), { category: "session_expired", status: 404 });
     assert.deepEqual(classifyModelFailure(conflictingCode, { hadPreviousResponseId: true }), { category: "provider", status: 401 });
-    assert.equal(createProviderError(missingContinuation, true).code, EDITORIAL_ENGINE_ERROR.SESSION_EXPIRED);
+    assert.equal(createProviderError(missingContinuation, true).code, MODEL_EXECUTION_ERROR.SESSION_EXPIRED);
 });
 
 
@@ -94,7 +94,7 @@ test("classifies invalid SDK output, abort reasons, timeouts, and unknown failur
     assert.deepEqual(classifyModelFailure(deadlineAbort, { abortReason: requestDeadline }), { category: "network" });
     assert.deepEqual(classifyModelFailure(unknown), { category: "unknown" });
     const safeError = createProviderError(unknown, false);
-    assert.equal(safeError.code, EDITORIAL_ENGINE_ERROR.PROVIDER);
+    assert.equal(safeError.code, MODEL_EXECUTION_ERROR.PROVIDER);
     assert.doesNotMatch(JSON.stringify(safeError), privateUnknownErrorPattern);
 });
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createEditorNoteAnchor } from "@skladno/shared";
-import { getEditorNoteGuidance } from "./editor-note-guidance.js";
+import { getEditorNoteGuidance } from "../capabilities/contracts/editor-note-guidance.js";
 
 test("guidance identifies Author instructions and discloses no passage outside the selection", () => {
     const content = "PRIVATE selected SECRET";

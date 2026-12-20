@@ -1,10 +1,10 @@
 import type { LanguageModel } from "ai";
 import { z } from "zod";
 
-import { EDITORIAL_ENGINE_ERROR } from "../../../application/editorial/engine/editorial-engine-errors.js";
-import { EditorialEngineError } from "../../../application/editorial/engine/editorial-engine-error.js";
-import { isAcceptedFinish } from "./ai-sdk-provider.js";
-import { AiSdkStructuredModelExecutor } from "./model-execution/ai-sdk-structured-model-executor.js";
+import { MODEL_EXECUTION_ERROR } from "../../../application/model-execution/model-execution-errors.js";
+import { ModelExecutionError } from "../../../application/model-execution/model-execution-error.js";
+import { isAcceptedFinish } from "../../model-execution/ai-sdk-provider.js";
+import { AiSdkStructuredModelExecutor } from "../../model-execution/ai-sdk-structured-model-executor.js";
 import type { FactCheckProvider } from "../models/fact-check-provider.js";
 import { AssistantInstructionSource } from "../../instructions/assistant-instruction-source.js";
 
@@ -23,7 +23,7 @@ export function createFactClaimMatcher(
             schema: z.object({ matches: z.array(z.object({ claimIndex: z.number().int().nonnegative(), factId: z.string() })) }),
         });
         if (!result.output || !isAcceptedFinish(result.finishReason))
-            throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
+            throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
         const ids = new Set(candidates.map(({ factId }) => factId));
         return result.output.matches.filter(({ claimIndex, factId }) => claimIndex < claims.length && ids.has(factId));

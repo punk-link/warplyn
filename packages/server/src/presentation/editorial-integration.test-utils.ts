@@ -4,13 +4,16 @@ import { once } from "node:events";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { EDITORIAL_OPERATION } from "@skladno/shared";
-import type { EditorialEngine } from "../application/editorial/engine/editorial-engine.js";
+import type { EditorialEngine as GenerationEngine } from "../application/editorial/engine/editorial-engine.js";
+import type { AssistantAgent } from "../application/assistant/agent/assistant-agent.js";
+
+type EditorialEngine = GenerationEngine & AssistantAgent;
 import type { EditorialEngineEvent } from "../application/editorial/engine/editorial-engine-event.js";
-import type { EditorialEngineResolver } from "../application/editorial/engine/editorial-engine-resolver.js";
+import type { ApplicationModelResolver } from "../application/application-model-resolver.js";
 import { EDITORIAL_ENGINE_EVENT } from "../application/editorial/engine/editorial-engine-events.js";
 import type { EditorialEngineRequest } from "../application/editorial/engine/editorial-engine-request.js";
-import type { EditorialAssistantRequest } from "../application/editorial/engine/editorial-assistant-request.js";
-import type { AssistantActionIntentVerifier } from "../application/editorial/assistant-action-intent-verifier.js";
+import type { AssistantAgentRequest } from "../application/assistant/agent/assistant-agent-request.js";
+import type { AssistantActionIntentVerifier } from "../application/assistant/agent/assistant-action-intent-verifier.js";
 import type { RevisionDescriptionGenerator } from "../application/editorial/revision-description-generator.js";
 import type { TelemetryObserver } from "../application/telemetry/telemetry-observer.js";
 import { EditorialService } from "../application/editorial/editorial-service.js";
@@ -50,24 +53,29 @@ export class FixtureEngine implements EditorialEngine {
 
 
 export class CapabilityFixtureEngine extends FixtureEngine {
-    constructor(events: EditorialEngineEvent[], private readonly capability = "generate_proposal", private readonly input?: Readonly<Record<string, string>>, private readonly requiredActiveCapability?: string) {
+    constructor(events: EditorialEngineEvent[],
+        private readonly capability = "generate_proposal",
+        private readonly input?: Readonly<Record<string,
+            string>>,
+        private readonly requiredActiveCapability?: string) {
         super(events);
     }
 
 
-    async *streamAssistant(request: EditorialAssistantRequest): AsyncIterable<EditorialEngineEvent> {
+    async *streamAssistant(request: AssistantAgentRequest): AsyncIterable<EditorialEngineEvent> {
         if (this.requiredActiveCapability)
             assert.ok(request.initialActiveCapabilities?.includes(this.requiredActiveCapability));
 
         const selected = request.tools.find((tool) => tool.capability === this.capability);
         assert.ok(selected);
-        await selected.execute(this.input ?? (this.capability === "generate_proposal" ? { operation: EDITORIAL_OPERATION.FLOW_REVISION } : {}), new AbortController().signal);
+        await selected.execute(this.input ?? (this.capability === "generate_proposal" ? { operation: EDITORIAL_OPERATION.FLOW_REVISION } : {}),
+            new AbortController().signal);
         yield { type: EDITORIAL_ENGINE_EVENT.COMPLETED, responseId: "assistant-tool-loop", text: "Proposal prepared." };
     }
 }
 
 
-export async function withService(engine: EditorialEngine | undefined,
+export async function withService(engine: EditorialEngine | { editorial: GenerationEngine; assistant: AssistantAgent } | undefined,
     run: (baseUrl: string, persistence: TestPersistence, services: ApplicationServices) => Promise<void>,
     storeResponses = true, actionVerifier?: AssistantActionIntentVerifier, telemetry?: TelemetryObserver,
     revisionDescriptions?: RevisionDescriptionGenerator,
@@ -75,7 +83,9 @@ export async function withService(engine: EditorialEngine | undefined,
     const directory = mkdtempSync(join(tmpdir(), "skladno-editorial-"));
     const database = openDatabase(join(directory, "skladno.sqlite"));
     const persistence = createTestPersistence(database);
-    const engines: EditorialEngineResolver = { resolve: () => engine, resolveAssistant: () => engine,
+    const generationEngine = engine && "editorial" in engine ? engine.editorial : engine;
+    const assistant = engine && "assistant" in engine ? engine.assistant : engine;
+    const engines: ApplicationModelResolver = { resolve: () => generationEngine, resolveAssistant: () => assistant,
         resolveAssistantActionIntentVerifier: () => actionVerifier, resolveRevisionDescriptionGenerator: () => revisionDescriptions,
         resolveArticleTitleGenerator: () => articleTitles };
 
@@ -102,7 +112,13 @@ export async function withService(engine: EditorialEngine | undefined,
         telemetry,
     );
     const services = createApplicationServices({
-        stores: { articles: persistence.articles, styleCorpus: persistence.styleCorpus, assistant: persistence.assistant, artifacts: persistence.editorialArtifacts, engines, factChecks: persistence.factChecks },
+        stores: { articles: persistence.articles,
+            styleCorpus: persistence.styleCorpus,
+            assistant: persistence.assistant,
+            artifacts: persistence.editorialArtifacts,
+            engines,
+            factChecks: persistence.factChecks },
+
         settings: {
             settings: persistence.settings,
             dateTimeFormat: { read: async () => ({ locale: "en" }) },

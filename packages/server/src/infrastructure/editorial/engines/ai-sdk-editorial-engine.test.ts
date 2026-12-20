@@ -5,9 +5,10 @@ import { AI_PROVIDER, BUILT_IN_SKILL, EDITORIAL_OPERATION, type TelemetryEvent }
 import { MockLanguageModelV3 } from "ai/test";
 
 import { EDITORIAL_ENGINE_EVENT } from "../../../application/editorial/engine/editorial-engine-events.js";
-import { AiSdkEditorialEngine, createAssistantConversationPrompt, getAssistantStepOptions } from "./ai-sdk-editorial-engine.js";
-import { getSupportingTextProviderOptions } from "../adapters/ai-sdk-provider.js";
-import { getOpenAiResponsesProviderOptions } from "../adapters/openai-responses.js";
+import { AiSdkEditorialEngine } from "./ai-sdk-editorial-engine.js";
+import { createAssistantConversationPrompt, getAssistantStepOptions } from "../../assistant/ai-sdk-assistant.js";
+import { getSupportingTextProviderOptions } from "../../model-execution/ai-sdk-provider.js";
+import { getOpenAiResponsesProviderOptions } from "../../model-execution/openai-responses.js";
 import type { FactCheckProvider } from "../models/fact-check-provider.js";
 import type { AssistantInstructionSource } from "../../instructions/assistant-instruction-source.js";
 
@@ -142,7 +143,13 @@ test("Shorten text sends the complete requested source even beyond the conversat
     } }) }) });
     const engine = new AiSdkEditorialEngine({ provider: AI_PROVIDER.OPENAI, languageModel: model, storeResponses: false });
     for (const selection of [false, true]) {
-        for await (const event of engine.stream({ operation: EDITORIAL_OPERATION.FLOW_REVISION, skillId: BUILT_IN_SKILL.CONCISE_REWRITE, article, articleSelection: selection, articleTitle: "Private title", authorContext: "" }, new AbortController().signal))
+        for await (const event of engine.stream({ operation: EDITORIAL_OPERATION.FLOW_REVISION,
+            skillId: BUILT_IN_SKILL.CONCISE_REWRITE,
+            article,
+            articleSelection: selection,
+            articleTitle: "Private title",
+            authorContext: "" },
+        new AbortController().signal))
             assert.notEqual(event.type, "error");
 
         const prompt = JSON.stringify(model.doStreamCalls.at(-1)?.prompt);
@@ -198,7 +205,10 @@ test("fact-check workflow passes the packaged instructions to its provider", asy
     });
 
     let completed = false;
-    for await (const event of engine.stream({ operation: EDITORIAL_OPERATION.FACT_CHECK, article: "HTTP was standardized in 1999.", authorContext: "" }, new AbortController().signal))
+    for await (const event of engine.stream({ operation: EDITORIAL_OPERATION.FACT_CHECK,
+        article: "HTTP was standardized in 1999.",
+        authorContext: "" },
+    new AbortController().signal))
         completed ||= event.type === EDITORIAL_ENGINE_EVENT.COMPLETED;
 
     assert.ok(completed);
@@ -229,7 +239,12 @@ test("translation constrains the language metadata to the requested value", asyn
     });
     const engine = new AiSdkEditorialEngine({ provider: AI_PROVIDER.OPENAI, languageModel: model, storeResponses: false });
     const events = [];
-    for await (const event of engine.stream({ operation: EDITORIAL_OPERATION.TRANSLATION, article: "Hello world.", articleTitle: "Test", authorContext: "Translate to Spanish", targetLanguage: "Spanish" }, new AbortController().signal))
+    for await (const event of engine.stream({ operation: EDITORIAL_OPERATION.TRANSLATION,
+        article: "Hello world.",
+        articleTitle: "Test",
+        authorContext: "Translate to Spanish",
+        targetLanguage: "Spanish" },
+    new AbortController().signal))
         events.push(event);
 
     assert.equal(events.at(-1)?.type, EDITORIAL_ENGINE_EVENT.COMPLETED);

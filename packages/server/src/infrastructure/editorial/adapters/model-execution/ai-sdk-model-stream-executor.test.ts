@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { MockLanguageModelV3 } from "ai/test";
 import type { LanguageModelV3StreamPart } from "@ai-sdk/provider";
-import { AiSdkModelStreamExecutor } from "./ai-sdk-model-stream-executor.js";
+import { AiSdkModelStreamExecutor } from "../../../model-execution/ai-sdk-model-stream-executor.js";
 
 
 function createModel(finish?: "stop" | "length") {

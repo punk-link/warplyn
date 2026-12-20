@@ -3,8 +3,8 @@ import test from "node:test";
 import type { AssistantEvent } from "@skladno/shared";
 import { MockLanguageModelV3 } from "ai/test";
 import type { LanguageModelV3StreamPart } from "@ai-sdk/provider";
-import type { EditorialAssistantRequest } from "../application/editorial/engine/editorial-assistant-request.js";
-import { AiSdkAssistantExecutor } from "../infrastructure/editorial/adapters/ai-sdk-assistant-executor.js";
+import type { AssistantAgentRequest } from "../application/assistant/agent/assistant-agent-request.js";
+import { AiSdkAssistantExecutor } from "../infrastructure/assistant/ai-sdk-assistant-executor.js";
 import { CapabilityFixtureEngine, FixtureEngine, withService } from "./editorial-integration.test-utils.js";
 
 
@@ -29,7 +29,7 @@ class RoutedAlternativesEngine extends FixtureEngine {
     }
 
 
-    async *streamAssistant(request: EditorialAssistantRequest, signal: AbortSignal) {
+    async *streamAssistant(request: AssistantAgentRequest, signal: AbortSignal) {
         const model = new MockLanguageModelV3({ doStream: [
             { stream: toolCall("find_capabilities", { query: "alternative titles opening paragraphs discussion prompts" }) },
             { stream: toolCall("generate_alternatives", { type: this.kind }) },

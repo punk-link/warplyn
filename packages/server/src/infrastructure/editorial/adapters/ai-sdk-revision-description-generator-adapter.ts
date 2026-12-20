@@ -1,11 +1,11 @@
 import type { LanguageModel } from "ai";
 
 import type { RevisionDescriptionGenerator } from "../../../application/editorial/revision-description-generator.js";
-import { EDITORIAL_ENGINE_ERROR } from "../../../application/editorial/engine/editorial-engine-errors.js";
-import { EditorialEngineError } from "../../../application/editorial/engine/editorial-engine-error.js";
-import { isAcceptedFinish, type SupportingTextProviderOptions } from "./ai-sdk-provider.js";
+import { MODEL_EXECUTION_ERROR } from "../../../application/model-execution/model-execution-errors.js";
+import { ModelExecutionError } from "../../../application/model-execution/model-execution-error.js";
+import { isAcceptedFinish, type SupportingTextProviderOptions } from "../../model-execution/ai-sdk-provider.js";
 import type { TextModelExecutor } from "../../../application/model-execution/text-model-executor.js";
-import { AiSdkTextModelExecutor } from "./model-execution/ai-sdk-text-model-executor.js";
+import { AiSdkTextModelExecutor } from "../../model-execution/ai-sdk-text-model-executor.js";
 import { AssistantInstructionSource } from "../../instructions/assistant-instruction-source.js";
 
 
@@ -26,7 +26,7 @@ export class AiSdkRevisionDescriptionGeneratorAdapter implements RevisionDescrip
     async generate(previousContent: string, content: string, interfaceLocale: string, signal: AbortSignal): Promise<string> {
         const changedContext = getChangedContext(previousContent, content);
         if (!changedContext.removed && !changedContext.added)
-            throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
+            throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
         const result = await this.executor.generate({
             signal,
@@ -40,7 +40,7 @@ export class AiSdkRevisionDescriptionGeneratorAdapter implements RevisionDescrip
         const whitespacePattern = /\s+/g;
         const description = result.text.trim().replace(punctuationPattern, "").replace(whitespacePattern, " ").slice(0, 120);
         if (!isAcceptedFinish(result.finishReason) || !description)
-            throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
+            throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
         return description;
     }

@@ -4,7 +4,7 @@ import { APPLICATION_ERROR, HTTP_STATUS } from "@skladno/shared";
 import { failure, success } from "./application-result.js";
 import { ApplicationServiceError } from "./application-service-error.js";
 import { unwrapApplicationResult } from "./unwrap-application-result.js";
-import { prepareEnvironmentVariableName, prepareGeneralSettings, prepareKeyBindingOverrides } from "../settings/application-settings-normalizers.js";
+import { prepareEnvironmentVariableName, prepareGeneralSettings, prepareKeyBindingOverrides } from "../settings/contracts/application-settings-normalizers.js";
 import { PublishingService } from "../publishing/publishing-service.js";
 
 

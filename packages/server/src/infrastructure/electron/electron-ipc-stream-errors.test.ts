@@ -3,8 +3,8 @@ import test from "node:test";
 import { EDITORIAL_OPERATION, ELECTRON_IPC_CHANNEL, type ElectronStreamEvent, type ElectronStreamRequest } from "@skladno/shared";
 
 import type { ApplicationServices } from "../../application/application-services.js";
-import { EditorialEngineError } from "../../application/editorial/engine/editorial-engine-error.js";
-import { EDITORIAL_ENGINE_ERROR } from "../../application/editorial/engine/editorial-engine-errors.js";
+import { ModelExecutionError } from "../../application/model-execution/model-execution-error.js";
+import { MODEL_EXECUTION_ERROR } from "../../application/model-execution/model-execution-errors.js";
 import { mapEditorialFailure } from "../../application/editorial/editorial-failure-mapping.js";
 import type { EditorialService } from "../../application/editorial/editorial-service.js";
 import { registerElectronStreamAdapters } from "./electron-ipc-stream-adapter.js";
@@ -58,15 +58,15 @@ async function runFailingIpcStream(error: unknown): Promise<ElectronStreamEvent>
 // Product scenario: editorial-workflows.assistant-stream-failure-safe
 test("Electron IPC uses the shared HTTP editorial failure mapping", async () => {
     const codes = [
-        EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT,
-        EDITORIAL_ENGINE_ERROR.INCOMPLETE_STREAM,
-        EDITORIAL_ENGINE_ERROR.NETWORK,
-        EDITORIAL_ENGINE_ERROR.PROVIDER,
-        EDITORIAL_ENGINE_ERROR.SESSION_EXPIRED,
+        MODEL_EXECUTION_ERROR.INVALID_OUTPUT,
+        MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM,
+        MODEL_EXECUTION_ERROR.NETWORK,
+        MODEL_EXECUTION_ERROR.PROVIDER,
+        MODEL_EXECUTION_ERROR.SESSION_EXPIRED,
     ] as const;
 
     for (const code of codes) {
-        const failure = new EditorialEngineError(code, "private provider sentinel");
+        const failure = new ModelExecutionError(code, "private provider sentinel");
         const result = await runFailingIpcStream(failure);
         assert.equal(result.kind, "editorial");
         assert.equal(result.event.type, "error");

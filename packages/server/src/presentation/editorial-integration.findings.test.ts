@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createAssistantClaimSelectionPath, EDITORIAL_OPERATION, HTTP_METHOD, type FactCheckFinding } from "@skladno/shared";
-import type { EditorialEngine } from "../application/editorial/engine/editorial-engine.js";
+import type { EditorialEngine as GenerationEngine } from "../application/editorial/engine/editorial-engine.js";
+import type { AssistantAgent } from "../application/assistant/agent/assistant-agent.js";
+
+type EditorialEngine = GenerationEngine & AssistantAgent;
 import { EDITORIAL_ENGINE_EVENT } from "../application/editorial/engine/editorial-engine-events.js";
 import { streamFactCheck } from "../infrastructure/editorial/workflows/fact-check-workflow.js";
 import { type FactCheckFindingDraft } from "../infrastructure/editorial/models/fact-check-finding-draft.js";
@@ -85,7 +88,12 @@ test("Assistant Fact Check results persist revision-bound findings for review", 
         const response = await fetch(`${baseUrl}/api/articles/${article.id}/assistant/requests`, {
             method: HTTP_METHOD.POST,
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ requestId: "assistant-fact-request", authorMessage: "", explicitSkillId: "fact_checking", scope: { kind: "article", baseRevisionId: article.currentRevisionId } }),
+            body: JSON.stringify({ requestId: "assistant-fact-request",
+                authorMessage: "",
+                explicitSkillId: "fact_checking",
+                scope: { kind: "article",
+                    baseRevisionId: article.currentRevisionId } }),
+
         });
         const body = await response.text();
         const checks = await (await fetch(`${baseUrl}/api/articles/${article.id}/fact-checks`)).json() as { reviewedRevisionId: string; findings: { occurrenceId?: string }[] }[];
@@ -104,7 +112,11 @@ test("Assistant Fact Check results persist revision-bound findings for review", 
 
 test("Assistant Fact Check reuses an unchanged supported claim without researching it again", async () => {
     let researchCalls = 0;
-    const finding: FactCheckFinding = { claim: "HTTP was standardized in 1999.", status: "supported", rationale: "RFC 2616 records the date.", uncertainty: "Primary source.", sources: [] };
+    const finding: FactCheckFinding = { claim: "HTTP was standardized in 1999.",
+        status: "supported",
+        rationale: "RFC 2616 records the date.",
+        uncertainty: "Primary source.",
+        sources: [] };
     const evaluatedFinding: FactCheckFindingDraft = { ...finding, sources: [] };
     const provider: FactCheckProvider = {
         researchStage: "web_research",
@@ -119,7 +131,11 @@ test("Assistant Fact Check reuses an unchanged supported claim without researchi
 
     const engine: EditorialEngine = {
         async *stream(request, signal) {
-            yield* streamFactCheck({ request: { article: request.article, instructions: "Fact-check instructions.", reusableFactFindings: request.reusableFactFindings }, signal, provider });
+            yield* streamFactCheck({ request: { article: request.article,
+                instructions: "Fact-check instructions.",
+                reusableFactFindings: request.reusableFactFindings },
+            signal,
+            provider });
         },
         async *streamConversation() {
             return;
@@ -145,7 +161,12 @@ test("Assistant Fact Check reuses an unchanged supported claim without researchi
         const response = await fetch(`${baseUrl}/api/articles/${article.id}/assistant/requests`, {
             method: HTTP_METHOD.POST,
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ requestId: "reused-fact-check", authorMessage: "", explicitSkillId: "fact_checking", scope: { kind: "article", baseRevisionId: article.currentRevisionId } }),
+            body: JSON.stringify({ requestId: "reused-fact-check",
+                authorMessage: "",
+                explicitSkillId: "fact_checking",
+                scope: { kind: "article",
+                    baseRevisionId: article.currentRevisionId } }),
+
         });
 
         assert.equal(response.status, 200);
@@ -166,11 +187,21 @@ test("Assistant streams claims before completion and restores a deselected claim
             await research;
             return [{ claim: item!.claim, evidence: "Evidence", sources: [] }];
         },
-        evaluateClaims: async ([item]) => ({ responseId: "evaluated", findings: [{ claim: item!.claim, status: "supported", rationale: "Evidence", uncertainty: "Low", sources: [] }] }),
+        evaluateClaims: async ([item]) => ({ responseId: "evaluated",
+            findings: [{ claim: item!.claim,
+                status: "supported",
+                rationale: "Evidence",
+                uncertainty: "Low",
+                sources: [] }] }),
+
     };
     const engine: EditorialEngine = {
         async *stream(request, signal) {
-            yield* streamFactCheck({ request: { article: request.article, instructions: "Check", skipFactCheckClaim: request.skipFactCheckClaim }, signal, provider });
+            yield* streamFactCheck({ request: { article: request.article,
+                instructions: "Check",
+                skipFactCheckClaim: request.skipFactCheckClaim },
+            signal,
+            provider });
         },
         async *streamConversation() {
             return;
@@ -189,7 +220,12 @@ test("Assistant streams claims before completion and restores a deselected claim
         const response = await fetch(`${baseUrl}/api/articles/${article.id}/assistant/requests`, {
             method: HTTP_METHOD.POST,
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ requestId, authorMessage: "Check", explicitSkillId: "fact_checking", scope: { kind: "article", baseRevisionId: article.currentRevisionId } }),
+            body: JSON.stringify({ requestId,
+                authorMessage: "Check",
+                explicitSkillId: "fact_checking",
+                scope: { kind: "article",
+                    baseRevisionId: article.currentRevisionId } }),
+
         });
         assert.ok(response.body);
         const reader = response.body.getReader();

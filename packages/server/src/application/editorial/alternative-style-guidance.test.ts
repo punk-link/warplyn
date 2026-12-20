@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getAlternativeStyleGuidance } from "./alternative-style-guidance.js";
+import { getAlternativeStyleGuidance } from "./contracts/alternative-style-guidance.js";
 
 test("alternative guidance includes current rules and compact traits without writing samples or evidence", () => {
     const guidance = getAlternativeStyleGuidance({

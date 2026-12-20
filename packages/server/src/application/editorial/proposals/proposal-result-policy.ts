@@ -1,7 +1,7 @@
 import { NULL_CHARACTER, type SkillExecution } from "@skladno/shared";
 import { protectArticleSpans } from "../translation/translation.js";
-import { EditorialEngineError } from "../engine/editorial-engine-error.js";
-import { EDITORIAL_ENGINE_ERROR } from "../engine/editorial-engine-errors.js";
+import { ModelExecutionError } from "../../model-execution/model-execution-error.js";
+import { MODEL_EXECUTION_ERROR } from "../../model-execution/model-execution-errors.js";
 
 
 export function requiresProposalReview(execution?: SkillExecution): boolean {
@@ -37,7 +37,7 @@ function validateBodyTitle(source: string, replacement: string, title: string): 
 
     const countTitleLines = (text: string) => text.split("\n").filter((line) => normalizeTitleLine(line) === normalizedTitle).length;
     if (countTitleLines(replacement) > countTitleLines(source))
-        throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
+        throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 }
 
 
@@ -58,5 +58,5 @@ export function validateProposalResult(source: string, replacement: string, exec
     const quotationsAndCitations = source.match(lineEndingPattern) ?? [];
     const preservesReferences = quotationsAndCitations.every((span) => source.split(span).length === replacement.split(span).length);
     if (!replacement.trim() || replacement.length >= source.length || !preservesProtectedContent(source, replacement) || !preservesReferences)
-        throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
+        throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 }

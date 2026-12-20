@@ -1,7 +1,7 @@
 import { APPLICATION_ERROR, ASSISTANT_EVENT, HTTP_STATUS, type AssistantEvent } from "@skladno/shared";
 
 import { ApplicationServiceError } from "../../errors/application-service-error.js";
-import { normalizeGeneralSettings } from "../../settings/application-settings-normalizers.js";
+import { normalizeGeneralSettings } from "../../settings/contracts/application-settings-normalizers.js";
 import type { SettingsStore } from "../../settings/settings-store.js";
 
 

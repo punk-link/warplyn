@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { TelemetryEvent } from "@skladno/shared";
-import { getAiStageDiagnostics } from "../../infrastructure/editorial/adapters/ai-stage-diagnostics.js";
-import { beginAiOperation, withAiOperation } from "./ai-operation-context.js";
-import { withAiFailureStage } from "./ai-failure-category.js";
+import { getAiStageDiagnostics } from "../../infrastructure/model-execution/ai-stage-diagnostics.js";
+import { beginAiOperation, withAiOperation } from "./contracts/ai-operation-context.js";
+import { withAiFailureStage } from "./contracts/ai-failure-category.js";
 
 
 test("concurrent AI operations correlate their stages without sharing identifiers", async () => {

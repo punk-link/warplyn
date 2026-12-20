@@ -10,7 +10,7 @@ import { unwrapApplicationResult } from "../errors/unwrap-application-result.js"
 import type { EditorialInstructionRenderer } from "./contracts/editorial-instruction-renderer.js";
 import type { EditorialSkillGuidance } from "./contracts/editorial-skill-guidance.js";
 import { EditorialStylePrompts } from "./editorial-style-prompts.js";
-import { formatSelectionContext, type SelectionContext } from "./selection-context.js";
+import { formatSelectionContext, type SelectionContext } from "../capabilities/contracts/selection-context.js";
 
 
 interface EditorialPromptBaseInput {

@@ -8,7 +8,10 @@ const assistantSkills = "^packages/server/src/application/assistant/skills/";
 const editorial = "^packages/server/src/(?:application/editorial/|infrastructure/editorial/)";
 const publicSkills = "^packages/server/src/application/skills/";
 const testSupport = "^packages/server/src/test-support/";
-const trustedAiAdapters = "^packages/server/src/infrastructure/editorial/(?:adapters|engines)/";
+const trustedAiAdapters = [
+    "^packages/server/src/infrastructure/(?:editorial/(?:adapters|engines)/|",
+    "assistant/ai-sdk-assistant(?:-agent|-executor|-action-intent-verifier)?\\.ts$|model-execution/)",
+].join("");
 const allowedInfrastructureEntrypointsPath = [
     "^packages/server/src/(?:application/|presentation/|infrastructure/|",
     "index\\.ts$|local-application\\.ts$|create-local-skills\\.ts$|electron\\.ts$|test-support/)",
@@ -57,7 +60,7 @@ export default {
         {
             name: "server-provider-sdk-only-infrastructure",
             severity: "error",
-            comment: "AI SDK and provider packages are imported only by the Editorial model adapters and engines.",
+            comment: "AI SDK and provider packages stay in model adapters, including Assistant agent execution.",
             from: {
                 path: productionServer,
                 pathNot: trustedAiAdapters,

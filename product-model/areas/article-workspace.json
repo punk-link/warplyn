@@ -10,7 +10,7 @@
       "owners": [
         "packages/shared/src/articles/notes/editor-notes.ts",
         "packages/server/src/infrastructure/persistence/repositories/editor-note-queries.ts",
-        "packages/server/src/application/editorial/editor-note-guidance.ts",
+        "packages/server/src/application/capabilities/contracts/editor-note-guidance.ts",
         "packages/web/src/workspace/editor/EditorNotesProvider.tsx",
         "packages/web/src/workspace/editor/EditorNotesDialog.tsx",
         "packages/web/src/workspace/editor/EditorNoteMarkers.tsx",
@@ -53,7 +53,7 @@
       "title": "Bounded read-only neighboring selection context",
       "status": "implemented",
       "owners": [
-        "packages/server/src/application/editorial/selection-context.ts",
+        "packages/server/src/application/capabilities/contracts/selection-context.ts",
         "packages/server/src/application/assistant/instructions/selection-context-policy.md",
         "packages/server/src/application/assistant/assistant-engine-request.ts",
         "packages/server/src/application/assistant/capabilities/assistant-capability-loop.ts",

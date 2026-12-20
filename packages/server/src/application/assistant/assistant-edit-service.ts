@@ -6,7 +6,7 @@ import {
 import type { ArticleService } from "../articles/article-service.js";
 import { failure, success, type ApplicationResult } from "../errors/application-result.js";
 import { unwrapApplicationResult } from "../errors/unwrap-application-result.js";
-import { normalizeGeneralSettings } from "../settings/application-settings-normalizers.js";
+import { normalizeGeneralSettings } from "../settings/contracts/application-settings-normalizers.js";
 import type { SettingsStore } from "../settings/settings-store.js";
 import { AssistantCheckpointError, AssistantEditError, type AssistantStore } from "./assistant-store.js";
 

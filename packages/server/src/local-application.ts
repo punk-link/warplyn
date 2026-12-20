@@ -7,7 +7,7 @@ import { EditorialService } from "./application/editorial/editorial-service.js";
 import { loadServerConfig, type ServerConfig } from "./infrastructure/configuration/config.js";
 import { readSystemDateTimeFormat } from "./infrastructure/configuration/system-date-time-format.js";
 import { AiConnectionModelDiscoveryService } from "./infrastructure/editorial/services/ai-connection-model-discovery-service.js";
-import { ConfiguredEditorialEngineResolver } from "./infrastructure/editorial/engines/configured-editorial-engine-resolver.js";
+import { ConfiguredModelResolver } from "./infrastructure/composition/configured-model-resolver.js";
 import { SqliteBackupSnapshotCreator } from "./infrastructure/persistence/sqlite-backup-snapshot-creator.js";
 import { WindowsCredentialStore } from "./infrastructure/configuration/windows-credential-store.js";
 import { LinuxCredentialStore } from "./infrastructure/configuration/linux-credential-store.js";
@@ -47,7 +47,7 @@ export function createLocalApplication(config: ServerConfig = loadServerConfig()
     const assistant = new AssistantRepository(database);
     const credentialStore = createCredentialStore();
     const modelDiscovery = new AiConnectionModelDiscoveryService();
-    const engines = new ConfiguredEditorialEngineResolver(config, settings, credentialStore, telemetry);
+    const engines = new ConfiguredModelResolver(config, settings, credentialStore, telemetry);
 
     assistant.seedGreetings();
 

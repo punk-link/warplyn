@@ -11,6 +11,22 @@ const removalIssue = "https://github.com/punk-link/warplyn/issues/191";
 const noExceptions = { schemaVersion: 1, exceptions: [] };
 
 
+test("SDK access follows the migrated model adapters while arbitrary Assistant modules remain blocked", async () => {
+    const source = 'import type { LanguageModel } from "ai"; export type Model = LanguageModel;';
+    const result = await checkFixture({
+        "packages/server/src/infrastructure/assistant/ai-sdk-assistant-agent.ts": source,
+        "packages/server/src/infrastructure/model-execution/ai-sdk-text-model-executor.ts": source,
+        "packages/server/src/infrastructure/assistant/unreviewed-helper.ts": source,
+        "node_modules/ai/package.json": JSON.stringify({ name: "ai", main: "index.js", types: "index.d.ts" }),
+        "node_modules/ai/index.js": "export {};",
+        "node_modules/ai/index.d.ts": "export interface LanguageModel {}",
+    });
+    assert.equal(result.errors.length, 1, result.errors.join("\n"));
+    expectViolation(result, "server-provider-sdk-only-infrastructure",
+        "packages/server/src/infrastructure/assistant/unreviewed-helper.ts", "node_modules/ai/index.js");
+});
+
+
 function makeTypeScriptConfig() {
     return JSON.stringify({
         compilerOptions: {

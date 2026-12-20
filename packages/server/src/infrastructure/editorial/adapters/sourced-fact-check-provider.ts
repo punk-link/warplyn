@@ -2,10 +2,10 @@ import { randomUUID } from "node:crypto";
 import type { LanguageModel } from "ai";
 import { z } from "zod";
 
-import { EDITORIAL_ENGINE_ERROR } from "../../../application/editorial/engine/editorial-engine-errors.js";
-import { EditorialEngineError } from "../../../application/editorial/engine/editorial-engine-error.js";
-import { isAcceptedFinish } from "./ai-sdk-provider.js";
-import { AiSdkStructuredModelExecutor } from "./model-execution/ai-sdk-structured-model-executor.js";
+import { MODEL_EXECUTION_ERROR } from "../../../application/model-execution/model-execution-errors.js";
+import { ModelExecutionError } from "../../../application/model-execution/model-execution-error.js";
+import { isAcceptedFinish } from "../../model-execution/ai-sdk-provider.js";
+import { AiSdkStructuredModelExecutor } from "../../model-execution/ai-sdk-structured-model-executor.js";
 import { createFactCheckClaimPrompt } from "./fact-check-claim-prompt.js";
 import type { FactCheckProvider } from "../models/fact-check-provider.js";
 import type { FactCheckResearch } from "../models/fact-check-research.js";
@@ -29,7 +29,7 @@ export function createSourcedFactCheckProvider(
                 schema: z.object({ claims: z.array(claimSchema).max(12 + previousFindings.length) }),
             });
             if (!result.output || !isAcceptedFinish(result.finishReason))
-                throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
+                throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
             return { responseId: randomUUID(), claims: result.output.claims };
         },
@@ -44,7 +44,7 @@ export function createSourcedFactCheckProvider(
                 schema: z.object({ findings: z.array(findingSchema) }),
             });
             if (!result.output || !isAcceptedFinish(result.finishReason))
-                throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
+                throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
             return { responseId: randomUUID(), findings: result.output.findings };
         },

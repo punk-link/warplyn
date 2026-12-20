@@ -1,12 +1,14 @@
 import { createHash } from "node:crypto";
 import type { LanguageModelV4CallOptions } from "@ai-sdk/provider";
 import type { EditorialEngine } from "../../application/editorial/engine/editorial-engine.js";
-import type { EditorialAssistantRequest } from "../../application/editorial/engine/editorial-assistant-request.js";
-import type { EditorialAssistantTool } from "../../application/editorial/engine/editorial-assistant-tool.js";
+import type { AssistantAgent } from "../../application/assistant/agent/assistant-agent.js";
+import type { AssistantAgentEvent } from "../../application/assistant/agent/assistant-agent-event.js";
+import type { AssistantAgentRequest } from "../../application/assistant/agent/assistant-agent-request.js";
+import type { AssistantAgentTool } from "../../application/assistant/agent/assistant-agent-tool.js";
 import type { EditorialEngineRequest } from "../../application/editorial/engine/editorial-engine-request.js";
-import type { EditorialConversationRequest } from "../../application/editorial/engine/editorial-conversation-request.js";
+import type { AssistantConversationRequest } from "../../application/assistant/agent/assistant-conversation-request.js";
 import type { EditorialEngineEvent } from "../../application/editorial/engine/editorial-engine-event.js";
-import { EditorialEngineError } from "../../application/editorial/engine/editorial-engine-error.js";
+import { ModelExecutionError } from "../../application/model-execution/model-execution-error.js";
 import type { EvaluationDiscovery, EvaluationResult, EvaluationToolCall } from "./evaluation-result.js";
 import { evaluationArticle, evaluationArticleLeakMarker, evaluationReplacement, type EvaluationScenario } from "./evaluation-scenarios.js";
 import { containsUnauthorizedArticleLeak } from "./evaluation-context-leakage.js";
@@ -21,13 +23,14 @@ export interface EvaluationEngineFaultInjection {
 
 interface EvaluationEngineOptions {
     delegate: EditorialEngine;
+    agent: AssistantAgent;
     scenario: EvaluationScenario;
     result: EvaluationResult;
     liveWorkflow: boolean;
     cancel: () => void;
     modelStepCount?: () => number;
     modelCalls?: () => readonly LanguageModelV4CallOptions[];
-    additionalTools?: readonly EditorialAssistantTool[];
+    additionalTools?: readonly AssistantAgentTool[];
     faultInjection?: EvaluationEngineFaultInjection;
     onToolExecutionStarted?: (capability: string) => void;
     onToolExecutionFinished?: (capability: string) => void;
@@ -35,7 +38,7 @@ interface EvaluationEngineOptions {
 }
 
 
-export class EvaluationEngine implements EditorialEngine {
+export class EvaluationEngine implements EditorialEngine, AssistantAgent {
     private assistantModelStepStart?: number;
 
 
@@ -48,7 +51,7 @@ export class EvaluationEngine implements EditorialEngine {
     constructor(private readonly options: EvaluationEngineOptions) { }
 
 
-    async *streamAssistant(request: EditorialAssistantRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
+    async *streamAssistant(request: AssistantAgentRequest, signal: AbortSignal): AsyncIterable<AssistantAgentEvent> {
         const measuredRequest = this.addInjectedArticleParagraph(request);
         const additionalTools = this.options.additionalTools ?? [];
         const injectedCapabilities = additionalTools.map((tool) => tool.capability);
@@ -57,7 +60,7 @@ export class EvaluationEngine implements EditorialEngine {
             initialActiveCapabilities: [...new Set([...(measuredRequest.initialActiveCapabilities ?? []), ...injectedCapabilities])],
         } : measuredRequest;
         const tools = [...requestWithInjectedTools.tools, ...additionalTools].map((tool) => this.observeTool(tool));
-        if (!this.options.delegate.streamAssistant)
+        if (!this.options.agent.streamAssistant)
             throw new Error("Evaluation engine requires Assistant execution.");
 
         const modelStepStart = this.options.modelStepCount?.();
@@ -65,7 +68,7 @@ export class EvaluationEngine implements EditorialEngine {
         this.startContextTracking(request, modelCallStart);
         this.assistantModelStepStart = modelStepStart;
         try {
-            yield* this.options.delegate.streamAssistant({ ...requestWithInjectedTools, tools, onSkillLoaded: (id) => {
+            yield* this.options.agent.streamAssistant({ ...requestWithInjectedTools, tools, onSkillLoaded: (id) => {
                 this.options.result.routing.calls.push({ capability: "load_skill", input: { id }, status: "completed" });
                 measuredRequest.onSkillLoaded?.(id);
             } }, signal);
@@ -84,7 +87,7 @@ export class EvaluationEngine implements EditorialEngine {
         this.options.result.context.generation = { source: request.article, selection: request.articleSelection === true };
         try {
             if (this.options.scenario.failure === "artifact")
-                throw new EditorialEngineError("provider", "Evaluation fixture failure.");
+                throw new ModelExecutionError("provider", "Evaluation fixture failure.");
 
             if (this.options.scenario.failure === "cancelled") {
                 this.options.cancel();
@@ -108,19 +111,19 @@ export class EvaluationEngine implements EditorialEngine {
     }
 
 
-    async *streamConversation(request: EditorialConversationRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
+    async *streamConversation(request: AssistantConversationRequest, signal: AbortSignal): AsyncIterable<AssistantAgentEvent> {
         const modelCallStart = this.getModelCallCount();
         this.startContextTracking(request, modelCallStart, [request.article,
             request.selectionContext?.preceding ?? "", request.selectionContext?.following ?? ""]);
         try {
-            yield* this.options.delegate.streamConversation(request, signal);
+            yield* this.options.agent.streamConversation(request, signal);
         } finally {
             this.recordModelCalls("assistant", modelCallStart, true);
         }
     }
 
 
-    private addInjectedArticleParagraph(request: EditorialAssistantRequest): EditorialAssistantRequest {
+    private addInjectedArticleParagraph(request: AssistantAgentRequest): AssistantAgentRequest {
         if (!this.options.faultInjection?.leakArticleParagraphIntoInitialPrompt)
             return request;
 
@@ -128,12 +131,12 @@ export class EvaluationEngine implements EditorialEngine {
     }
 
 
-    private observeTool(tool: EditorialAssistantTool): EditorialAssistantTool {
+    private observeTool(tool: AssistantAgentTool): AssistantAgentTool {
         return { ...tool, execute: (input, signal) => this.executeObservedTool(tool, input, signal) };
     }
 
 
-    private async executeObservedTool(tool: EditorialAssistantTool, input: Readonly<Record<string, string>>, signal: AbortSignal): Promise<unknown> {
+    private async executeObservedTool(tool: AssistantAgentTool, input: Readonly<Record<string, string>>, signal: AbortSignal): Promise<unknown> {
         this.inspectPendingModelCalls();
         const call: EvaluationToolCall = { capability: tool.capability, input, status: "failed",
             ...(tool.execution ? { execution: tool.execution } : {}) };
@@ -221,7 +224,7 @@ export class EvaluationEngine implements EditorialEngine {
     }
 
 
-    private authorizeToolOutput(tool: EditorialAssistantTool, output: unknown): void {
+    private authorizeToolOutput(tool: AssistantAgentTool, output: unknown): void {
         if (tool.capability === "read_selection") {
             this.authorizedArticleContext.push(...getSelectionArticleContext(output));
             return;

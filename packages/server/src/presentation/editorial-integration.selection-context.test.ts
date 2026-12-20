@@ -1,10 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { FixtureEngine, withService } from "./editorial-integration.test-utils.js";
-import type { EditorialEngine } from "../application/editorial/engine/editorial-engine.js";
+import type { EditorialEngine as GenerationEngine } from "../application/editorial/engine/editorial-engine.js";
+import type { AssistantAgent } from "../application/assistant/agent/assistant-agent.js";
+
+type EditorialEngine = GenerationEngine & AssistantAgent;
 import { MockLanguageModelV3 } from "ai/test";
 import type { LanguageModelV3StreamPart } from "@ai-sdk/provider";
 import { AiSdkEditorialEngine } from "../infrastructure/editorial/engines/ai-sdk-editorial-engine.js";
+import { AiSdkAssistantAgent } from "../infrastructure/assistant/ai-sdk-assistant-agent.js";
 import { AssistantInstructionSource } from "../infrastructure/instructions/assistant-instruction-source.js";
 
 
@@ -85,7 +89,9 @@ test("an unmodified legacy Author Skill receives policy at routing and generatio
         } }),
     })) });
     const engine = new AiSdkEditorialEngine({ languageModel: model, provider: "openai", storeResponses: false });
-    await withService(engine, async (_url, persistence, services) => {
+    await withService({ editorial: engine, assistant: new AiSdkAssistantAgent({
+        languageModel: model, provider: "openai", storeResponses: false,
+    }) }, async (_url, persistence, services) => {
         const skill = services.authorSkills!.create({ skillId: "legacy-rewrite", files: {
             "SKILL.md": "---\nid: legacy-rewrite\nname: Legacy rewrite\ndescription: Rephrase writing.\nversion: 1\n---\n" +
                 "# Legacy rewrite\n\nRewrite the full Article. This package has no selection-context instructions.\n",

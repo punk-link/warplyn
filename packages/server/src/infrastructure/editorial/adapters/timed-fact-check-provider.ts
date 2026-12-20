@@ -1,7 +1,7 @@
 import { createLocalDiagnostics, type LocalDiagnostics } from "../../diagnostics/local-diagnostics.js";
 import type { FactCheckProvider } from "../models/fact-check-provider.js";
-import { createProviderError } from "./editorial-provider-error.js";
-import { EditorialEngineError } from "../../../application/editorial/engine/editorial-engine-error.js";
+import { createProviderError } from "../../model-execution/model-provider-error.js";
+import { ModelExecutionError } from "../../../application/model-execution/model-execution-error.js";
 
 
 const localDiagnostics = createLocalDiagnostics({ environment: {} });
@@ -17,7 +17,7 @@ export function timeFactCheckProvider(provider: FactCheckProvider, diagnostics: 
             diagnostics.write("ai.stage_finished", { stage, elapsedMs: Math.round(performance.now() - startedAt), finishReason: "stop" });
             return result;
         } catch (error) {
-            const category = error instanceof EditorialEngineError ? error.code : createProviderError(error, false).code;
+            const category = error instanceof ModelExecutionError ? error.code : createProviderError(error, false).code;
             diagnostics.write("ai.stage_failed", { stage, elapsedMs: Math.round(performance.now() - startedAt), category });
             throw error;
         }

@@ -8,7 +8,7 @@ import type { FactCheckProvider } from "../models/fact-check-provider.js";
 import { createOpenAIFactCheckProvider } from "../adapters/openai-fact-check-provider.js";
 import { createNativeFactCheckResearch } from "../adapters/native-fact-check-research.js";
 import { createProviderModel } from "../adapters/provider-model.js";
-import { getOpenAiResponsesProviderOptions } from "../adapters/openai-responses.js";
+import { getOpenAiResponsesProviderOptions } from "../../model-execution/openai-responses.js";
 import { createSourcedFactCheckProvider } from "../adapters/sourced-fact-check-provider.js";
 import { createFactClaimMatcher } from "../adapters/fact-claim-matcher.js";
 import { timeFactCheckProvider } from "../adapters/timed-fact-check-provider.js";

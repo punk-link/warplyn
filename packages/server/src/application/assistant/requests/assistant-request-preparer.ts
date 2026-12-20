@@ -3,9 +3,10 @@ import { APPLICATION_ERROR, getPublishLimitProfile, isPublishLimitProfileId, typ
 
 import type { ArticleStore } from "../../articles/article-store.js";
 import type { AssistantStore } from "../assistant-store.js";
-import type { EditorialEngine } from "../../editorial/engine/editorial-engine.js";
-import type { EditorialEngineResolver } from "../../editorial/engine/editorial-engine-resolver.js";
-import type { StyleCorpusStore } from "../../editorial/style/style-corpus-store.js";
+import type { AssistantAgentResolver } from "../agent/assistant-agent-resolver.js";
+import { editorialCapabilityDefinitions } from "../capabilities/editorial-capability-registry.js";
+import { createAssistantStreamContext } from "../capabilities/assistant-stream-context.js";
+import type { StyleCorpusStore } from "../../capabilities/contracts/style-corpus-store.js";
 import { getCapabilityForEditorialOperation, type EditorialCapabilityCatalog } from "../capabilities/editorial-capability-catalog.js";
 import type { PreparedAssistantRequest } from "./prepared-assistant-request.js";
 import type { ReplayedAssistantRequest } from "./replayed-assistant-request.js";
@@ -13,8 +14,8 @@ import type { AssistantServiceRequest } from "./assistant-service-request.js";
 import type { SkillCatalog as AssistantSkillCatalog } from "../../skills/contracts/index.js";
 import type { AssistantSkillPackage } from "../../skills/contracts/index.js";
 import { prepareSkillExecution } from "../../skills/contracts/index.js";
-import { prepareStyleTypography } from "../../editorial/style/capture-style-typography.js";
-import { checkSelectionOffsets } from "../../editorial/selection-context.js";
+import { prepareStyleTypography } from "../../capabilities/contracts/capture-style-typography.js";
+import { checkSelectionOffsets } from "../../capabilities/contracts/selection-context.js";
 import type { AssistantPreparationResult } from "./assistant-preparation-result.js";
 import { failure as applicationFailure, type ApplicationResult } from "../../errors/application-result.js";
 import { applicationFailureError, unwrapApplicationResult } from "../../errors/unwrap-application-result.js";
@@ -25,7 +26,7 @@ export class AssistantRequestPreparer {
         articles: ArticleStore;
         assistant: AssistantStore;
         styleCorpus: StyleCorpusStore;
-        engines: EditorialEngineResolver;
+        engines: AssistantAgentResolver;
         capabilities?: EditorialCapabilityCatalog;
         skills: AssistantSkillCatalog;
     }) { }
@@ -77,15 +78,40 @@ export class AssistantRequestPreparer {
         if (!style.ok)
             return style;
 
-        const { engine, usesCapabilityLoop, operation, ...skillRouting } = routing.value;
+        const { agent, usesCapabilityLoop, operation, ...skillRouting } = routing.value;
         return success({
             ...replay.value,
             article: { content: articleContent, title: article.title, editorNotes: article.editorNotes,
                 ...style.value, ...this.publishingLimit(article.publishingProfileId) },
             ...skillRouting,
-            execution: { engine, usesCapabilityLoop, operation, capabilityActivities: [], pendingActions: [], authorizedActions: [],
+            execution: { agent,
+                streamGeneration: (prepared, signal) => this.streamGeneration(prepared, signal),
+                usesCapabilityLoop,
+                operation,
+                capabilityActivities: [],
+                pendingActions: [],
+                authorizedActions: [],
+
                 ...(!usesCapabilityLoop && operation ? { completedCapability: getCapabilityForEditorialOperation(operation) } : {}) },
         });
+    }
+
+
+    private streamGeneration(request: PreparedAssistantRequest, signal: AbortSignal) {
+        const capability = request.execution.operation && getCapabilityForEditorialOperation(request.execution.operation);
+        const definition = editorialCapabilityDefinitions.find((candidate) => candidate.id === capability);
+        if (!definition || !this.dependencies.capabilities)
+            throw new Error("Assistant generation capability is unavailable.");
+
+        const excerpt = request.scope.kind === "selection"
+            ? request.article.content.slice(request.scope.startOffset, request.scope.endOffset)
+            : request.article.content;
+        const input = {
+            ...(request.execution.operation ? { operation: request.execution.operation } : {}),
+            ...(request.targetLanguage ? { targetLanguage: request.targetLanguage } : {}),
+        };
+        const context = createAssistantStreamContext(request, excerpt, request.authorMessage, definition, input);
+        return this.dependencies.capabilities.stream(context, signal, true);
     }
 
 
@@ -151,15 +177,16 @@ export class AssistantRequestPreparer {
 
     private resolveRequestRouting(request: ReplayedAssistantRequest): AssistantPreparationResult<{
         resolvedSkillId?: string; resolvedSkill?: AssistantSkillPackage; loadedSkills?: AssistantSkillPackage[];
-        operation?: EditorialOperation; engine: EditorialEngine; usesCapabilityLoop: boolean;
+        operation?: EditorialOperation;
+        agent: PreparedAssistantRequest["execution"]["agent"]; usesCapabilityLoop: boolean;
     }> {
         const resolvedSkillId = request.explicitSkillId;
         if (!resolvedSkillId) {
-            const engine = this.dependencies.engines.resolveAssistant?.();
-            if (!engine)
+            const agent = this.dependencies.engines.resolveAssistant?.();
+            if (!agent)
                 return failure({ code: APPLICATION_ERROR.EDITORIAL_CONFIGURATION_MISSING });
 
-            return success({ engine, usesCapabilityLoop: Boolean(engine.streamAssistant && this.dependencies.capabilities) });
+            return success({ agent, usesCapabilityLoop: Boolean(agent.streamAssistant && this.dependencies.capabilities) });
         }
 
         const summary = this.dependencies.skills.discover().find((skill) => skill.reference.id === resolvedSkillId);
@@ -172,15 +199,15 @@ export class AssistantRequestPreparer {
         if (!resolved.ok)
             return resolved;
 
-        const engine = resolved.value.operation
-            ? this.dependencies.engines.resolve(resolved.value.operation, resolvedSkillId)
-            : this.dependencies.engines.resolveAssistant?.();
-        if (!engine)
+        const generationConfigured = !resolved.value.operation ||
+            this.dependencies.engines.isGenerationConfigured(resolved.value.operation, resolvedSkillId);
+        const agent = this.dependencies.engines.resolveAssistant?.(resolved.value.operation, resolvedSkillId);
+        if (!agent || !generationConfigured)
             return failure({ code: APPLICATION_ERROR.EDITORIAL_CONFIGURATION_MISSING });
 
-        const usesCapabilityLoop = Boolean(engine.streamAssistant && this.dependencies.capabilities);
+        const usesCapabilityLoop = Boolean(agent.streamAssistant && this.dependencies.capabilities);
 
-        return success({ ...resolved.value, engine, usesCapabilityLoop });
+        return success({ ...resolved.value, agent, usesCapabilityLoop });
     }
 
 

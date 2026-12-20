@@ -2,8 +2,9 @@ import { z } from "zod";
 import { AI_PROVIDER } from "@skladno/shared";
 import { createProviderModel } from "../../infrastructure/editorial/adapters/provider-model.js";
 import { AiSdkEditorialEngine } from "../../infrastructure/editorial/engines/ai-sdk-editorial-engine.js";
-import { AiSdkAssistantActionIntentVerifier } from "../../infrastructure/editorial/adapters/ai-sdk-assistant-action-intent-verifier.js";
-import { getSupportingTextProviderOptions } from "../../infrastructure/editorial/adapters/ai-sdk-provider.js";
+import { AiSdkAssistantAgent } from "../../infrastructure/assistant/ai-sdk-assistant-agent.js";
+import { AiSdkAssistantActionIntentVerifier } from "../../infrastructure/assistant/ai-sdk-assistant-action-intent-verifier.js";
+import { getSupportingTextProviderOptions } from "../../infrastructure/model-execution/ai-sdk-provider.js";
 import { EvaluationBudget } from "./evaluation-budget.js";
 import { captureEvaluationModelCalls } from "./evaluation-model-call-capture.js";
 
@@ -33,7 +34,9 @@ export function createEvaluationExecution(raw: unknown, dollars: number, apiKey:
     const engine = new AiSdkEditorialEngine({ languageModel: routing.model, provider: config.provider,
         reasoningEffort: config.reasoningEffort, storeResponses: false });
     const verifier = new AiSdkAssistantActionIntentVerifier(model, getSupportingTextProviderOptions(config.provider, config.reasoningEffort));
-    return { config, budget, engine, verifier, modelStepCount: routing.count, modelCalls: () => routing.calls };
+    const agent = new AiSdkAssistantAgent({ languageModel: routing.model, provider: config.provider,
+        reasoningEffort: config.reasoningEffort, storeResponses: false });
+    return { config, budget, engine, agent, verifier, modelStepCount: routing.count, modelCalls: () => routing.calls };
 }
 
 

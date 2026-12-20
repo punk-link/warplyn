@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 
-import { normalizeAiConnections, normalizeAppModel, normalizeModelPreferences } from "../../application/settings/application-settings-normalizers.js";
+import { normalizeAiConnections, normalizeAppModel, normalizeModelPreferences } from "../../application/settings/contracts/application-settings-normalizers.js";
 import { openDatabase, type SqliteDatabase } from "./database.js";
 
 

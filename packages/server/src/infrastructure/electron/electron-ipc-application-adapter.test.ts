@@ -14,7 +14,10 @@ import {
 
 import { createApplicationServices } from "../../application/create-application-services.js";
 import { EditorialService } from "../../application/editorial/editorial-service.js";
-import type { EditorialEngine } from "../../application/editorial/engine/editorial-engine.js";
+import type { EditorialEngine as GenerationEngine } from "../../application/editorial/engine/editorial-engine.js";
+import type { AssistantAgent } from "../../application/assistant/agent/assistant-agent.js";
+
+type EditorialEngine = GenerationEngine & AssistantAgent;
 import { ApplicationServiceError } from "../../application/errors/application-service-error.js";
 import { openDatabase } from "../persistence/index.js";
 import { createTestPersistence } from "../../test-support/test-persistence.js";
@@ -70,11 +73,26 @@ function createAdapter(
     const engines = { resolve: () => engine, resolveAssistant: () => engine };
     const services = createApplicationServices({
         skills: { catalog: new AssistantSkillCatalog([builtInSkillSource]) },
-        stores: { articles: persistence.articles, styleCorpus: persistence.styleCorpus, assistant: persistence.assistant, artifacts: persistence.editorialArtifacts, engines, factChecks: persistence.factChecks },
-        settings: { settings: persistence.settings, dateTimeFormat: { read: async () => ({ locale: "en" }) }, models: { list: async () => [] }, createConnectionId: () => "connection" },
+        stores: { articles: persistence.articles,
+            styleCorpus: persistence.styleCorpus,
+            assistant: persistence.assistant,
+            artifacts: persistence.editorialArtifacts,
+            engines,
+            factChecks: persistence.factChecks },
+
+        settings: { settings: persistence.settings,
+            dateTimeFormat: { read: async () => ({ locale: "en" }) },
+            models: { list: async () => [] },
+            createConnectionId: () => "connection" },
+
     });
     const editorial = new EditorialService(
-        { articles: persistence.articles, sessions: persistence.editorialSessions, styleCorpus: persistence.styleCorpus, artifacts: persistence.editorialArtifacts, factChecks: persistence.factChecks },
+        { articles: persistence.articles,
+            sessions: persistence.editorialSessions,
+            styleCorpus: persistence.styleCorpus,
+            artifacts: persistence.editorialArtifacts,
+            factChecks: persistence.factChecks },
+
         { engines, sessionContinuationEnabled: false },
     );
     const ipcMain = new FakeIpcMain();
@@ -139,10 +157,24 @@ test("Electron refresh acceptance uses the existing finite operation and preserv
     try {
         const { articles, editorialArtifacts } = adapter.persistence;
         const source = articles.createArticle({ title: "Source", content: "Original", language: "en" });
-        const target = articles.createArticle({ title: "Spanish", content: "Original español", language: "es", sourceArticleId: source.id, sourceRevisionId: source.currentRevisionId });
+        const target = articles.createArticle({ title: "Spanish",
+            content: "Original español",
+            language: "es",
+            sourceArticleId: source.id,
+            sourceRevisionId: source.currentRevisionId });
         const revision = articles.saveRevision(source.id, { baseRevisionId: source.currentRevisionId, content: "Updated" });
-        const artifact = editorialArtifacts.createEditorialArtifact({ articleId: source.id, revisionId: revision.id, kind: "assistant-proposal", content: JSON.stringify({ proposal: "Actualizado", translation: { targetLanguage: "Spanish", protectedSpans: [] } }) });
-        const accepted = await adapter.ipcMain.invoke({ method: "acceptProposal", args: [target.id, { baseRevisionId: target.currentRevisionId, content: "Actualizado", provenance: {}, translationRefresh: { editorialArtifactId: artifact.id } }] });
+        const artifact = editorialArtifacts.createEditorialArtifact({ articleId: source.id,
+            revisionId: revision.id,
+            kind: "assistant-proposal",
+            content: JSON.stringify({ proposal: "Actualizado",
+                translation: { targetLanguage: "Spanish",
+                    protectedSpans: [] } }) });
+        const accepted = await adapter.ipcMain.invoke({ method: "acceptProposal",
+            args: [target.id,
+                { baseRevisionId: target.currentRevisionId,
+                    content: "Actualizado",
+                    provenance: {},
+                    translationRefresh: { editorialArtifactId: artifact.id } }] });
         assert.equal(accepted.ok, true);
         assert.equal(articles.getArticle(target.id)?.sourceRevisionId, revision.id);
         assert.equal(articles.listRevisions(target.id).length, 2);
@@ -196,7 +228,11 @@ test("Electron IPC invokes application services and serializes conflict details"
         const rejectedTranslation = await adapter.ipcMain.invoke({ method: ELECTRON_APPLICATION_METHOD.rejectTranslation, args: ["article", "artifact"] });
         assert.deepEqual(rejectedTranslation, { ok: true, value: undefined });
 
-        const invalidClaim = await adapter.ipcMain.invoke({ method: ELECTRON_APPLICATION_METHOD.setAssistantClaimSelected, args: ["article", "request", " ", false] });
+        const invalidClaim = await adapter.ipcMain.invoke({ method: ELECTRON_APPLICATION_METHOD.setAssistantClaimSelected,
+            args: ["article",
+                "request",
+                " ",
+                false] });
         assert.deepEqual(invalidClaim, { ok: false, error: { code: APPLICATION_ERROR.INVALID_REQUEST, status: HTTP_STATUS.BAD_REQUEST } });
 
         const created = await adapter.ipcMain.invoke({ method: "createArticle", args: [{ title: "Draft", content: "first" }] });
@@ -205,12 +241,19 @@ test("Electron IPC invokes application services and serializes conflict details"
             return;
 
         const article = created.value;
-        const draft = await adapter.ipcMain.invoke({ method: "saveArticleDraft", args: [article.id, { content: "checkpoint", baseRevisionId: article.currentRevisionId }] });
+        const draft = await adapter.ipcMain.invoke({ method: "saveArticleDraft",
+            args: [article.id,
+                { content: "checkpoint",
+                    baseRevisionId: article.currentRevisionId }] });
         assert.equal(draft.ok, true);
         if (!draft.ok)
             return;
 
-        const conflict = await adapter.ipcMain.invoke({ method: "saveArticleDraft", args: [article.id, { content: "stale", baseRevisionId: article.currentRevisionId, expectedDraftVersion: 0 }] });
+        const conflict = await adapter.ipcMain.invoke({ method: "saveArticleDraft",
+            args: [article.id,
+                { content: "stale",
+                    baseRevisionId: article.currentRevisionId,
+                    expectedDraftVersion: 0 }] });
         assert.equal(conflict.ok, false);
         if (conflict.ok)
             return;
@@ -244,14 +287,26 @@ test("Electron IPC starts retries and enforces their two-minute deadline", async
     try {
         const created = await adapter.ipcMain.invoke({ method: "createArticle", args: [{ title: "Timeout", content: "Hello" }] });
         assert.ok(created.ok);
-        const event = await adapter.ipcMain.stream({ kind: "assistant", streamId: "timeout-stream", articleId: created.value.id, input: { kind: "new", requestId: "timeout-request", authorMessage: "Hello", scope: { kind: "article", baseRevisionId: created.value.currentRevisionId } } });
+        const event = await adapter.ipcMain.stream({ kind: "assistant",
+            streamId: "timeout-stream",
+            articleId: created.value.id,
+            input: { kind: "new",
+                requestId: "timeout-request",
+                authorMessage: "Hello",
+                scope: { kind: "article",
+                    baseRevisionId: created.value.currentRevisionId } } });
         assert.equal(event.event.type, "error");
         if (event.event.type === "error")
             assert.equal(event.event.errorCode, APPLICATION_ERROR.ASSISTANT_REQUEST_TIMED_OUT);
 
         context.mock.timers.enable({ apis: ["setTimeout"] });
         let finished = false;
-        const retry = adapter.ipcMain.stream({ kind: "assistant", streamId: "retry-stream", articleId: created.value.id, input: { kind: "retry", requestId: "retry-request", retryOfRequestId: "timeout-request" } }).then((result) => {
+        const retry = adapter.ipcMain.stream({ kind: "assistant",
+            streamId: "retry-stream",
+            articleId: created.value.id,
+            input: { kind: "retry",
+                requestId: "retry-request",
+                retryOfRequestId: "timeout-request" } }).then((result) => {
             finished = true;
             return result;
         });
@@ -265,7 +320,12 @@ test("Electron IPC starts retries and enforces their two-minute deadline", async
         if (retried.event.type === "error")
             assert.equal(retried.event.errorCode, APPLICATION_ERROR.ASSISTANT_REQUEST_TIMED_OUT);
 
-        const invalid = await adapter.ipcMain.stream({ kind: "assistant", streamId: "invalid-retry-stream", articleId: created.value.id, input: { kind: "retry", requestId: "invalid-retry-request", retryOfRequestId: "missing-request" } });
+        const invalid = await adapter.ipcMain.stream({ kind: "assistant",
+            streamId: "invalid-retry-stream",
+            articleId: created.value.id,
+            input: { kind: "retry",
+                requestId: "invalid-retry-request",
+                retryOfRequestId: "missing-request" } });
         assert.equal(invalid.event.type, "error");
         if (invalid.event.type === "error")
             assert.equal(invalid.event.errorCode, APPLICATION_ERROR.ASSISTANT_RETRY_INVALID);
@@ -281,7 +341,9 @@ test("Electron IPC starts retries and enforces their two-minute deadline", async
 test("Electron IPC rejects invalid publishing settings before persistence", async () => {
     const adapter = createAdapter();
     try {
-        const invalid = await adapter.ipcMain.invoke({ method: ELECTRON_APPLICATION_METHOD.setPublishingSettings, args: [{ defaultProfileId: "custom-00000000-0000-0000-0000-000000000001", customProfiles: [] } as never] });
+        const invalid = await adapter.ipcMain.invoke({ method: ELECTRON_APPLICATION_METHOD.setPublishingSettings,
+            args: [{ defaultProfileId: "custom-00000000-0000-0000-0000-000000000001",
+                customProfiles: [] } as never] });
         assert.equal(invalid.ok, false);
         if (invalid.ok)
             return;

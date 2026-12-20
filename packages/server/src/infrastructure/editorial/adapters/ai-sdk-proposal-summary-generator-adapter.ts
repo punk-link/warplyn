@@ -3,11 +3,11 @@ import { z } from "zod";
 import type { ProposalChange, ProposalChangeSummary } from "@skladno/shared";
 
 import type { ProposalSummaryGenerator } from "../../../application/editorial/proposals/proposal-summary-generator.js";
-import { EDITORIAL_ENGINE_ERROR } from "../../../application/editorial/engine/editorial-engine-errors.js";
-import { EditorialEngineError } from "../../../application/editorial/engine/editorial-engine-error.js";
-import { isAcceptedFinish, type SupportingTextProviderOptions } from "./ai-sdk-provider.js";
+import { MODEL_EXECUTION_ERROR } from "../../../application/model-execution/model-execution-errors.js";
+import { ModelExecutionError } from "../../../application/model-execution/model-execution-error.js";
+import { isAcceptedFinish, type SupportingTextProviderOptions } from "../../model-execution/ai-sdk-provider.js";
 import type { StructuredModelExecutor } from "../../../application/model-execution/structured-model-executor.js";
-import { AiSdkStructuredModelExecutor } from "./model-execution/ai-sdk-structured-model-executor.js";
+import { AiSdkStructuredModelExecutor } from "../../model-execution/ai-sdk-structured-model-executor.js";
 import { AssistantInstructionSource } from "../../instructions/assistant-instruction-source.js";
 
 
@@ -51,7 +51,7 @@ export class AiSdkProposalSummaryGeneratorAdapter implements ProposalSummaryGene
         });
 
         if (!isAcceptedFinish(result.finishReason))
-            throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
+            throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
         const requestedIds = new Set(changes.map((change) => change.id));
 

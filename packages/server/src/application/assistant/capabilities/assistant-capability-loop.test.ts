@@ -11,12 +11,12 @@ import { AssistantSkillCatalog } from "../../skills/contracts/index.js";
 import type { AssistantSkillSource } from "../../skills/contracts/index.js";
 import { builtInSkillSource } from "../../../infrastructure/skills/built-in-skill-source.js";
 import type { PreparedAssistantRequest } from "../requests/prepared-assistant-request.js";
-import type { EditorialAssistantRequest } from "../../editorial/engine/editorial-assistant-request.js";
+import type { AssistantAgentRequest } from "../../assistant/agent/assistant-agent-request.js";
 import { EDITORIAL_ENGINE_EVENT } from "../../editorial/engine/editorial-engine-events.js";
 import { AuthorSkillService } from "../../skills/contracts/index.js";
 import { FileAssistantSkillSource } from "../../../infrastructure/skills/file-assistant-skill-source.js";
 import { SkillRevisionStore } from "../../../infrastructure/skills/skill-revision-store.js";
-import { formatSelectionContext } from "../../editorial/selection-context.js";
+import { formatSelectionContext } from "../../capabilities/contracts/selection-context.js";
 import { authorizeAssistantAction } from "./assistant-action-authorization.js";
 
 
@@ -28,7 +28,7 @@ test("Assistant execution loads Skills from its catalog", async () => {
         summaries: () => [summary],
         load: (candidate) => candidate === reference ? { ...summary, instructions: "Catalog instructions." } : undefined,
     };
-    let received: EditorialAssistantRequest | undefined;
+    let received: AssistantAgentRequest | undefined;
     const engine = {
         async *stream() {
             return;
@@ -36,7 +36,7 @@ test("Assistant execution loads Skills from its catalog", async () => {
         async *streamConversation() {
             return;
         },
-        async *streamAssistant(request: EditorialAssistantRequest) {
+        async *streamAssistant(request: AssistantAgentRequest) {
             received = request;
             return;
         },
@@ -45,7 +45,13 @@ test("Assistant execution loads Skills from its catalog", async () => {
         kind: "new", requestId: "request", articleId: "article", authorMessage: "Improve this.",
         scope: { kind: "article", baseRevisionId: "revision" }, article: { content: "Article", title: "Title" },
         resolvedSkillId: BUILT_IN_SKILL.FLOW_AND_CLARITY, editMode: "direct",
-        execution: { operation: "flow_revision", engine, usesCapabilityLoop: true, capabilityActivities: [], pendingActions: [], authorizedActions: [] },
+        execution: { operation: "flow_revision",
+            agent: engine,
+            usesCapabilityLoop: true,
+            capabilityActivities: [],
+            pendingActions: [],
+            authorizedActions: [] },
+
     };
     const loop = new AssistantCapabilityLoop({
         assistant: { setExecution: () => undefined, resolveRequest: () => undefined }, engines: {},
@@ -102,7 +108,7 @@ test("streams extracted Fact Check claims while the capability is still running"
         async *streamConversation() {
             return;
         },
-        async *streamAssistant(request: EditorialAssistantRequest) {
+        async *streamAssistant(request: AssistantAgentRequest) {
             const factCheck = request.tools.find((tool) => tool.capability === "fact_check");
             assert.ok(factCheck);
             await factCheck.execute({}, new AbortController().signal);
@@ -113,7 +119,7 @@ test("streams extracted Fact Check claims while the capability is still running"
         kind: "new", requestId: "request", articleId: "article", authorMessage: "Check facts",
         scope: { kind: "article", baseRevisionId: "revision" }, article: { content: "Article", title: "Title" },
         resolvedSkillId: BUILT_IN_SKILL.FACT_CHECKING,
-        execution: { engine, usesCapabilityLoop: true, capabilityActivities: [], pendingActions: [], authorizedActions: [] },
+        execution: { agent: engine, usesCapabilityLoop: true, capabilityActivities: [], pendingActions: [], authorizedActions: [] },
     };
     const loop = new AssistantCapabilityLoop({
         assistant: { setExecution: () => undefined, resolveRequest: () => undefined }, engines: {},
@@ -124,7 +130,11 @@ test("streams extracted Fact Check claims while the capability is still running"
             getDefinitions: () => editorialCapabilityDefinitions.filter((definition) => definition.id === "fact_check"),
             discover: () => [], read: () => undefined, executeAction: () => ({ items: [], rules: "", status: "empty" }),
             stream: async function* () {
-                yield { type: EDITORIAL_ENGINE_EVENT.TOOL_STATUS, tool: "claim_extraction", status: "completed", claims: [{ claim: "First claim", checked: false }] } as const;
+                yield { type: EDITORIAL_ENGINE_EVENT.TOOL_STATUS,
+                    tool: "claim_extraction",
+                    status: "completed",
+                    claims: [{ claim: "First claim",
+                        checked: false }] } as const;
                 await research;
                 yield { type: EDITORIAL_ENGINE_EVENT.COMPLETED, responseId: "checked", text: "", factCheck: { findings: [] } } as const;
             },
@@ -168,7 +178,7 @@ test("an Author Skill inspects the current Article before following its instruct
         async *streamConversation() {
             return;
         },
-        async *streamAssistant(modelRequest: EditorialAssistantRequest) {
+        async *streamAssistant(modelRequest: AssistantAgentRequest) {
             assert.equal(modelRequest.article, "");
             assert.deepEqual(modelRequest.initialActiveCapabilities, ["inspect_article", "generate_proposal"]);
             const inspect = modelRequest.tools.find((tool) => tool.capability === "inspect_article");
@@ -184,7 +194,7 @@ test("an Author Skill inspects the current Article before following its instruct
         kind: "new", requestId: "request", articleId: "article", authorMessage: "",
         scope: { kind: "article", baseRevisionId: "revision" }, article: { content: "Article", title: "Title" },
         resolvedSkillId: reference.id,
-        execution: { engine, usesCapabilityLoop: true, capabilityActivities: [], pendingActions: [], authorizedActions: [] },
+        execution: { agent: engine, usesCapabilityLoop: true, capabilityActivities: [], pendingActions: [], authorizedActions: [] },
     };
     const loop = new AssistantCapabilityLoop({
         assistant: { setExecution: () => undefined, resolveRequest: () => undefined }, engines: {},
@@ -238,7 +248,7 @@ test("an Author Skill prepares a Proposal from only the selected text", async ()
         async *streamConversation() {
             return;
         },
-        async *streamAssistant(modelRequest: EditorialAssistantRequest) {
+        async *streamAssistant(modelRequest: AssistantAgentRequest) {
             assert.deepEqual(modelRequest.initialActiveCapabilities, ["generate_proposal"]);
             assert.equal(modelRequest.article, "");
             assert.equal(modelRequest.selectionContext, undefined);
@@ -259,7 +269,7 @@ test("an Author Skill prepares a Proposal from only the selected text", async ()
         kind: "new", requestId: "request", articleId: "article", authorMessage: "",
         scope: { kind: "selection", baseRevisionId: "revision", startOffset: 7, endOffset: 15 }, article: { content: "before selected after", title: "Title" },
         resolvedSkillId: reference.id,
-        execution: { engine, usesCapabilityLoop: true, capabilityActivities: [], pendingActions: [], authorizedActions: [] },
+        execution: { agent: engine, usesCapabilityLoop: true, capabilityActivities: [], pendingActions: [], authorizedActions: [] },
     };
     const loop = new AssistantCapabilityLoop({
         assistant: { setExecution: () => undefined, resolveRequest: () => undefined }, engines: {},
@@ -309,7 +319,7 @@ test("an Author Skill cannot complete as chat instead of a Proposal", async () =
         kind: "new", requestId: "request", articleId: "article", authorMessage: "Prepare this.",
         scope: { kind: "article", baseRevisionId: "revision" }, article: { content: "Article", title: "Title" },
         resolvedSkillId: "no-em-dashes",
-        execution: { engine, usesCapabilityLoop: true, capabilityActivities: [], pendingActions: [], authorizedActions: [] },
+        execution: { agent: engine, usesCapabilityLoop: true, capabilityActivities: [], pendingActions: [], authorizedActions: [] },
     };
     const loop = new AssistantCapabilityLoop({
         assistant: { setExecution: () => undefined, resolveRequest: () => undefined }, engines: {},
@@ -337,8 +347,11 @@ test("an Author Skill cannot complete as chat instead of a Proposal", async () =
 test("the Assistant model can create an explicitly requested Author Skill without an Editorial artifact", async () => {
     const root = mkdtempSync(join(tmpdir(), "skladno-author-skill-loop-"));
     const source = new FileAssistantSkillSource("author", join(root, "skills"));
-    const authorSkills = new AuthorSkillService(source, new SkillRevisionStore(root, () => new Date("2026-09-21T00:00:00.000Z"), () => "11111111-1111-4111-8111-111111111111"));
-    let modelRequest: EditorialAssistantRequest | undefined;
+    const authorSkills = new AuthorSkillService(source,
+        new SkillRevisionStore(root,
+            () => new Date("2026-09-21T00:00:00.000Z"),
+            () => "11111111-1111-4111-8111-111111111111"));
+    let modelRequest: AssistantAgentRequest | undefined;
     const engine = {
         async *stream() {
             return;
@@ -346,7 +359,7 @@ test("the Assistant model can create an explicitly requested Author Skill withou
         async *streamConversation() {
             return;
         },
-        async *streamAssistant(request: EditorialAssistantRequest) {
+        async *streamAssistant(request: AssistantAgentRequest) {
             modelRequest = request;
             assert.equal(request.tools.some((tool) => tool.capability === "read_selection"), false);
             const creator = request.tools.find((tool) => tool.capability === "create_author_skill");
@@ -359,6 +372,7 @@ test("the Assistant model can create an explicitly requested Author Skill withou
             await creator.execute({
                 skillId: "no-em-dashes",
                 skillMarkdown: "---\nid: no-em-dashes\nname: No em dashes\ndescription: Rephrase writing without em dashes.\nversion: 1\n---\n# Rewrite\n\nRewrite without em dashes.\n",
+
             }, new AbortController().signal);
             yield { type: EDITORIAL_ENGINE_EVENT.COMPLETED, responseId: "created-skill", text: "Created the Skill." } as const;
         },
@@ -368,7 +382,7 @@ test("the Assistant model can create an explicitly requested Author Skill withou
         scope: { kind: "selection", baseRevisionId: "revision", startOffset: 0, endOffset: 7 },
         article: { content: "Private Article body", title: "Title" },
         resolvedSkillId: BUILT_IN_SKILL.SKILL_CREATOR,
-        execution: { engine, usesCapabilityLoop: true, capabilityActivities: [], pendingActions: [], authorizedActions: [] },
+        execution: { agent: engine, usesCapabilityLoop: true, capabilityActivities: [], pendingActions: [], authorizedActions: [] },
     };
     const loop = new AssistantCapabilityLoop({
         assistant: { setExecution: () => undefined, resolveRequest: () => undefined },

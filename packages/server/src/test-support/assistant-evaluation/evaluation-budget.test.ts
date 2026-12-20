@@ -3,6 +3,7 @@ import test from "node:test";
 import { MockLanguageModelV3 } from "ai/test";
 import { EvaluationBudget } from "./evaluation-budget.js";
 import { AiSdkEditorialEngine } from "../../infrastructure/editorial/engines/ai-sdk-editorial-engine.js";
+import { AiSdkAssistantAgent } from "../../infrastructure/assistant/ai-sdk-assistant-agent.js";
 import { runEvaluationScenario } from "./run-evaluation-scenario.js";
 import { evaluationScenarios } from "./evaluation-scenarios.js";
 
@@ -24,7 +25,8 @@ test("budgeted production SDK records streaming usage and persists a completed r
     const scenario = evaluationScenarios.find((scenario) => scenario.id === "no-tool");
     assert.ok(scenario);
     const engine = new AiSdkEditorialEngine({ languageModel: budget.wrap(model), provider: "openai", storeResponses: false });
-    const result = await runEvaluationScenario(scenario, { engine, liveWorkflow: true,
+    const agent = new AiSdkAssistantAgent({ languageModel: budget.wrap(model), provider: "openai", storeResponses: false });
+    const result = await runEvaluationScenario(scenario, { engine, agent, liveWorkflow: true,
         verifier: { verify: async () => false }, signal: AbortSignal.timeout(10_000) });
     assert.deepEqual(result.checks.filter((check) => !check.pass), []);
     assert.equal(budget.usage.calls, 1);

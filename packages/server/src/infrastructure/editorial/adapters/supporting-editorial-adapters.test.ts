@@ -3,10 +3,10 @@ import test from "node:test";
 import { MockLanguageModelV3 } from "ai/test";
 import type { LanguageModelV3GenerateResult } from "@ai-sdk/provider";
 
-import { EDITORIAL_ENGINE_ERROR } from "../../../application/editorial/engine/editorial-engine-errors.js";
+import { MODEL_EXECUTION_ERROR } from "../../../application/model-execution/model-execution-errors.js";
 import { AiSdkProposalSummaryGeneratorAdapter } from "./ai-sdk-proposal-summary-generator-adapter.js";
 import { ArticleTitleGenerator } from "./article-title-generator.js";
-import { AiSdkStructuredModelExecutor } from "./model-execution/ai-sdk-structured-model-executor.js";
+import { AiSdkStructuredModelExecutor } from "../../model-execution/ai-sdk-structured-model-executor.js";
 import { AiSdkRevisionDescriptionGeneratorAdapter } from "./ai-sdk-revision-description-generator-adapter.js";
 
 
@@ -27,7 +27,7 @@ test("title generation rejects output stopped by the token limit", async () => {
     const model = new MockLanguageModelV3({ doGenerate: generated("Partial title", { unified: "length", raw: undefined }) });
     const adapter = new ArticleTitleGenerator(new AiSdkStructuredModelExecutor(model));
 
-    await assert.rejects(adapter.generate("Article", new AbortController().signal), { code: EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT });
+    await assert.rejects(adapter.generate("Article", new AbortController().signal), { code: MODEL_EXECUTION_ERROR.INVALID_OUTPUT });
 });
 
 
@@ -95,7 +95,15 @@ test("Proposal summaries reject structured output stopped by the token limit", a
     const model = new MockLanguageModelV3({ doGenerate: generated('{"summaries":[{"changeId":"change-1","summary":"A summary"}]}', { unified: "length", raw: undefined }) });
     const adapter = new AiSdkProposalSummaryGeneratorAdapter(model);
 
-    await assert.rejects(adapter.summarize([{ id: "change-1", baseStart: 0, baseEnd: 1, baseLines: ["Before"], proposalLines: ["After"] }], "en", new AbortController().signal), { code: EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT });
+    await assert.rejects(adapter.summarize([{ id: "change-1",
+        baseStart: 0,
+        baseEnd: 1,
+        baseLines: ["Before"],
+        proposalLines: ["After"] }],
+    "en",
+    new AbortController().signal),
+    { code: MODEL_EXECUTION_ERROR.INVALID_OUTPUT });
+
 });
 
 
@@ -103,7 +111,7 @@ test("Revision descriptions reject output stopped by the token limit", async () 
     const model = new MockLanguageModelV3({ doGenerate: generated("Partial description", { unified: "length", raw: undefined }) });
     const adapter = new AiSdkRevisionDescriptionGeneratorAdapter(model);
 
-    await assert.rejects(adapter.generate("Before", "After", "en", new AbortController().signal), { code: EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT });
+    await assert.rejects(adapter.generate("Before", "After", "en", new AbortController().signal), { code: MODEL_EXECUTION_ERROR.INVALID_OUTPUT });
 });
 
 
@@ -125,6 +133,6 @@ test("Revision descriptions fall back without a provider call when changed sente
     const model = new MockLanguageModelV3();
     const adapter = new AiSdkRevisionDescriptionGeneratorAdapter(model);
     await assert.rejects(adapter.generate("a".repeat(12001), "b".repeat(12001), "en", new AbortController().signal),
-        { code: EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT });
+        { code: MODEL_EXECUTION_ERROR.INVALID_OUTPUT });
     assert.equal(model.doGenerateCalls.length, 0);
 });

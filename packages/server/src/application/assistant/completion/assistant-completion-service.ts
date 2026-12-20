@@ -1,18 +1,16 @@
 import { APPLICATION_ERROR, ASSISTANT_EVENT, HTTP_STATUS, type AssistantEditCandidate, type AssistantEditorialResult, type AssistantEvent, type AssistantResponseKind, type FactCheck } from "@skladno/shared";
 
 import { ApplicationServiceError } from "../../errors/application-service-error.js";
-import { persistFactCheckArtifact } from "../../editorial/fact-checking/persist-fact-check-artifact.js";
-import { preservesProtectedContent } from "../../editorial/proposals/proposal-result-policy.js";
+import type { AssistantArtifactPolicy } from "./assistant-artifact-policy.js";
 import { EDITORIAL_CAPABILITY } from "../capabilities/editorial-capability-catalog.js";
 import type { CompletionEvent } from "./completion-event.js";
 import type { PreparedAssistantRequest } from "../requests/prepared-assistant-request.js";
 import type { FactChecksStore } from "../fact-checks-store.js";
 import type { ArticleStore } from "../../articles/article-store.js";
-import type { StyleCorpusStore } from "../../editorial/style/style-corpus-store.js";
+import type { StyleCorpusStore } from "../../capabilities/contracts/style-corpus-store.js";
 import type { AssistantArtifactStore } from "../assistant-artifact-store.js";
 import type { AssistantStore } from "../assistant-store.js";
 import type { EditorialCapabilityCatalog } from "../capabilities/editorial-capability-catalog.js";
-import { scopeTypographyReview } from "../../editorial/style/typography-review-scope.js";
 
 
 export function getCompletedContent(request: PreparedAssistantRequest, text: string): string {
@@ -24,7 +22,8 @@ export function getCompletedContent(request: PreparedAssistantRequest, text: str
 }
 
 
-export function getEditCandidate(request: PreparedAssistantRequest, event: CompletionEvent): AssistantEditCandidate | undefined {
+export function getEditCandidate(request: PreparedAssistantRequest, event: CompletionEvent,
+    policy: Pick<AssistantArtifactPolicy, "preservesProtectedContent">): AssistantEditCandidate | undefined {
     if (!request.editCandidateAuthorized || request.execution.completedCapability !== EDITORIAL_CAPABILITY.GENERATE_PROPOSAL || !event.text.trim())
         return undefined;
 
@@ -33,7 +32,7 @@ export function getEditCandidate(request: PreparedAssistantRequest, event: Compl
         : request.article.content;
     const replacement = event.text;
     const lineEndingPattern = /(?:^|\n)\s*(?:option|version|alternative)\s*[12]\s*[:.)]/i;
-    if (replacement === source || lineEndingPattern.test(replacement) || !preservesProtectedContent(source, replacement))
+    if (replacement === source || lineEndingPattern.test(replacement) || !policy.preservesProtectedContent(source, replacement))
         return undefined;
 
     return request.scope.kind === "selection"
@@ -66,7 +65,7 @@ export class AssistantCompletionService {
         artifacts: AssistantArtifactStore;
         factChecks: FactChecksStore;
         capabilities?: EditorialCapabilityCatalog;
-    }) { }
+    }, readonly policy: AssistantArtifactPolicy) { }
 
 
     persist(request: PreparedAssistantRequest, event: CompletionEvent): Omit<Extract<AssistantEvent, { type: typeof ASSISTANT_EVENT.COMPLETED }>, "type" | "requestId"> {
@@ -83,9 +82,7 @@ export class AssistantCompletionService {
             const incomplete = request.execution.completedCapability !== EDITORIAL_CAPABILITY.FACT_CHECK || Boolean(completedFindings.incomplete);
             const responseKind = incomplete ? "findings_partial" : "findings_prepared";
             const factCheck = { ...completedFindings, ...(incomplete ? { incomplete: true } : {}) };
-            const persisted = persistFactCheckArtifact({
-                artifacts: this.dependencies.artifacts,
-                factChecks: this.dependencies.factChecks,
+            const persisted = this.policy.persistFactCheck({
                 articleId: request.articleId,
                 revisionId: request.scope.baseRevisionId,
                 metadata: { requestId: request.requestId, partial: incomplete },
@@ -113,11 +110,11 @@ export class AssistantCompletionService {
         if (!article || article.currentRevisionId !== request.scope.baseRevisionId)
             throw new ApplicationServiceError(APPLICATION_ERROR.REVISION_CONFLICT, HTTP_STATUS.CONFLICT);
 
-        const styleReview = scopeTypographyReview(request.article.content, event.text, event.styleReview, request.scope);
+        const styleReview = this.policy.scopeTypographyReview(request.article.content, event.text, event.styleReview, request.scope);
         event = { ...event, ...(styleReview ? { styleReview } : {}) };
 
         const metadataChanged = this.applyPendingActions(request);
-        const editCandidate = getEditCandidate(request, event);
+        const editCandidate = getEditCandidate(request, event, this.policy);
         const directEdit = Boolean(editCandidate && request.editMode === "direct" && request.directEditAuthorized);
         const content = getCompletedContent(request, event.text);
         const responseKind = event.factCheck?.incomplete ? "findings_partial" : getResponseKind(request.execution.completedCapability);
@@ -198,7 +195,7 @@ export class AssistantCompletionService {
                 metadata,
                 factCheck: event.factCheck,
             };
-            const persisted = persistFactCheckArtifact(input);
+            const persisted = this.policy.persistFactCheck(input);
             return { id: persisted.artifactId, factCheck: persisted.factCheck };
         }
 

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { loadBuiltInSkillPackages } from "../infrastructure/skills/built-in-skill-packages.js";
 import { CapabilityFixtureEngine, withService } from "./editorial-integration.test-utils.js";
-import type { EditorialAssistantRequest } from "../application/editorial/engine/editorial-assistant-request.js";
+import type { AssistantAgentRequest } from "../application/assistant/agent/assistant-agent-request.js";
 
 // Product scenarios: editorial-workflows.skill-execution-contract
 
@@ -67,7 +67,7 @@ for (const scope of ["article", "selection"] as const) {
 
 test("inferred Author Skill keeps its primary contract when a complementary built-in loads", async () => {
     class InferredEngine extends CapabilityFixtureEngine {
-        override async *streamAssistant(request: EditorialAssistantRequest) {
+        override async *streamAssistant(request: AssistantAgentRequest) {
             request.onSkillLoaded?.("custom-tighten");
             request.onSkillLoaded?.("flow_and_clarity");
             yield* super.streamAssistant(request);
