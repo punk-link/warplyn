@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { isTelemetryEvent, type TelemetryEvent } from "@skladno/shared";
 import { captureModelUsage } from "./model-usage.js";
-import type { EditorialEngine } from "../editorial/engine/editorial-engine.js";
+import type { EditorialEngine as GenerationEngine } from "../editorial/engine/editorial-engine.js";
+import type { AssistantAgent } from "../assistant/agent/assistant-agent.js";
+
+type EditorialEngine = GenerationEngine & AssistantAgent;
 
 test("model usage contains only validated configured identifiers and isolates delivery failure", () => {
     const events: TelemetryEvent[] = [];

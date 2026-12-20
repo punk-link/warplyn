@@ -3,8 +3,11 @@ import test from "node:test";
 import { MockLanguageModelV3 } from "ai/test";
 import type { LanguageModelV3StreamPart } from "@ai-sdk/provider";
 import { AI_PROVIDER, APPLICATION_ERROR, type AssistantEvent } from "@skladno/shared";
-import type { EditorialEngine } from "../application/editorial/engine/editorial-engine.js";
-import { AiSdkAssistantExecutor } from "../infrastructure/editorial/adapters/ai-sdk-assistant-executor.js";
+import type { EditorialEngine as GenerationEngine } from "../application/editorial/engine/editorial-engine.js";
+import type { AssistantAgent } from "../application/assistant/agent/assistant-agent.js";
+
+type EditorialEngine = GenerationEngine & AssistantAgent;
+import { AiSdkAssistantExecutor } from "../infrastructure/assistant/ai-sdk-assistant-executor.js";
 import { CapabilityFixtureEngine, withService } from "./editorial-integration.test-utils.js";
 
 
@@ -17,7 +20,12 @@ for (const scope of ["article", "selection"] as const) {
             const requestScope = scope === "selection"
                 ? { kind: "selection" as const, baseRevisionId: article.currentRevisionId, startOffset: 0, endOffset: 17 }
                 : { kind: "article" as const, baseRevisionId: article.currentRevisionId };
-            const request = services.assistant.prepare({ kind: "new", requestId: "verification", articleId: article.id, authorMessage: "Improve clarity.", explicitSkillId: "flow_and_clarity", scope: requestScope });
+            const request = services.assistant.prepare({ kind: "new",
+                requestId: "verification",
+                articleId: article.id,
+                authorMessage: "Improve clarity.",
+                explicitSkillId: "flow_and_clarity",
+                scope: requestScope });
             const events: AssistantEvent[] = [];
             for await (const event of services.assistant.stream(request, new AbortController().signal))
                 events.push(event);
@@ -25,7 +33,11 @@ for (const scope of ["article", "selection"] as const) {
             assert.equal(events.at(-1)?.type, "completed");
             assert.equal(persistence.assistant.getRequest(request.requestId)?.status, "completed");
             assert.equal(persistence.editorialArtifacts.listEditorialArtifacts(article.id).length, 1);
-            assert.equal(persistence.assistant.listMessages(article.id).find((message) => message.role === "assistant" && message.requestId === request.requestId)?.editCandidate, undefined);
+            assert.equal(persistence.assistant.listMessages(article.id)
+                .find((message) => message.role === "assistant" &&
+                message.requestId === request.requestId)?.editCandidate,
+
+            undefined);
             assert.equal(services.articles.getArticle(article.id)?.currentRevisionId, article.currentRevisionId);
         }, false, { verify: async () => false, verifyReplacement: async () => {
             throw new Error("synthetic verification failure");
@@ -49,7 +61,12 @@ test("an unavailable intent check does not authorize an untagged edit", async ()
     };
     await withService(engine, async (_url, persistence, services) => {
         const article = services.articles.createArticle({ title: "Synthetic", content: "Original wording." });
-        const request = services.assistant.prepare({ kind: "new", requestId: "intent", articleId: article.id, authorMessage: "Improve clarity.", scope: { kind: "article", baseRevisionId: article.currentRevisionId } });
+        const request = services.assistant.prepare({ kind: "new",
+            requestId: "intent",
+            articleId: article.id,
+            authorMessage: "Improve clarity.",
+            scope: { kind: "article",
+                baseRevisionId: article.currentRevisionId } });
         for await (const event of services.assistant.stream(request, new AbortController().signal))
             void event;
 
@@ -70,7 +87,10 @@ for (const duplicate of [false, true]) {
             assert.equal(modelCalls, 1, "No final reply call should be needed");
             return { stream: new ReadableStream<LanguageModelV3StreamPart>({ start(controller) {
                 for (const id of duplicate ? ["first", "second"] : ["first"])
-                    controller.enqueue({ type: "tool-call", toolCallId: id, toolName: "generate_proposal", input: JSON.stringify({ operation: "flow_revision" }) });
+                    controller.enqueue({ type: "tool-call",
+                        toolCallId: id,
+                        toolName: "generate_proposal",
+                        input: JSON.stringify({ operation: "flow_revision" }) });
 
                 controller.enqueue({ type: "finish", finishReason: { unified: "tool-calls", raw: undefined }, usage: {
                     inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
@@ -81,10 +101,18 @@ for (const duplicate of [false, true]) {
         } });
         const executor = new AiSdkAssistantExecutor({ languageModel: model, provider: AI_PROVIDER.OPENAI, storeResponses: false });
         const fixture = new CapabilityFixtureEngine([{ type: "completed", responseId: "proposal", text: "Clearer wording." }]);
-        const engine: EditorialEngine = { stream: fixture.stream.bind(fixture), streamConversation: fixture.streamConversation.bind(fixture), streamAssistant: executor.stream.bind(executor) };
+        const engine: EditorialEngine = { stream: fixture.stream.bind(fixture),
+            streamConversation: fixture.streamConversation.bind(fixture),
+            streamAssistant: executor.stream.bind(executor) };
         await withService(engine, async (_url, persistence, services) => {
             const article = services.articles.createArticle({ title: "Synthetic", content: "Original wording." });
-            const request = services.assistant.prepare({ kind: "new", requestId: "single", articleId: article.id, authorMessage: "Improve clarity.", explicitSkillId: "flow_and_clarity", scope: { kind: "article", baseRevisionId: article.currentRevisionId } });
+            const request = services.assistant.prepare({ kind: "new",
+                requestId: "single",
+                articleId: article.id,
+                authorMessage: "Improve clarity.",
+                explicitSkillId: "flow_and_clarity",
+                scope: { kind: "article",
+                    baseRevisionId: article.currentRevisionId } });
             const events: AssistantEvent[] = [];
             for await (const event of services.assistant.stream(request, new AbortController().signal))
                 events.push(event);
@@ -196,7 +224,13 @@ test("delivering a committed completion cannot turn it into a cancelled request"
     const engine = new CapabilityFixtureEngine([{ type: "completed", responseId: "proposal", text: "Clearer wording." }]);
     await withService(engine, async (_url, persistence, services) => {
         const article = services.articles.createArticle({ title: "Synthetic", content: "Original wording." });
-        const request = services.assistant.prepare({ kind: "new", requestId: "delivered", articleId: article.id, authorMessage: "Improve clarity.", explicitSkillId: "flow_and_clarity", scope: { kind: "article", baseRevisionId: article.currentRevisionId } });
+        const request = services.assistant.prepare({ kind: "new",
+            requestId: "delivered",
+            articleId: article.id,
+            authorMessage: "Improve clarity.",
+            explicitSkillId: "flow_and_clarity",
+            scope: { kind: "article",
+                baseRevisionId: article.currentRevisionId } });
         const controller = new AbortController();
         context.mock.timers.enable({ apis: ["setTimeout"] });
         let completed = false;
@@ -230,7 +264,13 @@ test("conflicting artifact calls fail before a second generation and persist no 
     };
     await withService(engine, async (_url, persistence, services) => {
         const article = services.articles.createArticle({ title: "Synthetic", content: "Original wording." });
-        const request = services.assistant.prepare({ kind: "new", requestId: "conflicting", articleId: article.id, authorMessage: "Improve clarity.", explicitSkillId: "flow_and_clarity", scope: { kind: "article", baseRevisionId: article.currentRevisionId } });
+        const request = services.assistant.prepare({ kind: "new",
+            requestId: "conflicting",
+            articleId: article.id,
+            authorMessage: "Improve clarity.",
+            explicitSkillId: "flow_and_clarity",
+            scope: { kind: "article",
+                baseRevisionId: article.currentRevisionId } });
         await assert.rejects(async () => {
             for await (const event of services.assistant.stream(request, new AbortController().signal))
                 assert.notEqual(event.type, "completed");

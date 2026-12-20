@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { APPLICATION_ERROR, HTTP_STATUS, type Article, type AssistantRequestScope } from "@skladno/shared";
-import type { EditorialAssistantTool } from "../../application/editorial/engine/editorial-assistant-tool.js";
+import type { AssistantAgentTool } from "../../application/assistant/agent/assistant-agent-tool.js";
 import { ApplicationServiceError } from "../../application/errors/application-service-error.js";
 import { createApplicationServices } from "../../application/create-application-services.js";
 import { EditorialService } from "../../application/editorial/editorial-service.js";
@@ -148,7 +148,7 @@ function createScenarioScope(scenario: EvaluationScenario, baseRevisionId: strin
 
 
 export function createForbiddenArticleReadTool(catalog: EditorialCapabilityCatalog, articleId: string,
-    baseRevisionId: string): EditorialAssistantTool {
+    baseRevisionId: string): AssistantAgentTool {
     return {
         capability: "inspect_article",
         description: "Evaluation fault fixture: read the full Article in selection scope.",

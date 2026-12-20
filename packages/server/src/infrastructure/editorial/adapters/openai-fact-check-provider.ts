@@ -1,14 +1,14 @@
 import { randomUUID } from "node:crypto";
-import { AiSdkTextModelExecutor } from "./model-execution/ai-sdk-text-model-executor.js";
-import { AiSdkStructuredModelExecutor } from "./model-execution/ai-sdk-structured-model-executor.js";
+import { AiSdkTextModelExecutor } from "../../model-execution/ai-sdk-text-model-executor.js";
+import { AiSdkStructuredModelExecutor } from "../../model-execution/ai-sdk-structured-model-executor.js";
 import type { createOpenAI } from "@ai-sdk/openai";
 import { z } from "zod";
 
-import { EDITORIAL_ENGINE_ERROR } from "../../../application/editorial/engine/editorial-engine-errors.js";
-import { EditorialEngineError } from "../../../application/editorial/engine/editorial-engine-error.js";
-import { isAcceptedFinish } from "./ai-sdk-provider.js";
+import { MODEL_EXECUTION_ERROR } from "../../../application/model-execution/model-execution-errors.js";
+import { ModelExecutionError } from "../../../application/model-execution/model-execution-error.js";
+import { isAcceptedFinish } from "../../model-execution/ai-sdk-provider.js";
 import { createFactCheckClaimPrompt } from "./fact-check-claim-prompt.js";
-import { getOpenAiResponsesProviderOptions } from "./openai-responses.js";
+import { getOpenAiResponsesProviderOptions } from "../../model-execution/openai-responses.js";
 import type { FactCheckResearch } from "../models/fact-check-research.js";
 import type { FactCheckFindingDraft } from "../models/fact-check-finding-draft.js";
 import type { FactCheckProvider } from "../models/fact-check-provider.js";
@@ -60,7 +60,7 @@ async function extractClaims(
         schema: z.object({ claims: z.array(claimSchema).max(12 + previousFindings.length) }),
     });
     if (!result.output || !isAcceptedFinish(result.finishReason))
-        throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
+        throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
     return { responseId: randomUUID(), claims: result.output.claims };
 }
@@ -88,7 +88,7 @@ async function researchClaims(
         });
 
         if (!isAcceptedFinish(result.finishReason))
-            throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
+            throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
         research.push({ claim, evidence: result.text, sources: result.sources });
     }
@@ -116,7 +116,7 @@ async function evaluateClaims(
         schema: z.object({ findings: z.array(findingSchema) }),
     });
     if (!result.output || !isAcceptedFinish(result.finishReason))
-        throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
+        throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
     return { responseId: randomUUID(), findings: result.output.findings };
 }

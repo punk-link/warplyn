@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { APPLICATION_ERROR, type AssistantEvent } from "@skladno/shared";
 
-import type { EditorialEngine } from "../application/editorial/engine/editorial-engine.js";
+import type { EditorialEngine as GenerationEngine } from "../application/editorial/engine/editorial-engine.js";
+import type { AssistantAgent } from "../application/assistant/agent/assistant-agent.js";
+
+type EditorialEngine = GenerationEngine & AssistantAgent;
 import { withService } from "./editorial-integration.test-utils.js";
 
 
@@ -40,7 +43,12 @@ for (const minutes of [undefined, 3]) {
                 persistence.settings.saveSetting("application-general", { assistantRequestTimeoutMinutes: minutes });
 
             const article = services.articles.createArticle({ title: "Test", content: "Hello" });
-            const request = services.assistant.prepare({ kind: "new", requestId: "deadline", articleId: article.id, authorMessage: "Translate to Spanish", scope: { kind: "article", baseRevisionId: article.currentRevisionId } });
+            const request = services.assistant.prepare({ kind: "new",
+                requestId: "deadline",
+                articleId: article.id,
+                authorMessage: "Translate to Spanish",
+                scope: { kind: "article",
+                    baseRevisionId: article.currentRevisionId } });
             context.mock.timers.enable({ apis: ["setTimeout"] });
             let finished = false;
             const completion = (async () => {
@@ -102,7 +110,13 @@ test("Assistant returns completed Fact Check findings when later claims time out
     };
     await withService(engine, async (_url, persistence, services) => {
         const article = services.articles.createArticle({ title: "Test", content: "The RFC was published in 1999." });
-        const request = services.assistant.prepare({ kind: "new", requestId: "partial-fact-check", articleId: article.id, authorMessage: "Fact check", explicitSkillId: "fact_checking", scope: { kind: "article", baseRevisionId: article.currentRevisionId } });
+        const request = services.assistant.prepare({ kind: "new",
+            requestId: "partial-fact-check",
+            articleId: article.id,
+            authorMessage: "Fact check",
+            explicitSkillId: "fact_checking",
+            scope: { kind: "article",
+                baseRevisionId: article.currentRevisionId } });
         context.mock.timers.enable({ apis: ["setTimeout"] });
         const events: AssistantEvent[] = [];
         const completion = (async () => {
@@ -157,7 +171,13 @@ test("Assistant retains a finished Fact Check if its final reply times out", asy
     };
     await withService(engine, async (_url, persistence, services) => {
         const article = services.articles.createArticle({ title: "Test", content: finding.claim });
-        const request = services.assistant.prepare({ kind: "new", requestId: "finished-fact-check", articleId: article.id, authorMessage: "Fact check", explicitSkillId: "fact_checking", scope: { kind: "article", baseRevisionId: article.currentRevisionId } });
+        const request = services.assistant.prepare({ kind: "new",
+            requestId: "finished-fact-check",
+            articleId: article.id,
+            authorMessage: "Fact check",
+            explicitSkillId: "fact_checking",
+            scope: { kind: "article",
+                baseRevisionId: article.currentRevisionId } });
         context.mock.timers.enable({ apis: ["setTimeout"] });
         const events: AssistantEvent[] = [];
         const completion = (async () => {
@@ -195,7 +215,13 @@ test("Assistant retains a finished Fact Check if its final reply fails", async (
     };
     await withService(engine, async (_url, persistence, services) => {
         const article = services.articles.createArticle({ title: "Test", content: finding.claim });
-        const request = services.assistant.prepare({ kind: "new", requestId: "failed-final-reply", articleId: article.id, authorMessage: "Fact check", explicitSkillId: "fact_checking", scope: { kind: "article", baseRevisionId: article.currentRevisionId } });
+        const request = services.assistant.prepare({ kind: "new",
+            requestId: "failed-final-reply",
+            articleId: article.id,
+            authorMessage: "Fact check",
+            explicitSkillId: "fact_checking",
+            scope: { kind: "article",
+                baseRevisionId: article.currentRevisionId } });
         const events: AssistantEvent[] = [];
         for await (const event of services.assistant.stream(request, new AbortController().signal))
             events.push(event);

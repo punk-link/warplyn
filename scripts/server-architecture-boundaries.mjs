@@ -21,7 +21,10 @@ const providerImportRule = "server-provider-sdk-only-infrastructure";
 const safeExternalPackages = new Set(["@napi-rs/keyring", "@skladno/shared", "yaml", "zod"]);
 const nodeProtocolPrefixPattern = /^node:/u;
 const nodeBuiltins = new Set(builtinModules.flatMap((name) => [name, name.replace(nodeProtocolPrefixPattern, "")]));
-const trustedModelAdapterPath = /^packages\/server\/src\/infrastructure\/editorial\/(?:adapters|engines)\//u;
+const trustedModelAdapterPath = new RegExp([
+    "^packages/server/src/infrastructure/(?:editorial/(?:adapters|engines)/|",
+    "assistant/ai-sdk-assistant(?:-agent|-executor|-action-intent-verifier)?\\.ts$|model-execution/)",
+].join(""), "u");
 const configuredFeatureBoundaryRules = new Set(["server-assistant-no-editorial-imports", "server-editorial-no-assistant-imports",
     "server-skills-no-editorial-imports", "server-assistant-no-private-skill-imports", "server-assistant-only-public-skill-contracts",
     "server-editorial-no-skill-imports", "server-skills-no-assistant-execution-imports"]);
@@ -30,9 +33,7 @@ const publicFeatureContracts = new Set([
     "packages/server/src/application/articles/article-store.ts",
     "packages/server/src/application/editorial/article-title-generator.ts",
     "packages/server/src/application/editorial/revision-description-generator.ts",
-    "packages/server/src/application/editorial/style/style-corpus-store.ts",
     "packages/server/src/application/editorial/engine/editorial-engine.ts",
-    "packages/server/src/application/editorial/engine/editorial-engine-error.ts",
     "packages/server/src/application/editorial/translation/translation.ts",
     "packages/server/src/application/publishing/publishing-service.ts",
     "packages/server/src/application/settings/settings-store.ts",

@@ -4,7 +4,7 @@ import { failure, success, type ApplicationResult } from "../errors/application-
 import type { SettingsStore } from "./settings-store.js";
 import type { AvailableModelsProvider } from "./available-models-provider.js";
 import type { CredentialStore } from "./credential-store.js";
-import { normalizeAiConnections, prepareEnvironmentVariableName } from "./application-settings-normalizers.js";
+import { normalizeAiConnections, prepareEnvironmentVariableName } from "./contracts/application-settings-normalizers.js";
 
 
 export class AiConnectionService {

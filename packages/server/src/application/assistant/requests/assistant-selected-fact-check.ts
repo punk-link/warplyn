@@ -1,7 +1,7 @@
 import { APPLICATION_ERROR, type FactCheckFinding } from "@skladno/shared";
 import { failure, success, type ApplicationResult } from "../../errors/application-result.js";
 import { unwrapApplicationResult } from "../../errors/unwrap-application-result.js";
-import type { EditorialEngineEvent } from "../../editorial/engine/editorial-engine-event.js";
+import type { AssistantAgentEvent } from "../agent/assistant-agent-event.js";
 import type { PreparedAssistantRequest } from "./prepared-assistant-request.js";
 
 
@@ -16,14 +16,14 @@ export function selectFactCheckFindings<Check extends { findings: FactCheckFindi
 
 
 export function selectCompletedFactCheck(
-    event: Extract<EditorialEngineEvent, { type: "completed" }>, skip: PreparedAssistantRequest["execution"]["skipFactCheckClaim"],
+    event: Extract<AssistantAgentEvent, { type: "completed" }>, skip: PreparedAssistantRequest["execution"]["skipFactCheckClaim"],
 ): typeof event {
     return unwrapApplicationResult(filterCompletedFactCheck(event, skip));
 }
 
 
 export function filterCompletedFactCheck(
-    event: Extract<EditorialEngineEvent, { type: "completed" }>, skip: PreparedAssistantRequest["execution"]["skipFactCheckClaim"],
+    event: Extract<AssistantAgentEvent, { type: "completed" }>, skip: PreparedAssistantRequest["execution"]["skipFactCheckClaim"],
 ): ApplicationResult<typeof event> {
     if (!event.factCheck || !skip)
         return success(event);

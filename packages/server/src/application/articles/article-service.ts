@@ -8,7 +8,7 @@ import type { TelemetryObserver } from "../telemetry/telemetry-observer.js";
 import type { RevisionDescriptionGenerator } from "../editorial/revision-description-generator.js";
 import type { ArticleTitleGenerator } from "../editorial/article-title-generator.js";
 import { ArticleTitleService } from "./article-title-service.js";
-import { getAlternativeStyleGuidance } from "../editorial/alternative-style-guidance.js";
+import { getAlternativeStyleGuidance } from "../editorial/contracts/alternative-style-guidance.js";
 import { runArticleOperation, unwrapArticleOperation, type ArticleOperationResult } from "./article-operation-result.js";
 
 
@@ -22,7 +22,7 @@ export class ArticleService {
         private readonly telemetry?: TelemetryObserver,
         private readonly revisionDescriptionGenerator?: () => RevisionDescriptionGenerator | undefined,
         private readonly articleTitleGenerator: () => ArticleTitleGenerator | undefined = () => undefined,
-        private readonly alternativeStyle?: Pick<import("../editorial/style/style-corpus-store.js").StyleCorpusStore,
+        private readonly alternativeStyle?: Pick<import("../capabilities/contracts/style-corpus-store.js").StyleCorpusStore,
             "getStyleCorpus" | "getArticleStyleRules">,
     ) {
         this.titles = new ArticleTitleService(store, articleTitleGenerator);

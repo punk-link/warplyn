@@ -1,0 +1,49 @@
+import type { AssistantAgentTool } from "../agent/assistant-agent-tool.js";
+import type { PreparedAssistantRequest } from "../requests/prepared-assistant-request.js";
+import type { EditorialCapabilityCatalog, EditorialCapabilityDefinition } from "./editorial-capability-catalog.js";
+import { EDITORIAL_CAPABILITY } from "./editorial-capability-id.js";
+import { AssistantArtifactExecutor } from "./assistant-artifact-executor.js";
+import { createAssistantSelectionReader } from "./assistant-selection-reader.js";
+import { ASSISTANT_FIND_CAPABILITIES_DESCRIPTION } from "./assistant-capability-descriptions.js";
+
+
+export function createAssistantCapabilityTools(
+    request: PreparedAssistantRequest,
+    capabilities: Pick<EditorialCapabilityCatalog, "getDefinitions" | "discover" | "read">,
+    execute: (definition: EditorialCapabilityDefinition, input: Readonly<Record<string, string>>, signal: AbortSignal) => Promise<unknown>,
+    authorSkillTools: AssistantAgentTool[],
+): AssistantAgentTool[] {
+    const definitions = request.scope.kind === "selection"
+        ? capabilities.getDefinitions().filter((definition) => definition.execution === "artifact" && definition.selectionCompatible)
+        : capabilities.getDefinitions();
+    const artifact = new AssistantArtifactExecutor();
+    const tools: AssistantAgentTool[] = definitions.map((definition) => ({
+        capability: definition.id,
+        description: definition.activity,
+        input: definition.input,
+        execution: definition.execution,
+        execute: (input, signal) => {
+            const scopedInput = definition.id === EDITORIAL_CAPABILITY.TRANSLATE && request.targetLanguage
+                ? { ...input, targetLanguage: request.targetLanguage }
+                : input;
+            const run = () => execute(definition, scopedInput, signal);
+            return definition.execution === "artifact" ? artifact.execute(definition.id, scopedInput, run) : run();
+        },
+    }));
+
+    tools.push({
+        capability: "find_capabilities",
+        description: ASSISTANT_FIND_CAPABILITIES_DESCRIPTION,
+        input: "capability-query",
+        execute: async (input) => capabilities.discover(input.query ?? "", request.scope.kind),
+    });
+
+    tools.push(...authorSkillTools);
+
+    tools.push(...createAssistantSelectionReader(request, () => capabilities.read({
+        capability: EDITORIAL_CAPABILITY.INSPECT_ARTICLE,
+        context: { articleId: request.articleId, baseRevisionId: request.scope.baseRevisionId },
+    })));
+
+    return tools;
+}

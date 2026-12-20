@@ -1,5 +1,5 @@
-import { EDITORIAL_ENGINE_ERROR } from "../../editorial/engine/editorial-engine-errors.js";
-import { EditorialEngineError } from "../../editorial/engine/editorial-engine-error.js";
+import { MODEL_EXECUTION_ERROR } from "../../model-execution/model-execution-errors.js";
+import { ModelExecutionError } from "../../model-execution/model-execution-error.js";
 
 
 export class AssistantArtifactExecutor {
@@ -10,7 +10,7 @@ export class AssistantArtifactExecutor {
         const key = JSON.stringify([capability, Object.entries(input).sort(([left], [right]) => left.localeCompare(right))]);
         if (this.call) {
             if (this.call.key !== key)
-                throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
+                throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
             return this.call.result;
         }

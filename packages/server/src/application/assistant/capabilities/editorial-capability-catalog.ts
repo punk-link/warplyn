@@ -5,7 +5,9 @@ import { unwrapApplicationResult } from "../../errors/unwrap-application-result.
 import type { ArticleCatalog as ArticleService } from "./article-catalog.js";
 import type { CatalogEventStreamer } from "../../capabilities/contracts/catalog-event-streamer.js";
 import type { PublishingSettingsReader as PublishingService } from "./publishing-settings-reader.js";
-import type { EditorialEngineEvent } from "../../editorial/engine/editorial-engine-event.js";
+import type { AssistantAgentEvent } from "../agent/assistant-agent-event.js";
+import type { CapabilityEvent } from "../../capabilities/contracts/capability-event.js";
+import { mapCapabilityEvents } from "./map-capability-events.js";
 import type { StyleCorpusManager as StyleCorpusService } from "./style-corpus-manager.js";
 import type { ActionCapabilityHandlers } from "./action-capability-handlers.js";
 import { EDITORIAL_CAPABILITY } from "./editorial-capability-id.js";
@@ -25,7 +27,10 @@ import { isValidatedEditorialCapabilityCall } from "./editorial-capability-valid
 export { EDITORIAL_CAPABILITY } from "./editorial-capability-id.js";
 export { EDITORIAL_CAPABILITY_INPUT } from "./editorial-capability-input.js";
 export { editorialCapabilityDefinitions, editorialOperationClassifications, transportEvaluations } from "./editorial-capability-registry.js";
-export { getActivityForEditorialOperation, getCapabilityForEditorialOperation, isValidatedEditorialCapabilityCall, validateEditorialCapabilityCoverage } from "./editorial-capability-validation.js";
+export { getActivityForEditorialOperation,
+    getCapabilityForEditorialOperation,
+    isValidatedEditorialCapabilityCall,
+    validateEditorialCapabilityCoverage } from "./editorial-capability-validation.js";
 export type { EditorialCapabilityContext } from "./editorial-capability-context.js";
 export type { EditorialCapabilityDefinition, EditorialCapabilityResultKind } from "./editorial-capability-definition.js";
 export type { EditorialCapabilityDiscoveryResult } from "./editorial-capability-discovery-result.js";
@@ -78,7 +83,12 @@ function splitIntoWords(value: string): readonly string[] {
 
 function calculateClassificationRank(query: string, entry: EditorialOperationClassification): number {
     const queryWords = new Set(splitIntoWords(query));
-    return splitIntoWords([entry.id, entry.outcome, ...entry.aliases, entry.reason ?? ""].join(" ")).reduce((score, word) => score + (queryWords.has(word) ? 1 : 0), 0);
+    return splitIntoWords([entry.id,
+        entry.outcome,
+        ...entry.aliases,
+        entry.reason ?? ""].join(" ")).reduce((score,
+        word) => score + (queryWords.has(word) ? 1 : 0),
+    0);
 }
 
 
@@ -138,7 +148,7 @@ export class EditorialCapabilityCatalog {
         private readonly articles: ArticleService,
         private readonly artifacts: ArtifactStore,
         private readonly publishing: PublishingService,
-        private readonly editorial: CatalogEventStreamer<ReturnType<typeof createEditorialRequest>, EditorialEngineEvent>,
+        private readonly editorial: CatalogEventStreamer<ReturnType<typeof createEditorialRequest>, CapabilityEvent>,
         private readonly styleCorpus: StyleCorpusService,
         private readonly factChecks: FactChecksStore,
         private readonly actions: ActionCapabilityHandlers
@@ -194,7 +204,11 @@ export class EditorialCapabilityCatalog {
     read(capability: ReadCapability, context: EditorialCapabilityContext, input?: Readonly<Record<string, string>>): unknown;
 
 
-    read(capabilityOrInput: ReadCapability | { capability: ReadCapability; context: EditorialCapabilityContext; input?: Readonly<Record<string, string>> }, suppliedContext?: EditorialCapabilityContext, suppliedInput: Readonly<Record<string, string>> = {}): unknown {
+    read(capabilityOrInput: ReadCapability | { capability: ReadCapability; context: EditorialCapabilityContext; input?: Readonly<Record<string,
+        string>> },
+    suppliedContext?: EditorialCapabilityContext,
+    suppliedInput: Readonly<Record<string,
+        string>> = {}): unknown {
         const capability = typeof capabilityOrInput === "string" ? capabilityOrInput : capabilityOrInput.capability;
         const context = typeof capabilityOrInput === "string" ? suppliedContext : capabilityOrInput.context;
         const input = typeof capabilityOrInput === "string" ? suppliedInput : capabilityOrInput.input ?? {};
@@ -231,13 +245,21 @@ export class EditorialCapabilityCatalog {
     }
 
 
-    executeAction(capability: Extract<EditorialCapabilityId, "add_revision_to_style_corpus" | "rebuild_style_profile">, context: EditorialCapabilityContext): StyleCorpus;
+    executeAction(capability: Extract<EditorialCapabilityId,
+        "add_revision_to_style_corpus" | "rebuild_style_profile">,
+        context: EditorialCapabilityContext): StyleCorpus;
 
 
-    executeAction(capability: ActionCapability, context: EditorialCapabilityContext, input: Readonly<Record<string, string>>): Article | { rules: string } | StyleCorpus | { rejected: true };
+    executeAction(capability: ActionCapability,
+        context: EditorialCapabilityContext,
+        input: Readonly<Record<string,
+            string>>): Article | { rules: string } | StyleCorpus | { rejected: true };
 
 
-    executeAction(capability: ActionCapability, context: EditorialCapabilityContext, input: Readonly<Record<string, string>> = {}): Article | { rules: string } | StyleCorpus | { rejected: true } {
+    executeAction(capability: ActionCapability,
+        context: EditorialCapabilityContext,
+        input: Readonly<Record<string,
+            string>> = {}): Article | { rules: string } | StyleCorpus | { rejected: true } {
         return unwrapApplicationResult(this.performAction(capability, context, input));
     }
 
@@ -256,12 +278,12 @@ export class EditorialCapabilityCatalog {
     }
 
 
-    stream(input: StreamContext, signal: AbortSignal, staged = false): AsyncIterable<EditorialEngineEvent> {
+    stream(input: StreamContext, signal: AbortSignal, staged = false): AsyncIterable<AssistantAgentEvent> {
         return unwrapApplicationResult(this.prepareStream(input, signal, staged));
     }
 
 
-    private prepareStream(input: StreamContext, signal: AbortSignal, staged: boolean): ApplicationResult<AsyncIterable<EditorialEngineEvent>> {
+    private prepareStream(input: StreamContext, signal: AbortSignal, staged: boolean): ApplicationResult<AsyncIterable<AssistantAgentEvent>> {
         const toolInput = getStreamToolInput(input);
         if (!isValidatedEditorialCapabilityCall(input.capability, toolInput))
             return failure(APPLICATION_ERROR.INVALID_REQUEST);
@@ -276,9 +298,9 @@ export class EditorialCapabilityCatalog {
 
         const request = createEditorialRequest(input, operation.value);
 
-        return success(staged
+        return success(mapCapabilityEvents(staged
             ? this.editorial.streamStaged(request, signal)
-            : this.editorial.stream(request, signal));
+            : this.editorial.stream(request, signal)));
     }
 
 

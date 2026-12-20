@@ -1,8 +1,9 @@
 import { MockLanguageModelV3 } from "ai/test";
 import type { LanguageModelV3StreamPart, LanguageModelV4CallOptions } from "@ai-sdk/provider";
 import { AI_PROVIDER } from "@skladno/shared";
-import type { AssistantActionIntentVerifier } from "../../application/editorial/assistant-action-intent-verifier.js";
+import type { AssistantActionIntentVerifier } from "../../application/assistant/agent/assistant-action-intent-verifier.js";
 import { AiSdkEditorialEngine } from "../../infrastructure/editorial/engines/ai-sdk-editorial-engine.js";
+import { AiSdkAssistantAgent } from "../../infrastructure/assistant/ai-sdk-assistant-agent.js";
 import type { EvaluationScenario } from "./evaluation-scenarios.js";
 import { captureEvaluationModelCalls } from "./evaluation-model-call-capture.js";
 
@@ -31,6 +32,7 @@ export function createOfflineEvaluationExecution(scenario: EvaluationScenario, o
     };
     return {
         engine: new AiSdkEditorialEngine({ languageModel: routing.model, provider: AI_PROVIDER.OPENAI, storeResponses: false }),
+        agent: new AiSdkAssistantAgent({ languageModel: routing.model, provider: AI_PROVIDER.OPENAI, storeResponses: false }),
         verifier,
         liveWorkflow: false,
         mode: "offline-fixture" as const,

@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { typographyRuleId, typographyRuleLabel, type StyleProfile, type StyleReview } from "@skladno/shared";
 
-import { EDITORIAL_ENGINE_ERROR } from "../../../application/editorial/engine/editorial-engine-errors.js";
-import { EditorialEngineError } from "../../../application/editorial/engine/editorial-engine-error.js";
+import { MODEL_EXECUTION_ERROR } from "../../../application/model-execution/model-execution-errors.js";
+import { ModelExecutionError } from "../../../application/model-execution/model-execution-error.js";
 
 export const styleReviewSchema = z.object({
     proposal: z.string().min(1).describe("Proposed Article body Markdown only. Do not include the Article title or a title label."),
@@ -29,7 +29,7 @@ export function mapStyleReview(value: z.infer<typeof styleReviewSchema>, profile
     ]);
 
     if (value.findings.some((finding) => finding.traitIds.some((traitId) => !availableTraits.has(traitId))))
-        throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
+        throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
     return {
         findings: value.findings,

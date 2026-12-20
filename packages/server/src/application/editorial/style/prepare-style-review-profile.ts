@@ -3,7 +3,7 @@ import { APPLICATION_ERROR, EDITORIAL_OPERATION, normalizeWritingLanguage, type 
 import { failure, success, type ApplicationResult } from "../../errors/application-result.js";
 import { unwrapApplicationResult } from "../../errors/unwrap-application-result.js";
 import type { EditorialServiceRequest } from "../editorial-request.js";
-import { prepareStyleTypography } from "./capture-style-typography.js";
+import { prepareStyleTypography } from "../../capabilities/contracts/capture-style-typography.js";
 
 
 export function prepareStyleReviewProfile(

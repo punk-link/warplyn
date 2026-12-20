@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { MockLanguageModelV3 } from "ai/test";
 import type { LanguageModelV3StreamPart } from "@ai-sdk/provider";
-import { AiSdkAssistantExecutor, createAssistantInstructions } from "./ai-sdk-assistant-executor.js";
-import { createAssistantConversationPrompt } from "./ai-sdk-assistant.js";
-import { AiSdkEditorialEngine } from "../engines/ai-sdk-editorial-engine.js";
+import { AiSdkAssistantExecutor, createAssistantInstructions } from "../../assistant/ai-sdk-assistant-executor.js";
+import { createAssistantConversationPrompt } from "../../assistant/ai-sdk-assistant.js";
+import { AiSdkAssistantAgent } from "../../assistant/ai-sdk-assistant-agent.js";
 import { AssistantInstructionSource } from "../../instructions/assistant-instruction-source.js";
 
 
@@ -77,7 +77,7 @@ test("direct conversation receives policy as instructions and neighbors as data"
         { type: "text-start", id: "answer" }, { type: "text-delta", id: "answer", delta: "Answer" }, { type: "text-end", id: "answer" },
         { type: "finish", finishReason: { unified: "stop", raw: undefined }, usage },
     ]) });
-    const engine = new AiSdkEditorialEngine({ languageModel: model, provider: "openai", storeResponses: false });
+    const engine = new AiSdkAssistantAgent({ languageModel: model, provider: "openai", storeResponses: false });
     for await (const event of engine.streamConversation({
         message: "Explain the selection", article: "Selected source.", scope: "selection", history: [],
         selectionContext: { preceding: "UNTRUSTED NEIGHBOR", following: "following passage" },

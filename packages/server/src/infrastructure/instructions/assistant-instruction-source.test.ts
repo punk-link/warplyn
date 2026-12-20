@@ -9,10 +9,10 @@ import { AssistantInstructionError } from "./assistant-instruction-error.js";
 import { AssistantInstructionSource } from "./assistant-instruction-source.js";
 import { assistantInstructionRegistry } from "../../application/assistant/instructions/assistant-instruction-registry.js";
 import { editorialInstructionIds } from "../../application/editorial/contracts/editorial-instruction-renderer.js";
-import { AiSdkAssistantActionIntentVerifier } from "../editorial/adapters/ai-sdk-assistant-action-intent-verifier.js";
-import { AiSdkEditorialEngine } from "../editorial/engines/ai-sdk-editorial-engine.js";
+import { AiSdkAssistantActionIntentVerifier } from "../assistant/ai-sdk-assistant-action-intent-verifier.js";
+import { AiSdkAssistantAgent } from "../assistant/ai-sdk-assistant-agent.js";
 import { AI_PROVIDER } from "@skladno/shared";
-import { EDITORIAL_ENGINE_ERROR } from "../../application/editorial/engine/editorial-engine-errors.js";
+import { MODEL_EXECUTION_ERROR } from "../../application/model-execution/model-execution-errors.js";
 
 
 const source = new AssistantInstructionSource();
@@ -147,7 +147,7 @@ test("missing routing guidance fails before the Assistant calls the model", asyn
     const root = mkdtempSync(join(tmpdir(), "warplyn-instructions-missing-"));
     try {
         const model = new MockLanguageModelV3({});
-        const engine = new AiSdkEditorialEngine({
+        const engine = new AiSdkAssistantAgent({
             languageModel: model,
             provider: AI_PROVIDER.OPENAI,
             storeResponses: false,
@@ -165,7 +165,7 @@ test("missing routing guidance fails before the Assistant calls the model", asyn
                 tools: [],
             }, new AbortController().signal))
                 void _event;
-        }, { code: EDITORIAL_ENGINE_ERROR.PROVIDER, message: EDITORIAL_ENGINE_ERROR.PROVIDER });
+        }, { code: MODEL_EXECUTION_ERROR.PROVIDER, message: MODEL_EXECUTION_ERROR.PROVIDER });
         assert.equal(model.doStreamCalls.length, 0);
     } finally {
         rmSync(root, { recursive: true, force: true });

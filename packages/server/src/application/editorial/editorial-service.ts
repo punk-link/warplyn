@@ -1,72 +1,36 @@
+import type { EditorialServiceStores } from "./editorial-service-stores.js";
 import {
     APPLICATION_ERROR,
     beginTimedTelemetryCapture,
     EDITORIAL_OPERATION,
     HTTP_STATUS,
     type Article,
-    type CreateEditorialArtifactInput,
-    type EditorialArtifact,
     type EditorialOperation,
-    type FactCheck,
-    type StyleProfile
 } from "@skladno/shared";
 import { validateProposalResult } from "./proposals/proposal-result-policy.js";
 import { ApplicationServiceError } from "../errors/application-service-error.js";
 import { prepareEditorialStream, type EditorialStreamContext } from "./prepare-editorial-stream.js";
 import { unwrapApplicationResult } from "../errors/unwrap-application-result.js";
 import type { EditorialEngineEvent } from "./engine/editorial-engine-event.js";
-import { EDITORIAL_ENGINE_ERROR } from "./engine/editorial-engine-errors.js";
+import { MODEL_EXECUTION_ERROR } from "../model-execution/model-execution-errors.js";
 import { EDITORIAL_ENGINE_EVENT } from "./engine/editorial-engine-events.js";
-import { EditorialEngineError } from "./engine/editorial-engine-error.js";
+import { ModelExecutionError } from "../model-execution/model-execution-error.js";
 import type { EditorialEngineResolver } from "./engine/editorial-engine-resolver.js";
 import type { EditorialServiceRequest } from "./editorial-request.js";
 import { selectionContext } from "./editorial-selection-input.js";
 import { getReusableFactFindings } from "./fact-checking/reusable-fact-findings.js";
 import { persistFactCheckArtifact } from "./fact-checking/persist-fact-check-artifact.js";
-import type { FactCheckArtifactStore } from "./fact-checking/fact-check-artifact-store.js";
-import type { FactCheckRunStore } from "./fact-checking/fact-check-run-store.js";
 import type { TelemetryObserver } from "../telemetry/telemetry-observer.js";
-import { captureOperationOutcome, runAiFailureStage } from "../telemetry/ai-failure-category.js";
-import { beginAiOperation, withAiOperation } from "../telemetry/ai-operation-context.js";
+import { captureOperationOutcome, runAiFailureStage } from "../telemetry/contracts/ai-failure-category.js";
+import { beginAiOperation, withAiOperation } from "../telemetry/contracts/ai-operation-context.js";
 import { captureModelUsage } from "../telemetry/model-usage.js";
 import { reviewTypography } from "./style/typography-review.js";
-import { getEditorNoteGuidance } from "./editor-note-guidance.js";
+import { getEditorNoteGuidance } from "../capabilities/contracts/editor-note-guidance.js";
 
 
-interface EditorialArticleStore {
-    getArticle(articleId: string): Article | undefined;
-}
-
-
-interface EditorialSessionStore {
-    getEditorialSession(articleId: string): import("@skladno/shared").EditorialSession | undefined;
-    saveEditorialSession(articleId: string, session: Pick<import("@skladno/shared").EditorialSession, "continuationToken" | "connectionId" | "provider" | "model">): void;
-    removeEditorialSession(articleId: string): void;
-}
-
-
-interface EditorialStyleCorpusStore {
-    getArticleTypography?(articleId: string): import("@skladno/shared").ArticleTypography | undefined;
-    getStyleCorpus(): { profile?: StyleProfile; status: "empty" | "outdated" | "ready" };
-    getArticleStyleRules(articleId: string): string;
-}
-
-
-interface EditorialArtifactsStore extends FactCheckArtifactStore {
-    createEditorialArtifact(input: CreateEditorialArtifactInput): EditorialArtifact;
-}
-
-
-interface FactChecksStore extends FactCheckRunStore { listFactChecks(articleId: string): FactCheck[]; }
-
-
-interface EditorialServiceStores {
-    articles: EditorialArticleStore;
-    sessions: EditorialSessionStore;
-    styleCorpus: EditorialStyleCorpusStore;
-    artifacts: EditorialArtifactsStore;
-    factChecks: FactChecksStore;
-}
+type FactChecksStore = EditorialServiceStores["factChecks"];
+type EditorialSessionStore = EditorialServiceStores["sessions"];
+type EditorialArtifactsStore = EditorialServiceStores["artifacts"];
 
 
 interface EditorialServiceRuntime {
@@ -190,7 +154,7 @@ async function* streamEditorialOperation(request: EditorialServiceRequest, conte
     }
 
     if (!completed && !signal.aborted)
-        throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INCOMPLETE_STREAM, EDITORIAL_ENGINE_ERROR.INCOMPLETE_STREAM);
+        throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM, MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM);
 }
 
 
@@ -241,7 +205,7 @@ export class EditorialService {
             if (!signal.aborted)
                 captureModelUsage(observed, context.engine, "text_generation");
         } catch (error) {
-            if (error instanceof EditorialEngineError && error.code === EDITORIAL_ENGINE_ERROR.SESSION_EXPIRED)
+            if (error instanceof ModelExecutionError && error.code === MODEL_EXECUTION_ERROR.SESSION_EXPIRED)
                 this.stores.sessions.removeEditorialSession(request.articleContext.articleId);
 
             captureOperationOutcome(observed, request.editorial.operation, signal.aborted, true, error);
@@ -259,7 +223,7 @@ export class EditorialService {
         try {
             yield* streamEditorialOperation(request, context, this.stores.factChecks, signal, () => undefined);
         } catch (error) {
-            if (error instanceof EditorialEngineError && error.code === EDITORIAL_ENGINE_ERROR.SESSION_EXPIRED)
+            if (error instanceof ModelExecutionError && error.code === MODEL_EXECUTION_ERROR.SESSION_EXPIRED)
                 this.stores.sessions.removeEditorialSession(request.articleContext.articleId);
 
             throw error;

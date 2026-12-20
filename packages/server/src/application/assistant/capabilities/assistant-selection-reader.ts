@@ -1,13 +1,13 @@
 import type { PreparedAssistantRequest } from "../requests/prepared-assistant-request.js";
-import type { EditorialAssistantTool } from "../../editorial/engine/editorial-assistant-tool.js";
-import { formatSelectionContext, getSelectionContext } from "../../editorial/selection-context.js";
-import { getEditorNoteGuidance } from "../../editorial/editor-note-guidance.js";
+import type { AssistantAgentTool } from "../agent/assistant-agent-tool.js";
+import { formatSelectionContext, getSelectionContext } from "../../capabilities/contracts/selection-context.js";
+import { getEditorNoteGuidance } from "../../capabilities/contracts/editor-note-guidance.js";
 
 
 export function createAssistantSelectionReader(
     request: Pick<PreparedAssistantRequest, "scope" | "resolvedSkill" | "article">,
     validate: () => unknown,
-): EditorialAssistantTool[] {
+): AssistantAgentTool[] {
     if (request.scope.kind !== "selection" || request.resolvedSkill?.execution?.capability === "manage_skills")
         return [];
 

@@ -2,13 +2,16 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { setImmediate } from "node:timers/promises";
 import { EDITORIAL_OPERATION, HTTP_METHOD } from "@skladno/shared";
-import type { AssistantActionIntentVerifier } from "../application/editorial/assistant-action-intent-verifier.js";
-import type { EditorialEngine } from "../application/editorial/engine/editorial-engine.js";
+import type { AssistantActionIntentVerifier } from "../application/assistant/agent/assistant-action-intent-verifier.js";
+import type { EditorialEngine as GenerationEngine } from "../application/editorial/engine/editorial-engine.js";
+import type { AssistantAgent } from "../application/assistant/agent/assistant-agent.js";
+
+type EditorialEngine = GenerationEngine & AssistantAgent;
 import type { EditorialEngineEvent } from "../application/editorial/engine/editorial-engine-event.js";
-import type { EditorialAssistantRequest } from "../application/editorial/engine/editorial-assistant-request.js";
+import type { AssistantAgentRequest } from "../application/assistant/agent/assistant-agent-request.js";
 import type { RevisionDescriptionGenerator } from "../application/editorial/revision-description-generator.js";
 import { EDITORIAL_ENGINE_EVENT } from "../application/editorial/engine/editorial-engine-events.js";
-import { EditorialEngineError } from "../application/editorial/engine/editorial-engine-error.js";
+import { ModelExecutionError } from "../application/model-execution/model-execution-error.js";
 import { CapabilityFixtureEngine, FixtureEngine, createEmptyConversationStream, withService } from "./editorial-integration.test-utils.js";
 
 
@@ -21,7 +24,7 @@ test("an untagged selected edit uses the Article selection instead of asking for
         async *streamConversation(): AsyncIterable<EditorialEngineEvent> {
             yield { type: EDITORIAL_ENGINE_EVENT.COMPLETED, responseId: "conversation", text: "Conversation" };
         },
-        async *streamAssistant(request: EditorialAssistantRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
+        async *streamAssistant(request: AssistantAgentRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
             if (!request.initialActiveCapabilities?.includes("generate_proposal")) {
                 yield { type: EDITORIAL_ENGINE_EVENT.COMPLETED, responseId: "conversation", text: "Please provide the Article text." };
                 return;
@@ -33,7 +36,10 @@ test("an untagged selected edit uses the Article selection instead of asking for
         },
     };
     const verifier: AssistantActionIntentVerifier = {
-        verify: async (message, action, input) => message === "Change ё to е" && action === "apply_article_edit" && (input.target === "selection" || input.target === "article"),
+        verify: async (message,
+            action,
+            input) => message === "Change ё to е" && action === "apply_article_edit" && (input.target === "selection" || input.target === "article"),
+
         verifyReplacement: async () => false,
     };
     let finishDescription: (description: string) => void = () => undefined;
@@ -48,8 +54,20 @@ test("an untagged selected edit uses the Article selection instead of asking for
 
     await withService(engine, async (baseUrl, repositories) => {
         const article = repositories.articleService.createArticle({ title: "Edit", content: "ещё, потом" });
-        await fetch(`${baseUrl}/api/articles/${article.id}/assistant/messages/edit-mode`, { method: HTTP_METHOD.PUT, headers: { "content-type": "application/json" }, body: JSON.stringify({ mode: "direct" }) });
-        const response = await fetch(`${baseUrl}/api/articles/${article.id}/assistant/requests`, { method: HTTP_METHOD.POST, headers: { "content-type": "application/json" }, body: JSON.stringify({ requestId: "selected-letter", authorMessage: "Change ё to е", interfaceLocale: "ru", scope: { kind: "selection", baseRevisionId: article.currentRevisionId, startOffset: 0, endOffset: 10 } }) });
+        await fetch(`${baseUrl}/api/articles/${article.id}/assistant/messages/edit-mode`,
+            { method: HTTP_METHOD.PUT,
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ mode: "direct" }) });
+        const response = await fetch(`${baseUrl}/api/articles/${article.id}/assistant/requests`,
+            { method: HTTP_METHOD.POST,
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ requestId: "selected-letter",
+                    authorMessage: "Change ё to е",
+                    interfaceLocale: "ru",
+                    scope: { kind: "selection",
+                        baseRevisionId: article.currentRevisionId,
+                        startOffset: 0,
+                        endOffset: 10 } }) });
 
         const events = await response.text();
         const responsekindEditAppliedPattern = /"responseKind":"edit_applied"/;
@@ -63,8 +81,17 @@ test("an untagged selected edit uses the Article selection instead of asking for
         assert.equal(repositories.articles.getArticle(article.id)?.currentRevision.description, "Changed ё to е");
 
         const protectedArticle = repositories.articleService.createArticle({ title: "Code", content: "Use `ё` here." });
-        await fetch(`${baseUrl}/api/articles/${protectedArticle.id}/assistant/messages/edit-mode`, { method: HTTP_METHOD.PUT, headers: { "content-type": "application/json" }, body: JSON.stringify({ mode: "direct" }) });
-        const protectedResponse = await fetch(`${baseUrl}/api/articles/${protectedArticle.id}/assistant/requests`, { method: HTTP_METHOD.POST, headers: { "content-type": "application/json" }, body: JSON.stringify({ requestId: "protected-letter", authorMessage: "Change ё to е", scope: { kind: "article", baseRevisionId: protectedArticle.currentRevisionId } }) });
+        await fetch(`${baseUrl}/api/articles/${protectedArticle.id}/assistant/messages/edit-mode`,
+            { method: HTTP_METHOD.PUT,
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ mode: "direct" }) });
+        const protectedResponse = await fetch(`${baseUrl}/api/articles/${protectedArticle.id}/assistant/requests`,
+            { method: HTTP_METHOD.POST,
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ requestId: "protected-letter",
+                    authorMessage: "Change ё to е",
+                    scope: { kind: "article",
+                        baseRevisionId: protectedArticle.currentRevisionId } }) });
         const assistantEditInvalidPattern = /assistant_edit_invalid/;
         assert.match(await protectedResponse.text(), assistantEditInvalidPattern);
         assert.equal(repositories.articles.getArticle(protectedArticle.id)?.currentRevision.content, "Use `ё` here.");
@@ -86,7 +113,14 @@ test("completed selection reply applies exact text through one Author click", as
         const response = await fetch(`${baseUrl}/api/articles/${article.id}/assistant/requests`, {
             method: HTTP_METHOD.POST,
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ requestId: "edit-request", authorMessage: "Rephrase this selection.", explicitSkillId: "flow_and_clarity", scope: { kind: "selection", baseRevisionId: article.currentRevisionId, startOffset: 7, endOffset: 15 } }),
+            body: JSON.stringify({ requestId: "edit-request",
+                authorMessage: "Rephrase this selection.",
+                explicitSkillId: "flow_and_clarity",
+                scope: { kind: "selection",
+                    baseRevisionId: article.currentRevisionId,
+                    startOffset: 7,
+                    endOffset: 15 } }),
+
         });
         assert.equal(response.status, 200);
         const reply = repositories.assistant.listMessages(article.id).find((message) => message.requestId === "edit-request" && message.role === "assistant")!;
@@ -95,7 +129,8 @@ test("completed selection reply applies exact text through one Author click", as
         const applied = await fetch(`${baseUrl}/api/articles/${article.id}/assistant/messages/${reply.id}/apply-edit`, { method: HTTP_METHOD.POST });
         assert.equal(applied.status, 200);
         assert.equal((await applied.json()).content, "Before improved after");
-        assert.equal(repositories.assistant.listMessages(article.id).find((message) => message.id === reply.id)?.appliedEdit?.revisionId, repositories.articles.getArticle(article.id)?.currentRevisionId);
+        assert.equal(repositories.assistant.listMessages(article.id).find((message) => message.id === reply.id)?.appliedEdit?.revisionId,
+            repositories.articles.getArticle(article.id)?.currentRevisionId);
         assert.equal(repositories.articles.getArticle(article.id)?.currentRevision.description, "Improved selected passage");
         const repeated = await fetch(`${baseUrl}/api/articles/${article.id}/assistant/messages/${reply.id}/apply-edit`, { method: HTTP_METHOD.POST });
         assert.equal((await repeated.json()).id, repositories.articles.getArticle(article.id)?.currentRevisionId);
@@ -110,19 +145,44 @@ test("direct mode authorizes a validated whole-Article edit and rejects an inval
     const verifier: AssistantActionIntentVerifier = { verify: async () => false, verifyReplacement: async () => true };
     await withService(engine, async (baseUrl, repositories) => {
         const article = repositories.articleService.createArticle({ title: "Direct", content: "Before" });
-        const mode = await fetch(`${baseUrl}/api/articles/${article.id}/assistant/messages/edit-mode`, { method: HTTP_METHOD.PUT, headers: { "content-type": "application/json" }, body: JSON.stringify({ mode: "direct" }) });
+        const mode = await fetch(`${baseUrl}/api/articles/${article.id}/assistant/messages/edit-mode`,
+            { method: HTTP_METHOD.PUT,
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ mode: "direct" }) });
         assert.equal(await mode.json(), "direct");
-        const response = await fetch(`${baseUrl}/api/articles/${article.id}/assistant/requests`, { method: HTTP_METHOD.POST, headers: { "content-type": "application/json" }, body: JSON.stringify({ requestId: "authorized", authorMessage: "Replace the Article with the improved wording.", explicitSkillId: "flow_and_clarity", scope: { kind: "article", baseRevisionId: article.currentRevisionId } }) });
+        const response = await fetch(`${baseUrl}/api/articles/${article.id}/assistant/requests`,
+            { method: HTTP_METHOD.POST,
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ requestId: "authorized",
+                    authorMessage: "Replace the Article with the improved wording.",
+                    explicitSkillId: "flow_and_clarity",
+                    scope: { kind: "article",
+                        baseRevisionId: article.currentRevisionId } }) });
         const responsekindEditAppliedPattern = /"responseKind":"edit_applied"/;
         assert.match(await response.text(), responsekindEditAppliedPattern);
         assert.equal(repositories.articles.getArticle(article.id)?.currentRevision.content, "After");
-        assert.equal(repositories.assistant.listMessages(article.id).find((message) => message.requestId === "authorized" && message.role === "assistant")?.appliedEdit?.revisionId, repositories.articles.getArticle(article.id)?.currentRevisionId);
+        assert.equal(repositories.assistant.listMessages(article.id)
+            .find((message) => message.requestId === "authorized" &&
+            message.role === "assistant")?.appliedEdit?.revisionId,
 
-        const invalid = await fetch(`${baseUrl}/api/articles/${article.id}/assistant/requests`, { method: HTTP_METHOD.POST, headers: { "content-type": "application/json" }, body: JSON.stringify({ requestId: "invalid-direct-edit", authorMessage: "Replace the Article with better wording.", explicitSkillId: "flow_and_clarity", scope: { kind: "article", baseRevisionId: repositories.articles.getArticle(article.id)!.currentRevisionId } }) });
+        repositories.articles.getArticle(article.id)?.currentRevisionId);
+
+        const invalid = await fetch(`${baseUrl}/api/articles/${article.id}/assistant/requests`,
+            { method: HTTP_METHOD.POST,
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ requestId: "invalid-direct-edit",
+                    authorMessage: "Replace the Article with better wording.",
+                    explicitSkillId: "flow_and_clarity",
+                    scope: { kind: "article",
+                        baseRevisionId: repositories.articles.getArticle(article.id)!.currentRevisionId } }) });
         const assistantEditInvalidPattern = /assistant_edit_invalid/;
         assert.match(await invalid.text(), assistantEditInvalidPattern);
         assert.equal(repositories.articles.getArticle(article.id)?.currentRevision.content, "After");
-        assert.equal(repositories.assistant.listMessages(article.id).find((message) => message.requestId === "invalid-direct-edit" && message.role === "assistant")?.status, "failed");
+        assert.equal(repositories.assistant.listMessages(article.id)
+            .find((message) => message.requestId === "invalid-direct-edit" &&
+            message.role === "assistant")?.status,
+
+        "failed");
     }, true, verifier);
 });
 
@@ -212,7 +272,11 @@ test("the capability loop does not infer a Review writing style from conversatio
         const response = await fetch(`${baseUrl}/api/articles/${article.id}/assistant/requests`, {
             method: HTTP_METHOD.POST,
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ requestId: "assistant-tone-conversation", authorMessage: "Do not change the tone. Explain the argument.", scope: { kind: "article", baseRevisionId: article.currentRevisionId } }),
+            body: JSON.stringify({ requestId: "assistant-tone-conversation",
+                authorMessage: "Do not change the tone. Explain the argument.",
+                scope: { kind: "article",
+                    baseRevisionId: article.currentRevisionId } }),
+
         });
         const body = await response.text();
 
@@ -239,7 +303,11 @@ test("the live Assistant routes a plain-language translation request through the
         const response = await fetch(`${baseUrl}/api/articles/${article.id}/assistant/requests`, {
             method: HTTP_METHOD.POST,
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ requestId: "assistant-tool-translation", authorMessage: "Translate the Article into Spanish.", scope: { kind: "article", baseRevisionId: article.currentRevisionId } }),
+            body: JSON.stringify({ requestId: "assistant-tool-translation",
+                authorMessage: "Translate the Article into Spanish.",
+                scope: { kind: "article",
+                    baseRevisionId: article.currentRevisionId } }),
+
         });
         const body = await response.text();
 
@@ -265,7 +333,11 @@ test("the live Assistant tool loop runs no-input artifact capabilities", async (
         const response = await fetch(`${baseUrl}/api/articles/${article.id}/assistant/requests`, {
             method: HTTP_METHOD.POST,
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ requestId: "assistant-tool-fact", authorMessage: "Check this fact.", scope: { kind: "article", baseRevisionId: article.currentRevisionId } }),
+            body: JSON.stringify({ requestId: "assistant-tool-fact",
+                authorMessage: "Check this fact.",
+                scope: { kind: "article",
+                    baseRevisionId: article.currentRevisionId } }),
+
         });
         const body = await response.text();
 
@@ -284,7 +356,10 @@ test("the live Assistant tool loop runs no-input artifact capabilities", async (
 test("the live Assistant authorizes an exact metadata action in the Author's language", async () => {
     const engine = new CapabilityFixtureEngine([], "rename_article", { title: "Crónica del Río" });
     const verifier: AssistantActionIntentVerifier = {
-        verify: async (message, capability, input) => message === "Renombra el artículo a Crónica del Río" && capability === "rename_article" && input.title === "Crónica del Río",
+        verify: async (message,
+            capability,
+            input) => message === "Renombra el artículo a Crónica del Río" && capability === "rename_article" && input.title === "Crónica del Río",
+
     };
 
     await withService(engine, async (baseUrl, repositories) => {
@@ -292,7 +367,11 @@ test("the live Assistant authorizes an exact metadata action in the Author's lan
         const response = await fetch(`${baseUrl}/api/articles/${article.id}/assistant/requests`, {
             method: HTTP_METHOD.POST,
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ requestId: "assistant-spanish-rename", authorMessage: "Renombra el artículo a Crónica del Río", scope: { kind: "article", baseRevisionId: article.currentRevisionId } }),
+            body: JSON.stringify({ requestId: "assistant-spanish-rename",
+                authorMessage: "Renombra el artículo a Crónica del Río",
+                scope: { kind: "article",
+                    baseRevisionId: article.currentRevisionId } }),
+
         });
 
         assert.equal(response.status, 200);
@@ -302,7 +381,11 @@ test("the live Assistant authorizes an exact metadata action in the Author's lan
         await fetch(`${baseUrl}/api/articles/${rejectedArticle.id}/assistant/requests`, {
             method: HTTP_METHOD.POST,
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ requestId: "assistant-rejected-rename", authorMessage: "No renombres el artículo", scope: { kind: "article", baseRevisionId: rejectedArticle.currentRevisionId } }),
+            body: JSON.stringify({ requestId: "assistant-rejected-rename",
+                authorMessage: "No renombres el artículo",
+                scope: { kind: "article",
+                    baseRevisionId: rejectedArticle.currentRevisionId } }),
+
         });
         assert.equal(repositories.articles.getArticle(rejectedArticle.id)?.title, "Keep this");
     }, true, verifier);
@@ -394,7 +477,7 @@ test("conversational Assistant requests separate selected source from read-only 
 test("assistant streams include a stable failure code", async () => {
     const engine: EditorialEngine = {
         async *stream(): AsyncIterable<EditorialEngineEvent> {
-            throw new EditorialEngineError("network", "OpenAI could not be reached. Check your connection and API settings, then retry.");
+            throw new ModelExecutionError("network", "OpenAI could not be reached. Check your connection and API settings, then retry.");
         },
         streamConversation: createEmptyConversationStream,
     };

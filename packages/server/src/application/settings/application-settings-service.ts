@@ -15,7 +15,7 @@ import type { CredentialStore } from "./credential-store.js";
 import {
     prepareGeneralSettings, prepareKeyBindingOverrides, normalizeAiConnections,
     normalizeAppModel, normalizeBackupPolicy, normalizeGeneralSettings, normalizeModelPreferences, normalizeStoredKeyBindingOverrides,
-} from "./application-settings-normalizers.js";
+} from "./contracts/application-settings-normalizers.js";
 
 
 export class ApplicationSettingsService {

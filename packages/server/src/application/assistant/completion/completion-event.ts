@@ -1,3 +1,3 @@
-import type { EditorialEngineEvent } from "../../editorial/engine/editorial-engine-event.js";
+import type { AssistantAgentEvent } from "../agent/assistant-agent-event.js";
 
-export type CompletionEvent = Extract<EditorialEngineEvent, { type: "completed" }>;
+export type CompletionEvent = Extract<AssistantAgentEvent, { type: "completed" }>;

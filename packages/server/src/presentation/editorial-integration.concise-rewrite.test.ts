@@ -3,9 +3,9 @@ import test from "node:test";
 import { MockLanguageModelV3 } from "ai/test";
 import type { LanguageModelV3StreamPart } from "@ai-sdk/provider";
 import { BUILT_IN_SKILL, HTTP_METHOD, type AssistantEvent } from "@skladno/shared";
-import type { EditorialAssistantRequest } from "../application/editorial/engine/editorial-assistant-request.js";
+import type { AssistantAgentRequest } from "../application/assistant/agent/assistant-agent-request.js";
 import type { EditorialEngineEvent } from "../application/editorial/engine/editorial-engine-event.js";
-import { AiSdkAssistantExecutor, createAssistantInstructions } from "../infrastructure/editorial/adapters/ai-sdk-assistant-executor.js";
+import { AiSdkAssistantExecutor, createAssistantInstructions } from "../infrastructure/assistant/ai-sdk-assistant-executor.js";
 import { CapabilityFixtureEngine, FixtureEngine, withService } from "./editorial-integration.test-utils.js";
 
 
@@ -31,7 +31,7 @@ class RoutedFixtureEngine extends FixtureEngine {
     }
 
 
-    async *streamAssistant(request: EditorialAssistantRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
+    async *streamAssistant(request: AssistantAgentRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
         const instructions = createAssistantInstructions(request);
         const conciseRewriteShortenPattern = /concise_rewrite: Shorten text. Shorten or tighten/;
         assert.match(instructions, conciseRewriteShortenPattern);
@@ -56,11 +56,22 @@ for (const scope of ["article", "selection"] as const) {
             const after = "\n\nUntouched **Markdown**.\n";
             const content = scope === "article" ? source : before + source + after;
             const article = services.articles.createArticle({ title: "Private title", content });
-            await fetch(`${url}/api/articles/${article.id}/assistant/messages/edit-mode`, { method: HTTP_METHOD.PUT, headers: { "content-type": "application/json" }, body: JSON.stringify({ mode: "direct" }) });
+            await fetch(`${url}/api/articles/${article.id}/assistant/messages/edit-mode`,
+                { method: HTTP_METHOD.PUT,
+                    headers: { "content-type": "application/json" },
+                    body: JSON.stringify({ mode: "direct" }) });
             const requestScope = scope === "article"
                 ? { kind: "article" as const, baseRevisionId: article.currentRevisionId }
-                : { kind: "selection" as const, baseRevisionId: article.currentRevisionId, startOffset: before.length, endOffset: before.length + source.length };
-            const request = services.assistant.prepare({ kind: "new", requestId: "concise", articleId: article.id, authorMessage: "Keep the example.", explicitSkillId: BUILT_IN_SKILL.CONCISE_REWRITE, scope: requestScope });
+                : { kind: "selection" as const,
+                    baseRevisionId: article.currentRevisionId,
+                    startOffset: before.length,
+                    endOffset: before.length + source.length };
+            const request = services.assistant.prepare({ kind: "new",
+                requestId: "concise",
+                articleId: article.id,
+                authorMessage: "Keep the example.",
+                explicitSkillId: BUILT_IN_SKILL.CONCISE_REWRITE,
+                scope: requestScope });
             const events: AssistantEvent[] = [];
             for await (const event of services.assistant.stream(request, new AbortController().signal))
                 events.push(event);
@@ -78,11 +89,23 @@ for (const scope of ["article", "selection"] as const) {
             assert.equal(services.articles.getArticle(article.id)?.currentRevisionId, article.currentRevisionId);
             assert.equal(persistence.assistant.listMessages(article.id).at(-1)?.responseKind, "proposal_prepared");
 
-            const revision = services.articles.acceptProposal(article.id, { baseRevisionId: article.currentRevisionId, content: proposed, provenance: { kind: "accepted-proposal", baseRevisionId: article.currentRevisionId, editorialArtifactId: artifact.id, wholeProposal: true } });
+            const revision = services.articles.acceptProposal(article.id,
+                { baseRevisionId: article.currentRevisionId,
+                    content: proposed,
+                    provenance: { kind: "accepted-proposal",
+                        baseRevisionId: article.currentRevisionId,
+                        editorialArtifactId: artifact.id,
+                        wholeProposal: true } });
             assert.equal(revision.content, proposed);
             assert.notEqual(revision.id, article.currentRevisionId);
             assert.equal(services.articles.listRevisions(article.id).length, 2);
-            assert.throws(() => services.articles.acceptProposal(article.id, { baseRevisionId: article.currentRevisionId, content: proposed, provenance: { kind: "accepted-proposal", baseRevisionId: article.currentRevisionId, editorialArtifactId: artifact.id, wholeProposal: true } }));
+            assert.throws(() => services.articles.acceptProposal(article.id,
+                { baseRevisionId: article.currentRevisionId,
+                    content: proposed,
+                    provenance: { kind: "accepted-proposal",
+                        baseRevisionId: article.currentRevisionId,
+                        editorialArtifactId: artifact.id,
+                        wholeProposal: true } }));
         }, false, { verify: async () => true, verifyReplacement: async () => true });
     });
 }
@@ -99,7 +122,12 @@ test("inferred concise requests retain the Skill identity through the real tool 
         const engine = new RoutedFixtureEngine(fixture.skillId);
         await withService(engine, async (_url, persistence, services) => {
             const article = services.articles.createArticle({ title: "Draft", content: source });
-            const request = services.assistant.prepare({ kind: "new", requestId: "inferred", articleId: article.id, authorMessage: fixture.message, scope: { kind: "article", baseRevisionId: article.currentRevisionId } });
+            const request = services.assistant.prepare({ kind: "new",
+                requestId: "inferred",
+                articleId: article.id,
+                authorMessage: fixture.message,
+                scope: { kind: "article",
+                    baseRevisionId: article.currentRevisionId } });
             for await (const event of services.assistant.stream(request, new AbortController().signal))
                 assert.notEqual(event.type, "failed");
 
@@ -117,7 +145,13 @@ test("already-tight prose returns an exact no-op Proposal without changing the R
     const engine = new CapabilityFixtureEngine([{ type: "completed", responseId: "noop", text: tight }]);
     await withService(engine, async (_url, persistence, services) => {
         const article = services.articles.createArticle({ title: "Draft", content: tight });
-        const request = services.assistant.prepare({ kind: "new", requestId: "noop", articleId: article.id, authorMessage: "", explicitSkillId: BUILT_IN_SKILL.CONCISE_REWRITE, scope: { kind: "article", baseRevisionId: article.currentRevisionId } });
+        const request = services.assistant.prepare({ kind: "new",
+            requestId: "noop",
+            articleId: article.id,
+            authorMessage: "",
+            explicitSkillId: BUILT_IN_SKILL.CONCISE_REWRITE,
+            scope: { kind: "article",
+                baseRevisionId: article.currentRevisionId } });
         for await (const event of services.assistant.stream(request, new AbortController().signal))
             assert.notEqual(event.type, "failed");
 
@@ -128,11 +162,30 @@ test("already-tight prose returns an exact no-op Proposal without changing the R
 
 
 test("unsafe concise output fails without persisting an artifact or changing the Article", async () => {
-    for (const output of ["", source + " More.", source.replace("note", "know"), shorter.replace("42", "43"), shorter.replace('"Keep this quote."', '"Changed."'), shorter.replace("https://example.test", "https://other.test"), shorter.replace("[^1]", ""), shorter.replace("retry(42);", "retry(43);")]) {
+    for (const output of ["",
+        source + " More.",
+        source.replace("note",
+            "know"),
+        shorter.replace("42",
+            "43"),
+        shorter.replace('"Keep this quote."',
+            '"Changed."'),
+        shorter.replace("https://example.test",
+            "https://other.test"),
+        shorter.replace("[^1]",
+            ""),
+        shorter.replace("retry(42);",
+            "retry(43);")]) {
         const engine = new CapabilityFixtureEngine([{ type: "completed", responseId: "unsafe", text: output }]);
         await withService(engine, async (_url, persistence, services) => {
             const article = services.articles.createArticle({ title: "Draft", content: source });
-            const request = services.assistant.prepare({ kind: "new", requestId: "unsafe", articleId: article.id, authorMessage: "", explicitSkillId: BUILT_IN_SKILL.CONCISE_REWRITE, scope: { kind: "article", baseRevisionId: article.currentRevisionId } });
+            const request = services.assistant.prepare({ kind: "new",
+                requestId: "unsafe",
+                articleId: article.id,
+                authorMessage: "",
+                explicitSkillId: BUILT_IN_SKILL.CONCISE_REWRITE,
+                scope: { kind: "article",
+                    baseRevisionId: article.currentRevisionId } });
             await assert.rejects(async () => {
                 for await (const event of services.assistant.stream(request, new AbortController().signal))
                     assert.notEqual(event.type, "completed");
@@ -151,7 +204,12 @@ test("cancelled concise work persists no Proposal and retries retain the Skill a
     await withService(engine, async (_url, persistence, services) => {
         const article = services.articles.createArticle({ title: "Draft", content: source });
         const scope = { kind: "article" as const, baseRevisionId: article.currentRevisionId };
-        const request = services.assistant.prepare({ kind: "new", requestId: "cancelled", articleId: article.id, authorMessage: "Keep the example.", explicitSkillId: BUILT_IN_SKILL.CONCISE_REWRITE, scope });
+        const request = services.assistant.prepare({ kind: "new",
+            requestId: "cancelled",
+            articleId: article.id,
+            authorMessage: "Keep the example.",
+            explicitSkillId: BUILT_IN_SKILL.CONCISE_REWRITE,
+            scope });
         const controller = new AbortController();
         await assert.rejects(async () => {
             for await (const event of services.assistant.stream(request, controller.signal)) {

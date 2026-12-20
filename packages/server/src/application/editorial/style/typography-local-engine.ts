@@ -10,9 +10,4 @@ export class TypographyLocalEngine implements EditorialEngine {
 
         yield { type: "completed", responseId: `local:${crypto.randomUUID()}`, text: request.article };
     }
-
-
-    async *streamConversation(): AsyncIterable<EditorialEngineEvent> {
-        yield* [];
-    }
 }

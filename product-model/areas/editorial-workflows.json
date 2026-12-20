@@ -45,9 +45,12 @@
         "packages/server/src/application/assistant/assistant-store.ts",
         "packages/server/src/application/skills",
         "packages/server/src/application/assistant/assistant-artifact-store.ts",
+        "packages/server/src/application/assistant/agent",
+        "packages/server/src/application/create-editorial-capability-streamer.ts",
+        "packages/server/src/infrastructure/assistant/ai-sdk-assistant-agent.ts",
         "packages/server/src/infrastructure/editorial/engines/ai-sdk-editorial-engine.ts",
-        "packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant.ts",
-        "packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant-executor.ts",
+        "packages/server/src/infrastructure/assistant/ai-sdk-assistant.ts",
+        "packages/server/src/infrastructure/assistant/ai-sdk-assistant-executor.ts",
         "packages/server/src/infrastructure/persistence/repositories/assistant-repository.ts",
         "packages/shared/src/assistant/assistant.ts"
       ],
@@ -79,7 +82,7 @@
         "packages/server/src/application/assistant/capabilities/assistant-capability-loop.ts",
         "packages/server/src/application/skills/author-skill-service.ts",
         "packages/server/src/application/assistant/actions",
-        "packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant.ts",
+        "packages/server/src/infrastructure/assistant/ai-sdk-assistant.ts",
         "packages/server/src/infrastructure/skills/skill-revision-store.ts"
       ],
       "contract": "Untagged requests use the Assistant model and discoverable catalog without a default workflow. Load relevant Skills. Only explicit requests authorize bounded server management of validated local Markdown Skills. Revision, restore and deletion require exact action, target and current package hash. Skill Creator uses the Article only as chat host, excluding selection and leaving content, Draft, Proposal and Revision untouched. Send no Article body initially and only necessary context to later classified editorial capabilities. Clarify uncertainty conversationally. Valid creation takes effect immediately without preview, Install or Draft trial. Return specific corrections for invalid packages. Built-in and Author Skills share execution, scopes and Proposal policies. Chat restore never changes Skills. Capture guidance and identity for explicit and inferred runs. Complementary Skills cannot override the primary contract. Catalog drives picker names, scope and model settings including custom IDs. Slash search matches names only. Creator documents and generates execution metadata while supporting legacy packages. Quarantine unresolved startup changes without blocking Articles or built-ins. Disable only known conflicts or all Author Skills for unreadable or unidentified journals. Preserve files, history and journals. AI Assistant Settings reports recovery, offers isolated retry and Data & backups, then refreshes discovery.",
@@ -120,7 +123,7 @@
         "packages/shared/src/assistant/assistant-skills.ts",
         "packages/server/src/application/assistant",
         "packages/server/src/application/editorial/workflow-prompt.ts",
-        "packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant-executor.ts",
+        "packages/server/src/infrastructure/assistant/ai-sdk-assistant-executor.ts",
         "packages/web/src/workspace/components/assistant",
         "packages/web/src/settings/components/AiModelSelect.tsx"
       ],
@@ -211,7 +214,7 @@
       "title": "Named multi-provider AI connections",
       "status": "implemented",
       "owners": [
-        "packages/server/src/infrastructure/editorial/engines/configured-editorial-engine-resolver.ts",
+        "packages/server/src/infrastructure/composition/configured-model-resolver.ts",
         "packages/server/src/infrastructure/editorial/adapters/provider-model.ts",
         "packages/server/src/infrastructure/editorial/policies/editorial-model-capability-policy.ts"
       ],
@@ -225,7 +228,7 @@
       "title": "Refreshed model list and purpose-specific model preferences",
       "status": "implemented",
       "owners": [
-        "packages/server/src/infrastructure/editorial/engines/configured-editorial-engine-resolver.ts",
+        "packages/server/src/infrastructure/composition/configured-model-resolver.ts",
         "packages/server/src/application/editorial/proposals/proposal-summary-service.ts"
       ],
       "contract": "Connection-bound default models and built-in-skill overrides determine editorial requests. A separate optional app model handles Skladno features such as Proposal summaries, titles, and action-intent checks and falls back to the default. Each adapter receives only model options it supports. Structured and sourced operations are capability-gated before the Article is sent.",

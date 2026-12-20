@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getSelectionContext, validateSelectionOffsets, formatSelectionContext } from "./selection-context.js";
+import { getSelectionContext, validateSelectionOffsets, formatSelectionContext } from "../capabilities/contracts/selection-context.js";
 
 // Product scenarios: workspace.assistant.bounded-selection-context
 test("selection neighbors are immediate, bounded, and never padded", () => {

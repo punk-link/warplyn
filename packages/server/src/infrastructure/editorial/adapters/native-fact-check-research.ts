@@ -2,13 +2,13 @@ import { createAnthropic } from "@ai-sdk/anthropic";
 import { createGoogle } from "@ai-sdk/google";
 import { createXai } from "@ai-sdk/xai";
 import type { LanguageModel, ToolSet } from "ai";
-import { AiSdkTextModelExecutor } from "./model-execution/ai-sdk-text-model-executor.js";
+import { AiSdkTextModelExecutor } from "../../model-execution/ai-sdk-text-model-executor.js";
 import { AI_PROVIDER, type AiProvider } from "@skladno/shared";
 
-import { EDITORIAL_ENGINE_ERROR } from "../../../application/editorial/engine/editorial-engine-errors.js";
-import { EditorialEngineError } from "../../../application/editorial/engine/editorial-engine-error.js";
+import { MODEL_EXECUTION_ERROR } from "../../../application/model-execution/model-execution-errors.js";
+import { ModelExecutionError } from "../../../application/model-execution/model-execution-error.js";
 import type { FactCheckProvider } from "../models/fact-check-provider.js";
-import { isAcceptedFinish } from "./ai-sdk-provider.js";
+import { isAcceptedFinish } from "../../model-execution/ai-sdk-provider.js";
 import { AssistantInstructionSource } from "../../instructions/assistant-instruction-source.js";
 
 
@@ -65,7 +65,7 @@ async function researchClaims(
     for (const { claim } of claims) {
         const result = await research(claim);
         if (!isAcceptedFinish(result.finishReason))
-            throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
+            throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
         results.push({ claim, evidence: result.text, sources: result.sources });
     }

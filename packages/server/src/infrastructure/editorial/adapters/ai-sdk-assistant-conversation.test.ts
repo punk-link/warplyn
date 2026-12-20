@@ -3,8 +3,8 @@ import test from "node:test";
 import { MockLanguageModelV3 } from "ai/test";
 import type { LanguageModelV3StreamPart } from "@ai-sdk/provider";
 import { AI_PROVIDER } from "@skladno/shared";
-import { createAssistantConversationPrompt } from "./ai-sdk-assistant.js";
-import { AiSdkAssistantExecutor, createAssistantInstructions } from "./ai-sdk-assistant-executor.js";
+import { createAssistantConversationPrompt } from "../../assistant/ai-sdk-assistant.js";
+import { AiSdkAssistantExecutor, createAssistantInstructions } from "../../assistant/ai-sdk-assistant-executor.js";
 
 
 // Product scenarios: editorial-workflows.assistant-local-context-routing

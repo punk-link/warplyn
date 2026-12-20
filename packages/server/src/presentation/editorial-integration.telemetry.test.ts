@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { EventEmitter, once } from "node:events";
 import test from "node:test";
 import { EDITORIAL_OPERATION, HTTP_METHOD, restoreRevisionPath, type TelemetryEvent } from "@skladno/shared";
-import type { EditorialEngine } from "../application/editorial/engine/editorial-engine.js";
+import type { EditorialEngine as GenerationEngine } from "../application/editorial/engine/editorial-engine.js";
+import type { AssistantAgent } from "../application/assistant/agent/assistant-agent.js";
+
+type EditorialEngine = GenerationEngine & AssistantAgent;
 import type { EditorialEngineEvent } from "../application/editorial/engine/editorial-engine-event.js";
 import { EDITORIAL_ENGINE_EVENT } from "../application/editorial/engine/editorial-engine-events.js";
 import { FixtureEngine, createEmptyConversationStream, withService } from "./editorial-integration.test-utils.js";
@@ -23,11 +26,19 @@ test("server records one private-content-free terminal event for each explicit A
         await fetch(`${baseUrl}/api/articles/${article.id}/assistant/requests`, {
             method: HTTP_METHOD.POST,
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ requestId: "assistant-request", authorMessage: "Private prompt", explicitSkillId: "flow_and_clarity", scope: { kind: "article", baseRevisionId: article.currentRevisionId } }),
+            body: JSON.stringify({ requestId: "assistant-request",
+                authorMessage: "Private prompt",
+                explicitSkillId: "flow_and_clarity",
+                scope: { kind: "article",
+                    baseRevisionId: article.currentRevisionId } }),
+
         });
     }, true, undefined, telemetry);
 
-    assert.deepEqual(events.map((event) => ({ kind: event.kind, operation: event.kind === "ai_operation_finished" ? event.operation : undefined, outcome: event.kind === "ai_operation_finished" ? event.outcome : undefined })), [
+    assert.deepEqual(events.map((event) => ({ kind: event.kind,
+        operation: event.kind === "ai_operation_finished" ? event.operation : undefined,
+        outcome: event.kind === "ai_operation_finished" ? event.outcome : undefined })),
+    [
         { kind: "ai_operation_finished", operation: "flow_revision", outcome: "completed" },
         { kind: "model_used", operation: undefined, outcome: undefined },
         { kind: "ai_operation_finished", operation: "assistant", outcome: "completed" },
@@ -172,7 +183,14 @@ test("a cancelled direct Editorial operation records one cancellation", async ()
     assert.equal(events.length, 1);
     const [event] = events;
     assert.ok(event?.kind === "ai_operation_finished");
-    assert.deepEqual({ kind: event.kind, operation: event.operation, outcome: event.outcome, failure: event.failure }, { kind: "ai_operation_finished", operation: "flow_revision", outcome: "cancelled", failure: "cancelled" });
+    assert.deepEqual({ kind: event.kind,
+        operation: event.operation,
+        outcome: event.outcome,
+        failure: event.failure },
+    { kind: "ai_operation_finished",
+        operation: "flow_revision",
+        outcome: "cancelled",
+        failure: "cancelled" });
     assert.equal(typeof event.elapsedMs, "number");
 });
 

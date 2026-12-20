@@ -1,13 +1,13 @@
 import { APPLICATION_ERROR, defaultSkillExecution, type AssistantAuthorizedAction } from "@skladno/shared";
 import { failure, success, type ApplicationResult } from "../../errors/application-result.js";
-import type { EditorialEngineResolver } from "../../editorial/engine/editorial-engine-resolver.js";
+import type { AssistantAgentResolver } from "../agent/assistant-agent-resolver.js";
 import type { PreparedAssistantRequest } from "../requests/prepared-assistant-request.js";
 import type { EditorialCapabilityDefinition } from "./editorial-capability-definition.js";
 import type { ConversationHistory } from "../requests/conversation-history.js";
 
 
 export async function authorizeAssistantAction(
-    engines: Pick<EditorialEngineResolver, "resolveAssistantActionIntentVerifier">,
+    engines: Pick<AssistantAgentResolver, "resolveAssistantActionIntentVerifier">,
     request: PreparedAssistantRequest, action: AssistantAuthorizedAction,
     input: Readonly<Record<string, string>>, signal: AbortSignal, history: ConversationHistory = [],
 ): Promise<ApplicationResult<void>> {

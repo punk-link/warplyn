@@ -5,8 +5,8 @@ import { join, resolve } from "node:path";
 
 import { assistantInstructionCompositions } from "../packages/server/src/application/assistant/instructions/assistant-instruction-compositions.ts";
 import { AssistantInstructionSource } from "../packages/server/src/infrastructure/instructions/assistant-instruction-source.ts";
-import { createAssistantConversationPrompt } from "../packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant.ts";
-import { createAssistantInstructions } from "../packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant-executor.ts";
+import { createAssistantConversationPrompt } from "../packages/server/src/infrastructure/assistant/ai-sdk-assistant.ts";
+import { createAssistantInstructions } from "../packages/server/src/infrastructure/assistant/ai-sdk-assistant-executor.ts";
 import { getAssistantInstructionRoot } from "../packages/electron/src/presentation/desktop-instruction-path.ts";
 
 

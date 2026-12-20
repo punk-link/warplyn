@@ -3,8 +3,8 @@ import test from "node:test";
 import { z } from "zod";
 import { MockLanguageModelV3 } from "ai/test";
 import { generated } from "../../../../test-support/effective-model-call-fixture-utils.js";
-import { AiSdkTextModelExecutor } from "./ai-sdk-text-model-executor.js";
-import { AiSdkStructuredModelExecutor } from "./ai-sdk-structured-model-executor.js";
+import { AiSdkTextModelExecutor } from "../../../model-execution/ai-sdk-text-model-executor.js";
+import { AiSdkStructuredModelExecutor } from "../../../model-execution/ai-sdk-structured-model-executor.js";
 
 
 test("text and structured execution preserve options, signal, finish and usage", async () => {

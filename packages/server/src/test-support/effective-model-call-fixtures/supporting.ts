@@ -1,12 +1,12 @@
 import { AI_PROVIDER } from "@skladno/shared";
 import { MockLanguageModelV3 } from "ai/test";
 
-import { AiSdkAssistantActionIntentVerifier } from "../../infrastructure/editorial/adapters/ai-sdk-assistant-action-intent-verifier.js";
+import { AiSdkAssistantActionIntentVerifier } from "../../infrastructure/assistant/ai-sdk-assistant-action-intent-verifier.js";
 import { ArticleTitleGenerator } from "../../infrastructure/editorial/adapters/article-title-generator.js";
-import { AiSdkStructuredModelExecutor } from "../../infrastructure/editorial/adapters/model-execution/ai-sdk-structured-model-executor.js";
+import { AiSdkStructuredModelExecutor } from "../../infrastructure/model-execution/ai-sdk-structured-model-executor.js";
 import { AiSdkProposalSummaryGeneratorAdapter } from "../../infrastructure/editorial/adapters/ai-sdk-proposal-summary-generator-adapter.js";
 import { AiSdkRevisionDescriptionGeneratorAdapter } from "../../infrastructure/editorial/adapters/ai-sdk-revision-description-generator-adapter.js";
-import { getSupportingTextProviderOptions } from "../../infrastructure/editorial/adapters/ai-sdk-provider.js";
+import { getSupportingTextProviderOptions } from "../../infrastructure/model-execution/ai-sdk-provider.js";
 import { generated, projectCall } from "../effective-model-call-fixture-utils.js";
 
 

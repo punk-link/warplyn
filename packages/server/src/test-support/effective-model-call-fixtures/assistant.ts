@@ -1,7 +1,7 @@
 import { AI_PROVIDER } from "@skladno/shared";
 import { MockLanguageModelV3 } from "ai/test";
 
-import { AiSdkEditorialEngine } from "../../infrastructure/editorial/engines/ai-sdk-editorial-engine.js";
+import { AiSdkAssistantAgent } from "../../infrastructure/assistant/ai-sdk-assistant-agent.js";
 import { createOfflineEvaluationExecution } from "../assistant-evaluation/create-offline-evaluation-execution.js";
 import { evaluationScenarios } from "../assistant-evaluation/evaluation-scenarios.js";
 import { runEvaluationScenario } from "../assistant-evaluation/run-evaluation-scenario.js";
@@ -26,7 +26,7 @@ async function captureAssistantRouting() {
 
 async function captureAssistantChat() {
     const model = new MockLanguageModelV3({ doStream: textStream("Synthetic answer.") });
-    const engine = new AiSdkEditorialEngine({ provider: AI_PROVIDER.OPENAI, languageModel: model, storeResponses: false });
+    const engine = new AiSdkAssistantAgent({ provider: AI_PROVIDER.OPENAI, languageModel: model, storeResponses: false });
 
     await drain(engine.streamConversation({
         message: "Resume esta selección.",

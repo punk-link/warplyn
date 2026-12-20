@@ -1,4 +1,5 @@
 import type { ApplicationServices } from "./application-services.js";
+import { createEditorialCapabilityStreamer } from "./create-editorial-capability-streamer.js";
 import { createActionCapabilityHandlers } from "./create-action-capability-handlers.js";
 import { ArticleService } from "./articles/article-service.js";
 import { AssistantService } from "./assistant/assistant-service.js";
@@ -6,7 +7,7 @@ import type { AvailableModelsProvider } from "./settings/available-models-provid
 import type { BackupSnapshotCreator } from "./settings/backup-snapshot-creator.js";
 import type { AssistantArtifactStore } from "./assistant/assistant-artifact-store.js";
 import type { AssistantStore } from "./assistant/assistant-store.js";
-import type { EditorialEngineResolver } from "./editorial/engine/editorial-engine-resolver.js";
+import type { ApplicationModelResolver } from "./application-model-resolver.js";
 import { PublishingService } from "./publishing/publishing-service.js";
 import { StyleCorpusService } from "./editorial/style/style-corpus-service.js";
 import { ApplicationSettingsService } from "./settings/application-settings-service.js";
@@ -15,12 +16,15 @@ import { FactCheckService } from "./editorial/fact-checking/fact-check-service.j
 import type { FactCheckRunStore } from "./editorial/fact-checking/fact-check-run-store.js";
 import type { ArticleStore } from "./articles/article-store.js";
 import type { SettingsStore } from "./settings/settings-store.js";
-import type { StyleCorpusStore } from "./editorial/style/style-corpus-store.js";
+import type { StyleCorpusStore } from "./capabilities/contracts/style-corpus-store.js";
 import type { SystemDateTimeFormatProvider } from "./settings/system-date-time-format-provider.js";
 import type { CredentialStore } from "./settings/credential-store.js";
 import { EditorialCapabilityCatalog } from "./assistant/capabilities/editorial-capability-catalog.js";
 import { AssistantCapabilityLoop } from "./assistant/capabilities/assistant-capability-loop.js";
 import { AssistantCompletionService } from "./assistant/completion/assistant-completion-service.js";
+import { persistFactCheckArtifact } from "./editorial/fact-checking/persist-fact-check-artifact.js";
+import { preservesProtectedContent, requiresProposalReview, validateProposalResult } from "./editorial/proposals/proposal-result-policy.js";
+import { scopeTypographyReview } from "./editorial/style/typography-review-scope.js";
 import { AssistantRequestPreparer } from "./assistant/requests/assistant-request-preparer.js";
 import { getConversationHistory } from "./assistant/requests/conversation-history.js";
 import type { EditorialService } from "./editorial/editorial-service.js";
@@ -34,7 +38,7 @@ export interface ApplicationServiceStores {
     styleCorpus: StyleCorpusStore;
     assistant: AssistantStore;
     artifacts: AssistantArtifactStore;
-    engines: EditorialEngineResolver;
+    engines: ApplicationModelResolver;
     factChecks?: ConstructorParameters<typeof FactCheckService>[0] & FactCheckRunStore;
 }
 
@@ -67,17 +71,25 @@ export function createApplicationServices({
     const factCheckService = new FactCheckService(factChecks);
     const styleCorpusService = new StyleCorpusService(stores.styleCorpus, stores.engines, stores.articles, stores.artifacts);
     const capabilities = integration.editorial
-        ? new EditorialCapabilityCatalog(articleService, stores.artifacts, publishing, integration.editorial, styleCorpusService, factChecks,
+        ? new EditorialCapabilityCatalog(articleService, stores.artifacts, publishing,
+            createEditorialCapabilityStreamer(integration.editorial), styleCorpusService, factChecks,
             createActionCapabilityHandlers({ articles: articleService, publishing, styleCorpus: styleCorpusService, assistant: stores.assistant }))
         : undefined;
     const preparation = new AssistantRequestPreparer({
         articles: stores.articles, assistant: stores.assistant, styleCorpus: stores.styleCorpus,
-        engines: stores.engines, capabilities, skills,
+        engines: {
+            isGenerationConfigured: (operation, skillId) => Boolean(stores.engines.resolve(operation, skillId)),
+            resolveAssistant: (operation, skillId) => stores.engines.resolveAssistant?.(operation, skillId),
+            resolveAssistantActionIntentVerifier: () => stores.engines.resolveAssistantActionIntentVerifier?.(),
+        }, capabilities, skills,
     });
     const capabilityLoop = new AssistantCapabilityLoop({ assistant: stores.assistant, engines: stores.engines, capabilities, authorSkills: authorSkillService, skills, conversationHistory: (articleId, limit) => getConversationHistory(stores.assistant, articleId, limit) });
     const completion = new AssistantCompletionService({
         articles: stores.articles, assistant: stores.assistant, styleCorpus: stores.styleCorpus,
         artifacts: stores.artifacts, factChecks, capabilities,
+    }, {
+        preservesProtectedContent, requiresProposalReview, validateProposalResult, scopeTypographyReview,
+        persistFactCheck: (input) => persistFactCheckArtifact({ ...input, artifacts: stores.artifacts, factChecks }),
     });
 
     return {

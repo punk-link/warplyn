@@ -4,20 +4,20 @@ import {
 } from "@skladno/shared";
 
 import { ApplicationServiceError } from "../errors/application-service-error.js";
-import { EDITORIAL_ENGINE_ERROR } from "./engine/editorial-engine-errors.js";
-import { EditorialEngineError } from "./engine/editorial-engine-error.js";
+import { MODEL_EXECUTION_ERROR } from "../model-execution/model-execution-errors.js";
+import { ModelExecutionError } from "../model-execution/model-execution-error.js";
 
 
 type EditorialFailure = Pick<Extract<EditorialEvent, { type: "error" }>, "code" | "errorCode">;
 
 
 const categoryByEngineError = {
-    [EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT]: EDITORIAL_ERROR_CATEGORY.INVALID_OUTPUT,
-    [EDITORIAL_ENGINE_ERROR.INCOMPLETE_STREAM]: EDITORIAL_ERROR_CATEGORY.MALFORMED_STREAM,
-    [EDITORIAL_ENGINE_ERROR.NETWORK]: EDITORIAL_ERROR_CATEGORY.NETWORK,
-    [EDITORIAL_ENGINE_ERROR.PROVIDER]: EDITORIAL_ERROR_CATEGORY.PROVIDER,
-    [EDITORIAL_ENGINE_ERROR.SESSION_EXPIRED]: EDITORIAL_ERROR_CATEGORY.SESSION_EXPIRED,
-} as const satisfies Record<EditorialEngineError["code"], EditorialFailure["code"]>;
+    [MODEL_EXECUTION_ERROR.INVALID_OUTPUT]: EDITORIAL_ERROR_CATEGORY.INVALID_OUTPUT,
+    [MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM]: EDITORIAL_ERROR_CATEGORY.MALFORMED_STREAM,
+    [MODEL_EXECUTION_ERROR.NETWORK]: EDITORIAL_ERROR_CATEGORY.NETWORK,
+    [MODEL_EXECUTION_ERROR.PROVIDER]: EDITORIAL_ERROR_CATEGORY.PROVIDER,
+    [MODEL_EXECUTION_ERROR.SESSION_EXPIRED]: EDITORIAL_ERROR_CATEGORY.SESSION_EXPIRED,
+} as const satisfies Record<ModelExecutionError["code"], EditorialFailure["code"]>;
 
 
 export function mapEditorialFailure(error: unknown): EditorialFailure {
@@ -29,10 +29,10 @@ export function mapEditorialFailure(error: unknown): EditorialFailure {
             errorCode: error.code,
         };
 
-    if (error instanceof EditorialEngineError)
+    if (error instanceof ModelExecutionError)
         return {
             code: categoryByEngineError[error.code],
-            errorCode: error.code === EDITORIAL_ENGINE_ERROR.INCOMPLETE_STREAM
+            errorCode: error.code === MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM
                 ? APPLICATION_ERROR.EDITORIAL_STREAM_INCOMPLETE
                 : APPLICATION_ERROR.EDITORIAL_PROVIDER_FAILED,
         };

@@ -1,5 +1,5 @@
-import type { beginAiOperation } from "../../telemetry/ai-operation-context.js";
-import { getAiFailureCategory } from "../../telemetry/ai-failure-category.js";
+import type { beginAiOperation } from "../../telemetry/contracts/ai-operation-context.js";
+import { getAiFailureCategory } from "../../telemetry/contracts/ai-failure-category.js";
 
 
 export function capturePreparationFailure(observed: ReturnType<typeof beginAiOperation>, error: unknown): void {

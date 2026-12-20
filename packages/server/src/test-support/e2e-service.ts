@@ -10,14 +10,14 @@ import { BUILT_IN_SKILL, EDITORIAL_OPERATION, FACT_CHECK_STATUS } from "@skladno
 
 import { createApplicationServices } from "../application/create-application-services.js";
 import { EditorialService } from "../application/editorial/editorial-service.js";
-import { EditorialEngineError } from "../application/editorial/engine/editorial-engine-error.js";
-import type { EditorialConversationRequest } from "../application/editorial/engine/editorial-conversation-request.js";
-import type { EditorialAssistantRequest } from "../application/editorial/engine/editorial-assistant-request.js";
+import { ModelExecutionError } from "../application/model-execution/model-execution-error.js";
+import type { AssistantConversationRequest } from "../application/assistant/agent/assistant-conversation-request.js";
+import type { AssistantAgentRequest } from "../application/assistant/agent/assistant-agent-request.js";
 import type { EditorialEngine } from "../application/editorial/engine/editorial-engine.js";
 import type { EditorialEngineEvent } from "../application/editorial/engine/editorial-engine-event.js";
 import type { EditorialEngineRequest } from "../application/editorial/engine/editorial-engine-request.js";
-import type { EditorialEngineResolver } from "../application/editorial/engine/editorial-engine-resolver.js";
-import type { AssistantActionIntentVerifier } from "../application/editorial/assistant-action-intent-verifier.js";
+import type { ApplicationModelResolver } from "../application/application-model-resolver.js";
+import type { AssistantActionIntentVerifier } from "../application/assistant/agent/assistant-action-intent-verifier.js";
 import { EDITORIAL_ENGINE_EVENT } from "../application/editorial/engine/editorial-engine-events.js";
 import { loadServerConfig } from "../infrastructure/configuration/config.js";
 import { ArticlesRepository, AssistantRepository, EditorialArtifactsRepository, EditorialSessionsRepository, FactChecksRepository, SettingsRepository, StyleCorpusRepository, openDatabase } from "../infrastructure/persistence/index.js";
@@ -26,7 +26,7 @@ import { createLocalService } from "../presentation/server.js";
 
 
 class E2eFixtureEngine implements EditorialEngine {
-    async *streamAssistant(request: EditorialAssistantRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
+    async *streamAssistant(request: AssistantAgentRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
         if (request.message === "E2E alternative openings") {
             const tool = request.tools.find((candidate) => candidate.capability === "generate_alternatives");
             assert.ok(tool);
@@ -48,7 +48,7 @@ class E2eFixtureEngine implements EditorialEngine {
         }
 
         if (request.message === "provider error")
-            throw new EditorialEngineError("provider", "Deterministic provider failure.");
+            throw new ModelExecutionError("provider", "Deterministic provider failure.");
 
         if (request.message === "wait") {
             yield { type: EDITORIAL_ENGINE_EVENT.TEXT_DELTA, delta: "Partial fixture response" };
@@ -74,7 +74,9 @@ class E2eFixtureEngine implements EditorialEngine {
     }
 
 
-    private async executeCapability(request: EditorialAssistantRequest, capability: "fact_check" | "translate" | "generate_proposal" | undefined, signal: AbortSignal): Promise<void> {
+    private async executeCapability(request: AssistantAgentRequest,
+        capability: "fact_check" | "translate" | "generate_proposal" | undefined,
+        signal: AbortSignal): Promise<void> {
         if (!capability)
             return;
 
@@ -113,7 +115,7 @@ class E2eFixtureEngine implements EditorialEngine {
         }
 
         if (request.authorContext === "provider error")
-            throw new EditorialEngineError("provider", "Deterministic provider failure.");
+            throw new ModelExecutionError("provider", "Deterministic provider failure.");
 
         if (request.authorContext === "wait") {
             yield { type: EDITORIAL_ENGINE_EVENT.TEXT_DELTA, delta: "Partial fixture response" };
@@ -202,7 +204,7 @@ class E2eFixtureEngine implements EditorialEngine {
     }
 
 
-    async *streamConversation(request: EditorialConversationRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
+    async *streamConversation(request: AssistantConversationRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
         yield* this.stream({ operation: EDITORIAL_OPERATION.FLOW_REVISION, article: request.article, authorContext: request.message }, signal);
     }
 }
@@ -272,7 +274,7 @@ const editVerifier: AssistantActionIntentVerifier = {
     verifyReplacement: async (message) => message.startsWith("E2E edit"),
 };
 const fixtureEngine = new E2eFixtureEngine();
-const engines: EditorialEngineResolver = {
+const engines: ApplicationModelResolver = {
     resolve: () => fixtureEngine, resolveAssistant: () => fixtureEngine, resolveAssistantActionIntentVerifier: () => editVerifier,
     resolveArticleTitleGenerator: () => ({
         alternatives: async () => ["A grounded alternative", "Another opening", "An invitation to discuss"],

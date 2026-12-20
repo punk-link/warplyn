@@ -2,14 +2,14 @@ import { APPLICATION_ERROR, EDITORIAL_OPERATION, type Article, type StyleProfile
 import { failure, success, type ApplicationResult } from "../errors/application-result.js";
 import type { EditorialEngine } from "./engine/editorial-engine.js";
 import type { EditorialEngineResolver } from "./engine/editorial-engine-resolver.js";
-import type { EditorialService } from "./editorial-service.js";
+import type { EditorialServiceStores } from "./editorial-service-stores.js";
 import type { EditorialServiceRequest } from "./editorial-request.js";
 import { correctionContext, prepareCorrectionSelection } from "./fact-checking/verified-correction-selection.js";
 import { TypographyLocalEngine } from "./style/typography-local-engine.js";
 import { prepareStyleContext } from "./style/prepare-style-review-profile.js";
 
 
-type Stores = ConstructorParameters<typeof EditorialService>[0];
+type Stores = EditorialServiceStores;
 type EditorialArticleStore = Stores["articles"];
 type EditorialSessionStore = Stores["sessions"];
 type EditorialStyleCorpusStore = Stores["styleCorpus"];

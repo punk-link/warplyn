@@ -1,21 +1,22 @@
-import type { EditorialEngineEvent } from "../../editorial/engine/editorial-engine-event.js";
+import type { AssistantAgentEvent } from "../agent/assistant-agent-event.js";
 
 
 export class AssistantToolProgressTracker {
     // ponytail: Foreground events queue in memory; add backpressure if long model streams make this measurable.
-    private readonly queuedEvents: EditorialEngineEvent[] = [];
+    private readonly queuedEvents: AssistantAgentEvent[] = [];
 
 
     private notify: () => void = () => undefined;
 
 
-    push(event: EditorialEngineEvent): void {
+    push(event: AssistantAgentEvent): void {
         this.queuedEvents.push(event);
         this.notify();
     }
 
 
-    async *stream(source: AsyncIterable<EditorialEngineEvent>, resolve: (event: EditorialEngineEvent) => EditorialEngineEvent | undefined): AsyncIterable<EditorialEngineEvent> {
+    async *stream(source: AsyncIterable<AssistantAgentEvent>,
+        resolve: (event: AssistantAgentEvent) => AssistantAgentEvent | undefined): AsyncIterable<AssistantAgentEvent> {
         let done = false;
         let failure: unknown;
         const produce = (async () => {

@@ -6,7 +6,7 @@ import type { EditorialCapabilityId } from "./editorial-capability-id.js";
 
 
 export interface StreamContext {
-    styleContext?: import("../../editorial/editorial-request.js").EditorialServiceRequest["styleContext"];
+    styleContext?: { profile: import("@skladno/shared").StyleProfile; articleRules: string };
     capability: Extract<EditorialCapabilityId, "generate_proposal" | "generate_finding_corrections" | "fact_check" | "style_review" | "translate">;
     context: EditorialCapabilityContext;
     requestId: string;
@@ -22,7 +22,7 @@ export interface StreamContext {
         targetLanguage?: string;
         content?: string;
         selection?: boolean;
-        selectionContext?: import("../../editorial/selection-context.js").SelectionContext;
+        selectionContext?: import("../../capabilities/contracts/selection-context.js").SelectionContext;
         surroundingCharacterCount?: number;
     };
     factChecking?: { skipClaim?: (claim: string) => boolean; findingIds?: string };

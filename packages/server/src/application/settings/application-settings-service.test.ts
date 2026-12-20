@@ -4,7 +4,7 @@ import test from "node:test";
 import { getAiModelPreferenceId, type AiConnection } from "@skladno/shared";
 
 import { ApplicationSettingsService } from "./application-settings-service.js";
-import { normalizeModelPreferences } from "./application-settings-normalizers.js";
+import { normalizeModelPreferences } from "./contracts/application-settings-normalizers.js";
 
 
 function createSettingsService(records: Map<string, unknown>, list: (connection: AiConnection) => Promise<string[]> = async () => []) {

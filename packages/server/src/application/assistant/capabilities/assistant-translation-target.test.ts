@@ -6,7 +6,7 @@ import { editorialCapabilityDefinitions } from "./editorial-capability-registry.
 import { AssistantSkillCatalog } from "../../skills/contracts/index.js";
 import { builtInSkillSource } from "../../../infrastructure/skills/built-in-skill-source.js";
 import type { PreparedAssistantRequest } from "../requests/prepared-assistant-request.js";
-import type { EditorialAssistantRequest } from "../../editorial/engine/editorial-assistant-request.js";
+import type { AssistantAgentRequest } from "../../assistant/agent/assistant-agent-request.js";
 import { EDITORIAL_ENGINE_EVENT } from "../../editorial/engine/editorial-engine-events.js";
 
 
@@ -19,7 +19,7 @@ test("each translation request binds its explicit language even when the model c
         async *streamConversation() {
             return;
         },
-        async *streamAssistant(request: EditorialAssistantRequest, signal: AbortSignal) {
+        async *streamAssistant(request: AssistantAgentRequest, signal: AbortSignal) {
             assert.ok(request.instructions.some((instruction) => instruction === "Target translation language: German"));
             const tool = request.tools.find((candidate) => candidate.capability === "translate");
             assert.ok(tool);
@@ -31,7 +31,7 @@ test("each translation request binds its explicit language even when the model c
         kind: "new", requestId: "request", articleId: "article", authorMessage: "", targetLanguage: "German",
         scope: { kind: "article", baseRevisionId: "revision" }, article: { content: "Source", title: "Title" },
         resolvedSkillId: BUILT_IN_SKILL.TRANSLATION,
-        execution: { engine, usesCapabilityLoop: true, capabilityActivities: [], pendingActions: [], authorizedActions: [] },
+        execution: { agent: engine, usesCapabilityLoop: true, capabilityActivities: [], pendingActions: [], authorizedActions: [] },
     };
     const loop = new AssistantCapabilityLoop({
         assistant: { setExecution: () => undefined, resolveRequest: () => undefined }, engines: {},
@@ -43,7 +43,11 @@ test("each translation request binds its explicit language even when the model c
             discover: () => [], read: () => undefined, executeAction: () => ({ items: [], rules: "", status: "empty" }),
             stream: async function* (context) {
                 languages.push(context.article.targetLanguage);
-                yield { type: EDITORIAL_ENGINE_EVENT.COMPLETED, responseId: "translation", text: "Übersetzung", translation: { targetLanguage: "German", protectedSpans: [] } } as const;
+                yield { type: EDITORIAL_ENGINE_EVENT.COMPLETED,
+                    responseId: "translation",
+                    text: "Übersetzung",
+                    translation: { targetLanguage: "German",
+                        protectedSpans: [] } } as const;
             },
         },
         skills: new AssistantSkillCatalog([builtInSkillSource]), conversationHistory: () => [],

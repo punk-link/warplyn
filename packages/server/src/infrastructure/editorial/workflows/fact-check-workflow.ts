@@ -2,8 +2,8 @@ import type { FactCheck, FactCheckClaimPreview, FactCheckFinding } from "@skladn
 
 import type { EditorialEngineEvent } from "../../../application/editorial/engine/editorial-engine-event.js";
 import { EDITORIAL_ENGINE_EVENT } from "../../../application/editorial/engine/editorial-engine-events.js";
-import { EDITORIAL_ENGINE_ERROR } from "../../../application/editorial/engine/editorial-engine-errors.js";
-import { EditorialEngineError } from "../../../application/editorial/engine/editorial-engine-error.js";
+import { MODEL_EXECUTION_ERROR } from "../../../application/model-execution/model-execution-errors.js";
+import { ModelExecutionError } from "../../../application/model-execution/model-execution-error.js";
 import type { FactCheckRequest } from "../models/fact-check-request.js";
 import type { FactCheckProvider } from "../models/fact-check-provider.js";
 import type { FactCheckResearch } from "../models/fact-check-research.js";
@@ -145,11 +145,11 @@ async function checkClaim(claim: { claim: string }, instructions: string, signal
     const evaluation = await provider.evaluateClaims(research, instructions, signal);
     signal.throwIfAborted();
     if (!evaluation.findings.length)
-        throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
+        throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
     const evidenceUrls = getEvidenceUrls(research);
     if (evaluation.findings.some((finding) => finding.sources.some((source) => !evidenceUrls.has(source.url))))
-        throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
+        throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
     const punctuationPattern = /^https:\/\//;
     return {

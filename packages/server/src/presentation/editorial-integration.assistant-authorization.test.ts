@@ -3,9 +3,9 @@ import test from "node:test";
 import { MockLanguageModelV3 } from "ai/test";
 import { AI_PROVIDER, APPLICATION_ERROR } from "@skladno/shared";
 import { ApplicationServiceError } from "../application/errors/application-service-error.js";
-import { EditorialEngineError } from "../application/editorial/engine/editorial-engine-error.js";
-import { EDITORIAL_ENGINE_ERROR } from "../application/editorial/engine/editorial-engine-errors.js";
-import { AiSdkAssistantExecutor } from "../infrastructure/editorial/adapters/ai-sdk-assistant-executor.js";
+import { ModelExecutionError } from "../application/model-execution/model-execution-error.js";
+import { MODEL_EXECUTION_ERROR } from "../application/model-execution/model-execution-errors.js";
+import { AiSdkAssistantExecutor } from "../infrastructure/assistant/ai-sdk-assistant-executor.js";
 import { CapabilityFixtureEngine, withService } from "./editorial-integration.test-utils.js";
 
 test("a hidden registered tool cannot execute in a selection request", async () => {
@@ -31,7 +31,7 @@ test("a hidden registered tool cannot execute in a selection request", async () 
             } }],
         }, new AbortController().signal))
             eventTypes.push(event.type);
-    }, (error: unknown) => error instanceof EditorialEngineError && error.code === EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
+    }, (error: unknown) => error instanceof ModelExecutionError && error.code === MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
     assert.equal(eventTypes.includes("completed"), false);
     assert.equal(calls, 0);
 });

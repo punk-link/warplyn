@@ -1,6 +1,6 @@
 # Model call inventory
 
-This inventory records the current production model-call boundary before the Assistant and Editorial split. Update it when adding or moving a production model call. The synthetic request fixtures live in `packages/server/src/test-support/effective-model-call-instruction-fixtures.json`; their test invokes the current builders and compares the SDK-bound message roles, exact text, order, structured response schemas, provider tools, and active tools.
+This inventory records the production model-call boundary across Assistant, Editorial and shared model execution. Update it when adding or moving a production model call. The synthetic request fixtures live in `packages/server/src/test-support/effective-model-call-instruction-fixtures.json`; their test invokes the current builders and compares the SDK-bound message roles, exact text, order, structured response schemas, provider tools, and active tools.
 
 The lint gate compares these registered sites and model-adapter packages with imports and invocation expressions in every production server source file. It detects direct AI SDK generation functions, `Agent.generate`/`Agent.stream` calls on instances created from the SDK or its agent factory, and low-level model `do*` calls; it also handles aliased, dynamic, and CommonJS SDK imports. It fails on a new or stale entry and requires each site to map to a captured instruction fixture. The Assistant request fixtures run the production application capability loop with synthetic SQLite state and capture the SDK-bound requests for an unscoped chat, Article discovery/read, prepared translations, and a selection-scoped Proposal.
 
@@ -19,11 +19,11 @@ The lint gate compares these registered sites and model-adapter packages with im
 ### Registered model invocation sites
 
 <!-- model-call-sites:start -->
-`packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant-executor.ts#AiSdkAssistantExecutor.stream:ToolLoopAgent.stream[1]`
-`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-structured-model-executor.ts#AiSdkStructuredModelExecutor.generate:generateText[1]`
-`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-text-model-executor.ts#AiSdkTextModelExecutor.generate:generateText[1]`
-`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-model-stream-executor.ts#AiSdkModelStreamExecutor.stream:streamText[1]`
-`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-structured-request-executor.ts#AiSdkStructuredRequestExecutor.generate:generateText[1]`
+`packages/server/src/infrastructure/assistant/ai-sdk-assistant-executor.ts#AiSdkAssistantExecutor.stream:ToolLoopAgent.stream[1]`
+`packages/server/src/infrastructure/model-execution/ai-sdk-model-stream-executor.ts#AiSdkModelStreamExecutor.stream:streamText[1]`
+`packages/server/src/infrastructure/model-execution/ai-sdk-structured-model-executor.ts#AiSdkStructuredModelExecutor.generate:generateText[1]`
+`packages/server/src/infrastructure/model-execution/ai-sdk-structured-request-executor.ts#AiSdkStructuredRequestExecutor.generate:generateText[1]`
+`packages/server/src/infrastructure/model-execution/ai-sdk-text-model-executor.ts#AiSdkTextModelExecutor.generate:generateText[1]`
 <!-- model-call-sites:end -->
 
 ### Registered instruction assets
@@ -81,29 +81,29 @@ Every static model instruction is registered by ID and mapped to at least one sy
 Each production call site maps to one or more nonempty arrays in the generated request fixture. The lint gate rejects missing and stale mappings or paths without captured requests; the fixture test regenerates requests through production builders and compares them with the checked-in snapshot.
 
 <!-- model-call-fixtures:start -->
-`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-structured-model-executor.ts#AiSdkStructuredModelExecutor.generate:generateText[1] => supporting.alternatives`
-`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-structured-model-executor.ts#AiSdkStructuredModelExecutor.generate:generateText[1] => supporting.titleGeneration`
-`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-structured-model-executor.ts#AiSdkStructuredModelExecutor.generate:generateText[1] => intent`
-`packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant-executor.ts#AiSdkAssistantExecutor.stream:ToolLoopAgent.stream[1] => assistantCapabilityContracts.no-tool`
-`packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant-executor.ts#AiSdkAssistantExecutor.stream:ToolLoopAgent.stream[1] => assistantCapabilityContracts.discover-article`
-`packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant-executor.ts#AiSdkAssistantExecutor.stream:ToolLoopAgent.stream[1] => assistantCapabilityContracts.prepared-translations`
-`packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant-executor.ts#AiSdkAssistantExecutor.stream:ToolLoopAgent.stream[1] => assistantCapabilityContracts.selection-proposal`
-`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-structured-model-executor.ts#AiSdkStructuredModelExecutor.generate:generateText[1] => supporting.proposalSummary`
-`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-text-model-executor.ts#AiSdkTextModelExecutor.generate:generateText[1] => supporting.revisionDescription`
-`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-structured-model-executor.ts#AiSdkStructuredModelExecutor.generate:generateText[1] => factCheck.sourcedProvider`
-`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-text-model-executor.ts#AiSdkTextModelExecutor.generate:generateText[1] => factCheck.nativeProviderResearch.anthropic`
-`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-text-model-executor.ts#AiSdkTextModelExecutor.generate:generateText[1] => factCheck.nativeProviderResearch.google`
-`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-text-model-executor.ts#AiSdkTextModelExecutor.generate:generateText[1] => factCheck.nativeProviderResearch.xai`
-`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-structured-model-executor.ts#AiSdkStructuredModelExecutor.generate:generateText[1] => factCheck.openAiProvider`
-`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-text-model-executor.ts#AiSdkTextModelExecutor.generate:generateText[1] => factCheck.openAiProvider`
-`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-model-stream-executor.ts#AiSdkModelStreamExecutor.stream:streamText[1] => editorial.proposalSelection`
-`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-structured-request-executor.ts#AiSdkStructuredRequestExecutor.generate:generateText[1] => editorial.styleReview`
-`packages/server/src/infrastructure/editorial/adapters/model-execution/ai-sdk-structured-request-executor.ts#AiSdkStructuredRequestExecutor.generate:generateText[1] => editorial.translationWithProfile`
+`packages/server/src/infrastructure/model-execution/ai-sdk-structured-model-executor.ts#AiSdkStructuredModelExecutor.generate:generateText[1] => supporting.alternatives`
+`packages/server/src/infrastructure/model-execution/ai-sdk-structured-model-executor.ts#AiSdkStructuredModelExecutor.generate:generateText[1] => supporting.titleGeneration`
+`packages/server/src/infrastructure/model-execution/ai-sdk-structured-model-executor.ts#AiSdkStructuredModelExecutor.generate:generateText[1] => intent`
+`packages/server/src/infrastructure/assistant/ai-sdk-assistant-executor.ts#AiSdkAssistantExecutor.stream:ToolLoopAgent.stream[1] => assistantCapabilityContracts.no-tool`
+`packages/server/src/infrastructure/assistant/ai-sdk-assistant-executor.ts#AiSdkAssistantExecutor.stream:ToolLoopAgent.stream[1] => assistantCapabilityContracts.discover-article`
+`packages/server/src/infrastructure/assistant/ai-sdk-assistant-executor.ts#AiSdkAssistantExecutor.stream:ToolLoopAgent.stream[1] => assistantCapabilityContracts.prepared-translations`
+`packages/server/src/infrastructure/assistant/ai-sdk-assistant-executor.ts#AiSdkAssistantExecutor.stream:ToolLoopAgent.stream[1] => assistantCapabilityContracts.selection-proposal`
+`packages/server/src/infrastructure/model-execution/ai-sdk-structured-model-executor.ts#AiSdkStructuredModelExecutor.generate:generateText[1] => supporting.proposalSummary`
+`packages/server/src/infrastructure/model-execution/ai-sdk-text-model-executor.ts#AiSdkTextModelExecutor.generate:generateText[1] => supporting.revisionDescription`
+`packages/server/src/infrastructure/model-execution/ai-sdk-structured-model-executor.ts#AiSdkStructuredModelExecutor.generate:generateText[1] => factCheck.sourcedProvider`
+`packages/server/src/infrastructure/model-execution/ai-sdk-text-model-executor.ts#AiSdkTextModelExecutor.generate:generateText[1] => factCheck.nativeProviderResearch.anthropic`
+`packages/server/src/infrastructure/model-execution/ai-sdk-text-model-executor.ts#AiSdkTextModelExecutor.generate:generateText[1] => factCheck.nativeProviderResearch.google`
+`packages/server/src/infrastructure/model-execution/ai-sdk-text-model-executor.ts#AiSdkTextModelExecutor.generate:generateText[1] => factCheck.nativeProviderResearch.xai`
+`packages/server/src/infrastructure/model-execution/ai-sdk-structured-model-executor.ts#AiSdkStructuredModelExecutor.generate:generateText[1] => factCheck.openAiProvider`
+`packages/server/src/infrastructure/model-execution/ai-sdk-text-model-executor.ts#AiSdkTextModelExecutor.generate:generateText[1] => factCheck.openAiProvider`
+`packages/server/src/infrastructure/model-execution/ai-sdk-model-stream-executor.ts#AiSdkModelStreamExecutor.stream:streamText[1] => editorial.proposalSelection`
+`packages/server/src/infrastructure/model-execution/ai-sdk-structured-request-executor.ts#AiSdkStructuredRequestExecutor.generate:generateText[1] => editorial.styleReview`
+`packages/server/src/infrastructure/model-execution/ai-sdk-structured-request-executor.ts#AiSdkStructuredRequestExecutor.generate:generateText[1] => editorial.translationWithProfile`
 <!-- model-call-fixtures:end -->
 
 ## Shared request behavior
 
-`packages/server/src/infrastructure/editorial/adapters/ai-sdk-provider.ts` is the common Vercel AI SDK options builder. At this baseline, the lockfile resolves `ai@7.0.58`, `@ai-sdk/openai@4.0.36`, `@ai-sdk/anthropic@4.0.49`, `@ai-sdk/google@4.0.64`, and `@ai-sdk/xai@4.0.54`. It passes the selected model, caller `AbortSignal`, disabled SDK telemetry, optional provider options, and local diagnostics. It does not set a per-call timeout, retry count, temperature, or output-token limit.
+`packages/server/src/infrastructure/model-execution/ai-sdk-provider.ts` is the common Vercel AI SDK options builder. At this baseline, the lockfile resolves `ai@7.0.58`, `@ai-sdk/openai@4.0.36`, `@ai-sdk/anthropic@4.0.49`, `@ai-sdk/google@4.0.64`, and `@ai-sdk/xai@4.0.54`. It passes the selected model, caller `AbortSignal`, disabled SDK telemetry, optional provider options, and local diagnostics. It does not set a per-call timeout, retry count, temperature, or output-token limit.
 
 For `ai@7.0.58`, omitted `maxRetries` means two retries (up to three attempts), with exponential backoff starting at 2 seconds and doubling; retry-after headers can set the delay. The AI SDK's total, step, first-chunk, and chunk timeouts are unset by these callers, so there is no AI SDK request deadline beyond the passed `AbortSignal`. Temperature and output-token limits are omitted and remain provider/model defaults. Provider transport behavior can add provider-specific limits; review the lock-resolved provider implementation when changing dependencies.
 

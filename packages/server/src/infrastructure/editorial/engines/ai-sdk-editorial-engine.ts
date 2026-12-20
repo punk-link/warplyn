@@ -1,32 +1,26 @@
 import { type LanguageModel } from "ai";
 import type { ModelMessage } from "../../../application/model-execution/model-message.js";
-import { prepareModelRequest } from "../adapters/model-execution/prepare-model-request.js";
-import { AiSdkStructuredRequestExecutor } from "../adapters/model-execution/ai-sdk-structured-request-executor.js";
-import { AiSdkModelStreamExecutor } from "../adapters/model-execution/ai-sdk-model-stream-executor.js";
+import { prepareModelRequest } from "../../model-execution/prepare-model-request.js";
+import { AiSdkStructuredRequestExecutor } from "../../model-execution/ai-sdk-structured-request-executor.js";
+import { AiSdkModelStreamExecutor } from "../../model-execution/ai-sdk-model-stream-executor.js";
 import { randomUUID } from "node:crypto";
 import { BUILT_IN_SKILL, EDITORIAL_OPERATION, type AiProvider, type TelemetryCaptureSource } from "@skladno/shared";
 
-import type { EditorialConversationRequest } from "../../../application/editorial/engine/editorial-conversation-request.js";
-import type { EditorialAssistantRequest } from "../../../application/editorial/engine/editorial-assistant-request.js";
 import type { EditorialEngine } from "../../../application/editorial/engine/editorial-engine.js";
 import type { EditorialEngineEvent } from "../../../application/editorial/engine/editorial-engine-event.js";
-import { EDITORIAL_ENGINE_ERROR } from "../../../application/editorial/engine/editorial-engine-errors.js";
+import { MODEL_EXECUTION_ERROR } from "../../../application/model-execution/model-execution-errors.js";
 import { EDITORIAL_ENGINE_EVENT } from "../../../application/editorial/engine/editorial-engine-events.js";
-import { EditorialEngineError } from "../../../application/editorial/engine/editorial-engine-error.js";
+import { ModelExecutionError } from "../../../application/model-execution/model-execution-error.js";
 import type { EditorialEngineRequest } from "../../../application/editorial/engine/editorial-engine-request.js";
 import { protectArticleSpans, restoreProtectedSpans } from "../../../application/editorial/translation/translation.js";
 import { createEditorialMessages } from "../../instructions/create-editorial-messages.js";
 import { getBuiltInSkillInstructions } from "../../instructions/built-in-skill-instructions.js";
 import { streamFactCheck } from "../workflows/fact-check-workflow.js";
 import type { FactCheckProvider } from "../models/fact-check-provider.js";
-import { getBoundedArticleContext } from "../models/editorial-context.js";
-import { formatSelectionContext } from "../../../application/editorial/selection-context.js";
-import { getContinuationToken, isAcceptedFinish, createProviderError } from "../adapters/ai-sdk-provider.js";
-import { AiSdkAssistantExecutor } from "../adapters/ai-sdk-assistant-executor.js";
+import { getBoundedArticleContext } from "../../model-execution/bounded-model-context.js";
+import { getContinuationToken, isAcceptedFinish, createProviderError } from "../../model-execution/ai-sdk-provider.js";
 import { mapStyleReview, styleReviewSchema, translationSchema } from "../models/ai-sdk-editorial-output.js";
 import { AssistantInstructionSource } from "../../instructions/assistant-instruction-source.js";
-
-export { createAssistantConversationPrompt, getAssistantStepOptions } from "../adapters/ai-sdk-assistant.js";
 
 
 interface AiSdkEditorialEngineOptions {
@@ -45,16 +39,12 @@ export class AiSdkEditorialEngine implements EditorialEngine {
     readonly continuationScope;
 
 
-    private readonly assistant;
-
-
     private readonly instructionSource: AssistantInstructionSource;
 
 
     constructor(private readonly options: AiSdkEditorialEngineOptions) {
         this.continuationScope = options.continuationScope;
         this.instructionSource = options.instructionSource ?? new AssistantInstructionSource();
-        this.assistant = new AiSdkAssistantExecutor({ ...options, instructionSource: this.instructionSource });
     }
 
 
@@ -63,7 +53,7 @@ export class AiSdkEditorialEngine implements EditorialEngine {
             if (request.operation === EDITORIAL_OPERATION.FACT_CHECK) {
                 const provider = this.options.factCheckProvider;
                 if (!provider)
-                    throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
+                    throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
                 yield* streamFactCheck({
                     request: {
@@ -106,51 +96,10 @@ export class AiSdkEditorialEngine implements EditorialEngine {
 
             yield* this.streamProposal(modelMessage, signal, request.previousResponseId);
         } catch (error) {
-            if (error instanceof EditorialEngineError || signal.aborted)
+            if (error instanceof ModelExecutionError || signal.aborted)
                 throw error;
 
             throw createProviderError(error, Boolean(request.previousResponseId));
-        }
-    }
-
-
-    async *streamConversation(request: EditorialConversationRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
-        try {
-            const conversationInstructions = this.instructionSource.renderComposition({ name: "chatReply", scope: request.scope }).text;
-            const messages: ModelMessage[] = [{ role: "system", content: conversationInstructions }];
-
-            if (request.article)
-                messages.push({
-                    role: request.scope === "selection" ? "user" : "system",
-                    content: `${request.scope === "selection" ? "Selected Article context" : "Current Article context"}:\n` +
-                        getBoundedArticleContext(request.article) +
-                        formatSelectionContext(request.selectionContext)
-                });
-
-            messages.push(...request.history.slice(-12).map((turn): ModelMessage => ({
-                role: turn.role === "author" ? "user" : "assistant",
-                content: turn.content,
-            })));
-            messages.push({ role: "user", content: request.message });
-
-            yield* this.streamProposal(messages, signal);
-        } catch (error) {
-            if (error instanceof EditorialEngineError || signal.aborted)
-                throw error;
-
-            throw createProviderError(error, false);
-        }
-    }
-
-
-    async *streamAssistant(request: EditorialAssistantRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
-        try {
-            yield* this.assistant.stream(request, signal);
-        } catch (error) {
-            if (error instanceof EditorialEngineError || signal.aborted)
-                throw error;
-
-            throw createProviderError(error, false);
         }
     }
 
@@ -180,12 +129,12 @@ export class AiSdkEditorialEngine implements EditorialEngine {
                     token = part.continuation;
                     break;
                 case "aborted":
-                    throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INCOMPLETE_STREAM, EDITORIAL_ENGINE_ERROR.INCOMPLETE_STREAM);
+                    throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM, MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM);
             }
         }
 
         if (!finished || !text.trim())
-            throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INCOMPLETE_STREAM, EDITORIAL_ENGINE_ERROR.INCOMPLETE_STREAM);
+            throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM, MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM);
 
         yield { type: EDITORIAL_ENGINE_EVENT.COMPLETED, responseId: randomUUID(), ...(token ? { continuationToken: token } : {}), text };
     }
@@ -193,7 +142,7 @@ export class AiSdkEditorialEngine implements EditorialEngine {
 
     private async *streamStyleReview(request: EditorialEngineRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
         if (!request.styleProfile)
-            throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
+            throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
         const result = await new AiSdkStructuredRequestExecutor({
             ...this.createGenerationOptions({
@@ -217,7 +166,7 @@ export class AiSdkEditorialEngine implements EditorialEngine {
             .generate(styleReviewSchema);
 
         if (!result.output || !isAcceptedFinish(result.finishReason))
-            throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
+            throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
         const token = result.continuation;
         yield {
@@ -233,7 +182,7 @@ export class AiSdkEditorialEngine implements EditorialEngine {
     private async *streamTranslation(request: EditorialEngineRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
         const targetLanguage = request.targetLanguage?.trim();
         if (!targetLanguage)
-            throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
+            throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
         const protectedArticle = protectArticleSpans(getBoundedArticleContext(request.article));
         const protectedTitle = protectArticleSpans(request.articleTitle ?? "");
@@ -255,12 +204,12 @@ export class AiSdkEditorialEngine implements EditorialEngine {
             .generate(translationSchema(targetLanguage));
 
         if (!result.output || !isAcceptedFinish(result.finishReason) || result.output.targetLanguage.trim() !== targetLanguage)
-            throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
+            throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
         const text = restoreProtectedSpans(result.output.translation, protectedArticle.protectedSpans);
         const title = restoreProtectedSpans(result.output.title, protectedTitle.protectedSpans);
         if (!text || title === undefined)
-            throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT, EDITORIAL_ENGINE_ERROR.INVALID_OUTPUT);
+            throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
         const token = result.continuation;
 

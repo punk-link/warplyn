@@ -1,4 +1,5 @@
-import { APPLICATION_ERROR, ASSISTANT_EVENT, HTTP_STATUS, type AssistantEvent, type AssistantMessage, type TimedTelemetryCapture } from "@skladno/shared";
+import { persistAssistantCompletion } from "./completion/persist-assistant-completion.js";
+import { ASSISTANT_EVENT, type AssistantEvent, type AssistantMessage, type TimedTelemetryCapture } from "@skladno/shared";
 
 import { AssistantCapabilityLoop } from "./capabilities/assistant-capability-loop.js";
 import { AssistantCompletionService, getEditCandidate, getResponseKind } from "./completion/assistant-completion-service.js";
@@ -11,23 +12,21 @@ import type { FactChecksStore } from "./fact-checks-store.js";
 import type { PreparedAssistantRequest } from "./requests/prepared-assistant-request.js";
 import type { AssistantServiceRequest } from "./requests/assistant-service-request.js";
 import type { AssistantStore } from "./assistant-store.js";
-import { EDITORIAL_ENGINE_EVENT } from "../editorial/engine/editorial-engine-events.js";
-import { EDITORIAL_ENGINE_ERROR } from "../editorial/engine/editorial-engine-errors.js";
-import { EditorialEngineError } from "../editorial/engine/editorial-engine-error.js";
-import type { EditorialEngineEvent } from "../editorial/engine/editorial-engine-event.js";
-import type { StyleCorpusStore } from "../editorial/style/style-corpus-store.js";
+import { ASSISTANT_AGENT_EVENT } from "./agent/assistant-agent-events.js";
+import { MODEL_EXECUTION_ERROR } from "../model-execution/model-execution-errors.js";
+import { ModelExecutionError } from "../model-execution/model-execution-error.js";
+import type { AssistantAgentEvent } from "./agent/assistant-agent-event.js";
+import type { StyleCorpusStore } from "../capabilities/contracts/style-corpus-store.js";
 import type { TelemetryObserver } from "../telemetry/telemetry-observer.js";
-import { captureAssistantOutcome, getAiFailureCategory, withAiFailureStage } from "../telemetry/ai-failure-category.js";
-import { beginAiOperation, withAiOperation } from "../telemetry/ai-operation-context.js";
+import { captureAssistantOutcome, getAiFailureCategory, withAiFailureStage } from "../telemetry/contracts/ai-failure-category.js";
+import { beginAiOperation, withAiOperation } from "../telemetry/contracts/ai-operation-context.js";
 import { captureModelUsage } from "../telemetry/model-usage.js";
 import { getAssistantRequestTimeoutMs, streamWithAssistantDeadline } from "./requests/assistant-request-deadline.js";
 import { persistInterruptedFactCheck } from "./requests/interrupted-fact-check.js";
 import { selectCompletedFactCheck, selectFactCheckFindings } from "./requests/assistant-selected-fact-check.js";
 import { getAssistantRequestErrorCode } from "./requests/assistant-request-error-code.js";
 import type { SettingsStore } from "../settings/settings-store.js";
-import { normalizeGeneralSettings } from "../settings/application-settings-normalizers.js";
-import { ApplicationServiceError } from "../errors/application-service-error.js";
-import { AssistantEditError } from "./assistant-store.js";
+import { normalizeGeneralSettings } from "../settings/contracts/application-settings-normalizers.js";
 import { streamAssistantEngineEvents } from "./assistant-engine-request.js";
 import { AssistantClaimSelector } from "./requests/assistant-claim-selector.js";
 import { createEditorialActivityEvent, getAssistantInitialEvents } from "./requests/assistant-initial-events.js";
@@ -158,13 +157,16 @@ export class AssistantService {
             initialized = true;
             yield* getAssistantInitialEvents(request);
 
-            for await (const event of streamWithAssistantDeadline((requestSignal) => this.streamRequestCompletion(request, requestSignal), signal, getAssistantRequestTimeoutMs(this.stores.settings))) {
+            for await (const event of streamWithAssistantDeadline((requestSignal) => this.streamRequestCompletion(request,
+                requestSignal),
+            signal,
+            getAssistantRequestTimeoutMs(this.stores.settings))) {
                 yield completePromotedEdit(event, request, this.articles);
             }
 
             captureAssistantOutcome(observed, "completed");
             if (!signal.aborted)
-                captureModelUsage(observed, request.execution.engine, "assistant");
+                captureModelUsage(observed, request.execution.agent, "assistant");
         } catch (error) {
             let partial: ReturnType<AssistantCompletionService["persistPartialFactCheck"]> | undefined;
             try {
@@ -200,21 +202,23 @@ export class AssistantService {
         const completedEvent = yield* this.consumeEditorialEvents(request, signal);
         signal.throwIfAborted();
         if (!completedEvent)
-            throw new EditorialEngineError(EDITORIAL_ENGINE_ERROR.INCOMPLETE_STREAM, EDITORIAL_ENGINE_ERROR.INCOMPLETE_STREAM);
+            throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM, MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM);
 
         yield* withAiFailureStage(this.telemetry, "completion", signal, this.streamAssistantEvents(request, completedEvent, signal));
     }
 
 
-    private async *consumeEditorialEvents(request: PreparedAssistantRequest, signal: AbortSignal): AsyncGenerator<AssistantEvent, EditorialEngineEvent | undefined> {
-        let completedEvent: EditorialEngineEvent | undefined;
+    private async *consumeEditorialEvents(request: PreparedAssistantRequest,
+        signal: AbortSignal): AsyncGenerator<AssistantEvent,
+        AssistantAgentEvent | undefined> {
+        let completedEvent: AssistantAgentEvent | undefined;
         for await (const event of this.streamEditorialEvents(request, signal)) {
             for (const activity of request.execution.capabilityActivities.splice(0))
                 yield { type: ASSISTANT_EVENT.CAPABILITY_ACTIVITY, requestId: request.requestId, activity };
 
-            if (event.type === EDITORIAL_ENGINE_EVENT.COMPLETED)
+            if (event.type === ASSISTANT_AGENT_EVENT.COMPLETED)
                 completedEvent = event;
-            else if (event.type === EDITORIAL_ENGINE_EVENT.FACT_CHECK_PROGRESS)
+            else if (event.type === ASSISTANT_AGENT_EVENT.FACT_CHECK_PROGRESS)
                 request.execution.partialFactCheck = event.factCheck;
             else
                 yield* this.streamAssistantEvents(request, event, signal);
@@ -224,10 +228,16 @@ export class AssistantService {
     }
 
 
-    private handleStreamFailure(request: PreparedAssistantRequest, signal: AbortSignal, observed: TimedTelemetryCapture, initialized: boolean, error: unknown): void {
+    private handleStreamFailure(request: PreparedAssistantRequest,
+        signal: AbortSignal,
+        observed: TimedTelemetryCapture,
+        initialized: boolean,
+        error: unknown): void {
         const cancelled = signal.aborted;
         if (initialized)
-            this.stores.assistant.failRequest(request.requestId, cancelled ? "cancelled" : "failed", cancelled ? "request_cancelled" : getAssistantRequestErrorCode(error));
+            this.stores.assistant.failRequest(request.requestId,
+                cancelled ? "cancelled" : "failed",
+                cancelled ? "request_cancelled" : getAssistantRequestErrorCode(error));
 
         captureAssistantOutcome(observed, cancelled ? "cancelled" : "failed", cancelled ? "cancelled" : getAiFailureCategory(error));
     }
@@ -244,29 +254,35 @@ export class AssistantService {
             targetLanguage: request.targetLanguage,
             retryOfRequestId: request.retryOfRequestId
         });
-        this.stores.assistant.resolveRequest(request.requestId, request.resolvedSkillId, request.explicitSkillId ? "explicit" : request.resolvedSkillId ? "inferred" : undefined);
+        this.stores.assistant.resolveRequest(request.requestId,
+            request.resolvedSkillId,
+            request.explicitSkillId ? "explicit" : request.resolvedSkillId ? "inferred" : undefined);
     }
 
 
-    private streamEditorialEvents(request: PreparedAssistantRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
+    private streamEditorialEvents(request: PreparedAssistantRequest, signal: AbortSignal): AsyncIterable<AssistantAgentEvent> {
         return request.execution.usesCapabilityLoop
             ? withAiFailureStage(this.telemetry, "assistant_orchestration", signal, this.capabilityLoop.stream(request, signal))
             : this.streamEngineEvents(request, signal);
     }
 
 
-    private async *streamAssistantEvents(request: PreparedAssistantRequest, event: EditorialEngineEvent, signal: AbortSignal): AsyncIterable<AssistantEvent> {
+    private async *streamAssistantEvents(request: PreparedAssistantRequest, event: AssistantAgentEvent, signal: AbortSignal): AsyncIterable<AssistantEvent> {
         switch (event.type) {
-            case EDITORIAL_ENGINE_EVENT.TEXT_DELTA:
+            case ASSISTANT_AGENT_EVENT.TEXT_DELTA:
                 yield { type: ASSISTANT_EVENT.TEXT_DELTA, requestId: request.requestId, delta: event.delta };
                 return;
-            case EDITORIAL_ENGINE_EVENT.TOOL_STATUS:
+            case ASSISTANT_AGENT_EVENT.TOOL_STATUS:
                 if (event.claims)
                     this.claimSelection.updateClaims(request.requestId, event.claims);
 
-                yield { type: ASSISTANT_EVENT.TOOL_STATUS, requestId: request.requestId, tool: event.tool, status: event.status, ...(event.claims ? { claims: event.claims } : {}) };
+                yield { type: ASSISTANT_EVENT.TOOL_STATUS,
+                    requestId: request.requestId,
+                    tool: event.tool,
+                    status: event.status,
+                    ...(event.claims ? { claims: event.claims } : {}) };
                 return;
-            case EDITORIAL_ENGINE_EVENT.COMPLETED:
+            case ASSISTANT_AGENT_EVENT.COMPLETED:
                 yield* this.completeAssistantEvents(request, event, signal);
                 return;
             default:
@@ -275,13 +291,17 @@ export class AssistantService {
     }
 
 
-    private async *completeAssistantEvents(request: PreparedAssistantRequest, event: Extract<EditorialEngineEvent, { type: "completed" }>, signal: AbortSignal): AsyncIterable<AssistantEvent> {
+    private async *completeAssistantEvents(request: PreparedAssistantRequest,
+        event: Extract<AssistantAgentEvent,
+            { type: "completed" }>,
+        signal: AbortSignal): AsyncIterable<AssistantEvent> {
         signal.throwIfAborted();
 
-        unwrapApplicationResult(await authorizeCompletedEdit(request, event, signal, this.capabilityLoop));
+        unwrapApplicationResult(await authorizeCompletedEdit(request, event, signal, this.capabilityLoop, this.completion.policy));
         signal.throwIfAborted();
 
-        const kind = request.directEditAuthorized && getEditCandidate(request, event) ? "edit_applied" : getResponseKind(request.execution.completedCapability);
+        const kind = request.directEditAuthorized && getEditCandidate(request, event, this.completion.policy)
+            ? "edit_applied" : getResponseKind(request.execution.completedCapability);
         for (const activity of request.execution.capabilityActivities)
             yield { type: ASSISTANT_EVENT.CAPABILITY_ACTIVITY, requestId: request.requestId, activity };
 
@@ -294,7 +314,7 @@ export class AssistantService {
         yield { type: ASSISTANT_EVENT.STAGED_COMPLETION, requestId: request.requestId, completion: { responseKind: kind } };
         signal.throwIfAborted();
         const createdSkill = this.capabilityLoop.commitPendingSkill(request);
-        const completion = this.persistAssistantCompletionService(request, selectedEvent, createdSkill);
+        const completion = persistAssistantCompletion(this.completion, this.capabilityLoop, request, selectedEvent, createdSkill);
 
         if (createdSkill)
             this.capabilityLoop.finishPendingSkillBestEffort(request.requestId);
@@ -303,32 +323,7 @@ export class AssistantService {
     }
 
 
-    private persistAssistantCompletionService(
-        request: PreparedAssistantRequest,
-        event: Extract<EditorialEngineEvent, { type: "completed" }>,
-        createdSkill: ReturnType<AssistantCapabilityLoop["commitPendingSkill"]>,
-    ): ReturnType<AssistantCompletionService["persist"]> {
-        try {
-            return this.completion.persist(request, event);
-        } catch (error) {
-            this.rollbackSkillCompletion(request.requestId, createdSkill);
-            if (error instanceof AssistantEditError)
-                throw new ApplicationServiceError(error.kind === "conflict" ? APPLICATION_ERROR.ASSISTANT_EDIT_CONFLICT : APPLICATION_ERROR.ASSISTANT_EDIT_INVALID, error.kind === "conflict" ? HTTP_STATUS.CONFLICT : HTTP_STATUS.BAD_REQUEST);
-
-            throw error;
-        }
-    }
-
-
-    private rollbackSkillCompletion(requestId: string, createdSkill: ReturnType<AssistantCapabilityLoop["commitPendingSkill"]>): void {
-        if (createdSkill)
-            this.capabilityLoop.rollbackCreatedSkill(createdSkill);
-
-        this.capabilityLoop.finishPendingSkillBestEffort(requestId);
-    }
-
-
-    private streamEngineEvents(request: PreparedAssistantRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
+    private streamEngineEvents(request: PreparedAssistantRequest, signal: AbortSignal): AsyncIterable<AssistantAgentEvent> {
         return streamAssistantEngineEvents(request, this.stores, signal);
     }
 

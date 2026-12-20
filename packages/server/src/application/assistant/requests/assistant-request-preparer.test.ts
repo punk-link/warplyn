@@ -3,7 +3,10 @@ import test, { type TestContext } from "node:test";
 import { APPLICATION_ERROR, HTTP_STATUS, type AssistantRequestScope } from "@skladno/shared";
 import { openDatabase } from "../../../infrastructure/persistence/database.js";
 import { createTestPersistence } from "../../../test-support/test-persistence.js";
-import type { EditorialEngine } from "../../editorial/engine/editorial-engine.js";
+import type { EditorialEngine as GenerationEngine } from "../../editorial/engine/editorial-engine.js";
+import type { AssistantAgent } from "../../assistant/agent/assistant-agent.js";
+
+type EditorialEngine = GenerationEngine & AssistantAgent;
 import { ApplicationServiceError } from "../../errors/application-service-error.js";
 import { AssistantSkillCatalog } from "../../skills/contracts/index.js";
 import type { AssistantSkillPackage } from "../../skills/contracts/index.js";
@@ -35,7 +38,7 @@ function fixture(context: TestContext) {
         resolutions++;
         return engine;
     };
-    const engines = { resolve, resolveAssistant: resolve };
+    const engines = { isGenerationConfigured: () => Boolean(resolve()), resolveAssistant: resolve };
     const dependencies = { articles: stores.articles, assistant: stores.assistant, styleCorpus: stores.styleCorpus, engines, skills };
     const preparation = new AssistantRequestPreparer(dependencies);
     return { database, stores, article, request, skill, dependencies, preparation, resolutions: () => resolutions };
@@ -87,7 +90,7 @@ test("prerequisite failures stop before engine resolution and preserve failure p
 
 test("routing returns missing configuration, target language, and style corpus failures", (context) => {
     const { preparation, dependencies, request, skill } = fixture(context);
-    const missing = new AssistantRequestPreparer({ ...dependencies, engines: { resolve: () => undefined } });
+    const missing = new AssistantRequestPreparer({ ...dependencies, engines: { isGenerationConfigured: () => false } });
     assert.deepEqual(missing.prepare(request), { ok: false, code: APPLICATION_ERROR.EDITORIAL_CONFIGURATION_MISSING });
     assert.deepEqual(missing.prepare({ ...request, explicitSkillId: "skill" }),
         { ok: false, code: APPLICATION_ERROR.EDITORIAL_CONFIGURATION_MISSING });
@@ -118,7 +121,7 @@ test("retry reconstructs original scope and content only for failed or cancelled
 test("unexpected store and resolver errors propagate unchanged even with an expected domain code", (context) => {
     const { dependencies, request } = fixture(context);
     const error = new ApplicationServiceError(APPLICATION_ERROR.TYPOGRAPHY_RULES_INVALID, HTTP_STATUS.BAD_REQUEST);
-    const resolver = new AssistantRequestPreparer({ ...dependencies, engines: { resolve: () => undefined,
+    const resolver = new AssistantRequestPreparer({ ...dependencies, engines: { isGenerationConfigured: () => false,
         resolveAssistant: () => {
             throw error;
         } } });
