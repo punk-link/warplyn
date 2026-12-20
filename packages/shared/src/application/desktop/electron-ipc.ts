@@ -33,6 +33,7 @@ export const ELECTRON_APPLICATION_METHOD = {
     refreshAiModels: "refreshAiModels",
     updateModelPreferences: "updateModelPreferences",
     updateAppModel: "updateAppModel",
+    updateModelExecutionPolicy: "updateModelExecutionPolicy",
     listArticles: "listArticles",
     createArticle: "createArticle",
     updateArticle: "updateArticle",

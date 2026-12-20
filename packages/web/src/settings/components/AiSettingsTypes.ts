@@ -1,4 +1,14 @@
-import type { AssistantSkillSummary, AiConnection, AiProvider, AppModelPreference, ApplicationSettingsSnapshot, AvailableAiModel, GeneralSettings, ModelPreferences } from "@skladno/shared";
+import type {
+    AssistantSkillSummary,
+    AiConnection,
+    AiProvider,
+    AppModelPreference,
+    ApplicationSettingsSnapshot,
+    AvailableAiModel,
+    GeneralSettings,
+    ModelExecutionPolicySettings,
+    ModelPreferences,
+} from "@skladno/shared";
 
 
 export interface AiSettingsSectionProps {
@@ -29,4 +39,5 @@ export interface AiSettingsSectionProps {
     onRefreshModels: () => void;
     savePreferences: (next: ModelPreferences) => Promise<void>;
     saveAppModel: (next: AppModelPreference | null) => Promise<void>;
+    saveModelExecutionPolicy: (next: ModelExecutionPolicySettings) => Promise<void>;
 }

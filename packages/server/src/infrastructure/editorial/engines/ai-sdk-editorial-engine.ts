@@ -4,7 +4,7 @@ import { prepareModelRequest } from "../../model-execution/prepare-model-request
 import { AiSdkStructuredRequestExecutor } from "../../model-execution/ai-sdk-structured-request-executor.js";
 import { AiSdkModelStreamExecutor } from "../../model-execution/ai-sdk-model-stream-executor.js";
 import { randomUUID } from "node:crypto";
-import { BUILT_IN_SKILL, EDITORIAL_OPERATION, type AiProvider, type TelemetryCaptureSource } from "@skladno/shared";
+import { BUILT_IN_SKILL, EDITORIAL_OPERATION, type AiProvider, type ModelExecutionPolicy, type TelemetryCaptureSource } from "@skladno/shared";
 
 import type { EditorialEngine } from "../../../application/editorial/engine/editorial-engine.js";
 import type { EditorialEngineEvent } from "../../../application/editorial/engine/editorial-engine-event.js";
@@ -30,6 +30,7 @@ interface AiSdkEditorialEngineOptions {
     factCheckProvider?: FactCheckProvider;
     continuationScope?: { connectionId: string; provider: AiProvider; model: string };
     storeResponses: boolean;
+    executionPolicy?: ModelExecutionPolicy;
     reasoningEffort?: "low" | "medium" | "high";
     instructionSource?: AssistantInstructionSource;
 }
@@ -111,7 +112,8 @@ export class AiSdkEditorialEngine implements EditorialEngine {
 
     private async *streamProposal(messages: ModelMessage[], signal: AbortSignal, previousResponseId?: string): AsyncIterable<EditorialEngineEvent> {
         const executor = new AiSdkModelStreamExecutor(this.createGenerationOptions({ messages, signal, previousResponseId }),
-            (metadata) => getContinuationToken({ provider: this.options.provider, storeResponses: this.options.storeResponses, metadata }));
+            (metadata) => getContinuationToken({ provider: this.options.provider, storeResponses: this.options.storeResponses, metadata }),
+            { replaySafe: !previousResponseId, policy: this.options.executionPolicy });
         let text = "";
         let finished = false;
         let token: string | undefined;
@@ -162,8 +164,8 @@ export class AiSdkEditorialEngine implements EditorialEngine {
                 signal,
                 previousResponseId: request.previousResponseId,
             }),
-        }, (metadata) => getContinuationToken({ provider: this.options.provider, storeResponses: this.options.storeResponses, metadata }))
-            .generate(styleReviewSchema);
+        }, (metadata) => getContinuationToken({ provider: this.options.provider, storeResponses: this.options.storeResponses, metadata }),
+        !request.previousResponseId, this.options.executionPolicy).generate(styleReviewSchema);
 
         if (!result.output || !isAcceptedFinish(result.finishReason))
             throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
@@ -200,7 +202,8 @@ export class AiSdkEditorialEngine implements EditorialEngine {
                 messages: editorialMessage,
                 signal,
             }),
-        }, (metadata) => getContinuationToken({ provider: this.options.provider, storeResponses: this.options.storeResponses, metadata }))
+        }, (metadata) => getContinuationToken({ provider: this.options.provider, storeResponses: this.options.storeResponses, metadata }), true,
+        this.options.executionPolicy)
             .generate(translationSchema(targetLanguage));
 
         if (!result.output || !isAcceptedFinish(result.finishReason) || result.output.targetLanguage.trim() !== targetLanguage)

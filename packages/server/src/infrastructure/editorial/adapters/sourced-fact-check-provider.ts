@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { LanguageModel } from "ai";
+import { defaultModelExecutionPolicy, type ModelExecutionPolicy } from "@skladno/shared";
 import { z } from "zod";
 
 import { MODEL_EXECUTION_ERROR } from "../../../application/model-execution/model-execution-errors.js";
@@ -16,9 +17,10 @@ import { AssistantInstructionSource } from "../../instructions/assistant-instruc
 export function createSourcedFactCheckProvider(
     model: LanguageModel,
     research: FactCheckProvider["researchClaims"],
+    executionPolicy: ModelExecutionPolicy = defaultModelExecutionPolicy,
     instructionSource = new AssistantInstructionSource(),
 ): FactCheckProvider {
-    const executor = new AiSdkStructuredModelExecutor(model);
+    const executor = new AiSdkStructuredModelExecutor(model, undefined, undefined, executionPolicy);
     return {
         researchStage: "web_research",
         async extractClaims(article, instructions, signal, previousFindings = []) {

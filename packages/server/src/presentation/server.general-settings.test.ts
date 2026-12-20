@@ -8,7 +8,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { applicationSettingsPath, defaultGeneralSettings, HTTP_METHOD, HTTP_STATUS, type GeneralSettings } from "@skladno/shared";
+import {
+    aiModelExecutionPolicyPath,
+    applicationSettingsPath,
+    defaultGeneralSettings,
+    defaultModelExecutionPolicySettings,
+    HTTP_METHOD,
+    HTTP_STATUS,
+    type GeneralSettings,
+} from "@skladno/shared";
 import { createLocalService } from "./server.js";
 import { EditorialService } from "../application/editorial/editorial-service.js";
 import { createApplicationServices } from "../application/create-application-services.js";
@@ -19,6 +27,7 @@ const testDateTimeFormat = { read: async () => ({ locale: "en" }) };
 const testModels = { list: async () => [] as string[] };
 const testConnectionId = () => randomUUID();
 
+// Product scenario: settings.model-execution-policy
 test("General settings preserve valid formatting preferences and reject invalid updates", async () => {
     const directory = mkdtempSync(join(tmpdir(), "skladno-settings-"));
     const database = openDatabase(join(directory, "skladno.sqlite"));
@@ -63,12 +72,36 @@ test("General settings preserve valid formatting preferences and reject invalid 
         assert.equal(legacyGeneral.timeZone, "system");
         assert.equal(legacyGeneral.assistantRequestTimeoutMinutes, 2);
         assert.equal(legacyGeneral.showExecutionProgress, true);
+        assert.deepEqual((await (await fetch(settingsUrl)).json() as { modelExecutionPolicy: unknown }).modelExecutionPolicy,
+            defaultModelExecutionPolicySettings);
         const progressUpdate = await fetch(`${settingsUrl}/general`, {
             method: HTTP_METHOD.PUT, headers: { "content-type": "application/json" },
             body: JSON.stringify({ ...defaultGeneralSettings, showExecutionProgress: false }),
         });
         assert.equal(progressUpdate.status, HTTP_STATUS.OK);
         assert.equal((await (await fetch(settingsUrl)).json() as { general: GeneralSettings }).general.showExecutionProgress, false);
+
+        const modelExecutionPolicy = { ...defaultModelExecutionPolicySettings,
+            defaults: { ...defaultModelExecutionPolicySettings.defaults, maxRetries: 0 } };
+        const policyPath = aiModelExecutionPolicyPath.slice(applicationSettingsPath.length);
+        const policyUpdate = await fetch(`${settingsUrl}${policyPath}`, {
+            method: HTTP_METHOD.PUT,
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(modelExecutionPolicy),
+        });
+        assert.equal(policyUpdate.status, HTTP_STATUS.OK);
+        assert.deepEqual(await policyUpdate.json(), modelExecutionPolicy);
+        assert.deepEqual((await (await fetch(settingsUrl)).json() as { modelExecutionPolicy: unknown }).modelExecutionPolicy,
+            modelExecutionPolicy);
+
+        const invalidPolicy = await fetch(`${settingsUrl}${policyPath}`, {
+            method: HTTP_METHOD.PUT,
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ ...modelExecutionPolicy, defaults: { ...modelExecutionPolicy.defaults, maxRetries: 6 } }),
+        });
+        assert.equal(invalidPolicy.status, HTTP_STATUS.BAD_REQUEST);
+        assert.deepEqual((await (await fetch(settingsUrl)).json() as { modelExecutionPolicy: unknown }).modelExecutionPolicy,
+            modelExecutionPolicy);
 
         for (const minutes of [0, -1, 31, 1.5, "2", null]) {
             const response = await fetch(`${settingsUrl}/general`, {

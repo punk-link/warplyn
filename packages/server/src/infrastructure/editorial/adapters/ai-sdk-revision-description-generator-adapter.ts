@@ -1,4 +1,5 @@
 import type { LanguageModel } from "ai";
+import { defaultModelExecutionPolicy, type ModelExecutionPolicy } from "@skladno/shared";
 
 import type { RevisionDescriptionGenerator } from "../../../application/editorial/revision-description-generator.js";
 import { MODEL_EXECUTION_ERROR } from "../../../application/model-execution/model-execution-errors.js";
@@ -18,8 +19,9 @@ export class AiSdkRevisionDescriptionGeneratorAdapter implements RevisionDescrip
         providerOptions: SupportingTextProviderOptions = undefined,
         executor?: TextModelExecutor,
         private readonly instructionSource = new AssistantInstructionSource(),
+        executionPolicy: ModelExecutionPolicy = defaultModelExecutionPolicy,
     ) {
-        this.executor = executor ?? new AiSdkTextModelExecutor(model, providerOptions);
+        this.executor = executor ?? new AiSdkTextModelExecutor(model, providerOptions, undefined, executionPolicy);
     }
 
 

@@ -1,12 +1,15 @@
 import { AI_PROVIDER,
     EDITORIAL_OPERATION,
     editorialOperationSkillMap,
+    normalizeModelExecutionPolicySettings,
     parseAiModelPreferenceId,
+    resolveModelExecutionPolicy,
     type AiConnection,
     type AiProvider,
     type AppModelPreference,
     type EditorialOperation,
     type ModelPreferences,
+    type ModelExecutionPolicy,
     type ReasoningEffort } from "@skladno/shared";
 
 import type { ApplicationModelResolver } from "../../application/application-model-resolver.js";
@@ -33,6 +36,7 @@ interface ResolvedConnection {
     provider: AiProvider;
     connectionId: string;
     preferences: ModelPreferences;
+    executionPolicy: ModelExecutionPolicy;
 }
 
 
@@ -77,7 +81,10 @@ export class ConfiguredModelResolver implements ApplicationModelResolver {
             model,
             storeResponses: this.config.aiSessionContinuationEnabled,
             sourcedResearch: this.modelCapabilities.getCapabilities(connection.provider, model).sourcedResearch,
-            ...(matchConfiguration ? { matchModel: createProviderModel(matchConfiguration) } : {}),
+            ...(matchConfiguration ? {
+                matchModel: createProviderModel(matchConfiguration),
+                matchExecutionPolicy: matchConfiguration.executionPolicy,
+            } : {}),
             ...(reasoningEffort ? { reasoningEffort } : {})
         });
     }
@@ -107,7 +114,7 @@ export class ConfiguredModelResolver implements ApplicationModelResolver {
 
         return new AiSdkProposalSummaryGeneratorAdapter(createProviderModel(configuration),
             getSupportingTextProviderOptions(configuration.provider,
-                configuration.reasoningEffort));
+                configuration.reasoningEffort), undefined, undefined, configuration.executionPolicy);
     }
 
 
@@ -135,7 +142,7 @@ export class ConfiguredModelResolver implements ApplicationModelResolver {
         const model = createProviderModel(configuration);
         const options = getSupportingTextProviderOptions(configuration.provider, configuration.reasoningEffort);
 
-        return new ArticleTitleGenerator(new AiSdkStructuredModelExecutor(model, options));
+        return new ArticleTitleGenerator(new AiSdkStructuredModelExecutor(model, options, undefined, configuration.executionPolicy));
     }
 
 
@@ -146,7 +153,7 @@ export class ConfiguredModelResolver implements ApplicationModelResolver {
 
         return new AiSdkRevisionDescriptionGeneratorAdapter(createProviderModel(configuration),
             getSupportingTextProviderOptions(configuration.provider,
-                configuration.reasoningEffort));
+                configuration.reasoningEffort), undefined, undefined, configuration.executionPolicy);
     }
 
 
@@ -154,7 +161,8 @@ export class ConfiguredModelResolver implements ApplicationModelResolver {
         const configuration = this.resolveAppModelConnection();
         return configuration
             ? new AiSdkAssistantActionIntentVerifier(createProviderModel(configuration),
-                getSupportingTextProviderOptions(configuration.provider, configuration.reasoningEffort), this.telemetry)
+                getSupportingTextProviderOptions(configuration.provider, configuration.reasoningEffort), this.telemetry,
+                undefined, configuration.executionPolicy)
             : undefined;
     }
 
@@ -202,7 +210,14 @@ export class ConfiguredModelResolver implements ApplicationModelResolver {
         if (!connection || !apiKey)
             return undefined;
 
-        return { apiKey, provider: connection.provider, connectionId: connection.id, preferences: this.resolvePreferences(), model: selected.model };
+        return {
+            apiKey,
+            provider: connection.provider,
+            connectionId: connection.id,
+            preferences: this.resolvePreferences(),
+            executionPolicy: this.resolveExecutionPolicy(connection.id),
+            model: selected.model,
+        };
     }
 
 
@@ -218,8 +233,15 @@ export class ConfiguredModelResolver implements ApplicationModelResolver {
             provider: connection?.provider ?? AI_PROVIDER.OPENAI,
             connectionId: connection?.id ?? "environment",
             preferences: this.resolvePreferences(),
+            executionPolicy: this.resolveExecutionPolicy(connection?.id),
             model: preference || this.config.aiModel
         };
+    }
+
+
+    private resolveExecutionPolicy(connectionId?: string): ModelExecutionPolicy {
+        const settings = normalizeModelExecutionPolicySettings(this.settings.getSetting("application-model-execution-policy")?.value);
+        return resolveModelExecutionPolicy(settings, connectionId);
     }
 
 

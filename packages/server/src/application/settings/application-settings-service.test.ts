@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { getAiModelPreferenceId, type AiConnection } from "@skladno/shared";
+import { defaultModelExecutionPolicySettings, getAiModelPreferenceId, resolveModelExecutionPolicy, type AiConnection } from "@skladno/shared";
 
 import { ApplicationSettingsService } from "./application-settings-service.js";
 import { normalizeModelPreferences } from "./contracts/application-settings-normalizers.js";
@@ -76,4 +76,81 @@ test("returns models from every active connection and preserves their route", as
         { id: getAiModelPreferenceId("openai", "gpt-5.6"), model: "gpt-5.6", connectionId: "openai", provider: "openai" },
         { id: getAiModelPreferenceId("zen", "claude-sonnet"), model: "claude-sonnet", connectionId: "zen", provider: "opencode" },
     ]);
+});
+
+
+// Product scenario: settings.model-execution-policy
+test("model execution policy persists defaults and connection overrides with inherit reset", async () => {
+    const records = new Map<string, unknown>([["application-ai-connections", { connections: [
+        {
+            id: "openai",
+            provider: "openai",
+            label: "OpenAI",
+            credentialSource: { kind: "environment-variable", environmentVariableName: "OPENAI_API_KEY" },
+            status: "connected",
+        },
+    ] }]]);
+    const settings = createSettingsService(records);
+    const legacySnapshot = await settings.getSnapshot();
+    assert.deepEqual(legacySnapshot.modelExecutionPolicy, defaultModelExecutionPolicySettings);
+
+    const custom = {
+        defaults: { ...defaultModelExecutionPolicySettings.defaults, firstTokenTimeoutMs: null, maxRetries: 3, maxRetryAfterMs: 10_000 },
+        connectionOverrides: { openai: { firstTokenTimeoutMs: 20_000, maxRetries: 0 } },
+    };
+    settings.updateModelExecutionPolicy(custom);
+    const snapshot = await settings.getSnapshot();
+    assert.deepEqual(resolveModelExecutionPolicy(snapshot.modelExecutionPolicy, "openai"), {
+        ...custom.defaults, firstTokenTimeoutMs: 20_000, maxRetries: 0,
+    });
+    assert.deepEqual(records.get("application-model-execution-policy"), custom);
+
+    settings.updateModelExecutionPolicy({ ...custom, connectionOverrides: {} });
+    assert.deepEqual(resolveModelExecutionPolicy((await settings.getSnapshot()).modelExecutionPolicy, "openai"), custom.defaults);
+});
+
+
+test("model execution policy rejects invalid bounds and unknown connections", () => {
+    const settings = createSettingsService(new Map([["application-ai-connections", { connections: [
+        {
+            id: "openai",
+            provider: "openai",
+            label: "OpenAI",
+            credentialSource: { kind: "environment-variable", environmentVariableName: "OPENAI_API_KEY" },
+            status: "connected",
+        },
+    ] }]]));
+    const valid = defaultModelExecutionPolicySettings;
+
+    for (const input of [
+        { ...valid, defaults: { ...valid.defaults, firstTokenTimeoutMs: 600_001 } },
+        { ...valid, defaults: { ...valid.defaults, maxRetries: 6 } },
+        { ...valid, defaults: { ...valid.defaults, maxRetryAfterMs: -1 } },
+        { ...valid, connectionOverrides: { missing: { maxRetries: 2 } } },
+    ]) {
+        assert.throws(() => settings.updateModelExecutionPolicy(input), (error) =>
+            Boolean(error && typeof error === "object" && "code" in error && error.code === "invalid_request"));
+    }
+});
+
+
+test("deleting a connection removes its model execution override", () => {
+    const records = new Map<string, unknown>([
+        ["application-ai-connections", { connections: [{
+            id: "openai",
+            provider: "openai",
+            label: "OpenAI",
+            credentialSource: { kind: "environment-variable", environmentVariableName: "OPENAI_API_KEY" },
+            status: "connected",
+        }] }],
+        ["application-model-execution-policy", {
+            ...defaultModelExecutionPolicySettings,
+            connectionOverrides: { openai: { maxRetries: 0 } },
+        }],
+    ]);
+    const settings = createSettingsService(records);
+
+    settings.deleteAiConnection("openai");
+
+    assert.deepEqual(records.get("application-model-execution-policy"), defaultModelExecutionPolicySettings);
 });

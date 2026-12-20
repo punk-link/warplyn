@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getAiModelPreferenceId } from "@skladno/shared";
+import { defaultModelExecutionPolicy, getAiModelPreferenceId } from "@skladno/shared";
 
 import { ConfiguredModelResolver, resolveAppModelConfiguration } from "../../composition/configured-model-resolver.js";
 import type { ServerConfig } from "../../configuration/config.js";
@@ -67,6 +67,53 @@ test("routes a selected model through the active connection that supplied it", (
     process.env.OPENCODE_API_KEY = "test-key";
     try {
         assert.deepEqual(resolver.resolve("flow_revision")?.continuationScope, { connectionId: "zen", provider: "opencode", model: "claude-sonnet" });
+    } finally {
+        if (original === undefined)
+            delete process.env.OPENCODE_API_KEY;
+        else
+            process.env.OPENCODE_API_KEY = original;
+    }
+});
+
+
+// Product scenario: editorial-workflows.assistant-request-recovery
+test("model calls inherit policy from the selected model connection", () => {
+    const records = new Map<string, unknown>([
+        ["application-ai-connections", { connections: [
+            {
+                id: "openai", provider: "openai", label: "OpenAI",
+                credentialSource: { kind: "environment-variable", environmentVariableName: "OPENAI_API_KEY" },
+                active: true, status: "connected",
+            },
+            {
+                id: "zen", provider: "opencode", label: "OpenCode Zen",
+                credentialSource: { kind: "environment-variable", environmentVariableName: "OPENCODE_API_KEY" },
+                active: true, status: "connected",
+            },
+        ] }],
+        ["application-model-preferences", { defaultModel: getAiModelPreferenceId("zen", "claude-sonnet"), skillOverrides: {} }],
+        ["application-model-execution-policy", {
+            defaults: { ...defaultModelExecutionPolicy, maxRetries: 1 },
+            connectionOverrides: { openai: { maxRetries: 0 }, zen: { firstTokenTimeoutMs: null, maxRetries: 2 } },
+        }],
+    ]);
+    const resolver = new ConfiguredModelResolver(
+        {
+            host: "127.0.0.1", port: 8787, webOrigin: "http://localhost:5173", databasePath: "unused",
+            aiApiKey: undefined, aiModel: "gpt-5.6", aiSessionContinuationEnabled: false,
+        } satisfies ServerConfig,
+        {
+            getSetting: (key) => records.has(key) ? { key, updatedAt: "now", value: records.get(key) } : undefined,
+            saveSetting: () => ({ key: "", value: undefined, updatedAt: "now" }),
+        },
+    );
+    const original = process.env.OPENCODE_API_KEY;
+    process.env.OPENCODE_API_KEY = "test-key";
+    try {
+        const editorial = resolver.resolve("flow_revision") as unknown as { options: { executionPolicy: unknown } };
+        const assistant = resolver.resolveAssistant("flow_revision") as unknown as { options: { executionPolicy: unknown } };
+        assert.deepEqual(editorial.options.executionPolicy, { ...defaultModelExecutionPolicy, firstTokenTimeoutMs: null, maxRetries: 2 });
+        assert.deepEqual(assistant.options.executionPolicy, { ...defaultModelExecutionPolicy, firstTokenTimeoutMs: null, maxRetries: 2 });
     } finally {
         if (original === undefined)
             delete process.env.OPENCODE_API_KEY;

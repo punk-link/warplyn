@@ -1,4 +1,5 @@
 import type { LanguageModel } from "ai";
+import { defaultModelExecutionPolicy, type ModelExecutionPolicy } from "@skladno/shared";
 import { z } from "zod";
 import type { ProposalChange, ProposalChangeSummary } from "@skladno/shared";
 
@@ -28,8 +29,9 @@ export class AiSdkProposalSummaryGeneratorAdapter implements ProposalSummaryGene
         providerOptions: SupportingTextProviderOptions = undefined,
         executor?: StructuredModelExecutor,
         private readonly instructionSource = new AssistantInstructionSource(),
+        executionPolicy: ModelExecutionPolicy = defaultModelExecutionPolicy,
     ) {
-        this.executor = executor ?? new AiSdkStructuredModelExecutor(model, providerOptions);
+        this.executor = executor ?? new AiSdkStructuredModelExecutor(model, providerOptions, undefined, executionPolicy);
     }
 
 

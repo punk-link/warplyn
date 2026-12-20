@@ -65,6 +65,11 @@ export async function handleAppModelRoute(request: IncomingMessage, response: Se
 }
 
 
+export async function handleModelExecutionPolicyRoute(request: IncomingMessage, response: ServerResponse, settings: ApplicationSettingsService): Promise<void> {
+    writeJson(response, HTTP_STATUS.OK, settings.updateModelExecutionPolicy(parseObject(await readJson(request))));
+}
+
+
 export async function handleCreateAiConnectionRoute(request: IncomingMessage, response: ServerResponse, settings: ApplicationSettingsService): Promise<void> {
     writeJson(response, HTTP_STATUS.CREATED, settings.createAiConnection(parseObject(await readJson(request))));
 }

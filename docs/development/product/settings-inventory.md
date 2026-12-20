@@ -1,7 +1,7 @@
 # Settings inventory
 
 [Contracts, persistence and scenarios](../../../product-model/areas/settings.json) · Regenerate with `npm run product:docs -- settings`.
-<!-- Generated from model SHA-256 7d62b1635d25e0982ff896c483acf881369604d679ae9156342cfcaf3c2943e1 -->
+<!-- Generated from model SHA-256 4cd6e368553455739e167e789fd9ca20bcb9b1c06ec48c416b87aa45a3596761 -->
 
 | ID | Feature | Status | Related capabilities |
 |---|---|---|---|
@@ -13,6 +13,7 @@
 | settings.key-bindings | Configurable application shortcuts | Implemented | — |
 | settings.ai-connections | AI connections and activation | Implemented | — |
 | settings.model-preferences | Default, app, per-skill, reasoning, and favorite-model preferences | Implemented | — |
+| settings.model-execution-policy | Provider-neutral model execution limits and recovery defaults | Implemented | — |
 | settings.available-model-list | Available model list refresh | Implemented | — |
 | settings.publishing-profiles | Publishing profiles and language defaults | Partial | — |
 | settings.backup-policy | Local backup folder, startup and daily schedule, and retention | Implemented | — |

@@ -1,6 +1,6 @@
 import { isStepCount, ToolLoopAgent, type LanguageModel, type TextStreamPart, type ToolSet } from "ai";
 import { randomUUID } from "node:crypto";
-import type { AiProvider, ReasoningEffort, TelemetryCaptureSource } from "@skladno/shared";
+import type { AiProvider, ModelExecutionPolicy, ReasoningEffort, TelemetryCaptureSource } from "@skladno/shared";
 
 import type { AssistantAgentRequest } from "../../application/assistant/agent/assistant-agent-request.js";
 import type { AssistantAgentEvent } from "../../application/assistant/agent/assistant-agent-event.js";
@@ -22,6 +22,7 @@ interface AiSdkAssistantExecutorOptions {
     languageModel: LanguageModel;
     provider: AiProvider;
     storeResponses: boolean;
+    executionPolicy?: ModelExecutionPolicy;
     reasoningEffort?: ReasoningEffort;
     instructionSource?: AssistantInstructionSource;
 }
@@ -169,6 +170,7 @@ export class AiSdkAssistantExecutor {
         return new ToolLoopAgent<never, ToolSet>({
             ...createAiSdkGenerationOptions({
                 model: this.options.languageModel, signal, providerOptions, stage: "assistant_step", telemetry: this.options.telemetry,
+                executionPolicy: this.options.executionPolicy,
             }),
             instructions: createAssistantInstructions(request, this.instructionSource),
             tools,

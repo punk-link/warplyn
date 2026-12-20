@@ -1,16 +1,30 @@
 import { generateText, Output } from "ai";
+import { defaultModelExecutionPolicy, type ModelExecutionPolicy } from "@skladno/shared";
 import type { PreparedModelRequest } from "./prepared-model-request.js";
 import type { z } from "zod";
+import { runWithModelRecovery } from "./model-call-recovery.js";
+import { createAiSdkTotalTimeout } from "./ai-sdk-provider.js";
 
 
 /** Compatibility boundary for existing infrastructure-built message requests. */
 export class AiSdkStructuredRequestExecutor {
     constructor(private readonly options: PreparedModelRequest,
-        private readonly continuation: (metadata: unknown) => string | undefined) { }
+        private readonly continuation: (metadata: unknown) => string | undefined,
+        private readonly replaySafe: boolean,
+        private readonly executionPolicy: ModelExecutionPolicy = defaultModelExecutionPolicy) { }
 
 
     async generate<T>(schema: z.ZodType<T>) {
-        const result = await generateText({ ...this.options, output: Output.object({ schema }) });
+        const result = await runWithModelRecovery(() => generateText({
+            ...this.options,
+            maxRetries: 0,
+            timeout: createAiSdkTotalTimeout(this.executionPolicy),
+            output: Output.object({ schema }),
+        }), {
+            signal: this.options.abortSignal,
+            replaySafe: this.replaySafe,
+            policy: this.executionPolicy,
+        });
         return {
             get output() {
                 return result.output;

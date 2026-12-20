@@ -1,19 +1,27 @@
 import { generateText, type LanguageModel, type ToolSet, type ToolChoice } from "ai";
+import { defaultModelExecutionPolicy, type ModelExecutionPolicy } from "@skladno/shared";
 import type { TextModelExecutor } from "../../application/model-execution/text-model-executor.js";
 import { createAiSdkGenerationOptions, type SupportingTextProviderOptions } from "./ai-sdk-provider.js";
+import { runWithModelRecovery } from "./model-call-recovery.js";
 
 
 export class AiSdkTextModelExecutor implements TextModelExecutor {
     constructor(private readonly model: LanguageModel, private readonly providerOptions?: SupportingTextProviderOptions,
-        private readonly research?: { tools: ToolSet; toolChoice?: ToolChoice<ToolSet> }) { }
+        private readonly research?: { tools: ToolSet; toolChoice?: ToolChoice<ToolSet> },
+        private readonly executionPolicy: ModelExecutionPolicy = defaultModelExecutionPolicy) { }
 
 
     async generate(request: { prompt: string; system?: string; signal: AbortSignal }) {
-        const result = await generateText({
-            ...createAiSdkGenerationOptions({ model: this.model, signal: request.signal, providerOptions: this.providerOptions }),
+        const result = await runWithModelRecovery(() => generateText({
+            ...createAiSdkGenerationOptions({ model: this.model, signal: request.signal, providerOptions: this.providerOptions,
+                executionPolicy: this.executionPolicy, streaming: false }),
             prompt: request.prompt,
             system: request.system,
             ...this.research,
+        }), {
+            signal: request.signal,
+            replaySafe: !this.research,
+            policy: this.executionPolicy,
         });
 
         return {
