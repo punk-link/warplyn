@@ -1,21 +1,29 @@
 import { generateText, Output, type LanguageModel } from "ai";
+import { defaultModelExecutionPolicy, type ModelExecutionPolicy } from "@skladno/shared";
 import type { StructuredModelExecutor } from "../../application/model-execution/structured-model-executor.js";
 import { createAiSdkGenerationOptions, type SupportingTextProviderOptions } from "./ai-sdk-provider.js";
 import type { z } from "zod";
 import type { TelemetryAiStage, TelemetryCaptureSource } from "@skladno/shared";
+import { runWithModelRecovery } from "./model-call-recovery.js";
 
 
 export class AiSdkStructuredModelExecutor implements StructuredModelExecutor {
     constructor(private readonly model: LanguageModel, private readonly providerOptions?: SupportingTextProviderOptions,
-        private readonly diagnostics?: { stage: TelemetryAiStage; telemetry?: TelemetryCaptureSource }) { }
+        private readonly diagnostics?: { stage: TelemetryAiStage; telemetry?: TelemetryCaptureSource },
+        private readonly executionPolicy: ModelExecutionPolicy = defaultModelExecutionPolicy) { }
 
 
     async generate<T>(request: { prompt: string; system?: string; schema: z.ZodType<T>; signal: AbortSignal }) {
-        const result = await generateText({
-            ...createAiSdkGenerationOptions({ model: this.model, signal: request.signal, providerOptions: this.providerOptions, ...this.diagnostics }),
+        const result = await runWithModelRecovery(() => generateText({
+            ...createAiSdkGenerationOptions({ model: this.model, signal: request.signal, providerOptions: this.providerOptions,
+                executionPolicy: this.executionPolicy, streaming: false, ...this.diagnostics }),
             prompt: request.prompt,
             system: request.system,
             output: Output.object({ schema: request.schema }),
+        }), {
+            signal: request.signal,
+            replaySafe: true,
+            policy: this.executionPolicy,
         });
 
         return {

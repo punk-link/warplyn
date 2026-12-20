@@ -1,5 +1,16 @@
 import { useContext, useEffect, useState } from "react";
-import { defaultGeneralSettings, defaultPublishingSettings, type AppModelPreference, type ApplicationSettingsSnapshot, type BackupPolicy, type GeneralSettings, type KeyBindingOverrides, type ModelPreferences, type PublishingSettings } from "@skladno/shared";
+import {
+    defaultGeneralSettings,
+    defaultPublishingSettings,
+    type AppModelPreference,
+    type ApplicationSettingsSnapshot,
+    type BackupPolicy,
+    type GeneralSettings,
+    type KeyBindingOverrides,
+    type ModelExecutionPolicySettings,
+    type ModelPreferences,
+    type PublishingSettings,
+} from "@skladno/shared";
 import type { EditorialWorkspaceClient } from "../application/client.js";
 import { useIntl } from "react-intl";
 import { InterfaceLocaleContext } from "../i18n/interface-locale-context.js";
@@ -132,6 +143,20 @@ export function ApplicationSettings(props: {
     }
 
 
+    async function saveModelExecutionPolicy(next: ModelExecutionPolicySettings) {
+        setSettings((current) => current ? { ...current, modelExecutionPolicy: next } : current);
+        setStatus(intl.formatMessage({ id: "settings.saving" }));
+        try {
+            const saved = await client.updateModelExecutionPolicy(next);
+            setSettings((current) => current ? { ...current, modelExecutionPolicy: saved } : current);
+            setStatus(intl.formatMessage({ id: "settings.saved" }));
+        } catch {
+            setStatus(intl.formatMessage({ id: "settings.modelSaveFailed" }));
+            notify({ tone: "error", title: intl.formatMessage({ id: "settings.modelSaveFailed" }) });
+        }
+    }
+
+
     async function saveBackupPolicy(next: BackupPolicy) {
         setBackupPolicy(next);
         setStatus(intl.formatMessage({ id: "settings.saving" }));
@@ -201,6 +226,7 @@ export function ApplicationSettings(props: {
                 saveGeneral={saveGeneral}
                 preferences={preferences}
                 appModel={appModel}
+                saveModelExecutionPolicy={saveModelExecutionPolicy}
                 models={ai.models}
                 skills={ai.skills}
                 connectionProvider={ai.connectionProvider}

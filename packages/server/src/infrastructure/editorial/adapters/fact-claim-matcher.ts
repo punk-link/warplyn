@@ -1,4 +1,5 @@
 import type { LanguageModel } from "ai";
+import { defaultModelExecutionPolicy, type ModelExecutionPolicy } from "@skladno/shared";
 import { z } from "zod";
 
 import { MODEL_EXECUTION_ERROR } from "../../../application/model-execution/model-execution-errors.js";
@@ -12,9 +13,10 @@ import { AssistantInstructionSource } from "../../instructions/assistant-instruc
 /** A match is reused only when the model confirms every material qualifier remains unchanged. */
 export function createFactClaimMatcher(
     model: LanguageModel,
+    executionPolicy: ModelExecutionPolicy = defaultModelExecutionPolicy,
     instructionSource = new AssistantInstructionSource(),
 ): NonNullable<FactCheckProvider["matchClaims"]> {
-    const executor = new AiSdkStructuredModelExecutor(model);
+    const executor = new AiSdkStructuredModelExecutor(model, undefined, undefined, executionPolicy);
     return async (claims, candidates, signal) => {
         const result = await executor.generate({
             signal,

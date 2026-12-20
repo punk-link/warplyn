@@ -4,7 +4,7 @@ import type { ModelMessage } from "../../application/model-execution/model-messa
 import { prepareModelRequest } from "../model-execution/prepare-model-request.js";
 import { AiSdkModelStreamExecutor } from "../model-execution/ai-sdk-model-stream-executor.js";
 import { randomUUID } from "node:crypto";
-import { type AiProvider, type TelemetryCaptureSource } from "@skladno/shared";
+import { type AiProvider, type ModelExecutionPolicy, type TelemetryCaptureSource } from "@skladno/shared";
 
 import type { AssistantConversationRequest } from "../../application/assistant/agent/assistant-conversation-request.js";
 import type { AssistantAgentRequest } from "../../application/assistant/agent/assistant-agent-request.js";
@@ -25,6 +25,7 @@ interface AiSdkAssistantAgentOptions {
     languageModel: LanguageModel;
     continuationScope?: { connectionId: string; provider: AiProvider; model: string };
     storeResponses: boolean;
+    executionPolicy?: ModelExecutionPolicy;
     reasoningEffort?: "low" | "medium" | "high";
     instructionSource?: AssistantInstructionSource;
 }
@@ -95,7 +96,8 @@ export class AiSdkAssistantAgent implements AssistantAgent {
 
     private async *streamProposal(messages: ModelMessage[], signal: AbortSignal, previousResponseId?: string): AsyncIterable<AssistantAgentEvent> {
         const executor = new AiSdkModelStreamExecutor(this.createGenerationOptions({ messages, signal, previousResponseId }),
-            (metadata) => getContinuationToken({ provider: this.options.provider, storeResponses: this.options.storeResponses, metadata }));
+            (metadata) => getContinuationToken({ provider: this.options.provider, storeResponses: this.options.storeResponses, metadata }),
+            { replaySafe: !previousResponseId, policy: this.options.executionPolicy });
         let text = "";
         let finished = false;
         let token: string | undefined;

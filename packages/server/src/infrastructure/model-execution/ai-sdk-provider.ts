@@ -1,5 +1,5 @@
 import type { LanguageModel } from "ai";
-import { type AiProvider, type ReasoningEffort, type TelemetryCaptureSource } from "@skladno/shared";
+import { defaultModelExecutionPolicy, type AiProvider, type ModelExecutionPolicy, type ReasoningEffort, type TelemetryCaptureSource } from "@skladno/shared";
 
 import { type OpenAiResponsesProviderOptions } from "./openai-responses.js";
 import { getAiStageDiagnostics } from "./ai-stage-diagnostics.js";
@@ -18,14 +18,33 @@ export function isAcceptedFinish(reason: string): boolean {
 export type SupportingTextProviderOptions = OpenAiResponsesProviderOptions | undefined;
 
 
+export function createAiSdkTimeout(policy: ModelExecutionPolicy) {
+    const timeout = {
+        ...(policy.firstTokenTimeoutMs === null ? {} : { firstChunkMs: policy.firstTokenTimeoutMs }),
+        ...(policy.streamInactivityTimeoutMs === null ? {} : { chunkMs: policy.streamInactivityTimeoutMs }),
+    };
+    return Object.keys(timeout).length > 0 ? timeout : undefined;
+}
+
+
+export function createAiSdkTotalTimeout(policy: ModelExecutionPolicy) {
+    return policy.firstTokenTimeoutMs === null ? undefined : { totalMs: policy.firstTokenTimeoutMs };
+}
+
+
 export function createAiSdkGenerationOptions({
     model, signal, providerOptions, stage = "editorial_generation", telemetry, hadPreviousResponseId,
+    executionPolicy = defaultModelExecutionPolicy, streaming = true,
 }: {
     model: LanguageModel; signal: AbortSignal; providerOptions?: SupportingTextProviderOptions;
     stage?: Parameters<typeof getAiStageDiagnostics>[0]; telemetry?: TelemetryCaptureSource; hadPreviousResponseId?: boolean;
+    executionPolicy?: ModelExecutionPolicy;
+    streaming?: boolean;
 }) {
     return {
         model,
+        maxRetries: 0,
+        timeout: streaming ? createAiSdkTimeout(executionPolicy) : createAiSdkTotalTimeout(executionPolicy),
         abortSignal: signal,
         telemetry: { isEnabled: false },
         providerOptions,

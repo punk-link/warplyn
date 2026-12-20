@@ -1,5 +1,5 @@
 import type { LanguageModel, ModelMessage as SdkMessage, SystemModelMessage } from "ai";
-import type { AiProvider, ReasoningEffort, TelemetryCaptureSource } from "@skladno/shared";
+import type { AiProvider, ModelExecutionPolicy, ReasoningEffort, TelemetryCaptureSource } from "@skladno/shared";
 import type { ModelMessage } from "../../application/model-execution/model-message.js";
 import { createAiSdkGenerationOptions, getEditorialProviderOptions } from "./ai-sdk-provider.js";
 
@@ -18,7 +18,7 @@ export function prepareModelRequest(input: {
     messages: ModelMessage[]; signal: AbortSignal; previousResponseId?: string;
 }, configuration: {
     languageModel: LanguageModel; provider: AiProvider; storeResponses: boolean;
-    reasoningEffort?: ReasoningEffort; telemetry?: TelemetryCaptureSource;
+    reasoningEffort?: ReasoningEffort; telemetry?: TelemetryCaptureSource; executionPolicy?: ModelExecutionPolicy;
 }) {
     const instructions: SystemModelMessage[] = [];
     const messages: SdkMessage[] = [];
@@ -33,6 +33,7 @@ export function prepareModelRequest(input: {
         ...createAiSdkGenerationOptions({
             model: configuration.languageModel, telemetry: configuration.telemetry, signal: input.signal,
             hadPreviousResponseId: Boolean(input.previousResponseId),
+            executionPolicy: configuration.executionPolicy,
             providerOptions: getEditorialProviderOptions({ ...configuration, previousResponseId: input.previousResponseId }),
         }),
         instructions, messages,

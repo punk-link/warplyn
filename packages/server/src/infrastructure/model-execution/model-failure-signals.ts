@@ -5,6 +5,7 @@ const maxFailureNodes = 24;
 const maxResponseBodyLength = 8192;
 const childProperties = ["cause", "lastError", "error", "data"] as const;
 const normalizedReasonSeparatorsPattern = /[\s-]+/g;
+const retryAfterSecondsPattern = /^\d+(?:\.\d+)?$/;
 const continuationEntityPattern = String.raw`(?:previous[_ -]response(?:[_ -]id)?|continuation(?:[_ -]token)?)`;
 const missingContinuationPattern = new RegExp(
     String.raw`\b${continuationEntityPattern}\b\s+(?:(?:was|is|has(?: been)?)\s+)?(?:not found|missing|expired|no longer exists|does not exist)\b` +
@@ -93,6 +94,48 @@ function getStatus(nodes: Record<string, unknown>[]): number | undefined {
 }
 
 
+function getRetryAfterHeader(record: Record<string, unknown>): unknown {
+    const headers = readProperty(record, "responseHeaders");
+    if (!headers || typeof headers !== "object" || Array.isArray(headers))
+        return undefined;
+
+    const headerRecord = headers as Record<string, unknown>;
+    try {
+        const name = Object.keys(headerRecord).find((key) => key.toLowerCase() === "retry-after");
+        return name ? readProperty(headerRecord, name) : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
+
+function parseRetryAfter(value: unknown, now: number): number | undefined {
+    if (typeof value !== "string")
+        return undefined;
+
+    const trimmed = value.trim();
+    if (!trimmed)
+        return undefined;
+
+    if (retryAfterSecondsPattern.test(trimmed))
+        return Math.max(0, Math.ceil(Number(trimmed) * 1000));
+
+    const timestamp = Date.parse(trimmed);
+    return Number.isFinite(timestamp) ? Math.max(0, timestamp - now) : undefined;
+}
+
+
+function getRetryAfterMs(nodes: Record<string, unknown>[], now: number): number | undefined {
+    for (const node of nodes) {
+        const delay = parseRetryAfter(getRetryAfterHeader(node), now);
+        if (delay !== undefined)
+            return delay;
+    }
+
+    return undefined;
+}
+
+
 function hasMissingContinuationMessage(nodes: Record<string, unknown>[]): boolean {
     return nodes.some((node) => {
         const message = readProperty(node, "message");
@@ -119,12 +162,14 @@ function isTimeoutAbortReason(abortReason: unknown): boolean {
 }
 
 
-export function collectModelFailureSignals(error: unknown, abortReason?: unknown) {
+export function collectModelFailureSignals(error: unknown, abortReason?: unknown, now = Date.now()) {
     const nodes = collectFailureNodes(error, abortReason);
     const status = getStatus(nodes);
+    const retryAfterMs = getRetryAfterMs(nodes, now);
     return {
         nodes,
         ...(status === undefined ? {} : { status }),
+        ...(retryAfterMs === undefined ? {} : { retryAfterMs }),
         hasMissingContinuationMessage: hasMissingContinuationMessage(nodes),
         isTimeoutAbortReason: isTimeoutAbortReason(abortReason),
     };

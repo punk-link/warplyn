@@ -1,11 +1,13 @@
 import type { AssistantEditMode } from "../assistant/assistant.js";
 import type { KeyBindingOverrides } from "../cross-cutting/key-bindings.js";
+import type { ModelExecutionPolicySettings } from "./model-execution-policy.js";
 
 export const applicationSettingsPath = "/api/settings";
 export const aiConnectionsPath = `${applicationSettingsPath}/ai/connections`;
 export const aiModelsPath = `${applicationSettingsPath}/ai/models`;
 export const aiModelPreferencesPath = `${applicationSettingsPath}/ai/model-preferences`;
 export const aiAppModelPath = `${applicationSettingsPath}/ai/app-model`;
+export const aiModelExecutionPolicyPath = `${applicationSettingsPath}/ai/model-execution-policy`;
 export const keyBindingsPath = `${applicationSettingsPath}/key-bindings`;
 export const backupsPath = `${applicationSettingsPath}/backups`;
 export const restoreBackupPath = `${backupsPath}/restore`;
@@ -198,6 +200,7 @@ export interface ApplicationSettingsSnapshot {
     connections: AiConnection[];
     modelPreferences: ModelPreferences;
     appModel?: AppModelPreference;
+    modelExecutionPolicy: import("./model-execution-policy.js").ModelExecutionPolicySettings;
     backupPolicy: BackupPolicy;
     keyBindingOverrides: KeyBindingOverrides;
 }
@@ -241,6 +244,7 @@ export interface ApplicationSettingsClient {
     refreshAiModels(): Promise<AvailableAiModel[]>;
     updateModelPreferences(input: ModelPreferences): Promise<ModelPreferences>;
     updateAppModel(input: AppModelPreference | null): Promise<AppModelPreference | null>;
+    updateModelExecutionPolicy(input: ModelExecutionPolicySettings): Promise<ModelExecutionPolicySettings>;
 }
 
 

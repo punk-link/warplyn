@@ -20,12 +20,14 @@ import {
     aiModelsPath,
     aiModelPreferencesPath,
     aiAppModelPath,
+    aiModelExecutionPolicyPath,
     keyBindingsPath,
     type KeyBindingOverrides,
     type ModelPreferences,
     type AppModelPreference,
     type AiConnection,
     type AvailableAiModel,
+    type ModelExecutionPolicySettings,
 } from "@skladno/shared";
 import { createApplicationClientError } from "./http/client-transport.js";
 import { HttpArticleClient } from "./http/article-client.js";
@@ -86,6 +88,11 @@ export class HttpApplicationClient extends HttpArticleClient implements Editoria
 
     async updateAppModel(input: AppModelPreference | null): Promise<AppModelPreference | null> {
         return this.request<AppModelPreference | null>(aiAppModelPath, { method: HTTP_METHOD.PUT, body: JSON.stringify(input) });
+    }
+
+
+    async updateModelExecutionPolicy(input: ModelExecutionPolicySettings): Promise<ModelExecutionPolicySettings> {
+        return this.request<ModelExecutionPolicySettings>(aiModelExecutionPolicyPath, { method: HTTP_METHOD.PUT, body: JSON.stringify(input) });
     }
 
 

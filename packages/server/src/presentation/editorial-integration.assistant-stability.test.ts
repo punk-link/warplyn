@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { APICallError } from "ai";
 import { MockLanguageModelV3 } from "ai/test";
 import type { LanguageModelV3StreamPart } from "@ai-sdk/provider";
 import { AI_PROVIDER, APPLICATION_ERROR, type AssistantEvent } from "@skladno/shared";
@@ -8,10 +9,11 @@ import type { AssistantAgent } from "../application/assistant/agent/assistant-ag
 
 type EditorialEngine = GenerationEngine & AssistantAgent;
 import { AiSdkAssistantExecutor } from "../infrastructure/assistant/ai-sdk-assistant-executor.js";
+import { AiSdkEditorialEngine } from "../infrastructure/editorial/engines/ai-sdk-editorial-engine.js";
 import { CapabilityFixtureEngine, withService } from "./editorial-integration.test-utils.js";
 
 
-// Product scenario: editorial-workflows.assistant-request-proposal
+// Product scenarios: editorial-workflows.assistant-request-proposal, editorial-workflows.assistant-request-recovery
 for (const scope of ["article", "selection"] as const) {
     test(`a rejected replacement check preserves the ${scope} Proposal for review`, async () => {
         const engine = new CapabilityFixtureEngine([{ type: "completed", responseId: "proposal", text: "Clearer wording." }]);
@@ -126,6 +128,46 @@ for (const duplicate of [false, true]) {
         }, false);
     });
 }
+
+
+test("a pre-output provider retry persists one Proposal after recovery", async () => {
+    let attempts = 0;
+    const model = new MockLanguageModelV3({ doStream: async () => {
+        attempts += 1;
+        if (attempts === 1)
+            throw new APICallError({ message: "Synthetic temporary failure", url: "https://provider.invalid/v1/responses",
+                requestBodyValues: {}, statusCode: 503, isRetryable: true });
+
+        return { stream: new ReadableStream<LanguageModelV3StreamPart>({ start(controller) {
+            controller.enqueue({ type: "text-start", id: "text" });
+            controller.enqueue({ type: "text-delta", id: "text", delta: "Clearer wording." });
+            controller.enqueue({ type: "text-end", id: "text" });
+            controller.enqueue({ type: "finish", finishReason: { unified: "stop", raw: undefined }, usage: {
+                inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
+                outputTokens: { total: 1, text: 1, reasoning: 0 },
+            } });
+            controller.close();
+        } }) };
+    } });
+    const editorial = new AiSdkEditorialEngine({ provider: AI_PROVIDER.OPENAI, languageModel: model, storeResponses: false });
+    const assistant = new CapabilityFixtureEngine([]);
+
+    await withService({ editorial, assistant }, async (_url, persistence, services) => {
+        const article = services.articles.createArticle({ title: "Synthetic", content: "Original wording." });
+        const request = services.assistant.prepare({ kind: "new", requestId: "retry-once", articleId: article.id,
+            authorMessage: "Improve clarity.", explicitSkillId: "flow_and_clarity",
+            scope: { kind: "article", baseRevisionId: article.currentRevisionId } });
+        const events: AssistantEvent[] = [];
+        for await (const event of services.assistant.stream(request, new AbortController().signal))
+            events.push(event);
+
+        assert.equal(events.at(-1)?.type, "completed");
+        assert.equal(attempts, 2);
+        assert.equal(persistence.assistant.getRequest(request.requestId)?.status, "completed");
+        assert.equal(persistence.editorialArtifacts.listEditorialArtifacts(article.id).length, 1);
+        assert.equal(services.articles.getArticle(article.id)?.currentRevisionId, article.currentRevisionId);
+    }, false);
+});
 
 
 // Product scenario: editorial-workflows.assistant-request-timeout

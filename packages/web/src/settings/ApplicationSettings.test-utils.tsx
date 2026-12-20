@@ -1,5 +1,5 @@
 import { cleanup } from "@testing-library/react";
-import { defaultGeneralSettings, type ApplicationSettingsSnapshot } from "@skladno/shared";
+import { defaultGeneralSettings, defaultModelExecutionPolicySettings, type ApplicationSettingsSnapshot } from "@skladno/shared";
 
 
 export function settingsSnapshot(): ApplicationSettingsSnapshot {
@@ -7,6 +7,7 @@ export function settingsSnapshot(): ApplicationSettingsSnapshot {
         general: defaultGeneralSettings,
         connections: [],
         modelPreferences: { defaultModel: "", skillOverrides: {} },
+        modelExecutionPolicy: defaultModelExecutionPolicySettings,
         backupPolicy: { schedule: "off", retention: { mode: "count", count: 7 } },
         keyBindingOverrides: {},
     };

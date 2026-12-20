@@ -58,7 +58,7 @@ describe("ApplicationSettings AI", () => {
         expect((connectionName as HTMLInputElement).value).toBe("");
         expect((environmentName as HTMLInputElement).value).toBe("");
         expect(screen.getByText("Configured connections")).toBeTruthy();
-        expect(screen.getAllByText("Personal AI")).toHaveLength(1);
+        expect(screen.getAllByText("Personal AI")).toHaveLength(2);
         expect(screen.getByText("AI_API_KEY")).toBeTruthy();
     });
 
@@ -173,7 +173,7 @@ describe("ApplicationSettings AI", () => {
         await user.click(screen.getByRole("button", { name: getMessage("settings.saveConnectionName") }));
 
         await waitFor(() => expect(renameManagedAiConnection).toHaveBeenCalledWith(connection.id, "Work AI"));
-        expect(screen.getByText("Work AI")).toBeTruthy();
+        expect(screen.getAllByText("Work AI")).toHaveLength(2);
     });
 
     it("renames an environment-variable connection without changing its variable name", async () => {
@@ -198,7 +198,7 @@ describe("ApplicationSettings AI", () => {
         await user.click(screen.getByRole("button", { name: getMessage("settings.saveConnectionName") }));
 
         await waitFor(() => expect(updateAiConnection).toHaveBeenCalledWith(connection.id, { label: "Work AI", environmentVariableName: "AI_API_KEY" }));
-        expect(screen.getByText("Work AI")).toBeTruthy();
+        expect(screen.getAllByText("Work AI")).toHaveLength(2);
     });
 
 });

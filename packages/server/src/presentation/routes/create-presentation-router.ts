@@ -1,4 +1,45 @@
-import { acceptProposalPath, aiAppModelPath, aiConnectionsPath, aiModelPreferencesPath, aiModelsPath, applicationSettingsPath, assistantSkillsPath, backupExportsPath, backupImportsPath, createArticleArchivePath, createArticleDraftPath, createArticlePinPath, createArticleRevisionsPath, articlesPath, createArticleStyleCorpusSnapshotPath, createArticleStyleRulesPath, createAssistantApplyEditPath, createAssistantClaimSelectionPath, createAssistantEditModePath, createAssistantCheckpointPreviewPath, createAssistantCheckpointRestorePath, createAssistantMessagesPath, createAssistantRequestsPath, createAssistantTranslationRejectionPath, backupsPath, createEditorialPath, createFactCheckResolutionPath, createFactChecksPath, HTTP_METHOD, healthPath, keyBindingsPath, pinnedArticleOrderPath, createProposalSummariesPath, publishSettingsPath, restoreBackupPath, restoreRevisionPath, styleCorpusPath, styleCorpusRebuildPath, styleCorpusRulesPath } from "@skladno/shared";
+import {
+    acceptProposalPath,
+    aiAppModelPath,
+    aiConnectionsPath,
+    aiModelPreferencesPath,
+    aiModelExecutionPolicyPath,
+    aiModelsPath,
+    applicationSettingsPath,
+    assistantSkillsPath,
+    backupExportsPath,
+    backupImportsPath,
+    createArticleArchivePath,
+    createArticleDraftPath,
+    createArticlePinPath,
+    createArticleRevisionsPath,
+    articlesPath,
+    createArticleStyleCorpusSnapshotPath,
+    createArticleStyleRulesPath,
+    createAssistantApplyEditPath,
+    createAssistantClaimSelectionPath,
+    createAssistantEditModePath,
+    createAssistantCheckpointPreviewPath,
+    createAssistantCheckpointRestorePath,
+    createAssistantMessagesPath,
+    createAssistantRequestsPath,
+    createAssistantTranslationRejectionPath,
+    backupsPath,
+    createEditorialPath,
+    createFactCheckResolutionPath,
+    createFactChecksPath,
+    HTTP_METHOD,
+    healthPath,
+    keyBindingsPath,
+    pinnedArticleOrderPath,
+    createProposalSummariesPath,
+    publishSettingsPath,
+    restoreBackupPath,
+    restoreRevisionPath,
+    styleCorpusPath,
+    styleCorpusRebuildPath,
+    styleCorpusRulesPath,
+} from "@skladno/shared";
 
 import type { ApplicationServices } from "../../application/application-services.js";
 import { assistantSkillRecoveryPath } from "@skladno/shared";
@@ -17,7 +58,23 @@ import { applyAssistantEditRoute, createAssistantRequestRoute, getAssistantEditM
 import { handleEditorialRoute } from "./editorial-route.js";
 import { handleHealthRoute } from "./health-route.js";
 import { handlePublishSettingsRoute, updatePublishSettingsRoute } from "./publish-settings-route.js";
-import { handleAiModelsRoute, handleAppModelRoute, handleBackupPolicyRoute, handleCreateAiConnectionRoute, handleCreateBackupRoute, handleDeleteAiConnectionRoute, handleGeneralSettingsRoute, handleKeyBindingsRoute, handleModelPreferencesRoute, handleRestoreBackupRoute, handleSetAiConnectionActiveRoute, handleSettingsSnapshotRoute, handleTestAiConnectionRoute, handleUpdateAiConnectionRoute } from "./settings-route.js";
+import {
+    handleAiModelsRoute,
+    handleAppModelRoute,
+    handleBackupPolicyRoute,
+    handleCreateAiConnectionRoute,
+    handleCreateBackupRoute,
+    handleDeleteAiConnectionRoute,
+    handleGeneralSettingsRoute,
+    handleKeyBindingsRoute,
+    handleModelExecutionPolicyRoute,
+    handleModelPreferencesRoute,
+    handleRestoreBackupRoute,
+    handleSetAiConnectionActiveRoute,
+    handleSettingsSnapshotRoute,
+    handleTestAiConnectionRoute,
+    handleUpdateAiConnectionRoute,
+} from "./settings-route.js";
 import { addArticleRevisionStyleCorpusItemRoute, createStyleCorpusItemRoute, deleteStyleCorpusItemRoute, getArticleStyleRulesRoute, handleStyleCorpusRoute, rebuildStyleCorpusRoute, setArticleStyleRulesRoute, updateStyleCorpusItemRoute, updateStyleCorpusRulesRoute } from "./style-corpus-route.js";
 import { beginBackupImportRoute, createBackupExportRoute, readBackupExportRoute, removeBackupTransferRoute, restoreBackupImportRoute, writeBackupImportRoute } from "./backup-bundle-route.js";
 import { summarizeProposalRoute } from "./proposal-summary-route.js";
@@ -135,6 +192,7 @@ export function createPresentationRouter(
 
     router.register(HTTP_METHOD.PUT, keyBindingsPath, (request, response) => handleKeyBindingsRoute(request, response, settings));
     router.register(HTTP_METHOD.PUT, aiModelPreferencesPath, (request, response) => handleModelPreferencesRoute(request, response, settings));
+    router.register(HTTP_METHOD.PUT, aiModelExecutionPolicyPath, (request, response) => handleModelExecutionPolicyRoute(request, response, settings));
     router.register(HTTP_METHOD.PUT, aiAppModelPath, (request, response) => handleAppModelRoute(request, response, settings));
     router.register(HTTP_METHOD.POST, aiConnectionsPath, (request, response) => handleCreateAiConnectionRoute(request, response, settings));
     router.register(HTTP_METHOD.PUT, ACTIVE_AI_CONNECTION_PATH, (request, response, parameters) => handleSetAiConnectionActiveRoute(request, response, parameters[0]!, settings));

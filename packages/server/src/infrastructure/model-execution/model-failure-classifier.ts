@@ -15,12 +15,14 @@ type ModelFailureCategory = TelemetryAiFailure | "cancelled";
 interface ModelFailureClassification {
     category: ModelFailureCategory;
     status?: number;
+    retryAfterMs?: number;
 }
 
 
 interface ModelFailureOptions {
     hadPreviousResponseId?: boolean;
     abortReason?: unknown;
+    now?: number;
 }
 
 
@@ -265,8 +267,11 @@ export function classifyModelFailure(error: unknown, options: ModelFailureOption
     if (existingFailure)
         return existingFailure;
 
-    const signals = collectModelFailureSignals(error, options.abortReason);
+    const now = typeof options.now === "number" ? options.now : Date.now();
+    const signals = collectModelFailureSignals(error, options.abortReason, now);
     const classification = classifyFromSignals(signals, options);
 
-    return classification ?? { category: "unknown" };
+    return classification
+        ? { ...classification, ...(signals.retryAfterMs === undefined ? {} : { retryAfterMs: signals.retryAfterMs }) }
+        : { category: "unknown" };
 }

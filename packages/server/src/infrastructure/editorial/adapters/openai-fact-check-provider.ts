@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { AiSdkTextModelExecutor } from "../../model-execution/ai-sdk-text-model-executor.js";
 import { AiSdkStructuredModelExecutor } from "../../model-execution/ai-sdk-structured-model-executor.js";
 import type { createOpenAI } from "@ai-sdk/openai";
+import { defaultModelExecutionPolicy, type ModelExecutionPolicy } from "@skladno/shared";
 import { z } from "zod";
 
 import { MODEL_EXECUTION_ERROR } from "../../../application/model-execution/model-execution-errors.js";
@@ -19,24 +20,25 @@ import { AssistantInstructionSource } from "../../instructions/assistant-instruc
 interface OpenAIFactCheckProviderOptions {
     client: ReturnType<typeof createOpenAI>;
     model: string;
+    executionPolicy?: ModelExecutionPolicy;
     providerOptions: (previousResponseId?: string) => ReturnType<typeof getOpenAiResponsesProviderOptions>;
 }
 
 
 export function createOpenAIFactCheckProvider(
-    { client, model, providerOptions }: OpenAIFactCheckProviderOptions,
+    { client, model, providerOptions, executionPolicy }: OpenAIFactCheckProviderOptions,
     instructionSource = new AssistantInstructionSource(),
 ): FactCheckProvider {
     return {
         researchStage: "openai_web_research",
         extractClaims: (article, instructions, signal, previousFindings) => extractClaims(
-            article, instructions, signal, previousFindings ?? [], client, model, providerOptions, instructionSource,
+            article, instructions, signal, previousFindings ?? [], client, model, providerOptions, instructionSource, executionPolicy,
         ),
         researchClaims: (claims, instructions, signal) => researchClaims(
-            claims, instructions, signal, client, model, providerOptions, instructionSource,
+            claims, instructions, signal, client, model, providerOptions, instructionSource, executionPolicy,
         ),
         evaluateClaims: (research, instructions, signal) => evaluateClaims(
-            research, instructions, signal, client, model, providerOptions, instructionSource,
+            research, instructions, signal, client, model, providerOptions, instructionSource, executionPolicy,
         ),
     };
 }
@@ -51,8 +53,9 @@ async function extractClaims(
     model: string,
     providerOptions: OpenAIFactCheckProviderOptions["providerOptions"],
     instructionSource: AssistantInstructionSource,
+    executionPolicy: ModelExecutionPolicy = defaultModelExecutionPolicy,
 ): Promise<{ responseId: string; claims: { claim: string }[] }> {
-    const executor = new AiSdkStructuredModelExecutor(client.responses(model), providerOptions());
+    const executor = new AiSdkStructuredModelExecutor(client.responses(model), providerOptions(), undefined, executionPolicy);
     const result = await executor.generate({
         signal,
         system: instructions,
@@ -74,13 +77,14 @@ async function researchClaims(
     model: string,
     providerOptions: OpenAIFactCheckProviderOptions["providerOptions"],
     instructionSource: AssistantInstructionSource,
+    executionPolicy: ModelExecutionPolicy = defaultModelExecutionPolicy,
 ): Promise<FactCheckResearch[]> {
     const research: FactCheckResearch[] = [];
     for (const { claim } of claims) {
         const executor = new AiSdkTextModelExecutor(client.responses(model), providerOptions(), {
             tools: { web_search: client.tools.webSearch({ externalWebAccess: true, searchContextSize: "high" }) },
             toolChoice: { type: "tool", toolName: "web_search" },
-        });
+        }, executionPolicy);
         const result = await executor.generate({
             signal,
             system: instructions,
@@ -105,8 +109,9 @@ async function evaluateClaims(
     model: string,
     providerOptions: OpenAIFactCheckProviderOptions["providerOptions"],
     instructionSource: AssistantInstructionSource,
+    executionPolicy: ModelExecutionPolicy = defaultModelExecutionPolicy,
 ): Promise<{ responseId: string; findings: FactCheckFindingDraft[] }> {
-    const executor = new AiSdkStructuredModelExecutor(client.responses(model), providerOptions());
+    const executor = new AiSdkStructuredModelExecutor(client.responses(model), providerOptions(), undefined, executionPolicy);
     const result = await executor.generate({
         signal,
         system: instructions,

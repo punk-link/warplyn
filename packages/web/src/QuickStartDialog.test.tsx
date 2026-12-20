@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { defaultGeneralSettings, type ApplicationSettingsSnapshot } from "@skladno/shared";
+import { defaultGeneralSettings, defaultModelExecutionPolicySettings, type ApplicationSettingsSnapshot } from "@skladno/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "./App.js";
@@ -68,6 +68,7 @@ describe("Quick start", () => {
                 credentialSource: { kind: "environment-variable", environmentVariableName: "AI_API_KEY" }, active: true, status: "connected",
             }],
             modelPreferences: { defaultModel: "", skillOverrides: {} },
+            modelExecutionPolicy: defaultModelExecutionPolicySettings,
             backupPolicy: { schedule: "off", retention: { mode: "count", count: 7 } }, keyBindingOverrides: {},
         });
         const user = userEvent.setup();
@@ -96,6 +97,7 @@ describe("Quick start", () => {
                 credentialSource: { kind: "environment-variable", environmentVariableName: "AI_API_KEY" }, active: true, status: "connected",
             }],
             modelPreferences: { defaultModel: "", skillOverrides: {} },
+            modelExecutionPolicy: defaultModelExecutionPolicySettings,
             backupPolicy: { schedule: "off", retention: { mode: "count", count: 7 } }, keyBindingOverrides: {},
         }));
         expect(await screen.findByRole("button", { name: "Start writing" })).toBeTruthy();
@@ -112,6 +114,7 @@ describe("Quick start", () => {
         const client = createFakeClient();
         let settings: ApplicationSettingsSnapshot = {
             general: defaultGeneralSettings, connections: [], modelPreferences: { defaultModel: "", skillOverrides: {} },
+            modelExecutionPolicy: defaultModelExecutionPolicySettings,
             backupPolicy: { schedule: "off", retention: { mode: "count", count: 7 } }, keyBindingOverrides: {},
         };
         client.getApplicationSettings = vi.fn().mockImplementation(() => Promise.resolve(settings));

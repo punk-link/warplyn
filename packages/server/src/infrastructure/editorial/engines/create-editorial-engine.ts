@@ -1,4 +1,4 @@
-import { AI_PROVIDER, type AiProvider, type TelemetryCaptureSource } from "@skladno/shared";
+import { AI_PROVIDER, type AiProvider, type ModelExecutionPolicy, type TelemetryCaptureSource } from "@skladno/shared";
 import { createOpenAI } from "@ai-sdk/openai";
 import type { LanguageModel } from "ai";
 
@@ -23,24 +23,28 @@ function createFactCheckProvider(options: Parameters<typeof createEditorialEngin
         provider = createOpenAIFactCheckProvider({
             client: createOpenAI({ apiKey: options.apiKey }),
             model: options.model,
+            executionPolicy: options.executionPolicy,
             providerOptions: (previousResponseId) => getOpenAiResponsesProviderOptions(options.storeResponses, previousResponseId, options.reasoningEffort),
         });
     } else {
         const model = createProviderModel(options);
-        const research = createNativeFactCheckResearch(options.provider, options.apiKey, model);
+        const research = createNativeFactCheckResearch(options.provider, options.apiKey, model, options.executionPolicy);
         if (!research)
             return undefined;
 
-        provider = createSourcedFactCheckProvider(model, research);
+        provider = createSourcedFactCheckProvider(model, research, options.executionPolicy);
     }
 
-    return timeFactCheckProvider({ ...provider, matchClaims: createFactClaimMatcher(options.matchModel ?? createProviderModel(options)) });
+    return timeFactCheckProvider({ ...provider, matchClaims: createFactClaimMatcher(
+        options.matchModel ?? createProviderModel(options), options.matchExecutionPolicy ?? options.executionPolicy) });
 }
 
 
 export function createEditorialEngine(options: {
     apiKey: string; provider: AiProvider; model: string; storeResponses: boolean; sourcedResearch: boolean; connectionId?: string;
     reasoningEffort?: "low" | "medium" | "high"; matchModel?: LanguageModel; telemetry?: TelemetryCaptureSource;
+    executionPolicy?: ModelExecutionPolicy;
+    matchExecutionPolicy?: ModelExecutionPolicy;
 }): EditorialEngine {
     const factCheckProvider = createFactCheckProvider(options);
 
@@ -50,6 +54,7 @@ export function createEditorialEngine(options: {
         languageModel: createProviderModel(options),
         factCheckProvider,
         storeResponses: options.storeResponses,
+        executionPolicy: options.executionPolicy,
         reasoningEffort: options.reasoningEffort,
         ...(options.connectionId ? { continuationScope: { connectionId: options.connectionId, provider: options.provider, model: options.model } } : {}),
     });

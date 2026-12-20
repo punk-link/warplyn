@@ -75,6 +75,7 @@ export {
     aiModelsPath,
     aiModelPreferencesPath,
     aiAppModelPath,
+    aiModelExecutionPolicyPath,
     AI_PROVIDER,
     backupsPath,
     backupExportsPath,
@@ -118,6 +119,15 @@ export {
     type TimeFormatPreference,
     type TimeZonePreference,
 } from "./settings/settings.js";
+export {
+    defaultModelExecutionPolicy,
+    defaultModelExecutionPolicySettings,
+    modelExecutionPolicyLimits,
+    normalizeModelExecutionPolicySettings,
+    resolveModelExecutionPolicy,
+    type ModelExecutionPolicy,
+    type ModelExecutionPolicySettings,
+} from "./settings/model-execution-policy.js";
 export {
     KEY_BINDING_COMMAND,
     findKeyBindingConflict,

@@ -125,6 +125,8 @@ async function invokeApplicationMethod(
             return services.settings.updateModelPreferences(args[0]);
         case ELECTRON_APPLICATION_METHOD.updateAppModel:
             return services.settings.updateAppModel(args[0]);
+        case ELECTRON_APPLICATION_METHOD.updateModelExecutionPolicy:
+            return services.settings.updateModelExecutionPolicy(args[0]);
         case ELECTRON_APPLICATION_METHOD.listArticles:
             return services.articles.listArticles();
         case ELECTRON_APPLICATION_METHOD.createArticle:

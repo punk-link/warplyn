@@ -164,6 +164,7 @@ export function createElectronApplicationClient(ipcRenderer: ElectronIpcRenderer
         refreshAiModels: () => invoke(ELECTRON_APPLICATION_METHOD.refreshAiModels),
         updateModelPreferences: (input) => invoke(ELECTRON_APPLICATION_METHOD.updateModelPreferences, input),
         updateAppModel: (input) => invoke(ELECTRON_APPLICATION_METHOD.updateAppModel, input),
+        updateModelExecutionPolicy: (input) => invoke(ELECTRON_APPLICATION_METHOD.updateModelExecutionPolicy, input),
         listArticles: () => invoke(ELECTRON_APPLICATION_METHOD.listArticles),
         listArticleSummaries: () => invoke(ELECTRON_APPLICATION_METHOD.listArticleSummaries),
         getArticle: (articleId) => invoke(ELECTRON_APPLICATION_METHOD.getArticle, articleId),

@@ -1,6 +1,6 @@
 import type { LanguageModel } from "ai";
 import { z } from "zod";
-import type { AssistantAuthorizedAction, TelemetryCaptureSource } from "@skladno/shared";
+import { defaultModelExecutionPolicy, type AssistantAuthorizedAction, type ModelExecutionPolicy, type TelemetryCaptureSource } from "@skladno/shared";
 
 import type { AssistantActionIntentVerifier } from "../../application/assistant/agent/assistant-action-intent-verifier.js";
 import { createAiSdkGenerationOptions, createProviderError, isAcceptedFinish } from "../model-execution/ai-sdk-provider.js";
@@ -18,6 +18,7 @@ export class AiSdkAssistantActionIntentVerifier implements AssistantActionIntent
         private readonly providerOptions: SupportingTextProviderOptions = undefined,
         private readonly telemetry?: TelemetryCaptureSource,
         private readonly instructionSource = new AssistantInstructionSource(),
+        private readonly executionPolicy: ModelExecutionPolicy = defaultModelExecutionPolicy,
     ) { }
 
 
@@ -44,9 +45,10 @@ export class AiSdkAssistantActionIntentVerifier implements AssistantActionIntent
         signal,
         system,
         prompt }: { stage: "action_intent_verification" | "replacement_verification"; signal: AbortSignal; system: string; prompt: string }): Promise<boolean> {
-        const options = createAiSdkGenerationOptions({ model: this.model, signal, providerOptions: this.providerOptions, stage, telemetry: this.telemetry });
+        const options = createAiSdkGenerationOptions({ model: this.model, signal, providerOptions: this.providerOptions, stage,
+            telemetry: this.telemetry, executionPolicy: this.executionPolicy, streaming: false });
         try {
-            const executor = new AiSdkStructuredModelExecutor(this.model, this.providerOptions, { stage, telemetry: this.telemetry });
+            const executor = new AiSdkStructuredModelExecutor(this.model, this.providerOptions, { stage, telemetry: this.telemetry }, this.executionPolicy);
             const result = await executor.generate({ signal, system, prompt, schema: resultSchema });
             return isAcceptedFinish(result.finishReason) && result.output?.authorized === true;
         } catch (error) {

@@ -3,7 +3,7 @@ import { createGoogle } from "@ai-sdk/google";
 import { createXai } from "@ai-sdk/xai";
 import type { LanguageModel, ToolSet } from "ai";
 import { AiSdkTextModelExecutor } from "../../model-execution/ai-sdk-text-model-executor.js";
-import { AI_PROVIDER, type AiProvider } from "@skladno/shared";
+import { AI_PROVIDER, defaultModelExecutionPolicy, type AiProvider, type ModelExecutionPolicy } from "@skladno/shared";
 
 import { MODEL_EXECUTION_ERROR } from "../../../application/model-execution/model-execution-errors.js";
 import { ModelExecutionError } from "../../../application/model-execution/model-execution-error.js";
@@ -16,11 +16,12 @@ export function createNativeFactCheckResearch(
     provider: AiProvider,
     apiKey: string,
     model: LanguageModel,
+    executionPolicy: ModelExecutionPolicy = defaultModelExecutionPolicy,
     instructionSource = new AssistantInstructionSource(),
 ): FactCheckProvider["researchClaims"] | undefined {
     if (provider === AI_PROVIDER.ANTHROPIC) {
         const tool = createAnthropic({ apiKey }).tools.webSearch_20250305({ maxUses: 3 });
-        const executor = new AiSdkTextModelExecutor(model, undefined, { tools: { web_search: tool } as ToolSet });
+        const executor = new AiSdkTextModelExecutor(model, undefined, { tools: { web_search: tool } as ToolSet }, executionPolicy);
         return (claims, instructions, signal) => researchClaims(claims, async (claim) => executor.generate({
             signal,
             system: instructions,
@@ -30,7 +31,7 @@ export function createNativeFactCheckResearch(
 
     if (provider === AI_PROVIDER.GOOGLE) {
         const tool = createGoogle({ apiKey }).tools.googleSearch({});
-        const executor = new AiSdkTextModelExecutor(model, undefined, { tools: { web_search: tool } as ToolSet });
+        const executor = new AiSdkTextModelExecutor(model, undefined, { tools: { web_search: tool } as ToolSet }, executionPolicy);
         return (claims, instructions, signal) => researchClaims(claims, async (claim) => executor.generate({
             signal,
             system: instructions,
@@ -40,7 +41,7 @@ export function createNativeFactCheckResearch(
 
     if (provider === AI_PROVIDER.XAI) {
         const tool = createXai({ apiKey }).tools.webSearch();
-        const executor = new AiSdkTextModelExecutor(model, undefined, { tools: { web_search: tool } as ToolSet });
+        const executor = new AiSdkTextModelExecutor(model, undefined, { tools: { web_search: tool } as ToolSet }, executionPolicy);
         return (claims, instructions, signal) => researchClaims(claims, async (claim) => executor.generate({
             signal,
             system: instructions,

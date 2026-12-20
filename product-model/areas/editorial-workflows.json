@@ -48,6 +48,7 @@
         "packages/server/src/application/assistant/agent",
         "packages/server/src/application/create-editorial-capability-streamer.ts",
         "packages/server/src/infrastructure/assistant/ai-sdk-assistant-agent.ts",
+        "packages/server/src/infrastructure/model-execution",
         "packages/server/src/infrastructure/editorial/engines/ai-sdk-editorial-engine.ts",
         "packages/server/src/infrastructure/assistant/ai-sdk-assistant.ts",
         "packages/server/src/infrastructure/assistant/ai-sdk-assistant-executor.ts",
@@ -67,10 +68,11 @@
         "packages/web/src/application/client.ts",
         "packages/electron/src/presentation/preload-bridge.ts",
         "packages/server/src/infrastructure/electron/electron-ipc-application-adapter.ts",
+        "packages/server/src/infrastructure/model-execution",
         "packages/server/src/application/assistant/assistant-service.ts",
         "packages/server/src/presentation/routes/assistant-route.ts"
       ],
-      "contract": "Message actions appear above the final metadata and timestamp. Assistant requests stream typed status, renderer-safe capability activity, and response events. Conversational output reveals completed Markdown blocks without rewriting earlier blocks; review artifacts transition directly from the temporary stream to a short result card with a distinct raised action to their owning Workspace View, and the current View stays unchanged until the Author follows that action. Completed messages identify a used Skill and expose its localized name through a native title. Streaming follows only when the Author is already near the latest output; scrolling away exposes a return-to-end control, while completion brings the outcome control into view unless focus remains in the Assistant. Failed and cancelled requests expose a Retry action that replays only the local persisted input; an unavailable AI connection also offers Application Settings. Incomplete streams do not modify an Article.",
+      "contract": "Message actions appear above the final metadata and timestamp. Assistant requests stream typed status, renderer-safe capability activity, and response events. Conversational output reveals completed Markdown blocks without rewriting earlier blocks; review artifacts transition directly from the temporary stream to a short result card with a distinct raised action to their owning Workspace View, and the current View stays unchanged until the Author follows that action. Completed messages identify a used Skill and expose its localized name through a native title. Streaming follows only when the Author is already near the latest output; scrolling away exposes a return-to-end control, while completion brings the outcome control into view unless focus remains in the Assistant. Failed and cancelled requests expose a Retry action that replays only the local persisted input; an unavailable AI connection also offers Application Settings. Incomplete streams do not modify an Article. A replay-safe provider call can retry once before output, while partial output, tool execution, continuations, stale targets and uncertain effects stop without replay.",
       "persistence": "Only valid completed request output becomes local message or review-artifact state. Requests have a service-enforced deadline, defaulting to two minutes and configurable in General Settings. Timeout records a failed request and closes outstanding capability executions, aborts provider work, discards late output, and exposes retry guidance without changing the Article. The deadline also covers replacement verification, edit-intent verification, and Revision descriptions; delivery of a committed completion cannot change its terminal status."
     },
     {
@@ -481,6 +483,23 @@
       "expected": ["A stable error can be shown and unfinished output is not persisted as valid work."],
       "forbidden": ["Modifying the Article with incomplete output."],
       "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.requests.test.ts" }
+    },
+    {
+      "id": "editorial-workflows.assistant-request-recovery",
+      "title": "Transient provider failures recover without replaying output or effects",
+      "capabilityIds": ["editorial-workflows.assistant-foundation", "editorial-workflows.assistant-panel-streaming"],
+      "preconditions": ["A model call is in progress."],
+      "event": "A transient network or throttling failure, first-token timeout, idle timeout, cancellation, or request deadline occurs.",
+      "expected": [
+        "SDK retries are disabled and application attempts have one owner. The selected connection policy sets additional retry attempts, including zero, and bounds Retry-After; retries remain jittered and require replay safety before output or effects.",
+        "Cancellation and the absolute request deadline stop backoff and required completion checks. An idle timeout after output stops the operation.",
+        "A recovered operation persists one complete result. Independent metadata saves remain responsive."
+      ],
+      "forbidden": [
+        "Replaying tool calls, saved continuations, partial output, unknown failures, stale targets, or ambiguous effects.",
+        "Duplicate Proposal writes or Article changes, or reversal of an already committed outcome."
+      ],
+      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.assistant-stability.test.ts" }
     },
     {
       "id": "editorial-workflows.proposal-operations-remain-separate",

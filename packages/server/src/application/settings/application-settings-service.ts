@@ -2,6 +2,8 @@ import {
     APPLICATION_ERROR, getAiModelPreferenceId, parseAiModelPreferenceId, type AiConnection,
     type AppModelPreference, type ApplicationSettingsSnapshot, type AvailableAiModel,
     type BackupPolicy, type GeneralSettings, type KeyBindingOverrides, type ModelPreferences, type TelemetryCaptureSource,
+    type ModelExecutionPolicySettings,
+    normalizeModelExecutionPolicySettings,
 } from "@skladno/shared";
 
 import { failure, success, type ApplicationResult } from "../errors/application-result.js";
@@ -16,6 +18,7 @@ import {
     prepareGeneralSettings, prepareKeyBindingOverrides, normalizeAiConnections,
     normalizeAppModel, normalizeBackupPolicy, normalizeGeneralSettings, normalizeModelPreferences, normalizeStoredKeyBindingOverrides,
 } from "./contracts/application-settings-normalizers.js";
+import { prepareModelExecutionPolicySettings } from "./contracts/model-execution-policy-normalizer.js";
 
 
 export class ApplicationSettingsService {
@@ -47,6 +50,7 @@ export class ApplicationSettingsService {
             connections: connections.connections,
             modelPreferences: preferences,
             ...(selectedAppModel ? { appModel: selectedAppModel } : {}),
+            modelExecutionPolicy: normalizeModelExecutionPolicySettings(this.settings.getSetting("application-model-execution-policy")?.value),
             backupPolicy: normalizeBackupPolicy(this.settings.getSetting("application-backup-policy")?.value),
             keyBindingOverrides: normalizeStoredKeyBindingOverrides(this.settings.getSetting("application-key-bindings")?.value),
         };
@@ -158,6 +162,18 @@ export class ApplicationSettingsService {
     }
 
 
+    updateModelExecutionPolicy(value: unknown): ModelExecutionPolicySettings {
+        const normalized = unwrapApplicationResult(prepareModelExecutionPolicySettings(value));
+        const connectionIds = new Set(normalizeAiConnections(this.settings.getSetting("application-ai-connections")?.value)
+            .connections.map((connection) => connection.id));
+        if (Object.keys(normalized.connectionOverrides).some((connectionId) => !connectionIds.has(connectionId)))
+            return unwrapApplicationResult(failure(APPLICATION_ERROR.INVALID_REQUEST));
+
+        this.settings.saveSetting("application-model-execution-policy", normalized);
+        return normalized;
+    }
+
+
     createAiConnection(value: { provider?: unknown; label?: unknown; environmentVariableName?: unknown }): AiConnection {
         return unwrapApplicationResult(this.connections.create(value));
     }
@@ -190,6 +206,14 @@ export class ApplicationSettingsService {
 
     deleteAiConnection(connectionId: string): void {
         unwrapApplicationResult(this.connections.delete(connectionId));
+        const policy = normalizeModelExecutionPolicySettings(
+            this.settings.getSetting("application-model-execution-policy")?.value);
+        if (!policy.connectionOverrides[connectionId])
+            return;
+
+        const connectionOverrides = { ...policy.connectionOverrides };
+        delete connectionOverrides[connectionId];
+        this.settings.saveSetting("application-model-execution-policy", { ...policy, connectionOverrides });
     }
 
 
