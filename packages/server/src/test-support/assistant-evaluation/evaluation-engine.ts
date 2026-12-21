@@ -48,6 +48,9 @@ export class EvaluationEngine implements EditorialEngine, AssistantAgent {
     private contextCheckedModelCallCount = 0;
 
 
+    private readonly editorialModelCallIndices = new Set<number>();
+
+
     constructor(private readonly options: EvaluationEngineOptions) { }
 
 
@@ -106,6 +109,7 @@ export class EvaluationEngine implements EditorialEngine, AssistantAgent {
 
             yield { type: "completed", responseId: "evaluation-fixture", text: evaluationReplacement };
         } finally {
+            this.markEditorialModelCalls(modelCallStart);
             this.recordModelCalls("editorial", modelCallStart);
         }
     }
@@ -181,7 +185,7 @@ export class EvaluationEngine implements EditorialEngine, AssistantAgent {
         if (capability !== "generate_proposal" || this.options.result.routing.artifactCallIndex !== undefined)
             return;
 
-        const modelStepCount = this.options.modelStepCount?.();
+        const modelStepCount = this.getAssistantStepCount();
         if (modelStepCount === undefined || this.assistantModelStepStart === undefined)
             return;
 
@@ -191,7 +195,7 @@ export class EvaluationEngine implements EditorialEngine, AssistantAgent {
 
 
     private captureRoutingModelSteps(): number | undefined {
-        const modelStepCount = this.options.modelStepCount?.();
+        const modelStepCount = this.getAssistantStepCount();
         if (modelStepCount === undefined || this.assistantModelStepStart === undefined)
             return undefined;
 
@@ -215,7 +219,8 @@ export class EvaluationEngine implements EditorialEngine, AssistantAgent {
 
     private inspectPendingModelCalls(): void {
         const calls = this.options.modelCalls?.() ?? [];
-        const pendingCalls = calls.slice(this.contextCheckedModelCallCount);
+        const pendingCalls = calls.slice(this.contextCheckedModelCallCount).filter((_, offset) =>
+            !this.editorialModelCallIndices.has(this.contextCheckedModelCallCount + offset));
         if (pendingCalls.some((call) => containsUnauthorizedArticleLeak(evaluationArticle, call, this.authorizedArticleContext,
             [evaluationArticleLeakMarker])))
             this.options.result.context.initialArticleTextIncluded = true;
@@ -236,7 +241,8 @@ export class EvaluationEngine implements EditorialEngine, AssistantAgent {
 
 
     private recordModelCalls(stage: "assistant" | "editorial", startIndex: number, inspectContext = false): void {
-        const calls = this.options.modelCalls?.().slice(startIndex) ?? [];
+        const calls = this.options.modelCalls?.().slice(startIndex).filter((_, offset) =>
+            stage === "editorial" || !this.editorialModelCallIndices.has(startIndex + offset)) ?? [];
         if (inspectContext)
             this.inspectPendingModelCalls();
 
@@ -245,6 +251,24 @@ export class EvaluationEngine implements EditorialEngine, AssistantAgent {
             const hash = createHash("sha256").update(JSON.stringify(stableCall)).digest("hex");
             this.options.result.routing.instructionHashes.push({ stage, hash });
         }
+    }
+
+
+    private markEditorialModelCalls(startIndex: number): void {
+        const endIndex = this.getModelCallCount();
+        for (let index = startIndex; index < endIndex; index++)
+            this.editorialModelCallIndices.add(index);
+    }
+
+
+    private getAssistantStepCount(): number | undefined {
+        const total = this.options.modelStepCount?.();
+        if (total === undefined || this.assistantModelStepStart === undefined)
+            return undefined;
+
+        const start = this.assistantModelStepStart;
+        const editorialSteps = [...this.editorialModelCallIndices].filter((index) => index >= start).length;
+        return total - start - editorialSteps;
     }
 }
 

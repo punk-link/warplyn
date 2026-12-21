@@ -1,8 +1,8 @@
 import type { EvaluationScenario } from "./evaluation-scenarios.js";
 
 
-export type EvaluationCheckDimension = "routing" | "context" | "completion" | "response";
-export type EvaluationResultMode = "offline-fixture" | "live-router" | "live-workflow" | "not-run";
+export type EvaluationCheckDimension = "routing" | "context" | "completion" | "response" | "writing";
+export type EvaluationResultMode = "offline-fixture" | "offline-integrated" | "live-router" | "live-workflow" | "not-run";
 
 
 export interface EvaluationCheck {

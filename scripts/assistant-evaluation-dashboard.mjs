@@ -89,9 +89,11 @@ export function renderEvaluationDashboard(report, options = {}) {
     const passed = report.results.filter((result) => verdict(result) === "pass").length;
     const failed = report.results.filter((result) => verdict(result) === "fail").length;
     const skipped = report.results.length - passed - failed;
+    const writingResults = report.editorialResults ?? [];
+    const integratedResults = report.integratedResults ?? [];
     const selected = report.config.scenarios ?? [...new Set(report.results.map((result) => result.id))];
     const repeatability = routeRepeatability(report.results);
-    const editorialStatus = offline ? "Not evaluated" : "Awaiting Author review";
+    const humanReviewStatus = offline ? "Not reviewed" : "Awaiting Author review";
     const viewer = offline ? "promptfoo-offline.html" : targeted ? "promptfoo-targeted.html" : "promptfoo.html";
     const spend = money(report.usage.estimatedDollars);
     return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
@@ -114,7 +116,9 @@ ${metric("Estimated spend", spend, offline ? "No provider calls in this fixture 
 <section class="metrics" aria-label="Independent quality measures">
 ${metric("Routing checks", dimensionLabel(report.results, "routing"), "expected capability, discovery, and handoff checks")}
 ${metric("Route repeatability", repeatability.total ? `${repeatability.stable}/${repeatability.total}` : "Not measured", "same route on repeated runs")}
-${metric("Editorial quality", editorialStatus, "not included in routing correctness")}</section>
+${metric("Writing checks", dimensionLabel(writingResults, "writing"), "direct Editorial objective checks")}
+${metric("Integrated outcomes", sampleTotals(integratedResults), "Assistant to Editorial production path")}
+${metric("Meaning and voice", humanReviewStatus, "separate human rubrics")}</section>
 <div class="overview"><section class="panel"><h2>Coverage by category</h2>
 <table><thead><tr><th>Category</th><th>Passed</th><th>Failed</th><th>Samples</th></tr></thead><tbody>${rows}</tbody></table>
 <p class="muted">Sample results, not a general accuracy score.</p></section>
@@ -132,8 +136,62 @@ ${metric("Editorial quality", editorialStatus, "not included in routing correctn
     : "No release-impact report available. Core, browser and desktop gates are not established by this report.")}</pre></section>
 <div class="section-heading"><h2>Scenarios <span class="muted">/ ${report.results.length} samples</span></h2>
 <label class="filter"><input type="checkbox" id="failures">Show failures and skipped cases only</label></div>${cases}
+${renderEvaluationSuite(
+    "Direct Editorial writing",
+    "Fixed synthetic Skill guidance; no Assistant agent calls. Checks cover source, numbers, links, Markdown, and selection scope.",
+    writingResults,
+)}
+${renderEvaluationSuite(
+    "Integrated Assistant and Editorial",
+    "Production Assistant routing, Editorial execution, and isolated artifact completion.",
+    integratedResults,
+)}
+${renderHumanEditorialRubrics(report.editorialHumanRubrics)}
 <footer>Read-only local report. No model calls, scripts, uploads or rerun actions. Human prose-quality and visual reviews remain separate.</footer>
 </main></body></html>`;
+}
+
+
+function sampleTotals(results) {
+    if (!results.length)
+        return "Not measured";
+
+    return `${results.filter((result) => verdict(result) === "pass").length}/${results.length}`;
+}
+
+
+function renderEvaluationSuite(title, description, results) {
+    const entries = results.map((result, index) => {
+        const status = verdict(result);
+        const sample = result.sample ?? index + 1;
+        return `<details data-status="${status}"><summary><span class="case-title">${escape(result.id)} / sample ${sample}: ${status}</span>` +
+            `<span class="badge ${status}">${status}</span></summary><div class="case-body">` +
+            `<p class="case-meta">${escape(result.mode)}; ${escape(result.latencyMs ?? "unknown")} ms.</p>` +
+            `<ul class="checks">${result.checks.map((check) => `<li class="${check.pass ? "" : "failed"}">` +
+                `${check.pass ? "PASS" : "FAIL"} (${escape(check.dimension ?? "general")}): ${escape(check.name)}</li>`).join("")}</ul>` +
+            (result.text ? `<section class="reply"><h3>Generated text</h3><pre class="prose">${escape(result.text)}</pre></section>` : "") +
+            renderSuiteUsage(result) +
+            "</div></details>";
+    }).join("");
+    return `<section class="panel evaluation-suite"><h2>${escape(title)} <span class="muted">/ ${results.length} samples</span></h2>` +
+        `<p class="muted">${escape(description)}</p>${entries || "<p class=\"muted\">No samples in this report.</p>"}</section>`;
+}
+
+
+function renderSuiteUsage(result) {
+    const usage = JSON.stringify(result.usage ?? { tokens: "unknown", cost: "unknown" }, null, 2);
+    return `<section class="technical"><h3>Usage</h3><pre>${escape(usage)}</pre></section>`;
+}
+
+
+function renderHumanEditorialRubrics(rubrics) {
+    if (!rubrics)
+        return "";
+
+    const rubric = (name, value) => `<section><h3>${escape(name)} / not reviewed</h3><ul>` +
+        `${value.criteria.map((criterion) => `<li>${escape(criterion)}</li>`).join("")}</ul></section>`;
+    return "<section class=\"panel\"><h2>Human Editorial rubrics</h2><p class=\"muted\">Objective fixture checks do not score meaning or voice.</p>" +
+        `<div class="comparison">${rubric("Meaning", rubrics.meaning)}${rubric("Voice", rubrics.voice)}</div></section>`;
 }
 
 
