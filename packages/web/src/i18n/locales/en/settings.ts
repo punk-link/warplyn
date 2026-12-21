@@ -29,10 +29,10 @@ export const settingsMessages = {
     "settings.appearanceHint": "Choose the appearance Warplyn uses. System follows your device preference and updates while Warplyn is open.",
     "settings.applyAppearance": "Apply now",
     "settings.assistantBehavior": "Editing and requests",
-    "settings.assistantRequestTimeout": "Request time limit",
+    "settings.assistantRequestTimeout": "AI request time limit",
     "settings.assistantRequestTimeoutHint": (
-        "Stop Assistant requests after this time. Applies to new requests, including retries. Your Article stays unchan" +
-        "ged if a request times out."
+        "Stop Assistant and direct writing requests after this time, including retries and required checks. Your Article " +
+        "stays unchanged if a request times out."
     ),
     "settings.assistantSendMode": "Send with",
     "settings.assistantSendModeHint": "Choose whether Enter sends the request or adds a new line.",

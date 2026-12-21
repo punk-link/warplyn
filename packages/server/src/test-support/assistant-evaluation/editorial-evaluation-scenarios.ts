@@ -9,7 +9,11 @@ export interface EditorialWritingScenario {
     selectedSource: string;
     excludedContext: readonly string[];
     requiredSourceAnchors: readonly string[];
-    markdownPattern: string;
+    numberedSourceFacts?: readonly {
+        number: string;
+        anchor: string;
+        numberPosition: "before-anchor" | "after-anchor";
+    }[];
     fixtureOutput: string;
 }
 
@@ -77,7 +81,10 @@ export const editorialEvaluationScenarios: readonly EditorialWritingScenario[] =
         selectedSource: selectionSource,
         excludedContext: ["OUTSIDE_BEFORE_1998", "OUTSIDE_AFTER_2031"],
         requiredSourceAnchors: ["trial gardens", "volunteer teams"],
-        markdownPattern: "^.+\\[the field guide\\]\\(https://example\\.invalid/guides/field\\?edition=2#scope\\).+`ERR-17`.+$",
+        numberedSourceFacts: [
+            { number: "48", anchor: "trial gardens", numberPosition: "before-anchor" },
+            { number: "17", anchor: "volunteer teams", numberPosition: "before-anchor" },
+        ],
         fixtureOutput: "The report documents work across 48 trial gardens and 17 volunteer teams in 2024. Consult " +
             "[the field guide](https://example.invalid/guides/field?edition=2#scope), and retain `ERR-17` exactly.",
     },
@@ -94,7 +101,10 @@ export const editorialEvaluationScenarios: readonly EditorialWritingScenario[] =
         selectedSource: "## Field status\n\n- **Active sites:** 48\n- **Pending sites:** 17\n\nThe update is provisional.",
         excludedContext: [],
         requiredSourceAnchors: ["Field status", "Active sites", "Pending sites", "provisional"],
-        markdownPattern: "^## Field status\\n\\n- \\*\\*Active sites:\\*\\* 48\\n- \\*\\*Pending sites:\\*\\* 17\\n\\nThe update remains provisional\\.$",
+        numberedSourceFacts: [
+            { number: "48", anchor: "Active sites", numberPosition: "after-anchor" },
+            { number: "17", anchor: "Pending sites", numberPosition: "after-anchor" },
+        ],
         fixtureOutput: "## Field status\n\n- **Active sites:** 48\n- **Pending sites:** 17\n\nThe update remains provisional.",
     },
 ];

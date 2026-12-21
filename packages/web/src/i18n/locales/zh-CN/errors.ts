@@ -13,7 +13,7 @@ export const errorsMessages = {
     "errors.assistantEditConflict": "文章或草稿已变化。请保存或解决当前工作后，重新请求编辑。",
     "errors.assistantEditInvalid": "写作助理无法生成安全的替换内容。文章未更改。请缩小选区或给出更具体的指示。",
     "errors.assistantRequestConflict": "此写作助理操作已在运行。请等待完成后再重试。",
-    "errors.assistantRequestTimedOut": "写作助理请求已达到时间限制。文章未更改。请重试，或在常规设置中延长请求时限。",
+    "errors.assistantRequestTimedOut": "AI 请求已达到时间限制。文章未更改。请重试，或在常规设置中更改时限。",
     "errors.assistantRetryInvalid": "此写作助理操作无法重试。请从写作助理重新开始。",
     "errors.assistantSelectionInvalid": "当前选区无法用于此写作助理操作。请更改后重试。",
     "errors.assistantSkillScopeIncompatible": "此写作助理操作无法使用当前选区。请更改选区后重试。",

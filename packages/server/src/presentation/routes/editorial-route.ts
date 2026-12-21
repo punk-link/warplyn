@@ -8,6 +8,10 @@ import { EDITORIAL_ENGINE_EVENT } from "../../application/editorial/engine/edito
 import { mapEditorialFailure } from "../../application/editorial/editorial-failure-mapping.js";
 import { isEditorialOperation } from "../../application/editorial/workflow-prompt.js";
 import { parseObject, readJson, parseString } from "../transport/json.js";
+import type { ApplicationSettingsService } from "../../application/settings/application-settings-service.js";
+import type { EditorialEngineEvent } from "../../application/editorial/engine/editorial-engine-event.js";
+import { getRequestTimeoutMs } from "../../application/request-timeout.js";
+import { streamWithRequestDeadline } from "../../application/requests/stream-with-request-deadline.js";
 
 
 function createEditorialErrorEvent(requestId: string, code: Extract<EditorialEvent, { type: "error" }>["code"], errorCode: ApplicationErrorCode, retryable: boolean): EditorialEvent {
@@ -85,9 +89,11 @@ function rejectMissingTargetLanguage(response: ServerResponse, request: Editoria
 }
 
 
-async function streamEditorialEvents(response: ServerResponse, editorial: EditorialService, request: EditorialServiceRequest, controller: AbortController): Promise<void> {
+async function streamEditorialEvents(response: ServerResponse, editorial: EditorialService, request: EditorialServiceRequest,
+    controller: AbortController, timeoutMs: number | undefined): Promise<void> {
     try {
-        const completed = await writeEditorialStream(response, editorial, request, controller.signal);
+        const editorialStream = streamWithRequestDeadline((signal) => editorial.stream(request, signal), controller.signal, timeoutMs);
+        const completed = await writeEditorialStream(response, editorialStream, request);
 
         if (!completed && !controller.signal.aborted) {
             const editorialError = createEditorialErrorEvent(request.requestId, EDITORIAL_ERROR_CATEGORY.MALFORMED_STREAM, APPLICATION_ERROR.EDITORIAL_STREAM_INCOMPLETE, true);
@@ -102,9 +108,11 @@ async function streamEditorialEvents(response: ServerResponse, editorial: Editor
 }
 
 
-async function writeEditorialStream(response: ServerResponse, editorial: EditorialService, request: EditorialServiceRequest, signal: AbortSignal): Promise<boolean> {
+async function writeEditorialStream(response: ServerResponse,
+    stream: AsyncIterable<Exclude<EditorialEngineEvent, { type: typeof EDITORIAL_ENGINE_EVENT.FACT_CHECK_PROGRESS }>>,
+    request: EditorialServiceRequest): Promise<boolean> {
     let completed = false;
-    for await (const event of editorial.stream(request, signal)) {
+    for await (const event of stream) {
         if (event.type === EDITORIAL_ENGINE_EVENT.COMPLETED)
             completed = true;
         else if (request.editorial.operation === EDITORIAL_OPERATION.STYLE_REVIEW && event.type === EDITORIAL_ENGINE_EVENT.TEXT_DELTA)
@@ -117,13 +125,15 @@ async function writeEditorialStream(response: ServerResponse, editorial: Editori
 }
 
 
-export async function handleEditorialRoute(request: IncomingMessage, response: ServerResponse, articleId: string, editorial: EditorialService): Promise<void> {
+export async function handleEditorialRoute(request: IncomingMessage, response: ServerResponse, articleId: string, editorial: EditorialService,
+    settings: ApplicationSettingsService): Promise<void> {
     const editorialRequest = await readEditorialRequest(request, articleId);
+    const timeoutMs = getRequestTimeoutMs((await settings.getSnapshot()).general.assistantRequestTimeoutMinutes);
 
     const controller = openEditorialStream(request, response);
     if (rejectUnsupportedOperation(response, editorialRequest) || rejectMissingTargetLanguage(response, editorialRequest))
         return;
 
-    await streamEditorialEvents(response, editorial, editorialRequest, controller);
+    await streamEditorialEvents(response, editorial, editorialRequest, controller, timeoutMs);
     response.end();
 }

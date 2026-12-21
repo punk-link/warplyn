@@ -17,8 +17,8 @@ export const errorsMessages = {
     ),
     "errors.assistantRequestConflict": "Cette action de l’assistant est déjà en cours. Attendez sa fin avant de réessayer.",
     "errors.assistantRequestTimedOut": (
-        "Cette demande à l’assistant a atteint sa durée maximale. Votre article n’a pas été modifié. Réessaye" +
-        "z ou augmentez la durée maximale dans les paramètres généraux."
+        "Cette demande d’IA a atteint sa durée maximale. Votre article n’a pas été modifié. Réessayez ou modifiez la " +
+        "limite dans les paramètres généraux."
     ),
     "errors.assistantRetryInvalid": "Cette action de l’assistant ne peut pas être relancée. Démarrez-la de nouveau depuis l’assistant.",
     "errors.assistantSelectionInvalid": "Cette sélection ne convient pas à cette action de l’assistant. Modifiez-la et réessayez.",

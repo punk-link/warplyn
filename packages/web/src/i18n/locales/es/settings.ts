@@ -36,10 +36,10 @@ export const settingsMessages = {
     ),
     "settings.applyAppearance": "Aplicar ahora",
     "settings.assistantBehavior": "Edición y solicitudes",
-    "settings.assistantRequestTimeout": "Tiempo límite de las solicitudes",
+    "settings.assistantRequestTimeout": "Tiempo límite de las solicitudes de IA",
     "settings.assistantRequestTimeoutHint": (
-        "Detiene las solicitudes del asistente tras este tiempo. Se aplica a las nuevas solicitudes, incluido" +
-        "s los reintentos. El artículo no cambia si se agota el tiempo."
+        "Detiene las solicitudes del asistente y las operaciones de escritura directas tras este tiempo, incluidos los " +
+        "reintentos y las comprobaciones necesarias. El artículo no cambia si se agota el tiempo."
     ),
     "settings.assistantSendMode": "Enviar con",
     "settings.assistantSendModeHint": "Elige si Intro envía la solicitud o añade una línea.",

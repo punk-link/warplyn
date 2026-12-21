@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { APPLICATION_ERROR, type AssistantEvent } from "@skladno/shared";
+import { APPLICATION_ERROR, HTTP_METHOD, type AssistantEvent } from "@skladno/shared";
 
 import type { EditorialEngine as GenerationEngine } from "../application/editorial/engine/editorial-engine.js";
 import type { AssistantAgent } from "../application/assistant/agent/assistant-agent.js";
+import { EDITORIAL_ENGINE_EVENT } from "../application/editorial/engine/editorial-engine-events.js";
 
 type EditorialEngine = GenerationEngine & AssistantAgent;
 import { withService } from "./editorial-integration.test-utils.js";
@@ -77,6 +78,73 @@ for (const minutes of [undefined, 3]) {
         });
     });
 }
+
+
+// Product scenario: editorial-workflows.standalone-editorial-request-timeout
+test("standalone Editorial deadline bounds slow continuous output and discards late completion", async (context) => {
+    let releaseLateResult: () => void = () => undefined;
+    let started: () => void = () => undefined;
+    let providerSignal: AbortSignal | undefined;
+    const lateResult = new Promise<void>((resolve) => {
+        releaseLateResult = resolve;
+    });
+    const entered = new Promise<void>((resolve) => {
+        started = resolve;
+    });
+    const engine: EditorialEngine = {
+        async *stream(_request, signal) {
+            providerSignal = signal;
+            started();
+            for (let index = 0; index < 3; index++) {
+                yield { type: EDITORIAL_ENGINE_EVENT.TEXT_DELTA, delta: "A slow update." };
+                if (index < 2)
+                    await new Promise<void>((resolve) => setTimeout(resolve, 20_000));
+            }
+
+            await lateResult;
+            yield { type: EDITORIAL_ENGINE_EVENT.COMPLETED, responseId: "late", text: "A completed Proposal." };
+        },
+        async *streamConversation() {
+            yield* [];
+        },
+        async *streamAssistant() {
+            yield* [];
+        },
+    };
+
+    await withService(engine, async (baseUrl, persistence, services) => {
+        persistence.settings.saveSetting("application-general", { assistantRequestTimeoutMinutes: 1 });
+        const article = services.articles.createArticle({ title: "Draft", content: "Original Article text." });
+        context.mock.timers.enable({ apis: ["setTimeout"] });
+        const responsePromise = fetch(`${baseUrl}/api/articles/${article.id}/editorial`, {
+            method: HTTP_METHOD.POST,
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ requestId: "standalone-editorial-deadline", operation: "flow_revision", authorContext: "Tighten the prose." }),
+        });
+        await entered;
+        const response = await responsePromise;
+        const responseBody = response.text();
+
+        context.mock.timers.tick(20_000);
+        await new Promise<void>((resolve) => setImmediate(resolve));
+        context.mock.timers.tick(20_000);
+        await new Promise<void>((resolve) => setImmediate(resolve));
+        const independent = services.articles.createArticle({ title: "Independent save", content: "This save remains responsive." });
+        assert.equal(independent.currentRevision.content, "This save remains responsive.");
+        context.mock.timers.tick(20_000);
+
+        const body = await responseBody;
+        assert.equal(providerSignal?.aborted, true);
+        assert.ok(body.includes(APPLICATION_ERROR.ASSISTANT_REQUEST_TIMED_OUT), body);
+        assert.equal(body.includes('"type":"completed"'), false);
+        releaseLateResult();
+        await new Promise<void>((resolve) => setImmediate(resolve));
+
+        assert.deepEqual(persistence.editorialArtifacts.listEditorialArtifacts(article.id), []);
+        assert.equal(services.articles.getArticle(article.id)?.currentRevision.content, "Original Article text.");
+        context.mock.timers.reset();
+    });
+});
 
 
 // Product scenario: editorial-workflows.assistant-request-timeout

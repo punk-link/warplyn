@@ -33,10 +33,10 @@ export const settingsMessages = {
     "settings.appearanceHint": "Wybierz wygląd Warplyn. Systemowy podąża za preferencją urządzenia i aktualizuje się, gdy Warplyn jest otwarty.",
     "settings.applyAppearance": "Zastosuj teraz",
     "settings.assistantBehavior": "Edycja i żądania",
-    "settings.assistantRequestTimeout": "Limit czasu żądania",
+    "settings.assistantRequestTimeout": "Limit czasu żądań AI",
     "settings.assistantRequestTimeoutHint": (
-        "Zatrzymuje żądania asystenta po tym czasie. Dotyczy nowych żądań, także ponowień. Artykuł pozostaje bez zmian " +
-        "po upływie limitu."
+        "Zatrzymuje żądania asystenta i bezpośrednie operacje pisania po tym czasie, także ponowienia i wymagane kont" +
+        "role. Artykuł pozostaje bez zmian po upływie limitu."
     ),
     "settings.assistantSendMode": "Wysyłaj za pomocą",
     "settings.assistantSendModeHint": "Wybierz, czy Enter wysyła żądanie, czy dodaje nowy wiersz.",

@@ -5,8 +5,11 @@ import {
 
 import type { ApplicationServices } from "../../application/application-services.js";
 import { getAssistantRequestErrorCode } from "../../application/assistant/requests/assistant-request-error-code.js";
+import { getRequestTimeoutMs } from "../../application/request-timeout.js";
+import { streamWithRequestDeadline } from "../../application/requests/stream-with-request-deadline.js";
 import type { EditorialService } from "../../application/editorial/editorial-service.js";
 import type { EditorialServiceRequest } from "../../application/editorial/editorial-request.js";
+import type { EditorialEngineEvent } from "../../application/editorial/engine/editorial-engine-event.js";
 import { EDITORIAL_ENGINE_EVENT } from "../../application/editorial/engine/editorial-engine-events.js";
 import { mapEditorialFailure } from "../../application/editorial/editorial-failure-mapping.js";
 import { isEditorialOperation } from "../../application/editorial/workflow-prompt.js";
@@ -162,6 +165,7 @@ function reportEditorialStreamFailure(event: ElectronIpcMainEvent, request: Edit
 async function streamEditorial(
     event: ElectronIpcMainEvent,
     request: EditorialStreamRequest,
+    services: ApplicationServices,
     editorial: EditorialService,
     controller: AbortController,
 ): Promise<void> {
@@ -184,7 +188,9 @@ async function streamEditorial(
         ...(input.correctionSelection ? { factChecking: { correctionSelection: input.correctionSelection } } : {}),
     };
     try {
-        const completed = await relayEditorialStream(event, request.streamId, serviceRequest, editorial, controller.signal);
+        const timeoutMs = getRequestTimeoutMs((await services.settings.getSnapshot()).general.assistantRequestTimeoutMinutes);
+        const stream = streamWithRequestDeadline((signal) => editorial.stream(serviceRequest, signal), controller.signal, timeoutMs);
+        const completed = await relayEditorialStream(event, request.streamId, serviceRequest, stream);
         reportIncompleteEditorialStream(event, request, completed, controller.signal);
     } catch (error) {
         reportEditorialStreamFailure(event, request, controller.signal, error);
@@ -192,9 +198,10 @@ async function streamEditorial(
 }
 
 
-async function relayEditorialStream(event: ElectronIpcMainEvent, streamId: string, request: EditorialServiceRequest, editorial: EditorialService, signal: AbortSignal): Promise<boolean> {
+async function relayEditorialStream(event: ElectronIpcMainEvent, streamId: string, request: EditorialServiceRequest,
+    stream: AsyncIterable<Exclude<EditorialEngineEvent, { type: typeof EDITORIAL_ENGINE_EVENT.FACT_CHECK_PROGRESS }>>): Promise<boolean> {
     let completed = false;
-    for await (const item of editorial.stream(request, signal)) {
+    for await (const item of stream) {
         if (item.type === EDITORIAL_ENGINE_EVENT.COMPLETED)
             completed = true;
         else if (request.editorial.operation === EDITORIAL_OPERATION.STYLE_REVIEW && item.type === EDITORIAL_ENGINE_EVENT.TEXT_DELTA)
@@ -218,7 +225,10 @@ export function registerElectronStreamAdapters(ipcMain: ElectronIpcMain, service
 
         const controller = new AbortController();
         controllers.set(payload.streamId, controller);
-        void (payload.kind === "assistant" ? streamAssistant(event, payload, services, controller) : streamEditorial(event, payload, editorial, controller))
+        const stream = payload.kind === "assistant"
+            ? streamAssistant(event, payload, services, controller)
+            : streamEditorial(event, payload, services, editorial, controller);
+        void stream
             .finally(() => controllers.delete(payload.streamId));
     });
 }

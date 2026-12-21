@@ -3,11 +3,12 @@ import { APPLICATION_ERROR, ASSISTANT_EVENT, HTTP_STATUS, type AssistantEvent } 
 import { ApplicationServiceError } from "../../errors/application-service-error.js";
 import { normalizeGeneralSettings } from "../../settings/contracts/application-settings-normalizers.js";
 import type { SettingsStore } from "../../settings/settings-store.js";
+import { getRequestTimeoutMs } from "../../request-timeout.js";
 
 
 export function getAssistantRequestTimeoutMs(settings: SettingsStore): number | undefined {
     const timeout = normalizeGeneralSettings(settings.getSetting("application-general")?.value).assistantRequestTimeoutMinutes;
-    return timeout === "unlimited" ? undefined : timeout * 60000;
+    return getRequestTimeoutMs(timeout);
 }
 
 

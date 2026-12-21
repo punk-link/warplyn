@@ -5,9 +5,9 @@ import type { ApplicationServices } from "../application/application-services.js
 import { ArticleDraftConflictError } from "../application/articles/article-draft-conflict-error.js";
 import { ArticleRevisionConflictError } from "../application/articles/article-revision-conflict-error.js";
 import type { EditorialService } from "../application/editorial/editorial-service.js";
-import type { ServerConfig } from "../infrastructure/configuration/config.js";
-import type { LocalDiagnostics } from "../infrastructure/diagnostics/local-diagnostics.js";
-import type { BackupBundleTransferService } from "../infrastructure/persistence/backup-bundle-transfer-service.js";
+import type { BackupBundleTransfers } from "../contracts/backup-bundle-transfers.js";
+import type { DiagnosticsWriter } from "../contracts/diagnostics-writer.js";
+import type { ServerConfig } from "../contracts/server-config.js";
 import { ApplicationServiceError } from "./errors/application-error.js";
 import { createPresentationRouter } from "./routes/create-presentation-router.js";
 import { writeJson } from "./transport/json.js";
@@ -50,7 +50,7 @@ function getRequestErrorStatus(error: unknown): number {
 }
 
 
-function writeRequestError(error: unknown, request: IncomingMessage, response: ServerResponse, diagnostics?: LocalDiagnostics): void {
+function writeRequestError(error: unknown, request: IncomingMessage, response: ServerResponse, diagnostics?: DiagnosticsWriter): void {
     diagnostics?.write("request.failed", {
         method: request.method ?? "unknown",
         status: getRequestErrorStatus(error),
@@ -80,9 +80,9 @@ function writeRequestError(error: unknown, request: IncomingMessage, response: S
 
 
 export function createLocalService(
-    config: ServerConfig, editorial: EditorialService, services: ApplicationServices, diagnostics?: LocalDiagnostics,
+    config: ServerConfig, editorial: EditorialService, services: ApplicationServices, diagnostics?: DiagnosticsWriter,
     current = () => ({ editorial, services }), restoreBackup?: (snapshot: Uint8Array) => Promise<void>,
-    backupTransfers?: BackupBundleTransferService,
+    backupTransfers?: BackupBundleTransfers,
 ) {
     return createServer(async (request, response) => {
         if (!isPermittedOrigin(request, config)) {

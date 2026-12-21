@@ -12,6 +12,7 @@ export interface EditorialWritingResult {
     selectedScope: boolean;
     assistantModelCalls: number;
     editorialModelCalls: number;
+    modelInputHash: string;
     skillVersion: string;
     skillHash: string;
     latencyMs: number;

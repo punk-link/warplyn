@@ -29,8 +29,8 @@ export const errorsMessages = {
     ),
     "errors.assistantRequestConflict": "Diese Assistentenaktion läuft bereits. Warten Sie auf ihren Abschluss, bevor Sie es erneut versuchen.",
     "errors.assistantRequestTimedOut": (
-        "Diese Anfrage an den Assistenten hat ihr Zeitlimit erreicht. Ihr Artikel wurde nicht geändert. Versu" +
-        "chen Sie es erneut oder erhöhen Sie das Zeitlimit in den allgemeinen Einstellungen."
+        "Diese KI-Anfrage hat ihr Zeitlimit erreicht. Ihr Artikel wurde nicht geändert. Versuchen Sie es erneut oder ä" +
+        "ndern Sie das Zeitlimit in den allgemeinen Einstellungen."
     ),
     "errors.assistantRetryInvalid": "Diese Assistentenaktion kann nicht erneut versucht werden. Starten Sie sie im Assistenten neu.",
     "errors.assistantSelectionInvalid": (

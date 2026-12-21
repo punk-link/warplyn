@@ -5,7 +5,7 @@ import { AssistantService, type PreparedAssistantRequest } from "../../applicati
 import { getAssistantRequestErrorCode } from "../../application/assistant/requests/assistant-request-error-code.js";
 import type { AssistantSkillCatalog } from "../../application/skills/assistant-skill-catalog.js";
 import { ApplicationServiceError } from "../errors/application-error.js";
-import type { LocalDiagnostics } from "../../infrastructure/diagnostics/local-diagnostics.js";
+import type { DiagnosticsWriter } from "../../contracts/diagnostics-writer.js";
 import { parseObject, parseString, readJson, writeJson } from "../transport/json.js";
 
 
@@ -98,7 +98,10 @@ function createAssistantResponseStream(response: ServerResponse): AbortControlle
 }
 
 
-async function streamAssistantRequest(request: PreparedAssistantRequest, incomingRequest: IncomingMessage, response: ServerResponse, assistant: AssistantService, diagnostics?: LocalDiagnostics): Promise<void> {
+async function streamAssistantRequest(
+    request: PreparedAssistantRequest, incomingRequest: IncomingMessage, response: ServerResponse,
+    assistant: AssistantService, diagnostics?: DiagnosticsWriter,
+): Promise<void> {
     const controller = createAssistantResponseStream(response);
     incomingRequest.once("aborted", () => controller.abort());
     response.once("close", () => controller.abort());
@@ -171,7 +174,10 @@ export async function restoreAssistantCheckpointRoute(request: IncomingMessage, 
 }
 
 
-export async function createAssistantRequestRoute(request: IncomingMessage, response: ServerResponse, articleId: string, assistant: AssistantService, diagnostics?: LocalDiagnostics): Promise<void> {
+export async function createAssistantRequestRoute(
+    request: IncomingMessage, response: ServerResponse, articleId: string, assistant: AssistantService,
+    diagnostics?: DiagnosticsWriter,
+): Promise<void> {
     const input = readAssistantRequest(parseObject(await readJson(request)));
     const prepared = assistant.prepare({ ...input, articleId });
     await streamAssistantRequest(prepared, request, response, assistant, diagnostics);

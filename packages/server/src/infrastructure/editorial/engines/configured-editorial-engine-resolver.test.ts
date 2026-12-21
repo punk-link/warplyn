@@ -3,7 +3,7 @@ import test from "node:test";
 import { defaultModelExecutionPolicy, getAiModelPreferenceId } from "@skladno/shared";
 
 import { ConfiguredModelResolver, resolveAppModelConfiguration } from "../../composition/configured-model-resolver.js";
-import type { ServerConfig } from "../../configuration/config.js";
+import type { ServerConfig } from "../../../contracts/server-config.js";
 
 
 test("app work prefers its dedicated model and otherwise falls back to the default", () => {

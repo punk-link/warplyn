@@ -16,8 +16,8 @@ export const errorsMessages = {
     ),
     "errors.assistantRequestConflict": "That Assistant action is already running. Wait for it to finish before trying again.",
     "errors.assistantRequestTimedOut": (
-        "This Assistant request reached its time limit. Your Article was not changed. Retry or increase the request tim" +
-        "e limit in General Settings."
+        "This AI request reached its time limit. Your Article was not changed. Retry or change the limit in General Set" +
+        "tings."
     ),
     "errors.assistantRetryInvalid": "That Assistant action can't be retried. Start it again from the Assistant.",
     "errors.assistantSelectionInvalid": "That selection can't be used for this Assistant action. Change it and try again.",

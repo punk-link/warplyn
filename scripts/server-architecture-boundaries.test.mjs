@@ -128,6 +128,60 @@ test("allowed dependencies include shared contracts, ports, presentation and pub
 });
 
 
+test("neutral server contracts keep presentation clear of infrastructure without exceptions", async () => {
+    const contractFiles = {
+        "packages/server/src/contracts/server-config.ts": "export interface ServerConfig {}\n",
+        "packages/server/src/contracts/diagnostics-writer.ts": "export interface DiagnosticsWriter {}\n",
+        "packages/server/src/contracts/backup-bundle-transfers.ts": "export interface BackupBundleTransfers {}\n",
+        "packages/server/src/infrastructure/configuration/config.ts": [
+            'import type { ServerConfig } from "../../contracts/server-config.js";',
+            "export function loadConfig(): ServerConfig { return {}; }",
+        ].join("\n"),
+        "packages/server/src/infrastructure/diagnostics/local-diagnostics.ts": [
+            'import type { DiagnosticsWriter } from "../../contracts/diagnostics-writer.js";',
+            "export function createDiagnostics(): DiagnosticsWriter { return {}; }",
+        ].join("\n"),
+        "packages/server/src/infrastructure/persistence/backup-transfers.ts": [
+            'import type { BackupBundleTransfers } from "../../contracts/backup-bundle-transfers.js";',
+            "export class BackupTransfers implements BackupBundleTransfers {}",
+        ].join("\n"),
+        "packages/server/src/presentation/server.ts": [
+            'import type { ServerConfig } from "../contracts/server-config.js";',
+            'import type { DiagnosticsWriter } from "../contracts/diagnostics-writer.js";',
+            'import type { BackupBundleTransfers } from "../contracts/backup-bundle-transfers.js";',
+            "export type ServerDependencies = [ServerConfig, DiagnosticsWriter, BackupBundleTransfers];",
+        ].join("\n"),
+        "packages/server/src/presentation/routes/backup-route.ts": [
+            'import type { BackupBundleTransfers } from "../../contracts/backup-bundle-transfers.js";',
+            "export type RouteTransfers = BackupBundleTransfers;",
+        ].join("\n"),
+        "packages/server/src/index.ts": [
+            'import { loadConfig } from "./infrastructure/configuration/config.js";',
+            'import { createDiagnostics } from "./infrastructure/diagnostics/local-diagnostics.js";',
+            'import { BackupTransfers } from "./infrastructure/persistence/backup-transfers.js";',
+            'import type { ServerDependencies } from "./presentation/server.js";',
+            "export const compose = (): ServerDependencies => [loadConfig(), createDiagnostics(), new BackupTransfers()];",
+        ].join("\n"),
+    };
+
+    const accepted = await checkFixture(contractFiles);
+    assert.deepEqual(accepted.errors, []);
+    assert.equal(accepted.exceptionCount, 0);
+    assert.equal(accepted.violationCount, 0);
+
+    const rejected = await checkFixture({
+        ...contractFiles,
+        "packages/server/src/presentation/routes/invalid-route.ts": [
+            'import type { ServerConfig } from "../../infrastructure/configuration/config.js";',
+            "export type InvalidDependency = ServerConfig;",
+        ].join("\n"),
+    });
+    expectViolation(rejected, "server-presentation-no-infrastructure",
+        "packages/server/src/presentation/routes/invalid-route.ts",
+        "packages/server/src/infrastructure/configuration/config.ts");
+});
+
+
 test("empty, nonproduction-only, incomplete and unparsed scans fail closed", async () => {
     const emptyResult = await checkFixture({}, noExceptions, makeReport([], { totalCruised: 0 }));
     assert.ok(emptyResult.errors.includes("Dependency-cruiser produced an empty graph; check the explicit source glob."));

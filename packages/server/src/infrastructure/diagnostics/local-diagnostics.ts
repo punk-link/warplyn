@@ -1,4 +1,6 @@
-type DiagnosticEvent = "service.started" | "service.start_failed" | "service.shutdown_failed" | "request.failed" | "backup.failed" | "ai.stage_finished" | "ai.stage_failed";
+import type { DiagnosticsWriter } from "../../contracts/diagnostics-writer.js";
+
+type DiagnosticEvent = Parameters<DiagnosticsWriter["write"]>[0];
 
 type DiagnosticWriter = (line: string) => void;
 
@@ -68,7 +70,7 @@ export function createLocalDiagnostics({
         process.stderr.write(line);
     },
     environment = process.env,
-}: LocalDiagnosticsOptions = {}) {
+}: LocalDiagnosticsOptions = {}): DiagnosticsWriter {
     return {
         write(event: DiagnosticEvent, context: Record<string, unknown> = {}, error?: unknown): void {
             const environmentValues = new Set(Object.values(environment).filter((value): value is string => Boolean(value)));
@@ -78,4 +80,4 @@ export function createLocalDiagnostics({
 }
 
 
-export type LocalDiagnostics = ReturnType<typeof createLocalDiagnostics>;
+export type LocalDiagnostics = DiagnosticsWriter;

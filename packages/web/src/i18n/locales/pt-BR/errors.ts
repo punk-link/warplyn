@@ -17,8 +17,8 @@ export const errorsMessages = {
     ),
     "errors.assistantRequestConflict": "Essa ação do Assistente já está em execução. Espere terminar antes de tentar novamente.",
     "errors.assistantRequestTimedOut": (
-        "Esta solicitação do Assistente atingiu o limite de tempo. Seu artigo não foi alterado. Tente novamen" +
-        "te ou aumente o limite de tempo da solicitação nas Configurações Gerais."
+        "Esta solicitação de IA atingiu o limite de tempo. Seu Artigo não foi alterado. Tente novamente ou altere o lim" +
+        "ite nas Configurações Gerais."
     ),
     "errors.assistantRetryInvalid": "Essa ação do Assistente não pode ser repetida. Inicie novamente no Assistente.",
     "errors.assistantSelectionInvalid": "Essa seleção não pode ser usada para esta ação do Assistente. Altere e tente novamente.",

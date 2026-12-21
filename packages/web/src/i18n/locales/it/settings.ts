@@ -33,10 +33,10 @@ export const settingsMessages = {
     "settings.appearanceHint": "Scegli l'aspetto di Warplyn. Sistema segue la preferenza del dispositivo e si aggiorna mentre Warplyn è aperto.",
     "settings.applyAppearance": "Applica ora",
     "settings.assistantBehavior": "Modifica e richieste",
-    "settings.assistantRequestTimeout": "Limite di tempo delle richieste",
+    "settings.assistantRequestTimeout": "Limite di tempo delle richieste IA",
     "settings.assistantRequestTimeoutHint": (
-        "Interrompe le richieste dell'assistente dopo questo tempo. Si applica alle nuove richieste, compresi" +
-        " i tentativi ripetuti. L'articolo resta invariato se scade il tempo."
+        "Interrompe le richieste dell'assistente e le operazioni di scrittura dirette dopo questo tempo, inclusi i tent" +
+        "ativi ripetuti e le verifiche necessarie. L'articolo resta invariato se scade il tempo."
     ),
     "settings.assistantSendMode": "Invia con",
     "settings.assistantSendModeHint": "Scegli se Invio invia la richiesta o aggiunge una nuova riga.",

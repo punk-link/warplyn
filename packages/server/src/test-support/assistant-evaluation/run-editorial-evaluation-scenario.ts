@@ -1,23 +1,54 @@
 import { createHash } from "node:crypto";
+import type { LanguageModel } from "ai";
 import { MockLanguageModelV3 } from "ai/test";
 import { AI_PROVIDER } from "@skladno/shared";
+import { formatSelectionContext } from "../../application/capabilities/contracts/selection-context.js";
+import type { EditorialEngineEvent } from "../../application/editorial/engine/editorial-engine-event.js";
+import type { EditorialEngineRequest } from "../../application/editorial/engine/editorial-engine-request.js";
 import { AiSdkEditorialEngine } from "../../infrastructure/editorial/engines/ai-sdk-editorial-engine.js";
-import { captureEvaluationModelCalls } from "./evaluation-model-call-capture.js";
+import { AssistantInstructionSource } from "../../infrastructure/instructions/assistant-instruction-source.js";
+import { captureEvaluationModelCalls, type CapturedEvaluationModel } from "./evaluation-model-call-capture.js";
 import { gradeEditorialWriting } from "./editorial-evaluation-grading.js";
 import type { EditorialWritingResult } from "./editorial-evaluation-result.js";
 import { editorialEvaluationRubricVersion, type EditorialWritingScenario } from "./editorial-evaluation-scenarios.js";
 
 
+export type EvaluationModelRole = "assistant" | "editorial";
+export type EvaluationModelCapture = (role: EvaluationModelRole, model: Exclude<LanguageModel, string>,
+    transform?: Parameters<typeof captureEvaluationModelCalls>[1]) => CapturedEvaluationModel["model"];
+
+
+export interface EditorialEvaluationExecutionInput {
+    request: EditorialEngineRequest;
+    responseText: string;
+    signal: AbortSignal;
+    captureModel: EvaluationModelCapture;
+}
+
+
+export type EditorialEvaluationExecutionBoundary =
+    (input: EditorialEvaluationExecutionInput) => AsyncIterable<EditorialEngineEvent> | Promise<AsyncIterable<EditorialEngineEvent>>;
+
+
 export async function runEditorialEvaluationScenario(scenario: EditorialWritingScenario, responseText = scenario.fixtureOutput,
-    sample = 1): Promise<EditorialWritingResult> {
+    sample = 1, execution: EditorialEvaluationExecutionBoundary = runEditorialEvaluationThroughProductionEngine): Promise<EditorialWritingResult> {
+    const request = { ...scenario.request };
+    const skill = request.skill;
+    if (!skill)
+        throw new Error("Editorial evaluation scenarios require fixed synthetic Skill guidance.");
+
     const started = performance.now();
-    const model = new MockLanguageModelV3({ doStream: createTextStream(responseText) });
-    const capture = captureEvaluationModelCalls(model);
-    const engine = new AiSdkEditorialEngine({ languageModel: capture.model, provider: AI_PROVIDER.OPENAI, storeResponses: false });
+    const captures: Record<EvaluationModelRole, CapturedEvaluationModel[]> = { assistant: [], editorial: [] };
+    const captureModel: EvaluationModelCapture = (role, model, transform) => {
+        const capture = captureEvaluationModelCalls(model, transform);
+        captures[role].push(capture);
+        return capture.model;
+    };
     let completed = false;
     let text = "";
     try {
-        for await (const event of engine.stream(scenario.request, new AbortController().signal)) {
+        const stream = await execution({ request, responseText, signal: new AbortController().signal, captureModel });
+        for await (const event of stream) {
             if (event.type === "completed") {
                 text = event.text;
                 completed = true;
@@ -27,10 +58,33 @@ export async function runEditorialEvaluationScenario(scenario: EditorialWritingS
         completed = false;
     }
 
-    const checks = gradeEditorialWriting(scenario, { completed, text, assistantModelCalls: 0, editorialModelCalls: capture.count() });
-    const skill = scenario.request.skill;
-    if (!skill)
-        throw new Error("Editorial evaluation scenarios require fixed synthetic Skill guidance.");
+    const editorialCalls = captures.editorial.flatMap(({ calls }) => calls);
+    const capturedMessages = editorialCalls.flatMap(({ prompt }) => readPromptMessages(prompt));
+    const systemInput = capturedMessages.filter(({ role }) => role === "system");
+    const skillInput = systemInput.find(({ text }) => text.includes(skill.instructions))?.text;
+    const skillStart = skillInput?.indexOf(skill.instructions) ?? -1;
+    const skillInstructions = skillInput && skillStart >= 0 ? skillInput.slice(skillStart, skillStart + skill.instructions.length) : undefined;
+    const selectionPolicy = new AssistantInstructionSource().render("assistant.selection-context-policy", {}).text;
+    const sourceMessageIndex = getExactSourceMessageIndex(capturedMessages, scenario);
+    const sourceIncluded = sourceMessageIndex !== undefined;
+    const selectionContextIncluded = hasSeparateSelectionContext(capturedMessages, scenario, sourceMessageIndex);
+    const skillHash = skillInstructions ? createHash("sha256").update(skillInstructions).digest("hex") : "";
+    const assistantModelCalls = countCapturedCalls(captures.assistant);
+    const editorialModelCalls = countCapturedCalls(captures.editorial);
+    const modelInputHash = createHash("sha256").update(JSON.stringify(editorialCalls.map(({ prompt }) => prompt))).digest("hex");
+    const selectedScope = systemInput.some(({ text }) => text.includes(selectionPolicy));
+    const checks = gradeEditorialWriting(scenario, {
+        completed,
+        text,
+        assistantModelCalls,
+        editorialModelCalls,
+        sourceIncluded,
+        selectedScope,
+        selectionPolicyIncluded: selectedScope,
+        selectionContextIncluded,
+        skillInstructions,
+        skillHash,
+    });
 
     return {
         id: scenario.id,
@@ -40,15 +94,91 @@ export async function runEditorialEvaluationScenario(scenario: EditorialWritingS
         sample,
         text,
         checks,
-        selectedScope: scenario.request.articleSelection === true,
-        assistantModelCalls: 0,
-        editorialModelCalls: capture.count(),
+        selectedScope,
+        assistantModelCalls,
+        editorialModelCalls,
+        modelInputHash,
         skillVersion: skill.reference.version,
-        skillHash: createHash("sha256").update(skill.instructions).digest("hex"),
+        skillHash,
         latencyMs: Math.round(performance.now() - started),
         usage: { providerCalls: 0, inputTokens: null, outputTokens: null, costDollars: 0 },
         humanReview: { rubricVersion: editorialEvaluationRubricVersion, meaning: "not-reviewed", voice: "not-reviewed" },
     };
+}
+
+
+export function runEditorialEvaluationThroughProductionEngine(input: EditorialEvaluationExecutionInput): AsyncIterable<EditorialEngineEvent> {
+    const model = input.captureModel("editorial", new MockLanguageModelV3({ doStream: createTextStream(input.responseText) }));
+    const engine = new AiSdkEditorialEngine({ languageModel: model, provider: AI_PROVIDER.OPENAI, storeResponses: false });
+    return engine.stream(input.request, input.signal);
+}
+
+
+function countCapturedCalls(captures: readonly CapturedEvaluationModel[]): number {
+    return captures.reduce((count, capture) => count + capture.count(), 0);
+}
+
+
+function getExactSourceMessageIndex(messages: readonly { role: string | undefined; text: string }[], scenario: EditorialWritingScenario): number | undefined {
+    const sourceLabel = scenario.selection ? "Article selection" : "Current article";
+    const marker = `${sourceLabel}:\n`;
+    const sourceInputs = messages.flatMap((message, index) => {
+        const start = message.text.indexOf(marker);
+        if (start < 0)
+            return [];
+
+        const contentStart = start + marker.length;
+        const end = message.text.indexOf("\n\nAuthor guidance:", contentStart);
+        return [{ index, role: message.role, source: end < 0 ? undefined : message.text.slice(contentStart, end) }];
+    });
+    const sourceInput = sourceInputs.length === 1 ? sourceInputs[0] : undefined;
+    return sourceInput?.role === "user" && sourceInput.source === scenario.selectedSource ? sourceInput.index : undefined;
+}
+
+
+function hasSeparateSelectionContext(messages: readonly { role: string | undefined; text: string }[], scenario: EditorialWritingScenario,
+    sourceMessageIndex: number | undefined): boolean {
+    const selectionContext = scenario.request.selectionContext;
+    if (!scenario.selection || !selectionContext)
+        return true;
+
+    const expectedText = formatSelectionContext(selectionContext);
+    const matches = messages.flatMap((message, index) => message.role === "user" && message.text === expectedText ? [index] : []);
+    return matches.length === 1 && matches[0] !== sourceMessageIndex;
+}
+
+
+function readPromptMessages(prompt: unknown): { role: string | undefined; text: string }[] {
+    if (!Array.isArray(prompt))
+        return [];
+
+    return prompt.flatMap((message) => {
+        if (!message || typeof message !== "object" || Array.isArray(message))
+            return [];
+
+        const candidate = message as { role?: unknown; content?: unknown };
+        const text = collectInputStrings(candidate.content).join("\n");
+        return text ? [{ role: typeof candidate.role === "string" ? candidate.role : undefined, text }] : [];
+    });
+}
+
+
+function collectInputStrings(value: unknown): string[] {
+    if (typeof value === "string")
+        return [value];
+
+    if (Array.isArray(value))
+        return value.flatMap(collectInputStrings);
+
+    if (value && typeof value === "object" && !Array.isArray(value)) {
+        const candidate = value as { type?: unknown; text?: unknown };
+        if (candidate.type === "text" && typeof candidate.text === "string")
+            return [candidate.text];
+
+        return Object.values(value).flatMap(collectInputStrings);
+    }
+
+    return [];
 }
 
 

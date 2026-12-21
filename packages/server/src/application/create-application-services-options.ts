@@ -1,4 +1,4 @@
-import { ApplicationServiceStores, ApplicationSettingsDependencies, ApplicationServiceIntegration } from "./create-application-services.js";
+import type { ApplicationServiceIntegration, ApplicationServiceStores, ApplicationSettingsDependencies } from "./application-service-contracts.js";
 import type { ApplicationSkillServices } from "./application-skill-services.js";
 
 

@@ -49,8 +49,8 @@ import { readJson, writeJson } from "../transport/json.js";
 import { HTTP_STATUS } from "@skladno/shared";
 import { updateTypographyRulesRoute } from "./style-corpus-route.js";
 import type { EditorialService } from "../../application/editorial/editorial-service.js";
-import type { LocalDiagnostics } from "../../infrastructure/diagnostics/local-diagnostics.js";
-import type { BackupBundleTransferService } from "../../infrastructure/persistence/backup-bundle-transfer-service.js";
+import type { BackupBundleTransfers } from "../../contracts/backup-bundle-transfers.js";
+import type { DiagnosticsWriter } from "../../contracts/diagnostics-writer.js";
 import { HttpRouter } from "../http-router.js";
 import { acceptProposalRoute, createArticleRoute, deleteArticleRoute, discardDraftRoute, listArticlesRoute, listRevisionsRoute, reorderPinnedArticlesRoute, restoreRevisionRoute, saveDraftRoute, saveRevisionRoute, setArticleArchivedRoute, setArticlePinnedRoute, updateArticleRoute } from "./articles-route.js";
 import { articleAlternativesRoute } from "./articles-route.js";
@@ -124,8 +124,8 @@ const BACKUP_IMPORT_RESTORE_PATH = createRoutePattern(`${backupImportsPath}/${RO
 
 
 export function createPresentationRouter(
-    editorial: EditorialService, services: ApplicationServices, diagnostics?: LocalDiagnostics,
-    restoreBackup?: (snapshot: Uint8Array) => Promise<void>, backupTransfers?: BackupBundleTransferService,
+    editorial: EditorialService, services: ApplicationServices, diagnostics?: DiagnosticsWriter,
+    restoreBackup?: (snapshot: Uint8Array) => Promise<void>, backupTransfers?: BackupBundleTransfers,
 ): HttpRouter {
     const { articles, assistant, factChecks, proposalSummaries, publishing, settings, skills, styleCorpus } = services;
     const router = new HttpRouter();
@@ -148,7 +148,11 @@ export function createPresentationRouter(
     router.register(HTTP_METHOD.POST, ASSISTANT_TRANSLATION_REJECTION_PATH, (_request, response, parameters) => rejectAssistantTranslationRoute(response, parameters[0]!, parameters[1]!, assistant));
     router.register(HTTP_METHOD.GET, ASSISTANT_CHECKPOINT_PREVIEW_PATH, (_request, response, parameters) => previewAssistantCheckpointRoute(response, parameters[0]!, parameters[1]!, assistant));
     router.register(HTTP_METHOD.POST, ASSISTANT_CHECKPOINT_RESTORE_PATH, (request, response, parameters) => restoreAssistantCheckpointRoute(request, response, parameters[0]!, parameters[1]!, assistant));
-    router.register(HTTP_METHOD.POST, EDITORIAL_PATH, (request, response, parameters) => handleEditorialRoute(request, response, parameters[0]!, editorial));
+    router.register(
+        HTTP_METHOD.POST,
+        EDITORIAL_PATH,
+        (request, response, parameters) => handleEditorialRoute(request, response, parameters[0]!, editorial, settings),
+    );
     router.register(HTTP_METHOD.GET, FACT_CHECKS_PATH, (_request, response, parameters) => listFactChecksRoute(response, parameters[0]!, factChecks));
     router.register(HTTP_METHOD.PUT, FACT_CHECK_RESOLUTION_PATH, (request, response, parameters) => resolveFactCheckRoute(request, response, parameters[0]!, parameters[1]!, factChecks));
     router.register(HTTP_METHOD.GET, styleCorpusPath, (_request, response) => handleStyleCorpusRoute(response, styleCorpus));

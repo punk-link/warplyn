@@ -3,19 +3,9 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { resolveDataDirectory } from "./data-directory.js";
+import type { ServerConfig } from "../../contracts/server-config.js";
 
-
-export interface ServerConfig {
-    host: string;
-    port: number;
-    webOrigin: string;
-    /** Reserved for explicit server-side AI operations; never pass it to the UI. */
-    aiApiKey?: string;
-    aiModel: string;
-    aiSessionContinuationEnabled: boolean;
-    databasePath: string;
-}
-
+export type { ServerConfig } from "../../contracts/server-config.js";
 
 const projectEnvironmentFile = fileURLToPath(new URL("../../../../../.env", import.meta.url));
 

@@ -42,10 +42,10 @@ export const settingsMessages = {
     ),
     "settings.applyAppearance": "Jetzt anwenden",
     "settings.assistantBehavior": "Bearbeitung und Anfragen",
-    "settings.assistantRequestTimeout": "Zeitlimit für Anfragen",
+    "settings.assistantRequestTimeout": "Zeitlimit für KI-Anfragen",
     "settings.assistantRequestTimeoutHint": (
-        "Stoppt Anfragen an den Assistenten nach dieser Zeit. Gilt für neue Anfragen, auch für erneute Versuche. Bei Ze" +
-        "itüberschreitung bleibt Ihr Artikel unverändert."
+        "Stoppt Anfragen an den Assistenten und direkte Schreibvorgänge nach dieser Zeit, einschließlich Wiederholungen" +
+        " und erforderlicher Prüfungen. Bei Zeitüberschreitung bleibt Ihr Artikel unverändert."
     ),
     "settings.assistantSendMode": "Senden mit",
     "settings.assistantSendModeHint": "Wählen Sie, ob die Eingabetaste die Anfrage sendet oder eine neue Zeile einfügt.",
