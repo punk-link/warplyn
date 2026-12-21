@@ -13,7 +13,7 @@ export const errorsMessages = {
     "errors.assistantEditConflict": "記事または下書きが変更されました。現在の作業を保存するか競合を解決してから、新しい編集を依頼してください。",
     "errors.assistantEditInvalid": "アシスタントが安全な置換文を作成できませんでした。記事は変更されていません。選択範囲を狭めるか、より具体的に指示してください。",
     "errors.assistantRequestConflict": "このアシスタントの操作は実行中です。完了してから再試行してください。",
-    "errors.assistantRequestTimedOut": "アシスタントのリクエストが制限時間に達しました。記事は変更されていません。再試行するか、一般設定で制限時間を延ばしてください。",
+    "errors.assistantRequestTimedOut": "AIリクエストが制限時間に達しました。記事は変更されていません。再試行するか、一般設定で制限時間を変更してください。",
     "errors.assistantRetryInvalid": "このアシスタントの操作は再試行できません。アシスタントから新たに開始してください。",
     "errors.assistantSelectionInvalid": "この選択範囲ではアシスタントの操作を実行できません。範囲を変更して再試行してください。",
     "errors.assistantSkillScopeIncompatible": "この操作では選択範囲を使用できません。範囲を変更して再試行してください。",

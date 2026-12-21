@@ -39,10 +39,10 @@ export const settingsMessages = {
     ),
     "settings.applyAppearance": "Appliquer maintenant",
     "settings.assistantBehavior": "Retouches et demandes",
-    "settings.assistantRequestTimeout": "Durée maximale des demandes",
+    "settings.assistantRequestTimeout": "Durée maximale des demandes d’IA",
     "settings.assistantRequestTimeoutHint": (
-        "Interrompt les demandes à l’assistant après cette durée. S’applique aux nouvelles demandes, y compri" +
-        "s aux nouvelles tentatives. Votre article reste inchangé en cas de dépassement."
+        "Interrompt les demandes à l’assistant et les opérations d’écriture directes après cette durée, y compris les " +
+        "nouvelles tentatives et les vérifications requises. Votre article reste inchangé en cas de dépassement."
     ),
     "settings.assistantSendMode": "Envoyer avec",
     "settings.assistantSendModeHint": "Choisissez si Entrée envoie la demande ou ajoute une nouvelle ligne.",

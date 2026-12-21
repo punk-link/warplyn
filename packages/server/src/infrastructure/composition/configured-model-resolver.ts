@@ -17,7 +17,7 @@ import { AiSdkAssistantAgent } from "../assistant/ai-sdk-assistant-agent.js";
 import type { AssistantAgent } from "../../application/assistant/agent/assistant-agent.js";
 import type { EditorialEngine } from "../../application/editorial/engine/editorial-engine.js";
 import type { SettingsStore } from "../../application/settings/settings-store.js";
-import type { ServerConfig } from "../configuration/config.js";
+import type { ServerConfig } from "../../contracts/server-config.js";
 import { createEditorialEngine } from "../editorial/engines/create-editorial-engine.js";
 import { AiSdkProposalSummaryGeneratorAdapter } from "../editorial/adapters/ai-sdk-proposal-summary-generator-adapter.js";
 import { ArticleTitleGenerator } from "../editorial/adapters/article-title-generator.js";

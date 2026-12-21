@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { APPLICATION_ERROR, HTTP_STATUS } from "@skladno/shared";
 
 import { ApplicationSettingsService } from "../../application/settings/application-settings-service.js";
-import type { LocalDiagnostics } from "../../infrastructure/diagnostics/local-diagnostics.js";
+import type { DiagnosticsWriter } from "../../contracts/diagnostics-writer.js";
 import { parseObject, readBinary, readJson, writeJson } from "../transport/json.js";
 
 
@@ -25,7 +25,7 @@ export async function handleBackupPolicyRoute(request: IncomingMessage, response
 }
 
 
-export async function handleCreateBackupRoute(response: ServerResponse, settings: ApplicationSettingsService, diagnostics?: LocalDiagnostics): Promise<void> {
+export async function handleCreateBackupRoute(response: ServerResponse, settings: ApplicationSettingsService, diagnostics?: DiagnosticsWriter): Promise<void> {
     let backup: Awaited<ReturnType<ApplicationSettingsService["createBackup"]>> | undefined;
     try {
         backup = await settings.createBackup();

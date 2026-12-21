@@ -111,7 +111,9 @@
       "owners": [
         "packages/server/src/application/editorial",
         "packages/server/src/index.ts",
-        "packages/server/src/presentation/routes/editorial-route.ts"
+        "packages/server/src/presentation/routes/editorial-route.ts",
+          "packages/server/src/application/request-timeout.ts",
+          "packages/server/src/application/requests/stream-with-request-deadline.ts"
       ],
       "contract": "Flow revision generates a full-body Proposal with the existing Article title kept separate rather than silently editing the Article.",
       "persistence": "Completed proposal artifacts are local and revision-bound."
@@ -374,6 +376,20 @@
       "expected": ["The provider signal is aborted. Translation and other unfinished operations fail without an artifact. A Fact Check with completed claim findings returns only those findings in a durable run marked incomplete; a fully checked Fact Check remains complete if only the Assistant reply times out."],
       "forbidden": ["Late provider completion persists additional findings or changes the Article."],
       "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.timeout.test.ts" }
+    },
+    {
+      "id": "editorial-workflows.standalone-editorial-request-timeout",
+      "title": "Standalone Editorial operations stop at the configured deadline",
+      "capabilityIds": ["editorial-workflows.flow-revision"],
+        "preconditions": ["A direct Editorial request through HTTP or Electron IPC is retrying, streaming slowly, or validating a result when the configured request time limit expires."],
+      "event": "The request deadline expires while the client connection remains open.",
+      "expected": [
+        "The absolute deadline reaches provider attempts, retry backoff, and the complete stream; regular output cannot extend the request past it.",
+        "Late provider completion does not save a Proposal or change the Article, and an independent save remains responsive.",
+        "Client cancellation and the existing whole-Assistant deadline keep their current behavior."
+      ],
+      "forbidden": ["Duplicate Proposal effects, late persistence after timeout, or an unbounded direct Editorial stream."],
+        "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/electron/electron-ipc-application-adapter.test.ts" }
     },
     {
       "id": "editorial-workflows.narrative-draft-source",

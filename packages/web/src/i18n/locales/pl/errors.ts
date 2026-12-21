@@ -17,8 +17,8 @@ export const errorsMessages = {
     ),
     "errors.assistantRequestConflict": "To działanie asystenta już trwa. Poczekaj na zakończenie przed ponowieniem.",
     "errors.assistantRequestTimedOut": (
-        "Żądanie asystenta osiągnęło limit czasu. Artykuł nie uległ zmianie. Ponów żądanie lub zwiększ limit czasu w us" +
-        "tawieniach ogólnych."
+        "Żądanie AI osiągnęło limit czasu. Artykuł nie uległ zmianie. Ponów żądanie lub zmień limit czasu w ustawieniac" +
+        "h ogólnych."
     ),
     "errors.assistantRetryInvalid": "Nie można ponowić tego działania asystenta. Rozpocznij je ponownie z poziomu asystenta.",
     "errors.assistantSelectionInvalid": "Nie można użyć tego zaznaczenia do działania asystenta. Zmień je i spróbuj ponownie.",

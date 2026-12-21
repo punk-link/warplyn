@@ -13,7 +13,7 @@ export const errorsMessages = {
     "errors.assistantEditConflict": "글이나 초안이 변경되었습니다. 현재 작업을 저장하거나 충돌을 해결한 뒤 새 편집을 요청하세요.",
     "errors.assistantEditInvalid": "도우미가 안전한 대체 문구를 만들지 못했습니다. 글은 변경되지 않았습니다. 선택 영역을 좁히거나 더 구체적으로 지시하세요.",
     "errors.assistantRequestConflict": "도우미 작업이 이미 실행 중입니다. 완료된 뒤 다시 시도하세요.",
-    "errors.assistantRequestTimedOut": "도우미 요청이 제한 시간에 도달했습니다. 글은 변경되지 않았습니다. 다시 시도하거나 일반 설정에서 요청 제한 시간을 늘리세요.",
+    "errors.assistantRequestTimedOut": "AI 요청이 제한 시간에 도달했습니다. 글은 변경되지 않았습니다. 다시 시도하거나 일반 설정에서 제한 시간을 변경하세요.",
     "errors.assistantRetryInvalid": "이 도우미 작업은 재시도할 수 없습니다. 도우미에서 다시 시작하세요.",
     "errors.assistantSelectionInvalid": "이 선택 영역은 도우미 작업에 사용할 수 없습니다. 바꾼 뒤 다시 시도하세요.",
     "errors.assistantSkillScopeIncompatible": "도우미 작업에 이 선택 영역을 사용할 수 없습니다. 선택 영역을 바꾼 뒤 다시 시도하세요.",

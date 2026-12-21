@@ -33,10 +33,10 @@ export const settingsMessages = {
     ),
     "settings.applyAppearance": "Aplicar agora",
     "settings.assistantBehavior": "Edição e solicitações",
-    "settings.assistantRequestTimeout": "Solicitar limite de tempo",
+    "settings.assistantRequestTimeout": "Limite de tempo da solicitação de IA",
     "settings.assistantRequestTimeoutHint": (
-        "Interrompa as solicitações do Assistente após esse horário. Aplica-se a novas solicitações, incluind" +
-        "o novas tentativas. Seu artigo permanece inalterado se a solicitação expirar."
+        "Interrompe solicitações do Assistente e operações diretas de escrita após esse tempo, incluindo novas tenta" +
+        "tivas e verificações necessárias. Seu Artigo permanece inalterado se a solicitação expirar."
     ),
     "settings.assistantSendMode": "Enviar com",
     "settings.assistantSendModeHint": "Escolha se Enter envia a solicitação ou adiciona uma nova linha.",

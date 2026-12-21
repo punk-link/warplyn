@@ -14,6 +14,7 @@ import {
 
 import { createApplicationServices } from "../../application/create-application-services.js";
 import { EditorialService } from "../../application/editorial/editorial-service.js";
+import { EDITORIAL_ENGINE_EVENT } from "../../application/editorial/engine/editorial-engine-events.js";
 import type { EditorialEngine as GenerationEngine } from "../../application/editorial/engine/editorial-engine.js";
 import type { AssistantAgent } from "../../application/assistant/agent/assistant-agent.js";
 
@@ -123,6 +124,62 @@ test("native locale follows successfully persisted General Settings only", async
         assert.equal(invalid.ok, false);
         assert.deepEqual(locales, ["es"]);
     } finally {
+        adapter.close();
+    }
+});
+
+
+// Product scenario: editorial-workflows.standalone-editorial-request-timeout
+test("Electron standalone Editorial deadline bounds slow output and ignores a late completion", { timeout: 10_000 }, async (context) => {
+    let releaseLateCompletion: () => void = () => undefined;
+    let started: () => void = () => undefined;
+    let providerSignal: AbortSignal | undefined;
+    const lateCompletion = new Promise<void>((resolve) => {
+        releaseLateCompletion = resolve;
+    });
+    const entered = new Promise<void>((resolve) => {
+        started = resolve;
+    });
+    const adapter = createAdapter({
+        async *stream(_request, signal) {
+            providerSignal = signal;
+            started();
+            yield { type: EDITORIAL_ENGINE_EVENT.TEXT_DELTA, delta: "A slow update." };
+            await lateCompletion;
+            yield { type: EDITORIAL_ENGINE_EVENT.COMPLETED, responseId: "late", text: "A completed Proposal." };
+        },
+        async *streamConversation() {
+            yield* [];
+        },
+        async *streamAssistant() {
+            yield* [];
+        },
+    });
+    try {
+        adapter.persistence.settings.saveSetting("application-general", { assistantRequestTimeoutMinutes: 1 });
+        const article = adapter.persistence.articles.createArticle({ title: "Draft", content: "Original Article text." });
+        context.mock.timers.enable({ apis: ["setTimeout"] });
+        const stream = adapter.ipcMain.stream({ kind: "editorial", streamId: "standalone-editorial-deadline", articleId: article.id,
+            input: { requestId: "standalone-editorial-deadline", operation: "flow_revision", authorContext: "Tighten the prose." } });
+        await entered;
+        const independent = adapter.persistence.articles.createArticle({ title: "Independent save", content: "Still responsive." });
+        assert.equal(independent.currentRevision.content, "Still responsive.");
+        context.mock.timers.tick(60_000);
+        await new Promise<void>((resolve) => setImmediate(resolve));
+        assert.equal(providerSignal?.aborted, true, "The configured deadline must abort the active Editorial stream");
+
+        const result = await stream;
+        assert.equal(result.event.type, "error");
+        if (result.event.type === "error")
+            assert.equal(result.event.errorCode, APPLICATION_ERROR.ASSISTANT_REQUEST_TIMED_OUT);
+
+        releaseLateCompletion();
+        await new Promise<void>((resolve) => setImmediate(resolve));
+
+        assert.deepEqual(adapter.persistence.editorialArtifacts.listEditorialArtifacts(article.id), []);
+        assert.equal(adapter.persistence.articles.getArticle(article.id)?.currentRevision.content, "Original Article text.");
+    } finally {
+        context.mock.timers.reset();
         adapter.close();
     }
 });

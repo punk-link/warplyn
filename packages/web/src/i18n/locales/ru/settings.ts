@@ -33,10 +33,10 @@ export const settingsMessages = {
     "settings.appearanceHint": "Выберите оформление Warplyn. Системное оформление следует настройкам устройства и обновляется, пока Warplyn открыт.",
     "settings.applyAppearance": "Применить сейчас",
     "settings.assistantBehavior": "Редактирование и запросы",
-    "settings.assistantRequestTimeout": "Лимит времени запроса",
+    "settings.assistantRequestTimeout": "Лимит времени запроса ИИ",
     "settings.assistantRequestTimeoutHint": (
-        "Останавливать запросы помощника по истечении этого времени. Применяется к новым запросам и повторам. При превы" +
-        "шении времени статья не меняется."
+        "Останавливает запросы помощника и прямые операции с текстом по истечении этого времени, включая повторы и об" +
+        "язательные проверки. При превышении времени статья не меняется."
     ),
     "settings.assistantSendMode": "Отправлять клавишами",
     "settings.assistantSendModeHint": "Выберите, отправляет ли Enter запрос или добавляет новую строку.",

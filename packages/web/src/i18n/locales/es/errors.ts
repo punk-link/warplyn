@@ -20,8 +20,8 @@ export const errorsMessages = {
     ),
     "errors.assistantRequestConflict": "Esa acción del asistente ya está en curso. Espera a que termine antes de intentarlo de nuevo.",
     "errors.assistantRequestTimedOut": (
-        "La solicitud del asistente alcanzó su tiempo límite. El artículo no ha cambiado. Reinténtala o aumenta el tiem" +
-        "po límite en la configuración general."
+        "La solicitud de IA alcanzó su tiempo límite. El artículo no ha cambiado. Reinténtala o cambia el límite en la " +
+        "configuración general."
     ),
     "errors.assistantRetryInvalid": "No se puede reintentar esa acción del asistente. Iníciala de nuevo desde el asistente.",
     "errors.assistantSelectionInvalid": "No se puede usar esa selección para esta acción del asistente. Cámbiala e inténtalo de nuevo.",

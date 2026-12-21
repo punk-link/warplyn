@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import type { BackupBundleManifest } from "@skladno/shared";
 
+import type { BackupBundleTransfers } from "../../contracts/backup-bundle-transfers.js";
 import { validateDatabaseSnapshot } from "./database.js";
 import { recordBackupFile } from "./backup-file-record.js";
 
@@ -97,7 +98,7 @@ export async function validateBackupBundle(directory: string, manifest: BackupBu
 }
 
 
-export class BackupBundleTransferService {
+export class BackupBundleTransferService implements BackupBundleTransfers {
     private readonly sessions = new Map<string, Session>();
 
 

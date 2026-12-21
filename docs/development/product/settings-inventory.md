@@ -1,14 +1,14 @@
 # Settings inventory
 
 [Contracts, persistence and scenarios](../../../product-model/areas/settings.json) · Regenerate with `npm run product:docs -- settings`.
-<!-- Generated from model SHA-256 4cd6e368553455739e167e789fd9ca20bcb9b1c06ec48c416b87aa45a3596761 -->
+<!-- Generated from model SHA-256 a3262519749bae8018db87aaab8c4c39284b37514fb6563e28c60c77cf673467 -->
 
 | ID | Feature | Status | Related capabilities |
 |---|---|---|---|
 | settings.spelling-dictionaries | Prepare native language dictionaries for offline writing | Implemented | — |
 | settings.spelling-personal-words | Manage personal technical vocabulary | Implemented | — |
 | settings.general-preferences | Appearance, locale, and date/time/time-zone | Implemented | — |
-| settings.assistant-preferences | Assistant edit default, execution progress, and request time limit | Implemented | — |
+| settings.assistant-preferences | Assistant edit default, execution progress, and AI request time limit | Implemented | — |
 | settings.telemetry-consent | Optional packaged-app telemetry consent | Partial | — |
 | settings.key-bindings | Configurable application shortcuts | Implemented | — |
 | settings.ai-connections | AI connections and activation | Implemented | — |

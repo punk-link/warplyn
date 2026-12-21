@@ -3,22 +3,11 @@ import { createEditorialCapabilityStreamer } from "./create-editorial-capability
 import { createActionCapabilityHandlers } from "./create-action-capability-handlers.js";
 import { ArticleService } from "./articles/article-service.js";
 import { AssistantService } from "./assistant/assistant-service.js";
-import type { AvailableModelsProvider } from "./settings/available-models-provider.js";
-import type { BackupSnapshotCreator } from "./settings/backup-snapshot-creator.js";
-import type { AssistantArtifactStore } from "./assistant/assistant-artifact-store.js";
-import type { AssistantStore } from "./assistant/assistant-store.js";
-import type { ApplicationModelResolver } from "./application-model-resolver.js";
 import { PublishingService } from "./publishing/publishing-service.js";
 import { StyleCorpusService } from "./editorial/style/style-corpus-service.js";
 import { ApplicationSettingsService } from "./settings/application-settings-service.js";
 import { ProposalSummaryService } from "./editorial/proposals/proposal-summary-service.js";
 import { FactCheckService } from "./editorial/fact-checking/fact-check-service.js";
-import type { FactCheckRunStore } from "./editorial/fact-checking/fact-check-run-store.js";
-import type { ArticleStore } from "./articles/article-store.js";
-import type { SettingsStore } from "./settings/settings-store.js";
-import type { StyleCorpusStore } from "./capabilities/contracts/style-corpus-store.js";
-import type { SystemDateTimeFormatProvider } from "./settings/system-date-time-format-provider.js";
-import type { CredentialStore } from "./settings/credential-store.js";
 import { EditorialCapabilityCatalog } from "./assistant/capabilities/editorial-capability-catalog.js";
 import { AssistantCapabilityLoop } from "./assistant/capabilities/assistant-capability-loop.js";
 import { AssistantCompletionService } from "./assistant/completion/assistant-completion-service.js";
@@ -27,36 +16,11 @@ import { preservesProtectedContent, requiresProposalReview, validateProposalResu
 import { scopeTypographyReview } from "./editorial/style/typography-review-scope.js";
 import { AssistantRequestPreparer } from "./assistant/requests/assistant-request-preparer.js";
 import { getConversationHistory } from "./assistant/requests/conversation-history.js";
-import type { EditorialService } from "./editorial/editorial-service.js";
-import type { TelemetryObserver } from "./telemetry/telemetry-observer.js";
-import { CreateApplicationServicesOptions } from "./create-application-services-options.js";
+import type { CreateApplicationServicesOptions } from "./create-application-services-options.js";
 import { AssistantSkillRecoveryService } from "./skills/assistant-skill-recovery-service.js";
 
 
-export interface ApplicationServiceStores {
-    articles: ArticleStore;
-    styleCorpus: StyleCorpusStore;
-    assistant: AssistantStore;
-    artifacts: AssistantArtifactStore;
-    engines: ApplicationModelResolver;
-    factChecks?: ConstructorParameters<typeof FactCheckService>[0] & FactCheckRunStore;
-}
-
-
-export interface ApplicationSettingsDependencies {
-    settings: SettingsStore;
-    dateTimeFormat: SystemDateTimeFormatProvider;
-    models: AvailableModelsProvider;
-    createConnectionId: () => string;
-    backups?: BackupSnapshotCreator;
-    credentialStore?: CredentialStore;
-}
-
-
-export interface ApplicationServiceIntegration {
-    editorial?: EditorialService;
-    telemetry?: TelemetryObserver;
-}
+export type { ApplicationServiceIntegration, ApplicationServiceStores, ApplicationSettingsDependencies } from "./application-service-contracts.js";
 
 
 export function createApplicationServices({

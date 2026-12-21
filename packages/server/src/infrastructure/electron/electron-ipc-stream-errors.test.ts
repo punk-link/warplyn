@@ -44,7 +44,14 @@ async function runFailingIpcStream(error: unknown): Promise<ElectronStreamEvent>
             throw error;
         },
     } as unknown as EditorialService;
-    registerElectronStreamAdapters(ipc, {} as ApplicationServices, editorial, new Map());
+    const services = {
+        settings: {
+            async getSnapshot() {
+                return { general: { assistantRequestTimeoutMinutes: 1 } };
+            },
+        },
+    } as unknown as ApplicationServices;
+    registerElectronStreamAdapters(ipc, services, editorial, new Map());
 
     return ipc.stream({
         kind: "editorial",

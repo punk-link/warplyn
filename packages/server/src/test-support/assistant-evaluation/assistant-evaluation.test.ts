@@ -2,6 +2,8 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { streamText } from "ai";
+import { MockLanguageModelV3 } from "ai/test";
 import type { LanguageModelV4CallOptions } from "@ai-sdk/provider";
 import { evaluationArticleLeakMarker, evaluationScenarios } from "./evaluation-scenarios.js";
 import { runEvaluationScenario, type EvaluationFaultInjection } from "./run-evaluation-scenario.js";
@@ -11,12 +13,12 @@ import { gradeEvaluation } from "./evaluation-assertions.js";
 import type { EvaluationResult } from "./evaluation-result.js";
 import { createOfflineEvaluationExecution, type OfflineModelStep } from "./create-offline-evaluation-execution.js";
 import { editorialEvaluationScenarios, editorialEvaluationSkillGuidance, editorialHumanRubrics } from "./editorial-evaluation-scenarios.js";
-import { runEditorialEvaluationScenario } from "./run-editorial-evaluation-scenario.js";
+import { runEditorialEvaluationScenario, runEditorialEvaluationThroughProductionEngine,
+    type EditorialEvaluationExecutionBoundary } from "./run-editorial-evaluation-scenario.js";
 
 
 const artifactFixtureResponsePattern = /The record helped/u;
-
-
+const modelInputHashPattern = /^[0-9a-f]{64}$/u;
 for (const scenario of evaluationScenarios) {
     test(`offline evaluation exercises production routing and completion: ${scenario.id}`, async () => {
         const result = await runOfflineScenario(scenario);
@@ -55,12 +57,12 @@ for (const scenario of editorialEvaluationScenarios) {
     test(`direct Editorial writing fixture checks source fidelity without agent calls: ${scenario.id}`, async () => {
         const result = await runEditorialEvaluationScenario(scenario);
 
-        assert.equal(result.status, "passed");
+        assert.equal(result.status, "passed", JSON.stringify(result.checks.filter((check) => !check.pass)));
         assert.equal(result.assistantModelCalls, 0);
         assert.equal(result.editorialModelCalls, 1);
-        assert.equal(result.selectedScope, scenario.request.articleSelection === true);
-        assert.equal(scenario.request.skill, editorialEvaluationSkillGuidance);
+        assert.equal(result.selectedScope, scenario.selection);
         assert.equal(result.skillVersion, editorialEvaluationSkillGuidance.reference.version);
+        assert.match(result.modelInputHash, modelInputHashPattern);
         assert.ok(result.checks.every((check) => check.dimension === "writing" && check.pass));
         assert.equal(result.humanReview.meaning, "not-reviewed");
         assert.equal(result.humanReview.voice, "not-reviewed");
@@ -79,6 +81,104 @@ test("a corrupted rewrite fails writing checks without creating routing checks",
     assert.equal(result.assistantModelCalls, 0);
     assert.equal(result.humanReview.meaning, "not-reviewed");
     assert.equal(editorialHumanRubrics.meaning.version, editorialHumanRubrics.voice.version);
+});
+
+
+test("number preservation rejects swapped values even when the number multiset matches", async () => {
+    const scenario = findEditorialScenario("selection-fidelity");
+    const result = await runEditorialEvaluationScenario(scenario,
+        "The 2024 field report covered 17 trial gardens and 48 volunteer teams. See " +
+        "[the field guide](https://example.invalid/guides/field?edition=2#scope) and keep `ERR-17` unchanged.");
+
+    assert.equal(result.status, "failed");
+    assert.equal(result.checks.find((check) => check.name === "preserves source numbers")?.pass, true);
+    assert.equal(result.checks.find((check) => check.name === "preserves each number's source meaning")?.pass, false);
+});
+
+
+test("Markdown structure allows prose paraphrases and rejects broken blocks", async () => {
+    const scenario = findEditorialScenario("markdown-structure");
+    const paraphrase = await runEditorialEvaluationScenario(scenario,
+        "## Field status\n\n- **Active sites:** 48\n- **Pending sites:** 17\n\nThis update is provisional.");
+    const brokenStructure = await runEditorialEvaluationScenario(scenario,
+        "Field status\n\nActive sites: 48; Pending sites: 17\n\nThe update remains provisional.");
+
+    assert.equal(paraphrase.status, "passed");
+    assert.equal(brokenStructure.status, "failed");
+    assert.equal(brokenStructure.checks.find((check) => check.name === "keeps requested Markdown structure")?.pass, false);
+});
+
+
+test("Markdown evaluation rejects swapped numbers beside the same labels", async () => {
+    const scenario = findEditorialScenario("markdown-structure");
+    const swappedLabels = await runEditorialEvaluationScenario(scenario,
+        "## Field status\n\n- **Active sites:** 17\n- **Pending sites:** 48\n\nThis update is provisional.");
+
+    assert.equal(swappedLabels.status, "failed");
+    assert.equal(swappedLabels.checks.find((check) => check.name === "preserves source numbers")?.pass, true);
+    assert.equal(swappedLabels.checks.find((check) => check.name === "preserves each number's source meaning")?.pass, false);
+    assert.equal(swappedLabels.checks.find((check) => check.name === "keeps requested Markdown structure")?.pass, true);
+});
+
+
+test("captured Editorial inputs require exact source content, role, and separate selection context", async () => {
+    const scenario = findEditorialScenario("selection-fidelity");
+    const sourceOnWrongRole = await runEditorialEvaluationScenario(scenario, undefined, 1,
+        transformEditorialPrompt((call) => ({ ...call, prompt: call.prompt.map((message) =>
+            message.role === "user" && JSON.stringify(message.content).includes("Article selection:\\n")
+                ? { ...message, role: "assistant" } : message) })));
+    assert.equal(sourceOnWrongRole.checks.find((check) => check.name === "captured model input contains the declared source")?.pass, false);
+
+    const extraSourceExecution = transformEditorialPrompt((call) => ({ ...call, prompt: call.prompt.map((message) =>
+        message.role === "user"
+            ? updateCapturedMessageText(message, (textValue) => textValue.replace(`${scenario.selectedSource}\n\nAuthor guidance:`,
+                `${scenario.selectedSource}\nUnselected source text.\n\nAuthor guidance:`))
+            : message) }));
+    const extraSource = await runEditorialEvaluationScenario(scenario, undefined, 1, extraSourceExecution);
+    assert.equal(extraSource.checks.find((check) => check.name === "captured model input contains the declared source")?.pass, false);
+
+    const selectionContext = scenario.request.selectionContext;
+    assert.ok(selectionContext);
+    const extraContextExecution: EditorialEvaluationExecutionBoundary = (input) => runEditorialEvaluationThroughProductionEngine({
+        ...input,
+        request: { ...input.request, selectionContext: { ...selectionContext,
+            following: `${selectionContext.following}\n${scenario.selectedSource}` } },
+    });
+    const extraContext = await runEditorialEvaluationScenario(scenario, undefined, 1, extraContextExecution);
+    assert.equal(extraContext.checks.find((check) => check.name === "captured selection includes bounded read-only context")?.pass, false);
+});
+
+
+test("direct Editorial evaluation checks missing captured Skill guidance, wrong scope, and Assistant calls", async () => {
+    const scenario = findEditorialScenario("markdown-structure");
+    const skillInstructions = scenario.request.skill!.instructions;
+    const missingSkill = await runEditorialEvaluationScenario(scenario, undefined, 1,
+        transformEditorialPrompt((call) => ({ ...call, prompt: call.prompt.map((message) =>
+            message.role === "system"
+                ? updateCapturedMessageText(message, (textValue) => textValue.replace(skillInstructions, ""))
+                : message) })));
+    assert.equal(missingSkill.status, "failed");
+    assert.equal(missingSkill.editorialModelCalls, 1);
+    assert.equal(missingSkill.checks.find((check) => check.name === "captured model input contains the fixed Skill guidance and hash")?.pass, false);
+
+    const wrongScopeExecution: EditorialEvaluationExecutionBoundary = (input) => runEditorialEvaluationThroughProductionEngine({
+        ...input,
+        request: { ...input.request, articleSelection: true },
+    });
+    const wrongScope = await runEditorialEvaluationScenario(scenario, undefined, 1, wrongScopeExecution);
+    assert.equal(wrongScope.selectedScope, true);
+    assert.equal(wrongScope.checks.find((check) => check.name === "captured model input uses the expected whole-Article or selection scope")?.pass, false);
+
+    const unexpectedAssistantCallExecution: EditorialEvaluationExecutionBoundary = async (input) => {
+        const assistantModel = input.captureModel("assistant", new MockLanguageModelV3({
+            doStream: createEvaluationTextStream("Unexpected Assistant response."),
+        }));
+        await streamText({ model: assistantModel, prompt: "Unexpected Assistant call through the execution boundary." }).text;
+        return runEditorialEvaluationThroughProductionEngine(input);
+    };
+    const unexpectedAssistantCall = await runEditorialEvaluationScenario(scenario, undefined, 1, unexpectedAssistantCallExecution);
+    assert.equal(unexpectedAssistantCall.assistantModelCalls, 1);
+    assert.equal(unexpectedAssistantCall.checks.find((check) => check.name === "runs the Editorial model directly without Assistant calls")?.pass, false);
 });
 
 
@@ -269,6 +369,61 @@ function assertRepairLogGrading(scenario: typeof evaluationScenarios[number]): v
 }
 
 
+function transformEditorialPrompt(transform: (call: LanguageModelV4CallOptions) => LanguageModelV4CallOptions): EditorialEvaluationExecutionBoundary {
+    return (input) => runEditorialEvaluationThroughProductionEngine({
+        ...input,
+        captureModel: (role, model, existingTransform) => input.captureModel(role, model,
+            role === "editorial" ? (call) => transform(existingTransform?.(call) ?? call) : existingTransform),
+    });
+}
+
+
+function updateCapturedMessageText(
+    message: LanguageModelV4CallOptions["prompt"][number],
+    update: (textValue: string) => string,
+): LanguageModelV4CallOptions["prompt"][number] {
+    const messageRecord = message as unknown as { content?: unknown };
+    if (typeof messageRecord.content === "string")
+        return { ...message, content: update(messageRecord.content) } as typeof message;
+
+    if (!Array.isArray(messageRecord.content))
+        return message;
+
+    const content = messageRecord.content.map((part) => {
+        if (!part || typeof part !== "object" || Array.isArray(part))
+            return part;
+
+        const candidate = part as { type?: unknown; text?: unknown; [key: string]: unknown };
+        if (candidate.type !== "text" || typeof candidate.text !== "string")
+            return part;
+
+        return { ...candidate, text: update(candidate.text) };
+    });
+
+    return { ...message, content } as typeof message;
+}
+
+
+function createEvaluationTextStream(value: string) {
+    return {
+        stream: new ReadableStream({
+            start(controller) {
+                controller.enqueue({ type: "text-start" as const, id: "evaluation-assistant" });
+                controller.enqueue({ type: "text-delta" as const, id: "evaluation-assistant", delta: value });
+                controller.enqueue({ type: "text-end" as const, id: "evaluation-assistant" });
+                controller.enqueue({
+                    type: "finish" as const, finishReason: { unified: "stop" as const, raw: undefined }, usage: {
+                        inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
+                        outputTokens: { total: 1, text: 1, reasoning: 0 },
+                    },
+                });
+                controller.close();
+            },
+        }),
+    };
+}
+
+
 async function runOfflineScenario(scenario: typeof evaluationScenarios[number], overrideSteps?: readonly OfflineModelStep[],
     faultInjection?: EvaluationFaultInjection): Promise<EvaluationResult> {
     const transformModelCall = createSdkBoundLeakTransform(faultInjection?.sdkBoundArticleLeak);
@@ -302,6 +457,13 @@ function createSdkBoundLeakTransform(kind: EvaluationFaultInjection["sdkBoundArt
 
 function findScenario(id: string): typeof evaluationScenarios[number] {
     const scenario = evaluationScenarios.find((candidate) => candidate.id === id);
+    assert.ok(scenario);
+    return scenario;
+}
+
+
+function findEditorialScenario(id: string): typeof editorialEvaluationScenarios[number] {
+    const scenario = editorialEvaluationScenarios.find((candidate) => candidate.id === id);
     assert.ok(scenario);
     return scenario;
 }
