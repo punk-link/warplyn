@@ -10,6 +10,8 @@ import { createEvaluationExecution } from "./create-evaluation-execution.js";
 import { gradeEvaluation } from "./evaluation-assertions.js";
 import type { EvaluationResult } from "./evaluation-result.js";
 import { createOfflineEvaluationExecution, type OfflineModelStep } from "./create-offline-evaluation-execution.js";
+import { editorialEvaluationScenarios, editorialEvaluationSkillGuidance, editorialHumanRubrics } from "./editorial-evaluation-scenarios.js";
+import { runEditorialEvaluationScenario } from "./run-editorial-evaluation-scenario.js";
 
 
 const artifactFixtureResponsePattern = /The record helped/u;
@@ -46,6 +48,57 @@ test("production routing evidence rejects a deliberately wrong capability", asyn
         text("The ledger is a shared repair log."),
     ]);
     assertFailedCheck(discoveryScenario, wrongRoute, "calls inspect_article");
+});
+
+
+for (const scenario of editorialEvaluationScenarios) {
+    test(`direct Editorial writing fixture checks source fidelity without agent calls: ${scenario.id}`, async () => {
+        const result = await runEditorialEvaluationScenario(scenario);
+
+        assert.equal(result.status, "passed");
+        assert.equal(result.assistantModelCalls, 0);
+        assert.equal(result.editorialModelCalls, 1);
+        assert.equal(result.selectedScope, scenario.request.articleSelection === true);
+        assert.equal(scenario.request.skill, editorialEvaluationSkillGuidance);
+        assert.equal(result.skillVersion, editorialEvaluationSkillGuidance.reference.version);
+        assert.ok(result.checks.every((check) => check.dimension === "writing" && check.pass));
+        assert.equal(result.humanReview.meaning, "not-reviewed");
+        assert.equal(result.humanReview.voice, "not-reviewed");
+    });
+}
+
+
+test("a corrupted rewrite fails writing checks without creating routing checks", async () => {
+    const scenario = editorialEvaluationScenarios.find(({ id }) => id === "selection-fidelity");
+    assert.ok(scenario);
+    const result = await runEditorialEvaluationScenario(scenario, "The field report covers 49 gardens. Read the other guide.");
+
+    assert.equal(result.status, "failed");
+    assert.ok(result.checks.some((check) => !check.pass && check.dimension === "writing"));
+    assert.equal(result.checks.some((check) => check.dimension === "routing"), false);
+    assert.equal(result.assistantModelCalls, 0);
+    assert.equal(result.humanReview.meaning, "not-reviewed");
+    assert.equal(editorialHumanRubrics.meaning.version, editorialHumanRubrics.voice.version);
+});
+
+
+test("offline integration runs Assistant routing through the production Editorial engine", async () => {
+    const scenario = findScenario("selection-proposal");
+    const execution = createOfflineEvaluationExecution(scenario, [
+        tool("generate_proposal", { operation: "flow_revision" }),
+        text("The record helped."),
+    ]);
+    const result = await runEvaluationScenario(scenario, { ...execution, liveWorkflow: true, mode: "offline-integrated",
+        signal: AbortSignal.timeout(10_000) });
+
+    assert.equal(result.status, "completed");
+    assert.ok(result.routing.calls.some((call) => call.capability === "generate_proposal"));
+    assert.equal(result.completion.state.artifacts, 1);
+    assert.equal(result.context.initialArticleTextIncluded, false);
+    assert.equal(result.routing.modelSteps, 1);
+    assert.equal(result.routing.instructionHashes.filter(({ stage }) => stage === "assistant").length, 1);
+    assert.equal(result.routing.instructionHashes.filter(({ stage }) => stage === "editorial").length, 1);
+    assert.deepEqual(result.checks.filter((check) => !check.pass), []);
 });
 
 

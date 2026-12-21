@@ -50,7 +50,8 @@ export function evaluationFingerprint(cwd, config) {
 export function evaluationRubric(cwd, config) {
     const hash = createHash("sha256");
     hash.update(JSON.stringify(config));
-    for (const name of ["evaluation-scenarios.ts", "evaluation-assertions.ts"]) {
+    for (const name of ["evaluation-scenarios.ts", "evaluation-assertions.ts", "editorial-evaluation-scenarios.ts",
+        "editorial-evaluation-grading.ts"]) {
         hash.update(readFileSync(join(cwd, "packages/server/src/test-support/assistant-evaluation", name)));
     }
 

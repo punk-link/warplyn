@@ -59,7 +59,7 @@ test("Promptfoo custom provider, function assertion, no-cache and static HTML ex
 });
 
 
-test("offline dashboard separates route accuracy, repeatability, and unmeasured editorial quality", () => {
+test("offline dashboard separates routing, writing, integration, and human rubrics", () => {
     const sample = { id: "read", category: "selection", mode: "offline-fixture", status: "completed", text: "Synthetic answer",
         checks: [{ dimension: "routing", name: "calls inspect_article", pass: true }],
         routing: { calls: [{ capability: "inspect_article", input: {}, status: "completed" }], discoveries: [],
@@ -68,10 +68,20 @@ test("offline dashboard separates route accuracy, repeatability, and unmeasured 
     const report = { datasetVersion: "1.0.0", source: "source", createdAt: "today",
         config: { provider: "fixture", model: "MockLanguageModelV3", scenarios: ["read"] },
         usage: { calls: 0, inputTokens: null, outputTokens: null, estimatedDollars: 0, reservedDollars: 0, unknownCalls: 0 },
-        results: [sample, { ...sample, sample: 2 }] };
+        results: [sample, { ...sample, sample: 2 }],
+        editorialResults: [{ id: "selection-fidelity", sample: 1, mode: "offline-fixture", status: "passed", latencyMs: 3,
+            text: "Synthetic rewrite", checks: [{ dimension: "writing", name: "preserves links", pass: true }],
+            usage: { providerCalls: 0, inputTokens: null, outputTokens: null, costDollars: 0 } }],
+        integratedResults: [{ id: "selection-proposal", sample: 1, mode: "offline-integrated", status: "completed", latencyMs: 4,
+            checks: [{ dimension: "routing", name: "calls generate_proposal", pass: true },
+                { dimension: "completion", name: "artifact persistence", pass: true }],
+            usage: { providerCalls: 0, inputTokens: null, outputTokens: null, costDollars: 0 } }],
+        editorialHumanRubrics: { meaning: { criteria: ["Preserves claims."] }, voice: { criteria: ["Preserves tone."] } } };
     const html = renderEvaluationDashboard(report, { stale: false, offline: true });
     for (const expected of ["Offline deterministic baseline", "Dataset 1.0.0", "Routing checks", "2/2",
-        "Route repeatability", "1/1", "Editorial quality", "Not evaluated", "Effective instruction hashes",
+        "Route repeatability", "1/1", "Writing checks", "1/1", "Integrated outcomes", "1/1",
+        "Meaning and voice", "Not reviewed", "Direct Editorial writing", "Integrated Assistant and Editorial",
+        "Human Editorial rubrics", "Meaning / not reviewed", "Voice / not reviewed", "Effective instruction hashes",
         "Tokens: Unknown input, Unknown output"])
         assert.ok(html.includes(expected), expected);
 });
