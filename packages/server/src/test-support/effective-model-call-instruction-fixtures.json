@@ -1,6 +1,7 @@
 {
   "assistantRouting": [
     {
+      "maxOutputTokens": 8192,
       "tools": [
         {
           "type": "function",
@@ -118,6 +119,7 @@
   ],
   "assistantChat": [
     {
+      "maxOutputTokens": 8192,
       "toolChoice": {
         "type": "auto"
       },
@@ -177,6 +179,7 @@
   "assistantCapabilityContracts": {
     "no-tool": [
       {
+        "maxOutputTokens": 8192,
         "tools": [
           {
             "type": "function",
@@ -260,6 +263,7 @@
     ],
     "discover-article": [
       {
+        "maxOutputTokens": 8192,
         "tools": [
           {
             "type": "function",
@@ -341,6 +345,7 @@
         "includeRawChunks": false
       },
       {
+        "maxOutputTokens": 8192,
         "tools": [
           {
             "type": "function",
@@ -617,6 +622,7 @@
         "includeRawChunks": false
       },
       {
+        "maxOutputTokens": 8192,
         "tools": [
           {
             "type": "function",
@@ -928,6 +934,7 @@
     ],
     "prepared-translations": [
       {
+        "maxOutputTokens": 8192,
         "tools": [
           {
             "type": "function",
@@ -1009,6 +1016,7 @@
         "includeRawChunks": false
       },
       {
+        "maxOutputTokens": 8192,
         "tools": [
           {
             "type": "function",
@@ -1211,6 +1219,7 @@
         "includeRawChunks": false
       },
       {
+        "maxOutputTokens": 8192,
         "tools": [
           {
             "type": "function",
@@ -1443,6 +1452,7 @@
     ],
     "selection-proposal": [
       {
+        "maxOutputTokens": 8192,
         "tools": [
           {
             "type": "function",
@@ -1562,6 +1572,7 @@
   "editorial": {
     "proposalSelection": [
       {
+        "maxOutputTokens": 8192,
         "toolChoice": {
           "type": "auto"
         },
@@ -1606,6 +1617,7 @@
     ],
     "proposalWholeArticle": [
       {
+        "maxOutputTokens": 8192,
         "toolChoice": {
           "type": "auto"
         },
@@ -1641,6 +1653,7 @@
     ],
     "builtInFlowRevision": [
       {
+        "maxOutputTokens": 8192,
         "toolChoice": {
           "type": "auto"
         },
@@ -1676,6 +1689,7 @@
     ],
     "builtInNarrativeDraft": [
       {
+        "maxOutputTokens": 8192,
         "toolChoice": {
           "type": "auto"
         },
@@ -1711,6 +1725,7 @@
     ],
     "builtInTalkingPoints": [
       {
+        "maxOutputTokens": 8192,
         "toolChoice": {
           "type": "auto"
         },
@@ -1746,6 +1761,7 @@
     ],
     "builtInConciseRewrite": [
       {
+        "maxOutputTokens": 8192,
         "toolChoice": {
           "type": "auto"
         },
@@ -1781,6 +1797,7 @@
     ],
     "talkingPointsWholeArticle": [
       {
+        "maxOutputTokens": 8192,
         "toolChoice": {
           "type": "auto"
         },
@@ -1816,6 +1833,7 @@
     ],
     "narrativeDraftWholeArticle": [
       {
+        "maxOutputTokens": 8192,
         "toolChoice": {
           "type": "auto"
         },
@@ -1851,6 +1869,7 @@
     ],
     "genericReplacementSelection": [
       {
+        "maxOutputTokens": 8192,
         "toolChoice": {
           "type": "auto"
         },
@@ -1895,6 +1914,7 @@
     ],
     "genericReplacementWholeArticle": [
       {
+        "maxOutputTokens": 8192,
         "toolChoice": {
           "type": "auto"
         },
@@ -1930,6 +1950,7 @@
     ],
     "styleReview": [
       {
+        "maxOutputTokens": 8192,
         "toolChoice": {
           "type": "auto"
         },
@@ -2016,6 +2037,7 @@
     ],
     "translationWithoutProfile": [
       {
+        "maxOutputTokens": 8192,
         "toolChoice": {
           "type": "auto"
         },
@@ -2077,6 +2099,7 @@
     ],
     "translationWithProfile": [
       {
+        "maxOutputTokens": 8192,
         "toolChoice": {
           "type": "auto"
         },
@@ -2140,6 +2163,7 @@
   "factCheck": {
     "sourcedProvider": [
       {
+        "maxOutputTokens": 8192,
         "toolChoice": {
           "type": "auto"
         },
@@ -2196,6 +2220,7 @@
         }
       },
       {
+        "maxOutputTokens": 8192,
         "toolChoice": {
           "type": "auto"
         },
@@ -2321,6 +2346,7 @@
         }
       },
       {
+        "maxOutputTokens": 8192,
         "toolChoice": {
           "type": "auto"
         },
@@ -2383,6 +2409,7 @@
     ],
     "openAiProvider": [
       {
+        "maxOutputTokens": 8192,
         "toolChoice": {
           "type": "auto"
         },
@@ -2444,6 +2471,7 @@
         }
       },
       {
+        "maxOutputTokens": 8192,
         "tools": [
           {
             "type": "provider",
@@ -2487,6 +2515,7 @@
         }
       },
       {
+        "maxOutputTokens": 8192,
         "toolChoice": {
           "type": "auto"
         },
@@ -2620,6 +2649,7 @@
     "nativeProviderResearch": {
       "anthropic": [
         {
+          "maxOutputTokens": 8192,
           "tools": [
             {
               "type": "provider",
@@ -2658,6 +2688,7 @@
       ],
       "google": [
         {
+          "maxOutputTokens": 8192,
           "tools": [
             {
               "type": "provider",
@@ -2694,6 +2725,7 @@
       ],
       "xai": [
         {
+          "maxOutputTokens": 8192,
           "tools": [
             {
               "type": "provider",
@@ -2732,6 +2764,7 @@
   },
   "intent": [
     {
+      "maxOutputTokens": 8192,
       "toolChoice": {
         "type": "auto"
       },
@@ -2780,6 +2813,7 @@
       }
     },
     {
+      "maxOutputTokens": 8192,
       "toolChoice": {
         "type": "auto"
       },
@@ -2831,6 +2865,7 @@
   "supporting": {
     "alternatives": [
       {
+        "maxOutputTokens": 8192,
         "toolChoice": {
           "type": "auto"
         },
@@ -2886,6 +2921,7 @@
         }
       },
       {
+        "maxOutputTokens": 8192,
         "toolChoice": {
           "type": "auto"
         },
@@ -2941,6 +2977,7 @@
         }
       },
       {
+        "maxOutputTokens": 8192,
         "toolChoice": {
           "type": "auto"
         },
@@ -2998,6 +3035,7 @@
     ],
     "titleGeneration": [
       {
+        "maxOutputTokens": 8192,
         "toolChoice": {
           "type": "auto"
         },
@@ -3053,6 +3091,7 @@
     ],
     "revisionDescription": [
       {
+        "maxOutputTokens": 8192,
         "toolChoice": {
           "type": "auto"
         },
@@ -3083,6 +3122,7 @@
     ],
     "proposalSummary": [
       {
+        "maxOutputTokens": 8192,
         "toolChoice": {
           "type": "auto"
         },

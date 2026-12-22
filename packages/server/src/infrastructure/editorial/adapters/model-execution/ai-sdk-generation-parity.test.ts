@@ -16,7 +16,7 @@ test("text and structured execution preserve options, signal, finish and usage",
         assert.ok(request.abortSignal);
         assert.equal(request.abortSignal.aborted, false);
         assert.deepEqual(request.providerOptions, options);
-        assert.equal(request.maxOutputTokens, undefined);
+        assert.equal(request.maxOutputTokens, 8192);
         return generated('{"value":"synthetic"}');
     } });
     const text = await new AiSdkTextModelExecutor(model, options).generate({ prompt: "Synthetic request", signal: controller.signal });

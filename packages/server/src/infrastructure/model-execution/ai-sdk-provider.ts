@@ -1,4 +1,5 @@
 import type { LanguageModel } from "ai";
+import { budgetLanguageModel } from "./budgeted-language-model.js";
 import { defaultModelExecutionPolicy, type AiProvider, type ModelExecutionPolicy, type ReasoningEffort, type TelemetryCaptureSource } from "@skladno/shared";
 
 import { type OpenAiResponsesProviderOptions } from "./openai-responses.js";
@@ -42,7 +43,7 @@ export function createAiSdkGenerationOptions({
     streaming?: boolean;
 }) {
     return {
-        model,
+        model: budgetLanguageModel(model),
         maxRetries: 0,
         timeout: streaming ? createAiSdkTimeout(executionPolicy) : createAiSdkTotalTimeout(executionPolicy),
         abortSignal: signal,

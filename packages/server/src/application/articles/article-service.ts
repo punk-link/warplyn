@@ -1,4 +1,5 @@
 import { success, isArticleAlternativesInput, APPLICATION_ERROR, HTTP_STATUS } from "@skladno/shared";
+import { createModelRequestBudget, runWithModelRequestBudget } from "../model-execution/model-request-context.js";
 import { ApplicationServiceError } from "../errors/application-service-error.js";
 import { beginTelemetryCapture, defaultInterfaceLocale, type AcceptedChange, type AcceptProposalInput, Article, ArticleDraft, ArticleRevision, CreateArticleInput, SaveArticleDraftInput, SaveArticleRevisionInput, UpdateArticleInput } from "@skladno/shared";
 
@@ -193,7 +194,7 @@ export class ArticleService {
 
 
     describeRevision(revision: ArticleRevision, previousContent: string, locale: string, signal: AbortSignal): void {
-        void this.generateRevisionDescription(revision, previousContent, locale, signal);
+        void runWithModelRequestBudget(() => this.generateRevisionDescription(revision, previousContent, locale, signal), createModelRequestBudget());
     }
 
 

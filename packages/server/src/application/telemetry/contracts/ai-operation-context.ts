@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
+import { createModelRequestBudget, getModelRequestBudget, runWithModelRequestBudget } from "../../model-execution/model-request-context.js";
 import { beginTimedTelemetryCapture, type TelemetryCaptureSource, type TimedTelemetryCapture } from "@skladno/shared";
 
 
@@ -23,16 +24,17 @@ export function beginAiOperation(source?: TelemetryCaptureSource): TimedTelemetr
 
 
 export async function* withAiOperation<T>(operationId: string, iterable: AsyncIterable<T>): AsyncIterable<T> {
+    const budget = getModelRequestBudget() ?? createModelRequestBudget();
     const iterator = iterable[Symbol.asyncIterator]();
     try {
         while (true) {
-            const next = await operations.run(operationId, () => iterator.next());
+            const next = await runWithModelRequestBudget(() => operations.run(operationId, () => iterator.next()), budget);
             if (next.done)
                 return;
 
             yield next.value;
         }
     } finally {
-        await operations.run(operationId, () => iterator.return?.());
+        await runWithModelRequestBudget(() => operations.run(operationId, () => iterator.return?.()), budget);
     }
 }

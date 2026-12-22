@@ -1,4 +1,5 @@
 import type { ArticleRevision } from "@skladno/shared";
+import { createModelRequestBudget, runWithModelRequestBudget } from "../model-execution/model-request-context.js";
 
 import type { ArticleStore } from "./article-store.js";
 import type { ArticleTitleGenerator } from "../editorial/article-title-generator.js";
@@ -73,7 +74,7 @@ export class ArticleTitleService {
             expectedTitle: article.title,
         };
         this.promotions.set(revision.articleId, pending);
-        void this.generateTitle(pending, content, article.language, signal);
+        void runWithModelRequestBudget(() => this.generateTitle(pending, content, article.language, signal), createModelRequestBudget());
 
         return { ...revision, titleGeneration: pending.titleGeneration };
     }

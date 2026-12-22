@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { APICallError } from "ai";
+import { ModelRequestBudget } from "../application/model-execution/model-request-budget.js";
+import { runWithModelRequestBudget } from "../application/model-execution/model-request-context.js";
+import { budgetLanguageModel } from "../infrastructure/model-execution/budgeted-language-model.js";
 import { MockLanguageModelV3 } from "ai/test";
 import type { LanguageModelV3StreamPart } from "@ai-sdk/provider";
 import { AI_PROVIDER, APPLICATION_ERROR, type AssistantEvent } from "@skladno/shared";
@@ -116,11 +119,21 @@ for (const duplicate of [false, true]) {
                 scope: { kind: "article",
                     baseRevisionId: article.currentRevisionId } });
             const events: AssistantEvent[] = [];
-            for await (const event of services.assistant.stream(request, new AbortController().signal))
-                events.push(event);
+            await runWithModelRequestBudget(async () => {
+                for await (const event of services.assistant.stream(request, new AbortController().signal))
+                    events.push(event);
+
+                const wrapped = budgetLanguageModel(model);
+                if (typeof wrapped === "string")
+                    throw new Error("Expected explicit model");
+
+                const exhaustedPattern = /exhausted/;
+                await assert.rejects(async () => wrapped.doStream({ prompt: [] }), exhaustedPattern);
+            }, new ModelRequestBudget({ attempts: 1, corrections: 0, tokens: 1_000_000 }));
 
             assert.equal(events.at(-1)?.type, "completed");
             assert.equal(fixture.requests.length, 1);
+            assert.equal(persistence.assistant.getRequest(request.requestId)?.status, "completed");
             assert.equal(model.doStreamCalls.length, 1);
             assert.equal(persistence.assistant.getRequest(request.requestId)?.executions?.length, 1);
             assert.equal(persistence.editorialArtifacts.listEditorialArtifacts(article.id).length, 1);
