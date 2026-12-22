@@ -1,9 +1,10 @@
 import { fileURLToPath, URL } from "node:url";
 import { defineConfig } from "vite";
 import { landingLanguagesPlugin } from "./landing-languages-plugin.mjs";
+import { legacyGuideRoutePlugin } from "./legacy-guide-route-plugin.mjs";
 
 export default defineConfig({
-    plugins: [landingLanguagesPlugin()],
+    plugins: [landingLanguagesPlugin(), legacyGuideRoutePlugin()],
     build: {
         rollupOptions: {
             input: {
