@@ -30,38 +30,39 @@ function throwUnsupportedOpenCodeZenModel(): never {
 }
 
 
-function createOpenCodeZenModel(config: ProviderModelConfiguration): LanguageModel {
+function createOpenCodeZenModel(config: ProviderModelConfiguration, fetchImplementation?: typeof globalThis.fetch): LanguageModel {
     const model = getOpenCodeZenModelId(config.model);
     if (model.startsWith("gpt-") || model.startsWith("grok-") || model.startsWith("muse-spark"))
-        return createOpenAI({ apiKey: config.apiKey, baseURL: openCodeZenBaseUrl }).responses(model);
+        return createOpenAI({ apiKey: config.apiKey, baseURL: openCodeZenBaseUrl, fetch: fetchImplementation }).responses(model);
 
     if (model.startsWith("claude-") || model.startsWith("qwen"))
-        return createAnthropic({ apiKey: config.apiKey, baseURL: openCodeZenBaseUrl }).messages(model);
+        return createAnthropic({ apiKey: config.apiKey, baseURL: openCodeZenBaseUrl, fetch: fetchImplementation }).messages(model);
 
     if (model.startsWith("gemini-"))
-        return createGoogle({ apiKey: config.apiKey, baseURL: openCodeZenBaseUrl })(model);
+        return createGoogle({ apiKey: config.apiKey, baseURL: openCodeZenBaseUrl, fetch: fetchImplementation })(model);
 
     if (["deepseek", "minimax", "glm", "kimi", "big-pickle", "mimo", "ling", "nemotron"].some((prefix) => model.startsWith(prefix)))
-        return createOpenAICompatible({ apiKey: config.apiKey, baseURL: openCodeZenBaseUrl, name: "opencode" })(model);
+        return createOpenAICompatible({ apiKey: config.apiKey, baseURL: openCodeZenBaseUrl, name: "opencode",
+            fetch: fetchImplementation })(model);
 
     return throwUnsupportedOpenCodeZenModel();
 }
 
 
-export function createProviderModel(config: ProviderModelConfiguration): LanguageModel {
+export function createProviderModel(config: ProviderModelConfiguration, fetchImplementation?: typeof globalThis.fetch): LanguageModel {
     switch (config.provider) {
         case AI_PROVIDER.OPENAI:
-            return createOpenAI({ apiKey: config.apiKey }).responses(config.model);
+            return createOpenAI({ apiKey: config.apiKey, fetch: fetchImplementation }).responses(config.model);
         case AI_PROVIDER.OPENCODE:
-            return createOpenCodeZenModel(config);
+            return createOpenCodeZenModel(config, fetchImplementation);
         case AI_PROVIDER.ANTHROPIC:
-            return createAnthropic({ apiKey: config.apiKey })(config.model);
+            return createAnthropic({ apiKey: config.apiKey, fetch: fetchImplementation })(config.model);
         case AI_PROVIDER.GOOGLE:
-            return createGoogle({ apiKey: config.apiKey })(config.model);
+            return createGoogle({ apiKey: config.apiKey, fetch: fetchImplementation })(config.model);
         case AI_PROVIDER.XAI:
-            return createXai({ apiKey: config.apiKey }).responses(config.model);
+            return createXai({ apiKey: config.apiKey, fetch: fetchImplementation }).responses(config.model);
         case AI_PROVIDER.DEEPSEEK:
-            return createDeepSeek({ apiKey: config.apiKey })(config.model);
+            return createDeepSeek({ apiKey: config.apiKey, fetch: fetchImplementation })(config.model);
         default: {
             const _exhaustive: never = config.provider;
             return _exhaustive;
