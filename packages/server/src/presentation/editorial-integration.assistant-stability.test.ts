@@ -305,6 +305,36 @@ test("delivering a committed completion cannot turn it into a cancelled request"
 });
 
 
+test("an interruption after tool execution stops without replay or partial persistence", async () => {
+    const fixture = new CapabilityFixtureEngine([{ type: "completed", responseId: "proposal", text: "Clearer wording." }]);
+    const interruption = new Error("synthetic interruption after tool");
+    let turns = 0;
+    const engine: EditorialEngine = {
+        stream: fixture.stream.bind(fixture), streamConversation: fixture.streamConversation.bind(fixture),
+        async *streamAssistant(request, signal) {
+            turns++;
+            const tool = request.tools.find((candidate) => candidate.capability === "generate_proposal");
+            assert.ok(tool);
+            await tool.execute({ operation: "flow_revision" }, signal);
+            throw interruption;
+        },
+    };
+    await withService(engine, async (_url, persistence, services) => {
+        const article = services.articles.createArticle({ title: "Synthetic", content: "Original wording." });
+        const request = services.assistant.prepare({ kind: "new", requestId: "interrupted-tool", articleId: article.id,
+            authorMessage: "Improve clarity.", explicitSkillId: "flow_and_clarity",
+            scope: { kind: "article", baseRevisionId: article.currentRevisionId } });
+        await assert.rejects(async () => {
+            for await (const event of services.assistant.stream(request, new AbortController().signal))
+                assert.notEqual(event.type, "completed");
+        }, interruption);
+        assert.equal(turns, 1);
+        assert.equal(fixture.requests.length, 1);
+        assert.equal(persistence.editorialArtifacts.listEditorialArtifacts(article.id).length, 0);
+    }, false);
+});
+
+
 test("conflicting artifact calls fail before a second generation and persist no Proposal", async () => {
     const fixture = new CapabilityFixtureEngine([{ type: "completed", responseId: "proposal", text: "Clearer wording." }]);
     const engine: EditorialEngine = {
