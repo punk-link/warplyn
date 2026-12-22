@@ -496,7 +496,7 @@
       "capabilityIds": ["editorial-workflows.assistant-panel-streaming"],
       "preconditions": ["An Assistant or editorial stream is in progress."],
       "event": "The stream fails, is incomplete, or is cancelled.",
-      "expected": ["A stable error can be shown and unfinished output is not persisted as valid work."],
+      "expected": ["A stable error can be shown and unfinished output is not persisted as valid work. Editorial completion waits for clean stream termination. Expired continuation clears only the matching token and connection/provider/model scope, without replaying a turn. Continuation advances only after artifact persistence; optional continuation failure preserves committed success."],
       "forbidden": ["Modifying the Article with incomplete output."],
       "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.requests.test.ts" }
     },

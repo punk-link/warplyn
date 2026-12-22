@@ -1,4 +1,6 @@
 import type { EditorialServiceStores } from "./editorial-service-stores.js";
+import { clearExpiredEditorialSession } from "./clear-expired-editorial-session.js";
+import { completionGatedEvents } from "./completion-gated-events.js";
 import {
     APPLICATION_ERROR,
     beginTimedTelemetryCapture,
@@ -108,16 +110,16 @@ function createEditorialArtifactMetadata(request: EditorialServiceRequest, conte
 
 
 function persistCompletedEditorialOutput(sessions: EditorialSessionStore, artifacts: EditorialArtifactsStore, factChecks: FactChecksStore, request: EditorialServiceRequest, context: EditorialStreamContext, sessionContinuationEnabled: boolean, event: Extract<EditorialEngineEvent, { type: typeof EDITORIAL_ENGINE_EVENT.COMPLETED }>): string {
-    if (!context.operation.factCheck && !context.operation.translation && sessionContinuationEnabled && event.continuationToken && context.continuation?.scope)
-        sessions.saveEditorialSession(request.articleContext.articleId, { continuationToken: event.continuationToken, ...context.continuation.scope });
-
-    if (!context.operation.factCheck)
-        return artifacts.createEditorialArtifact({
+    if (!context.operation.factCheck) {
+        const artifact = artifacts.createEditorialArtifact({
             articleId: request.articleContext.articleId,
             revisionId: context.article.currentRevisionId,
             kind: getEditorialArtifactKind(request.editorial.operation, context.operation.factCheck),
             content: JSON.stringify(createEditorialArtifactMetadata(request, context, event)),
-        }).id;
+        });
+        saveCompletedContinuation(sessions, request, context, sessionContinuationEnabled, event);
+        return artifact.id;
+    }
 
     return persistFactCheckArtifact({
         artifacts,
@@ -130,9 +132,22 @@ function persistCompletedEditorialOutput(sessions: EditorialSessionStore, artifa
 }
 
 
+function saveCompletedContinuation(sessions: EditorialSessionStore, request: EditorialServiceRequest, context: EditorialStreamContext,
+    enabled: boolean, event: Extract<EditorialEngineEvent, { type: typeof EDITORIAL_ENGINE_EVENT.COMPLETED }>): void {
+    if (context.operation.translation || !enabled || !event.continuationToken || !context.continuation?.scope)
+        return;
+
+    try {
+        sessions.saveEditorialSession(request.articleContext.articleId, { continuationToken: event.continuationToken, ...context.continuation.scope });
+    } catch {
+        return;
+    }
+}
+
+
 async function* streamEditorialOperation(request: EditorialServiceRequest, context: EditorialStreamContext, factChecks: FactChecksStore, signal: AbortSignal, onCompleted: (event: Extract<EditorialEngineEvent, { type: typeof EDITORIAL_ENGINE_EVENT.COMPLETED }>) => string | undefined): AsyncIterable<EditorialEngineEvent> {
     let completed = false;
-    for await (const event of context.engine.stream(createEngineRequest(request, context, factChecks), signal)) {
+    for await (const event of completionGatedEvents(context.engine.stream(createEngineRequest(request, context, factChecks), signal))) {
         if (event.type === EDITORIAL_ENGINE_EVENT.COMPLETED) {
             if (signal.aborted)
                 return;
@@ -176,22 +191,24 @@ export class EditorialService {
         observed: ReturnType<typeof beginTimedTelemetryCapture>,
     ): AsyncIterable<Exclude<EditorialEngineEvent, { type: typeof EDITORIAL_ENGINE_EVENT.FACT_CHECK_PROGRESS }>> {
 
+        let context: EditorialStreamContext | undefined;
         try {
-            const context = runAiFailureStage(this.telemetry, "request_preparation", () =>
+            const prepared = runAiFailureStage(this.telemetry, "request_preparation", () =>
                 unwrapApplicationResult(prepareEditorialStream(this.stores.articles, this.stores.sessions, this.stores.styleCorpus, this.stores.factChecks,
                     this.runtime.engines, this.runtime.sessionContinuationEnabled, request)));
+            context = prepared;
             const events = streamEditorialOperation(
                 request,
-                context,
+                prepared,
                 this.stores.factChecks,
                 signal,
                 (event) => {
-                    if (this.stores.articles.getArticle(request.articleContext.articleId)?.currentRevisionId !== context.article.currentRevisionId)
+                    if (this.stores.articles.getArticle(request.articleContext.articleId)?.currentRevisionId !== prepared.article.currentRevisionId)
                         throw new ApplicationServiceError(APPLICATION_ERROR.REVISION_CONFLICT, HTTP_STATUS.CONFLICT);
 
                     return persistCompletedEditorialOutput(
                         this.stores.sessions, this.stores.artifacts, this.stores.factChecks,
-                        request, context, this.runtime.sessionContinuationEnabled, event,
+                        request, prepared, this.runtime.sessionContinuationEnabled, event,
                     );
                 },
             );
@@ -205,8 +222,7 @@ export class EditorialService {
             if (!signal.aborted)
                 captureModelUsage(observed, context.engine, "text_generation");
         } catch (error) {
-            if (error instanceof ModelExecutionError && error.code === MODEL_EXECUTION_ERROR.SESSION_EXPIRED)
-                this.stores.sessions.removeEditorialSession(request.articleContext.articleId);
+            clearExpiredEditorialSession(this.stores.sessions, request.articleContext.articleId, context, error);
 
             captureOperationOutcome(observed, request.editorial.operation, signal.aborted, true, error);
             throw error;
@@ -223,8 +239,7 @@ export class EditorialService {
         try {
             yield* streamEditorialOperation(request, context, this.stores.factChecks, signal, () => undefined);
         } catch (error) {
-            if (error instanceof ModelExecutionError && error.code === MODEL_EXECUTION_ERROR.SESSION_EXPIRED)
-                this.stores.sessions.removeEditorialSession(request.articleContext.articleId);
+            clearExpiredEditorialSession(this.stores.sessions, request.articleContext.articleId, context, error);
 
             throw error;
         }
