@@ -556,6 +556,16 @@
       "expected": ["The browser transfers the database, current Skill files, and Skill history together, with the manifest written last and checked before restore."],
       "forbidden": ["A modified or incomplete bundle replaces active data.", "A failed backup appears as complete."],
       "evidence": { "kind": "automated", "path": "packages/web/src/settings/web-backups.bundle.test.ts" }
+    },
+    {
+      "id": "settings.parent-model-budget",
+      "title": "Nested model work shares one request allowance",
+      "capabilityIds": ["settings.model-execution-policy"],
+      "preconditions": ["An Author request invokes nested model work."],
+      "event": "The parent model attempt allowance is exhausted.",
+      "expected": ["Nested calls stop before contacting the provider.", "Separate request scopes retain independent allowances.", "Aborted late results cannot refund reservations or become completed output."],
+      "forbidden": ["Nested calls reset the parent attempt allowance."],
+      "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/model-execution/budgeted-language-model.test.ts" }
     }
   ]
 }

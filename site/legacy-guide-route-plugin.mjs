@@ -19,7 +19,8 @@ export function legacyGuideRoutePlugin() {
                 if (landingIndexPaths.has(pagePath))
                     continue;
 
-                const legacyPagePath = pagePath.replace(/\.md$/, ".html");
+                const markdownExtensionPattern = /\.md$/;
+                const legacyPagePath = pagePath.replace(markdownExtensionPattern, ".html");
                 const targetPath = `/docs/${legacyPagePath}`;
                 this.emitFile({
                     type: "asset",
