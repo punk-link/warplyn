@@ -19,6 +19,8 @@ import type { EvaluationScenario } from "./evaluation-scenarios.js";
 import type { EvaluationResult } from "./evaluation-result.js";
 import type { AssistantAgentTool } from "../../application/assistant/agent/assistant-agent-tool.js";
 import type { LanguageModelV4CallOptions } from "@ai-sdk/provider";
+import type { TelemetryCaptureSource, TelemetryEvent } from "@skladno/shared";
+import { allowlistedStageDiagnostics } from "./evaluation-diagnostics.js";
 
 
 export interface EvaluationFaultInjection extends EvaluationEngineFaultInjection {
@@ -43,6 +45,8 @@ export interface EvaluationExecution {
     modelStepCount?: () => number;
     modelCalls?: () => readonly LanguageModelV4CallOptions[];
     transformModelCall?: (call: LanguageModelV4CallOptions) => LanguageModelV4CallOptions;
+    telemetry?: TelemetryCaptureSource;
+    telemetryEvents?: TelemetryEvent[];
     faultInjection?: EvaluationFaultInjection;
 }
 
@@ -88,6 +92,7 @@ export async function runEvaluationScenario(scenario: EvaluationScenario, execut
 async function runIsolatedScenario(scenario: EvaluationScenario, execution: EvaluationExecution, directory: string,
     database: ReturnType<typeof openDatabase>, persistence: ReturnType<typeof createTestPersistence>): Promise<EvaluationResult> {
     const result = createEvaluationResult(scenario, execution);
+    const telemetryStart = execution.telemetryEvents?.length ?? 0;
     const cancellation = new AbortController();
     const signal = AbortSignal.any([execution.signal, cancellation.signal]);
     const runtime = createScenarioRuntime(scenario, execution, directory, persistence, result);
@@ -99,7 +104,16 @@ async function runIsolatedScenario(scenario: EvaluationScenario, execution: Eval
     const baseline = captureScenarioBaseline(fixture);
     await runScenarioRequest(fixture);
     persistMalformedReplyFault(fixture);
-    return captureScenarioResult(fixture, baseline);
+    result.stageDiagnostics = allowlistedStageDiagnostics(execution.telemetryEvents ?? [], telemetryStart);
+    const captured = captureScenarioResult(fixture, baseline);
+    captured.failureCategory = captured.stageDiagnostics.find(({ outcome, failure }) => outcome === "failed" && failure)?.failure ?? null;
+    captured.failureOrigin = getFailureOrigin(captured.failureCategory, scenario, captured.mode);
+    captured.attempts = {
+        assistantModelSteps: captured.routing.modelSteps ?? null,
+        generationAttempts: captured.completion.generationAttempts,
+        instrumentedModelStages: countInstrumentedModelStages(captured.stageDiagnostics),
+    };
+    return captured;
 }
 
 
@@ -112,8 +126,30 @@ function createEvaluationResult(scenario: EvaluationScenario, execution: Evaluat
         context: { initialArticleTextIncluded: false, articleReadAttempts: 0, selectionReads: 0 },
         completion: { generationAttempts: 0, state: { articleRevisionPreserved: false, articleStatePreserved: false,
             protectedStatePreserved: false, artifacts: 0, completedReplies: 0, persistedReply: false } },
+        stageDiagnostics: [],
+        failureCategory: null,
+        failureOrigin: "none",
+        attempts: { assistantModelSteps: null, generationAttempts: 0, instrumentedModelStages: 0 },
         editorialQuality: execution.liveWorkflow ? "awaiting-author" : "not-evaluated", checks: [],
     };
+}
+
+
+function getFailureOrigin(failure: EvaluationResult["failureCategory"], scenario: EvaluationScenario,
+    mode: EvaluationResult["mode"]): EvaluationResult["failureOrigin"] {
+    if (!failure)
+        return "none";
+
+    if (mode === "offline-fixture" || mode === "offline-integrated")
+        return "simulated";
+
+    return scenario.failure ? "unknown" : "provider";
+}
+
+
+function countInstrumentedModelStages(diagnostics: readonly { stage: string }[]): number {
+    return diagnostics.filter(({ stage }) => ["assistant_step", "editorial_generation", "action_intent_verification",
+        "replacement_verification"].includes(stage)).length;
 }
 
 

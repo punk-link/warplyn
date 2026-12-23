@@ -6,6 +6,7 @@ import { AiSdkEditorialEngine } from "../../infrastructure/editorial/engines/ai-
 import { AiSdkAssistantAgent } from "../../infrastructure/assistant/ai-sdk-assistant-agent.js";
 import type { EvaluationScenario } from "./evaluation-scenarios.js";
 import { captureEvaluationModelCalls } from "./evaluation-model-call-capture.js";
+import { createEvaluationTelemetry } from "./evaluation-diagnostics.js";
 
 
 export type OfflineModelStep =
@@ -26,18 +27,23 @@ export function createOfflineEvaluationExecution(scenario: EvaluationScenario, o
     transformModelCall?: (call: LanguageModelV4CallOptions) => LanguageModelV4CallOptions) {
     const model = new MockLanguageModelV3({ doStream: (overrideSteps ?? createOfflineModelSteps(scenario)).map(createModelResponse) });
     const routing = captureEvaluationModelCalls(model, transformModelCall);
+    const telemetry = createEvaluationTelemetry();
     const verifier: AssistantActionIntentVerifier = {
         verify: async () => false,
         verifyReplacement: async () => true,
     };
     return {
-        engine: new AiSdkEditorialEngine({ languageModel: routing.model, provider: AI_PROVIDER.OPENAI, storeResponses: false }),
-        agent: new AiSdkAssistantAgent({ languageModel: routing.model, provider: AI_PROVIDER.OPENAI, storeResponses: false }),
+        engine: new AiSdkEditorialEngine({ languageModel: routing.model, provider: AI_PROVIDER.OPENAI, storeResponses: false,
+            telemetry: telemetry.source }),
+        agent: new AiSdkAssistantAgent({ languageModel: routing.model, provider: AI_PROVIDER.OPENAI, storeResponses: false,
+            telemetry: telemetry.source }),
         verifier,
         liveWorkflow: false,
         mode: "offline-fixture" as const,
         modelStepCount: routing.count,
         modelCalls: () => routing.calls,
+        telemetry: telemetry.source,
+        telemetryEvents: telemetry.events,
         ...(transformModelCall ? { transformModelCall } : {}),
     };
 }

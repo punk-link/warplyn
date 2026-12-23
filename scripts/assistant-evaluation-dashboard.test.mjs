@@ -70,18 +70,30 @@ test("offline dashboard separates routing, writing, integration, and human rubri
         usage: { calls: 0, inputTokens: null, outputTokens: null, estimatedDollars: 0, reservedDollars: 0, unknownCalls: 0 },
         results: [sample, { ...sample, sample: 2 }],
         editorialResults: [{ id: "selection-fidelity", sample: 1, mode: "offline-fixture", status: "passed", latencyMs: 3,
+            attempts: { assistantModelCalls: 0, editorialModelCalls: 1 }, stageDiagnostics: [],
             text: "Synthetic rewrite", checks: [{ dimension: "writing", name: "preserves links", pass: true }],
             usage: { providerCalls: 0, inputTokens: null, outputTokens: null, costDollars: 0 } }],
         integratedResults: [{ id: "selection-proposal", sample: 1, mode: "offline-integrated", status: "completed", latencyMs: 4,
+            attempts: { assistantModelSteps: 1, generationAttempts: 1, instrumentedModelStages: 2 }, stageDiagnostics: [
+                { stage: "assistant_step", outcome: "completed", elapsedMs: 3 },
+            ],
             checks: [{ dimension: "routing", name: "calls generate_proposal", pass: true },
                 { dimension: "completion", name: "artifact persistence", pass: true }],
             usage: { providerCalls: 0, inputTokens: null, outputTokens: null, costDollars: 0 } }],
+        reliabilityResults: [{ id: "replay-safe-transient", sample: 1, category: "simulated-reliability",
+            mode: "offline-reliability", status: "passed", attempts: { providerAttempts: 2, recoveryRetries: 1 },
+            stageLatencyMs: { kind: "simulated", providerAttempts: [12, 12], retryBackoff: [125], total: 149 },
+            checks: [{ name: "simulated provider attempt count", pass: true }],
+            usage: { providerCalls: 0, inputTokens: null, outputTokens: null, costDollars: 0 } }],
+        evaluationReportVersion: 2,
+        suiteMapVersion: "1.0.0",
         editorialHumanRubrics: { meaning: { criteria: ["Preserves claims."] }, voice: { criteria: ["Preserves tone."] } } };
     const html = renderEvaluationDashboard(report, { stale: false, offline: true });
     for (const expected of ["Offline deterministic baseline", "Dataset 1.0.0", "Routing checks", "2/2",
         "Route repeatability", "1/1", "Writing checks", "1/1", "Integrated outcomes", "1/1",
         "Meaning and voice", "Not reviewed", "Direct Editorial writing", "Integrated Assistant and Editorial",
         "Human Editorial rubrics", "Meaning / not reviewed", "Voice / not reviewed", "Effective instruction hashes",
-        "Tokens: Unknown input, Unknown output"])
+        "Tokens: Unknown input, Unknown output", "Evaluation schema: 2. Suite map: 1.0.0.", "Simulated reliability",
+        "replay-safe-transient / sample 1: pass", "Attempts", "Stage latency and outcomes", "providerAttempts"])
         assert.ok(html.includes(expected), expected);
 });

@@ -19,7 +19,9 @@ Extend the [existing evaluation harness](../guides/assistant-evaluation.md) with
 | Reliability | Script provider failures and time | Attempts, latency, cancellation, duplicate effects and recovery |
 | End to end | Exercise integrated paths with isolated storage | Final artifact, persistence and Author-visible outcome |
 
-Separate deterministic checks from human or calibrated model judgments. Record fixture and rubric versions, revision, model settings, [instruction](adr-015-instruction-assets.md) and tool versions, synthetic Skill versions, sample counts, failures, latency, usage and cost where known. Keep missing values unknown. Separate injected failures from provider observations. Compare matched configurations and retain failed repeats.
+Separate deterministic checks from human or calibrated model judgments. Use a versioned change-to-suite map for instruction, tool, runtime and workflow edits. Record report, suite-map, fixture and rubric versions, source revision/fingerprint, model settings, [instruction](adr-015-instruction-assets.md) and tool evidence, synthetic Skill versions, planned scenario IDs and expected outcomes, expected and observed repeat counts, failures, stage latency, attempts, usage and cost where known. Keep missing values unknown. Count intentional negative fixtures only when their status matches the scenario expectation and their nonempty objective checks pass. Separate simulated reliability, integrated outcomes and live samples. Classify provider/recovery failures separately from quality defects, retain failed repeats, and list missing suite evidence without starting paid runs.
+
+Evaluation reports may project stage, outcome, elapsed time and bounded failure category from existing allowlisted telemetry. They exclude operation identifiers, provider payloads, private content and raw errors. Mark synthetic failures separately from provider observations and quality defects; leave origin unknown when evidence overlaps. This projection adds no application telemetry, storage or export. #104 and #174 retain ownership of operational outcomes and grounding diagnostics respectively.
 
 ## Verification and consequences
 

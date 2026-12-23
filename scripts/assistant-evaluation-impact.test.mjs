@@ -3,6 +3,16 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { changedAiDependencies, classifyAssistantImpact } from "./assistant-evaluation-impact.mjs";
 import { evidenceReadiness } from "./assistant-evaluation-evidence.mjs";
+import { summarizeEvaluationOutcomes } from "./assistant-evaluation-outcomes.mjs";
+import { createLiveSamplePlan } from "./assistant-evaluation.mjs";
+
+
+test("live sample plans record repeated counts before provider execution", () => {
+    const plan = createLiveSamplePlan([{ id: "discover-article" }, { id: "selection-proposal" }],
+        { repeats: 1, repeatScenarios: ["selection-proposal"] });
+
+    assert.deepEqual(plan, { liveSamples: { repeatCounts: { "discover-article": 1, "selection-proposal": 2 }, expectedSamples: 3 } });
+});
 
 test("release selection and the runnable example cover the same curated scenarios", () => {
     const config = JSON.parse(readFileSync(new URL("../assistant-evaluation.example.json", import.meta.url), "utf8"));
@@ -23,6 +33,28 @@ test("Assistant impact distinguishes decisions, execution, UI, uncertainty and u
     assert.equal(ui.checks.browser, true);
     assert.equal(classifyAssistantImpact(["packages/shared/src/contracts/example.ts"]).uncertain, true);
     assert.equal(classifyAssistantImpact([], [], false).uncertain, true);
+});
+
+
+test("instruction, tool, runtime and workflow edits select the suites that cover each boundary", () => {
+    const instruction = classifyAssistantImpact(["packages/server/src/infrastructure/instructions/assistant/selection.md"]).matches[0];
+    const tool = classifyAssistantImpact(["packages/server/src/application/assistant/capabilities/read-article.ts"]).matches[0];
+    const runtime = classifyAssistantImpact(["packages/server/src/infrastructure/model-execution/model-call-recovery.ts"]).matches[0];
+    const assistantRuntime = classifyAssistantImpact(["packages/server/src/infrastructure/assistant/ai-sdk-assistant-agent.ts"]).matches[0];
+    const editorial = classifyAssistantImpact(["packages/server/src/application/editorial/prepare-editorial-stream.ts"]).matches[0];
+    const recovery = classifyAssistantImpact(["packages/server/src/application/skills/assistant-skill-recovery-service.ts"]).matches[0];
+
+    assert.equal(instruction.changeType, "instruction");
+    assert.deepEqual(instruction.suites, ["assistant", "editorial", "integrated"]);
+    assert.equal(tool.changeType, "tool");
+    assert.deepEqual(tool.suites, ["assistant", "integrated"]);
+    assert.equal(runtime.changeType, "runtime");
+    assert.deepEqual(runtime.suites, ["assistant", "editorial", "reliability", "integrated"]);
+    assert.equal(assistantRuntime.changeType, "runtime");
+    assert.equal(recovery.changeType, "workflow");
+    assert.deepEqual(recovery.suites, ["assistant", "integrated"]);
+    assert.equal(editorial.changeType, "workflow");
+    assert.deepEqual(editorial.suites, ["editorial", "integrated"]);
 });
 
 test("lockfile classification ignores unrelated dependencies and catches nested provider changes", () => {
@@ -65,14 +97,60 @@ test("AI dependencies used exclusively by development tools are excluded without
 
 test("release evidence retains failures across repeats and rejects stale, incomplete and simulated evidence", () => {
     const identity = { source: "source", fingerprint: "fingerprint" };
-    const report = { ...identity, config: { liveWorkflow: true }, usage: { unknownCalls: 0, reservedDollars: 0 },
-        results: [{ id: "case", status: "completed", checks: [{ pass: true }] }] };
+    const config = { liveWorkflow: true, repeats: 1 };
+    const sample = { id: "case", sample: 1, status: "completed", failureOrigin: "none", failureCategory: null, checks: [{ pass: true }],
+        attempts: { assistantModelSteps: 1, generationAttempts: 0, instrumentedModelStages: 1 }, stageDiagnostics: [] };
+    const report = { ...identity, evaluationReportVersion: 2, suiteMapVersion: "1.0.0", datasetVersion: "1.0.0",
+        packageVersions: { ai: "test" }, config, samplePlan: { liveSamples: { repeatCounts: { case: 1 }, expectedSamples: 1 } },
+        usage: { unknownCalls: 0, reservedDollars: 0 }, results: [sample] };
     assert.equal(evidenceReadiness(report, identity, ["case"]), "ready");
+    for (const attempts of [
+        { assistantModelCalls: 0, editorialModelCalls: 1 },
+        { providerAttempts: 2, recoveryRetries: 1 },
+    ]) {
+        report.results = [{ ...sample, attempts }];
+        assert.equal(evidenceReadiness(report, identity, ["case"]), "ready");
+    }
+
+    report.results = [sample];
     report.config.repeatScenarios = ["case"];
+    report.samplePlan.liveSamples.repeatCounts.case = 2;
+    report.samplePlan.liveSamples.expectedSamples = 2;
     assert.notEqual(evidenceReadiness(report, identity, ["case"]), "ready");
     report.config.repeatScenarios = [];
+    report.samplePlan.liveSamples.repeatCounts.case = 1;
+    report.samplePlan.liveSamples.expectedSamples = 1;
     assert.notEqual(evidenceReadiness(report, { ...identity, source: "changed" }, ["case"]), "ready");
     assert.notEqual(evidenceReadiness(report, identity, ["missing"]), "ready");
-    report.results.unshift({ id: "case", status: "completed", checks: [{ pass: false }] });
+    report.results.unshift({ ...sample, sample: 1, checks: [{ pass: false }] });
+    report.results[1].sample = 2;
+    report.config.repeatScenarios = ["case"];
+    report.samplePlan.liveSamples.repeatCounts.case = 2;
+    report.samplePlan.liveSamples.expectedSamples = 2;
     assert.notEqual(evidenceReadiness(report, identity, ["case"]), "ready");
+});
+
+
+test("suite outcomes distinguish provider failures, recovery defects, and quality defects", () => {
+    const outcomes = summarizeEvaluationOutcomes({
+        routingSamples: [
+            { id: "route", checks: [{ dimension: "routing", name: "route", pass: false }] },
+            { id: "provider", failureOrigin: "provider", failureCategory: "network", checks: [{ dimension: "response", name: "provider", pass: true }] },
+        ],
+        integratedSamples: [{ id: "artifact", checks: [{ dimension: "completion", name: "artifact persistence", pass: false }] }],
+        reliabilitySamples: [
+            { id: "network", failureOrigin: "simulated", failureCategory: "network", checks: [{ dimension: "recovery", name: "expected retry", pass: true }] },
+            { id: "recovery-defect", failureOrigin: "simulated", failureCategory: "network",
+                checks: [{ dimension: "recovery", name: "retry exhausted", pass: false }] },
+        ],
+    });
+
+    assert.equal(outcomes.routing.qualityFailureSamples, 1);
+    assert.equal(outcomes.routing.providerFailureSamples, 1);
+    assert.equal(outcomes.integrated.recoveryFailureSamples, 1);
+    assert.equal(outcomes.reliability.providerFailureSamples, 0);
+    assert.equal(outcomes.reliability.simulatedFailureSamples, 2);
+    assert.equal(outcomes.reliability.recoveryFailureSamples, 1);
+    assert.equal(outcomes.reliability.qualityFailureSamples, 0);
+    assert.equal(outcomes.reliability.failedSamples, 1);
 });

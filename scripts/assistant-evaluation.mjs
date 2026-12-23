@@ -5,6 +5,17 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { evaluationFingerprint, evaluationGit, evaluationPackageVersions, evaluationRubric, evaluationSourceClean } from "./assistant-evaluation-evidence.mjs";
+import { evaluationSuiteMapVersion } from "./assistant-evaluation-impact.mjs";
+
+
+export function createLiveSamplePlan(selected, config) {
+    const repeatCounts = Object.fromEntries(selected.map(({ id }) => {
+        const repeats = config.repeatScenarios.includes(id) ? Math.max(2, config.repeats) : config.repeats;
+        return [id, repeats];
+    }));
+    const expectedSamples = Object.values(repeatCounts).reduce((total, repeats) => total + repeats, 0);
+    return { liveSamples: { repeatCounts, expectedSamples } };
+}
 
 
 export async function runAssistantEvaluation(args = process.argv.slice(2), cwd = process.cwd()) {
@@ -46,12 +57,15 @@ export async function runAssistantEvaluation(args = process.argv.slice(2), cwd =
     process.env.PROMPTFOO_DISABLE_UPDATE = "true";
     process.env.PROMPTFOO_CONFIG_DIR = resolve(output, "promptfoo");
     const { evaluate } = await import("promptfoo");
-    const report = { source, cleanSource, fingerprint, rubric: evaluationRubric(cwd, execution.config), datasetVersion: evaluationDatasetVersion,
+    const repeatsFor = (id) => execution.config.repeatScenarios.includes(id) ? Math.max(2, execution.config.repeats) : execution.config.repeats;
+    const samplePlan = createLiveSamplePlan(selected, execution.config);
+    const report = { evaluationReportVersion: 2, suiteMapVersion: evaluationSuiteMapVersion,
+        source, cleanSource, fingerprint, rubric: evaluationRubric(cwd, execution.config), datasetVersion: evaluationDatasetVersion,
         packageVersions: evaluationPackageVersions(cwd),
         createdAt: new Date().toISOString(), config: execution.config, allowanceDollars: Number(values.budget),
+        samplePlan,
         usage: execution.budget.usage, results: [], promptfooId: null };
     const save = () => writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);
-    const repeatsFor = (id) => execution.config.repeatScenarios.includes(id) ? Math.max(2, execution.config.repeats) : execution.config.repeats;
     console.log(`Running ${fullSuite ? "full suite" : "targeted retest"}: ` +
         `${selected.reduce((sum, scenario) => sum + repeatsFor(scenario.id), 0)} samples serially. Maximum allowance: $${values.budget}. ` +
         "Input-byte and output-token reservations are conservative estimates; provider billing remains authoritative.");

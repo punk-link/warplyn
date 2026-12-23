@@ -1,4 +1,5 @@
 import type { EvaluationCheck } from "./evaluation-result.js";
+import type { EvaluationStageDiagnostic } from "./evaluation-diagnostics.js";
 
 
 export interface EditorialWritingResult {
@@ -7,6 +8,8 @@ export interface EditorialWritingResult {
     mode: "offline-fixture";
     status: "passed" | "failed";
     sample: number;
+    failureCategory: null;
+    failureOrigin: "none";
     text: string;
     checks: EvaluationCheck[];
     selectedScope: boolean;
@@ -16,6 +19,8 @@ export interface EditorialWritingResult {
     skillVersion: string;
     skillHash: string;
     latencyMs: number;
+    stageDiagnostics: EvaluationStageDiagnostic[];
+    attempts: { assistantModelCalls: number; editorialModelCalls: number };
     usage: {
         providerCalls: number;
         inputTokens: null;

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { LanguageModel } from "ai";
+import type { TelemetryCaptureSource } from "@skladno/shared";
 import { MockLanguageModelV3 } from "ai/test";
 import { AI_PROVIDER } from "@skladno/shared";
 import { formatSelectionContext } from "../../application/capabilities/contracts/selection-context.js";
@@ -10,6 +11,7 @@ import { AssistantInstructionSource } from "../../infrastructure/instructions/as
 import { captureEvaluationModelCalls, type CapturedEvaluationModel } from "./evaluation-model-call-capture.js";
 import { gradeEditorialWriting } from "./editorial-evaluation-grading.js";
 import type { EditorialWritingResult } from "./editorial-evaluation-result.js";
+import { allowlistedStageDiagnostics, createEvaluationTelemetry } from "./evaluation-diagnostics.js";
 import { editorialEvaluationRubricVersion, type EditorialWritingScenario } from "./editorial-evaluation-scenarios.js";
 
 
@@ -23,6 +25,7 @@ export interface EditorialEvaluationExecutionInput {
     responseText: string;
     signal: AbortSignal;
     captureModel: EvaluationModelCapture;
+    telemetry: TelemetryCaptureSource;
 }
 
 
@@ -38,6 +41,7 @@ export async function runEditorialEvaluationScenario(scenario: EditorialWritingS
         throw new Error("Editorial evaluation scenarios require fixed synthetic Skill guidance.");
 
     const started = performance.now();
+    const telemetry = createEvaluationTelemetry();
     const captures: Record<EvaluationModelRole, CapturedEvaluationModel[]> = { assistant: [], editorial: [] };
     const captureModel: EvaluationModelCapture = (role, model, transform) => {
         const capture = captureEvaluationModelCalls(model, transform);
@@ -47,7 +51,8 @@ export async function runEditorialEvaluationScenario(scenario: EditorialWritingS
     let completed = false;
     let text = "";
     try {
-        const stream = await execution({ request, responseText, signal: new AbortController().signal, captureModel });
+        const stream = await execution({ request, responseText, signal: new AbortController().signal, captureModel,
+            telemetry: telemetry.source });
         for await (const event of stream) {
             if (event.type === "completed") {
                 text = event.text;
@@ -72,6 +77,7 @@ export async function runEditorialEvaluationScenario(scenario: EditorialWritingS
     const assistantModelCalls = countCapturedCalls(captures.assistant);
     const editorialModelCalls = countCapturedCalls(captures.editorial);
     const modelInputHash = createHash("sha256").update(JSON.stringify(editorialCalls.map(({ prompt }) => prompt))).digest("hex");
+    const stageDiagnostics = allowlistedStageDiagnostics(telemetry.events);
     const selectedScope = systemInput.some(({ text }) => text.includes(selectionPolicy));
     const checks = gradeEditorialWriting(scenario, {
         completed,
@@ -92,6 +98,8 @@ export async function runEditorialEvaluationScenario(scenario: EditorialWritingS
         mode: "offline-fixture",
         status: checks.every(({ pass }) => pass) ? "passed" : "failed",
         sample,
+        failureCategory: null,
+        failureOrigin: "none",
         text,
         checks,
         selectedScope,
@@ -101,6 +109,8 @@ export async function runEditorialEvaluationScenario(scenario: EditorialWritingS
         skillVersion: skill.reference.version,
         skillHash,
         latencyMs: Math.round(performance.now() - started),
+        stageDiagnostics,
+        attempts: { assistantModelCalls, editorialModelCalls },
         usage: { providerCalls: 0, inputTokens: null, outputTokens: null, costDollars: 0 },
         humanReview: { rubricVersion: editorialEvaluationRubricVersion, meaning: "not-reviewed", voice: "not-reviewed" },
     };
@@ -109,7 +119,8 @@ export async function runEditorialEvaluationScenario(scenario: EditorialWritingS
 
 export function runEditorialEvaluationThroughProductionEngine(input: EditorialEvaluationExecutionInput): AsyncIterable<EditorialEngineEvent> {
     const model = input.captureModel("editorial", new MockLanguageModelV3({ doStream: createTextStream(input.responseText) }));
-    const engine = new AiSdkEditorialEngine({ languageModel: model, provider: AI_PROVIDER.OPENAI, storeResponses: false });
+    const engine = new AiSdkEditorialEngine({ languageModel: model, provider: AI_PROVIDER.OPENAI, storeResponses: false,
+        telemetry: input.telemetry });
     return engine.stream(input.request, input.signal);
 }
 

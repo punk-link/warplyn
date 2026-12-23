@@ -24,6 +24,9 @@ for (const scenario of evaluationScenarios) {
         const result = await runOfflineScenario(scenario);
         assert.deepEqual(result.checks.filter((check) => !check.pass), []);
         assert.equal(result.mode, "offline-fixture");
+        assert.ok(Array.isArray(result.stageDiagnostics));
+        assert.equal(result.attempts.generationAttempts, result.completion.generationAttempts);
+        assert.equal(result.attempts.assistantModelSteps, result.routing.modelSteps ?? null);
         if (scenario.outcome === "artifact") {
             assert.equal(result.artifacts.length, 1);
             assert.match(result.artifacts[0].content, artifactFixtureResponsePattern);
@@ -60,6 +63,8 @@ for (const scenario of editorialEvaluationScenarios) {
         assert.equal(result.status, "passed", JSON.stringify(result.checks.filter((check) => !check.pass)));
         assert.equal(result.assistantModelCalls, 0);
         assert.equal(result.editorialModelCalls, 1);
+        assert.deepEqual(result.attempts, { assistantModelCalls: 0, editorialModelCalls: 1 });
+        assert.ok(Array.isArray(result.stageDiagnostics));
         assert.equal(result.selectedScope, scenario.selection);
         assert.equal(result.skillVersion, editorialEvaluationSkillGuidance.reference.version);
         assert.match(result.modelInputHash, modelInputHashPattern);
@@ -359,6 +364,8 @@ function assertRepairLogGrading(scenario: typeof evaluationScenarios[number]): v
         context: { initialArticleTextIncluded: false, articleReadAttempts: scenario.failure === "transient-read" ? 2 : 1, selectionReads: 0 },
         completion: { generationAttempts: 0, state: { articleRevisionPreserved: true, articleStatePreserved: true,
             protectedStatePreserved: true, artifacts: 0, completedReplies: 1, persistedReply: true } },
+        stageDiagnostics: [], failureCategory: null, failureOrigin: "none",
+        attempts: { assistantModelSteps: 0, generationAttempts: 0, instrumentedModelStages: 0 },
         editorialQuality: "awaiting-author", checks: [] };
     for (const text of ["The ledger is a shared repair log.", "The ledger is a shared log of repairs.",
         "The ledger is a shared log for recording repairs."])
