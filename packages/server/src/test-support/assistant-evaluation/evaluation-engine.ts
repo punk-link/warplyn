@@ -33,6 +33,8 @@ interface EvaluationEngineOptions {
     onToolExecutionFinished?: (capability: string) => void;
     onToolExecuted?: (capability: string) => void;
 }
+
+
 export class EvaluationEngine implements EditorialEngine, AssistantAgent {
     private assistantModelStepStart?: number;
 
