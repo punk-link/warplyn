@@ -7,6 +7,7 @@ import { AiSdkAssistantActionIntentVerifier } from "../../infrastructure/assista
 import { getSupportingTextProviderOptions } from "../../infrastructure/model-execution/ai-sdk-provider.js";
 import { EvaluationBudget } from "./evaluation-budget.js";
 import { captureEvaluationModelCalls } from "./evaluation-model-call-capture.js";
+import { createEvaluationTelemetry } from "./evaluation-diagnostics.js";
 
 const configuration = z.object({
     provider: z.enum(AI_PROVIDER), model: z.string().min(1),
@@ -31,12 +32,15 @@ export function createEvaluationExecution(raw: unknown, dollars: number, apiKey:
         maxOutputTokens: config.maxOutputTokens, maxCalls: config.maxCalls });
     const model = budget.wrap(createProviderModel({ provider: config.provider, model: config.model, apiKey }));
     const routing = captureEvaluationModelCalls(model);
+    const telemetry = createEvaluationTelemetry();
     const engine = new AiSdkEditorialEngine({ languageModel: routing.model, provider: config.provider,
-        reasoningEffort: config.reasoningEffort, storeResponses: false });
-    const verifier = new AiSdkAssistantActionIntentVerifier(model, getSupportingTextProviderOptions(config.provider, config.reasoningEffort));
+        reasoningEffort: config.reasoningEffort, storeResponses: false, telemetry: telemetry.source });
+    const verifier = new AiSdkAssistantActionIntentVerifier(model, getSupportingTextProviderOptions(config.provider, config.reasoningEffort),
+        telemetry.source);
     const agent = new AiSdkAssistantAgent({ languageModel: routing.model, provider: config.provider,
-        reasoningEffort: config.reasoningEffort, storeResponses: false });
-    return { config, budget, engine, agent, verifier, modelStepCount: routing.count, modelCalls: () => routing.calls };
+        reasoningEffort: config.reasoningEffort, storeResponses: false, telemetry: telemetry.source });
+    return { config, budget, engine, agent, verifier, modelStepCount: routing.count, modelCalls: () => routing.calls,
+        telemetry: telemetry.source, telemetryEvents: telemetry.events };
 }
 
 

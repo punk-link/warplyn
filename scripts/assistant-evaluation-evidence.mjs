@@ -64,25 +64,101 @@ export function evidenceReadiness(report, identity, scenarios) {
         return "missing or stale evidence";
 
     if (!report.config || !Array.isArray(report.results) || !report.usage ||
-        !Number.isFinite(report.usage.unknownCalls) || !Number.isFinite(report.usage.reservedDollars))
+        !Number.isFinite(report.usage.unknownCalls) || !Number.isFinite(report.usage.reservedDollars) ||
+        !Number.isSafeInteger(report.config.repeats ?? 1) || (report.config.repeats ?? 1) < 1 ||
+        report.config.repeatScenarios !== undefined && !Array.isArray(report.config.repeatScenarios) ||
+        report.evaluationReportVersion !== 2 || typeof report.suiteMapVersion !== "string" ||
+        typeof report.datasetVersion !== "string" || !report.packageVersions || typeof report.packageVersions !== "object" ||
+        !report.samplePlan?.liveSamples || !Number.isFinite(report.samplePlan.liveSamples.expectedSamples) ||
+        !report.samplePlan.liveSamples.repeatCounts || typeof report.samplePlan.liveSamples.repeatCounts !== "object")
         return "invalid evidence";
 
     if (report.usage.unknownCalls || report.usage.reservedDollars > 0)
         return "unresolved model usage";
 
+    const plannedScenarioIds = Object.keys(report.samplePlan.liveSamples.repeatCounts).sort();
+    if (plannedScenarioIds.length !== scenarios.length || plannedScenarioIds.some((id, index) => id !== [...scenarios].sort()[index]))
+        return "missing or invalid repeat plan";
+
     for (const id of scenarios) {
-        const samples = report.results.filter((result) => result.id === id);
+        const samples = report.results.filter((result) => result?.id === id);
         let expected = report.config.repeats ?? 1;
         if (report.config.repeatScenarios?.includes(id))
             expected = Math.max(2, expected);
 
-        if (samples.length < expected || samples.some((sample) => sample.status === "skipped" ||
-            !Array.isArray(sample.checks) || !sample.checks.length || sample.checks.some((check) => !check.pass)))
+        if (samples.length !== expected || !hasExpectedSampleNumbers(samples, expected) ||
+            samples.some((sample) => !hasCompleteSampleEvidence(sample)))
             return `missing or failed scenario: ${id}`;
+    }
+
+    const expectedSamples = scenarios.reduce((total, id) => total + (report.config.repeatScenarios?.includes(id)
+        ? Math.max(2, report.config.repeats ?? 1) : report.config.repeats ?? 1), 0);
+    if (report.samplePlan.liveSamples.expectedSamples !== expectedSamples || report.results.length !== expectedSamples)
+        return "missing or invalid repeat plan";
+
+    for (const id of scenarios) {
+        const expected = report.config.repeatScenarios?.includes(id) ? Math.max(2, report.config.repeats ?? 1) : report.config.repeats ?? 1;
+        if (report.samplePlan.liveSamples.repeatCounts[id] !== expected)
+            return `missing or invalid repeat plan: ${id}`;
     }
 
     if (!report.config.liveWorkflow)
         return "complete live workflow evidence required";
 
     return "ready";
+}
+
+
+function hasExpectedSampleNumbers(samples, expected) {
+    const numbers = samples.map((sample) => sample.sample).sort((left, right) => left - right);
+    return numbers.length === expected && numbers.every((sample, index) => sample === index + 1);
+}
+
+
+function hasCompleteSampleEvidence(sample) {
+    return Boolean(sample && typeof sample === "object" && sample.status !== "skipped" &&
+        Array.isArray(sample.checks) && sample.checks.length > 0 &&
+        sample.checks.every((check) => check?.pass === true) && isValidEvaluationAttempts(sample.attempts) &&
+        isValidEvaluationFailureMetadata(sample) && isValidEvaluationStageDiagnostics(sample.stageDiagnostics));
+}
+
+
+export function isValidEvaluationAttempts(attempts) {
+    if (!attempts || typeof attempts !== "object")
+        return false;
+
+    const supportedShapes = [
+        ["assistantModelSteps", "generationAttempts", "instrumentedModelStages"],
+        ["assistantModelCalls", "editorialModelCalls"],
+        ["providerAttempts", "recoveryRetries"],
+    ];
+    const keys = Object.keys(attempts).sort();
+    if (!supportedShapes.some((shape) => JSON.stringify([...shape].sort()) === JSON.stringify(keys)))
+        return false;
+
+    return keys.every((key) => attempts[key] === null && key === "assistantModelSteps" ||
+        Number.isSafeInteger(attempts[key]) && attempts[key] >= 0);
+}
+
+
+export function isValidEvaluationFailureMetadata(sample) {
+    const origins = new Set(["none", "simulated", "provider", "unknown"]);
+    const failures = new Set(["provider", "network", "invalid_output", "incomplete_stream", "session_expired", "unknown"]);
+    return origins.has(sample.failureOrigin) && (sample.failureCategory === null || failures.has(sample.failureCategory)) &&
+        (sample.failureOrigin === "none") === (sample.failureCategory === null);
+}
+
+
+export function isValidEvaluationStageDiagnostics(diagnostics) {
+    if (!Array.isArray(diagnostics))
+        return false;
+
+    const stages = new Set(["assistant_step", "editorial_generation", "action_intent_verification", "replacement_verification",
+        "request_preparation", "assistant_orchestration", "tool_execution", "output_validation", "completion"]);
+    const outcomes = new Set(["completed", "failed", "cancelled"]);
+    const failures = new Set(["provider", "network", "invalid_output", "incomplete_stream", "session_expired", "unknown"]);
+    return diagnostics.every((diagnostic) => diagnostic && stages.has(diagnostic.stage) && outcomes.has(diagnostic.outcome) &&
+        Number.isFinite(diagnostic.elapsedMs) && diagnostic.elapsedMs >= 0 &&
+        (diagnostic.failure === undefined || failures.has(diagnostic.failure)) &&
+        Object.keys(diagnostic).every((key) => ["stage", "outcome", "elapsedMs", "failure"].includes(key)));
 }

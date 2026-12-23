@@ -51,7 +51,7 @@ export function createScenarioRuntime(scenario: EvaluationScenario, execution: E
             artifacts: persistence.editorialArtifacts, engines, factChecks: persistence.factChecks },
         settings: { settings: persistence.settings, dateTimeFormat: { read: async () => ({ locale: scenario.locale ?? "en" }) },
             models: { list: async () => [] }, createConnectionId: randomUUID },
-        skills, integration: { editorial },
+        skills, integration: { editorial, telemetry: execution.telemetry },
     });
     if (!services.capabilities)
         throw new Error("Evaluation requires the production capability catalog.");

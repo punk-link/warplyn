@@ -6,6 +6,29 @@ const testPaths = /(?:\.(?:test|spec)\.[cm]?[jt]sx?$|\/test-support\/)/u;
 const aiDependency = /(?:^|\/node_modules\/|^node_modules\/)(?:ai|zod|yaml|@ai-sdk\/[^/]+)$/u;
 const evaluationRuntimePaths = /^(?:scripts\/assistant-evaluation(?:-grading)?\.mjs|assistant-evaluation\.example\.json)$/u;
 const evaluationFixturePaths = /^packages\/server\/src\/test-support\/assistant-evaluation\/[^/]+\.ts$/u;
+export const evaluationSuiteMapVersion = "1.0.0";
+
+const suites = ["assistant", "editorial", "reliability", "integrated"];
+
+const instructionInfrastructurePath = /packages\/server\/src\/infrastructure\/instructions\//u;
+const instructionApplicationPath = /packages\/server\/src\/application\/(?:assistant|skills)\/.*(?:instruction|prompt)/u;
+const instructionSkillCatalogPath = /packages\/server\/src\/application\/skills\/(?:assistant-skill-catalog|skill-package-parser)/u;
+const instructionPaths = [
+    instructionInfrastructurePath,
+    instructionApplicationPath,
+    instructionSkillCatalogPath,
+];
+const toolPaths = /packages\/server\/src\/application\/(?:assistant\/capabilities|capabilities)\/|packages\/shared\/src\/assistant\//u;
+const runtimePaths = /packages\/server\/src\/(?:application\/model-execution|infrastructure\/model-execution|infrastructure\/(?:assistant|editorial)\/)/u;
+const assistantWorkflowPaths = /packages\/server\/src\/application\/assistant\//u;
+const editorialWorkflowPaths = /packages\/server\/src\/(?:application\/editorial|infrastructure\/editorial)\//u;
+const skillWorkflowPaths = /packages\/server\/src\/application\/skills\//u;
+const testFilePath = /\.(?:test|spec)\.[cm]?[jt]sx?$/u;
+
+
+function isInstructionPath(path) {
+    return instructionPaths.some((pattern) => pattern.test(path));
+}
 
 
 export function changedAiDependencies(before, after) {
@@ -22,8 +45,7 @@ function isRuntimeDependency(entry) {
 
 
 function pathCategory(path, presentationOnly) {
-    const testFilePattern = /\.(?:test|spec)\.[cm]?[jt]sx?$/u;
-    if (evaluationRuntimePaths.test(path) || evaluationFixturePaths.test(path) && !testFilePattern.test(path))
+    if (evaluationRuntimePaths.test(path) || evaluationFixturePaths.test(path) && !testFilePath.test(path))
         return "evaluation";
 
     if (testPaths.test(path))
@@ -31,6 +53,12 @@ function pathCategory(path, presentationOnly) {
 
     if (presentationOnly.has(path) || presentationPaths.test(path))
         return "presentation";
+
+    if (isInstructionPath(path) || toolPaths.test(path))
+        return "decisions";
+
+    if (runtimePaths.test(path))
+        return "execution";
 
     if (decisionPaths.test(path))
         return "decisions";
@@ -45,19 +73,87 @@ function pathCategory(path, presentationOnly) {
 }
 
 
+function suitesForPath(path, category) {
+    if (category === "dependencies")
+        return suites;
+
+    if (category === "evaluation")
+        return suites;
+
+    if (category === "presentation")
+        return [];
+
+    if (category === "uncertain")
+        return suites;
+
+    if (isInstructionPath(path))
+        return ["assistant", "editorial", "integrated"];
+
+    if (toolPaths.test(path))
+        return ["assistant", "integrated"];
+
+    if (runtimePaths.test(path))
+        return suites;
+
+    if (assistantWorkflowPaths.test(path))
+        return ["assistant", "integrated"];
+
+    if (editorialWorkflowPaths.test(path))
+        return ["editorial", "integrated"];
+
+    if (skillWorkflowPaths.test(path))
+        return ["assistant", "integrated"];
+
+    return suites;
+}
+
+
+function changeType(path, category) {
+    if (category === "dependencies")
+        return "runtime";
+
+    if (category === "evaluation")
+        return "evaluation";
+
+    if (category === "presentation")
+        return "presentation";
+
+    if (category === "uncertain")
+        return "uncertain";
+
+    if (isInstructionPath(path))
+        return "instruction";
+
+    if (toolPaths.test(path))
+        return "tool";
+
+    if (runtimePaths.test(path))
+        return "runtime";
+
+    if (assistantWorkflowPaths.test(path) || editorialWorkflowPaths.test(path) || skillWorkflowPaths.test(path))
+        return "workflow";
+
+    return "uncertain";
+}
+
+
 export function classifyAssistantImpact(paths, dependencies = [], baselineKnown = true, presentationOnlyPaths = []) {
     const presentationOnly = new Set(presentationOnlyPaths);
-    const matches = paths.map((path) => ({ path, category: pathCategory(path, presentationOnly) })).filter((match) => match.category);
+    const matches = paths.map((path) => ({ path, category: pathCategory(path, presentationOnly) }))
+        .filter((match) => match.category)
+        .map((match) => ({ ...match, changeType: changeType(match.path, match.category), suites: suitesForPath(match.path, match.category) }));
 
     for (const path of dependencies)
-        matches.push({ path, category: "dependencies" });
+        matches.push({ path, category: "dependencies", changeType: "runtime", suites: suitesForPath(path, "dependencies") });
 
     if (!baselineKnown)
-        matches.push({ path: "comparison", category: "uncertain" });
+        matches.push({ path: "comparison", category: "uncertain", changeType: "uncertain", suites });
 
     const categories = new Set(matches.map((match) => match.category));
     const live = ["decisions", "execution", "dependencies", "evaluation"].some((category) => categories.has(category));
+    const selectedSuites = [...new Set(matches.flatMap((match) => match.suites))];
     return { matches, relevant: matches.length > 0, uncertain: categories.has("uncertain"), live,
+        suiteMapVersion: evaluationSuiteMapVersion, suites: selectedSuites,
         checks: { core: matches.length > 0, browser: categories.has("presentation"), desktop: categories.has("presentation") },
         scenarios: live ? ["discover-article", "prepared-translations", "no-tool", "clarify-language", "unavailable-publish", "typography-handoff",
             "transient-read", "artifact-failure", "selection-context", "explicit-skill", "format-list",

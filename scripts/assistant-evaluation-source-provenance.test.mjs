@@ -41,9 +41,13 @@ function repository(t) {
     write("scripts/assistant-evaluation-grading.mjs", 'export const rubric = "strict";');
     write("scripts/assistant-evaluation-release.mjs", 'export const inspector = "before";');
     const source = commit("Evaluated inputs");
-    const report = { source, cleanSource: true, config, fingerprint: evaluationFingerprint(cwd, config),
+    const report = { evaluationReportVersion: 2, suiteMapVersion: "1.0.0", datasetVersion: "1.0.0", packageVersions: {},
+        samplePlan: { liveSamples: { repeatCounts: { read: 1 }, expectedSamples: 1 } },
+        source, cleanSource: true, config, fingerprint: evaluationFingerprint(cwd, config),
         createdAt: "2026-12-13T00:00:00Z", usage: { unknownCalls: 0, reservedDollars: 0 },
-        results: [{ id: "read", status: "completed", checks: [{ name: "read", pass: true }] }] };
+        results: [{ id: "read", sample: 1, status: "completed", failureOrigin: "none", failureCategory: null,
+            checks: [{ name: "read", pass: true }],
+            attempts: { assistantModelSteps: 1, generationAttempts: 0, instrumentedModelStages: 1 }, stageDiagnostics: [] }] };
     return { cwd, git, write, commit, report };
 }
 

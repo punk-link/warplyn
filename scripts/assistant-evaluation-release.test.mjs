@@ -5,6 +5,16 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { reviewAssistantEvaluation } from "./assistant-evaluation-release.mjs";
+
+const privateArticleSentinelPattern = /private-article-sentinel/u;
+const evidenceReviewRequiredPattern = /Assistant evidence needs review/u;
+const missingOrFailedScenarioPattern = /missing or failed scenario/u;
+const missingOrDuplicateOfflineRepeatsPattern = /missing or duplicate offline repeats/u;
+const unexpectedOfflineOutcomePattern = /unexpected offline outcome/u;
+const failedOrMissingOfflineChecksPattern = /failed or missing offline checks/u;
+const offlineVersionMetadataPattern = /version metadata/u;
+const unexpectedOfflineScenarioPattern = /unexpected offline scenario/u;
+const incompleteOfflineSamplesPattern = /incomplete offline samples/u;
 import { classifyAssistantImpact } from "./assistant-evaluation-impact.mjs";
 import { evaluationFingerprint } from "./assistant-evaluation-evidence.mjs";
 
@@ -57,17 +67,22 @@ test("the release gate accepts a notes-only descendant and rejects dirty evaluat
     git("config", "commit.gpgsign", "false");
     writeFileSync(join(cwd, ".gitignore"), ".assistant-evaluations/\n");
     writeFileSync(join(cwd, "package-lock.json"), '{"packages":{}}');
-    const owner = "packages/server/src/application/assistant/prompt.ts";
-    mkdirSync(join(cwd, "packages/server/src/application/assistant"), { recursive: true });
+    const owner = "packages/server/src/infrastructure/model-execution/model-call-recovery.ts";
+    mkdirSync(join(cwd, "packages/server/src/infrastructure/model-execution"), { recursive: true });
     writeFileSync(join(cwd, owner), "before");
     const previousCommit = commit("Baseline");
     writeFileSync(join(cwd, owner), "after");
     const evaluatedSource = commit("Evaluated behavior");
     const scenarios = classifyAssistantImpact([owner]).scenarios;
     const config = { provider: "fixture", model: "fixture", liveWorkflow: true, repeats: 1, scenarios };
-    const evidence = { source: evaluatedSource, cleanSource: true, config, fingerprint: evaluationFingerprint(cwd, config),
+    const evidence = { evaluationReportVersion: 2, suiteMapVersion: "1.0.0", datasetVersion: "1.0.0", packageVersions: { ai: "test" },
+        source: evaluatedSource, cleanSource: true, config, fingerprint: evaluationFingerprint(cwd, config),
+        samplePlan: { liveSamples: { repeatCounts: Object.fromEntries(scenarios.map((id) => [id, 1])), expectedSamples: scenarios.length } },
         createdAt: "2026-12-13T00:00:00Z", usage: { unknownCalls: 0, reservedDollars: 0 },
-        results: scenarios.map((id) => ({ id, status: "completed", checks: [{ name: "observed behavior", pass: true }] })) };
+        results: scenarios.map((id) => ({ id, sample: 1, status: "completed", failureOrigin: "none", failureCategory: null,
+            checks: [{ name: "observed behavior", pass: true }],
+            attempts: { assistantModelSteps: 1, generationAttempts: 0, instrumentedModelStages: 1 }, stageDiagnostics: [],
+            privateSentinel: "private-article-sentinel" })) };
     mkdirSync(join(cwd, ".assistant-evaluations"));
     writeFileSync(join(cwd, ".assistant-evaluations/latest.json"), JSON.stringify(evidence));
     mkdirSync(join(cwd, "release-notes"));
@@ -78,8 +93,188 @@ test("the release gate accepts a notes-only descendant and rejects dirty evaluat
     assert.equal(report.readiness, "ready");
     assert.equal(report.evidence.source, evaluatedSource);
     assert.equal(report.evidence.sourceMatch, "identical-inputs");
+    assert.deepEqual(report.impact.suites, ["assistant", "editorial", "reliability", "integrated"]);
+    assert.equal(report.suiteEvidence.required.assistant.live, "ready");
+    assert.ok(report.suiteEvidence.missing.includes("assistant offline: missing or stale offline evidence"));
+    assert.doesNotMatch(readFileSync(join(cwd, ".git/release-assistant-evaluation.json"), "utf8"), privateArticleSentinelPattern);
+
+    const offlineEvidence = createOfflineEvidence(sourceCommit, cwd, scenarios);
+    const offlinePath = join(cwd, ".assistant-evaluations/latest-offline.json");
+    const reviewOffline = (updatedEvidence = offlineEvidence) => {
+        writeFileSync(offlinePath, JSON.stringify(updatedEvidence));
+        return reviewAssistantEvaluation({ previousCommit, sourceCommit }, options);
+    };
+    const healthyOfflineReport = reviewOffline();
+    assert.equal(healthyOfflineReport.readiness, "ready", "offline evidence must remain advisory");
+    assert.equal(healthyOfflineReport.suiteEvidence.required.assistant.offline, "ready");
+    assert.equal(healthyOfflineReport.suiteEvidence.required.editorial.offline, "ready");
+    assert.equal(healthyOfflineReport.suiteEvidence.required.reliability.offline, "ready");
+    assert.equal(healthyOfflineReport.suiteEvidence.required.integrated.offline, "ready");
+
+    const duplicateRepeat = structuredClone(offlineEvidence);
+    duplicateRepeat.results.find(({ id, sample }) => id === "discover-article" && sample === 2).sample = 1;
+    const duplicateReport = reviewOffline(duplicateRepeat);
+    assert.equal(duplicateReport.readiness, "ready", "invalid offline evidence must remain advisory");
+    assert.match(duplicateReport.suiteEvidence.required.assistant.offline, missingOrDuplicateOfflineRepeatsPattern);
+
+    const missingScenario = structuredClone(offlineEvidence);
+    missingScenario.results = missingScenario.results.filter(({ id }) => id !== "step-exhaustion");
+    const missingScenarioReport = reviewOffline(missingScenario);
+    assert.equal(missingScenarioReport.readiness, "ready");
+    assert.match(missingScenarioReport.suiteEvidence.required.assistant.offline, incompleteOfflineSamplesPattern);
+
+    const unplannedScenario = structuredClone(offlineEvidence);
+    unplannedScenario.results[0].id = "unplanned-scenario";
+    const unplannedScenarioReport = reviewOffline(unplannedScenario);
+    assert.equal(unplannedScenarioReport.readiness, "ready");
+    assert.match(unplannedScenarioReport.suiteEvidence.required.assistant.offline, unexpectedOfflineScenarioPattern);
+
+    const unexpectedFailure = structuredClone(offlineEvidence);
+    unexpectedFailure.results.find(({ id }) => id === "discover-article").status = "failed";
+    const unexpectedReport = reviewOffline(unexpectedFailure);
+    assert.equal(unexpectedReport.readiness, "ready");
+    assert.match(unexpectedReport.suiteEvidence.required.assistant.offline, unexpectedOfflineOutcomePattern);
+
+    const missingChecks = structuredClone(offlineEvidence);
+    missingChecks.results.find(({ id }) => id === "artifact-failure").checks = [];
+    assert.match(reviewOffline(missingChecks).suiteEvidence.required.assistant.offline, failedOrMissingOfflineChecksPattern);
+
+    const missingVersion = structuredClone(offlineEvidence);
+    delete missingVersion.reliabilityFixtureVersion;
+    const versionReport = reviewOffline(missingVersion);
+    assert.equal(versionReport.readiness, "ready");
+    assert.match(versionReport.suiteEvidence.required.reliability.offline, offlineVersionMetadataPattern);
+
+    const malformedSamples = structuredClone(offlineEvidence);
+    malformedSamples.results[0] = null;
+    const malformedReport = reviewOffline(malformedSamples);
+    assert.equal(malformedReport.readiness, "ready");
+    assert.match(malformedReport.suiteEvidence.required.assistant.offline, unexpectedOfflineScenarioPattern);
+
+    const failedRepeat = structuredClone(evidence);
+    const repeatedId = scenarios[0];
+    failedRepeat.config.repeatScenarios = [repeatedId];
+    failedRepeat.samplePlan.liveSamples.repeatCounts[repeatedId] = 2;
+    failedRepeat.samplePlan.liveSamples.expectedSamples++;
+    failedRepeat.fingerprint = evaluationFingerprint(cwd, failedRepeat.config);
+    failedRepeat.results.push({ ...failedRepeat.results.find(({ id }) => id === repeatedId), sample: 2,
+        checks: [{ name: "recovered completion", pass: false }] });
+    writeFileSync(join(cwd, ".assistant-evaluations/latest.json"), JSON.stringify(failedRepeat));
+    assert.throws(() => reviewAssistantEvaluation({ previousCommit, sourceCommit }, options), evidenceReviewRequiredPattern);
+    const failedReport = JSON.parse(readFileSync(join(cwd, ".git/release-assistant-evaluation.json"), "utf8"));
+    assert.match(failedReport.suiteEvidence.required.assistant.live, missingOrFailedScenarioPattern);
+
     git("update-index", "--chmod=+x", owner);
-    assert.equal(evaluationFingerprint(cwd, config), evidence.fingerprint);
-    const blockedPattern = /Assistant evidence needs review/u;
-    assert.throws(() => reviewAssistantEvaluation({ previousCommit, sourceCommit: evaluatedSource }, options), blockedPattern);
+    assert.equal(evaluationFingerprint(cwd, failedRepeat.config), failedRepeat.fingerprint);
+    assert.throws(() => reviewAssistantEvaluation({ previousCommit, sourceCommit: evaluatedSource }, options), evidenceReviewRequiredPattern);
 });
+
+
+function createOfflineEvidence(source, cwd, liveScenarioIds) {
+    const assistantScenarioIds = [...liveScenarioIds, "step-exhaustion"];
+    const expectedFailureIds = new Set(["artifact-failure", "permanent-read", "malformed-completion", "cancelled-generation",
+        "stale-revision", "step-exhaustion"]);
+    const assistantPlan = createOfflinePlan(assistantScenarioIds,
+        (id) => expectedFailureIds.has(id) ? "failed" : "completed");
+    const editorialIds = ["selection-fidelity", "markdown-structure"];
+    const reliabilityIds = ["replay-safe-transient", "non-replay-safe-transient", "retry-budget-exhausted"];
+    const integratedIds = ["selection-proposal"];
+    const config = { provider: "fixture", model: "MockLanguageModelV3", liveWorkflow: false, repeats: 2,
+        scenarios: assistantScenarioIds };
+
+    return {
+        evaluationReportVersion: 2,
+        suiteMapVersion: "1.0.0",
+        source,
+        cleanSource: true,
+        fingerprint: evaluationFingerprint(cwd, config),
+        rubric: "fixture-rubric",
+        datasetVersion: "1.2.0",
+        fixtureVersion: "1.0.0",
+        editorialDatasetVersion: "1.0.0",
+        editorialRubricVersion: "1.0.0",
+        reliabilityFixtureVersion: "1.0.0",
+        packageVersions: { ai: "1.0.0", promptfoo: "1.0.0" },
+        createdAt: "2026-12-23T00:00:00Z",
+        config,
+        samplePlan: {
+            assistantRouting: assistantPlan,
+            editorialWriting: createOfflinePlan(editorialIds, () => "passed"),
+            simulatedReliability: createOfflinePlan(reliabilityIds, () => "passed"),
+            integratedOutcomes: createOfflinePlan(integratedIds, () => "completed"),
+        },
+        usage: { calls: 0, inputTokens: null, outputTokens: null, unknownCalls: 0, reservedDollars: 0, estimatedDollars: 0 },
+        results: createAssistantSamples(assistantPlan),
+        editorialResults: createOfflineSamples(editorialIds, "passed", { assistantModelCalls: 0, editorialModelCalls: 1 }),
+        reliabilityResults: createReliabilitySamples(reliabilityIds),
+        integratedResults: createOfflineSamples(integratedIds, "completed",
+            { assistantModelSteps: 1, generationAttempts: 0, instrumentedModelStages: 1 }),
+    };
+}
+
+
+function createOfflinePlan(scenarioIds, getExpectedStatus) {
+    return {
+        scenarioIds,
+        repeatCount: 2,
+        expectedSamples: scenarioIds.length * 2,
+        expectedStatuses: Object.fromEntries(scenarioIds.map((id) => [id, getExpectedStatus(id)])),
+    };
+}
+
+
+function createAssistantSamples(plan) {
+    return plan.scenarioIds.flatMap((id) => [1, 2].map((sample) => ({
+        id,
+        sample,
+        status: plan.expectedStatuses[id],
+        failureOrigin: "none",
+        failureCategory: null,
+        checks: [{ dimension: "completion", name: "fixture outcome matches scenario", pass: true }],
+        attempts: { assistantModelSteps: 1, generationAttempts: 0, instrumentedModelStages: 1 },
+        stageDiagnostics: [],
+        usage: { providerCalls: 0, inputTokens: null, outputTokens: null, costDollars: 0 },
+    })));
+}
+
+
+function createOfflineSamples(scenarioIds, status, attempts) {
+    return scenarioIds.flatMap((id) => [1, 2].map((sample) => ({
+        id,
+        sample,
+        status,
+        failureOrigin: "none",
+        failureCategory: null,
+        checks: [{ name: "expected offline outcome", pass: true }],
+        attempts,
+        stageDiagnostics: [],
+        usage: { providerCalls: 0, inputTokens: null, outputTokens: null, costDollars: 0 },
+    })));
+}
+
+
+function createReliabilitySamples(scenarioIds) {
+    const scenarioDetails = new Map([
+        ["replay-safe-transient", { attempts: { providerAttempts: 2, recoveryRetries: 1 },
+            providerAttempts: [12, 12], retryBackoff: [125], total: 149 }],
+        ["non-replay-safe-transient", { attempts: { providerAttempts: 1, recoveryRetries: 0 },
+            providerAttempts: [12], retryBackoff: [], total: 12 }],
+        ["retry-budget-exhausted", { attempts: { providerAttempts: 2, recoveryRetries: 1 },
+            providerAttempts: [12, 12], retryBackoff: [125], total: 149 }],
+    ]);
+
+    return scenarioIds.flatMap((id) => [1, 2].map((sample) => {
+        const details = scenarioDetails.get(id);
+        return {
+            id,
+            sample,
+            status: "passed",
+            failureOrigin: "simulated",
+            failureCategory: "network",
+            checks: [{ dimension: "recovery", name: "recovery policy matches scenario", pass: true }],
+            attempts: details.attempts,
+            stageLatencyMs: { kind: "simulated", providerAttempts: details.providerAttempts, retryBackoff: details.retryBackoff, total: details.total },
+            usage: { providerCalls: 0, inputTokens: null, outputTokens: null, costDollars: 0 },
+        };
+    }));
+}

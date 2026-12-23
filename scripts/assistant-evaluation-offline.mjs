@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 import { evaluationFingerprint, evaluationGit, evaluationPackageVersions, evaluationRubric, evaluationSourceClean } from "./assistant-evaluation-evidence.mjs";
 import { gradeEvaluationOutput } from "./assistant-evaluation-grading.mjs";
 import { summarizeEvaluationOutcomes } from "./assistant-evaluation-outcomes.mjs";
+import { evaluationSuiteMapVersion } from "./assistant-evaluation-impact.mjs";
 
 
 const offlineRepeats = 2;
@@ -19,6 +20,10 @@ export async function runOfflineAssistantEvaluation(cwd = process.cwd()) {
     const { editorialEvaluationDatasetVersion, editorialEvaluationRubricVersion, editorialEvaluationScenarios, editorialHumanRubrics } =
         await import("../packages/server/dist/test-support/assistant-evaluation/editorial-evaluation-scenarios.js");
     const { runEditorialEvaluationScenario } = await import("../packages/server/dist/test-support/assistant-evaluation/run-editorial-evaluation-scenario.js");
+    const { reliabilityEvaluationFixtureVersion, reliabilityEvaluationScenarios, runReliabilityEvaluationScenario } =
+        await import("../packages/server/dist/test-support/assistant-evaluation/reliability-evaluation.js");
+    const integratedScenario = evaluationScenarios.find(({ id }) => id === "selection-proposal");
+    assert(integratedScenario, "Offline integrated Editorial scenario missing.");
     const config = { provider: "fixture", model: "MockLanguageModelV3", repeats: offlineRepeats,
         liveWorkflow: false, scenarios: evaluationScenarios.map((scenario) => scenario.id) };
     const source = evaluationGit(cwd, "rev-parse", "HEAD");
@@ -32,6 +37,8 @@ export async function runOfflineAssistantEvaluation(cwd = process.cwd()) {
     process.env.PROMPTFOO_CONFIG_DIR = resolve(output, "promptfoo");
     const { evaluate } = await import("promptfoo");
     const report = {
+        evaluationReportVersion: 2,
+        suiteMapVersion: evaluationSuiteMapVersion,
         source,
         cleanSource: evaluationSourceClean(cwd),
         fingerprint,
@@ -41,20 +48,29 @@ export async function runOfflineAssistantEvaluation(cwd = process.cwd()) {
         packageVersions: evaluationPackageVersions(cwd),
         createdAt: new Date().toISOString(),
         config,
+        samplePlan: {
+            assistantRouting: createOfflineSamplePlan(evaluationScenarios,
+                ({ outcome }) => outcome === "failed" ? "failed" : "completed"),
+            editorialWriting: createOfflineSamplePlan(editorialEvaluationScenarios, () => "passed"),
+            simulatedReliability: createOfflineSamplePlan(reliabilityEvaluationScenarios, () => "passed"),
+            integratedOutcomes: createOfflineSamplePlan([integratedScenario], () => "completed"),
+        },
         editorialDatasetVersion: editorialEvaluationDatasetVersion,
         editorialRubricVersion: editorialEvaluationRubricVersion,
+        reliabilityFixtureVersion: reliabilityEvaluationFixtureVersion,
         editorialHumanRubrics,
         allowanceDollars: 0,
         usage: { calls: 0, inputTokens: null, outputTokens: null, unknownCalls: 0, reservedDollars: 0, estimatedDollars: 0 },
         results: [],
         editorialResults: [],
+        reliabilityResults: [],
         integratedResults: [],
-        outcomes: { routing: {}, writing: {}, integrated: {} },
+        outcomes: { routing: {}, writing: {}, reliability: {}, integrated: {} },
         promptfooId: null,
     };
     const save = () => {
         report.outcomes = summarizeEvaluationOutcomes({ routingSamples: report.results, writingSamples: report.editorialResults,
-            integratedSamples: report.integratedResults }, { offline: true });
+            reliabilitySamples: report.reliabilityResults, integratedSamples: report.integratedResults }, { offline: true });
         writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);
     };
     const provider = {
@@ -100,8 +116,6 @@ export async function runOfflineAssistantEvaluation(cwd = process.cwd()) {
         }
     }
 
-    const integratedScenario = evaluationScenarios.find(({ id }) => id === "selection-proposal");
-    assert(integratedScenario, "Offline integrated Editorial scenario missing.");
     for (let repeat = 0; repeat < offlineRepeats; repeat++) {
         const execution = createOfflineEvaluationExecution(integratedScenario, [
             { type: "tool", capability: "generate_proposal", input: { operation: "flow_revision" } },
@@ -118,6 +132,14 @@ export async function runOfflineAssistantEvaluation(cwd = process.cwd()) {
         save();
     }
 
+    for (const scenario of reliabilityEvaluationScenarios) {
+        for (let repeat = 0; repeat < offlineRepeats; repeat++) {
+            const sample = await runReliabilityEvaluationScenario(scenario, repeat + 1);
+            report.reliabilityResults.push(sample);
+            save();
+        }
+    }
+
     const archive = resolve(output, `offline-${report.createdAt.replaceAll(":", "-")}.json`);
     writeFileSync(archive, `${JSON.stringify(report, null, 2)}\n`);
     assert.equal(evaluationFingerprint(cwd, config), fingerprint, "Source changed during offline evaluation; baseline is stale.");
@@ -130,7 +152,21 @@ export async function runOfflineAssistantEvaluation(cwd = process.cwd()) {
     assert(report.integratedResults.length === offlineRepeats &&
         report.integratedResults.every((result) => result.checks.every((check) => check.pass)),
     "Offline integrated Assistant and Editorial baseline failed. Inspect .assistant-evaluations/latest-offline.json; no provider calls were made.");
+    assert(report.reliabilityResults.length === reliabilityEvaluationScenarios.length * offlineRepeats &&
+        report.reliabilityResults.every((result) => result.status === "passed" && result.usage.providerCalls === 0),
+    "Simulated reliability checks failed. Inspect .assistant-evaluations/latest-offline.json; no provider calls were made.");
     console.log(`Saved ${reportPath}. Run npm run assistant:eval:dashboard -- --offline to inspect the baseline.`);
+}
+
+
+function createOfflineSamplePlan(scenarios, getExpectedStatus) {
+    const scenarioIds = scenarios.map(({ id }) => id);
+    return {
+        scenarioIds,
+        repeatCount: offlineRepeats,
+        expectedSamples: scenarioIds.length * offlineRepeats,
+        expectedStatuses: Object.fromEntries(scenarios.map((scenario) => [scenario.id, getExpectedStatus(scenario)])),
+    };
 }
 
 

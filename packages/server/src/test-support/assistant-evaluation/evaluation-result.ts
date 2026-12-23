@@ -1,4 +1,5 @@
 import type { EvaluationScenario } from "./evaluation-scenarios.js";
+import type { EvaluationStageDiagnostic } from "./evaluation-diagnostics.js";
 
 
 export type EvaluationCheckDimension = "routing" | "context" | "completion" | "response" | "writing";
@@ -62,6 +63,10 @@ export interface EvaluationResult {
             persistedReply: boolean;
         };
     };
+    stageDiagnostics: EvaluationStageDiagnostic[];
+    failureCategory: EvaluationStageDiagnostic["failure"] | null;
+    failureOrigin: "none" | "simulated" | "provider" | "unknown";
+    attempts: { assistantModelSteps: number | null; generationAttempts: number; instrumentedModelStages: number };
     editorialQuality: "not-evaluated" | "awaiting-author";
     checks: EvaluationCheck[];
 }
