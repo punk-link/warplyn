@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { evaluationSuiteMapVersion } from "./assistant-evaluation-impact.mjs";
 
 const evaluationSourcePaths = ["packages/server/src", "packages/shared/src", "scripts", "package.json", "package-lock.json", ".gitignore"];
 
@@ -19,6 +20,18 @@ export function evaluationPackageVersions(cwd) {
             typeof entry?.version === "string")
         .map(([path, entry]) => [path.slice("node_modules/".length), entry.version])
         .sort(([left], [right]) => left.localeCompare(right)));
+}
+
+
+export function hasValidEvaluationVersionMetadata(report, requiredVersions = ["datasetVersion"]) {
+    if (!report || report.evaluationReportVersion !== 2 || report.suiteMapVersion !== evaluationSuiteMapVersion ||
+        requiredVersions.some((field) => typeof report[field] !== "string" || !report[field].trim()) ||
+        !report.packageVersions || typeof report.packageVersions !== "object" || Array.isArray(report.packageVersions))
+        return false;
+
+    const packages = Object.entries(report.packageVersions);
+    return packages.length > 0 && packages.every(([name, version]) => name.trim().length > 0 &&
+        typeof version === "string" && version.trim().length > 0);
 }
 
 
@@ -67,11 +80,12 @@ export function evidenceReadiness(report, identity, scenarios) {
         !Number.isFinite(report.usage.unknownCalls) || !Number.isFinite(report.usage.reservedDollars) ||
         !Number.isSafeInteger(report.config.repeats ?? 1) || (report.config.repeats ?? 1) < 1 ||
         report.config.repeatScenarios !== undefined && !Array.isArray(report.config.repeatScenarios) ||
-        report.evaluationReportVersion !== 2 || typeof report.suiteMapVersion !== "string" ||
-        typeof report.datasetVersion !== "string" || !report.packageVersions || typeof report.packageVersions !== "object" ||
         !report.samplePlan?.liveSamples || !Number.isFinite(report.samplePlan.liveSamples.expectedSamples) ||
         !report.samplePlan.liveSamples.repeatCounts || typeof report.samplePlan.liveSamples.repeatCounts !== "object")
         return "invalid evidence";
+
+    if (!hasValidEvaluationVersionMetadata(report))
+        return "missing or incompatible version metadata";
 
     if (report.usage.unknownCalls || report.usage.reservedDollars > 0)
         return "unresolved model usage";

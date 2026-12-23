@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { changedAiDependencies, classifyAssistantImpact, evaluationSuiteMapVersion } from "./assistant-evaluation-impact.mjs";
+import { changedAiDependencies, classifyAssistantImpact } from "./assistant-evaluation-impact.mjs";
 import {
-    evaluationGit, evidenceReadiness, isValidEvaluationAttempts, isValidEvaluationFailureMetadata,
+    evaluationGit, evidenceReadiness, hasValidEvaluationVersionMetadata, isValidEvaluationAttempts, isValidEvaluationFailureMetadata,
     isValidEvaluationStageDiagnostics,
 } from "./assistant-evaluation-evidence.mjs";
 import { execFileSync } from "node:child_process";
@@ -107,14 +107,9 @@ function offlineSuiteReadiness(report, sourceMatch, resultKey, planKey, accepted
 
 
 function hasOfflineVersionMetadata(report, requiredVersions) {
-    if (report.evaluationReportVersion !== 2 || report.suiteMapVersion !== evaluationSuiteMapVersion ||
-        !report.config || report.config.liveWorkflow !== false || typeof report.createdAt !== "string" ||
-        typeof report.rubric !== "string" || !report.rubric || !report.packageVersions || typeof report.packageVersions !== "object")
-        return false;
-
-    const packages = Object.values(report.packageVersions);
-    return packages.length > 0 && packages.every((version) => typeof version === "string" && version.length > 0) &&
-        requiredVersions.every((field) => typeof report[field] === "string" && report[field].length > 0);
+    return hasValidEvaluationVersionMetadata(report, requiredVersions) &&
+        report.config?.liveWorkflow === false && typeof report.createdAt === "string" &&
+        typeof report.rubric === "string" && report.rubric.trim().length > 0;
 }
 
 

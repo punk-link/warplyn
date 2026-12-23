@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { changedAiDependencies, classifyAssistantImpact } from "./assistant-evaluation-impact.mjs";
-import { evidenceReadiness } from "./assistant-evaluation-evidence.mjs";
+import { changedAiDependencies, classifyAssistantImpact, evaluationSuiteMapVersion } from "./assistant-evaluation-impact.mjs";
+import { evidenceReadiness, evaluationPackageVersions } from "./assistant-evaluation-evidence.mjs";
 import { summarizeEvaluationOutcomes } from "./assistant-evaluation-outcomes.mjs";
 import { createLiveSamplePlan } from "./assistant-evaluation.mjs";
 
@@ -100,10 +100,31 @@ test("release evidence retains failures across repeats and rejects stale, incomp
     const config = { liveWorkflow: true, repeats: 1 };
     const sample = { id: "case", sample: 1, status: "completed", failureOrigin: "none", failureCategory: null, checks: [{ pass: true }],
         attempts: { assistantModelSteps: 1, generationAttempts: 0, instrumentedModelStages: 1 }, stageDiagnostics: [] };
-    const report = { ...identity, evaluationReportVersion: 2, suiteMapVersion: "1.0.0", datasetVersion: "1.0.0",
-        packageVersions: { ai: "test" }, config, samplePlan: { liveSamples: { repeatCounts: { case: 1 }, expectedSamples: 1 } },
+    const report = { ...identity, evaluationReportVersion: 2, suiteMapVersion: evaluationSuiteMapVersion, datasetVersion: "1.0.0",
+        packageVersions: evaluationPackageVersions(process.cwd()), config,
+        samplePlan: { liveSamples: { repeatCounts: { case: 1 }, expectedSamples: 1 } },
         usage: { unknownCalls: 0, reservedDollars: 0 }, results: [sample] };
     assert.equal(evidenceReadiness(report, identity, ["case"]), "ready");
+
+    const invalidVersionMetadata = [
+        ["stale suite map version", { suiteMapVersion: "0.9.0" }],
+        ["missing report schema", { evaluationReportVersion: undefined }],
+        ["unsupported report schema", { evaluationReportVersion: 1 }],
+        ["missing suite map version", { suiteMapVersion: undefined }],
+        ["missing dataset version", { datasetVersion: undefined }],
+        ["blank dataset version", { datasetVersion: "  " }],
+        ["missing package versions", { packageVersions: undefined }],
+        ["empty package versions", { packageVersions: {} }],
+        ["invalid package versions shape", { packageVersions: [] }],
+        ["blank package version", { packageVersions: { ai: "  " } }],
+        ["non-string package version", { packageVersions: { ai: 1 } }],
+    ];
+    for (const [reason, metadata] of invalidVersionMetadata)
+        assert.equal(evidenceReadiness({ ...report, ...metadata }, identity, ["case"]), "missing or incompatible version metadata", reason);
+
+    assert.ok(Object.keys(report.packageVersions).length > 0, "the live producer's lockfile package map is nonempty");
+    assert.ok(Object.values(report.packageVersions).every((version) => typeof version === "string" && version.trim().length > 0));
+
     for (const attempts of [
         { assistantModelCalls: 0, editorialModelCalls: 1 },
         { providerAttempts: 2, recoveryRetries: 1 },

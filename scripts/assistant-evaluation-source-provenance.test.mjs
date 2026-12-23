@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { evaluationFingerprint, evaluationPackageVersions, evidenceReadiness } from "./assistant-evaluation-evidence.mjs";
+import { evaluationSuiteMapVersion } from "./assistant-evaluation-impact.mjs";
 import { matchEvaluationEvidenceSource } from "./assistant-evaluation-source-provenance.mjs";
 
 
@@ -31,7 +32,10 @@ function repository(t) {
     git("config", "commit.gpgsign", "false");
     write(".gitignore", ".assistant-evaluations/\n");
     write("package.json", '{"version":"1.0.0"}');
-    write("package-lock.json", '{"packages":{}}');
+    write("package-lock.json", JSON.stringify({ packages: {
+        "node_modules/ai": { version: "7.0.58" },
+        "node_modules/promptfoo": { version: "0.126.0" },
+    } }));
     write("packages/server/package.json", '{"name":"server"}');
     write("packages/shared/tsconfig.json", '{"compilerOptions":{}}');
     write("assistant-evaluation.example.json", JSON.stringify(config));
@@ -41,7 +45,8 @@ function repository(t) {
     write("scripts/assistant-evaluation-grading.mjs", 'export const rubric = "strict";');
     write("scripts/assistant-evaluation-release.mjs", 'export const inspector = "before";');
     const source = commit("Evaluated inputs");
-    const report = { evaluationReportVersion: 2, suiteMapVersion: "1.0.0", datasetVersion: "1.0.0", packageVersions: {},
+    const report = { evaluationReportVersion: 2, suiteMapVersion: evaluationSuiteMapVersion, datasetVersion: "1.0.0",
+        packageVersions: evaluationPackageVersions(cwd),
         samplePlan: { liveSamples: { repeatCounts: { read: 1 }, expectedSamples: 1 } },
         source, cleanSource: true, config, fingerprint: evaluationFingerprint(cwd, config),
         createdAt: "2026-12-13T00:00:00Z", usage: { unknownCalls: 0, reservedDollars: 0 },

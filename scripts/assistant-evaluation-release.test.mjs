@@ -15,6 +15,7 @@ const failedOrMissingOfflineChecksPattern = /failed or missing offline checks/u;
 const offlineVersionMetadataPattern = /version metadata/u;
 const unexpectedOfflineScenarioPattern = /unexpected offline scenario/u;
 const incompleteOfflineSamplesPattern = /incomplete offline samples/u;
+const incompatibleVersionMetadataPattern = /missing or incompatible version metadata/u;
 import { classifyAssistantImpact } from "./assistant-evaluation-impact.mjs";
 import { evaluationFingerprint } from "./assistant-evaluation-evidence.mjs";
 
@@ -144,6 +145,44 @@ test("the release gate accepts a notes-only descendant and rejects dirty evaluat
     const versionReport = reviewOffline(missingVersion);
     assert.equal(versionReport.readiness, "ready");
     assert.match(versionReport.suiteEvidence.required.reliability.offline, offlineVersionMetadataPattern);
+
+    const staleSuiteMap = structuredClone(offlineEvidence);
+    staleSuiteMap.suiteMapVersion = "0.9.0";
+    const staleSuiteMapReport = reviewOffline(staleSuiteMap);
+    assert.equal(staleSuiteMapReport.readiness, "ready", "invalid offline evidence must remain advisory");
+    assert.match(staleSuiteMapReport.suiteEvidence.required.assistant.offline, offlineVersionMetadataPattern);
+
+    const livePath = join(cwd, ".assistant-evaluations/latest.json");
+    const invalidLiveVersionMetadata = [
+        ["stale suite map", (report) => {
+            report.suiteMapVersion = "0.9.0";
+        }],
+        ["missing suite map", (report) => {
+            delete report.suiteMapVersion;
+        }],
+        ["missing dataset version", (report) => {
+            delete report.datasetVersion;
+        }],
+        ["blank dataset version", (report) => {
+            report.datasetVersion = "  ";
+        }],
+        ["empty package versions", (report) => {
+            report.packageVersions = {};
+        }],
+        ["invalid package version", (report) => {
+            report.packageVersions = { ai: "  " };
+        }],
+    ];
+    for (const [reason, invalidate] of invalidLiveVersionMetadata) {
+        const invalidEvidence = structuredClone(evidence);
+        invalidate(invalidEvidence);
+        writeFileSync(livePath, JSON.stringify(invalidEvidence));
+        assert.throws(() => reviewAssistantEvaluation({ previousCommit, sourceCommit }, options), evidenceReviewRequiredPattern, reason);
+        const invalidReport = JSON.parse(readFileSync(join(cwd, ".git/release-assistant-evaluation.json"), "utf8"));
+        assert.match(invalidReport.suiteEvidence.required.assistant.live, incompatibleVersionMetadataPattern, reason);
+    }
+
+    writeFileSync(livePath, JSON.stringify(evidence));
 
     const malformedSamples = structuredClone(offlineEvidence);
     malformedSamples.results[0] = null;
