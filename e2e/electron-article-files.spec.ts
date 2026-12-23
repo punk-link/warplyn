@@ -83,11 +83,13 @@ test("native Markdown dialogs round trip whole Articles and Revisions through th
         await saveArticleToFile(page);
         await expect(page.getByText("Article saved to file")).toBeVisible();
         expect(await readFile(target, "utf8")).toBe("Original whole Draft");
+        await dismissNotifications(page);
         await page.locator("[data-workspace-panel=article-library] [aria-current=page]").click({ button: "right" });
         await page.getByRole("menuitem", { name: "Load from file…" }).click();
         await expect(page.getByRole("button", { name: "Rename article: Native café 🙂" })).toBeVisible();
         await editor.fill("New Draft");
         await expect(editor).toContainText("New Draft");
+        await dismissNotifications(page);
         await page.locator("[data-workspace-panel=article-library] [aria-current=page]").click({ button: "right" });
         await page.getByRole("menuitem", { name: "Save to file…" }).click();
         await expect(articleActions(page)).toBeVisible();
