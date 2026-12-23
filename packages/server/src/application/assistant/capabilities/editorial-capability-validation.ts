@@ -42,21 +42,40 @@ function validateOperationClassifications(operations: Set<string>, capabilities:
 function validateCapabilityClassifications(capabilities: Set<EditorialCapabilityId>) {
     const registered = new Set<EditorialCapabilityId>();
     for (const definition of definitions) {
-        if (registered.has(definition.id))
-            throw new Error(`Duplicate capability definition: ${definition.id}`);
-
-        registered.add(definition.id);
-        if (!capabilities.has(definition.id))
-            throw new Error(`Capability has no Editorial operation classification: ${definition.id}`);
+        registerCapabilityDefinition(registered, capabilities, definition.id);
     }
 
     for (const capability of Object.values(EDITORIAL_CAPABILITY))
-        if (!registered.has(capability))
-            throw new Error(`Capability has no definition: ${capability}`);
+        requireCapabilityDefinition(registered, capability);
 
     for (const capability of capabilities)
-        if (!registered.has(capability))
-            throw new Error(`Classification references an unknown capability: ${capability}`);
+        requireClassifiedCapabilityDefinition(registered, capability);
+}
+
+
+function registerCapabilityDefinition(
+    registered: Set<EditorialCapabilityId>,
+    capabilities: Set<EditorialCapabilityId>,
+    capability: EditorialCapabilityId,
+): void {
+    if (registered.has(capability))
+        throw new Error(`Duplicate capability definition: ${capability}`);
+
+    registered.add(capability);
+    if (!capabilities.has(capability))
+        throw new Error(`Capability has no Editorial operation classification: ${capability}`);
+}
+
+
+function requireCapabilityDefinition(registered: Set<EditorialCapabilityId>, capability: EditorialCapabilityId): void {
+    if (!registered.has(capability))
+        throw new Error(`Capability has no definition: ${capability}`);
+}
+
+
+function requireClassifiedCapabilityDefinition(registered: Set<EditorialCapabilityId>, capability: EditorialCapabilityId): void {
+    if (!registered.has(capability))
+        throw new Error(`Classification references an unknown capability: ${capability}`);
 }
 
 

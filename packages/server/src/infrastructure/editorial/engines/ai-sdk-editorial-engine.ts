@@ -51,57 +51,68 @@ export class AiSdkEditorialEngine implements EditorialEngine {
 
     async *stream(request: EditorialEngineRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
         try {
-            if (request.operation === EDITORIAL_OPERATION.FACT_CHECK) {
-                const provider = this.options.factCheckProvider;
-                if (!provider)
-                    throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
-
-                yield* streamFactCheck({
-                    request: {
-                        article: getBoundedArticleContext(request.article),
-                        instructions: request.skill?.instructions ?? getBuiltInSkillInstructions(BUILT_IN_SKILL.FACT_CHECKING),
-                        reusableFactFindings: request.reusableFactFindings,
-                        skipFactCheckClaim: request.skipFactCheckClaim,
-                    },
-                    signal,
-                    provider,
-                });
-
-                return;
-            }
-
-            if (request.operation === EDITORIAL_OPERATION.STYLE_REVIEW) {
-                yield* this.streamStyleReview(request, signal);
-                return;
-            }
-
-            if (request.operation === EDITORIAL_OPERATION.TRANSLATION) {
-                yield* this.streamTranslation(request, signal);
-                return;
-            }
-
-            const modelMessage = createEditorialMessages({
-                operation: request.operation,
-                article: request.article,
-                articleTitle: request.articleTitle,
-                authorContext: request.authorContext,
-                skillId: request.skillId,
-                skill: request.skill,
-                surroundingArticleCharacterCount: request.surroundingArticleCharacterCount,
-                selectionContext: request.selectionContext,
-                targetArticleCharacterLimit: request.targetArticleCharacterLimit,
-                ...(request.articleSelection
-                    ? { articleSelection: true, selectionContextPolicy: this.getSelectionContextPolicy() }
-                    : { articleSelection: false }),
-            }, undefined, this.instructionSource);
-
-            yield* this.streamProposal(modelMessage, signal, request.previousResponseId);
+            yield* this.streamOperation(request, signal);
         } catch (error) {
             if (error instanceof ModelExecutionError || signal.aborted)
                 throw error;
 
             throw createProviderError(error, Boolean(request.previousResponseId));
         }
+    }
+
+
+    private async *streamOperation(request: EditorialEngineRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
+        switch (request.operation) {
+            case EDITORIAL_OPERATION.FACT_CHECK:
+                yield* this.streamFactCheck(request, signal);
+                return;
+            case EDITORIAL_OPERATION.STYLE_REVIEW:
+                yield* this.streamStyleReview(request, signal);
+                return;
+            case EDITORIAL_OPERATION.TRANSLATION:
+                yield* this.streamTranslation(request, signal);
+                return;
+            default:
+                yield* this.streamProposalRequest(request, signal);
+        }
+    }
+
+
+    private async *streamFactCheck(request: EditorialEngineRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
+        const provider = this.options.factCheckProvider;
+        if (!provider)
+            throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
+
+        yield* streamFactCheck({
+            request: {
+                article: getBoundedArticleContext(request.article),
+                instructions: request.skill?.instructions ?? getBuiltInSkillInstructions(BUILT_IN_SKILL.FACT_CHECKING),
+                reusableFactFindings: request.reusableFactFindings,
+                skipFactCheckClaim: request.skipFactCheckClaim,
+            },
+            signal,
+            provider,
+        });
+    }
+
+
+    private async *streamProposalRequest(request: EditorialEngineRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
+        const modelMessage = createEditorialMessages({
+            operation: request.operation,
+            article: request.article,
+            articleTitle: request.articleTitle,
+            authorContext: request.authorContext,
+            skillId: request.skillId,
+            skill: request.skill,
+            surroundingArticleCharacterCount: request.surroundingArticleCharacterCount,
+            selectionContext: request.selectionContext,
+            targetArticleCharacterLimit: request.targetArticleCharacterLimit,
+            ...(request.articleSelection
+                ? { articleSelection: true, selectionContextPolicy: this.getSelectionContextPolicy() }
+                : { articleSelection: false }),
+        }, undefined, this.instructionSource);
+
+        yield* this.streamProposal(modelMessage, signal, request.previousResponseId);
     }
 
 

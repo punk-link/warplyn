@@ -5,7 +5,7 @@ import { defaultModelExecutionPolicy } from "@skladno/shared";
 import { MockLanguageModelV3 } from "ai/test";
 import type { LanguageModelV3StreamPart } from "@ai-sdk/provider";
 import { AiSdkModelStreamExecutor } from "../../../model-execution/ai-sdk-model-stream-executor.js";
-import type { ModelCallRecoveryRuntime } from "../../../model-execution/model-call-recovery.js";
+import type { ModelCallRecoveryRuntime } from "../../../model-execution/model-call-recovery-runtime.js";
 
 
 // Product scenarios: editorial-workflows.assistant-request-recovery

@@ -1,32 +1,11 @@
-import type { EvaluationScenario } from "./evaluation-scenarios.js";
-import type { EvaluationStageDiagnostic } from "./evaluation-diagnostics.js";
+import type { EvaluationScenario } from "./evaluation-scenario.js";
+import type { EvaluationCheck } from "./evaluation-check.js";
+import type { EvaluationDiscovery } from "./evaluation-discovery.js";
+import type { EvaluationStageDiagnostic } from "./evaluation-stage-diagnostic.js";
+import type { EvaluationToolCall } from "./evaluation-tool-call.js";
 
 
-export type EvaluationCheckDimension = "routing" | "context" | "completion" | "response" | "writing";
-export type EvaluationResultMode = "offline-fixture" | "offline-integrated" | "live-router" | "live-workflow" | "not-run";
-
-
-export interface EvaluationCheck {
-    dimension: EvaluationCheckDimension;
-    name: string;
-    pass: boolean;
-}
-
-
-export interface EvaluationToolCall {
-    capability: string;
-    input: Readonly<Record<string, string>>;
-    status: "completed" | "failed";
-    execution?: "read" | "action" | "artifact";
-}
-
-
-export interface EvaluationDiscovery {
-    operationId: string;
-    classification: string;
-    capability?: string;
-    destination?: string;
-}
+type EvaluationResultMode = "offline-fixture" | "offline-integrated" | "live-router" | "live-workflow" | "not-run";
 
 
 export interface EvaluationResult {

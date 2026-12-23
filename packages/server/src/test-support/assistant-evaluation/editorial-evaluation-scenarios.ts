@@ -1,21 +1,8 @@
 import { EDITORIAL_OPERATION } from "@skladno/shared";
-import type { EditorialEngineRequest } from "../../application/editorial/engine/editorial-engine-request.js";
+import type { EditorialWritingScenario } from "./editorial-writing-scenario.js";
 
 
-export interface EditorialWritingScenario {
-    id: string;
-    request: EditorialEngineRequest;
-    selection: boolean;
-    selectedSource: string;
-    excludedContext: readonly string[];
-    requiredSourceAnchors: readonly string[];
-    numberedSourceFacts?: readonly {
-        number: string;
-        anchor: string;
-        numberPosition: "before-anchor" | "after-anchor";
-    }[];
-    fixtureOutput: string;
-}
+export type { EditorialWritingScenario } from "./editorial-writing-scenario.js";
 
 
 interface HumanEditorialRubric {

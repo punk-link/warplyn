@@ -1,4 +1,4 @@
-import { APPLICATION_ERROR, EDITORIAL_OPERATION, type Article, type EditorialOperation, type StyleCorpus } from "@skladno/shared";
+import { APPLICATION_ERROR, type Article, type StyleCorpus } from "@skladno/shared";
 
 import { failure, success, type ApplicationResult } from "../../errors/application-result.js";
 import { unwrapApplicationResult } from "../../errors/unwrap-application-result.js";
@@ -18,11 +18,15 @@ import type { EditorialCapabilityDiscoveryResult } from "./editorial-capability-
 import type { EditorialCapabilityId } from "./editorial-capability-id.js";
 import type { ReadCapability } from "./read-capability.js";
 import type { ActionCapability } from "./action-capability.js";
-import type { EditorialOperationClassification } from "./editorial-operation-classification.js";
-import type { StreamContext } from "./editorial-stream-context.js";
+import type { EditorialCapabilityStreamContext } from "./editorial-capability-stream-context.js";
 import { editorialCapabilityDefinitions as definitions, editorialOperationClassifications as classifications } from "./editorial-capability-registry.js";
-import { readProposalSummary, readEditorialCapability, type ArtifactStore, type FactChecksStore } from "./editorial-capability-catalog-readers.js";
+import { readProposalSummary, readEditorialCapability } from "./editorial-capability-catalog-readers.js";
+import type { EditorialArtifactReader } from "./editorial-artifact-reader.js";
+import type { FactCheckReader } from "./fact-check-reader.js";
 import { isValidatedEditorialCapabilityCall } from "./editorial-capability-validation.js";
+import {
+    calculateClassificationRank, createEditorialRequest, getCurrentArticle, getEditorialOperationFor, getStreamToolInput,
+} from "./editorial-capability-catalog-helpers.js";
 
 export { EDITORIAL_CAPABILITY } from "./editorial-capability-id.js";
 export { EDITORIAL_CAPABILITY_INPUT } from "./editorial-capability-input.js";
@@ -31,126 +35,16 @@ export { getActivityForEditorialOperation,
     getCapabilityForEditorialOperation,
     isValidatedEditorialCapabilityCall,
     validateEditorialCapabilityCoverage } from "./editorial-capability-validation.js";
-export type { EditorialCapabilityContext } from "./editorial-capability-context.js";
-export type { EditorialCapabilityDefinition, EditorialCapabilityResultKind } from "./editorial-capability-definition.js";
-export type { EditorialCapabilityDiscoveryResult } from "./editorial-capability-discovery-result.js";
-export type { EditorialCapabilityId } from "./editorial-capability-id.js";
-export type { EditorialCapabilityInput } from "./editorial-capability-input.js";
-export type { EditorialOperationClassification, EditorialOperationClassificationKind, WorkspaceDestination } from "./editorial-operation-classification.js";
-export type { StreamContext } from "./editorial-stream-context.js";
-export type { TransportEvaluation } from "./transport-evaluation.js";
-
-
-function getCurrentArticle(articles: ArticleService, context: EditorialCapabilityContext): ApplicationResult<Article> {
-    const article = articles.getArticle(context.articleId);
-    if (!article)
-        return failure(APPLICATION_ERROR.ARTICLE_NOT_FOUND, "not-found");
-
-    if (article.currentRevisionId !== context.baseRevisionId)
-        return failure(APPLICATION_ERROR.REVISION_CONFLICT, "conflict");
-
-    return success(article);
-}
-
-
-function getEditorialOperationFor(input: StreamContext): ApplicationResult<EditorialOperation> {
-    switch (input.capability) {
-        case EDITORIAL_CAPABILITY.GENERATE_PROPOSAL:
-            if (input.editorial.operation === EDITORIAL_OPERATION.THESIS_TO_NARRATIVE || input.editorial.operation === EDITORIAL_OPERATION.FLOW_REVISION)
-                return success(input.editorial.operation);
-
-            return failure(APPLICATION_ERROR.INVALID_REQUEST);
-        case EDITORIAL_CAPABILITY.GENERATE_FINDING_CORRECTIONS:
-            return success(EDITORIAL_OPERATION.FLOW_REVISION);
-        case EDITORIAL_CAPABILITY.FACT_CHECK:
-            return success(EDITORIAL_OPERATION.FACT_CHECK);
-        case EDITORIAL_CAPABILITY.STYLE_REVIEW:
-            return success(EDITORIAL_OPERATION.STYLE_REVIEW);
-        case EDITORIAL_CAPABILITY.TRANSLATE:
-            if (!input.article.targetLanguage?.trim())
-                return failure(APPLICATION_ERROR.TARGET_LANGUAGE_REQUIRED);
-
-            return success(EDITORIAL_OPERATION.TRANSLATION);
-    }
-}
-
-
-function splitIntoWords(value: string): readonly string[] {
-    const letterPattern = /[^\p{L}\p{N}]+/u;
-    return value.toLowerCase().split(letterPattern).filter((word) => word.length > 1);
-}
-
-
-function calculateClassificationRank(query: string, entry: EditorialOperationClassification): number {
-    const queryWords = new Set(splitIntoWords(query));
-    return splitIntoWords([entry.id,
-        entry.outcome,
-        ...entry.aliases,
-        entry.reason ?? ""].join(" ")).reduce((score,
-        word) => score + (queryWords.has(word) ? 1 : 0),
-    0);
-}
-
-
-function getStreamToolInput(input: StreamContext): Readonly<Record<string, string>> {
-    if (input.capability === EDITORIAL_CAPABILITY.GENERATE_PROPOSAL)
-        return { operation: input.editorial.operation ?? "" };
-
-    if (input.capability === EDITORIAL_CAPABILITY.GENERATE_FINDING_CORRECTIONS)
-        return { findingIds: input.factChecking?.findingIds ?? "" };
-
-    if (input.capability === EDITORIAL_CAPABILITY.TRANSLATE)
-        return { targetLanguage: input.article.targetLanguage ?? "" };
-
-    return {};
-}
-
-
-function createEditorialRequest(input: StreamContext, operation: EditorialOperation) {
-    return {
-        requestId: input.requestId,
-        ...(input.styleContext ? { styleContext: input.styleContext } : {}),
-        articleContext: {
-            articleId: input.context.articleId,
-            ...(input.article.targetArticleCharacterLimit ? { targetArticleCharacterLimit: input.article.targetArticleCharacterLimit } : {}),
-            ...(input.article.targetLanguage?.trim() ? { targetLanguage: input.article.targetLanguage.trim() } : {}),
-            ...(input.article.content !== undefined ? { content: input.article.content } : {}),
-            ...(input.article.selection ? { selection: true } : {}),
-            ...(input.article.selectionContext ? { selectionContext: input.article.selectionContext } : {}),
-            ...(input.article.surroundingCharacterCount !== undefined ? { surroundingCharacterCount: input.article.surroundingCharacterCount } : {}),
-        },
-        editorial: {
-            operation,
-            authorContext: input.editorial.authorContext,
-            editorNoteGuidance: input.editorial.editorNoteGuidance,
-            ...(input.editorial.skillId ? { skillId: input.editorial.skillId } : {}),
-            ...(input.editorial.skill ? { skill: input.editorial.skill } : {}),
-        },
-        ...(input.capability === EDITORIAL_CAPABILITY.GENERATE_FINDING_CORRECTIONS
-            ? { factChecking: {
-                ...(input.factChecking?.skipClaim ? { skipClaim: input.factChecking.skipClaim } : {}),
-                correctionSelection: {
-                    expectedRevisionId: input.context.baseRevisionId,
-                    occurrenceIds: input.factChecking!.findingIds!.split(",").map((id) => id.trim()),
-                },
-            } }
-            : {}
-        ),
-        ...(input.capability !== EDITORIAL_CAPABILITY.GENERATE_FINDING_CORRECTIONS && input.factChecking?.skipClaim
-            ? { factChecking: { skipClaim: input.factChecking.skipClaim } }
-            : {}),
-    };
-}
 
 
 export class EditorialCapabilityCatalog {
     constructor(
         private readonly articles: ArticleService,
-        private readonly artifacts: ArtifactStore,
+        private readonly artifacts: EditorialArtifactReader,
         private readonly publishing: PublishingService,
         private readonly editorial: CatalogEventStreamer<ReturnType<typeof createEditorialRequest>, CapabilityEvent>,
         private readonly styleCorpus: StyleCorpusService,
-        private readonly factChecks: FactChecksStore,
+        private readonly factChecks: FactCheckReader,
         private readonly actions: ActionCapabilityHandlers
     ) { }
 
@@ -278,12 +172,16 @@ export class EditorialCapabilityCatalog {
     }
 
 
-    stream(input: StreamContext, signal: AbortSignal, staged = false): AsyncIterable<AssistantAgentEvent> {
+    stream(input: EditorialCapabilityStreamContext, signal: AbortSignal, staged = false): AsyncIterable<AssistantAgentEvent> {
         return unwrapApplicationResult(this.prepareStream(input, signal, staged));
     }
 
 
-    private prepareStream(input: StreamContext, signal: AbortSignal, staged: boolean): ApplicationResult<AsyncIterable<AssistantAgentEvent>> {
+    private prepareStream(
+        input: EditorialCapabilityStreamContext,
+        signal: AbortSignal,
+        staged: boolean,
+    ): ApplicationResult<AsyncIterable<AssistantAgentEvent>> {
         const toolInput = getStreamToolInput(input);
         if (!isValidatedEditorialCapabilityCall(input.capability, toolInput))
             return failure(APPLICATION_ERROR.INVALID_REQUEST);

@@ -8,7 +8,9 @@ import { failure, success, type ApplicationResult } from "../errors/application-
 import { unwrapApplicationResult } from "../errors/unwrap-application-result.js";
 import { normalizeGeneralSettings } from "../settings/contracts/application-settings-normalizers.js";
 import type { SettingsStore } from "../settings/settings-store.js";
-import { AssistantCheckpointError, AssistantEditError, type AssistantStore } from "./assistant-store.js";
+import { AssistantCheckpointError } from "./assistant-checkpoint-error.js";
+import { AssistantEditError } from "./assistant-edit-error.js";
+import type { AssistantStore } from "./assistant-store.js";
 
 
 export class AssistantEditService {
@@ -99,6 +101,7 @@ export class AssistantEditService {
                 const errorCode = error.kind === "conflict"
                     ? APPLICATION_ERROR.ASSISTANT_CHECKPOINT_CONFLICT
                     : APPLICATION_ERROR.ASSISTANT_CHECKPOINT_INVALID;
+
                 return failure(errorCode, error.kind);
             }
 

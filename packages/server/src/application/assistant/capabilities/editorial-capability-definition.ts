@@ -1,9 +1,6 @@
 import type { EditorialCapabilityId } from "./editorial-capability-id.js";
 import type { EditorialCapabilityInput } from "./editorial-capability-input.js";
-
-export type EditorialCapabilityResultKind = "alternatives" | "article" | "linked-articles" | "revisions" | "draft" | "artifacts"
-    | "proposal-summary" | "fact-checks" | "publishing-guidance" | "style-corpus" | "style-rules" | "translations"
-    | "proposal" | "fact-check" | "style-review" | "translation";
+import type { EditorialCapabilityResultKind } from "./editorial-capability-result-kind.js";
 
 
 export interface EditorialCapabilityDefinition {

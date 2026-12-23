@@ -8,7 +8,7 @@ import { getAssistantRequestErrorCode } from "../../application/assistant/reques
 import { getRequestTimeoutMs } from "../../application/request-timeout.js";
 import { streamWithRequestDeadline } from "../../application/requests/stream-with-request-deadline.js";
 import type { EditorialService } from "../../application/editorial/editorial-service.js";
-import type { EditorialServiceRequest } from "../../application/editorial/editorial-request.js";
+import type { EditorialServiceRequest } from "../../application/editorial/editorial-service-request.js";
 import type { EditorialEngineEvent } from "../../application/editorial/engine/editorial-engine-event.js";
 import { EDITORIAL_ENGINE_EVENT } from "../../application/editorial/engine/editorial-engine-events.js";
 import { mapEditorialFailure } from "../../application/editorial/editorial-failure-mapping.js";

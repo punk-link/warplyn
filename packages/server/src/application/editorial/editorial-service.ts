@@ -11,14 +11,15 @@ import {
 } from "@skladno/shared";
 import { validateProposalResult } from "./proposals/proposal-result-policy.js";
 import { ApplicationServiceError } from "../errors/application-service-error.js";
-import { prepareEditorialStream, type EditorialStreamContext } from "./prepare-editorial-stream.js";
+import { prepareEditorialStream } from "./prepare-editorial-stream.js";
+import type { EditorialStreamContext } from "./editorial-stream-context.js";
 import { unwrapApplicationResult } from "../errors/unwrap-application-result.js";
 import type { EditorialEngineEvent } from "./engine/editorial-engine-event.js";
 import { MODEL_EXECUTION_ERROR } from "../model-execution/model-execution-errors.js";
 import { EDITORIAL_ENGINE_EVENT } from "./engine/editorial-engine-events.js";
 import { ModelExecutionError } from "../model-execution/model-execution-error.js";
 import type { EditorialEngineResolver } from "./engine/editorial-engine-resolver.js";
-import type { EditorialServiceRequest } from "./editorial-request.js";
+import type { EditorialServiceRequest } from "./editorial-service-request.js";
 import { selectionContext } from "./editorial-selection-input.js";
 import { getReusableFactFindings } from "./fact-checking/reusable-fact-findings.js";
 import { persistFactCheckArtifact } from "./fact-checking/persist-fact-check-artifact.js";
@@ -148,28 +149,36 @@ function saveCompletedContinuation(sessions: EditorialSessionStore, request: Edi
 async function* streamEditorialOperation(request: EditorialServiceRequest, context: EditorialStreamContext, factChecks: FactChecksStore, signal: AbortSignal, onCompleted: (event: Extract<EditorialEngineEvent, { type: typeof EDITORIAL_ENGINE_EVENT.COMPLETED }>) => string | undefined): AsyncIterable<EditorialEngineEvent> {
     let completed = false;
     for await (const event of completionGatedEvents(context.engine.stream(createEngineRequest(request, context, factChecks), signal))) {
-        if (event.type === EDITORIAL_ENGINE_EVENT.COMPLETED) {
-            if (signal.aborted)
-                return;
-
-            const source = request.articleContext.content ?? context.article.currentRevision.content;
-            const result = context.style
-                ? { ...event, ...reviewTypography(source, event.text, context.style.profile, event.styleReview, Boolean(request.editorial.reviewMode)) }
-                : event;
-            validateProposalResult(source, result.text, request.editorial.skill?.execution, context.article.title, request.editorial.operation);
-            completed = true;
-            const editorialArtifactId = onCompleted(result);
-
-            yield { ...result, ...(editorialArtifactId ? { editorialArtifactId } : {}) };
-
+        if (event.type !== EDITORIAL_ENGINE_EVENT.COMPLETED) {
+            yield event;
             continue;
         }
 
-        yield event;
+        if (signal.aborted)
+            return;
+
+        completed = true;
+        yield completeEditorialEvent(request, context, event, onCompleted);
     }
 
     if (!completed && !signal.aborted)
         throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM, MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM);
+}
+
+
+function completeEditorialEvent(
+    request: EditorialServiceRequest,
+    context: EditorialStreamContext,
+    event: Extract<EditorialEngineEvent, { type: typeof EDITORIAL_ENGINE_EVENT.COMPLETED }>,
+    onCompleted: (event: Extract<EditorialEngineEvent, { type: typeof EDITORIAL_ENGINE_EVENT.COMPLETED }>) => string | undefined,
+): EditorialEngineEvent {
+    const source = request.articleContext.content ?? context.article.currentRevision.content;
+    const result = context.style
+        ? { ...event, ...reviewTypography(source, event.text, context.style.profile, event.styleReview, Boolean(request.editorial.reviewMode)) }
+        : event;
+    validateProposalResult(source, result.text, request.editorial.skill?.execution, context.article.title, request.editorial.operation);
+    const editorialArtifactId = onCompleted(result);
+    return { ...result, ...(editorialArtifactId ? { editorialArtifactId } : {}) };
 }
 
 

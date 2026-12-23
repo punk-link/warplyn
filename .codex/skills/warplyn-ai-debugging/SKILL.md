@@ -7,13 +7,15 @@ description: Diagnose slow, failed or recurring Warplyn Assistant and Editorial 
 
 ## Locate the failure
 
-Read [ADR-004](../../../docs/development/architecture/adr-004-local-diagnostics.md) before collecting evidence and [ADR-007](../../../docs/development/architecture/adr-007-completion-gated-editorial-engine.md) for completion. Process streams may be ephemeral. Record only necessary timings, status and allowlisted codes. Exclude settings, secrets, payloads, Article text and raw errors.
+Read [ADR-004](../../../docs/development/architecture/adr-004-local-diagnostics.md) before collecting evidence, [ADR-007](../../../docs/development/architecture/adr-007-completion-gated-editorial-engine.md) for completion, [ADR-014](../../../docs/development/architecture/adr-014-server-ai-boundaries.md) for feature ownership, and [ADR-016](../../../docs/development/architecture/adr-016-model-recovery.md) for model deadlines and retries. Process streams may be ephemeral. Record only necessary timings, status and allowlisted codes. Exclude settings, secrets, payloads, Article text and raw errors.
 
-Match the reported time to the attempt and verify the running Electron build. `editorial_provider_failed` covers rejection and invalid output. Separate Assistant deadlines from SDK and network timeouts. Trace the relevant stage under `packages/`.
+Match the reported time to the attempt and verify the running Electron build. `editorial_provider_failed` covers provider rejection and invalid output. Separate the Assistant request deadline from per-call model deadlines and network timeouts. Trace the request from its presentation entry through the application owner, infrastructure adapter and model execution, then back through completion and presentation mapping.
 
-- `server/src/application/assistant/` — deadlines, capabilities, completion and recovery.
-- `server/src/infrastructure/editorial/` — engine, adapters, workflows and schemas. Trace Fact Check through extraction, matching/reuse, research, evaluation and final reply.
-- `server/src/infrastructure/electron/`, `electron/src/presentation/preload-bridge.ts` and `web/src/application/desktop-client.ts` — compare stored and displayed errors. Test the isolated bridge separately from HTTP.
+- `packages/server/src/application/assistant/` — request preparation, capabilities, deadlines, completion and recovery. `packages/server/src/infrastructure/assistant/` owns AI SDK agent execution and tool streams.
+- `packages/server/src/application/editorial/` — writing requests, validation and artifact completion. `packages/server/src/infrastructure/editorial/` owns engines, provider adapters, Fact Check workflows and schemas. Trace Fact Check through extraction, matching or reuse, research, evaluation and final reply.
+- `packages/server/src/application/model-execution/` — provider-neutral ports, budgets and failure contracts. `packages/server/src/infrastructure/model-execution/` owns SDK executors, request preparation, provider-call recovery and failure classification.
+- `packages/server/src/application/skills/` and `packages/server/src/infrastructure/skills/` — Skill contracts and recovery versus file sources, revisions and journals. `packages/server/src/infrastructure/instructions/` loads prompt assets.
+- `packages/server/src/presentation/` and `packages/server/src/infrastructure/electron/`, `packages/electron/src/presentation/preload-bridge.ts` and `packages/web/src/application/desktop-client.ts` — compare HTTP/IPC stream and error mapping with displayed client errors. Test the isolated bridge separately from HTTP.
 
 ## Reproduce
 

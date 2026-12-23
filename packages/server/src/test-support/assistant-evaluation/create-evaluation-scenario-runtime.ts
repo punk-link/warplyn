@@ -4,29 +4,16 @@ import type { AssistantAgentTool } from "../../application/assistant/agent/assis
 import { ApplicationServiceError } from "../../application/errors/application-service-error.js";
 import { createApplicationServices } from "../../application/create-application-services.js";
 import { EditorialService } from "../../application/editorial/editorial-service.js";
-import type { EditorialCapabilityCatalog } from "../../application/assistant/capabilities/editorial-capability-catalog.js";
 import type { ReadCapability } from "../../application/assistant/capabilities/read-capability.js";
 import type { EditorialCapabilityContext } from "../../application/assistant/capabilities/editorial-capability-context.js";
+import type { EditorialCapabilityCatalog } from "../../application/assistant/capabilities/editorial-capability-catalog.js";
 import { createLocalSkills } from "../../create-local-skills.js";
 import { evaluationArticle, evaluationSelection, type EvaluationScenario } from "./evaluation-scenarios.js";
 import type { EvaluationResult } from "./evaluation-result.js";
-import type { EvaluationExecution } from "./run-evaluation-scenario.js";
+import type { EvaluationExecution } from "./evaluation-execution.js";
+import type { ScenarioRuntime } from "./scenario-runtime.js";
 import { EvaluationEngine } from "./evaluation-engine.js";
 import type { TestPersistence } from "../test-persistence.js";
-
-
-type EvaluationServices = ReturnType<typeof createApplicationServices>;
-type EvaluationCatalog = NonNullable<EvaluationServices["capabilities"]>;
-
-
-export interface ScenarioRuntime {
-    services: EvaluationServices;
-    catalog: EvaluationCatalog;
-    skills: ReturnType<typeof createLocalSkills>;
-    setEngine(engine: EvaluationEngine): void;
-    toolExecutionStarted(capability: string): void;
-    toolExecutionFinished(capability: string): void;
-}
 
 
 export function createScenarioRuntime(scenario: EvaluationScenario, execution: EvaluationExecution, directory: string,
@@ -104,7 +91,7 @@ function seedConflictSkill(scenario: EvaluationScenario, skills: ReturnType<type
 }
 
 
-function instrumentArticleReads(catalog: EvaluationCatalog, scenario: EvaluationScenario, result: EvaluationResult,
+function instrumentArticleReads(catalog: EditorialCapabilityCatalog, scenario: EvaluationScenario, result: EvaluationResult,
     isCapabilityActive: (capability: string) => boolean): void {
     const read = catalog.read.bind(catalog);
     catalog.read = (input: ReadCapability | { capability: ReadCapability; context: EditorialCapabilityContext;

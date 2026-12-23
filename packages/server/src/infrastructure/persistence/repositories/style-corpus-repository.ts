@@ -5,105 +5,15 @@ import {
     type CreateStyleCorpusItemInput,
     type StyleCorpus,
     type StyleCorpusItem,
-    type StyleProfile,
-    type StyleProfileRules,
-    type StyleTrait,
     type TypographyRule,
 } from "@skladno/shared";
 import { ApplicationServiceError } from "../../../application/errors/application-service-error.js";
 import { decodeStyleProfile, decodeTypographyRules } from "./style-profile-decoder.js";
 import { TypographySettingsRepository } from "./typography-settings-repository.js";
+import { createStyleProfile } from "./style-profile-builder.js";
 
 import type { SqliteDatabase } from "../database.js";
 import { createId, getCurrentTimestamp, requireNonEmpty, type Row } from "./repository-utils.js";
-
-
-function createStyleProfile(items: { id: string; content: string }[], rules: StyleProfileRules, version: number): StyleProfile {
-    const content = items.map((item) => item.content).join("\n");
-    const punctuationPattern = /[.!?]+/;
-    const sentences = content.split(punctuationPattern).map((sentence) => sentence.trim()).filter(Boolean);
-    const corpusWordPattern = /[\p{L}\p{N}]+(?:['’][\p{L}]+)?/gu;
-    const words = content.match(corpusWordPattern) ?? [];
-    const paragraphBoundaryPattern = /\n\s*\n/;
-    const paragraphs = content.split(paragraphBoundaryPattern).map((paragraph) => paragraph.trim()).filter(Boolean);
-    const averageSentenceWords = averageWordsPerSentence(words.length, sentences.length);
-    const firstPersonPronounPattern = /\b(I|we|my|our|I’m|we’re|I’ve|we’ve)\b/giu;
-    const firstPerson = (content.match(firstPersonPronounPattern) ?? []).length;
-    const contractionPattern = /\b[\p{L}]+['’][\p{L}]+\b/gu;
-    const contractions = (content.match(contractionPattern) ?? []).length;
-    const howeverThereforeExamplePattern = /\b(however|therefore|for example|for instance|meanwhile|instead|because|although|finally|first|second)\b/giu;
-    const transitionCount = (content.match(howeverThereforeExamplePattern) ?? []).length;
-    // ponytail: O(n²) phrase counting is bounded by the local corpus; add a frequency map if profiles grow materially.
-    const repeatedThreeWordPhrasePattern = /\b([\p{L}]+\s+[\p{L}]+\s+[\p{L}]+)\b/gu;
-    const phrasesToAvoid = [...content.toLowerCase().matchAll(repeatedThreeWordPhrasePattern)]
-        .map((match) => match[1]!)
-        .filter((phrase, index, phrases) => phrases.indexOf(phrase) === index && phrases.filter((item) => item === phrase).length >= 2)
-        .slice(0, 5);
-
-    const traits: StyleTrait[] = [{
-        id: "voice",
-        label: firstPerson > 0 ? "personal author presence" : "impersonal explanatory voice",
-        evidence: `${firstPerson} first-person references in the local corpus.`
-    }, {
-        id: "rhythm",
-        label: getRhythmLabel(averageSentenceWords),
-        evidence: `Average sentence length: ${Math.round(averageSentenceWords)} words across ${sentences.length} sentences.`
-    }, {
-        id: "structure",
-        label: paragraphs.length >= 4 && paragraphs.length / Math.max(sentences.length, 1) >= .2 ? "frequent paragraph breaks" : "developed paragraphs",
-        evidence: `${paragraphs.length} paragraphs across ${sentences.length} sentences.`
-    }, {
-        id: "vocabulary",
-        label: contractions > 0 ? "conversational contractions" : "formal, expanded phrasing",
-        evidence: `${contractions} contractions in the local corpus.`
-    }, {
-        id: "transitions",
-        label: transitionCount > 0 ? "uses explicit transitions" : "uses few explicit transitions",
-        evidence: `${transitionCount} transition markers in the local corpus.`
-    }];
-    const characterCount = content.length;
-
-    const confidence = getProfileConfidence(items.length, characterCount);
-
-    return {
-        version,
-        corpusItemCount: items.length,
-        characterCount,
-        confidence,
-        traits: items.length ? traits : [],
-        phrasesToAvoid,
-        contributorIds: items.map((item) => item.id),
-        rules,
-        updatedAt: getCurrentTimestamp()
-    };
-}
-
-
-function averageWordsPerSentence(words: number, sentences: number): number {
-    return sentences === 0 ? 0 : words / sentences;
-}
-
-
-function getRhythmLabel(averageSentenceWords: number): string {
-    if (averageSentenceWords <= 14)
-        return "compact sentences";
-
-    if (averageSentenceWords >= 24)
-        return "long, developed sentences";
-
-    return "moderate sentence length";
-}
-
-
-function getProfileConfidence(itemCount: number, characterCount: number): StyleProfile["confidence"] {
-    if (itemCount >= 5 && characterCount >= 12_000)
-        return "high";
-
-    if (itemCount >= 2 && characterCount >= 3_000)
-        return "medium";
-
-    return "low";
-}
 
 
 function createExcerpt(content: string): string {

@@ -1,54 +1,38 @@
 import { createAssistantCapabilityTools } from "./create-assistant-capability-tools.js";
-import { APPLICATION_ERROR, defaultSkillExecution } from "@skladno/shared";
-import { randomUUID } from "node:crypto";
+import { defaultSkillExecution } from "@skladno/shared";
 
-import { ApplicationServiceError } from "../../errors/application-service-error.js";
-import { prepareAssistantAlternatives } from "./prepare-assistant-alternatives.js";
-import { unwrapApplicationResult } from "../../errors/unwrap-application-result.js";
-import { authorizeAssistantAction, validateArtifactCapability } from "./assistant-action-authorization.js";
 import { ASSISTANT_AGENT_EVENT } from "../agent/assistant-agent-events.js";
 import { MODEL_EXECUTION_ERROR } from "../../model-execution/model-execution-errors.js";
 import { ModelExecutionError } from "../../model-execution/model-execution-error.js";
 import type { AssistantAgentEvent } from "../agent/assistant-agent-event.js";
-import {
-    EDITORIAL_CAPABILITY, isValidatedEditorialCapabilityCall, type EditorialCapabilityCatalog, type EditorialCapabilityDefinition,
-} from "./editorial-capability-catalog.js";
-import type { ActionCapability } from "./action-capability.js";
+import { EDITORIAL_CAPABILITY } from "./editorial-capability-catalog.js";
 import type { CompletionEvent } from "../completion/completion-event.js";
 import type { PreparedAssistantRequest } from "../requests/prepared-assistant-request.js";
-import type { ReadCapability } from "./read-capability.js";
-import type { AssistantStore } from "../assistant-store.js";
-import type { AssistantAgentResolver } from "../agent/assistant-agent-resolver.js";
-import type { ConversationHistory } from "../requests/conversation-history.js";
-import type { SkillCatalog, AuthorSkillManagement, CommittedAuthorSkillChange } from "../../skills/contracts/index.js";
+import type { CommittedAuthorSkillChange } from "../../skills/contracts/index.js";
 import { AssistantToolProgressTracker } from "./assistant-tool-progress-tracker.js";
-import { captureArtifactProgress } from "./assistant-artifact-progress.js";
 import { AuthorSkillChatActions } from "../actions/author-skill-chat-actions.js";
 import { createAuthorSkillIntentAuthorizer } from "../actions/create-author-skill-intent-authorizer.js";
 import { getExactCharacterReplacement } from "./assistant-character-replacement.js";
 import { resolveRequestSkill } from "../actions/resolve-request-skill.js";
 import { getSkillCapabilities, getSkillOrchestrationInstructions } from "../../skills/contracts/index.js";
-import { createAssistantStreamContext } from "./assistant-stream-context.js";
 import { getAssistantArticleExcerpt } from "../assistant-engine-request.js";
 import { getAssistantEditModeInstructions } from "./assistant-edit-mode-instructions.js";
-import { getEditorNoteGuidance } from "../../capabilities/contracts/editor-note-guidance.js";
+import { AssistantCapabilityExecutor, type AssistantCapabilityExecutorDependencies } from "./assistant-capability-executor.js";
 
 
 export class AssistantCapabilityLoop {
     private readonly authorSkillActions?: AuthorSkillChatActions;
 
 
-    constructor(private readonly dependencies: {
-        assistant: Pick<AssistantStore, "setExecution" | "resolveRequest">;
-        engines: Pick<AssistantAgentResolver, "resolveAssistantActionIntentVerifier">;
-        capabilities?: Pick<EditorialCapabilityCatalog, "getDefinitions" | "discover" | "read" | "executeAction" | "stream" | "generateAlternatives">;
-        authorSkills?: AuthorSkillManagement;
-        skills: SkillCatalog;
-        conversationHistory: (articleId: string, limit?: number) => ConversationHistory;
-    }) {
+    private readonly capabilityExecutor: AssistantCapabilityExecutor;
+
+
+    constructor(private readonly dependencies: AssistantCapabilityExecutorDependencies) {
         if (dependencies.authorSkills)
             this.authorSkillActions = new AuthorSkillChatActions(dependencies.authorSkills,
                 createAuthorSkillIntentAuthorizer(() => dependencies.engines.resolveAssistantActionIntentVerifier?.()));
+
+        this.capabilityExecutor = new AssistantCapabilityExecutor(dependencies);
     }
 
 
@@ -105,7 +89,7 @@ export class AssistantCapabilityLoop {
         let primary: CompletionEvent | undefined;
         const progress = new AssistantToolProgressTracker();
         const tools = createAssistantCapabilityTools(request, this.dependencies.capabilities,
-            (definition, input, requestSignal) => this.executeCapability(
+            (definition, input, requestSignal) => this.capabilityExecutor.execute(
                 request, excerpt, authorContext, definition, input, requestSignal,
                 () => primary, (event) => {
                     primary = event;
@@ -160,16 +144,7 @@ export class AssistantCapabilityLoop {
         if (event.type !== ASSISTANT_AGENT_EVENT.COMPLETED)
             return event;
 
-        if (primary)
-            return primary;
-
-        const awaitingTranslationLanguage = !request.explicitSkillId && !request.targetLanguage &&
-            request.resolvedSkill?.execution?.capability === "translate";
-        if (request.execution.operation || (request.resolvedSkill &&
-            (request.resolvedSkill.execution ?? defaultSkillExecution).capability !== "manage_skills" && !awaitingTranslationLanguage))
-            throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
-
-        return event;
+        return resolveCompletedEvent(request, event, primary);
     }
 
 
@@ -192,149 +167,23 @@ export class AssistantCapabilityLoop {
     }
 
 
-    private async executeCapability(request: PreparedAssistantRequest,
-        excerpt: string,
-        authorContext: string,
-        definition: EditorialCapabilityDefinition,
-        input: Readonly<Record<string,
-            string>>,
-        signal: AbortSignal,
-        primary: () => CompletionEvent | undefined,
-        setPrimary: (event: CompletionEvent) => void,
-        onProgress: (event: AssistantAgentEvent) => void): Promise<unknown> {
-        signal.throwIfAborted();
-        if (!isValidatedEditorialCapabilityCall(definition.id, input))
-            throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
-
-        request.execution.capabilityActivities.push({ id: definition.activity, status: "started" });
-        onProgress({ type: ASSISTANT_AGENT_EVENT.TOOL_STATUS, tool: definition.id, status: "started" });
-        this.dependencies.assistant.setExecution(request.requestId, definition.id);
-
-        let result: unknown;
-        if (definition.execution === "read")
-            result = this.executeReadCapability(request, definition, input);
-        else if (definition.execution === "action")
-            result = await this.stageAction(request, definition, input, signal);
-        else
-            result = await this.streamArtifactCapability(request, excerpt, authorContext, definition, input, signal, primary, setPrimary, onProgress);
-
-        onProgress({ type: ASSISTANT_AGENT_EVENT.TOOL_STATUS, tool: definition.id, status: "completed" });
-        return result;
-    }
+}
 
 
-    private executeReadCapability(request: PreparedAssistantRequest,
-        definition: EditorialCapabilityDefinition,
-        input: Readonly<Record<string,
-            string>>): unknown {
-        const read = () => this.dependencies.capabilities!.read({
-            capability: definition.id as ReadCapability,
-            context: { articleId: request.articleId, baseRevisionId: request.scope.baseRevisionId },
-            input,
-        });
+function resolveCompletedEvent(
+    request: PreparedAssistantRequest,
+    event: CompletionEvent,
+    primary: CompletionEvent | undefined,
+): CompletionEvent {
+    if (primary)
+        return primary;
 
-        let result: unknown;
-        try {
-            result = read();
-        } catch (error) {
-            const transient = error instanceof ApplicationServiceError && error.code === APPLICATION_ERROR.EDITORIAL_PROVIDER_FAILED;
-            if (definition.retry !== "transient-read" || !transient)
-                throw error;
+    const awaitingTranslationLanguage = !request.explicitSkillId && !request.targetLanguage &&
+        request.resolvedSkill?.execution?.capability === "translate";
+    const skillRequiresArtifact = request.resolvedSkill &&
+        (request.resolvedSkill.execution ?? defaultSkillExecution).capability !== "manage_skills" && !awaitingTranslationLanguage;
+    if (request.execution.operation || skillRequiresArtifact)
+        throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
-            result = read();
-        }
-
-        this.completeCapability(request, definition);
-        if (definition.id === EDITORIAL_CAPABILITY.INSPECT_ARTICLE && typeof result === "object" && result !== null) {
-            const authorGuidance = getEditorNoteGuidance(request.article.editorNotes ?? [], request.article.content, request.scope);
-            if (authorGuidance)
-                return { ...result, authorGuidance };
-        }
-
-        return result;
-    }
-
-
-    private async stageAction(request: PreparedAssistantRequest,
-        definition: EditorialCapabilityDefinition,
-        input: Readonly<Record<string,
-            string>>,
-        signal: AbortSignal): Promise<{ status: "staged" }> {
-        const action = definition.id as ActionCapability;
-        const history = this.dependencies.conversationHistory(request.articleId, 12);
-        unwrapApplicationResult(await authorizeAssistantAction(this.dependencies.engines, request, action, input, signal, history));
-        request.execution.authorizedActions = [...request.execution.authorizedActions, action];
-        request.execution.pendingActions.push({ capability: action, input });
-        this.completeCapability(request, definition);
-
-        return { status: "staged" };
-    }
-
-
-    private async streamArtifactCapability(request: PreparedAssistantRequest,
-        excerpt: string,
-        authorContext: string,
-        definition: EditorialCapabilityDefinition,
-        input: Readonly<Record<string,
-            string>>,
-        signal: AbortSignal,
-        primary: () => CompletionEvent | undefined,
-        setPrimary: (event: CompletionEvent) => void,
-        onProgress: (event: AssistantAgentEvent) => void): Promise<{ status: "prepared" }> {
-        unwrapApplicationResult(validateArtifactCapability(request, definition, input));
-
-        if (definition.id === EDITORIAL_CAPABILITY.GENERATE_ALTERNATIVES) {
-            const event = await prepareAssistantAlternatives(this.dependencies.capabilities!, request, input.type, signal);
-            request.execution.completedCapability = definition.id;
-            setPrimary(event);
-            this.completeCapability(request, definition);
-            return { status: "prepared" };
-        }
-
-        const exactReplacement = definition.id === EDITORIAL_CAPABILITY.GENERATE_PROPOSAL ? getExactCharacterReplacement(request, excerpt) : undefined;
-        if (exactReplacement) {
-            request.execution.completedCapability = definition.id;
-            setPrimary({ type: ASSISTANT_AGENT_EVENT.COMPLETED, responseId: randomUUID(), text: exactReplacement });
-            this.completeCapability(request, definition);
-
-            return { status: "prepared" };
-        }
-
-        const context = createAssistantStreamContext(request, excerpt, authorContext, definition, input);
-        const stream = this.dependencies.capabilities!.stream(context, signal, true);
-        for await (const event of stream) {
-            signal.throwIfAborted();
-            if (event.type !== ASSISTANT_AGENT_EVENT.COMPLETED) {
-                captureArtifactProgress(request, definition, event, onProgress);
-                continue;
-            }
-
-            if (primary())
-                throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
-
-            this.recordCompletedArtifact(request, definition, event);
-            setPrimary(event);
-        }
-
-        signal.throwIfAborted();
-        if (!primary())
-            throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM, MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM);
-
-        this.completeCapability(request, definition);
-        return { status: "prepared" };
-    }
-
-
-    private recordCompletedArtifact(request: PreparedAssistantRequest, definition: EditorialCapabilityDefinition, event: CompletionEvent): void {
-        if (definition.id === EDITORIAL_CAPABILITY.FACT_CHECK && event.factCheck)
-            request.execution.partialFactCheck = event.factCheck;
-
-        request.execution.completedCapability = definition.id;
-    }
-
-
-    private completeCapability(request: PreparedAssistantRequest, definition: EditorialCapabilityDefinition): void {
-        request.execution.capabilityActivities.push({ id: definition.activity, status: "completed" });
-        this.dependencies.assistant.setExecution(request.requestId, definition.id, "completed");
-    }
+    return event;
 }

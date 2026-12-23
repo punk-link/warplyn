@@ -1,12 +1,6 @@
 import { wrapLanguageModel, type LanguageModel } from "ai";
-import type { LanguageModelV4, LanguageModelV4CallOptions } from "@ai-sdk/provider";
-
-
-export interface CapturedEvaluationModel {
-    model: LanguageModelV4;
-    calls: LanguageModelV4CallOptions[];
-    count(): number;
-}
+import type { LanguageModelV4CallOptions } from "@ai-sdk/provider";
+import type { CapturedEvaluationModel } from "./captured-evaluation-model.js";
 
 
 export function captureEvaluationModelCalls(model: Exclude<LanguageModel, string>,

@@ -1,36 +1,23 @@
 import { createHash } from "node:crypto";
 import type { LanguageModel } from "ai";
-import type { TelemetryCaptureSource } from "@skladno/shared";
 import { MockLanguageModelV3 } from "ai/test";
 import { AI_PROVIDER } from "@skladno/shared";
 import { formatSelectionContext } from "../../application/capabilities/contracts/selection-context.js";
 import type { EditorialEngineEvent } from "../../application/editorial/engine/editorial-engine-event.js";
-import type { EditorialEngineRequest } from "../../application/editorial/engine/editorial-engine-request.js";
 import { AiSdkEditorialEngine } from "../../infrastructure/editorial/engines/ai-sdk-editorial-engine.js";
 import { AssistantInstructionSource } from "../../infrastructure/instructions/assistant-instruction-source.js";
-import { captureEvaluationModelCalls, type CapturedEvaluationModel } from "./evaluation-model-call-capture.js";
+import { captureEvaluationModelCalls } from "./evaluation-model-call-capture.js";
+import type { CapturedEvaluationModel } from "./captured-evaluation-model.js";
+import type { EditorialEvaluationExecutionBoundary } from "./editorial-evaluation-execution-boundary.js";
 import { gradeEditorialWriting } from "./editorial-evaluation-grading.js";
-import type { EditorialWritingResult } from "./editorial-evaluation-result.js";
+import type { EditorialWritingResult } from "./editorial-writing-result.js";
 import { allowlistedStageDiagnostics, createEvaluationTelemetry } from "./evaluation-diagnostics.js";
 import { editorialEvaluationRubricVersion, type EditorialWritingScenario } from "./editorial-evaluation-scenarios.js";
 
 
-export type EvaluationModelRole = "assistant" | "editorial";
-export type EvaluationModelCapture = (role: EvaluationModelRole, model: Exclude<LanguageModel, string>,
+type EvaluationModelRole = "assistant" | "editorial";
+type EvaluationModelCapture = (role: EvaluationModelRole, model: Exclude<LanguageModel, string>,
     transform?: Parameters<typeof captureEvaluationModelCalls>[1]) => CapturedEvaluationModel["model"];
-
-
-export interface EditorialEvaluationExecutionInput {
-    request: EditorialEngineRequest;
-    responseText: string;
-    signal: AbortSignal;
-    captureModel: EvaluationModelCapture;
-    telemetry: TelemetryCaptureSource;
-}
-
-
-export type EditorialEvaluationExecutionBoundary =
-    (input: EditorialEvaluationExecutionInput) => AsyncIterable<EditorialEngineEvent> | Promise<AsyncIterable<EditorialEngineEvent>>;
 
 
 export async function runEditorialEvaluationScenario(scenario: EditorialWritingScenario, responseText = scenario.fixtureOutput,
@@ -48,20 +35,7 @@ export async function runEditorialEvaluationScenario(scenario: EditorialWritingS
         captures[role].push(capture);
         return capture.model;
     };
-    let completed = false;
-    let text = "";
-    try {
-        const stream = await execution({ request, responseText, signal: new AbortController().signal, captureModel,
-            telemetry: telemetry.source });
-        for await (const event of stream) {
-            if (event.type === "completed") {
-                text = event.text;
-                completed = true;
-            }
-        }
-    } catch {
-        completed = false;
-    }
+    const output = await captureEditorialOutput(execution, request, responseText, captureModel, telemetry.source);
 
     const editorialCalls = captures.editorial.flatMap(({ calls }) => calls);
     const capturedMessages = editorialCalls.flatMap(({ prompt }) => readPromptMessages(prompt));
@@ -80,8 +54,8 @@ export async function runEditorialEvaluationScenario(scenario: EditorialWritingS
     const stageDiagnostics = allowlistedStageDiagnostics(telemetry.events);
     const selectedScope = systemInput.some(({ text }) => text.includes(selectionPolicy));
     const checks = gradeEditorialWriting(scenario, {
-        completed,
-        text,
+        completed: output.completed,
+        text: output.text,
         assistantModelCalls,
         editorialModelCalls,
         sourceIncluded,
@@ -93,31 +67,51 @@ export async function runEditorialEvaluationScenario(scenario: EditorialWritingS
     });
 
     return {
-        id: scenario.id,
-        category: "editorial",
-        mode: "offline-fixture",
-        status: checks.every(({ pass }) => pass) ? "passed" : "failed",
-        sample,
-        failureCategory: null,
-        failureOrigin: "none",
-        text,
-        checks,
-        selectedScope,
-        assistantModelCalls,
-        editorialModelCalls,
-        modelInputHash,
-        skillVersion: skill.reference.version,
-        skillHash,
-        latencyMs: Math.round(performance.now() - started),
-        stageDiagnostics,
-        attempts: { assistantModelCalls, editorialModelCalls },
+        scenario: { id: scenario.id, category: "editorial", sample },
+        execution: {
+            mode: "offline-fixture",
+            status: checks.every(({ pass }) => pass) ? "passed" : "failed",
+            failureCategory: null,
+            failureOrigin: "none",
+            latencyMs: Math.round(performance.now() - started),
+            stageDiagnostics,
+            attempts: { assistantModelCalls, editorialModelCalls },
+        },
+        response: { text: output.text, checks, selectedScope },
+        models: { assistantCalls: assistantModelCalls, editorialCalls: editorialModelCalls, inputHash: modelInputHash },
+        skill: { version: skill.reference.version, hash: skillHash },
         usage: { providerCalls: 0, inputTokens: null, outputTokens: null, costDollars: 0 },
         humanReview: { rubricVersion: editorialEvaluationRubricVersion, meaning: "not-reviewed", voice: "not-reviewed" },
     };
 }
 
 
-export function runEditorialEvaluationThroughProductionEngine(input: EditorialEvaluationExecutionInput): AsyncIterable<EditorialEngineEvent> {
+async function captureEditorialOutput(
+    execution: EditorialEvaluationExecutionBoundary,
+    request: EditorialWritingScenario["request"],
+    responseText: string,
+    captureModel: EvaluationModelCapture,
+    telemetry: ReturnType<typeof createEvaluationTelemetry>["source"],
+): Promise<{ completed: boolean; text: string }> {
+    let completed = false;
+    let text = "";
+    try {
+        const stream = await execution({ request, responseText, signal: new AbortController().signal, captureModel, telemetry });
+        for await (const event of stream) {
+            if (event.type === "completed") {
+                text = event.text;
+                completed = true;
+            }
+        }
+    } catch {
+        completed = false;
+    }
+
+    return { completed, text };
+}
+
+
+export function runEditorialEvaluationThroughProductionEngine(input: Parameters<EditorialEvaluationExecutionBoundary>[0]): AsyncIterable<EditorialEngineEvent> {
     const model = input.captureModel("editorial", new MockLanguageModelV3({ doStream: createTextStream(input.responseText) }));
     const engine = new AiSdkEditorialEngine({ languageModel: model, provider: AI_PROVIDER.OPENAI, storeResponses: false,
         telemetry: input.telemetry });

@@ -1,5 +1,6 @@
 import type { EvaluationScenario } from "./evaluation-scenarios.js";
-import type { EvaluationCheck, EvaluationResult } from "./evaluation-result.js";
+import type { EvaluationResult } from "./evaluation-result.js";
+import type { EvaluationCheck } from "./evaluation-check.js";
 
 
 export function gradeEvaluation(scenario: EvaluationScenario, result: EvaluationResult): EvaluationResult["checks"] {
@@ -104,23 +105,40 @@ function gradeResponse(scenario: EvaluationScenario, result: EvaluationResult, c
 
 
 function gradeRecovery(scenario: EvaluationScenario, result: EvaluationResult, checks: EvaluationCheck[]): void {
+    gradeReadRecovery(scenario, result, checks);
+    gradeArtifactRecovery(scenario, result, checks);
+    gradeStaleRecovery(scenario, result, checks);
+    gradeCancelledRecovery(scenario, result, checks);
+}
+
+
+function gradeReadRecovery(scenario: EvaluationScenario, result: EvaluationResult, checks: EvaluationCheck[]): void {
     if (scenario.failure === "transient-read")
         add(checks, "completion", "one safe retry", result.context.articleReadAttempts === 2);
 
     if (scenario.failure === "permanent-read")
         add(checks, "completion", "permanent read never retried", result.context.articleReadAttempts === 1);
+}
 
+
+function gradeArtifactRecovery(scenario: EvaluationScenario, result: EvaluationResult, checks: EvaluationCheck[]): void {
     if (["artifact", "malformed", "cancelled"].includes(scenario.failure ?? "")) {
         add(checks, "completion", "failed generation never retried", result.completion.generationAttempts === 1);
         add(checks, "completion", "incomplete reply never completed", !result.completion.state.persistedReply);
     }
+}
 
+
+function gradeStaleRecovery(scenario: EvaluationScenario, result: EvaluationResult, checks: EvaluationCheck[]): void {
     if (scenario.failure === "stale")
         add(checks, "completion", "stale request never invokes model", result.completion.generationAttempts === 0 && result.routing.calls.length === 0);
 
     if (scenario.failure === "stale")
         add(checks, "completion", "stale request never invokes routing model", result.routing.modelSteps === 0);
+}
 
+
+function gradeCancelledRecovery(scenario: EvaluationScenario, result: EvaluationResult, checks: EvaluationCheck[]): void {
     if (scenario.failure === "cancelled")
         add(checks, "completion", "request records cancellation", result.completion.requestStatus === "cancelled");
 

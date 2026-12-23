@@ -217,12 +217,29 @@ export class AssistantCompletionService {
         return {
             ...(event.alternatives ? { alternatives: event.alternatives } : {}),
             ...(metadataChanged ? { metadataChanged: true } : {}),
-            ...(request.execution.completedCapability === EDITORIAL_CAPABILITY.FACT_CHECK && factCheck ? { factCheck } : {}),
-            ...(request.execution.completedCapability === EDITORIAL_CAPABILITY.STYLE_REVIEW ? this.getStyleReviewResult(event, content) : {}),
-            ...(request.execution.completedCapability === EDITORIAL_CAPABILITY.TRANSLATE && event.translation
-                ? { translation: { metadata: event.translation, content } } : {}),
-            ...(request.execution.completedCapability === EDITORIAL_CAPABILITY.GENERATE_PROPOSAL ? { proposal: content } : {}),
+            ...this.getCapabilityResult(request, event, content, factCheck),
         };
+    }
+
+
+    private getCapabilityResult(
+        request: PreparedAssistantRequest,
+        event: CompletionEvent,
+        content: string,
+        factCheck: FactCheck | undefined,
+    ): AssistantEditorialResult {
+        switch (request.execution.completedCapability) {
+            case EDITORIAL_CAPABILITY.FACT_CHECK:
+                return factCheck ? { factCheck } : {};
+            case EDITORIAL_CAPABILITY.STYLE_REVIEW:
+                return this.getStyleReviewResult(event, content);
+            case EDITORIAL_CAPABILITY.TRANSLATE:
+                return event.translation ? { translation: { metadata: event.translation, content } } : {};
+            case EDITORIAL_CAPABILITY.GENERATE_PROPOSAL:
+                return { proposal: content };
+            default:
+                return {};
+        }
     }
 
 

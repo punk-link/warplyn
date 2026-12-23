@@ -14,22 +14,41 @@ function protectCodeLines(content: string, protectedCharacters: Uint8Array): voi
         if (!line[0])
             continue;
 
-        const punctuationPattern = /^ {0,3}(`{3,}|~{3,})/u;
-        const marker = punctuationPattern.exec(line[0]);
         const wasFenced = Boolean(fence);
-
-        if (marker) {
-            const mark = marker[1]!;
-            if (!fence)
-                fence = { mark: mark[0]!, length: mark.length };
-            else if (mark[0] === fence.mark && mark.length >= fence.length && line[0].trim() === mark)
-                fence = undefined;
-        }
-
-        const indentedOrReferenceLine = /^(?: {4}|\t)|^ {0,3}\[[^\]]+\]:/u;
-        if (wasFenced || fence || marker || indentedOrReferenceLine.test(line[0]))
+        const marker = updateFence(line[0], fence);
+        fence = marker.fence;
+        if (isProtectedCodeLine(wasFenced, fence, marker.hasMarker, line[0]))
             protectedCharacters.fill(1, line.index, line.index + line[0].length);
     }
+}
+
+
+function updateFence(line: string, fence: { mark: string; length: number } | undefined): {
+    fence: { mark: string; length: number } | undefined;
+    hasMarker: boolean;
+} {
+    const punctuationPattern = /^ {0,3}(`{3,}|~{3,})/u;
+    const marker = punctuationPattern.exec(line);
+    if (!marker)
+        return { fence, hasMarker: false };
+
+    const mark = marker[1]!;
+    if (!fence)
+        return { fence: { mark: mark[0]!, length: mark.length }, hasMarker: true };
+
+    const closesFence = mark[0] === fence.mark && mark.length >= fence.length && line.trim() === mark;
+    return { fence: closesFence ? undefined : fence, hasMarker: true };
+}
+
+
+function isProtectedCodeLine(
+    wasFenced: boolean,
+    fence: { mark: string; length: number } | undefined,
+    hasMarker: boolean,
+    line: string,
+): boolean {
+    const indentedOrReferenceLinePattern = /^(?: {4}|\t)|^ {0,3}\[[^\]]+\]:/u;
+    return wasFenced || Boolean(fence) || hasMarker || indentedOrReferenceLinePattern.test(line);
 }
 
 

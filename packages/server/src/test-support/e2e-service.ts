@@ -6,7 +6,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { BUILT_IN_SKILL, EDITORIAL_OPERATION, FACT_CHECK_STATUS } from "@skladno/shared";
+import { EDITORIAL_OPERATION, FACT_CHECK_STATUS } from "@skladno/shared";
 
 import { createApplicationServices } from "../application/create-application-services.js";
 import { EditorialService } from "../application/editorial/editorial-service.js";
@@ -19,6 +19,11 @@ import type { EditorialEngineRequest } from "../application/editorial/engine/edi
 import type { ApplicationModelResolver } from "../application/application-model-resolver.js";
 import type { AssistantActionIntentVerifier } from "../application/assistant/agent/assistant-action-intent-verifier.js";
 import { EDITORIAL_ENGINE_EVENT } from "../application/editorial/engine/editorial-engine-events.js";
+import { createTranslationFixture } from "./e2e-translation-fixture.js";
+import {
+    completedFixture, getAssistantFixtureCapability, getEditorialFixtureKind, streamSelectableFixtureClaims,
+    type EditorialFixtureKind,
+} from "./e2e-fixture-support.js";
 import { loadServerConfig } from "../infrastructure/configuration/config.js";
 import { ArticlesRepository, AssistantRepository, EditorialArtifactsRepository, EditorialSessionsRepository, FactChecksRepository, SettingsRepository, StyleCorpusRepository, openDatabase } from "../infrastructure/persistence/index.js";
 import { listenForLocalService } from "../infrastructure/lifecycle/service-lifecycle.js";
@@ -59,16 +64,7 @@ class E2eFixtureEngine implements EditorialEngine {
             return;
         }
 
-        const capabilities = request.initialActiveCapabilities;
-        let capability: "fact_check" | "translate" | "generate_proposal" | undefined;
-        if (capabilities?.includes("fact_check"))
-            capability = "fact_check";
-        else if (capabilities?.includes("translate"))
-            capability = "translate";
-        else if (capabilities?.includes("generate_proposal") || request.message.startsWith("E2E edit") || request.message === "Change ё to е")
-            capability = "generate_proposal";
-
-        await this.executeCapability(request, capability, signal);
+        await this.executeCapability(request, getAssistantFixtureCapability(request), signal);
 
         yield { type: EDITORIAL_ENGINE_EVENT.COMPLETED, responseId: "e2e-assistant", text: "Fixture Assistant completed." };
     }
@@ -95,67 +91,51 @@ class E2eFixtureEngine implements EditorialEngine {
 
 
     async *stream(request: EditorialEngineRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
-        if (request.authorContext.startsWith("E2E edit with editor notes")) {
-            assert.equal(request.article, "The record was useful.");
-            assert.ok(request.authorContext.includes("Use ledger as the noun."));
-            assert.ok(!request.authorContext.includes("Keep this private note separate."));
-            yield { type: "completed", responseId: "editor-notes-replacement", text: "The ledger helped." };
+        yield* this.streamFixture(request, signal, getEditorialFixtureKind(request));
+    }
 
-            return;
+
+    private async *streamFixture(
+        request: EditorialEngineRequest,
+        signal: AbortSignal,
+        kind: EditorialFixtureKind,
+    ): AsyncIterable<EditorialEngineEvent> {
+        switch (kind) {
+            case "editor-notes":
+                assert.equal(request.article, "The record was useful.");
+                assert.ok(request.authorContext.includes("Use ledger as the noun."));
+                assert.ok(!request.authorContext.includes("Keep this private note separate."));
+                yield completedFixture("editor-notes-replacement", "The ledger helped.");
+                return;
+            case "selection":
+                assert.equal(request.article, "The record was useful.");
+                assert.equal(request.selectionContext?.preceding.trim(), "The ledger is the shared repair log.");
+                assert.equal(request.selectionContext?.following.trim(), "We kept it dry.");
+                yield completedFixture("selection-replacement", "The ledger helped.");
+                return;
+            case "provider-error":
+                throw new ModelExecutionError("provider", "Deterministic provider failure.");
+            case "wait":
+                yield { type: EDITORIAL_ENGINE_EVENT.TEXT_DELTA, delta: "Partial fixture response" };
+                await new Promise<void>((resolve) => signal.addEventListener("abort", () => resolve(), { once: true }));
+                return;
+            case "edit":
+                yield completedFixture("e2e-edit", request.article === "Original fixture Article."
+                    ? "Improved fixture Article." : "Original fixture Article. Improved.");
+                return;
+            case "concise":
+                yield completedFixture("e2e-concise", "Retries need limits.");
+                return;
+            case "fact-check":
+                yield* this.streamFactCheck(request, signal);
+                return;
+            case "translation":
+                yield createTranslationFixture(request);
+                return;
+            case "proposal":
+                yield { type: EDITORIAL_ENGINE_EVENT.TEXT_DELTA, delta: "Original fixture Article.\n\nImproved " };
+                yield completedFixture("e2e-proposal", "Original fixture Article.\n\nImproved fixture note.");
         }
-
-        if (request.authorContext === "E2E edit bounded selection") {
-            assert.equal(request.article, "The record was useful.");
-            assert.equal(request.selectionContext?.preceding.trim(), "The ledger is the shared repair log.");
-            assert.equal(request.selectionContext?.following.trim(), "We kept it dry.");
-
-            yield { type: "completed", responseId: "selection-replacement", text: "The ledger helped." };
-
-            return;
-        }
-
-        if (request.authorContext === "provider error")
-            throw new ModelExecutionError("provider", "Deterministic provider failure.");
-
-        if (request.authorContext === "wait") {
-            yield { type: EDITORIAL_ENGINE_EVENT.TEXT_DELTA, delta: "Partial fixture response" };
-            await new Promise<void>((resolve) => signal.addEventListener("abort", () => resolve(), { once: true }));
-            return;
-        }
-
-        if (request.authorContext.startsWith("E2E edit")) {
-            yield { type: EDITORIAL_ENGINE_EVENT.COMPLETED, responseId: "e2e-edit", text: request.article === "Original fixture Article." ? "Improved fixture Article." : "Original fixture Article. Improved." };
-            return;
-        }
-
-        if (request.skillId === BUILT_IN_SKILL.CONCISE_REWRITE) {
-            yield { type: EDITORIAL_ENGINE_EVENT.COMPLETED, responseId: "e2e-concise", text: "Retries need limits." };
-            return;
-        }
-
-        if (request.operation === EDITORIAL_OPERATION.FACT_CHECK) {
-            yield* this.streamFactCheck(request, signal);
-            return;
-        }
-
-        if (request.operation === EDITORIAL_OPERATION.TRANSLATION) {
-            const protectedFixture = request.article.startsWith("Protected translation fixture.");
-            yield {
-                type: EDITORIAL_ENGINE_EVENT.COMPLETED,
-                responseId: "e2e-translation",
-                text: protectedFixture ? request.article.replace("Protected translation fixture.", "Traducción protegida.") : "Texto de traducción de prueba.",
-                translation: {
-                    targetLanguage: request.targetLanguage ?? "Spanish",
-                    protectedSpans: protectedFixture ? ["API-v2", "42", "42", "https://example.com/" + "long-path/".repeat(30), '"Quoted value"', "const result = call();\n\nreturn result;"] : [],
-                    title: "Fixture Article — Spanish"
-                }
-            };
-
-            return;
-        }
-
-        yield { type: EDITORIAL_ENGINE_EVENT.TEXT_DELTA, delta: "Original fixture Article.\n\nImproved " };
-        yield { type: EDITORIAL_ENGINE_EVENT.COMPLETED, responseId: "e2e-proposal", text: "Original fixture Article.\n\nImproved fixture note." };
     }
 
 
@@ -207,55 +187,6 @@ class E2eFixtureEngine implements EditorialEngine {
     async *streamConversation(request: AssistantConversationRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
         yield* this.stream({ operation: EDITORIAL_OPERATION.FLOW_REVISION, article: request.article, authorContext: request.message }, signal);
     }
-}
-
-
-async function* streamSelectableFixtureClaims(request: EditorialEngineRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
-    const first = "The first fixture claim.";
-    const second = "The second fixture claim.";
-    yield {
-        type: EDITORIAL_ENGINE_EVENT.TOOL_STATUS, tool: "claim_extraction", status: "completed", claims: [
-            { claim: first, checked: false }, { claim: second, checked: false },
-        ]
-    };
-
-    yield {
-        type: EDITORIAL_ENGINE_EVENT.TOOL_STATUS, tool: "claim_extraction", status: "completed", claims: [
-            { claim: first, checked: false, checking: true }, { claim: second, checked: false, checking: true },
-        ]
-    };
-
-    await waitForFixtureSelection(request, signal, first);
-    if (signal.aborted)
-        return;
-
-    const claims = request.authorContext === "restore pending claims" ? [first, second] : [second];
-    yield {
-        type: EDITORIAL_ENGINE_EVENT.COMPLETED, responseId: "e2e-fact-check", text: "", factCheck: {
-            findings: claims.map((claim) => ({
-                claim, status: FACT_CHECK_STATUS.SUPPORTED, rationale: "Fixture evidence.", uncertainty: "low", sources: [],
-            }))
-        }
-    };
-}
-
-
-function waitForFixtureSelection(request: EditorialEngineRequest, signal: AbortSignal, claim: string): Promise<void> {
-    return new Promise((resolve) => {
-        let skipped = false;
-        const interval = setInterval(() => {
-            skipped ||= Boolean(request.skipFactCheckClaim?.(claim));
-            if (signal.aborted || (skipped && (request.authorContext === "inspect pending claims" || !request.skipFactCheckClaim?.(claim)))) {
-                clearInterval(interval);
-                clearTimeout(timeout);
-                resolve();
-            }
-        }, 20);
-        const timeout = setTimeout(() => {
-            clearInterval(interval);
-            resolve();
-        }, 60_000);
-    });
 }
 
 

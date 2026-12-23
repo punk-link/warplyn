@@ -16,11 +16,11 @@ Keep one server with the layers in [ADR-001](adr-001-three-layer-server-and-elec
 - Editorial owns writing workflows, evidence, validation and artifact policies. It accepts resolved guidance without chat state. Neither feature imports the other or consumes its engine events.
 - Feature-owned capability handlers bind public use cases to a server-owned registry at composition. Workspace can call the same use cases directly. Validate schemas, scope, prerequisites, side effects and recovery eligibility before execution. Generate tool definitions from that registry. Preserve handoffs, exclusions and independent mutation checks in [ADR-011](adr-011-assistant-skills-and-bounded-capabilities.md).
 - Skills owns catalog, package validation, resolution, history and recovery. Inject narrow request-status queries for recovery. Keep chat actions in Assistant. Skills cannot import agent execution or confer permissions.
-- Shared model execution owns provider-neutral invocation, budgets and failure contracts without product imports. Keep application ports small and specific to their callers. Feature adapters translate SDK streams into feature events. Only infrastructure imports Vercel AI SDK and provider packages. Retain ToolLoopAgent and typed tools. Reconsider another orchestrator or MCP only for a demonstrated unmet requirement.
+- `application/model-execution` owns provider-neutral invocation ports, budgets and failure contracts without feature imports. Keep ports small and specific to their callers. Infrastructure adapters implement them and translate SDK streams into feature events. Only infrastructure imports Vercel AI SDK and provider packages. Retain ToolLoopAgent and typed tools. Reconsider another orchestrator or MCP only for a demonstrated unmet requirement.
 
-## Migration and verification
+## Verification
 
-Introduce graph tests first. Probe dependency-cruiser against repository TypeScript resolution, including .js specifiers, aliases, literal dynamic imports, barrels, cycles and private subpaths. Use the existing checker approach if resolution is insufficient. Test legal and illegal fixtures and fail on unresolved local edges. Permit only enumerated existing edges with owners and removal issues. Reject new violations and obsolete exceptions in CI. Retire the combined interface and exceptions after both composition roots and evaluation callers migrate.
+`npm run server:architecture:check` runs dependency-cruiser and supplementary checks for production imports, including layer and feature boundaries, provider packages, cycles, unresolved imports, and exact exception records. Its fixtures cover legal and forbidden edges and graph failures. CI rejects new violations and exceptions that no longer match a live edge. Temporary exceptions must name the exact source and target, owner, reason, and removal issue.
 
 ## Consequences
 

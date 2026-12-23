@@ -1,9 +1,10 @@
-import { APPLICATION_ERROR, EDITORIAL_OPERATION, type Article, type StyleProfile } from "@skladno/shared";
+import { APPLICATION_ERROR, EDITORIAL_OPERATION, type Article } from "@skladno/shared";
 import { failure, success, type ApplicationResult } from "../errors/application-result.js";
 import type { EditorialEngine } from "./engine/editorial-engine.js";
 import type { EditorialEngineResolver } from "./engine/editorial-engine-resolver.js";
+import type { EditorialStreamContext } from "./editorial-stream-context.js";
 import type { EditorialServiceStores } from "./editorial-service-stores.js";
-import type { EditorialServiceRequest } from "./editorial-request.js";
+import type { EditorialServiceRequest } from "./editorial-service-request.js";
 import { correctionContext, prepareCorrectionSelection } from "./fact-checking/verified-correction-selection.js";
 import { TypographyLocalEngine } from "./style/typography-local-engine.js";
 import { prepareStyleContext } from "./style/prepare-style-review-profile.js";
@@ -14,19 +15,6 @@ type EditorialArticleStore = Stores["articles"];
 type EditorialSessionStore = Stores["sessions"];
 type EditorialStyleCorpusStore = Stores["styleCorpus"];
 type FactChecksStore = Stores["factChecks"];
-
-
-export interface EditorialStreamContext {
-    article: Article;
-    engine: EditorialEngine;
-    operation: { factCheck: boolean; translation: boolean };
-    correction?: { selection: { expectedRevisionId: string; occurrenceIds: string[] }; context: string };
-    style?: { profile: StyleProfile; articleRules: string };
-    continuation?: {
-        previousResponseId?: string;
-        scope?: { connectionId: string; provider: import("@skladno/shared").AiProvider; model: string };
-    };
-}
 
 
 type EditorialContinuationScope = NonNullable<EditorialEngine["continuationScope"]>;
@@ -51,31 +39,65 @@ export function prepareEditorialStream(
     if (!style.ok)
         return style;
 
+    const preparedEngine = prepareEditorialEngine(request, engines, sessions, factCheck, translation, sessionContinuationEnabled);
+    if (!preparedEngine.ok)
+        return preparedEngine;
+
+    const prepared = preparedEngine.value;
+    const continuation = createContinuationContext(prepared.continuationScope, prepared.previousResponseId);
+
+    return success({
+        article,
+        engine: prepared.engine,
+        operation: { factCheck, translation },
+        ...correction.value,
+        ...(style.value ? { style: style.value } : {}),
+        ...(continuation ? { continuation } : {}),
+    });
+}
+
+
+interface PreparedEditorialEngine {
+    engine: EditorialEngine;
+    continuationScope: EditorialContinuationScope | undefined;
+    previousResponseId: string | undefined;
+}
+
+
+function prepareEditorialEngine(
+    request: EditorialServiceRequest,
+    engines: EditorialEngineResolver,
+    sessions: EditorialSessionStore,
+    factCheck: boolean,
+    translation: boolean,
+    sessionContinuationEnabled: boolean,
+): ApplicationResult<PreparedEditorialEngine> {
     const engine: EditorialEngine | undefined = request.editorial.reviewMode
         ? new TypographyLocalEngine()
         : engines.resolve(request.editorial.operation, request.editorial.skillId);
-
     if (!engine)
         return failure(APPLICATION_ERROR.EDITORIAL_CONFIGURATION_MISSING);
 
     const continuationScope = engine.continuationScope;
     const previousResponseId = request.editorial.reviewMode
         ? undefined
-        : prepareContinuation(sessions, request.articleContext.articleId, !factCheck && !translation, sessionContinuationEnabled, continuationScope);
+        : prepareContinuation(sessions, request.articleContext.articleId, !factCheck && !translation,
+            sessionContinuationEnabled, continuationScope);
+    return success({ engine, continuationScope, previousResponseId });
+}
 
-    return success({
-        article,
-        engine,
-        operation: { factCheck, translation },
-        ...correction.value,
-        ...(style.value ? { style: style.value } : {}),
-        ...(continuationScope || previousResponseId ? {
-            continuation: {
-                ...(continuationScope ? { scope: continuationScope } : {}),
-                ...(previousResponseId ? { previousResponseId } : {}),
-            },
-        } : {}),
-    });
+
+function createContinuationContext(
+    scope: EditorialContinuationScope | undefined,
+    previousResponseId: string | undefined,
+): EditorialStreamContext["continuation"] | undefined {
+    if (!scope && !previousResponseId)
+        return undefined;
+
+    return {
+        ...(scope ? { scope } : {}),
+        ...(previousResponseId ? { previousResponseId } : {}),
+    };
 }
 
 

@@ -4,19 +4,25 @@ import { NARROW_NO_BREAK_SPACE, NO_BREAK_SPACE, typographyQuotePair, type Typogr
 interface QuotePatch { start: number; end: number; replacement: string; }
 
 
+const horizontalSpacePattern = new RegExp(`[ ${NO_BREAK_SPACE}${NARROW_NO_BREAK_SPACE}]`, "u");
+const apostrophePattern = /['‘’]/u;
+const letterOrNumberPattern = /[\p{L}\p{N}]/u;
+const numberPattern = /[\p{N}]/u;
+const quotationMarks = /["“”„‟‚‛«»‹›‘’'「」『』]/gu;
+
+
 const closingQuotes: Record<string, string> = {
     '"': '"', "“": "”", "«": "»", "‘": "’", "'": "'", "„": "“", "‚": "‘", "»": "«", "‹": "›", "›": "‹", "「": "」", "『": "』",
 };
 
 
 function quotePatches(text: string, start: number, end: number, pair: TypographyQuotePair): QuotePatch[] {
-    const horizontal = new RegExp(`[ ${NO_BREAK_SPACE}${NARROW_NO_BREAK_SPACE}]`, "u");
     let innerStart = start + 1;
     let innerEnd = end;
-    while (innerStart < innerEnd && horizontal.test(text[innerStart]!))
+    while (innerStart < innerEnd && horizontalSpacePattern.test(text[innerStart]!))
         innerStart++;
 
-    while (innerEnd > innerStart && horizontal.test(text[innerEnd - 1]!))
+    while (innerEnd > innerStart && horizontalSpacePattern.test(text[innerEnd - 1]!))
         innerEnd--;
 
     return [
@@ -28,24 +34,52 @@ function quotePatches(text: string, start: number, end: number, pair: Typography
 
 function quoteRole(text: string, index: number, closing: string | undefined, pairs: Record<string, string>): "open" | "close" | "skip" {
     const mark = text[index]!;
-    const punctuationPattern = /['‘’]/u;
-    const letterPattern2 = /[\p{L}\p{N}]/u;
-    const letterPattern3 = /[\p{L}\p{N}]/u;
-    if (punctuationPattern.test(mark) && letterPattern2.test(text[index - 1] ?? "") && letterPattern3.test(text[index + 1] ?? ""))
+    if (isApostropheBetweenLetters(text, index, mark))
         return "skip";
 
-    const numericPrime = /[\p{N}]/u;
-    if (numericPrime.test(text[index - 1] ?? ""))
+    if (numberPattern.test(text[index - 1] ?? ""))
         return "skip";
 
     if (mark === closing)
         return "close";
 
-    const letterPattern = /[\p{L}\p{N}]/u;
-    if (pairs[mark] && !letterPattern.test(text[index - 1] ?? ""))
+    if (pairs[mark] && !letterOrNumberPattern.test(text[index - 1] ?? ""))
         return "open";
 
     return "skip";
+}
+
+
+function isApostropheBetweenLetters(text: string, index: number, mark: string): boolean {
+    return apostrophePattern.test(mark) && letterOrNumberPattern.test(text[index - 1] ?? "") &&
+        letterOrNumberPattern.test(text[index + 1] ?? "");
+}
+
+
+function processQuotationMatch(
+    text: string,
+    index: number,
+    mark: string,
+    definition: Extract<TypographyDefinition, { kind: "quotes" }>,
+    pairs: Record<string, string>,
+    stack: { index: number; closing: string; depth: number }[],
+    patches: QuotePatch[],
+): number {
+    const current = stack.at(-1);
+    const role = quoteRole(text, index, current?.closing, pairs);
+    if (role === "open") {
+        stack.push({ index, closing: pairs[mark]!, depth: stack.length });
+        return 0;
+    }
+
+    if (role === "close" && current) {
+        stack.pop();
+        const pair = typographyQuotePair(current.depth % 2 === 0 ? definition.outer : definition.nested);
+        patches.push(...quotePatches(text, current.index, index, pair));
+        return 0;
+    }
+
+    return apostrophePattern.test(mark) ? 0 : 1;
 }
 
 
@@ -56,24 +90,12 @@ export function typographyQuoteMatches(
     const stack: { index: number; closing: string; depth: number }[] = [];
     const patches: QuotePatch[] = [];
     let skipped = 0;
-    const quotationMarks = /["“”„‟‚‛«»‹›‘’'「」『』]/gu;
     const outer = typographyQuotePair(definition.outer);
     const nested = typographyQuotePair(definition.nested);
     const sourcePairs = { ...closingQuotes, [outer.open]: outer.close, [nested.open]: nested.close };
 
     for (const match of text.matchAll(quotationMarks)) {
-        const current = stack.at(-1);
-        const role = quoteRole(text, match.index, current?.closing, sourcePairs);
-        const punctuationPattern = /['‘’]/u;
-        if (role === "open") {
-            stack.push({ index: match.index, closing: sourcePairs[match[0]]!, depth: stack.length });
-        } else if (role === "close" && current) {
-            stack.pop();
-            const pair = typographyQuotePair(current.depth % 2 === 0 ? definition.outer : definition.nested);
-            patches.push(...quotePatches(text, current.index, match.index, pair));
-        } else if (role === "skip" && !punctuationPattern.test(match[0])) {
-            skipped++;
-        }
+        skipped += processQuotationMatch(text, match.index, match[0], definition, sourcePairs, stack, patches);
     }
 
     const firstUnmatchedQuoteIndex = stack[0]?.index;

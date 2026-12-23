@@ -1,15 +1,11 @@
-import type { TelemetryAiFailure, TelemetryAiStage, TelemetryCaptureSource, TelemetryEvent } from "@skladno/shared";
+import type { TelemetryCaptureSource, TelemetryEvent } from "@skladno/shared";
+import type { EvaluationStageDiagnostic } from "./evaluation-stage-diagnostic.js";
 
 
-export interface EvaluationStageDiagnostic {
-    stage: TelemetryAiStage;
-    outcome: "completed" | "failed" | "cancelled";
-    elapsedMs: number;
-    failure?: TelemetryAiFailure;
-}
+export type { EvaluationStageDiagnostic } from "./evaluation-stage-diagnostic.js";
 
 
-export interface EvaluationTelemetry {
+interface EvaluationTelemetry {
     source: TelemetryCaptureSource;
     events: TelemetryEvent[];
 }

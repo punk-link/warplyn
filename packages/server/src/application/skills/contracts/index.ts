@@ -3,6 +3,7 @@ export * from "../assistant-skill-package.js";
 export * from "../assistant-skill-recovery-service.js";
 export * from "../assistant-skill-source.js";
 export * from "../author-skill-change-journal.js";
+export type { PendingSkillChange } from "../pending-skill-change.js";
 export * from "../author-skill-change.js";
 export * from "../author-skill-journal-entry.js";
 export * from "../author-skill-package-status.js";

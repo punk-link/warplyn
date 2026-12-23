@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createEditorialCapabilityStreamer } from "./create-editorial-capability-streamer.js";
 import type { EditorialEngineEvent } from "./editorial/engine/editorial-engine-event.js";
-import type { EditorialServiceRequest } from "./editorial/editorial-request.js";
+import type { EditorialServiceRequest } from "./editorial/editorial-service-request.js";
 import { mapCapabilityEvents } from "./assistant/capabilities/map-capability-events.js";
 
 test("capability composition maps progress and terminal artifacts without leaking adapter fields", async () => {

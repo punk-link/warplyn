@@ -213,18 +213,9 @@ export function createEditorialMessages(input: EditorialPromptInput, instruction
 
 
 function createSourceMessages(input: EditorialPromptInput, instructions: EditorialInstructionRenderer): ApplicationResult<ModelMessage[]> {
-    const skill = input.skill;
-    if (skill?.execution.capability === "generate_proposal") {
-        if (skill.execution.source === "author_or_article")
-            return success(createTalkingPointsPrompt(input, instructions));
-
-        if (skill.execution.operation === "thesis_to_narrative")
-            return success(createNarrativeDraftPrompt(input, instructions));
-
-        return success(skill.execution.resultPolicy === "verified_edit"
-            ? createFlowRevisionPrompt(input, instructions)
-            : createReplacementPrompt(input, instructions));
-    }
+    const skillMessages = createSkillSourceMessages(input, instructions);
+    if (skillMessages)
+        return skillMessages;
 
     if (input.operation === EDITORIAL_OPERATION.THESIS_TO_NARRATIVE)
         return success(createNarrativeDraftPrompt(input, instructions));
@@ -236,4 +227,25 @@ function createSourceMessages(input: EditorialPromptInput, instructions: Editori
         return createStylePrompts(input, instructions).createTranslationPrompt();
 
     return success(createFlowRevisionPrompt(input, instructions));
+}
+
+
+function createSkillSourceMessages(
+    input: EditorialPromptInput,
+    instructions: EditorialInstructionRenderer,
+): ApplicationResult<ModelMessage[]> | undefined {
+    const skill = input.skill;
+    if (skill?.execution.capability !== "generate_proposal")
+        return undefined;
+
+    if (skill.execution.source === "author_or_article")
+        return success(createTalkingPointsPrompt(input, instructions));
+
+    if (skill.execution.operation === "thesis_to_narrative")
+        return success(createNarrativeDraftPrompt(input, instructions));
+
+    const prompt = skill.execution.resultPolicy === "verified_edit"
+        ? createFlowRevisionPrompt(input, instructions)
+        : createReplacementPrompt(input, instructions);
+    return success(prompt);
 }

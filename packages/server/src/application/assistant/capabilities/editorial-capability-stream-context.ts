@@ -5,7 +5,7 @@ import type { EditorialCapabilityContext } from "./editorial-capability-context.
 import type { EditorialCapabilityId } from "./editorial-capability-id.js";
 
 
-export interface StreamContext {
+export interface EditorialCapabilityStreamContext {
     styleContext?: { profile: import("@skladno/shared").StyleProfile; articleRules: string };
     capability: Extract<EditorialCapabilityId, "generate_proposal" | "generate_finding_corrections" | "fact_check" | "style_review" | "translate">;
     context: EditorialCapabilityContext;

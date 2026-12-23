@@ -6,7 +6,8 @@ import { defaultModelExecutionPolicy } from "@skladno/shared";
 import { MODEL_EXECUTION_ERROR } from "../../application/model-execution/model-execution-errors.js";
 import { ModelExecutionError } from "../../application/model-execution/model-execution-error.js";
 import { classifyModelFailure } from "./model-failure-classifier.js";
-import { runWithModelRecovery, type ModelCallRecoveryRuntime } from "./model-call-recovery.js";
+import { runWithModelRecovery } from "./model-call-recovery.js";
+import type { ModelCallRecoveryRuntime } from "./model-call-recovery-runtime.js";
 
 
 // Product scenarios: editorial-workflows.assistant-request-recovery

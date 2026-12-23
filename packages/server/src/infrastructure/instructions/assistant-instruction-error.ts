@@ -1,4 +1,4 @@
-export type AssistantInstructionErrorCode =
+type AssistantInstructionErrorCode =
     | "missing_directory"
     | "missing_asset"
     | "invalid_registration"

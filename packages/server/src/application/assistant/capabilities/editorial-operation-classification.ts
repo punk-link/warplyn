@@ -1,7 +1,6 @@
 import type { EditorialCapabilityId } from "./editorial-capability-id.js";
-
-export type WorkspaceDestination = "write" | "proposal" | "revisions" | "fact-check" | "style-profile" | "translations" | "settings" | "article-library" | "article-status";
-export type EditorialOperationClassificationKind = "callable-read" | "callable-action" | "callable-artifact" | "workspace-handoff" | "excluded";
+import type { EditorialOperationClassificationKind } from "./editorial-operation-classification-kind.js";
+import type { WorkspaceDestination } from "./workspace-destination.js";
 
 
 export interface EditorialOperationClassification {

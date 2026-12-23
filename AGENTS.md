@@ -28,6 +28,7 @@ Open matching `docs/development/architecture/adr-NNN-*.md` files by number.
 - 007 generation, streaming and provider storage · 008 HTTP, IPC, preload and privileged access · 009 native Settings, credentials, restore and data relocation
 - 010 updates, packaging and release automation, plus [release guide](docs/development/guides/desktop-release-and-recovery-runbook.md)
 - 011 Assistant Skills, capabilities, routing and tools · 012 Workspace and Settings focus navigation · 013 conversation compaction (proposed)
+- 014 server AI and feature boundaries · 015 instruction assets · 016 bounded model execution and recovery · 017 AI evaluation
 
 - UI layout, controls and states — [design system](docs/development/ui/design-system.md)
 - Landing and Plans — [public-site design](docs/development/ui/public-site-design.md)

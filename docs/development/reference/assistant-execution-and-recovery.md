@@ -1,6 +1,6 @@
 # Assistant execution and recovery
 
-Use this reference when changing Assistant orchestration, conversational edits, Skills, or their recovery paths. [ADR-011](../architecture/adr-011-assistant-skills-and-bounded-capabilities.md) owns capability authority, [ADR-007](../architecture/adr-007-completion-gated-editorial-engine.md) owns completion, and [ADR-005](../architecture/adr-005-article-state-and-consistency.md) owns Article consistency. The canonical [editorial](../../../product-model/areas/editorial-workflows.json) and [Workspace](../../../product-model/areas/article-workspace.json) records own visible behavior and scenarios.
+Use this reference when changing Assistant orchestration, conversational edits, Skills, or their recovery paths. [ADR-011](../architecture/adr-011-assistant-skills-and-bounded-capabilities.md) owns capability authority, [ADR-014](../architecture/adr-014-server-ai-boundaries.md) owns server feature boundaries, [ADR-007](../architecture/adr-007-completion-gated-editorial-engine.md) owns completion, [ADR-016](../architecture/adr-016-model-recovery.md) owns bounded model execution and retry policy, and [ADR-005](../architecture/adr-005-article-state-and-consistency.md) owns Article consistency. The canonical [editorial](../../../product-model/areas/editorial-workflows.json) and [Workspace](../../../product-model/areas/article-workspace.json) records own visible behavior and scenarios.
 
 ## Capability classification and discovery
 
@@ -22,9 +22,9 @@ Safe calls need no per-call confirmation. Deterministic mutation requires a sepa
 
 Selection is an authority boundary. Send only selected text and required metadata. Whole-Article capabilities require an explained need and a new whole-Article request. Stop when the captured current Revision changes rather than rebasing silently.
 
-Only a classified transient failure from a side-effect-free read may retry automatically, once. Artifact and validation failures do not retry. A run normally produces one primary artifact, or an existing related set such as Style Findings and their correction Proposal. This does not require general cross-artifact transactions.
+At the capability-loop level, only a classified transient failure from a side-effect-free read may retry automatically, once. Artifact and validation failures do not retry. Provider-call retries follow ADR-016's separate retry owner and attempt budget. A run normally produces one primary artifact, or an existing related set such as Style Findings and their correction Proposal. This does not require general cross-artifact transactions.
 
-Use ADR-007 for identical-call coalescing, conflicting-call rejection, terminal artifacts, full-stream validation, deadlines, and the completed-Fact-Check exception. Fact Check researches and evaluates at most three claims concurrently. Fully evaluated claims may report internal progress; incomplete or failed claims never become findings.
+Use ADR-007 for identical-call coalescing, conflicting-call rejection, terminal artifacts, full-stream validation, and the completed-Fact-Check exception. Use ADR-016 for model attempt budgets, deadlines, cancellation propagation, and provider retry ownership. Fact Check researches and evaluates at most three claims concurrently. Fully evaluated claims may report internal progress; incomplete or failed claims never become findings.
 
 Conversation uses the configured Assistant model; each capability retains its purpose-specific Editorial model. Requests and stored records use Skill IDs, not Editorial operation IDs.
 

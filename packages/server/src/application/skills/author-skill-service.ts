@@ -1,6 +1,8 @@
 import type { AssistantSkillReference, AssistantSkillRecoveryStatus } from "@skladno/shared";
 import type { AssistantSkillSource } from "./assistant-skill-source.js";
 import { AuthorSkillRecoveryManager } from "./author-skill-recovery-manager.js";
+import { AuthorSkillChangeValidator } from "./author-skill-change-validator.js";
+import { findCreatedSkillDirectory } from "./find-created-skill-directory.js";
 import { withNextSkillVersion, withSkillVersionAfterHistory } from "./author-skill-versioning.js";
 import type { AssistantSkillPackage } from "./assistant-skill-package.js";
 import type { AuthorSkillRevisionStore } from "./author-skill-revision-store.js";
@@ -10,12 +12,14 @@ import type { CommittedAuthorSkillChange } from "./committed-author-skill-change
 import type { AuthorSkillChangeJournal } from "./author-skill-change-journal.js";
 import type { AuthorSkillSource } from "./author-skill-source.js";
 import type { AuthorSkillManagement } from "./contracts/author-skill-management.js";
-import { success } from "../errors/application-result.js";
-import { skillWriteFailure, unwrapSkillWrite, type SkillWriteResult } from "./skill-write-result.js";
+import { unwrapSkillWrite, type SkillWriteResult } from "./skill-write-result.js";
 
 
 export class AuthorSkillService implements AssistantSkillSource, AuthorSkillManagement {
     private readonly recovery: AuthorSkillRecoveryManager;
+
+
+    private readonly changeValidator: AuthorSkillChangeValidator;
 
 
     constructor(
@@ -24,6 +28,7 @@ export class AuthorSkillService implements AssistantSkillSource, AuthorSkillMana
         private readonly journal?: AuthorSkillChangeJournal,
     ) {
         this.recovery = new AuthorSkillRecoveryManager(source, revisions, journal);
+        this.changeValidator = new AuthorSkillChangeValidator(source, revisions, this.recovery);
     }
 
 
@@ -63,12 +68,7 @@ export class AuthorSkillService implements AssistantSkillSource, AuthorSkillMana
 
 
     readCurrent(skillId: string): { contentHash: string; files: Readonly<Record<string, string>> } | undefined {
-        if (!this.recovery.available(skillId))
-            return undefined;
-
-        const skillPackage = this.source.get(skillId);
-        const files = this.source.readFiles(skillId);
-        return skillPackage?.contentHash && files ? { contentHash: skillPackage.contentHash, files } : undefined;
+        return this.changeValidator.readCurrent(skillId);
     }
 
 
@@ -83,45 +83,7 @@ export class AuthorSkillService implements AssistantSkillSource, AuthorSkillMana
 
 
     validateChangeResult(change: AuthorSkillChange): SkillWriteResult<void> {
-        if (!this.recovery.available(change.skillId))
-            return skillWriteFailure("skill_recovery_required");
-
-        if (change.kind === "create")
-            return this.source.validateInstallResult({ directory: change.skillId, files: { "SKILL.md": change.skillMarkdown } });
-
-        const current = this.readCurrent(change.skillId);
-        if (current ? current.contentHash !== change.expectedHash : change.kind !== "restore" || change.expectedHash !== "")
-            return skillWriteFailure("skill_package_conflict");
-
-        if (change.kind === "delete")
-            return success(undefined);
-
-        if (change.kind === "update") {
-            if (!current)
-                return skillWriteFailure("skill_package_conflict");
-
-            return this.source.validateReplaceResult({ directory: change.skillId, expectedHash: change.expectedHash,
-                files: withNextSkillVersion(this.source, change.skillId, { ...current.files, "SKILL.md": change.skillMarkdown }) });
-        }
-
-        return this.validateRestore(change, current);
-    }
-
-
-    private validateRestore(
-        change: Extract<AuthorSkillChange, { kind: "restore" }>, current: ReturnType<AuthorSkillService["readCurrent"]>,
-    ): SkillWriteResult<void> {
-        const files = this.readRevision(change.skillId, change.revisionId);
-        if (!files)
-            return skillWriteFailure("skill_revision_not_found");
-
-        const replacement = current
-            ? withNextSkillVersion(this.source, change.skillId, files)
-            : withSkillVersionAfterHistory(this.revisions, change.skillId, files);
-        if (current)
-            return this.source.validateReplaceResult({ directory: change.skillId, expectedHash: change.expectedHash, files: replacement });
-        else
-            return this.source.validateInstallResult({ directory: change.skillId, files: replacement });
+        return this.changeValidator.validate(change);
     }
 
 
@@ -298,12 +260,7 @@ export class AuthorSkillService implements AssistantSkillSource, AuthorSkillMana
 
 
     createdSkillDirectory(requestId: string): string | undefined {
-        for (const skill of this.summaries()) {
-            if (this.revisions.list(skill.reference.id).some((revision) => revision.requestId === requestId))
-                return this.source.directoryPath(skill.reference.id);
-        }
-
-        return undefined;
+        return findCreatedSkillDirectory(requestId, this.summaries(), this.revisions, this.source);
     }
 
 

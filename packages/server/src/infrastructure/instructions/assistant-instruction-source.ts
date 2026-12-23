@@ -2,18 +2,14 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve, sep } from "node:path";
 
-import {
-    assistantInstructionCompositions,
-    type AssistantInstructionAssetVariables,
-    type AssistantInstructionCompositionInput,
-    type AssistantInstructionCompositionName,
-    type AssistantInstructionCondition,
-} from "../../application/assistant/instructions/assistant-instruction-compositions.js";
-import {
-    assistantInstructionRegistry,
-    type AssistantInstructionId,
-    type AssistantInstructionVariables,
-} from "../../application/assistant/instructions/assistant-instruction-registry.js";
+import { assistantInstructionCompositions } from "../../application/assistant/instructions/assistant-instruction-compositions.js";
+import type { AssistantInstructionAssetVariables } from "../../application/assistant/instructions/assistant-instruction-asset-variables.js";
+import type { AssistantInstructionCompositionInput } from "../../application/assistant/instructions/assistant-instruction-composition-input.js";
+import type { AssistantInstructionCompositionName } from "../../application/assistant/instructions/assistant-instruction-composition-name.js";
+import type { AssistantInstructionCondition } from "../../application/assistant/instructions/assistant-instruction-condition.js";
+import { assistantInstructionRegistry } from "../../application/assistant/instructions/assistant-instruction-registry.js";
+import type { AssistantInstructionId } from "../../application/assistant/instructions/assistant-instruction-id.js";
+import type { AssistantInstructionVariables } from "../../application/assistant/instructions/assistant-instruction-variables.js";
 import type { EditorialInstructionRenderer } from "../../application/editorial/contracts/editorial-instruction-renderer.js";
 import { AssistantInstructionError } from "./assistant-instruction-error.js";
 import { isSafeAssistantInstructionAssetName } from "./assistant-instruction-asset-path.js";

@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync, type Dirent } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, type Dirent } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { dirname, resolve } from "node:path";
 
@@ -8,6 +8,7 @@ import type { AssistantSkillPackage } from "../../application/skills/assistant-s
 import type { AuthorSkillPackageStatus } from "../../application/skills/author-skill-package-status.js";
 import { normalizeSkillName } from "../../application/skills/normalize-skill-name.js";
 import { loadSkillPackage } from "./load-skill-package.js";
+import { FileAssistantSkillPackageFiles } from "./file-assistant-skill-package-files.js";
 import { success } from "../../application/errors/application-result.js";
 import { skillWriteFailure, unwrapSkillWrite, type SkillWriteResult } from "../../application/skills/skill-write-result.js";
 import type { AuthorSkillSource } from "../../application/skills/author-skill-source.js";
@@ -17,6 +18,9 @@ export class FileAssistantSkillSource implements AuthorSkillSource {
     private packages = new Map<string, AssistantSkillPackage>();
 
 
+    private readonly packageFiles: FileAssistantSkillPackageFiles;
+
+
     private invalid: AuthorSkillPackageStatus[] = [];
 
 
@@ -24,7 +28,9 @@ export class FileAssistantSkillSource implements AuthorSkillSource {
         readonly id: string,
         private readonly root: string,
         private readonly reserved: () => { ids: readonly string[]; names: readonly string[] } = () => ({ ids: [], names: [] }),
-    ) { }
+    ) {
+        this.packageFiles = new FileAssistantSkillPackageFiles(this.id, this.root, this.reserved, () => this.packages.values());
+    }
 
 
     summaries(): readonly AssistantSkillSummary[] {
@@ -48,28 +54,12 @@ export class FileAssistantSkillSource implements AuthorSkillSource {
 
 
     directoryPath(id: string): string | undefined {
-        return this.loadByDirectory(id) ? this.packageRoot(id) : undefined;
+        return this.packageFiles.loadByDirectory(id) ? this.packageFiles.packageRoot(id) : undefined;
     }
 
 
     readFiles(directory: string): Readonly<Record<string, string>> | undefined {
-        if (!this.loadByDirectory(directory))
-            return undefined;
-
-        const root = this.packageRoot(directory);
-        const files: Record<string, string> = { "SKILL.md": readFileSync(resolve(root, "SKILL.md"), "utf8") };
-        const references = resolve(root, "references");
-        if (!existsSync(references))
-            return files;
-
-        for (const entry of readdirSync(references, { withFileTypes: true })) {
-            if (!entry.isFile())
-                return undefined;
-
-            files[`references/${entry.name}`] = readFileSync(resolve(references, entry.name), "utf8");
-        }
-
-        return files;
+        return this.packageFiles.readFiles(directory);
     }
 
 
@@ -123,13 +113,13 @@ export class FileAssistantSkillSource implements AuthorSkillSource {
 
 
     installResult(input: { directory: string; files: Readonly<Record<string, string>> }): SkillWriteResult<AssistantSkillPackage> {
-        const root = this.packageRoot(input.directory);
+        const root = this.packageFiles.packageRoot(input.directory);
         if (existsSync(root))
             return skillWriteFailure("skill_package_conflict");
 
         this.refresh();
         const staged = `${root}.staged`;
-        this.writeStaged(staged, input.files);
+        this.packageFiles.writeStaged(staged, input.files);
         const parsed = loadSkillPackage({ root: staged, source: this.id, reservedIds: this.reserved().ids, reservedNames: this.reserved().names });
         if (!parsed.ok) {
             rmSync(staged, { recursive: true, force: true });
@@ -141,7 +131,7 @@ export class FileAssistantSkillSource implements AuthorSkillSource {
             return skillWriteFailure("invalid_metadata");
         }
 
-        if (!this.isAvailable(parsed.skillPackage)) {
+        if (!this.packageFiles.isAvailable(parsed.skillPackage)) {
             rmSync(staged, { recursive: true, force: true });
             return skillWriteFailure("skill_package_conflict");
         }
@@ -160,14 +150,14 @@ export class FileAssistantSkillSource implements AuthorSkillSource {
 
 
     validateInstallResult(input: { directory: string; files: Readonly<Record<string, string>> }): SkillWriteResult<void> {
-        const root = this.packageRoot(input.directory);
+        const root = this.packageFiles.packageRoot(input.directory);
         if (existsSync(root))
             return skillWriteFailure("skill_package_conflict");
 
         this.refresh();
         const staged = `${root}.${randomUUID()}.staged`;
         try {
-            this.writeStaged(staged, input.files);
+            this.packageFiles.writeStaged(staged, input.files);
             const parsed = loadSkillPackage({ root: staged, source: this.id, reservedIds: this.reserved().ids, reservedNames: this.reserved().names });
             if (!parsed.ok)
                 return skillWriteFailure(parsed.issues[0]!.code);
@@ -175,7 +165,7 @@ export class FileAssistantSkillSource implements AuthorSkillSource {
             if (parsed.skillPackage.reference.id !== input.directory)
                 return skillWriteFailure("invalid_metadata");
 
-            if (!this.isAvailable(parsed.skillPackage))
+            if (!this.packageFiles.isAvailable(parsed.skillPackage))
                 return skillWriteFailure("skill_package_conflict");
 
             return success(undefined);
@@ -192,15 +182,16 @@ export class FileAssistantSkillSource implements AuthorSkillSource {
 
     validateReplaceResult(input: { directory: string; files: Readonly<Record<string, string>>; expectedHash: string }): SkillWriteResult<void> {
         this.refresh();
-        const current = this.loadByDirectory(input.directory);
+        const current = this.packageFiles.loadByDirectory(input.directory);
         if (!current || current.contentHash !== input.expectedHash)
             return skillWriteFailure("skill_package_conflict");
 
-        const staged = `${this.packageRoot(input.directory)}.${randomUUID()}.staged`;
+        const staged = `${this.packageFiles.packageRoot(input.directory)}.${randomUUID()}.staged`;
         try {
-            this.writeStaged(staged, input.files);
+            this.packageFiles.writeStaged(staged, input.files);
             const parsed = loadSkillPackage({ root: staged, source: this.id, reservedIds: this.reserved().ids, reservedNames: this.reserved().names });
-            if (!parsed.ok || parsed.skillPackage.reference.id !== current.reference.id || !this.isAvailable(parsed.skillPackage, current.reference.id))
+            const unavailableReplacement = parsed.ok && !this.packageFiles.isAvailable(parsed.skillPackage, current.reference.id);
+            if (!parsed.ok || parsed.skillPackage.reference.id !== current.reference.id || unavailableReplacement)
                 return skillWriteFailure(parsed.ok ? "invalid_metadata" : parsed.issues[0]!.code);
 
             return success(undefined);
@@ -216,16 +207,17 @@ export class FileAssistantSkillSource implements AuthorSkillSource {
 
 
     replaceResult(input: { directory: string; files: Readonly<Record<string, string>>; expectedHash: string }): SkillWriteResult<AssistantSkillPackage> {
-        const root = this.packageRoot(input.directory);
+        const root = this.packageFiles.packageRoot(input.directory);
         this.refresh();
-        const current = this.loadByDirectory(input.directory);
+        const current = this.packageFiles.loadByDirectory(input.directory);
         if (!current || current.contentHash !== input.expectedHash)
             return skillWriteFailure("skill_package_conflict");
 
         const staged = `${root}.staged`;
-        this.writeStaged(staged, input.files);
+        this.packageFiles.writeStaged(staged, input.files);
         const parsed = loadSkillPackage({ root: staged, source: this.id, reservedIds: this.reserved().ids, reservedNames: this.reserved().names });
-        if (!parsed.ok || parsed.skillPackage.reference.id !== current.reference.id || !this.isAvailable(parsed.skillPackage, current.reference.id)) {
+        const unavailableReplacement = parsed.ok && !this.packageFiles.isAvailable(parsed.skillPackage, current.reference.id);
+        if (!parsed.ok || parsed.skillPackage.reference.id !== current.reference.id || unavailableReplacement) {
             rmSync(staged, { recursive: true, force: true });
             return skillWriteFailure(parsed.ok ? "invalid_metadata" : parsed.issues[0]!.code);
         }
@@ -245,21 +237,21 @@ export class FileAssistantSkillSource implements AuthorSkillSource {
 
 
     deleteResult(input: { directory: string; expectedHash: string }): SkillWriteResult<void> {
-        const current = this.loadByDirectory(input.directory);
+        const current = this.packageFiles.loadByDirectory(input.directory);
         if (!current || current.contentHash !== input.expectedHash)
             return skillWriteFailure("skill_package_conflict");
 
-        rmSync(this.packageRoot(input.directory), { recursive: true, force: false });
+        rmSync(this.packageFiles.packageRoot(input.directory), { recursive: true, force: false });
         this.refresh();
         return success(undefined);
     }
 
 
     recoverPending(directory: string, previousFiles?: Readonly<Record<string, string>>, nextFiles?: Readonly<Record<string, string>>): void {
-        const root = this.packageRoot(directory);
+        const root = this.packageFiles.packageRoot(directory);
         if (existsSync(root)) {
             const current = this.readFiles(directory);
-            if (!current || (!this.sameFiles(current, previousFiles) && !this.sameFiles(current, nextFiles)))
+            if (!current || (!this.packageFiles.sameFiles(current, previousFiles) && !this.packageFiles.sameFiles(current, nextFiles)))
                 throw new Error("skill_package_conflict");
         }
 
@@ -273,51 +265,4 @@ export class FileAssistantSkillSource implements AuthorSkillSource {
     }
 
 
-    private sameFiles(left: Readonly<Record<string, string>>, right?: Readonly<Record<string, string>>): boolean {
-        if (!right)
-            return false;
-
-        return Object.keys(left).length === Object.keys(right).length &&
-            Object.entries(left).every(([path, content]) => right[path] === content);
-    }
-
-
-    private loadByDirectory(directory: string): AssistantSkillPackage | undefined {
-        const reserved = this.reserved();
-        const parsed = loadSkillPackage({ root: this.packageRoot(directory), source: this.id, reservedIds: reserved.ids, reservedNames: reserved.names });
-        return parsed.ok ? parsed.skillPackage : undefined;
-    }
-
-
-    private isAvailable(skillPackage: AssistantSkillPackage, replacedId?: string): boolean {
-        return !Array.from(this.packages.values()).some((candidate) => candidate.reference.id !== replacedId &&
-            (candidate.reference.id === skillPackage.reference.id || normalizeSkillName(candidate.name) === normalizeSkillName(skillPackage.name)));
-    }
-
-
-    private packageRoot(directory: string): string {
-        const root = resolve(this.root, directory);
-        if (dirname(root) !== resolve(this.root))
-            throw new Error("invalid_skill_package");
-
-        return root;
-    }
-
-
-    private writeStaged(staged: string, files: Readonly<Record<string, string>>): void {
-        if (existsSync(staged))
-            rmSync(staged, { recursive: true, force: true });
-
-        for (const [relativePath, content] of Object.entries(files)) {
-            if (relativePath !== "SKILL.md" && (!relativePath.startsWith("references/") || !relativePath.endsWith(".md") || relativePath.includes("..")))
-                throw new Error("invalid_skill_package");
-
-            const path = resolve(staged, relativePath);
-            if (dirname(path) !== staged && dirname(dirname(path)) !== staged)
-                throw new Error("invalid_skill_package");
-
-            mkdirSync(dirname(path), { recursive: true });
-            writeFileSync(path, content, { encoding: "utf8", mode: 0o600, flag: "wx" });
-        }
-    }
 }

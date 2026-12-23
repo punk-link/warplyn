@@ -70,25 +70,36 @@ function removeAuthorizedContext(article: string, authorizedContext: readonly st
 function containsExcerpt(article: string, request: string): boolean {
     const articleWords = article.split(" ");
     const paddedRequest = ` ${request} `;
-    for (let start = 0; start < articleWords.length; start++) {
-        const contentTerms = new Set<string>();
-        for (let end = start; end < articleWords.length; end++) {
-            const word = articleWords[end];
-            const term = stemTerm(word);
-            if (term.length >= 4 && !ignoredTerms.has(term))
-                contentTerms.add(term);
+    return articleWords.some((_, start) => hasMatchingExcerptAtStart(articleWords, paddedRequest, start));
+}
 
-            const excerpt = articleWords.slice(start, end + 1).join(" ");
-            if (excerpt.length > maximumExcerptLength)
-                break;
 
-            if (excerpt.length >= minimumExcerptLength && contentTerms.size >= minimumExcerptContentTerms &&
-                paddedRequest.includes(` ${excerpt} `))
-                return true;
-        }
+function hasMatchingExcerptAtStart(articleWords: readonly string[], paddedRequest: string, start: number): boolean {
+    const contentTerms = new Set<string>();
+    for (let end = start; end < articleWords.length; end++) {
+        addContentTerm(contentTerms, articleWords[end]);
+        const excerpt = articleWords.slice(start, end + 1).join(" ");
+        if (excerpt.length > maximumExcerptLength)
+            return false;
+
+        if (isMatchingExcerpt(excerpt, contentTerms, paddedRequest))
+            return true;
     }
 
     return false;
+}
+
+
+function addContentTerm(contentTerms: Set<string>, word: string): void {
+    const term = stemTerm(word);
+    if (term.length >= 4 && !ignoredTerms.has(term))
+        contentTerms.add(term);
+}
+
+
+function isMatchingExcerpt(excerpt: string, contentTerms: ReadonlySet<string>, paddedRequest: string): boolean {
+    return excerpt.length >= minimumExcerptLength && contentTerms.size >= minimumExcerptContentTerms &&
+        paddedRequest.includes(` ${excerpt} `);
 }
 
 

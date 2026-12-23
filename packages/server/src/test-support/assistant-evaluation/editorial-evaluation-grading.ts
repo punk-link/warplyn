@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { EvaluationCheck } from "./evaluation-result.js";
+import type { EvaluationCheck } from "./evaluation-check.js";
 import type { EditorialWritingScenario } from "./editorial-evaluation-scenarios.js";
 
 

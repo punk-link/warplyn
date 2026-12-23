@@ -25,36 +25,51 @@ function parsePresentation(presentation: unknown, behavior: PackageBehavior): Pa
     if (presentation === undefined)
         return behavior;
 
-    if (
-        !presentation ||
-        typeof presentation !== "object" ||
-        Array.isArray(presentation) ||
-        !("order" in presentation) ||
-        typeof presentation.order !== "number" ||
-        !Number.isSafeInteger(presentation.order) ||
-        Object.keys(presentation).some((key) => !["order", "label", "hint", "speedHint"].includes(key))
-    )
+    const parsed = parsePresentationValue(presentation);
+    if (!parsed)
         return undefined;
 
-    const label = "label" in presentation ? presentation.label : undefined;
-    const hint = "hint" in presentation ? presentation.hint : undefined;
-    const speedHint = "speedHint" in presentation ? presentation.speedHint : undefined;
-    if (
-        (label !== undefined && !isMessageId(label)) ||
-        (hint !== undefined && !isMessageId(hint)) ||
-        (speedHint !== undefined && !isMessageId(speedHint))
-    )
+    return { ...behavior, presentation: parsed };
+}
+
+
+function parsePresentationValue(value: unknown): NonNullable<PackageBehavior["presentation"]> | undefined {
+    if (!isPresentationRecord(value) || !hasValidPresentationOrder(value.order) || !hasSupportedPresentationKeys(value))
+        return undefined;
+
+    const label = value.label;
+    const hint = value.hint;
+    const speedHint = value.speedHint;
+    if (!isOptionalMessageId(label) || !isOptionalMessageId(hint) || !isOptionalMessageId(speedHint))
         return undefined;
 
     return {
-        ...behavior,
-        presentation: {
-            order: presentation.order,
-            ...(label ? { label } : {}),
-            ...(hint ? { hint } : {}),
-            ...(speedHint ? { speedHint } : {}),
-        },
+        order: value.order,
+        ...(label ? { label } : {}),
+        ...(hint ? { hint } : {}),
+        ...(speedHint ? { speedHint } : {}),
     };
+}
+
+
+function isPresentationRecord(value: unknown): value is Record<string, unknown> {
+    return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+
+function hasValidPresentationOrder(value: unknown): value is number {
+    return typeof value === "number" && Number.isSafeInteger(value);
+}
+
+
+function hasSupportedPresentationKeys(value: Record<string, unknown>): boolean {
+    const supportedKeys = new Set(["order", "label", "hint", "speedHint"]);
+    return Object.keys(value).every((key) => supportedKeys.has(key));
+}
+
+
+function isOptionalMessageId(value: unknown): value is string | undefined {
+    return value === undefined || isMessageId(value);
 }
 
 

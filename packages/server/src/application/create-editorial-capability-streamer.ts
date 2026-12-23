@@ -1,7 +1,7 @@
 import type { CapabilityEvent } from "./capabilities/contracts/capability-event.js";
 import type { EditorialEngineEvent } from "./editorial/engine/editorial-engine-event.js";
 import type { EditorialService } from "./editorial/editorial-service.js";
-import type { EditorialServiceRequest } from "./editorial/editorial-request.js";
+import type { EditorialServiceRequest } from "./editorial/editorial-service-request.js";
 
 
 export function createEditorialCapabilityStreamer(editorial: Pick<EditorialService, "stream" | "streamStaged">) {

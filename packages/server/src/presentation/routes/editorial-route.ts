@@ -2,7 +2,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { APPLICATION_ERROR, EDITORIAL_ERROR_CATEGORY, EDITORIAL_OPERATION, HTTP_STATUS, type ApplicationErrorCode, type EditorialEvent, type EditorialOperation } from "@skladno/shared";
 
 import { EditorialService } from "../../application/editorial/editorial-service.js";
-import type { EditorialServiceRequest } from "../../application/editorial/editorial-request.js";
+import type { EditorialServiceRequest } from "../../application/editorial/editorial-service-request.js";
 import { ApplicationServiceError } from "../../application/errors/application-service-error.js";
 import { EDITORIAL_ENGINE_EVENT } from "../../application/editorial/engine/editorial-engine-events.js";
 import { mapEditorialFailure } from "../../application/editorial/editorial-failure-mapping.js";
@@ -27,13 +27,40 @@ function writeEditorialEvent(response: ServerResponse, event: EditorialEvent): v
 async function readEditorialRequest(request: IncomingMessage, articleId: string): Promise<EditorialServiceRequest> {
     const body = parseObject(await readJson(request));
     const operation = parseString(body.operation, "operation");
-    if (body.reviewMode !== undefined && (body.reviewMode !== "typography" || operation !== EDITORIAL_OPERATION.STYLE_REVIEW))
+    validateEditorialReviewMode(body.reviewMode, operation);
+    const selection = parseCorrectionSelection(body.correctionSelection);
+
+    return createEditorialServiceRequest(body, articleId, operation as EditorialOperation, selection);
+}
+
+
+function validateEditorialReviewMode(reviewMode: unknown, operation: string): void {
+    if (reviewMode !== undefined && (reviewMode !== "typography" || operation !== EDITORIAL_OPERATION.STYLE_REVIEW))
+        throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.BAD_REQUEST);
+}
+
+
+function parseCorrectionSelection(value: unknown): { expectedRevisionId: string; occurrenceIds: string[] } | undefined {
+    if (value === undefined)
+        return undefined;
+
+    const selection = parseObject(value);
+    if (!Array.isArray(selection.occurrenceIds) || selection.occurrenceIds.some((id: unknown) => typeof id !== "string"))
         throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.BAD_REQUEST);
 
-    const selection = body.correctionSelection === undefined ? undefined : parseObject(body.correctionSelection);
-    if (selection && (!Array.isArray(selection.occurrenceIds) || selection.occurrenceIds.some((id: unknown) => typeof id !== "string")))
-        throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.BAD_REQUEST);
+    return {
+        expectedRevisionId: parseString(selection.expectedRevisionId, "expectedRevisionId"),
+        occurrenceIds: selection.occurrenceIds as string[],
+    };
+}
 
+
+function createEditorialServiceRequest(
+    body: Record<string, unknown>,
+    articleId: string,
+    operation: EditorialOperation,
+    selection: { expectedRevisionId: string; occurrenceIds: string[] } | undefined,
+): EditorialServiceRequest {
     return {
         requestId: parseString(body.requestId, "requestId"),
         articleContext: {
@@ -47,10 +74,7 @@ async function readEditorialRequest(request: IncomingMessage, articleId: string)
         },
         ...(selection ? {
             factChecking: {
-                correctionSelection: {
-                    expectedRevisionId: parseString(selection.expectedRevisionId, "expectedRevisionId"),
-                    occurrenceIds: selection.occurrenceIds as string[],
-                },
+                correctionSelection: selection,
             },
         } : {}),
     };

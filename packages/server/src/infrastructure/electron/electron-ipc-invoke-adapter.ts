@@ -73,6 +73,59 @@ function invokeSkillRecovery(
 }
 
 
+function getArticleOrThrow(services: ApplicationServices, articleId: string) {
+    const article = services.articles.getArticle(articleId);
+    if (!article)
+        throw new ApplicationServiceError(APPLICATION_ERROR.ARTICLE_NOT_FOUND, HTTP_STATUS.NOT_FOUND);
+
+    return article;
+}
+
+
+function getRevisionOrThrow(services: ApplicationServices, articleId: string, revisionId: string) {
+    const revision = services.articles.getRevision(articleId, revisionId);
+    if (!revision)
+        throw new ApplicationServiceError(APPLICATION_ERROR.REVISION_NOT_FOUND, HTTP_STATUS.NOT_FOUND);
+
+    return revision;
+}
+
+
+function updateGeneralSettings(
+    args: readonly unknown[],
+    services: ApplicationServices,
+    onInterfaceLocaleChanged?: (locale: InterfaceLocale) => void,
+) {
+    const saved = services.settings.updateGeneral(args[0]);
+    onInterfaceLocaleChanged?.(saved.interfaceLocale);
+    return saved;
+}
+
+
+function reorderPinnedArticles(value: unknown, services: ApplicationServices) {
+    if (!Array.isArray(value) || value.some((id) => typeof id !== "string"))
+        throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.BAD_REQUEST);
+
+    return services.articles.reorderPinnedArticles(value);
+}
+
+
+function setAssistantEditMode(args: readonly unknown[], services: ApplicationServices) {
+    if (args[1] !== "review" && args[1] !== "direct")
+        throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.BAD_REQUEST);
+
+    return services.assistant.setEditMode(String(args[0]), args[1]);
+}
+
+
+function resolveFactCheckFinding(args: readonly unknown[], services: ApplicationServices) {
+    if (!isFactCheckResolution(args[2]))
+        throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.BAD_REQUEST);
+
+    return services.factChecks.resolve(String(args[1]), args[2]);
+}
+
+
 async function invokeApplicationMethod(
     method: ElectronApplicationMethod, args: readonly unknown[], services: ApplicationServices, now: () => string,
     onInterfaceLocaleChanged?: (locale: InterfaceLocale) => void,
@@ -80,31 +133,18 @@ async function invokeApplicationMethod(
     switch (method) {
         case ELECTRON_APPLICATION_METHOD.listArticleSummaries:
             return services.articles.listArticleSummaries();
-        case ELECTRON_APPLICATION_METHOD.getArticle: {
-            const article = services.articles.getArticle(readIdentifier(args[0]));
-            if (!article)
-                throw new ApplicationServiceError(APPLICATION_ERROR.ARTICLE_NOT_FOUND, HTTP_STATUS.NOT_FOUND);
-
-            return article;
-        }
+        case ELECTRON_APPLICATION_METHOD.getArticle:
+            return getArticleOrThrow(services, readIdentifier(args[0]));
         case ELECTRON_APPLICATION_METHOD.listArticleRevisionSummaries:
             return services.articles.listRevisionSummaries(readIdentifier(args[0]));
-        case ELECTRON_APPLICATION_METHOD.getArticleRevision: {
-            const revision = services.articles.getRevision(readIdentifier(args[0]), readIdentifier(args[1]));
-            if (!revision)
-                throw new ApplicationServiceError(APPLICATION_ERROR.REVISION_NOT_FOUND, HTTP_STATUS.NOT_FOUND);
-
-            return revision;
-        }
+        case ELECTRON_APPLICATION_METHOD.getArticleRevision:
+            return getRevisionOrThrow(services, readIdentifier(args[0]), readIdentifier(args[1]));
         case ELECTRON_APPLICATION_METHOD.getHealth:
             return { status: "ok", service: "skladno-local-service", timestamp: now() };
         case ELECTRON_APPLICATION_METHOD.getApplicationSettings:
             return services.settings.getSnapshot();
-        case ELECTRON_APPLICATION_METHOD.updateGeneralSettings: {
-            const saved = services.settings.updateGeneral(args[0]);
-            onInterfaceLocaleChanged?.(saved.interfaceLocale);
-            return saved;
-        }
+        case ELECTRON_APPLICATION_METHOD.updateGeneralSettings:
+            return updateGeneralSettings(args, services, onInterfaceLocaleChanged);
         case ELECTRON_APPLICATION_METHOD.updateBackupPolicy:
             return services.settings.updateBackupPolicy(args[0]);
         case ELECTRON_APPLICATION_METHOD.updateKeyBindingOverrides:
@@ -142,10 +182,7 @@ async function invokeApplicationMethod(
         case ELECTRON_APPLICATION_METHOD.setArticlePinned:
             return services.articles.setArticlePinned(String(args[0]), args[1] === true);
         case ELECTRON_APPLICATION_METHOD.reorderPinnedArticles:
-            if (!Array.isArray(args[0]) || args[0].some((id) => typeof id !== "string"))
-                throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.BAD_REQUEST);
-
-            return services.articles.reorderPinnedArticles(args[0]);
+            return reorderPinnedArticles(args[0], services);
         case ELECTRON_APPLICATION_METHOD.saveArticleDraft:
             return services.articles.saveDraft(String(args[0]), args[1] as import("@skladno/shared").SaveArticleDraftInput);
         case ELECTRON_APPLICATION_METHOD.discardArticleDraft:
@@ -174,10 +211,7 @@ async function invokeApplicationMethod(
         case ELECTRON_APPLICATION_METHOD.getAssistantEditMode:
             return services.assistant.getEditMode(String(args[0]));
         case ELECTRON_APPLICATION_METHOD.setAssistantEditMode:
-            if (args[1] !== "review" && args[1] !== "direct")
-                throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.BAD_REQUEST);
-
-            return services.assistant.setEditMode(String(args[0]), args[1]);
+            return setAssistantEditMode(args, services);
         case ELECTRON_APPLICATION_METHOD.applyAssistantEdit:
             return services.assistant.applyEdit(String(args[0]), String(args[1]));
         case ELECTRON_APPLICATION_METHOD.rejectTranslation:
@@ -189,10 +223,7 @@ async function invokeApplicationMethod(
         case ELECTRON_APPLICATION_METHOD.listFactChecks:
             return services.factChecks.list(String(args[0]));
         case ELECTRON_APPLICATION_METHOD.resolveFactCheckFinding:
-            if (!isFactCheckResolution(args[2]))
-                throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.BAD_REQUEST);
-
-            return services.factChecks.resolve(String(args[1]), args[2]);
+            return resolveFactCheckFinding(args, services);
         case ELECTRON_APPLICATION_METHOD.getStyleCorpus:
             return services.styleCorpus.get();
         case ELECTRON_APPLICATION_METHOD.addStyleCorpusItem:

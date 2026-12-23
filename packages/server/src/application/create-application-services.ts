@@ -20,9 +20,6 @@ import type { CreateApplicationServicesOptions } from "./create-application-serv
 import { AssistantSkillRecoveryService } from "./skills/assistant-skill-recovery-service.js";
 
 
-export type { ApplicationServiceIntegration, ApplicationServiceStores, ApplicationSettingsDependencies } from "./application-service-contracts.js";
-
-
 export function createApplicationServices({
     stores, settings, integration = {}, skills: { catalog: skills, authorSkills: authorSkillService },
 }: CreateApplicationServicesOptions): ApplicationServices {

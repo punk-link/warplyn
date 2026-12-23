@@ -113,26 +113,32 @@ export function getProposalAcceptances(database: SqliteDatabase, articleId: stri
     const rows = database.prepare("SELECT id, provenance_json FROM article_revisions WHERE article_id = ? ORDER BY created_at, id").all(articleId) as Row[];
     const acceptances = new Map<string, ProposalAcceptance>();
     for (const row of rows) {
-        const provenance = parseObject(row.provenance_json);
-        if (provenance.kind !== REVISION_PROVENANCE_KIND.ACCEPTED_PROPOSAL || typeof provenance.editorialArtifactId !== "string")
-            continue;
-
-        const revisionId = String(row.id);
-        const replacements = parseProposalReplacements(provenance.proposalReplacements);
-        if (provenance.wholeProposal === true) {
-            acceptances.set(provenance.editorialArtifactId, { kind: "whole", revisionId, ...(replacements ? { replacements } : {}) });
-            continue;
-        }
-
-        if (Array.isArray(provenance.acceptedChangeIds) && provenance.acceptedChangeIds.every((id) => typeof id === "string"))
-            acceptances.set(provenance.editorialArtifactId, {
-                kind: "changes", revisionId,
-                acceptedChangeIds: provenance.acceptedChangeIds,
-                ...(replacements ? { replacements } : {})
-            });
+        const acceptance = readProposalAcceptance(row);
+        if (acceptance)
+            acceptances.set(acceptance.artifactId, acceptance.value);
     }
 
     return acceptances;
+}
+
+
+function readProposalAcceptance(row: Row): { artifactId: string; value: ProposalAcceptance } | undefined {
+    const provenance = parseObject(row.provenance_json);
+    if (provenance.kind !== REVISION_PROVENANCE_KIND.ACCEPTED_PROPOSAL || typeof provenance.editorialArtifactId !== "string")
+        return undefined;
+
+    const revisionId = String(row.id);
+    const replacements = parseProposalReplacements(provenance.proposalReplacements);
+    if (provenance.wholeProposal === true)
+        return { artifactId: provenance.editorialArtifactId, value: { kind: "whole", revisionId, ...(replacements ? { replacements } : {}) } };
+
+    if (Array.isArray(provenance.acceptedChangeIds) && provenance.acceptedChangeIds.every((id) => typeof id === "string"))
+        return { artifactId: provenance.editorialArtifactId, value: {
+            kind: "changes", revisionId, acceptedChangeIds: provenance.acceptedChangeIds,
+            ...(replacements ? { replacements } : {})
+        } };
+
+    return undefined;
 }
 
 

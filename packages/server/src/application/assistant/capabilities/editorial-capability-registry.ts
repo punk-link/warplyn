@@ -1,8 +1,10 @@
 import { EDITORIAL_CAPABILITY } from "./editorial-capability-id.js";
 import { EDITORIAL_CAPABILITY_INPUT } from "./editorial-capability-input.js";
 import type { EditorialCapabilityDefinition } from "./editorial-capability-definition.js";
-import type { EditorialOperationClassification, EditorialOperationClassificationKind, WorkspaceDestination } from "./editorial-operation-classification.js";
-import type { TransportEvaluation } from "./transport-evaluation.js";
+import type { EditorialOperationClassification } from "./editorial-operation-classification.js";
+import type { EditorialOperationClassificationKind } from "./editorial-operation-classification-kind.js";
+import type { WorkspaceDestination } from "./workspace-destination.js";
+export { transportEvaluations } from "./editorial-transport-evaluations.js";
 
 const callable = (id: string, kind: Extract<EditorialOperationClassificationKind, "callable-read" | "callable-action" | "callable-artifact">, capability: EditorialCapabilityClassificationId, outcome: string, aliases: readonly string[]): EditorialOperationClassification => ({ id, kind, capability, outcome, aliases });
 const handoff = (id: string, destination: WorkspaceDestination, outcome: string, reason: string, aliases: readonly string[]): EditorialOperationClassification => ({ id, kind: "workspace-handoff", destination, outcome, reason, aliases });
@@ -33,7 +35,6 @@ export const editorialOperationClassifications: readonly EditorialOperationClass
     callable("style-corpus.inspect", "callable-read", EDITORIAL_CAPABILITY.INSPECT_STYLE_CORPUS, "Inspect Style Corpus readiness and compact rules.", ["style corpus", "style profile"]), callable("style-rules.inspect", "callable-read", EDITORIAL_CAPABILITY.INSPECT_ARTICLE_STYLE_RULES, "Inspect current Article-specific style rules.", ["article style rules", "style rules"]), callable("style-rules.set", "callable-action", EDITORIAL_CAPABILITY.SET_ARTICLE_STYLE_RULES, "Replace current Article-specific style rules.", ["set style rules", "replace style rules"]), callable("style-corpus.add-revision", "callable-action", EDITORIAL_CAPABILITY.ADD_REVISION_TO_STYLE_CORPUS, "Add the current immutable Revision to the Style Corpus.", ["add revision to style corpus"]), callable("style-profile.rebuild", "callable-action", EDITORIAL_CAPABILITY.REBUILD_STYLE_PROFILE, "Rebuild the local Style Profile.", ["rebuild style profile"]), callable("style-review.run", "callable-artifact", EDITORIAL_CAPABILITY.STYLE_REVIEW, "Run a Style Review.", ["style review", "voice", "tone"]), handoff("style-corpus.manage", "style-profile", "Manage Style Corpus samples or global rules.", "Corpus management needs the Style Profile View.", ["remove style sample", "global rules", "include sample"]),
     callable("translations.inspect", "callable-read", EDITORIAL_CAPABILITY.INSPECT_TRANSLATIONS, "Inspect prepared translations and Article linkage.", ["prepared translations", "translation status"]), callable("translation.prepare", "callable-artifact", EDITORIAL_CAPABILITY.TRANSLATE, "Prepare a translation Proposal without changing Article language metadata.", ["translate", "translation"]), callable("translation.reject", "callable-action", EDITORIAL_CAPABILITY.REJECT_TRANSLATION, "Reject one prepared translation Proposal without changing Article history.", ["reject translation", "discard translation"]), handoff("translation.create-linked", "translations", "Create or update a linked translation Article.", "Translation Article creation stays explicitly recoverable in Translations.", ["create translation article", "save translation"]), callable("publishing.inspect", "callable-read", EDITORIAL_CAPABILITY.INSPECT_PUBLISHING_GUIDANCE, "Inspect assigned Publishing guidance.", ["publishing guidance", "character limit"]), handoff("publishing.copy", "article-status", "Copy Markdown or plain text for publication.", "Copy remains an explicit local clipboard action.", ["copy markdown", "copy plain text"]), excluded("publishing.profiles.manage", "Create, edit, or delete Publishing profile definitions.", "Publishing profile definitions belong to Settings.", ["edit publishing profile", "new publishing profile"]), excluded("publishing.external", "Publish externally.", "Warplyn never publishes directly.", ["publish", "post externally"]), handoff("workspace.open-view", "write", "Open a Workspace View.", "Workspace navigation remains a renderer-owned action.", ["open view", "go to"]), excluded("application.administration", "Change Settings, credentials, backups, diagnostics, or updates.", "These cross application and privileged boundaries.", ["settings", "credentials", "backup", "diagnostics", "updates"]),
 ];
-
 export const editorialCapabilityDefinitions: readonly EditorialCapabilityDefinition[] = [
     {
         id: EDITORIAL_CAPABILITY.GENERATE_ALTERNATIVES,
@@ -234,69 +235,5 @@ export const editorialCapabilityDefinitions: readonly EditorialCapabilityDefinit
         result: "translation",
         retry: "never",
         activity: "translate"
-    },
-];
-
-export const transportEvaluations: readonly TransportEvaluation[] = [
-    {
-        transport: "http",
-        operation: "style-corpus.manage"
-    }, {
-        transport: "electron",
-        operation: "style-corpus.manage"
-    }, {
-        transport: "stream",
-        operation: "style-review.run"
-    }, {
-        transport: "stream",
-        operation: "proposal.generate"
-    }, {
-        transport: "stream",
-        operation: "fact-check.run"
-    }, {
-        transport: "stream",
-        operation: "translation.prepare"
-    }, {
-        transport: "http",
-        operation: "article.rename"
-    }, {
-        transport: "http",
-        operation: "article.language.change"
-    }, {
-        transport: "http",
-        operation: "article.publishing-profile.assign"
-    }, {
-        transport: "http",
-        operation: "translation.reject"
-    }, {
-        transport: "http",
-        operation: "assistant.reply-apply"
-    }, {
-        transport: "http",
-        operation: "fact-check.claim-selection"
-    }, {
-        transport: "http",
-        operation: "revision.restore"
-    }, {
-        transport: "electron",
-        operation: "article.rename"
-    }, {
-        transport: "electron",
-        operation: "article.language.change"
-    }, {
-        transport: "electron",
-        operation: "article.publishing-profile.assign"
-    }, {
-        transport: "electron",
-        operation: "translation.reject"
-    }, {
-        transport: "electron",
-        operation: "assistant.reply-apply"
-    }, {
-        transport: "electron",
-        operation: "fact-check.claim-selection"
-    }, {
-        transport: "electron",
-        outsideAssistantAuthority: "desktop lifecycle and transport dispatch"
     },
 ];

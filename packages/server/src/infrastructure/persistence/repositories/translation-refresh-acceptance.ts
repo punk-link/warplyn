@@ -52,21 +52,33 @@ export function validateTranslationArtifact(database: SqliteDatabase, source: Ar
 
 
 function validateTranslation(metadata: unknown, content: string, language: string | undefined): void {
-    if (!metadata || typeof metadata !== "object" || !("proposal" in metadata) || metadata.proposal !== content || !("translation" in metadata))
-        throwInvalidRefresh();
-
-    if ("scope" in metadata && (!metadata.scope || typeof metadata.scope !== "object" || !("kind" in metadata.scope) || metadata.scope.kind !== "article"))
-        throwInvalidRefresh();
-
-    const translation = metadata.translation;
-    if (!translation || typeof translation !== "object" || !("targetLanguage" in translation) || !("protectedSpans" in translation))
-        throwInvalidRefresh();
+    const translation = readTranslationMetadata(metadata, content);
 
     const names: Record<string, string> = { en: "English", es: "Spanish", pt: "Portuguese", ru: "Russian", fr: "French", de: "German", it: "Italian" };
     if (!language || translation.targetLanguage !== (names[language] ?? language) || !Array.isArray(translation.protectedSpans))
         throwInvalidRefresh();
 
     validateProtectedSpans(translation.protectedSpans, content);
+}
+
+
+function readTranslationMetadata(metadata: unknown, content: string): { targetLanguage: unknown; protectedSpans: unknown } {
+    if (!metadata || typeof metadata !== "object" || !("proposal" in metadata) || metadata.proposal !== content || !("translation" in metadata))
+        throwInvalidRefresh();
+
+    if ("scope" in metadata && !isArticleScope(metadata.scope))
+        throwInvalidRefresh();
+
+    const translation = metadata.translation;
+    if (!translation || typeof translation !== "object" || !("targetLanguage" in translation) || !("protectedSpans" in translation))
+        throwInvalidRefresh();
+
+    return translation;
+}
+
+
+function isArticleScope(value: unknown): boolean {
+    return value !== null && typeof value === "object" && "kind" in value && value.kind === "article";
 }
 
 

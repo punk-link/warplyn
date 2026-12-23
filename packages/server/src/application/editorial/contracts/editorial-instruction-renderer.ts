@@ -24,7 +24,7 @@ export const editorialInstructionIds = [
 ] as const;
 
 
-export type EditorialInstructionId = typeof editorialInstructionIds[number];
+type EditorialInstructionId = typeof editorialInstructionIds[number];
 
 
 export interface EditorialInstructionRenderer {

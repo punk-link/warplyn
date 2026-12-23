@@ -22,7 +22,8 @@ type EditorialEngine = GenerationEngine & AssistantAgent;
 import { ApplicationServiceError } from "../../application/errors/application-service-error.js";
 import { openDatabase } from "../persistence/index.js";
 import { createTestPersistence } from "../../test-support/test-persistence.js";
-import { registerElectronIpcApplicationAdapter, type ElectronIpcMain, type ElectronIpcMainEvent } from "./electron-ipc-application-adapter.js";
+import { registerElectronIpcApplicationAdapter } from "./electron-ipc-application-adapter.js";
+import type { ElectronIpcMain, ElectronIpcMainEvent } from "./electron-ipc-types.js";
 
 
 class FakeIpcMain implements ElectronIpcMain {

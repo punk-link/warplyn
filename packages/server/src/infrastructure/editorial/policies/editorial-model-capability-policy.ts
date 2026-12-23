@@ -1,7 +1,7 @@
 import { AI_PROVIDER, EDITORIAL_OPERATION, type AiProvider, type EditorialOperation } from "@skladno/shared";
 
 
-export interface EditorialModelCapabilities {
+interface EditorialModelCapabilities {
     basicTextGeneration: boolean;
     structuredOutput: boolean;
     sourcedResearch: boolean;

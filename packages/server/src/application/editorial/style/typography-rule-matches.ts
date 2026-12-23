@@ -6,6 +6,11 @@ import { typographyPunctuationMatches } from "./typography-punctuation-matches.j
 interface TypographyPatch { start: number; end: number; replacement: string; }
 
 
+const horizontalSpace = new RegExp(`[ \\t${NO_BREAK_SPACE}${NARROW_NO_BREAK_SPACE}]`, "u");
+const numericCharacter = /\p{N}/u;
+const numericOperators = /[-–—−]/u;
+
+
 function patternMatches(text: string, pattern: RegExp, replacement: (match: RegExpExecArray) => string | undefined): TypographyPatch[] {
     const patches: TypographyPatch[] = [];
     for (const match of text.matchAll(pattern)) {
@@ -49,28 +54,33 @@ function dashMatches(text: string, definition: Extract<TypographyDefinition, { k
 
 
 function hasNumericNeighbour(text: string, start: number, end: number): boolean {
-    const horizontalSpace = new RegExp(`[ \\t${NO_BREAK_SPACE}${NARROW_NO_BREAK_SPACE}]`, "u");
-    const numericCharacter = /\p{N}/u;
-    const numericOperators = /[-–—−]/u;
     const immediateBefore = Array.from(text.slice(Math.max(0, start - 2), start)).at(-1) ?? "";
     const immediateAfter = Array.from(text.slice(end, end + 2))[0] ?? "";
     if (numericCharacter.test(immediateBefore + immediateAfter))
         return true;
 
+    return hasNumericRangeNeighbour(text, start, end);
+}
+
+
+function hasNumericRangeNeighbour(text: string, start: number, end: number): boolean {
     if (!numericOperators.test(text.slice(start, end)))
         return false;
 
-    let before = start - 1;
-    let after = end;
-    while (before >= 0 && horizontalSpace.test(text[before]!))
-        before--;
-
-    while (after < text.length && horizontalSpace.test(text[after]!))
-        after++;
+    const before = skipHorizontalSpace(text, start - 1, -1);
+    const after = skipHorizontalSpace(text, end, 1);
 
     const previous = Array.from(text.slice(Math.max(0, before - 1), before + 1)).at(-1) ?? "";
     const next = Array.from(text.slice(after, after + 2))[0] ?? "";
     return numericCharacter.test(previous + next);
+}
+
+
+function skipHorizontalSpace(text: string, index: number, step: -1 | 1): number {
+    while (index >= 0 && index < text.length && horizontalSpace.test(text[index]!))
+        index += step;
+
+    return index;
 }
 
 

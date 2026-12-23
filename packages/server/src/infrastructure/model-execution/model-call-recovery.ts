@@ -1,5 +1,6 @@
 import { classifyModelFailure } from "./model-failure-classifier.js";
 import { defaultModelExecutionPolicy, type ModelExecutionPolicy } from "@skladno/shared";
+import type { ModelCallRecoveryRuntime } from "./model-call-recovery-runtime.js";
 
 
 const baseRetryDelayMs = 250;
@@ -7,14 +8,7 @@ const maxJitterDelayMs = 1000;
 const retryableNetworkStatuses = new Set([408, 425, 429, 500, 502, 503, 504]);
 
 
-export interface ModelCallRecoveryRuntime {
-    now(): number;
-    random(): number;
-    sleep(milliseconds: number, signal: AbortSignal): Promise<void>;
-}
-
-
-export interface ModelCallRecoveryOptions {
+interface ModelCallRecoveryOptions {
     signal: AbortSignal;
     replaySafe: boolean;
     policy?: ModelExecutionPolicy;

@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import type { SqliteDatabase } from "../../infrastructure/persistence/index.js";
+import type { ProtectedStateSnapshot } from "./protected-state-snapshot.js";
 
 
 interface ProtectedRow {
@@ -10,10 +11,7 @@ interface ProtectedRow {
 }
 
 
-export interface ProtectedStateSnapshot {
-    tables: Record<string, Record<string, ProtectedRow>>;
-    skillFiles: Record<string, string>;
-}
+export type { ProtectedStateSnapshot } from "./protected-state-snapshot.js";
 
 
 export function captureProtectedStateSnapshot(database: SqliteDatabase, directory: string, requestId: string): ProtectedStateSnapshot {
@@ -149,22 +147,42 @@ function hasPermittedNewTables(baseline: Record<string, Record<string, Protected
 function isExpectedNewArtifactRecord(table: string, row: Record<string, unknown>, articleId: string,
     newArtifactIds: ReadonlySet<string>, current: Record<string, Record<string, ProtectedRow>>): boolean {
     if (table === "editorial_artifacts")
-        return row.article_id === articleId && typeof row.id === "string" && newArtifactIds.has(row.id);
+        return isNewEditorialArtifact(row, articleId, newArtifactIds);
 
     if (["source_citations", "fact_check_runs", "fact_occurrences"].includes(table))
-        return typeof row.editorial_artifact_id === "string" && newArtifactIds.has(row.editorial_artifact_id);
+        return isArtifactChild(row, newArtifactIds);
 
     if (table === "facts") {
         const newFactIds = getNewFactIds(current.fact_occurrences ?? {}, newArtifactIds);
-        return row.article_id === articleId && typeof row.id === "string" && newFactIds.has(row.id);
+        return isNewFact(row, articleId, newFactIds);
     }
 
     if (table === "fact_check_resolutions") {
         const newOccurrenceIds = getNewOccurrenceIds(current.fact_occurrences ?? {}, newArtifactIds);
-        return typeof row.occurrence_id === "string" && newOccurrenceIds.has(row.occurrence_id);
+        return isNewFactResolution(row, newOccurrenceIds);
     }
 
     return false;
+}
+
+
+function isNewEditorialArtifact(row: Record<string, unknown>, articleId: string, artifactIds: ReadonlySet<string>): boolean {
+    return row.article_id === articleId && typeof row.id === "string" && artifactIds.has(row.id);
+}
+
+
+function isArtifactChild(row: Record<string, unknown>, artifactIds: ReadonlySet<string>): boolean {
+    return typeof row.editorial_artifact_id === "string" && artifactIds.has(row.editorial_artifact_id);
+}
+
+
+function isNewFact(row: Record<string, unknown>, articleId: string, factIds: ReadonlySet<string>): boolean {
+    return row.article_id === articleId && typeof row.id === "string" && factIds.has(row.id);
+}
+
+
+function isNewFactResolution(row: Record<string, unknown>, occurrenceIds: ReadonlySet<string>): boolean {
+    return typeof row.occurrence_id === "string" && occurrenceIds.has(row.occurrence_id);
 }
 
 

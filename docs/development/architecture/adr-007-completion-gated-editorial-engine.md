@@ -12,7 +12,7 @@ Provider streams may fail, be cancelled, or contain invalid output. Provider mec
 
 ## Decision
 
-Editorial workflows depend on a provider-neutral Editorial Engine. [ADR-014](adr-014-server-ai-boundaries.md) separates Assistant and supporting model calls as the combined engine is retired. Applications bound permitted context. Infrastructure adapters own SDK calls, tool encoding, provider options, metadata, error classification and configured model resolution.
+Editorial workflows depend on a provider-neutral Editorial Engine. [ADR-014](adr-014-server-ai-boundaries.md) separates Assistant agent execution and supporting model calls from Editorial workflows; the Editorial Engine remains the port for Editorial generation. Applications bound permitted context. Infrastructure adapters own SDK calls, tool encoding, provider options, metadata, error classification and configured model resolution.
 
 All App Model generations run as background work, including titles, Revision descriptions, Proposal summaries, and action-intent checks. Authors can keep editing and navigating while generation runs. Save, acceptance, restoration, and their resulting navigation must complete after the required local persistence without waiting for supporting generated metadata. Show an appropriate local fallback or pending state, then expose validated output when available.
 

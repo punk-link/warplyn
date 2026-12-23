@@ -1,6 +1,8 @@
 import { defaultModelExecutionPolicy } from "@skladno/shared";
 import { classifyModelFailure } from "../../infrastructure/model-execution/model-failure-classifier.js";
-import { runWithModelRecovery, type ModelCallRecoveryRuntime } from "../../infrastructure/model-execution/model-call-recovery.js";
+import { runWithModelRecovery } from "../../infrastructure/model-execution/model-call-recovery.js";
+import type { ModelCallRecoveryRuntime } from "../../infrastructure/model-execution/model-call-recovery-runtime.js";
+import type { ReliabilityEvaluationResult } from "./reliability-evaluation-result.js";
 
 
 export const reliabilityEvaluationFixtureVersion = "1.0.0";
@@ -12,22 +14,6 @@ export const reliabilityEvaluationScenarios = [
 ] as const;
 
 type ReliabilityScenario = typeof reliabilityEvaluationScenarios[number];
-
-
-export interface ReliabilityEvaluationResult {
-    id: ReliabilityScenario["id"];
-    sample: number;
-    category: "simulated-reliability";
-    mode: "offline-reliability";
-    status: "passed" | "failed";
-    outcome: "completed" | "failed";
-    failureCategory: "network" | "provider" | "invalid_output" | "incomplete_stream" | "session_expired" | "unknown" | "cancelled" | null;
-    failureOrigin: "simulated";
-    attempts: { providerAttempts: number; recoveryRetries: number };
-    stageLatencyMs: { kind: "simulated"; providerAttempts: number[]; retryBackoff: number[]; total: number };
-    checks: { dimension: "recovery" | "usage"; name: string; pass: boolean }[];
-    usage: { providerCalls: 0; inputTokens: null; outputTokens: null; costDollars: 0 };
-}
 
 
 export async function runReliabilityEvaluationScenario(scenario: ReliabilityScenario, sample: number): Promise<ReliabilityEvaluationResult> {

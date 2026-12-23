@@ -19,3 +19,9 @@ Delegate only when requested by the user or applicable instructions and ownershi
 ## Renderer import boundaries
 
 Keep `packages/web/src/application/` for feature-independent clients and adapters. Keep UI outside it and imports from Workspace, Settings and shell components out. `scripts/web-import-boundaries.mjs` checks relative static imports, re-exports, import types and literal dynamic imports in production TypeScript. Review computed imports and aliases manually.
+
+## Server import boundaries
+
+Follow [ADR-001](../architecture/adr-001-three-layer-server-and-electron.md) for layer ownership and [ADR-014](../architecture/adr-014-server-ai-boundaries.md) for Assistant, Editorial, Skills, and model execution boundaries. Application owns use cases and feature ports; presentation adapts HTTP and IPC; infrastructure implements ports and owns privileged systems. Cross-feature imports use public contracts. Provider-neutral ports, budgets, and failure contracts stay in `application/model-execution`; provider SDK integration stays in infrastructure.
+
+Run `npm run server:architecture:check` after changing server imports or ownership. It checks production dependency boundaries, cycles, unresolved imports, provider packages, feature contracts, and exception records. Review computed imports manually because static graph checks cannot prove their runtime targets.

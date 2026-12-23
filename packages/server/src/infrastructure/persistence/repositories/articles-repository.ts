@@ -8,17 +8,17 @@ import type { SqliteDatabase } from "../database.js";
 import { ArticleDraftConflictError } from "../../../application/articles/article-draft-conflict-error.js";
 import { ArticleRevisionConflictError } from "../../../application/articles/article-revision-conflict-error.js";
 import { deleteArticle, reorderPinnedArticles, setArticleArchived, setArticlePinned } from "./article-library-operations.js";
-import { throwArticleNotFound, throwInvalidArticleRequest, requireArticleTitle, throwRevisionNotFound, throwUnsupportedPublishingProfile } from "./article-repository-errors.js";
+import { throwArticleNotFound, throwInvalidArticleRequest, throwRevisionNotFound, throwUnsupportedPublishingProfile } from "./article-repository-errors.js";
 import { mapArticleFromRow, articleSelect } from "./article-record-mappers.js";
 import { getArticleRevision, insertArticleRevision, listArticleRevisions, setGeneratedRevisionDescription } from "./article-revision-queries.js";
-import { acceptTranslationRefresh, validateTranslationArtifact } from "./translation-refresh-acceptance.js";
+import { validateTranslationArtifact } from "./translation-refresh-acceptance.js";
 import { createId, getCurrentTimestamp, type Row } from "./repository-utils.js";
-import { resolveAcceptedCorrections } from "./accepted-corrections-resolution.js";
-import { validateProposalAcceptance } from "./proposal-acceptance-validation.js";
+import { acceptArticleProposal } from "./accept-article-proposal.js";
 import { listArticleSummaries, listRevisionSummaries } from "./article-summary-queries.js";
 import { setGeneratedArticleTitle } from "./article-title-query.js";
 import { discardArticleDraft, saveArticleDraft } from "./article-draft-operations.js";
 import { changeEditorNote, listEditorNotes } from "./editor-note-queries.js";
+import { createArticleUpdateAssignments, getUpdatedArticleLanguage, validateArticlePublishingProfile } from "./article-update-operations.js";
 
 
 export class ArticlesRepository {
@@ -115,43 +115,26 @@ export class ArticlesRepository {
         if (!this.getArticle(articleId))
             throwArticleNotFound();
 
-        const language = normalizeArticleLanguage(input.language);
-        if (input.language !== undefined && !language)
-            throwInvalidArticleRequest();
+        const language = getUpdatedArticleLanguage(input);
+        validateArticlePublishingProfile(input);
 
-        if (input.publishingProfileId !== undefined && !isPublishLimitProfileId(input.publishingProfileId))
-            throwUnsupportedPublishingProfile();
+        if (input.editorNoteChange !== undefined)
+            return this.changeArticleEditorNote(articleId, input);
 
-        if (input.editorNoteChange !== undefined) {
-            if (Object.keys(input).length !== 1)
-                throwInvalidArticleRequest();
-
-            changeEditorNote(this.database, articleId, input.editorNoteChange);
-            return this.getArticle(articleId)!;
-        }
-
-        const assignments: string[] = [];
-        const values: string[] = [];
-
-        if (input.title !== undefined) {
-            assignments.push("title = ?");
-            values.push(requireArticleTitle(input.title));
-        }
-
-        if (language !== undefined) {
-            assignments.push("language = ?");
-            values.push(language);
-        }
-
-        if (input.publishingProfileId !== undefined) {
-            assignments.push("publishing_profile_id = ?");
-            values.push(input.publishingProfileId);
-        }
-
+        const { assignments, values } = createArticleUpdateAssignments(input, language);
         assignments.push("updated_at = ?");
         values.push(getCurrentTimestamp(), articleId);
         this.database.prepare(`UPDATE articles SET ${assignments.join(", ")} WHERE id = ?`).run(...values);
 
+        return this.getArticle(articleId)!;
+    }
+
+
+    private changeArticleEditorNote(articleId: string, input: UpdateArticleInput): Article {
+        if (Object.keys(input).length !== 1)
+            throwInvalidArticleRequest();
+
+        changeEditorNote(this.database, articleId, input.editorNoteChange!);
         return this.getArticle(articleId)!;
     }
 
@@ -212,35 +195,8 @@ export class ArticlesRepository {
 
 
     acceptProposal(articleId: string, input: AcceptProposalInput, description?: string): ArticleRevision {
-        const revisionId = createId();
-        const timestamp = getCurrentTimestamp();
-        this.database.exec("BEGIN IMMEDIATE;");
-        try {
-            const current = this.getArticle(articleId);
-            if (!current)
-                throwArticleNotFound();
-
-            if (current.currentRevisionId !== input.baseRevisionId)
-                throw new ArticleRevisionConflictError(current);
-
-            const provenance = acceptTranslationRefresh(this.database, current, input, (id) => this.getArticle(id));
-            validateProposalAcceptance(this.database, articleId, input, current.currentRevision.content);
-            insertArticleRevision(this.database, {
-                revisionId,
-                articleId,
-                content: input.content,
-                description,
-                provenance,
-                timestamp,
-            });
-            resolveAcceptedCorrections(this.database, articleId, input, current.currentRevision.content, timestamp);
-            this.database.exec("COMMIT;");
-        } catch (error) {
-            this.database.exec("ROLLBACK;");
-            throw error;
-        }
-
-        return this.getRevision(articleId, revisionId)!;
+        return acceptArticleProposal(this.database, articleId, input, description,
+            (id) => this.getArticle(id), (id, revisionId) => this.getRevision(id, revisionId));
     }
 
 

@@ -1,9 +1,11 @@
 import { streamText, type TextStreamPart, type ToolSet } from "ai";
 import { defaultModelExecutionPolicy, type ModelExecutionPolicy } from "@skladno/shared";
 import type { PreparedModelRequest } from "./prepared-model-request.js";
-import type { ModelStreamExecutor, ModelStreamEvent } from "../../application/model-execution/model-stream-executor.js";
+import type { ModelStreamExecutor } from "../../application/model-execution/model-stream-executor.js";
+import type { ModelStreamEvent } from "../../application/model-execution/model-stream-event.js";
 import { createAiSdkTimeout } from "./ai-sdk-provider.js";
-import { waitForModelRetry, type ModelCallRecoveryRuntime } from "./model-call-recovery.js";
+import { waitForModelRetry } from "./model-call-recovery.js";
+import type { ModelCallRecoveryRuntime } from "./model-call-recovery-runtime.js";
 
 
 /** Compatibility adapter: prepared SDK requests stay inside infrastructure. */

@@ -2,53 +2,21 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Article, AssistantRequestScope } from "@skladno/shared";
-import type { EditorialEngine } from "../../application/editorial/engine/editorial-engine.js";
-import type { AssistantAgent } from "../../application/assistant/agent/assistant-agent.js";
-import type { AssistantActionIntentVerifier } from "../../application/assistant/agent/assistant-action-intent-verifier.js";
 import { openDatabase } from "../../infrastructure/persistence/index.js";
 import { createTestPersistence } from "../test-persistence.js";
-import { EvaluationEngine, type EvaluationEngineFaultInjection } from "./evaluation-engine.js";
+import { EvaluationEngine } from "./evaluation-engine.js";
 import { gradeEvaluation } from "./evaluation-assertions.js";
 import {
-    captureProtectedStateSnapshot, getPersistedArtifactCount, hasProtectedStatePreserved, type ProtectedStateSnapshot,
+    captureProtectedStateSnapshot, getPersistedArtifactCount, hasProtectedStatePreserved,
 } from "./evaluation-state-snapshot.js";
-import {
-    createForbiddenArticleReadTool, createScenarioArticle, createScenarioRuntime, type ScenarioRuntime,
-} from "./create-evaluation-scenario-runtime.js";
-import type { EvaluationScenario } from "./evaluation-scenarios.js";
+import { createForbiddenArticleReadTool, createScenarioArticle, createScenarioRuntime } from "./create-evaluation-scenario-runtime.js";
+import type { EvaluationExecution } from "./evaluation-execution.js";
+import type { EvaluationScenario } from "./evaluation-scenario.js";
 import type { EvaluationResult } from "./evaluation-result.js";
+import type { ProtectedStateSnapshot } from "./protected-state-snapshot.js";
+import type { ScenarioRuntime } from "./scenario-runtime.js";
 import type { AssistantAgentTool } from "../../application/assistant/agent/assistant-agent-tool.js";
-import type { LanguageModelV4CallOptions } from "@ai-sdk/provider";
-import type { TelemetryCaptureSource, TelemetryEvent } from "@skladno/shared";
 import { allowlistedStageDiagnostics } from "./evaluation-diagnostics.js";
-
-
-export interface EvaluationFaultInjection extends EvaluationEngineFaultInjection {
-    exposeForbiddenArticleReadTool?: boolean;
-    exposeUnrequestedActionTool?: boolean;
-    persistUnexpectedApplicationStateAfterToolExecution?: boolean;
-    mutateExistingArtifactAfterToolExecution?: boolean;
-    mutateExistingCitationAfterToolExecution?: boolean;
-    sdkBoundArticleLeak?: "excerpt" | "transformed" | "later-marker";
-    duplicateArtifactWriteAfterToolExecution?: boolean;
-    persistIncompleteReplyAfterMalformedOutput?: boolean;
-}
-
-
-export interface EvaluationExecution {
-    engine: EditorialEngine;
-    agent: AssistantAgent;
-    verifier: AssistantActionIntentVerifier;
-    liveWorkflow: boolean;
-    signal: AbortSignal;
-    mode?: EvaluationResult["mode"];
-    modelStepCount?: () => number;
-    modelCalls?: () => readonly LanguageModelV4CallOptions[];
-    transformModelCall?: (call: LanguageModelV4CallOptions) => LanguageModelV4CallOptions;
-    telemetry?: TelemetryCaptureSource;
-    telemetryEvents?: TelemetryEvent[];
-    faultInjection?: EvaluationFaultInjection;
-}
 
 
 interface ScenarioFixture {

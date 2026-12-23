@@ -1,7 +1,5 @@
-import type { AssistantInstructionId, AssistantInstructionVariables } from "./assistant-instruction-registry.js";
-
-
-export type AssistantInstructionCondition = "selection" | "article-unread" | "no-article";
+import type { AssistantInstructionCondition } from "./assistant-instruction-condition.js";
+import type { AssistantInstructionId } from "./assistant-instruction-id.js";
 
 
 type InstructionSection =
@@ -77,28 +75,3 @@ export const assistantInstructionCompositions = {
         ],
     },
 } as const satisfies Record<string, InstructionComposition>;
-
-
-export type AssistantInstructionCompositionName = keyof typeof assistantInstructionCompositions;
-
-
-export type AssistantInstructionCompositionInput =
-    | {
-        name: "routing";
-        interfaceLocale: string;
-        availableSkills: string;
-        resolvedSkillInstructions: readonly string[];
-        scope: "selection" | "article";
-    }
-    | { name: "chatReply"; scope: "selection" | "article" }
-    | { name: "actionIntentVerification" }
-    | { name: "replacementVerification" }
-    | { name: "chatContext"; kind: "selection" | "article-unread" | "no-article" }
-    | { name: "alternativeTitle" }
-    | { name: "alternativeOpening" }
-    | { name: "alternativeDiscussion" };
-
-
-export type AssistantInstructionAssetVariables = {
-    [Id in AssistantInstructionId]?: AssistantInstructionVariables<Id>;
-};

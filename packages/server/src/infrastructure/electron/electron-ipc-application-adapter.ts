@@ -6,8 +6,6 @@ import { invokeElectronApplication } from "./electron-ipc-invoke-adapter.js";
 import { registerElectronStreamAdapters } from "./electron-ipc-stream-adapter.js";
 import type { ElectronIpcMain } from "./electron-ipc-types.js";
 
-export type { ElectronIpcMain, ElectronIpcMainEvent } from "./electron-ipc-types.js";
-
 
 export function registerElectronIpcApplicationAdapter(
     ipcMain: ElectronIpcMain, services: ApplicationServices, editorial: EditorialService,

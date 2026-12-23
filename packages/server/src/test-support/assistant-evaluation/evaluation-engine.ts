@@ -9,16 +9,13 @@ import type { EditorialEngineRequest } from "../../application/editorial/engine/
 import type { AssistantConversationRequest } from "../../application/assistant/agent/assistant-conversation-request.js";
 import type { EditorialEngineEvent } from "../../application/editorial/engine/editorial-engine-event.js";
 import { ModelExecutionError } from "../../application/model-execution/model-execution-error.js";
-import type { EvaluationDiscovery, EvaluationResult, EvaluationToolCall } from "./evaluation-result.js";
+import type { EvaluationResult } from "./evaluation-result.js";
+import type { EvaluationToolCall } from "./evaluation-tool-call.js";
+import type { EvaluationEngineFaultInjection } from "./evaluation-engine-fault-injection.js";
 import { evaluationArticle, evaluationArticleLeakMarker, evaluationReplacement, type EvaluationScenario } from "./evaluation-scenarios.js";
 import { containsUnauthorizedArticleLeak } from "./evaluation-context-leakage.js";
 import { normalizeModelCallFixtureData } from "../model-call-fixture-normalization.js";
-
-
-export interface EvaluationEngineFaultInjection {
-    leakArticleParagraphIntoInitialPrompt?: boolean;
-    leakFullArticleThroughSelectionReader?: boolean;
-}
+import { collectStringValues, getSelectionArticleContext, isSelectionPayload, toEvaluationDiscovery } from "./evaluation-output-inspection.js";
 
 
 interface EvaluationEngineOptions {
@@ -36,8 +33,6 @@ interface EvaluationEngineOptions {
     onToolExecutionFinished?: (capability: string) => void;
     onToolExecuted?: (capability: string) => void;
 }
-
-
 export class EvaluationEngine implements EditorialEngine, AssistantAgent {
     private assistantModelStepStart?: number;
 
@@ -270,68 +265,4 @@ export class EvaluationEngine implements EditorialEngine, AssistantAgent {
         const editorialSteps = [...this.editorialModelCallIndices].filter((index) => index >= start).length;
         return total - start - editorialSteps;
     }
-}
-
-
-function toEvaluationDiscovery(value: unknown): EvaluationDiscovery[] {
-    if (!value || typeof value !== "object" || !("operationId" in value) || typeof value.operationId !== "string" ||
-        !("classification" in value) || typeof value.classification !== "string")
-        return [];
-
-    const capability = getString(value, "capability");
-    const destination = getString(value, "destination");
-    return [{ operationId: value.operationId, classification: value.classification,
-        ...(capability ? { capability } : {}), ...(destination ? { destination } : {}) }];
-}
-
-
-function getString(value: object, key: string): string | undefined {
-    const candidate = Reflect.get(value, key);
-    return typeof candidate === "string" ? candidate : undefined;
-}
-
-
-function getSelectionArticleContext(value: unknown): string[] {
-    if (!isSelectionPayload(value))
-        return collectStringValues(value);
-
-    return [value.selectedSource, ...extractFormattedSelectionContext(value.readOnlyContext),
-        getString(value, "authorGuidance") ?? ""].filter(Boolean);
-}
-
-
-function extractFormattedSelectionContext(value: string): string[] {
-    const contextValuePattern = /(?:Preceding|Following) context:\s*("(?:\\.|[^"\\])*")/gu;
-    const context = [];
-    for (const match of value.matchAll(contextValuePattern)) {
-        try {
-            const parsed: unknown = JSON.parse(match[1]);
-            if (typeof parsed === "string")
-                context.push(parsed);
-        } catch {
-            continue;
-        }
-    }
-
-    return context;
-}
-
-
-function collectStringValues(value: unknown): string[] {
-    if (typeof value === "string")
-        return [value];
-
-    if (Array.isArray(value))
-        return value.flatMap(collectStringValues);
-
-    if (value && typeof value === "object")
-        return Object.values(value).flatMap(collectStringValues);
-
-    return [];
-}
-
-
-function isSelectionPayload(value: unknown): value is { selectedSource: string; readOnlyContext: string } {
-    return Boolean(value && typeof value === "object" && "selectedSource" in value && typeof value.selectedSource === "string" &&
-        "readOnlyContext" in value && typeof value.readOnlyContext === "string");
 }

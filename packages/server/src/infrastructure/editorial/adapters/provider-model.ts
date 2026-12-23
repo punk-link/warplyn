@@ -4,17 +4,11 @@ import { createGoogle } from "@ai-sdk/google";
 import { createOpenAI } from "@ai-sdk/openai";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { createXai } from "@ai-sdk/xai";
-import { APPLICATION_ERROR, AI_PROVIDER, HTTP_STATUS, type AiProvider } from "@skladno/shared";
+import { APPLICATION_ERROR, AI_PROVIDER, HTTP_STATUS } from "@skladno/shared";
 import type { LanguageModel } from "ai";
 
 import { ApplicationServiceError } from "../../../application/errors/application-service-error.js";
-
-
-export interface ProviderModelConfiguration {
-    provider: AiProvider;
-    apiKey: string;
-    model: string;
-}
+import type { ProviderModelConfiguration } from "./provider-model-configuration.js";
 
 
 const openCodeZenBaseUrl = "https://opencode.ai/zen/v1";

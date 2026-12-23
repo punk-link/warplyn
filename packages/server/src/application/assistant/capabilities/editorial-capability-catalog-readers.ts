@@ -1,26 +1,22 @@
-import { APPLICATION_ERROR, getPublishLimitProfile, isPublishLimitProfileId, type Article, type EditorialArtifact, type FactCheck } from "@skladno/shared";
+import { APPLICATION_ERROR, getPublishLimitProfile, isPublishLimitProfileId, type Article } from "@skladno/shared";
 import { resolveTypography } from "@skladno/shared";
 
 import { failure, success, type ApplicationResult } from "../../errors/application-result.js";
 import type { ArticleCatalog as ArticleService } from "./article-catalog.js";
+import type { EditorialArtifactReader } from "./editorial-artifact-reader.js";
+import type { FactCheckReader } from "./fact-check-reader.js";
 import type { PublishingSettingsReader as PublishingService } from "./publishing-settings-reader.js";
 import type { StyleCorpusManager as StyleCorpusService } from "./style-corpus-manager.js";
 import { EDITORIAL_CAPABILITY } from "./editorial-capability-id.js";
 import type { ReadCapability } from "./read-capability.js";
 
 
-export interface ArtifactStore { listEditorialArtifacts(articleId: string): EditorialArtifact[]; getEditorialArtifact(artifactId: string, articleId: string): EditorialArtifact | undefined; }
-
-
-export interface FactChecksStore { listFactChecks(articleId: string): FactCheck[]; }
-
-
-export interface EditorialCapabilityReadDependencies {
+interface EditorialCapabilityReadDependencies {
     articles: ArticleService;
-    artifacts: ArtifactStore;
+    artifacts: EditorialArtifactReader;
     publishing: PublishingService;
     styleCorpus: StyleCorpusService;
-    factChecks: FactChecksStore;
+    factChecks: FactCheckReader;
 }
 
 
@@ -89,7 +85,7 @@ export function readEditorialCapability(
 }
 
 
-export function readProposalSummary(artifacts: ArtifactStore, articleId: string, artifactId: string): ApplicationResult<unknown> {
+export function readProposalSummary(artifacts: EditorialArtifactReader, articleId: string, artifactId: string): ApplicationResult<unknown> {
     const artifact = artifacts.getEditorialArtifact(artifactId, articleId);
     if (!artifact)
         return failure(APPLICATION_ERROR.INVALID_REQUEST);
@@ -101,7 +97,7 @@ export function readProposalSummary(artifacts: ArtifactStore, articleId: string,
 }
 
 
-function readTranslations(artifacts: ArtifactStore, articles: ArticleService, article: Article): unknown {
+function readTranslations(artifacts: EditorialArtifactReader, articles: ArticleService, article: Article): unknown {
     const prepared = artifacts.listEditorialArtifacts(article.id).flatMap((artifact) => {
         try {
             const content = JSON.parse(artifact.content) as { translation?: { targetLanguage?: unknown } };

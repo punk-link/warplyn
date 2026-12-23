@@ -54,21 +54,22 @@ export function listArticlesRoute(response: ServerResponse, articles: ArticleSer
 
 export async function updateArticleRoute(request: IncomingMessage, response: ServerResponse, articleId: string, articles: ArticleService): Promise<void> {
     requireArticle(articleId, articles);
+    const input = parseArticleUpdateInput(parseObject(await readJson(request)));
+    writeJson(response, HTTP_STATUS.OK, articles.updateArticle(articleId, input));
+}
 
-    const body = parseObject(await readJson(request));
+
+function parseArticleUpdateInput(body: Record<string, unknown>): UpdateArticleInput {
     const title = body.title === undefined ? undefined : parseString(body.title, "title");
-    if (body.regenerateTitle !== undefined && typeof body.regenerateTitle !== "boolean")
-        throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.BAD_REQUEST);
-
-    if (body.editorNoteChange !== undefined && !isEditorNoteChange(body.editorNoteChange))
-        throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.BAD_REQUEST);
+    const editorNoteChange = parseEditorNoteChange(body.editorNoteChange);
+    validateArticleUpdateFields(body.regenerateTitle);
 
     const language = parseLanguage(body.language);
     const publishingProfileId = parsePublishingProfile(body.publishingProfileId);
 
     const input: UpdateArticleInput = {
         ...(body.regenerateTitle === undefined ? {} : { regenerateTitle: body.regenerateTitle as boolean }),
-        ...(body.editorNoteChange === undefined ? {} : { editorNoteChange: body.editorNoteChange }),
+        ...(editorNoteChange === undefined ? {} : { editorNoteChange }),
         ...(title === undefined ? {} : { title }),
         ...(language === undefined ? {} : { language }),
         ...(publishingProfileId === undefined ? {} : { publishingProfileId }),
@@ -77,7 +78,24 @@ export async function updateArticleRoute(request: IncomingMessage, response: Ser
     if (Object.keys(input).length === 0)
         throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.BAD_REQUEST);
 
-    writeJson(response, HTTP_STATUS.OK, articles.updateArticle(articleId, input));
+    return input;
+}
+
+
+function validateArticleUpdateFields(regenerateTitle: unknown): void {
+    if (regenerateTitle !== undefined && typeof regenerateTitle !== "boolean")
+        throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.BAD_REQUEST);
+}
+
+
+function parseEditorNoteChange(value: unknown): UpdateArticleInput["editorNoteChange"] {
+    if (value === undefined)
+        return undefined;
+
+    if (!isEditorNoteChange(value))
+        throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.BAD_REQUEST);
+
+    return value;
 }
 
 

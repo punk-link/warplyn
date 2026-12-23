@@ -116,23 +116,47 @@ export function createAssistantTools(request: AssistantAgentRequest,
 export function getAssistantStepOptions(
     stepNumber: number, activeCapabilities?: readonly string[], hasSelection = false,
 ): { activeTools: string[]; toolChoice?: { type: "tool"; toolName: string } } {
-    const activeTools = activeCapabilities ? [...activeCapabilities, "find_capabilities", "load_skill"] : ["find_capabilities", "load_skill"];
-    if (hasSelection)
-        activeTools.push("read_selection");
-
+    const activeTools = createAssistantActiveTools(activeCapabilities, hasSelection);
     if (activeCapabilities?.includes("create_author_skill"))
         return { activeTools };
 
-    const authorSkillProposal = activeCapabilities?.[0] === EDITORIAL_CAPABILITY.INSPECT_ARTICLE &&
-        activeCapabilities[1] === EDITORIAL_CAPABILITY.GENERATE_PROPOSAL;
-
-    const requiredCapability = stepNumber === 1 && authorSkillProposal
-        ? EDITORIAL_CAPABILITY.GENERATE_PROPOSAL
-        : activeCapabilities?.find((capability) => capability !== "create_author_skill");
-
-    return (stepNumber === 0 || (stepNumber === 1 && authorSkillProposal)) && requiredCapability
+    const authorSkillProposal = isAuthorSkillProposal(activeCapabilities);
+    const requiredCapability = getRequiredAssistantCapability(stepNumber, activeCapabilities, authorSkillProposal);
+    return shouldRequireAssistantTool(stepNumber, authorSkillProposal, requiredCapability)
         ? { activeTools, toolChoice: { type: "tool", toolName: requiredCapability } }
         : { activeTools };
+}
+
+
+function createAssistantActiveTools(activeCapabilities: readonly string[] | undefined, hasSelection: boolean): string[] {
+    const tools = activeCapabilities ? [...activeCapabilities, "find_capabilities", "load_skill"] : ["find_capabilities", "load_skill"];
+    if (hasSelection)
+        tools.push("read_selection");
+
+    return tools;
+}
+
+
+function isAuthorSkillProposal(activeCapabilities: readonly string[] | undefined): boolean {
+    return activeCapabilities?.[0] === EDITORIAL_CAPABILITY.INSPECT_ARTICLE &&
+        activeCapabilities[1] === EDITORIAL_CAPABILITY.GENERATE_PROPOSAL;
+}
+
+
+function getRequiredAssistantCapability(
+    stepNumber: number,
+    activeCapabilities: readonly string[] | undefined,
+    authorSkillProposal: boolean,
+): string | undefined {
+    if (stepNumber === 1 && authorSkillProposal)
+        return EDITORIAL_CAPABILITY.GENERATE_PROPOSAL;
+
+    return activeCapabilities?.find((capability) => capability !== "create_author_skill");
+}
+
+
+function shouldRequireAssistantTool(stepNumber: number, authorSkillProposal: boolean, capability: string | undefined): capability is string {
+    return Boolean(capability && (stepNumber === 0 || (stepNumber === 1 && authorSkillProposal)));
 }
 
 

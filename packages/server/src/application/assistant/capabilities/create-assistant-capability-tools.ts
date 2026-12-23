@@ -1,6 +1,7 @@
 import type { AssistantAgentTool } from "../agent/assistant-agent-tool.js";
 import type { PreparedAssistantRequest } from "../requests/prepared-assistant-request.js";
-import type { EditorialCapabilityCatalog, EditorialCapabilityDefinition } from "./editorial-capability-catalog.js";
+import type { EditorialCapabilityCatalog } from "./editorial-capability-catalog.js";
+import type { EditorialCapabilityDefinition } from "./editorial-capability-definition.js";
 import { EDITORIAL_CAPABILITY } from "./editorial-capability-id.js";
 import { AssistantArtifactExecutor } from "./assistant-artifact-executor.js";
 import { createAssistantSelectionReader } from "./assistant-selection-reader.js";

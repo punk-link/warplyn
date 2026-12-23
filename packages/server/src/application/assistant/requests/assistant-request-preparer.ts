@@ -180,15 +180,31 @@ export class AssistantRequestPreparer {
         operation?: EditorialOperation;
         agent: PreparedAssistantRequest["execution"]["agent"]; usesCapabilityLoop: boolean;
     }> {
-        const resolvedSkillId = request.explicitSkillId;
-        if (!resolvedSkillId) {
-            const agent = this.dependencies.engines.resolveAssistant?.();
-            if (!agent)
-                return failure({ code: APPLICATION_ERROR.EDITORIAL_CONFIGURATION_MISSING });
+        return request.explicitSkillId
+            ? this.resolveExplicitSkillRouting(request, request.explicitSkillId)
+            : this.resolveDefaultRouting();
+    }
 
-            return success({ agent, usesCapabilityLoop: Boolean(agent.streamAssistant && this.dependencies.capabilities) });
-        }
 
+    private resolveDefaultRouting(): AssistantPreparationResult<{
+        agent: PreparedAssistantRequest["execution"]["agent"]; usesCapabilityLoop: boolean;
+    }> {
+        const agent = this.dependencies.engines.resolveAssistant?.();
+        if (!agent)
+            return failure({ code: APPLICATION_ERROR.EDITORIAL_CONFIGURATION_MISSING });
+
+        return success({ agent, usesCapabilityLoop: Boolean(agent.streamAssistant && this.dependencies.capabilities) });
+    }
+
+
+    private resolveExplicitSkillRouting(
+        request: ReplayedAssistantRequest,
+        resolvedSkillId: string,
+    ): AssistantPreparationResult<{
+        resolvedSkillId?: string; resolvedSkill?: AssistantSkillPackage; loadedSkills?: AssistantSkillPackage[];
+        operation?: EditorialOperation;
+        agent: PreparedAssistantRequest["execution"]["agent"]; usesCapabilityLoop: boolean;
+    }> {
         const summary = this.dependencies.skills.discover().find((skill) => skill.reference.id === resolvedSkillId);
         const resolvedSkill = summary && this.dependencies.skills.load([summary.reference])[0];
         if (!resolvedSkill)

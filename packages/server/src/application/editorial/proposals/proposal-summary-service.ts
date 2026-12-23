@@ -58,11 +58,9 @@ export class ProposalSummaryService {
             return failure(APPLICATION_ERROR.INVALID_REQUEST);
 
         const content = JSON.parse(artifact.content) as { proposalSummaries?: ProposalChangeSummary[]; proposalSummaryLocale?: string; [key: string]: unknown };
-        if (isLocalTypography(content.styleReview))
-            return success([]);
-
-        if (content.proposalSummaryLocale === input.interfaceLocale && Array.isArray(content.proposalSummaries))
-            return success(content.proposalSummaries);
+        const cachedSummaries = getCachedProposalSummaries(content, input.interfaceLocale);
+        if (cachedSummaries !== undefined)
+            return success(cachedSummaries);
 
         const generator = this.engines.resolveProposalSummaryGenerator?.();
         if (!generator)
@@ -77,6 +75,20 @@ export class ProposalSummaryService {
 
         return success(summaries);
     }
+}
+
+
+function getCachedProposalSummaries(
+    content: { proposalSummaries?: ProposalChangeSummary[]; proposalSummaryLocale?: string; [key: string]: unknown },
+    interfaceLocale: string,
+): ProposalChangeSummary[] | undefined {
+    if (isLocalTypography(content.styleReview))
+        return [];
+
+    if (content.proposalSummaryLocale === interfaceLocale && Array.isArray(content.proposalSummaries))
+        return content.proposalSummaries;
+
+    return undefined;
 }
 
 

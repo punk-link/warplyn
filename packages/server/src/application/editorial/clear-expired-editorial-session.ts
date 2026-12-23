@@ -1,5 +1,5 @@
 import type { EditorialServiceStores } from "./editorial-service-stores.js";
-import type { EditorialStreamContext } from "./prepare-editorial-stream.js";
+import type { EditorialStreamContext } from "./editorial-stream-context.js";
 import { ModelExecutionError } from "../model-execution/model-execution-error.js";
 import { MODEL_EXECUTION_ERROR } from "../model-execution/model-execution-errors.js";
 

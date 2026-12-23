@@ -4,7 +4,8 @@ import { APPLICATION_ERROR, type RestoreAssistantCheckpointResult } from "@sklad
 import { openDatabase } from "../../infrastructure/persistence/database.js";
 import { createTestPersistence } from "../../test-support/test-persistence.js";
 import { ApplicationServiceError } from "../errors/application-service-error.js";
-import { AssistantCheckpointError, AssistantEditError } from "./assistant-store.js";
+import { AssistantCheckpointError } from "./assistant-checkpoint-error.js";
+import { AssistantEditError } from "./assistant-edit-error.js";
 import { AssistantEditService } from "./assistant-edit-service.js";
 
 

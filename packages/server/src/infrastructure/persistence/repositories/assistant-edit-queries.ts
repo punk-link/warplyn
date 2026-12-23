@@ -1,6 +1,6 @@
 import { REVISION_PROVENANCE_KIND, type ArticleRevision, type AssistantEditCandidate, type AssistantRequestScope } from "@skladno/shared";
 
-import { AssistantEditError } from "../../../application/assistant/assistant-store.js";
+import { AssistantEditError } from "../../../application/assistant/assistant-edit-error.js";
 import type { SqliteDatabase } from "../database.js";
 import { getArticleRevision, insertArticleRevision } from "./article-revision-queries.js";
 import { createId, getCurrentTimestamp, type Row } from "./repository-utils.js";

@@ -1,7 +1,4 @@
-export interface ProtectedArticle {
-    protectedSpans: string[];
-    protectedText: string;
-}
+import type { ProtectedArticle } from "./protected-article.js";
 
 
 const protectedSpanPattern = /```[\s\S]*?```|`[^`\n]+`|https?:\/\/[^\s)\]}>]+|\b[A-Za-z][A-Za-z0-9]*(?:[._/:#-][A-Za-z0-9_./:#-]+)+\b/g;
