@@ -76,7 +76,8 @@ test("the release gate accepts a notes-only descendant and rejects dirty evaluat
     const evaluatedSource = commit("Evaluated behavior");
     const scenarios = classifyAssistantImpact([owner]).scenarios;
     const config = { provider: "fixture", model: "fixture", liveWorkflow: true, repeats: 1, scenarios };
-    const evidence = { evaluationReportVersion: 2, suiteMapVersion: "1.0.0", datasetVersion: "1.0.0", packageVersions: { ai: "test" },
+    const evidence = { evaluationReportVersion: 2, suiteMapVersion: "1.0.0", datasetVersion: "1.0.0", rubric: "fixture-rubric-v1",
+        packageVersions: { ai: "test" },
         source: evaluatedSource, cleanSource: true, config, fingerprint: evaluationFingerprint(cwd, config),
         samplePlan: { liveSamples: { repeatCounts: Object.fromEntries(scenarios.map((id) => [id, 1])), expectedSamples: scenarios.length } },
         createdAt: "2026-12-13T00:00:00Z", usage: { unknownCalls: 0, reservedDollars: 0 },
@@ -146,6 +147,16 @@ test("the release gate accepts a notes-only descendant and rejects dirty evaluat
     assert.equal(versionReport.readiness, "ready");
     assert.match(versionReport.suiteEvidence.required.reliability.offline, offlineVersionMetadataPattern);
 
+    const missingRubric = structuredClone(offlineEvidence);
+    delete missingRubric.rubric;
+    const missingRubricReport = reviewOffline(missingRubric);
+    assert.match(missingRubricReport.suiteEvidence.required.assistant.offline, offlineVersionMetadataPattern);
+
+    const blankRubric = structuredClone(offlineEvidence);
+    blankRubric.rubric = "  ";
+    const blankRubricReport = reviewOffline(blankRubric);
+    assert.match(blankRubricReport.suiteEvidence.required.assistant.offline, offlineVersionMetadataPattern);
+
     const staleSuiteMap = structuredClone(offlineEvidence);
     staleSuiteMap.suiteMapVersion = "0.9.0";
     const staleSuiteMapReport = reviewOffline(staleSuiteMap);
@@ -165,6 +176,12 @@ test("the release gate accepts a notes-only descendant and rejects dirty evaluat
         }],
         ["blank dataset version", (report) => {
             report.datasetVersion = "  ";
+        }],
+        ["missing rubric version", (report) => {
+            delete report.rubric;
+        }],
+        ["blank rubric version", (report) => {
+            report.rubric = "  ";
         }],
         ["empty package versions", (report) => {
             report.packageVersions = {};

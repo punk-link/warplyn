@@ -101,6 +101,7 @@ test("release evidence retains failures across repeats and rejects stale, incomp
     const sample = { id: "case", sample: 1, status: "completed", failureOrigin: "none", failureCategory: null, checks: [{ pass: true }],
         attempts: { assistantModelSteps: 1, generationAttempts: 0, instrumentedModelStages: 1 }, stageDiagnostics: [] };
     const report = { ...identity, evaluationReportVersion: 2, suiteMapVersion: evaluationSuiteMapVersion, datasetVersion: "1.0.0",
+        rubric: "fixture-rubric-v1",
         packageVersions: evaluationPackageVersions(process.cwd()), config,
         samplePlan: { liveSamples: { repeatCounts: { case: 1 }, expectedSamples: 1 } },
         usage: { unknownCalls: 0, reservedDollars: 0 }, results: [sample] };
@@ -113,6 +114,8 @@ test("release evidence retains failures across repeats and rejects stale, incomp
         ["missing suite map version", { suiteMapVersion: undefined }],
         ["missing dataset version", { datasetVersion: undefined }],
         ["blank dataset version", { datasetVersion: "  " }],
+        ["missing rubric version", { rubric: undefined }],
+        ["blank rubric version", { rubric: "  " }],
         ["missing package versions", { packageVersions: undefined }],
         ["empty package versions", { packageVersions: {} }],
         ["invalid package versions shape", { packageVersions: [] }],

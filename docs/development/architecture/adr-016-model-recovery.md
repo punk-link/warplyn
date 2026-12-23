@@ -1,6 +1,6 @@
 # ADR-016: Bounded model execution and recovery
 
-- Status: Accepted (target architecture, implementation pending)
+- Status: Accepted
 - Date: 2026-12-13
 - Scope: Warplyn server and development tooling
 

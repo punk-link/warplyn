@@ -1,6 +1,6 @@
 # ADR-014: Server AI module boundaries
 
-- Status: Accepted (target architecture, implementation pending)
+- Status: Accepted
 - Date: 2026-12-13
 - Scope: Warplyn server and development tooling
 

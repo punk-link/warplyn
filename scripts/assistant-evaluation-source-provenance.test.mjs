@@ -46,6 +46,7 @@ function repository(t) {
     write("scripts/assistant-evaluation-release.mjs", 'export const inspector = "before";');
     const source = commit("Evaluated inputs");
     const report = { evaluationReportVersion: 2, suiteMapVersion: evaluationSuiteMapVersion, datasetVersion: "1.0.0",
+        rubric: "fixture-rubric-v1",
         packageVersions: evaluationPackageVersions(cwd),
         samplePlan: { liveSamples: { repeatCounts: { read: 1 }, expectedSamples: 1 } },
         source, cleanSource: true, config, fingerprint: evaluationFingerprint(cwd, config),

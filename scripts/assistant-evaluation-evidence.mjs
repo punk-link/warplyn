@@ -23,9 +23,10 @@ export function evaluationPackageVersions(cwd) {
 }
 
 
-export function hasValidEvaluationVersionMetadata(report, requiredVersions = ["datasetVersion"]) {
+export function hasValidEvaluationVersionMetadata(report, requiredVersions = []) {
+    const versionFields = new Set(["datasetVersion", "rubric", ...requiredVersions]);
     if (!report || report.evaluationReportVersion !== 2 || report.suiteMapVersion !== evaluationSuiteMapVersion ||
-        requiredVersions.some((field) => typeof report[field] !== "string" || !report[field].trim()) ||
+        [...versionFields].some((field) => typeof report[field] !== "string" || !report[field].trim()) ||
         !report.packageVersions || typeof report.packageVersions !== "object" || Array.isArray(report.packageVersions))
         return false;
 
