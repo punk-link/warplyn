@@ -4,7 +4,7 @@
 .editorial-landing .hero {
   display: block;
   min-height: 0;
-  padding-block: 80px 24px;
+  padding-block: 40px 16px;
 }
 .editorial-landing .hero-copy {
   max-width: none;
@@ -21,10 +21,23 @@
 }
 .editorial-landing .hero-copy > .hero-category {
   grid-column: 1 / -1;
-  margin-bottom: 24px;
+  margin-bottom: 12px;
   color: var(--teal-dark);
   font-size: 22px;
   font-weight: 600;
+}
+.import-guidance {
+  max-width: 70ch;
+  margin: 32px auto 0;
+  color: var(--muted);
+  text-align: center;
+}
+@media (max-width: 600px) {
+  .workspace-evidence a img {
+    aspect-ratio: 5 / 4;
+    object-fit: cover;
+    object-position: 62% top;
+  }
 }
 .editorial-landing .hero h1 {
   color: var(--teal-dark);
@@ -79,10 +92,10 @@
   font-size: 14px;
   line-height: 1.5;
 }
-.hero-ai-note {
+.hero-details > p {
   margin: 0;
 }
-.hero-ai-note a {
+.hero-details a {
   color: var(--teal-dark);
 }
 .interface-languages {
@@ -193,7 +206,7 @@
   margin-bottom: 28px;
 }
 .workspace-evidence {
-  margin: 32px 0 48px;
+  margin: 16px 0 32px;
 }
 .workspace-evidence a {
   display: block;
@@ -277,7 +290,7 @@
 }
 @media (max-width: 800px) {
   .editorial-landing .hero {
-    padding-top: 48px;
+    padding-top: 28px;
   }
   .editorial-landing .hero-copy {
     display: block;
@@ -319,24 +332,6 @@
   width: min(calc(100% - 48px), 1080px);
   margin-inline: auto;
 }
-.audience .scenario-list {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px;
-  margin-block: 24px;
-}
-.audience .scenario-list article {
-  padding-top: 14px;
-  border-top: 2px solid var(--teal-dark);
-}
-.audience .scenario-list h3 {
-  margin: 0 0 8px;
-  font: 700 20px/1.15 var(--serif);
-}
-.audience .scenario-list p {
-  margin: 0;
-  font-size: 14px;
-}
 .provider-cost-note {
   max-width: 74ch;
   margin: 28px auto 0;
@@ -345,12 +340,10 @@
   background: var(--sage);
   text-align: left;
 }
-.personal-editor,
-.audience {
+.personal-editor {
   padding-block: 64px;
 }
-.personal-editor > p,
-.audience > p {
+.personal-editor > p {
   max-width: 74ch;
 }
 .editorial-landing .closing-cta ol {
@@ -362,12 +355,8 @@
   margin-bottom: 10px;
 }
 @media (max-width: 800px) {
-  .personal-editor,
-  .audience {
+  .personal-editor {
     padding-block: 48px;
-  }
-  .audience .scenario-list {
-    grid-template-columns: 1fr;
   }
   .workspace-evidence.section-wrap {
     width: 100%;
@@ -381,7 +370,7 @@
 .positioning-intro {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 16px;
   align-items: center;
   max-width: none;
   margin-block: 48px 0;

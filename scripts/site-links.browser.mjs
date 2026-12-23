@@ -19,7 +19,7 @@ try {
             await page.setViewportSize({ width, height: 900 });
             await page.goto(`http://site.test${path}`);
             const links = await page.locator("main a:not(.button):not(:has(img))").evaluateAll((anchors) =>
-                anchors.filter((anchor) => !anchor.closest(".faq-list, .hero-ai-note")).map((anchor) => {
+                anchors.filter((anchor) => !anchor.closest(".site-disclosure p, .hero-details p")).map((anchor) => {
                     const style = globalThis.getComputedStyle(anchor);
                     return {
                         text: anchor.textContent.trim(),
@@ -31,6 +31,34 @@ try {
                     };
                 }));
             assert.ok(links.length >= 7);
+            const proseLinks = page.locator("main .site-disclosure p a");
+            for (const link of await proseLinks.all()) {
+                const visibleUnderline = await link.evaluate((node) => {
+                    const style = globalThis.getComputedStyle(node);
+                    return style.textDecorationLine === "underline" && style.textDecorationColor === style.color;
+                });
+                assert.ok(visibleUnderline, await link.textContent());
+            }
+
+            if (path === "/") {
+                const notes = page.locator(".hero-details p a");
+                assert.deepEqual(await notes.allTextContents(), ["Understand the costs", "How to install"]);
+                const styles = await notes.evaluateAll((nodes) => nodes.map((node) => {
+                    const style = globalThis.getComputedStyle(node);
+                    return {
+                        font: style.font,
+                        color: style.color,
+                        line: style.textDecorationLine,
+                        underline: style.textDecorationColor,
+                        thickness: style.textDecorationThickness,
+                        offset: style.textUnderlineOffset,
+                    };
+                }));
+                assert.deepEqual(styles[0], styles[1]);
+                assert.equal(styles[0].line, "underline");
+                assert.equal(styles[0].underline, styles[0].color);
+            }
+
             for (const link of links) {
                 assert.deepEqual({ ...link, text: undefined }, {
                     text: undefined,

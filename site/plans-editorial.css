@@ -1,5 +1,9 @@
 .editorial-plans .plans-hero {
-  padding-block: 64px 56px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px 40px;
+  align-items: center;
+  padding-block: 40px;
   text-align: left;
 }
 .editorial-plans .plans-hero h1 {
@@ -16,8 +20,9 @@
   font-weight: inherit;
 }
 .editorial-plans .plans-hero .lede {
-  max-width: 65ch;
-  margin-inline: 0;
+  grid-column: 1 / -1;
+  max-width: 76ch;
+  margin: 0;
   font-size: 18px;
 }
 .editorial-plans .plans-details {
@@ -57,25 +62,32 @@
   letter-spacing: -0.035em;
   text-wrap: balance;
 }
-.editorial-plans .plans-usage h2 {
-  margin: 0;
-  font: 700 clamp(28px, 3vw, 36px)/1.12 var(--serif);
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
 .editorial-plans .provider-cost-card h2 {
   max-width: none;
 }
 .editorial-plans .price-tag {
-  font-size: clamp(56px, 6vw, 80px);
+  font-size: clamp(72px, 10vw, 148px);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.05em;
 }
-.editorial-plans .price-tag small {
-  color: var(--ink);
-  letter-spacing: normal;
-  font-size: 14px;
+.editorial-plans .provider-cost-card .usage-example {
+  margin-block: 24px 12px;
+  border-inline-start: 3px solid var(--teal);
+  padding-inline-start: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.provider-cost-card .site-disclosure {
+  border-bottom: 1px solid var(--line);
+}
+.provider-cost-card .site-disclosure > summary {
+  padding: 10px 12px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.provider-cost-card .site-disclosure > p {
+  padding: 0 12px 16px;
+  margin: 0;
 }
 .editorial-plans .free-card > p,
 .editorial-plans .provider-cost-card > p:not(.eyebrow),
@@ -119,34 +131,12 @@
   font-size: 14px;
   color: var(--muted);
 }
-.editorial-plans .plans-download-notes {
-  margin-top: 16px;
-  color: var(--ink);
-  font-size: 14px;
-}
-.editorial-plans .plans-download-notes small {
-  font-size: inherit;
-  margin: 0;
-  color: var(--ink);
-}
 .editorial-plans .plans-actions {
   gap: 16px 24px;
 }
 .editorial-plans .provider-cost-card .button-row {
   margin-top: 24px;
   gap: 12px 24px;
-}
-.editorial-plans .plans-usage {
-  display: grid;
-  grid-template-columns: 1fr 1.5fr;
-  gap: 48px;
-  padding-block: 32px 64px;
-  border-top: 1px solid var(--line);
-}
-.editorial-plans .plans-usage p {
-  margin: 0 0 16px;
-  color: var(--muted);
-  font-size: 16px;
 }
 .editorial-plans .plans-faq {
   display: block;
@@ -206,17 +196,17 @@
     grid-template-columns: 1fr;
     gap: 32px;
   }
+  .editorial-plans .plans-hero {
+    grid-template-columns: 1fr;
+    padding-block: 24px;
+    gap: 12px;
+  }
   .editorial-plans .plans-hero h1 {
     font-size: clamp(40px, 8vw, 64px);
     overflow-wrap: anywhere;
   }
   .editorial-plans .free-card {
     padding: 24px;
-  }
-  .editorial-plans .plans-usage {
-    grid-template-columns: 1fr;
-    gap: 20px;
-    padding-bottom: 48px;
   }
   .editorial-plans .plans-cta .section-wrap {
     text-align: center;

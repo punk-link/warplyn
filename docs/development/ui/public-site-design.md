@@ -25,22 +25,20 @@ The landing page follows this sequence:
 3. A centered explanation of the work involved in using an editor alongside general AI chat.
 4. A clearly labeled editing example showing an exchange between an Author and the Editorial Assistant.
 5. Personal guidance, with a narrow introduction beside stacked tool examples.
-6. The broader capabilities, with revision carrying the strongest emphasis.
-7. Audience fit, with a centered introduction and a compact two-column list.
-8. Workflow comparison, using rows with names beside explanations.
-9. Local ownership and AI data handling, with the headline beside its explanation.
-10. A centered model-choice section with an open row of provider names.
-11. A large closing statement and setup steps beside grouped download actions; center this composition on narrow screens.
+6. Capabilities illustrated with writing scenarios, followed by import limits and a guide link.
+7. Local storage, backup guidance and AI data handling.
+8. A centered model-choice section with provider names.
+9. A large closing statement and setup steps beside grouped download actions; center this composition on narrow screens.
 
-Vary composition by reader question, rather than giving every section a heading, paragraph, and equal-width card row. Keep the capability introduction beside its heading. Attach each personal-guidance sample to the tool it demonstrates instead of repeating the tools in a separate example band. Constrain the audience examples, import note, and links to the same measure, currently 800px; keep the introduction centered and the examples and supporting material left-aligned. Emphasize Warplyn's comparison row with the soft brand background, a dark brand heading, and ink body text while keeping the other options readable and their claims fair.
+Vary composition by reader question, rather than giving every section a heading, paragraph, and equal-width card row. Keep the capability introduction beside its heading. Attach each personal-guidance sample to the tool it demonstrates instead of repeating the tools in a separate example band. Link the workflow comparison from the explanation of switching between chat and an editor.
 
 Use space to group related content, not to give every supporting sentence its own emphasis. A colored section already supplies a boundary; do not add a redundant divider immediately before it. The problem section keeps its upper rule but has no lower rule before the tinted editing example.
 
-Plans uses the same visual language with its own composition: a bold introduction, a tinted free-offering area beside the open provider-cost explanation, a separate usage-comparison row, a centered FAQ heading, and a centered closing download section. Keep included features as a compact marked list, with bold inline labels and hanging continuation lines. Keep Download, Start writing, and AI setup together in one wrapping action group. Place one short platform/account note below the complete group; keep interface-language availability in the feature list. Use quiet sentence-case type, not an uppercase section label. The assurance belongs to the download, not in the gap between the introduction and pricing. The closing download and guide links share one action group. Preserve pricing, licensing, provider-cost distinctions, and all FAQ answers when restyling.
+Plans uses the same visual language with its own composition: a prominent $0 beside the opening headline, a tinted free-offering area beside the open provider-cost explanation, a dated example alongside provider setup and subscription questions, a centered FAQ heading, and a centered closing download section. Keep included features as a compact marked list, with bold inline labels and hanging continuation lines. Keep Download, Start writing, and AI setup together in one wrapping action group. Place one short platform/account note below the complete group; keep interface-language availability in the feature list. Use quiet sentence-case type, not an uppercase section label. The assurance belongs to the download, not in the gap between the introduction and pricing. The closing download and guide links share one action group. Preserve pricing, licensing, provider-cost distinctions, and all FAQ answers when restyling.
 
 Separate feature labels and descriptions through weight rather than turning each item into a miniature section. Retain visible list markers and compact gaps. Do not split the action group with captions or rebuild a stack of supporting notes beneath it; open-source licensing is already explained in the introduction and feature list.
 
-Keep provider and usage-pricing copy brief and benefit-led. Explain model choice, the API-key requirement, and direct provider billing without turning the page into setup instructions. Frame affordable models around everyday writing needs and keep savings conditional rather than guaranteed. Leave credentials, compatibility details, budget controls, and request-cost calculations to the linked documentation. Exact wording belongs in the locale catalogs.
+Show an illustrative cost with its rate date, model, request count and token assumptions. Link to the worked calculation and distinguish the estimate from measured usage.
 
 ### Hero and product evidence
 
@@ -138,8 +136,6 @@ The numeric motion values are the current baseline. Adjust them through visual r
 
 ## Implementation ownership
 
-The Warplyn comparison row gains its sage background and dark teal heading as it enters the viewport, using the same reversible view timeline range as the editing panels. Body text stays ink throughout. Reduced motion and unsupported browsers show the finished highlight.
-
 The editing example's Author panels shift right by 16px and the proposal left by 16px as each enters the viewport, reversing with scroll. Narrow screens use 6px. Keep all text visible; reduced motion and unsupported browsers retain static panels. This motion suggests the exchange without requiring playback.
 
 The hero's illustrative manuscript turns from -1° to 1° and lifts 8px over the first 320px of page scrolling, reversing with scroll. Use a native root scroll timeline; reduced motion and unsupported browsers retain the static composition.
@@ -150,7 +146,7 @@ The hero's illustrative manuscript turns from -1° to 1° and lifts 8px over the
 | Shared base styles and tokens | [site styles](../../../site/styles.css), [source tokens](../../../packages/web/src/design-tokens.css) copied by [asset build](../../../scripts/copy-site-assets.mjs) |
 | Landing typography, hero details, caption, and editing dialogue | [editorial styles](../../../site/landing-editorial.css) |
 | Capability hierarchy and shared diff highlights | [capability styles](../../../site/landing-capabilities.css) |
-| Personal guidance, audience fit, and workflow comparison | [supporting-section styles](../../../site/landing-sections.css) |
+| Personal guidance and supporting sections | [supporting-section styles](../../../site/landing-sections.css) |
 | Privacy, providers, and closing layout | [closing styles](../../../site/landing-closing.css) |
 | Shared decorative closing title | [wordmark styles](../../../site/closing-wordmark.css) |
 | Shared paper background and decorative overflow | [public-page surface styles](../../../site/public-page-surface.css) |

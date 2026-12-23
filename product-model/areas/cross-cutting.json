@@ -13,6 +13,7 @@
         "site/workspace-screenshot.css",
         "site/landing-editorial.css",
         "site/plans.html",
+        "site/plans-editorial.css",
         "site/landing-locales",
         "site/plans-locales",
         "site/language-menu.mjs",
@@ -23,7 +24,7 @@
         "site/user-docs/.vitepress/locales.mjs",
         "site/user-docs/.vitepress/locale-ui.json"
       ],
-      "contract": "Readers choose English, German, Spanish, French, Italian, Japanese, Korean, Polish, Brazilian Portuguese, Russian or Simplified Chinese. Landing and Plans localize static copy, accessible labels, metadata, canonicals and alternates. The landing footer uses a concise localized open-source and free tagline. Each selector preserves its page. Both name the current interface language plus ten others. Landing lists native names with FAQ disclosure styling and motion. Preserve language across pages and docs, current guide on language change, and translated sidebars and configurable controls. Previous guide routes without the /docs prefix resolve to their current canonical guide pages while localized landing-page roots remain available. The static editorial illustration needs no interaction or playback. Show original claim, request, proposal, reasoned Author decision, explicit Apply, resulting Revision and retained history. Explain provider API key setup.",
+      "contract": "Readers choose English, German, Spanish, French, Italian, Japanese, Korean, Polish, Brazilian Portuguese, Russian or Simplified Chinese. Landing and Plans localize static copy, accessible labels, metadata, canonicals and alternates. The landing footer uses a concise localized open-source and free tagline. Each selector preserves its page. Both name the current interface language plus ten others. Landing lists native names with FAQ disclosure styling and motion. Preserve language across pages and docs, current guide on language change, and translated sidebars and configurable controls. Previous guide routes without the /docs prefix resolve to their current canonical guide pages while localized landing-page roots remain available. The static editorial illustration needs no interaction or playback. Show original claim, request, proposal, reasoned Author decision, explicit Apply, resulting Revision and retained history. Explain provider API key setup. Landing links installer choices and import limits. Plans shows the free workspace price and download before the feature list, with a dated provider cost example and separate API billing guidance.",
       "persistence": "URL only. No stored visitor preference.",
       "limitations": [
         "Translation completeness checks do not replace native-language review.",
