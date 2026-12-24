@@ -129,34 +129,36 @@ for (const duplicate of [false, true]) {
                     doStream: async () => {
                         modelCalls += 1;
                         assert.equal(modelCalls, 1, "No final reply call should be needed");
-                        return {
-                            stream: new ReadableStream<LanguageModelV3StreamPart>(
-                                {
-                                    start(controller) {
-                                        for (const id of duplicate ? ["first", "second"] : ["first"])
-                                            controller.enqueue(
-                                                {
-                                                    type: "tool-call",
-                                                    toolCallId: id,
-                                                    toolName: "generate_proposal",
-                                                    input: JSON.stringify({ operation: "flow_revision" })
-                                                }
-                                            );
-
+                        const stream = new ReadableStream<LanguageModelV3StreamPart>(
+                            {
+                                start(controller) {
+                                    for (const id of duplicate ? ["first", "second"] : ["first"])
                                         controller.enqueue(
                                             {
-                                                type: "finish",
-                                                finishReason: { unified: "tool-calls", raw: undefined },
-                                                usage: {
-                                                    inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
-                                                    outputTokens: { total: 1, text: 1, reasoning: 0 },
-                                                }
+                                                type: "tool-call",
+                                                toolCallId: id,
+                                                toolName: "generate_proposal",
+                                                input: JSON.stringify({ operation: "flow_revision" })
                                             }
                                         );
-                                        controller.close();
-                                    }
+
+                                    controller.enqueue(
+                                        {
+                                            type: "finish",
+                                            finishReason: { unified: "tool-calls", raw: undefined },
+                                            usage: {
+                                                inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
+                                                outputTokens: { total: 1, text: 1, reasoning: 0 },
+                                            }
+                                        }
+                                    );
+                                    controller.close();
                                 }
-                            )
+                            }
+                        );
+
+                        return {
+                            stream: stream
                         };
                     }
                 }
@@ -235,27 +237,29 @@ test(
                             }
                         );
 
-                    return {
-                        stream: new ReadableStream<LanguageModelV3StreamPart>(
-                            {
-                                start(controller) {
-                                    controller.enqueue({ type: "text-start", id: "text" });
-                                    controller.enqueue({ type: "text-delta", id: "text", delta: "Clearer wording." });
-                                    controller.enqueue({ type: "text-end", id: "text" });
-                                    controller.enqueue(
-                                        {
-                                            type: "finish",
-                                            finishReason: { unified: "stop", raw: undefined },
-                                            usage: {
-                                                inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
-                                                outputTokens: { total: 1, text: 1, reasoning: 0 },
-                                            }
+                    const stream = new ReadableStream<LanguageModelV3StreamPart>(
+                        {
+                            start(controller) {
+                                controller.enqueue({ type: "text-start", id: "text" });
+                                controller.enqueue({ type: "text-delta", id: "text", delta: "Clearer wording." });
+                                controller.enqueue({ type: "text-end", id: "text" });
+                                controller.enqueue(
+                                    {
+                                        type: "finish",
+                                        finishReason: { unified: "stop", raw: undefined },
+                                        usage: {
+                                            inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
+                                            outputTokens: { total: 1, text: 1, reasoning: 0 },
                                         }
-                                    );
-                                    controller.close();
-                                }
+                                    }
+                                );
+                                controller.close();
                             }
-                        )
+                        }
+                    );
+
+                    return {
+                        stream: stream
                     };
                 }
             }

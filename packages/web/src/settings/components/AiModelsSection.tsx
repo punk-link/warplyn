@@ -28,11 +28,19 @@ interface AiModelsActions {
 export function AiModelsSection({ data, actions }: { data: AiModelsData; actions: AiModelsActions }) {
     const { preferences, appModel, models, settingsConnections } = data;
     const { onRefreshModels, savePreferences, saveAppModel } = actions;
-    const intl = useIntl(); const [specificModelsOpen, setSpecificModelsOpen] = useState(false); const specificModelsContent = useRef<HTMLDivElement>(null);
+    const intl = useIntl();
+    const [specificModelsOpen, setSpecificModelsOpen] = useState(false);
+    const specificModelsContent = useRef<HTMLDivElement>(null);
     const selectedProvider = (model: string) => model ? models.find((item) => item.id === model || item.model === model)?.provider ?? settingsConnections.find((connection) => connection.active !== false)?.provider : undefined;
     const toggleSpecificModels = () => {
-        const nextOpen = !specificModelsOpen; setSpecificModelsOpen(nextOpen); if (nextOpen) {
-            const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches; window.setTimeout(() => specificModelsContent.current?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" }), reducedMotion ? 0 : 220);
+        const nextOpen = !specificModelsOpen;
+        setSpecificModelsOpen(nextOpen);
+        if (nextOpen) {
+            const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            window.setTimeout(
+                () => specificModelsContent.current?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" }),
+                reducedMotion ? 0 : 220
+            );
         }
     };
     const favorites = preferences.favoriteModels ?? [];

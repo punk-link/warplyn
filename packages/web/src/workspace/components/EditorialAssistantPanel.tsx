@@ -70,7 +70,14 @@ interface EditorialAssistantData {
 }
 
 
-interface EditorialAssistantActions {
+interface AssistantCheckpointActions {
+    previewCheckpoint?: (messageId: string) => Promise<void>;
+    restoreCheckpoint?: (mode?: AssistantCheckpointDraftMode) => Promise<unknown>;
+    closeCheckpoint?: () => void;
+}
+
+
+interface EditorialAssistantActions extends AssistantCheckpointActions {
     onRequest: (authorMessage: string, skillId?: string, language?: string | readonly string[], skillOffset?: number) => Promise<void>;
     loadAuthorSkills?: () => Promise<void>;
     onCancel: () => void;
@@ -84,9 +91,6 @@ interface EditorialAssistantActions {
     openSkillFolder?: (requestId: string) => void;
     clearSelection?: () => void;
     openSettings?: () => void;
-    previewCheckpoint?: (messageId: string) => Promise<void>;
-    restoreCheckpoint?: (mode?: AssistantCheckpointDraftMode) => Promise<unknown>;
-    closeCheckpoint?: () => void;
 }
 
 

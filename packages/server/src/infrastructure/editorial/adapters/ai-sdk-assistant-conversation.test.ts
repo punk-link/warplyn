@@ -58,27 +58,29 @@ test(
 
 
 function stream(parts: LanguageModelV3StreamPart[], finish: "stop" | "tool-calls") {
-    return {
-        stream: new ReadableStream<LanguageModelV3StreamPart>(
-            {
-                start(controller) {
-                    for (const part of parts)
-                        controller.enqueue(part);
+    const stream = new ReadableStream<LanguageModelV3StreamPart>(
+        {
+            start(controller) {
+                for (const part of parts)
+                    controller.enqueue(part);
 
-                    controller.enqueue(
-                        {
-                            type: "finish",
-                            finishReason: { unified: finish, raw: undefined },
-                            usage: {
-                                inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
-                                outputTokens: { total: 1, text: 1, reasoning: 0 },
-                            }
+                controller.enqueue(
+                    {
+                        type: "finish",
+                        finishReason: { unified: finish, raw: undefined },
+                        usage: {
+                            inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
+                            outputTokens: { total: 1, text: 1, reasoning: 0 },
                         }
-                    );
-                    controller.close();
-                }
+                    }
+                );
+                controller.close();
             }
-        )
+        }
+    );
+
+    return {
+        stream: stream
     };
 }
 

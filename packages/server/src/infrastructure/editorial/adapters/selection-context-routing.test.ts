@@ -12,17 +12,19 @@ const selectionContextPolicy = new AssistantInstructionSource().render("assistan
 
 
 function modelStream(parts: LanguageModelV3StreamPart[]) {
-    return {
-        stream: new ReadableStream<LanguageModelV3StreamPart>(
-            {
-                start(controller) {
-                    for (const part of parts)
-                        controller.enqueue(part);
+    const stream = new ReadableStream<LanguageModelV3StreamPart>(
+        {
+            start(controller) {
+                for (const part of parts)
+                    controller.enqueue(part);
 
-                    controller.close();
-                }
+                controller.close();
             }
-        )
+        }
+    );
+
+    return {
+        stream: stream
     };
 }
 

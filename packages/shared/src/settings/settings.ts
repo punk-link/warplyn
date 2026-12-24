@@ -228,13 +228,17 @@ export interface DirectorySelectionClient {
 }
 
 
-export interface ApplicationSettingsClient {
-    getApplicationSettings(): Promise<ApplicationSettingsSnapshot>;
-    updateGeneralSettings(input: GeneralSettings): Promise<GeneralSettings>;
+interface ApplicationBackupClient {
     updateBackupPolicy(input: BackupPolicy): Promise<BackupPolicy>;
     /** Available only in the web client, where the browser writes to the author-selected folder. */
     createBackup?(): Promise<Blob>;
     restoreBackup?(backup: Blob): Promise<void>;
+}
+
+
+export interface ApplicationSettingsClient extends ApplicationBackupClient {
+    getApplicationSettings(): Promise<ApplicationSettingsSnapshot>;
+    updateGeneralSettings(input: GeneralSettings): Promise<GeneralSettings>;
     updateKeyBindingOverrides(input: KeyBindingOverrides): Promise<KeyBindingOverrides>;
     addAiConnection(input: { provider: AiProvider; label: string; environmentVariableName: string }): Promise<AiConnection>;
     updateAiConnection(connectionId: string, input: { label: string; environmentVariableName: string }): Promise<AiConnection>;

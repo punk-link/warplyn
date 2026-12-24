@@ -6,17 +6,15 @@ import { openDatabase } from "../../infrastructure/persistence/index.js";
 import { createTestPersistence } from "../test-persistence.js";
 import { EvaluationEngine } from "./evaluation-engine.js";
 import { gradeEvaluation } from "./evaluation-assertions.js";
-import {
-    captureProtectedStateSnapshot, getPersistedArtifactCount, hasProtectedStatePreserved,
-} from "./evaluation-state-snapshot.js";
+import { captureProtectedStateSnapshot, getPersistedArtifactCount, hasProtectedStatePreserved } from "./evaluation-state-snapshot.js";
 import { createForbiddenArticleReadTool, createScenarioArticle, createScenarioRuntime } from "./create-evaluation-scenario-runtime.js";
 import type { EvaluationExecution } from "./evaluation-execution.js";
 import type { EvaluationScenario } from "./evaluation-scenario.js";
 import type { EvaluationResult } from "./evaluation-result.js";
-import type { ProtectedStateSnapshot } from "./protected-state-snapshot.js";
 import type { ScenarioRuntime } from "./scenario-runtime.js";
 import type { AssistantAgentTool } from "../../application/assistant/agent/assistant-agent-tool.js";
 import { allowlistedStageDiagnostics } from "./evaluation-diagnostics.js";
+import { ScenarioBaseline } from "./scenario-baseline.js";
 
 
 interface ScenarioFixture {
@@ -35,13 +33,6 @@ interface ScenarioFixture {
     duplicateArtifactWritten: boolean;
     protectedArtifactId?: string;
     protectedCitationId?: string;
-}
-
-
-interface ScenarioBaseline {
-    articleState: string;
-    protectedState: ProtectedStateSnapshot;
-    artifacts: number;
 }
 
 

@@ -1,25 +1,27 @@
-import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { release } from "node:os";
 import { isTelemetryEvent, telemetrySchemaVersion, type TelemetryEvent } from "@skladno/shared";
 import { createTelemetryQueueStore } from "./telemetry-queue-store.js";
+import { parseTelemetryDeliveryConfiguration } from "./telemetry-delivery-configuration.js";
+export { readTelemetryDelivery } from "./telemetry-delivery-configuration.js";
 
-const allowedIngestionHosts = new Set(["us.i.posthog.com"]);
 const queueLimit = 100;
+
 const eventRateLimit = 100;
+
 const eventRateWindowMs = 60_000;
+
 const eventExpiryMs = 5 * 60_000;
+
 const flushDelayMs = 5_000;
+
 const retryDelayMs = 5_000;
+
 const maxRetryDelayMs = 30_000;
+
 const requestTimeoutMs = 3_000;
+
 const maxRetries = 1;
-
-
-interface DeliveryConfiguration {
-    endpoint: URL;
-    projectKey: string;
-}
 
 
 interface OutboundEvent {
@@ -79,42 +81,6 @@ interface TelemetryDeliveryEnvironment {
     readonly clearScheduledTimeout?: (timeout: ReturnType<typeof setTimeout>) => void;
     readonly now?: () => number;
     readonly requestTimeout?: number;
-}
-
-
-function parseTelemetryDeliveryConfiguration(value: { endpoint?: string; projectKey?: string }): DeliveryConfiguration | undefined {
-    if (!value.endpoint || !value.projectKey)
-        return undefined;
-
-    try {
-        const endpoint = new URL(value.endpoint);
-        if (endpoint.protocol !== "https:" || !allowedIngestionHosts.has(endpoint.hostname) || endpoint.pathname !== "/batch")
-            return undefined;
-
-        return { endpoint, projectKey: value.projectKey };
-    } catch {
-        return undefined;
-    }
-}
-
-
-export function readTelemetryDelivery(path: string): { endpoint?: string; projectKey?: string } | undefined {
-    try {
-        const value: unknown = JSON.parse(readFileSync(path, "utf8"));
-        if (!value || typeof value !== "object" || Array.isArray(value))
-            return undefined;
-
-        const record = value as Record<string, unknown>;
-        if (Object.keys(record).some((key) => key !== "endpoint" && key !== "projectKey"))
-            return undefined;
-
-        return {
-            ...(typeof record.endpoint === "string" ? { endpoint: record.endpoint } : {}),
-            ...(typeof record.projectKey === "string" ? { projectKey: record.projectKey } : {}),
-        };
-    } catch {
-        return undefined;
-    }
 }
 
 

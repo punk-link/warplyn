@@ -1,9 +1,10 @@
+import { useEditorHistoryAvailability } from "./use-editor-history-availability.js";
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useIntl } from "react-intl";
 import {
-    $getRoot, $getSelection, $setSelection, CAN_REDO_COMMAND, CAN_UNDO_COMMAND, PASTE_COMMAND,
-    COMMAND_PRIORITY_LOW, REDO_COMMAND, UNDO_COMMAND, type BaseSelection, type LexicalEditor
+    $getRoot, $getSelection, $setSelection, PASTE_COMMAND,
+    REDO_COMMAND, UNDO_COMMAND, type BaseSelection, type LexicalEditor
 } from "lexical";
 import { EditorSkillContext } from "./editor-skill-context.js";
 import { getSkillPresentation } from "../../i18n/skill-presentation.js";
@@ -50,33 +51,7 @@ export function ArticleEditorContextMenu({ editor, openLink }: { editor: Lexical
     };
 
     useNativeEditorMenu(editor, intl, catalog?.skills ?? [], catalog?.prepare, restore);
-    useEffect(
-        () => {
-            const undo = editor.registerCommand(
-                CAN_UNDO_COMMAND,
-                (value) => {
-                    setCanUndo(value);
-                    return false;
-                },
-                COMMAND_PRIORITY_LOW
-            );
-
-            const redo = editor.registerCommand(
-                CAN_REDO_COMMAND,
-                (value) => {
-                    setCanRedo(value);
-                    return false;
-                },
-                COMMAND_PRIORITY_LOW
-            );
-
-            return () => {
-                undo();
-                redo();
-            };
-        },
-        [editor]
-    );
+    useEditorHistoryAvailability(editor, setCanUndo, setCanRedo);
 
     useEffect(
         () => {

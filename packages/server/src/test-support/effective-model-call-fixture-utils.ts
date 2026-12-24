@@ -28,33 +28,37 @@ export function generated(text: string): LanguageModelV3GenerateResult {
 
 
 export function textStream(text: string): LanguageModelV3StreamResult {
+    const stream = new ReadableStream<LanguageModelV3StreamPart>(
+        {
+            start(controller) {
+                controller.enqueue({ type: "text-start", id: "synthetic-text" });
+                controller.enqueue({ type: "text-delta", id: "synthetic-text", delta: text });
+                controller.enqueue({ type: "text-end", id: "synthetic-text" });
+                controller.enqueue({ type: "finish", finishReason: { unified: "stop", raw: undefined }, usage });
+                controller.close();
+            },
+        }
+    );
+
     return {
-        stream: new ReadableStream<LanguageModelV3StreamPart>(
-            {
-                start(controller) {
-                    controller.enqueue({ type: "text-start", id: "synthetic-text" });
-                    controller.enqueue({ type: "text-delta", id: "synthetic-text", delta: text });
-                    controller.enqueue({ type: "text-end", id: "synthetic-text" });
-                    controller.enqueue({ type: "finish", finishReason: { unified: "stop", raw: undefined }, usage });
-                    controller.close();
-                },
-            }
-        )
+        stream: stream
     };
 }
 
 
 export function toolCallStream(id: string, toolName: string, input: Record<string, string>): LanguageModelV3StreamResult {
+    const stream = new ReadableStream<LanguageModelV3StreamPart>(
+        {
+            start(controller) {
+                controller.enqueue({ type: "tool-call", toolCallId: id, toolName, input: JSON.stringify(input) });
+                controller.enqueue({ type: "finish", finishReason: { unified: "tool-calls", raw: undefined }, usage });
+                controller.close();
+            },
+        }
+    );
+
     return {
-        stream: new ReadableStream<LanguageModelV3StreamPart>(
-            {
-                start(controller) {
-                    controller.enqueue({ type: "tool-call", toolCallId: id, toolName, input: JSON.stringify(input) });
-                    controller.enqueue({ type: "finish", finishReason: { unified: "tool-calls", raw: undefined }, usage });
-                    controller.close();
-                },
-            }
-        )
+        stream: stream
     };
 }
 

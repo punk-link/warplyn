@@ -69,7 +69,8 @@ function ProviderMark({ provider, className, viaProvider }: { provider: AiProvid
         case AI_PROVIDER.DEEPSEEK:
             return <DeepSeekIcon {...props} />;
         default:
-        { const _exhaustive: never = provider; return _exhaustive; }
+        { const _exhaustive: never = provider;
+            return _exhaustive; }
     }
 }
 
@@ -114,12 +115,25 @@ interface ModelSelectProps { value: string; models: AvailableAiModel[]; favorite
 
 function ModelSelect({ value, models, favorites, placeholder, allowEmpty = false, disabled, label, "aria-describedby": describedBy, onChange, onFavoritesChange }: ModelSelectProps) {
     const intl = useIntl();
-    const [query, setQuery] = useState(""); const [vendor, setVendor] = useState<ModelVendor | "favorites">(AI_PROVIDER.OPENAI); const [open, setOpen] = useState(false); const [opensUpward, setOpensUpward] = useState(false);
-    const select = useRef<HTMLDetailsElement>(null); const search = useRef<HTMLInputElement>(null); const selectedModel = models.find((model) => model.id === value || model.model === value); const selectedLabel = getSelectedModelLabel(selectedModel, placeholder);
-    const vendorTabs: ModelVendor[] = [AI_PROVIDER.OPENAI, AI_PROVIDER.ANTHROPIC, AI_PROVIDER.GOOGLE, AI_PROVIDER.XAI, AI_PROVIDER.DEEPSEEK, "other"]; const availableVendors = vendorTabs.filter((item) => models.some((model) => getModelVendor(model.provider) === item)); const sourceVendor = selectedModel ? getModelVendor(selectedModel.provider) : availableVendors[0] ?? AI_PROVIDER.OPENAI; const tabs: (ModelVendor | "favorites")[] = ["favorites", ...availableVendors]; const normalizedQuery = query.toLocaleLowerCase();
+    const [query, setQuery] = useState("");
+    const [vendor, setVendor] = useState<ModelVendor | "favorites">(AI_PROVIDER.OPENAI);
+    const [open, setOpen] = useState(false);
+    const [opensUpward, setOpensUpward] = useState(false);
+    const select = useRef<HTMLDetailsElement>(null);
+    const search = useRef<HTMLInputElement>(null);
+    const selectedModel = models.find((model) => model.id === value || model.model === value);
+    const selectedLabel = getSelectedModelLabel(selectedModel, placeholder);
+    const vendorTabs: ModelVendor[] = [AI_PROVIDER.OPENAI, AI_PROVIDER.ANTHROPIC, AI_PROVIDER.GOOGLE, AI_PROVIDER.XAI, AI_PROVIDER.DEEPSEEK, "other"];
+    const availableVendors = vendorTabs.filter((item) => models.some((model) => getModelVendor(model.provider) === item));
+    const sourceVendor = selectedModel ? getModelVendor(selectedModel.provider) : availableVendors[0] ?? AI_PROVIDER.OPENAI;
+    const tabs: (ModelVendor | "favorites")[] = ["favorites", ...availableVendors];
+    const normalizedQuery = query.toLocaleLowerCase();
     const visibleModels = models.filter(
         (model) => {
-            const matchesVendor = vendor === "favorites" ? favorites.includes(model.id) || favorites.includes(model.model) : getModelVendor(model.provider) === vendor; return getModelLabel(model.model).toLocaleLowerCase().includes(normalizedQuery) && (normalizedQuery.length > 0 || (vendor === AI_PROVIDER.OPENAI && !selectedModel) || matchesVendor);
+            const matchesVendor = vendor === "favorites"
+                ? favorites.includes(model.id) || favorites.includes(model.model) : getModelVendor(model.provider) === vendor;
+            const matchesQuery = getModelLabel(model.model).toLocaleLowerCase().includes(normalizedQuery);
+            return matchesQuery && (normalizedQuery.length > 0 || (vendor === AI_PROVIDER.OPENAI && !selectedModel) || matchesVendor);
         }
     );
     const getVendorLabel = (item: ModelVendor | "favorites") => intl.formatMessage({ id: item === "favorites" ? "settings.favoriteModels" : item === "other" ? "settings.modelVendor.other" : providerMessages[item] });
@@ -127,9 +141,12 @@ function ModelSelect({ value, models, favorites, placeholder, allowEmpty = false
     useEffect(
         () => {
             const closeOnOutsideMouseDown = (event: MouseEvent) => {
-                const popup = select.current; if (popup?.open && !event.composedPath().includes(popup))
+                const popup = select.current;
+                if (popup?.open && !event.composedPath().includes(popup))
                     setOpen(false);
-            }; document.addEventListener("mousedown", closeOnOutsideMouseDown); return () => document.removeEventListener("mousedown", closeOnOutsideMouseDown);
+            };
+            document.addEventListener("mousedown", closeOnOutsideMouseDown);
+            return () => document.removeEventListener("mousedown", closeOnOutsideMouseDown);
         },
         []
     );
@@ -160,7 +177,8 @@ function ModelSelect({ value, models, favorites, placeholder, allowEmpty = false
         className="group relative"
         onKeyDown={(event) => {
             if (event.key === "Escape") {
-                close(); select.current?.querySelector("summary")?.focus();
+                close();
+                select.current?.querySelector("summary")?.focus();
             }
         }}>
         <summary
@@ -197,7 +215,8 @@ function ModelSelect({ value, models, favorites, placeholder, allowEmpty = false
                             "border border-transparent p-1 text-brand ") +
                             "transition-colors hover:bg-brand-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-brand")}
                         onClick={() => {
-                            setQuery(""); search.current?.focus();
+                            setQuery("");
+                            search.current?.focus();
                         }}><CloseIcon className="size-4" />
                     </button>
                 )}
@@ -244,7 +263,8 @@ function ModelSelect({ value, models, favorites, placeholder, allowEmpty = false
                                 "hover:bg-brand-soft hover:text-brand focus:outline-none ") +
                                 "focus-visible:ring-2 focus-visible:ring-brand")}
                             onClick={() => {
-                                onChange(""); close();
+                                onChange("");
+                                close();
                             }}>{placeholder}
                         </button>
                     )}
@@ -259,7 +279,8 @@ function ModelSelect({ value, models, favorites, placeholder, allowEmpty = false
                                     "hover:bg-brand-soft focus:outline-none ") +
                                     "focus-visible:ring-2 focus-visible:ring-brand")}
                                     onClick={() => {
-                                        onChange(model.id); close();
+                                        onChange(model.id);
+                                        close();
                                     }}>
                                     <ProviderIcon provider={getModelProvider(model.model, model.provider)} viaProvider={model.provider} />
                                     <span className="truncate">{getModelLabel(model.model)}</span>

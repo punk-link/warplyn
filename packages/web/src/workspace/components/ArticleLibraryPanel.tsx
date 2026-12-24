@@ -10,21 +10,7 @@ import { ArticleLibraryRowLabel } from "./ArticleLibraryRowLabel.js";
 import { ArticleLibraryRowMenu } from "./ArticleLibraryRowMenu.js";
 import type { ArticleFilesState } from "../state/article-files-state.js";
 import { combineArticleAttention, hasDismissibleArticleAttention, type ArticleAttention } from "../state/article-attention.js";
-
-
-function groupArticleChildren(articles: readonly ArticleSummary[]): Map<string, ArticleSummary[]> {
-    const children = new Map<string, ArticleSummary[]>();
-    for (const article of articles) {
-        if (!article.sourceArticleId)
-            continue;
-
-        const siblings = children.get(article.sourceArticleId) ?? [];
-        siblings.push(article);
-        children.set(article.sourceArticleId, siblings);
-    }
-
-    return children;
-}
+import { groupArticleChildren } from "./group-article-children.js";
 
 
 interface ArticleLibraryData {

@@ -25,9 +25,10 @@ import { createDesktopUpdateCoordinator, desktopUpdatesEvent, registerDesktopUpd
 import { createAppImageUpdater, getInstalledAppImage } from "./updates/appimage-updater.js";
 import { restartAppImage } from "./updates/restart-appimage.js";
 import { createDesktopUpdateFetch } from "./updates/create-desktop-update-fetch.js";
+import { rendererUrl, loadRenderer } from "./load-renderer.js";
+import { handleStartupFailure } from "./handle-startup-failure.js";
+import { registerChildProcessTelemetry } from "./telemetry/register-child-process-telemetry.js";
 
-
-const rendererUrl = "http://127.0.0.1:5173";
 const hiddenTestWindow = process.env.WARPLYN_ELECTRON_TEST_HIDDEN === "true";
 let mainWindow: BrowserWindow | undefined;
 let backups: ReturnType<typeof createDesktopBackupScheduler> | undefined;
@@ -36,39 +37,6 @@ let closing = false;
 const nativeMessages: ElectronMessages = { ...getElectronMessagesFor(defaultInterfaceLocale) };
 let updates: ReturnType<typeof createDesktopUpdateCoordinator> | undefined;
 let telemetry: ReturnType<typeof createTelemetryOwner> | undefined;
-
-
-async function loadRenderer(window: BrowserWindow): Promise<void> {
-    await window.webContents.session.clearCache();
-
-    if (app.isPackaged) {
-        await window.loadFile(join(process.resourcesPath, "dist", "index.html"));
-
-        return;
-    }
-
-    const maxFetchAttempts = 40;
-    for (let attempt = 0; attempt < maxFetchAttempts; attempt += 1) {
-        if (await isRendererDevelopmentServerReady()) {
-            await window.loadURL(rendererUrl);
-
-            return;
-        }
-
-        await new Promise((resolve) => setTimeout(resolve, 250));
-    }
-
-    throw new Error(`Could not load the Warplyn renderer at ${rendererUrl}.`);
-}
-
-
-async function isRendererDevelopmentServerReady(): Promise<boolean> {
-    try {
-        return (await fetch(rendererUrl)).ok;
-    } catch {
-        return false;
-    }
-}
 
 
 function focusMainWindow(): void {
@@ -217,6 +185,7 @@ async function createMainWindow(): Promise<void> {
 
 
 app.setName("Warplyn");
+
 if (!app.commandLine.hasSwitch("user-data-dir"))
     app.setPath("userData", join(app.getPath("appData"), "Warplyn"));
 
@@ -353,14 +322,7 @@ if (supportsNativeUpdates() && squirrelStartup) {
                     { notify: (state) => mainWindow?.webContents.send(desktopUpdatesEvent, state) },
                 );
 
-            app.on(
-                "child-process-gone",
-                (_event, details) => {
-                    const failure = createApplicationFailureEvent("child_process", details.reason);
-                    if (failure)
-                        telemetry?.capture(failure);
-                }
-            );
+            registerChildProcessTelemetry(telemetry);
             if (updates)
                 registerDesktopUpdatesAdapter({ ipcMain, coordinator: updates });
 
@@ -382,20 +344,6 @@ if (supportsNativeUpdates() && squirrelStartup) {
             updates?.schedule();
         }
     ).catch(
-        async (error: unknown) => {
-            telemetry?.capture({ kind: "app_failure", source: "startup", failure: error instanceof PendingRestoreError ? "persistence" : "unknown" });
-            if (!app.isPackaged)
-                console.error("Warplyn startup failed.", error);
-
-            const message = error instanceof PendingRestoreError
-                ? nativeMessages["electron.restoreFailed.message"]
-                : nativeMessages["electron.startFailed.message"];
-            const title = error instanceof PendingRestoreError
-                ? nativeMessages["electron.restoreFailed.title"]
-                : nativeMessages["electron.startFailed.title"];
-            dialog.showErrorBox(title, message);
-            await closeApplication?.();
-            app.quit();
-        }
+        (error: unknown) => handleStartupFailure(error, nativeMessages, telemetry, closeApplication)
     );
 }

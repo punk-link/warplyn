@@ -11,7 +11,15 @@ import type {
 } from "@skladno/shared";
 
 
-export interface AiSettingsSectionProps {
+interface AiModelSettingsActions {
+    onRefreshModels: () => void;
+    savePreferences: (next: ModelPreferences) => Promise<void>;
+    saveAppModel: (next: AppModelPreference | null) => Promise<void>;
+    saveModelExecutionPolicy: (next: ModelExecutionPolicySettings) => Promise<void>;
+}
+
+
+export interface AiSettingsSectionProps extends AiModelSettingsActions {
     settings: ApplicationSettingsSnapshot;
     general: GeneralSettings;
     saveGeneral: (next: GeneralSettings) => Promise<void>;
@@ -36,8 +44,4 @@ export interface AiSettingsSectionProps {
     onRequestConnectionRename?: (connection: AiConnection) => void;
     canRenameManagedConnection: boolean;
     onRequestConnectionRemoval: (connection: AiConnection) => void;
-    onRefreshModels: () => void;
-    savePreferences: (next: ModelPreferences) => Promise<void>;
-    saveAppModel: (next: AppModelPreference | null) => Promise<void>;
-    saveModelExecutionPolicy: (next: ModelExecutionPolicySettings) => Promise<void>;
 }

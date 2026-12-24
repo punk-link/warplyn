@@ -5,13 +5,3 @@ import { en } from "./locales/en/index.js";
 export const messages = en;
 
 export type MessageId = keyof typeof messages;
-
-
-declare global {
-
-    namespace FormatjsIntl {
-        interface Message {
-            ids: MessageId;
-        }
-    }
-}
