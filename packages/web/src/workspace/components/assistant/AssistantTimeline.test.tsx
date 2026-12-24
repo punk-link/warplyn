@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { IntlProvider } from "react-intl";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { defaultGeneralSettings, type AssistantCapabilityActivity, type AssistantMessage, type AssistantSkillSummary, type FactCheckClaimPreview, type GeneralSettings } from "@skladno/shared";
 import { messages } from "../../../i18n/messages.js";
 import { getMessage } from "../../../i18n/test-message.js";
@@ -509,48 +509,38 @@ describe(
         it(
             "scrolls to persisted messages loaded after the timeline mounts",
             () => {
-                const frames: FrameRequestCallback[] = [];
-                const requestFrame = vi.spyOn(window, "requestAnimationFrame").mockImplementation(
-                    (callback) => {
-                        frames.push(callback);
-                        return frames.length;
-                    }
-                );
+                const { frames } = captureAnimationFrames();
                 let scrollHeight = 100;
                 const persistedMessage = { id: "persisted", articleId: "article", role: "assistant" as const, kind: "response" as const, status: "completed" as const, content: "Persisted response.", createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" };
-                try {
-                    const view = render(
-                        <IntlProvider locale="en" messages={messages}><AssistantTimeline
-                            state="idle"
-                            message=""
-                            collapsed={false}
-                            generalSettings={defaultGeneralSettings}
-                            elapsedDuration="1 second" />
-                        </IntlProvider>
-                    );
-                    const timeline = view.container.querySelector<HTMLElement>("[aria-live='polite']")!;
-                    Object.defineProperty(timeline, "scrollHeight", { configurable: true, get: () => scrollHeight });
+                const view = render(
+                    <IntlProvider locale="en" messages={messages}><AssistantTimeline
+                        state="idle"
+                        message=""
+                        collapsed={false}
+                        generalSettings={defaultGeneralSettings}
+                        elapsedDuration="1 second" />
+                    </IntlProvider>
+                );
+                const timeline = view.container.querySelector<HTMLElement>("[aria-live='polite']")!;
+                Object.defineProperty(timeline, "scrollHeight", { configurable: true, get: () => scrollHeight });
 
-                    view.rerender(
-                        <IntlProvider locale="en" messages={messages}><AssistantTimeline
-                            state="idle"
-                            message=""
-                            collapsed={false}
-                            assistantMessages={[persistedMessage]}
-                            generalSettings={defaultGeneralSettings}
-                            elapsedDuration="1 second" />
-                        </IntlProvider>
-                    );
+                view.rerender(
+                    <IntlProvider locale="en" messages={messages}><AssistantTimeline
+                        state="idle"
+                        message=""
+                        collapsed={false}
+                        assistantMessages={[persistedMessage]}
+                        generalSettings={defaultGeneralSettings}
+                        elapsedDuration="1 second" />
+                    </IntlProvider>
+                );
 
-                    scrollHeight = 500;
-                    expect(frames).toHaveLength(1);
-                    frames[0]?.(0);
-                    expect(frames).toHaveLength(2);
-                    frames[1]?.(0);
-                    expect(timeline.scrollTop).toBe(500);
-                } finally {
-                    requestFrame.mockRestore();
-                }
+                scrollHeight = 500;
+                expect(frames).toHaveLength(1);
+                frames[0]?.(0);
+                expect(frames).toHaveLength(2);
+                frames[1]?.(0);
+                expect(timeline.scrollTop).toBe(500);
             }
         );
 
@@ -558,62 +548,50 @@ describe(
         it(
             "scrolls to the rendered completion when focus is outside the Assistant",
             () => {
-                const frames: FrameRequestCallback[] = [];
-                const requestFrame = vi.spyOn(window, "requestAnimationFrame").mockImplementation(
-                    (callback) => {
-                        frames.push(callback);
-                        return frames.length;
-                    }
-                );
-                const cancelFrame = vi.spyOn(window, "cancelAnimationFrame");
+                const { frames, cancelFrame } = captureAnimationFrames();
                 let scrollHeight = 100;
                 const message = { id: "response", articleId: "article", role: "assistant" as const, kind: "response" as const, status: "completed" as const, content: "Completed response.", createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" };
 
-                try {
-                    const view = render(
-                        <IntlProvider locale="en" messages={messages}><AssistantTimeline
-                            state="streaming"
-                            message=""
-                            collapsed={false}
-                            assistantMessages={[]}
-                            generalSettings={defaultGeneralSettings}
-                            elapsedDuration="1 second" />
-                        </IntlProvider>
-                    );
-                    const timeline = view.container.querySelector<HTMLElement>("[aria-live='polite']")!;
-                    Object.defineProperty(timeline, "scrollHeight", { configurable: true, get: () => scrollHeight });
-                    view.rerender(
-                        <IntlProvider locale="en" messages={messages}><AssistantTimeline
-                            state="idle"
-                            message=""
-                            collapsed={false}
-                            assistantMessages={[message]}
-                            generalSettings={defaultGeneralSettings}
-                            elapsedDuration="1 second" />
-                        </IntlProvider>
-                    );
+                const view = render(
+                    <IntlProvider locale="en" messages={messages}><AssistantTimeline
+                        state="streaming"
+                        message=""
+                        collapsed={false}
+                        assistantMessages={[]}
+                        generalSettings={defaultGeneralSettings}
+                        elapsedDuration="1 second" />
+                    </IntlProvider>
+                );
+                const timeline = view.container.querySelector<HTMLElement>("[aria-live='polite']")!;
+                Object.defineProperty(timeline, "scrollHeight", { configurable: true, get: () => scrollHeight });
+                view.rerender(
+                    <IntlProvider locale="en" messages={messages}><AssistantTimeline
+                        state="idle"
+                        message=""
+                        collapsed={false}
+                        assistantMessages={[message]}
+                        generalSettings={defaultGeneralSettings}
+                        elapsedDuration="1 second" />
+                    </IntlProvider>
+                );
 
-                    expect(frames).toHaveLength(1);
-                    view.rerender(
-                        <IntlProvider locale="en" messages={messages}><AssistantTimeline
-                            state="idle"
-                            message=""
-                            collapsed={false}
-                            assistantMessages={[message]}
-                            generalSettings={defaultGeneralSettings}
-                            elapsedDuration="1 second" />
-                        </IntlProvider>
-                    );
-                    expect(cancelFrame).not.toHaveBeenCalled();
-                    frames[0]?.(0);
-                    expect(frames).toHaveLength(2);
-                    scrollHeight = 500;
-                    frames[1]?.(0);
-                    expect(timeline.scrollTop).toBe(500);
-                } finally {
-                    requestFrame.mockRestore();
-                    cancelFrame.mockRestore();
-                }
+                expect(frames).toHaveLength(1);
+                view.rerender(
+                    <IntlProvider locale="en" messages={messages}><AssistantTimeline
+                        state="idle"
+                        message=""
+                        collapsed={false}
+                        assistantMessages={[message]}
+                        generalSettings={defaultGeneralSettings}
+                        elapsedDuration="1 second" />
+                    </IntlProvider>
+                );
+                expect(cancelFrame).not.toHaveBeenCalled();
+                frames[0]?.(0);
+                expect(frames).toHaveLength(2);
+                scrollHeight = 500;
+                frames[1]?.(0);
+                expect(timeline.scrollTop).toBe(500);
             }
         );
 
@@ -642,3 +620,23 @@ describe(
         );
     }
 );
+
+
+function captureAnimationFrames() {
+    const frames: FrameRequestCallback[] = [];
+    const requestFrame = vi.spyOn(window, "requestAnimationFrame").mockImplementation(
+        (callback) => {
+            frames.push(callback);
+            return frames.length;
+        }
+    );
+    const cancelFrame = vi.spyOn(window, "cancelAnimationFrame");
+    onTestFinished(
+        () => {
+            requestFrame.mockRestore();
+            cancelFrame.mockRestore();
+        }
+    );
+
+    return { frames, cancelFrame };
+}
