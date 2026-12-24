@@ -15,7 +15,7 @@ import { loadProposalDecisions, saveProposalDecisions } from "./proposal-decisio
 import { findLatestRestorableProposal } from "./latest-restorable-proposal.js";
 import { acceptanceProvenance, acceptedProposalContent } from "./accepted-proposal-content.js";
 import { ProposalDecision, ProposalSetters, ProposalActionsInput } from "./proposal-actions-input.js";
-export { ProposalDecision } from "./proposal-actions-input.js";
+export type { ProposalDecision } from "./proposal-actions-input.js";
 
 
 function correctionSelection(revisionId: string, occurrenceIds?: string[]) {

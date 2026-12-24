@@ -9,7 +9,7 @@ import { getProviderLanguageName } from "./editorial-language.js";
 import { fingerprintArticleContent, requestedTranslationLanguages, type AssistantSelectionScope } from "./assistant-selection.js";
 import { runTranslationBatch } from "./translation-request-batch.js";
 import { Setter, AssistantRequestStore } from "./assistant-request-store.js";
-export { ProposalState, AssistantRequestStore, useAssistantRequestStore } from "./assistant-request-store.js";
+export { type ProposalState, type AssistantRequestStore, useAssistantRequestStore } from "./assistant-request-store.js";
 
 
 function isAiConnectionUnavailable(error: unknown): boolean {
