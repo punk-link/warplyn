@@ -642,27 +642,29 @@ function updateCapturedMessageText(
 
 
 function createEvaluationTextStream(value: string) {
+    const stream = new ReadableStream(
+        {
+            start(controller) {
+                controller.enqueue({ type: "text-start" as const, id: "evaluation-assistant" });
+                controller.enqueue({ type: "text-delta" as const, id: "evaluation-assistant", delta: value });
+                controller.enqueue({ type: "text-end" as const, id: "evaluation-assistant" });
+                controller.enqueue(
+                    {
+                        type: "finish" as const,
+                        finishReason: { unified: "stop" as const, raw: undefined },
+                        usage: {
+                            inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
+                            outputTokens: { total: 1, text: 1, reasoning: 0 },
+                        },
+                    }
+                );
+                controller.close();
+            },
+        }
+    );
+
     return {
-        stream: new ReadableStream(
-            {
-                start(controller) {
-                    controller.enqueue({ type: "text-start" as const, id: "evaluation-assistant" });
-                    controller.enqueue({ type: "text-delta" as const, id: "evaluation-assistant", delta: value });
-                    controller.enqueue({ type: "text-end" as const, id: "evaluation-assistant" });
-                    controller.enqueue(
-                        {
-                            type: "finish" as const,
-                            finishReason: { unified: "stop" as const, raw: undefined },
-                            usage: {
-                                inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
-                                outputTokens: { total: 1, text: 1, reasoning: 0 },
-                            },
-                        }
-                    );
-                    controller.close();
-                },
-            }
-        ),
+        stream: stream,
     };
 }
 

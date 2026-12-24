@@ -1,0 +1,46 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { type ArticleWorkspaceState } from "./article-workspace-state.js";
+import { getAssistantSelectionScope, type AssistantSelectionScope } from "./assistant-messages-state.js";
+import type { AssistantSelectionSnapshot } from "../editor/ArticleEditorPlugins.js";
+
+
+export function useAssistantSelection(workspace: ArticleWorkspaceState) {
+    const [assistantSelection, setAssistantSelection] = useState<AssistantSelectionScope>();
+    const assistantSelectionVersion = useRef(0);
+
+    useEffect(
+        () => {
+            assistantSelectionVersion.current += 1;
+            setAssistantSelection(undefined);
+        },
+        [workspace.content, workspace.selectedArticleId]
+    );
+
+    const onSelectionChange = useCallback(
+        (snapshot: AssistantSelectionSnapshot | undefined) => {
+            const version = ++assistantSelectionVersion.current;
+            if (!snapshot || !workspace.selectedArticle) {
+                setAssistantSelection(undefined);
+                return;
+            }
+
+            void getAssistantSelectionScope(workspace.selectedArticle.id, snapshot).then(
+                (selection) => {
+                    if (version === assistantSelectionVersion.current)
+                        setAssistantSelection(selection);
+                }
+            );
+        },
+        [workspace]
+    );
+
+    const clearAssistantSelection = useCallback(
+        () => {
+            assistantSelectionVersion.current += 1;
+            setAssistantSelection(undefined);
+        },
+        []
+    );
+
+    return { assistantSelection, onSelectionChange, clearAssistantSelection };
+}

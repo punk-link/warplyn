@@ -215,26 +215,28 @@ function collectInputStrings(value: unknown): string[] {
 
 
 function createTextStream(text: string) {
-    return {
-        stream: new ReadableStream(
-            {
-                start(controller) {
-                    controller.enqueue({ type: "text-start" as const, id: "editorial-evaluation" });
-                    controller.enqueue({ type: "text-delta" as const, id: "editorial-evaluation", delta: text });
-                    controller.enqueue({ type: "text-end" as const, id: "editorial-evaluation" });
-                    controller.enqueue(
-                        {
-                            type: "finish" as const,
-                            finishReason: { unified: "stop" as const, raw: undefined },
-                            usage: {
-                                inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
-                                outputTokens: { total: 1, text: 1, reasoning: 0 },
-                            }
+    const stream = new ReadableStream(
+        {
+            start(controller) {
+                controller.enqueue({ type: "text-start" as const, id: "editorial-evaluation" });
+                controller.enqueue({ type: "text-delta" as const, id: "editorial-evaluation", delta: text });
+                controller.enqueue({ type: "text-end" as const, id: "editorial-evaluation" });
+                controller.enqueue(
+                    {
+                        type: "finish" as const,
+                        finishReason: { unified: "stop" as const, raw: undefined },
+                        usage: {
+                            inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
+                            outputTokens: { total: 1, text: 1, reasoning: 0 },
                         }
-                    );
-                    controller.close();
-                },
-            }
-        )
+                    }
+                );
+                controller.close();
+            },
+        }
+    );
+
+    return {
+        stream: stream
     };
 }

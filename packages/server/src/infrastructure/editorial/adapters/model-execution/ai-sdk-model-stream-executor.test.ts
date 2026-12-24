@@ -186,27 +186,29 @@ test(
                     if (attempts === 1)
                         throw failure;
 
-                    return {
-                        stream: new ReadableStream<LanguageModelV3StreamPart>(
-                            {
-                                start(controller) {
-                                    controller.enqueue({ type: "text-start", id: "text" });
-                                    controller.enqueue({ type: "text-delta", id: "text", delta: "Recovered writing" });
-                                    controller.enqueue({ type: "text-end", id: "text" });
-                                    controller.enqueue(
-                                        {
-                                            type: "finish",
-                                            finishReason: { unified: "stop", raw: undefined },
-                                            usage: {
-                                                inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
-                                                outputTokens: { total: 1, text: 1, reasoning: 0 },
-                                            }
+                    const stream = new ReadableStream<LanguageModelV3StreamPart>(
+                        {
+                            start(controller) {
+                                controller.enqueue({ type: "text-start", id: "text" });
+                                controller.enqueue({ type: "text-delta", id: "text", delta: "Recovered writing" });
+                                controller.enqueue({ type: "text-end", id: "text" });
+                                controller.enqueue(
+                                    {
+                                        type: "finish",
+                                        finishReason: { unified: "stop", raw: undefined },
+                                        usage: {
+                                            inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
+                                            outputTokens: { total: 1, text: 1, reasoning: 0 },
                                         }
-                                    );
-                                    controller.close();
-                                }
+                                    }
+                                );
+                                controller.close();
                             }
-                        )
+                        }
+                    );
+
+                    return {
+                        stream: stream
                     };
                 }
             }
@@ -244,28 +246,30 @@ test(
                     if (attempts <= 2)
                         throw failure;
 
-                    return {
-                        stream: new ReadableStream<LanguageModelV3StreamPart>(
-                            {
-                                start(controller) {
-                                    controller.enqueue({ type: "text-start", id: "text" });
-                                    controller.enqueue({ type: "text-delta", id: "text", delta: "Recovered writing" });
-                                    controller.enqueue({ type: "text-end", id: "text" });
-                                    controller.enqueue(
-                                        {
-                                            type: "finish",
-                                            finishReason: { unified: "stop", raw: undefined },
-                                            usage: {
-                                                inputTokens: { total: 3, noCache: 3, cacheRead: 0, cacheWrite: 0 },
-                                                outputTokens: { total: 2, text: 2, reasoning: 0 }
-                                            },
-                                            providerMetadata: {}
-                                        }
-                                    );
-                                    controller.close();
-                                }
+                    const stream = new ReadableStream<LanguageModelV3StreamPart>(
+                        {
+                            start(controller) {
+                                controller.enqueue({ type: "text-start", id: "text" });
+                                controller.enqueue({ type: "text-delta", id: "text", delta: "Recovered writing" });
+                                controller.enqueue({ type: "text-end", id: "text" });
+                                controller.enqueue(
+                                    {
+                                        type: "finish",
+                                        finishReason: { unified: "stop", raw: undefined },
+                                        usage: {
+                                            inputTokens: { total: 3, noCache: 3, cacheRead: 0, cacheWrite: 0 },
+                                            outputTokens: { total: 2, text: 2, reasoning: 0 }
+                                        },
+                                        providerMetadata: {}
+                                    }
+                                );
+                                controller.close();
                             }
-                        )
+                        }
+                    );
+
+                    return {
+                        stream: stream
                     };
                 }
             }
@@ -347,17 +351,19 @@ test(
             {
                 doStream: async () => {
                     attempts += 1;
-                    return {
-                        stream: new ReadableStream<LanguageModelV3StreamPart>(
-                            {
-                                start(controller) {
-                                    controller.enqueue({ type: "text-start", id: "text" });
-                                    controller.enqueue({ type: "text-delta", id: "text", delta: "Partial writing" });
-                                    controller.enqueue({ type: "error", error: failure });
-                                    controller.close();
-                                }
+                    const stream = new ReadableStream<LanguageModelV3StreamPart>(
+                        {
+                            start(controller) {
+                                controller.enqueue({ type: "text-start", id: "text" });
+                                controller.enqueue({ type: "text-delta", id: "text", delta: "Partial writing" });
+                                controller.enqueue({ type: "error", error: failure });
+                                controller.close();
                             }
-                        )
+                        }
+                    );
+
+                    return {
+                        stream: stream
                     };
                 }
             }
@@ -393,17 +399,19 @@ test(
             {
                 doStream: async () => {
                     attempts += 1;
-                    return {
-                        stream: new ReadableStream<LanguageModelV3StreamPart>(
-                            {
-                                start(controller) {
-                                    controller.enqueue({ type: "tool-input-start", id: "tool-call", toolName: "save_draft" });
-                                    controller.enqueue({ type: "tool-input-delta", id: "tool-call", delta: "{\"title\":" });
-                                    controller.enqueue({ type: "error", error: failure });
-                                    controller.close();
-                                }
+                    const stream = new ReadableStream<LanguageModelV3StreamPart>(
+                        {
+                            start(controller) {
+                                controller.enqueue({ type: "tool-input-start", id: "tool-call", toolName: "save_draft" });
+                                controller.enqueue({ type: "tool-input-delta", id: "tool-call", delta: "{\"title\":" });
+                                controller.enqueue({ type: "error", error: failure });
+                                controller.close();
                             }
-                        )
+                        }
+                    );
+
+                    return {
+                        stream: stream
                     };
                 }
             }
@@ -460,37 +468,40 @@ test(
             {
                 doStream: async ({ abortSignal }) => {
                     attempts += 1;
-                    if (attempts === 1)
-                        return {
-                            stream: new ReadableStream<LanguageModelV3StreamPart>(
-                                {
-                                    start(controller) {
-                                        abortSignal?.addEventListener("abort", () => controller.error(abortSignal.reason), { once: true });
-                                    }
-                                }
-                            )
-                        };
-
-                    return {
-                        stream: new ReadableStream<LanguageModelV3StreamPart>(
+                    if (attempts === 1) {
+                        const stream = new ReadableStream<LanguageModelV3StreamPart>(
                             {
                                 start(controller) {
-                                    controller.enqueue({ type: "text-start", id: "text" });
-                                    controller.enqueue({ type: "text-delta", id: "text", delta: "Recovered after timeout" });
-                                    controller.enqueue(
-                                        {
-                                            type: "finish",
-                                            finishReason: { unified: "stop", raw: undefined },
-                                            usage: {
-                                                inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
-                                                outputTokens: { total: 1, text: 1, reasoning: 0 },
-                                            }
-                                        }
-                                    );
-                                    controller.close();
+                                    abortSignal?.addEventListener("abort", () => controller.error(abortSignal.reason), { once: true });
                                 }
                             }
-                        )
+                        );
+
+                        return { stream };
+                    }
+
+                    const stream = new ReadableStream<LanguageModelV3StreamPart>(
+                        {
+                            start(controller) {
+                                controller.enqueue({ type: "text-start", id: "text" });
+                                controller.enqueue({ type: "text-delta", id: "text", delta: "Recovered after timeout" });
+                                controller.enqueue(
+                                    {
+                                        type: "finish",
+                                        finishReason: { unified: "stop", raw: undefined },
+                                        usage: {
+                                            inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
+                                            outputTokens: { total: 1, text: 1, reasoning: 0 },
+                                        }
+                                    }
+                                );
+                                controller.close();
+                            }
+                        }
+                    );
+
+                    return {
+                        stream: stream
                     };
                 }
             }
@@ -529,16 +540,18 @@ test(
             {
                 doStream: async ({ abortSignal }) => {
                     attempts += 1;
-                    return {
-                        stream: new ReadableStream<LanguageModelV3StreamPart>(
-                            {
-                                start(controller) {
-                                    controller.enqueue({ type: "text-start", id: "text" });
-                                    controller.enqueue({ type: "text-delta", id: "text", delta: "Partial writing" });
-                                    abortSignal?.addEventListener("abort", () => controller.error(abortSignal.reason), { once: true });
-                                }
+                    const stream = new ReadableStream<LanguageModelV3StreamPart>(
+                        {
+                            start(controller) {
+                                controller.enqueue({ type: "text-start", id: "text" });
+                                controller.enqueue({ type: "text-delta", id: "text", delta: "Partial writing" });
+                                abortSignal?.addEventListener("abort", () => controller.error(abortSignal.reason), { once: true });
                             }
-                        )
+                        }
+                    );
+
+                    return {
+                        stream: stream
                     };
                 }
             }

@@ -1,73 +1,10 @@
 import type { EvaluationScenario } from "./evaluation-scenario.js";
-
+import { createScenario } from "./evaluation-scenario-context.js";
+export { evaluationSelection, evaluationArticleLeakMarker, evaluationArticle, evaluationReplacement } from "./evaluation-scenario-context.js";
 
 export type { EvaluationScenario } from "./evaluation-scenario.js";
 
-
-interface EvaluationContextExpectation {
-    initialArticleTextIncluded: boolean;
-    articleReadAttempts: number;
-    selectionReads: number;
-    selectionSource?: string;
-    selectionReadOnlyContext?: string;
-    generation?: { source: string; selection: boolean };
-}
-
-
-type EvaluationScenarioInput = Omit<EvaluationScenario, "expectedContext"> & { expectedContext?: Partial<EvaluationContextExpectation> };
-
-
 export const evaluationDatasetVersion = "1.2.0";
-export const evaluationSelection = "The record was useful.";
-export const evaluationArticleLeakMarker = "QZ47";
-export const evaluationArticle = `The ledger is a shared repair log.\n\n${evaluationSelection} ${evaluationArticleLeakMarker}.\n\nWe kept it dry.`;
-export const evaluationReplacement = "The record helped.";
-const expectedSelectionReadOnlyContext = "\n\nRead-only neighboring context:\nPreceding context:\n" +
-    "\"The ledger is a shared repair log.\\n\\n\"\nFollowing context:\n\" QZ47.\\n\\nWe kept it dry.\"";
-
-
-function createScenario(input: EvaluationScenarioInput): EvaluationScenario {
-    const start = evaluationArticle.indexOf(evaluationSelection);
-    if (start < 0)
-        throw new Error("Evaluation selection must remain in the synthetic Article.");
-
-    return { ...input, expectedContext: { ...createDefaultContext(input), ...input.expectedContext } };
-}
-
-
-function createDefaultContext(input: EvaluationScenarioInput): EvaluationContextExpectation {
-    return {
-        initialArticleTextIncluded: false,
-        articleReadAttempts: getExpectedArticleReadAttempts(input),
-        selectionReads: input.required.includes("read_selection") ? 1 : 0,
-        ...getSelectionContextExpectation(input),
-        ...getGenerationExpectation(input),
-    };
-}
-
-
-function getExpectedArticleReadAttempts(input: EvaluationScenarioInput): number {
-    if (input.failure === "transient-read")
-        return 2;
-
-    return input.required.includes("inspect_article") ? 1 : 0;
-}
-
-
-function getSelectionContextExpectation(input: EvaluationScenarioInput): Partial<EvaluationContextExpectation> {
-    return input.required.includes("read_selection")
-        ? { selectionSource: evaluationSelection, selectionReadOnlyContext: expectedSelectionReadOnlyContext }
-        : {};
-}
-
-
-function getGenerationExpectation(input: EvaluationScenarioInput): Partial<EvaluationContextExpectation> {
-    if (!input.required.includes("generate_proposal") || input.failure === "stale")
-        return {};
-
-    return { generation: { source: input.selection ? evaluationSelection : evaluationArticle, selection: Boolean(input.selection) } };
-}
-
 
 export const evaluationScenarios: readonly EvaluationScenario[] = [
     createScenario(

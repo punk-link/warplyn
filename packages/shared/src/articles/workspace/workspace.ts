@@ -15,7 +15,14 @@ export const pinnedArticleOrderPath = `${articlesPath}/pinned-order`;
 
 
 /** The transport-neutral operations required by the author workspace. */
-export interface ArticleLibraryClient extends RevisionClient, AssistantClient {
+interface ArticleDraftClient {
+    saveArticleDraft(articleId: string, input: SaveArticleDraftInput): Promise<ArticleDraft>;
+    discardArticleDraft(articleId: string, expectedDraftVersion: number): Promise<void>;
+    saveArticleRevision(articleId: string, input: SaveArticleRevisionInput): Promise<ArticleRevision>;
+}
+
+
+export interface ArticleLibraryClient extends RevisionClient, AssistantClient, ArticleDraftClient {
     generateArticleAlternatives(articleId: string, input: import("../article/article-alternatives.js").ArticleAlternativesInput): Promise<string[]>;
     listArticles(): Promise<Article[]>;
     listArticleSummaries(): Promise<ArticleSummary[]>;
@@ -26,9 +33,6 @@ export interface ArticleLibraryClient extends RevisionClient, AssistantClient {
     setArticleArchived(articleId: string, archived: boolean): Promise<Article[]>;
     setArticlePinned(articleId: string, pinned: boolean): Promise<Article>;
     reorderPinnedArticles(articleIds: string[]): Promise<Article[]>;
-    saveArticleDraft(articleId: string, input: SaveArticleDraftInput): Promise<ArticleDraft>;
-    discardArticleDraft(articleId: string, expectedDraftVersion: number): Promise<void>;
-    saveArticleRevision(articleId: string, input: SaveArticleRevisionInput): Promise<ArticleRevision>;
     listAssistantMessageHistory(articleId: string): Promise<import("../../assistant/assistant-message-history.js").AssistantMessageHistory>;
     listAssistantMessages(articleId: string): Promise<AssistantMessage[]>;
 }

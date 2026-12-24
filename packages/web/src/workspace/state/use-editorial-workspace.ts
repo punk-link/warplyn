@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useIntl } from "react-intl";
-import { BUILT_IN_SKILL, ELECTRON_LIFECYCLE_EVENT, KEY_BINDING_COMMAND, type AssistantSkillSummary, type KeyBindingOverrides } from "@skladno/shared";
+import { BUILT_IN_SKILL, ELECTRON_LIFECYCLE_EVENT, KEY_BINDING_COMMAND, type KeyBindingOverrides } from "@skladno/shared";
 import type { EditorialWorkspaceClient } from "../../application/client.js";
 import { useNotifications } from "../../notifications/NotificationProvider.js";
 import type { KeyBindingDispatcher } from "../../key-bindings/dispatcher.js";
@@ -12,12 +12,13 @@ import { useArticleWorkspace, type ArticleWorkspaceState } from "./article-works
 import { useArticleRevisions } from "./article-revisions-state.js";
 import { useEditorialProposal, type EditorialProposalState } from "./editorial-proposal-state.js";
 import { useStyleCorpus } from "./style-corpus-state.js";
-import { getAssistantSelectionScope, useAssistantMessages, type AssistantMessagesState, type AssistantSelectionScope } from "./assistant-messages-state.js";
-import type { AssistantSelectionSnapshot } from "../editor/ArticleEditorPlugins.js";
+import { useAssistantMessages, type AssistantMessagesState } from "./assistant-messages-state.js";
 import { usePublishing } from "./publishing-state.js";
 import { createRendererArticleFilesClient } from "../../application/article-files-client.js";
 import { useArticleFiles } from "./article-files-state.js";
 import { createArticleWithDefaults } from "./article-creation.js";
+import { useAssistantSelection } from "./use-assistant-selection.js";
+import { useAuthorSkills } from "./use-author-skills.js";
 
 
 interface EditorialWorkspaceNavigation {
@@ -30,79 +31,6 @@ interface EditorialWorkspaceNavigation {
 interface EditorialWorkspaceBindings {
     dispatcher: KeyBindingDispatcher;
     keyBindingOverrides: KeyBindingOverrides;
-}
-
-
-function useAssistantSelection(workspace: ArticleWorkspaceState) {
-    const [assistantSelection, setAssistantSelection] = useState<AssistantSelectionScope>();
-    const assistantSelectionVersion = useRef(0);
-
-    useEffect(
-        () => {
-            assistantSelectionVersion.current += 1;
-            setAssistantSelection(undefined);
-        },
-        [workspace.content, workspace.selectedArticleId]
-    );
-
-    const onSelectionChange = useCallback(
-        (snapshot: AssistantSelectionSnapshot | undefined) => {
-            const version = ++assistantSelectionVersion.current;
-            if (!snapshot || !workspace.selectedArticle) {
-                setAssistantSelection(undefined);
-                return;
-            }
-
-            void getAssistantSelectionScope(workspace.selectedArticle.id, snapshot).then(
-                (selection) => {
-                    if (version === assistantSelectionVersion.current)
-                        setAssistantSelection(selection);
-                }
-            );
-        },
-        [workspace]
-    );
-
-    const clearAssistantSelection = useCallback(
-        () => {
-            assistantSelectionVersion.current += 1;
-            setAssistantSelection(undefined);
-        },
-        []
-    );
-
-    return { assistantSelection, onSelectionChange, clearAssistantSelection };
-}
-
-
-function useAuthorSkills(client: EditorialWorkspaceClient) {
-    const intl = useIntl();
-    const { notifyError } = useNotifications();
-    const [authorSkills, setAuthorSkills] = useState<readonly AssistantSkillSummary[]>([]);
-    const loadAuthorSkills = useCallback(
-        async function loadCatalog() {
-            try {
-                setAuthorSkills(await client.listAssistantSkills());
-            } catch (error) {
-                notifyError(
-                    error,
-                    {
-                        fallbackMessage: intl.formatMessage({ id: "skills.loadFailed" }),
-                        action: { label: intl.formatMessage({ id: "assistant.retry" }), onAction: () => void loadCatalog() },
-                    }
-                );
-            }
-        },
-        [client, intl, notifyError]
-    );
-    useEffect(
-        () => {
-            void loadAuthorSkills();
-        },
-        [loadAuthorSkills]
-    );
-
-    return { authorSkills, loadAuthorSkills };
 }
 
 

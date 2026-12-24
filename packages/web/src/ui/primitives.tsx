@@ -1,26 +1,12 @@
 import { forwardRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type DialogHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type PropsWithChildren, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { useIntl } from "react-intl";
 import { ChevronDownIcon, StatusIcon } from "./icons.js";
-
+import { ActivityIndicator } from "./activity-indicator.js";
+export { ActivityIndicator } from "./activity-indicator.js";
 
 export type ControlState = "default" | "loading" | "success" | "warning" | "error" | "outdated" | "conflicted";
+
 export type Tone = "info" | "success" | "warning" | "error";
-
-
-export function ActivityIndicator(
-    { className = "", size = "default", tone = "default" }: {
-        className?: string;
-        size?: "small" | "default";
-        tone?: "default" | "warning";
-    }
-) {
-    const sizeClass = size === "small" ? "size-1.5" : "size-2";
-    const toneClass = tone === "warning" ? "bg-warning" : "bg-brand shadow-status-glow";
-    return <span
-        aria-hidden="true"
-        className={joinClassNames(sizeClass, "shrink-0 rounded-full motion-safe:animate-pulse", toneClass, className)} />;
-}
-
 
 const toneClasses: Record<Tone, string> = {
     info: "bg-info-soft text-info",
@@ -66,7 +52,6 @@ const controlStateClasses: Record<ControlState, string> = {
     conflicted: "border-danger border-double",
 };
 
-
 const buttonVariantClasses = {
     primary: "border-transparent bg-brand text-on-brand hover:bg-brand-hover",
     secondary: "border-border bg-surface-raised text-brand hover:border-brand/45 hover:bg-brand-soft",
@@ -75,7 +60,6 @@ const buttonVariantClasses = {
     "contextual-quiet": "border-transparent bg-transparent text-inherit hover:bg-current/10",
     danger: "border-danger bg-danger text-on-brand hover:bg-danger/90",
 } as const;
-
 
 export const Button = forwardRef<HTMLButtonElement, PropsWithChildren<ButtonHTMLAttributes<HTMLButtonElement> & { variant?: keyof typeof buttonVariantClasses; compact?: boolean; state?: ControlState; loadingLabel?: string }>>(
     function Button(props, ref) {
@@ -105,7 +89,6 @@ export const Button = forwardRef<HTMLButtonElement, PropsWithChildren<ButtonHTML
     }
 );
 
-
 const iconButtonVariantClasses = {
     default: "border-transparent text-brand hover:bg-brand-soft",
     secondary: buttonVariantClasses.secondary,
@@ -115,7 +98,6 @@ const iconButtonVariantClasses = {
     contextual: buttonVariantClasses["contextual-quiet"],
     toolbar: "border-transparent text-brand hover:bg-brand-soft aria-pressed:border-brand aria-pressed:bg-brand-soft aria-pressed:shadow-raised",
 };
-
 
 export const IconButton = forwardRef<HTMLButtonElement, PropsWithChildren<ButtonHTMLAttributes<HTMLButtonElement> & {
     label: string;
@@ -138,7 +120,6 @@ export const IconButton = forwardRef<HTMLButtonElement, PropsWithChildren<Button
         </button>;
     }
 );
-
 
 export const Field = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { state?: ControlState }>(
     function Field({ className, state = "default", ...props }, ref) {

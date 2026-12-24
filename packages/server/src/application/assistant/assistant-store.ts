@@ -14,7 +14,7 @@ import type {
 } from "@skladno/shared";
 
 
-export interface AssistantStore {
+interface AssistantConversationStore {
     ensureGreeting(articleId: string): void;
     listMessageHistory(articleId: string): AssistantMessageHistory;
     listConversationHistory(articleId: string, limit?: number): { role: "author" | "assistant"; content: string }[];
@@ -23,6 +23,10 @@ export interface AssistantStore {
     setEditMode(articleId: string, mode: AssistantEditMode): AssistantEditMode;
     previewEdit(articleId: string, messageId: string): { previousContent: string; content: string } | undefined;
     applyEdit(articleId: string, messageId: string, description?: string): ArticleRevision;
+}
+
+
+interface AssistantRequestStore {
     getRequest(requestId: string): AssistantRequest | undefined;
     createRequest(
         input: {
@@ -56,6 +60,13 @@ export interface AssistantStore {
     ): AssistantMessage;
     rejectTranslation(articleId: string, editorialArtifactId: string): boolean;
     failRequest(requestId: string, status: "failed" | "cancelled", errorCode: string): void;
+}
+
+
+interface AssistantCheckpointStore {
     previewCheckpoint(articleId: string, messageId: string): AssistantCheckpointPreview;
     restoreCheckpoint(articleId: string, messageId: string, tailToken: string, draftMode?: AssistantCheckpointDraftMode): RestoreAssistantCheckpointResult;
 }
+
+
+export interface AssistantStore extends AssistantConversationStore, AssistantRequestStore, AssistantCheckpointStore {}

@@ -59,7 +59,7 @@ test(
     () => {
         const source = readFileSync(new URL("main.ts", import.meta.url), "utf8");
 
-        const windowCloseEventPattern = /window\.on\("close", \(event\) => \{\s+if \(closing\)\s+return;/;
+        const windowCloseEventPattern = /window\.on\(\s*"close",\s*\(event\) => \{\s+if \(closing\)\s+return;/;
         assert.match(source, windowCloseEventPattern);
         const applicationDatabaseClosePattern = /application\.database\.close\(\);\s+closing = true;/;
         assert.match(source, applicationDatabaseClosePattern);

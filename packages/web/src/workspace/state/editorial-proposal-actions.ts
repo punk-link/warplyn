@@ -1,100 +1,25 @@
-import { useCallback, type Dispatch, type SetStateAction } from "react";
-import type { IntlShape } from "react-intl";
+import { useCallback } from "react";
 import {
-    applyProposalChanges,
-    ArticleRevisionConflictError,
-    createTextProposal,
-    REVISION_PROVENANCE_KIND,
-    type AssistantEditorialResult,
-    type AssistantMessage,
-    type EditorialOperation,
-    type FactCheck,
-    type TextProposal,
+    ArticleRevisionConflictError, createTextProposal, type AssistantEditorialResult, type AssistantMessage, type EditorialOperation, type FactCheck
 } from "@skladno/shared";
 import { ApplicationClientError } from "@skladno/shared";
-import type { EditorialWorkspaceClient } from "../../application/client.js";
 import { getErrorMessageId } from "../../i18n/errors.js";
 import { useNotifications } from "../../notifications/NotificationProvider.js";
 import { getDesktopTelemetryClient } from "../../application/desktop-client.js";
 import { beginBestEffortTelemetryCapture, captureBestEffortTelemetry } from "../telemetry.js";
-import type { ArticleWorkspaceState } from "./article-workspace-state.js";
 import { getProviderLanguageName } from "./editorial-language.js";
-import { handleEditorialEvent, isProposalOperation, type ProposalBase, type ProposalState } from "./editorial-proposal-helpers.js";
-import type { useEditorialResults } from "./editorial-results-state.js";
+import { handleEditorialEvent, isProposalOperation, type ProposalBase } from "./editorial-proposal-helpers.js";
 import { canRecoverProposal } from "./proposal-recovery.js";
-import type { useProposalEdits } from "./proposal-edit-state.js";
 import { restoredAcceptance, restoredProposalBase } from "./proposal-acceptance-recovery.js";
 import { loadProposalDecisions, saveProposalDecisions } from "./proposal-decision-storage.js";
 import { findLatestRestorableProposal } from "./latest-restorable-proposal.js";
-
-type EditorialResultsState = ReturnType<typeof useEditorialResults>;
+import { acceptanceProvenance, acceptedProposalContent } from "./accepted-proposal-content.js";
+import { ProposalDecision, ProposalSetters, ProposalActionsInput } from "./proposal-actions-input.js";
+export type { ProposalDecision } from "./proposal-actions-input.js";
 
 
 function correctionSelection(revisionId: string, occurrenceIds?: string[]) {
     return occurrenceIds?.length ? { expectedRevisionId: revisionId, occurrenceIds } : undefined;
-}
-
-
-export type ProposalDecision = "pending" | "accepted" | "rejected";
-
-
-interface ProposalSetters {
-    setProposal: Dispatch<SetStateAction<string>>;
-    setBase: Dispatch<SetStateAction<ProposalBase | undefined>>;
-    setDecisions: Dispatch<SetStateAction<Record<string, ProposalDecision>>>;
-    setState: Dispatch<SetStateAction<ProposalState>>;
-    setMessage: Dispatch<SetStateAction<string>>;
-}
-
-
-interface ProposalActionsInput {
-    client: EditorialWorkspaceClient;
-    workspace: ArticleWorkspaceState;
-    openWrite: () => void;
-    intl: IntlShape;
-    proposal: {
-        base: ProposalBase | undefined;
-        review: TextProposal | undefined;
-        accepted: boolean;
-        stale: boolean;
-        decisions: Record<string, ProposalDecision>;
-    };
-    summaries: {
-        setProposalSummaries: Dispatch<SetStateAction<Record<string, string>>>;
-        setProposalSummaryLocale: Dispatch<SetStateAction<string | undefined>>;
-    };
-    results: Pick<EditorialResultsState, "applyResult" | "loadFactChecks" | "resolveFactCheck" | "createTranslation" | "rejectTranslation" | "setFactCheck" | "setStyleReview" | "retainTranslation" | "replaceTranslations">;
-    recovery: { articleIds: { current: Set<string> }; dates: { current: Map<string, string> } };
-    controller: { current: AbortController | undefined };
-    edits: ReturnType<typeof useProposalEdits>;
-}
-
-
-function acceptanceProvenance(base: ProposalBase, ids: ReadonlySet<string>, whole: boolean, replacements: Record<string, string>) {
-    return {
-        kind: REVISION_PROVENANCE_KIND.ACCEPTED_PROPOSAL,
-        baseRevisionId: base.revisionId,
-        ...(base.editorialArtifactId ? { editorialArtifactId: base.editorialArtifactId } : {}),
-        ...(whole ? { wholeProposal: true } : { acceptedChangeIds: [...ids] }),
-        ...(Object.keys(replacements).length ? { proposalReplacements: replacements } : {}),
-    };
-}
-
-
-function acceptedProposalContent(
-    base: ProposalBase,
-    review: TextProposal,
-    ids: ReadonlySet<string>,
-    whole: boolean,
-    acceptWhole: boolean,
-    edited: boolean
-): string {
-    if (base.correctedFindingIds?.length && !edited) {
-        const selected = acceptWhole ? new Set(review.changes.map((change) => change.id)) : ids;
-        return applyProposalChanges(review, selected, true);
-    }
-
-    return whole ? review.proposedContent : applyProposalChanges(review, ids);
 }
 
 
