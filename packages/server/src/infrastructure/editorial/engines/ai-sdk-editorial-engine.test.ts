@@ -229,6 +229,7 @@ test("translation constrains the language metadata to the requested value", asyn
             const schema = JSON.stringify(responseFormat);
             const constSpanishEnumPattern = /"const":"Spanish"|"enum":\["Spanish"\]/;
             assert.match(schema, constSpanishEnumPattern);
+
             return {
                 content: [{ type: "text", text: JSON.stringify({ translation: "Hola mundo.", title: "Prueba", targetLanguage: "Spanish" }) }],
                 finishReason: { unified: "stop", raw: undefined },

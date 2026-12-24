@@ -12,6 +12,7 @@ function escape(value: string): string {
     const lessThanPattern = /</g;
     const greaterThanPattern = />/g;
     const doubleQuotePattern = /"/g;
+
     return value.replace(ampersandPattern, "&amp;").replace(lessThanPattern, "&lt;").replace(greaterThanPattern, "&gt;").replace(doubleQuotePattern, "&quot;");
 }
 
@@ -51,6 +52,7 @@ function standaloneParagraph(block: ArticleParagraph): string {
         tag = "pre";
 
     const text = tag === "pre" ? escape(block.runs.map((run) => run.text).join("")) : paragraphHtml(block);
+
     return `<${tag}>${text}</${tag}>`;
 }
 
@@ -109,6 +111,7 @@ function blocksHtml(blocks: ArticleBlock[]): string {
     }
 
     writer.close();
+
     return writer.output.join("");
 }
 

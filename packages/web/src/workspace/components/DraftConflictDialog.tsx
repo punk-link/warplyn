@@ -37,6 +37,7 @@ export function DraftConflictDialog({ conflict, open, close, resolve }: {
 
 
     const latestContent = conflict.draft?.content ?? conflict.article.currentRevision.content;
+
     return <dialog
         ref={dialog}
         className={("fixed inset-0 z-50 m-auto max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100vw-2rem)] overflow-auto rounded-panel border border-border " +

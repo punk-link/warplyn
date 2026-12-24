@@ -152,6 +152,7 @@ async function checkClaim(claim: { claim: string }, instructions: string, signal
         throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
     const punctuationPattern = /^https:\/\//;
+
     return {
         responseId: evaluation.responseId,
         findings: evaluation.findings.map((finding) => ({

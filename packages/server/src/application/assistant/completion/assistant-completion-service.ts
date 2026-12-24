@@ -141,6 +141,7 @@ export class AssistantCompletionService {
         const message = this.dependencies.assistant.completeRequest(reply);
 
         const completedResult = message.appliedEdit ? { articleChanged: true } : result;
+
         return { responseKind: kind, messageId: message.id, ...(artifact.id ? { editorialArtifactId: artifact.id } : {}), ...(completedResult ? { result: completedResult } : {}) };
     }
 

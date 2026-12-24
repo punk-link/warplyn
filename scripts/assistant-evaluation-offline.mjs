@@ -86,6 +86,7 @@ export async function runOfflineAssistantEvaluation(cwd = process.cwd()) {
             report.results.push(sample);
             report.fixtureModelSteps = (report.fixtureModelSteps ?? 0) + (result.routing.modelSteps ?? 0);
             save();
+
             return { output: sample };
         },
     };

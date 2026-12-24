@@ -163,6 +163,7 @@ export function encodeArticleMarkdown(content: string): Uint8Array<ArrayBuffer> 
 
     const bytes = new TextEncoder().encode(content);
     validateArticleMarkdownSize(bytes.byteLength);
+
     return bytes;
 }
 
@@ -181,6 +182,7 @@ export function decodeArticleMarkdown(bytes: Uint8Array): string {
 
     const lineBreakPattern = /\r\n?/g;
     const contentWithoutBom = content.startsWith(BYTE_ORDER_MARK) ? content.slice(BYTE_ORDER_MARK.length) : content;
+
     return contentWithoutBom.replace(lineBreakPattern, "\n");
 }
 
@@ -206,5 +208,6 @@ export function getImportedArticleTitle(file: ArticleMarkdownFile, defaultTitle:
     const whitespacePattern = /\s+#+\s*$/;
     const heading = whitespacePrefixPattern.exec(firstLine)?.[1]?.replace(whitespacePattern, "").trim();
     const htmlDocxRtfPattern = /\.(md|html?|docx|rtf)$/i;
+
     return heading || file.fileName.replace(htmlDocxRtfPattern, "").trim() || defaultTitle;
 }

@@ -178,6 +178,7 @@ function completeEditorialEvent(
         : event;
     validateProposalResult(source, result.text, request.editorial.skill?.execution, context.article.title, request.editorial.operation);
     const editorialArtifactId = onCompleted(result);
+
     return { ...result, ...(editorialArtifactId ? { editorialArtifactId } : {}) };
 }
 

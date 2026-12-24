@@ -28,6 +28,7 @@ function scheduler() {
                 clearTimeout(timeout);
                 callback();
                 await new Promise((resolve) => setImmediate(resolve));
+
                 return;
             }
 

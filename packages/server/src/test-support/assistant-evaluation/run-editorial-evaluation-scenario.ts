@@ -134,9 +134,11 @@ function getExactSourceMessageIndex(messages: readonly { role: string | undefine
 
         const contentStart = start + marker.length;
         const end = message.text.indexOf("\n\nAuthor guidance:", contentStart);
+
         return [{ index, role: message.role, source: end < 0 ? undefined : message.text.slice(contentStart, end) }];
     });
     const sourceInput = sourceInputs.length === 1 ? sourceInputs[0] : undefined;
+
     return sourceInput?.role === "user" && sourceInput.source === scenario.selectedSource ? sourceInput.index : undefined;
 }
 
@@ -149,6 +151,7 @@ function hasSeparateSelectionContext(messages: readonly { role: string | undefin
 
     const expectedText = formatSelectionContext(selectionContext);
     const matches = messages.flatMap((message, index) => message.role === "user" && message.text === expectedText ? [index] : []);
+
     return matches.length === 1 && matches[0] !== sourceMessageIndex;
 }
 
@@ -163,6 +166,7 @@ function readPromptMessages(prompt: unknown): { role: string | undefined; text: 
 
         const candidate = message as { role?: unknown; content?: unknown };
         const text = collectInputStrings(candidate.content).join("\n");
+
         return text ? [{ role: typeof candidate.role === "string" ? candidate.role : undefined, text }] : [];
     });
 }

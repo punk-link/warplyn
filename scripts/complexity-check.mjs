@@ -24,6 +24,7 @@ async function sourceFiles(directory) {
             return sourceFiles(path);
 
         const testFilenamePattern = /\.test\.[^.]+$/;
+
         return extensions.has(path.slice(path.lastIndexOf("."))) && !testFilenamePattern.test(entry.name)
             ? [path]
             : [];
@@ -80,6 +81,7 @@ function scoreFunction(node, sourceFile) {
 
 
     visit(node.body ?? node, 0);
+
     return { score, line: sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1 };
 }
 

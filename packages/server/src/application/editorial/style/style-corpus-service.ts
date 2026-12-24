@@ -141,6 +141,7 @@ export class StyleCorpusService {
             return failure(APPLICATION_ERROR.DUPLICATE_STYLE_CORPUS_ITEM);
 
         const revisionNumber = this.articles!.listRevisions(articleId).findIndex((item) => item.id === revisionId) + 1;
+
         return success(this.store.addStyleCorpusItem({
             name: `${article.title} — Revision ${revisionNumber}`,
             content: revision.content,

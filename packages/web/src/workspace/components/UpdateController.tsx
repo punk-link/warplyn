@@ -63,6 +63,7 @@ function DesktopUpdateControl({ client, className }: { client: DesktopUpdateClie
         ? `${label}\n\n${intl.formatMessage({ id: "settings.updateChanges" }, { version: state.version })}\n${state.summary || intl.formatMessage({ id: "settings.updateChangesUnavailable" })}`
         : label;
     const warning = "security" in state && state.security;
+
     return <button
         className={[
             className,

@@ -35,6 +35,7 @@ function config(override, extra = {}) {
             const request = JSON.parse(options.body);
             const input = JSON.parse(request.input);
             const result = override(input, request) ?? model(input);
+
             return new Response(JSON.stringify({ status: "completed", output: [{ type: "message", status: "completed",
                 content: [{ type: "output_text", text: JSON.stringify(result) }] }] }));
         } };
@@ -45,6 +46,7 @@ function repository(t) {
     const cwd = mkdtempSync(join(tmpdir(), "warplyn-citation-test-"));
     t.after(() => rmSync(cwd, { recursive: true, force: true }));
     git(["init", "--initial-branch=main"], cwd);
+
     return cwd;
 }
 

@@ -33,6 +33,7 @@ export class HttpRouter {
                 continue;
 
             await route.handler(request, response, parameters);
+
             return true;
         }
 

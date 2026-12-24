@@ -39,6 +39,7 @@ test("promotion generates missing metadata once, preserving immutable history an
         calls++;
         assert.equal(sent, content);
         assert.equal(language, "es");
+
         return "Huertos de la comunidad";
     } }));
     const revision = await service.saveRevisionWithDescription(article.id, { baseRevisionId: article.currentRevisionId, content }, new AbortController().signal);

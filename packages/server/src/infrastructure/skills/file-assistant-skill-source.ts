@@ -243,6 +243,7 @@ export class FileAssistantSkillSource implements AuthorSkillSource {
 
         rmSync(this.packageFiles.packageRoot(input.directory), { recursive: true, force: false });
         this.refresh();
+
         return success(undefined);
     }
 

@@ -32,6 +32,7 @@ export function getAiStageDiagnostics(
             return;
         }
     };
+
     return {
         onStepStart: () => {
             startedAt = performance.now();

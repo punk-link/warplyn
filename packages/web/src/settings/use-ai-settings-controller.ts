@@ -171,6 +171,7 @@ export function useAiSettingsController({ client, intl, settings, desktopSetting
             if (active)
                 notifyError(error, { fallbackMessage: intl.formatMessage({ id: "skills.loadFailed" }) });
         });
+
         return () => {
             active = false;
         };

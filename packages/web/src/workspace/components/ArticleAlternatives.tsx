@@ -92,6 +92,7 @@ export function ArticleAlternatives({ workspace }: { workspace: ArticleWorkspace
 
 
     const label = intl.formatMessage({ id: "alternatives.action" });
+
     return <>
         <IconButton
             variant="quiet"

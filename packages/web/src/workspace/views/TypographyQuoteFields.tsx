@@ -16,6 +16,7 @@ export function TypographyQuoteFields({ definition, change }: {
             const form = definition[level];
             const pair = typographyQuotePair(form);
             const update = (next: TypographyQuoteForm) => change({ ...definition, [level]: next });
+
             return <div key={level} className="space-y-2">
                 <label className="field-label">
                     {intl.formatMessage({ id: level === "outer" ? "typography.outer" : "typography.nested" })}

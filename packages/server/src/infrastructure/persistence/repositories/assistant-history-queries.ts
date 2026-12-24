@@ -28,6 +28,7 @@ export function listAssistantMessageHistory(database: SqliteDatabase, articleId:
         const { baseRevisionContent: _content, ...summary } = message;
         void _content;
         const acceptance = message.editorialArtifactId ? acceptances.get(message.editorialArtifactId) : undefined;
+
         return acceptance ? { ...summary, proposalAcceptance: acceptance } : summary;
     });
 

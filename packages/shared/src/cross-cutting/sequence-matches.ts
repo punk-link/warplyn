@@ -88,5 +88,6 @@ export function findSequenceMatches(base: readonly string[], proposal: readonly 
         return prefix;
 
     const rest = collectSequenceMatches(base.slice(start), proposal.slice(start), ignoreBlankLines);
+
     return [...prefix, ...rest.map(({ baseIndex, proposalIndex }) => ({ baseIndex: baseIndex + start, proposalIndex: proposalIndex + start }))];
 }

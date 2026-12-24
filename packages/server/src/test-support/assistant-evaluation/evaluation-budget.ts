@@ -36,6 +36,7 @@ export class EvaluationBudget {
 
         this.usage.calls++;
         this.usage.reservedDollars += cost;
+
         return cost;
     }
 
@@ -46,6 +47,7 @@ export class EvaluationBudget {
             this.exhausted = true;
             this.usage.unknownCalls++;
             this.usage.estimatedDollars += reservation;
+
             return;
         }
 

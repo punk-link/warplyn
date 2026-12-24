@@ -39,5 +39,6 @@ function withVersionAfter(version: string, files: Readonly<Record<string, string
         throw new Error("invalid_skill_package");
 
     const versionPattern = /^(version:\s*)(?:"[^"]+"|'[^']+'|\d+(?:\.\d+){0,2})\s*$/m;
+
     return { ...files, "SKILL.md": markdown.replace(versionPattern, `$1${parts.join(".")}`) };
 }

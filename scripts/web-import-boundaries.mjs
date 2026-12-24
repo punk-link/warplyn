@@ -81,6 +81,7 @@ function resolveRelativeImport(sourceFile, importPath) {
     const resolved = path.posix.normalize(path.posix.join(sourceDirectory, importPath));
 
     const jsxTsxPattern = /\.(?:js|jsx|ts|tsx)$/;
+
     return resolved.replace(jsxTsxPattern, "");
 }
 
@@ -109,6 +110,7 @@ function findImports(source, filename) {
 
 
     visit(parsed);
+
     return imports;
 }
 

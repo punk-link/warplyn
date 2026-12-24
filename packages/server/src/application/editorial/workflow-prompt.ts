@@ -247,5 +247,6 @@ function createSkillSourceMessages(
     const prompt = skill.execution.resultPolicy === "verified_edit"
         ? createFlowRevisionPrompt(input, instructions)
         : createReplacementPrompt(input, instructions);
+
     return success(prompt);
 }

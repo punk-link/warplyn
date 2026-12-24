@@ -19,6 +19,7 @@ function createCachedEditor() {
             expect(markdown).toBe(exportArticleMarkdown());
         });
     });
+
     return { editor, markdown: () => markdown };
 }
 

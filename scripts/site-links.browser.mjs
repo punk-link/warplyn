@@ -77,6 +77,7 @@ try {
                 range.selectNodeContents(text);
                 const firstLine = range.getClientRects()[0];
                 const slot = icon.getBoundingClientRect();
+
                 return {
                     heading: text.textContent,
                     width: slot.width,

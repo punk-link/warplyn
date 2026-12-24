@@ -106,6 +106,7 @@ export function createAssistantTools(request: AssistantAgentRequest,
 
                 onSkillLoaded?.(skill.capabilities ?? []);
                 request.onSkillLoaded?.(id);
+
                 return skill.instructions;
             },
         }),
@@ -122,6 +123,7 @@ export function getAssistantStepOptions(
 
     const authorSkillProposal = isAuthorSkillProposal(activeCapabilities);
     const requiredCapability = getRequiredAssistantCapability(stepNumber, activeCapabilities, authorSkillProposal);
+
     return shouldRequireAssistantTool(stepNumber, authorSkillProposal, requiredCapability)
         ? { activeTools, toolChoice: { type: "tool", toolName: requiredCapability } }
         : { activeTools };

@@ -91,6 +91,7 @@ export function readProposalSummary(artifacts: EditorialArtifactReader, articleI
         return failure(APPLICATION_ERROR.INVALID_REQUEST);
 
     const content: unknown = JSON.parse(artifact.content);
+
     return success(content && typeof content === "object" && !Array.isArray(content)
         ? { artifactId: artifact.id, summaries: (content as { proposalSummaries?: unknown }).proposalSummaries ?? [] }
         : { artifactId: artifact.id, summaries: [] });

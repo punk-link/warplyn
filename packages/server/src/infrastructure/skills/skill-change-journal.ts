@@ -118,6 +118,7 @@ export class SkillChangeJournal implements AuthorSkillChangeJournal {
                 return { kind: "unreadable" };
 
             const change = parsePending(JSON.parse(content));
+
             return this.path(change.requestId) === path ? { kind: "pending", change } : { kind: "unreadable" };
         } catch {
             return { kind: "unreadable" };

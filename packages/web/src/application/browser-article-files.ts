@@ -52,6 +52,7 @@ export function createBrowserArticleFilesClient(): ArticleFilesClient {
             const target = { ticket: crypto.randomUUID(), format };
             targets.clear();
             targets.set(target.ticket, { target, fileName: getArticleFileName(fileName, format) });
+
             return target;
         },
         async releaseSaveTarget(ticket) {

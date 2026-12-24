@@ -38,6 +38,7 @@ function supportingSources(claim, ids, evidence, findings) {
     const support = findings.filter((finding) => finding.kind !== "internal" && finding.evidenceIds.some((id) => selected.has(id)));
     assert(claim.commits.every((commit) => support.some((finding) => finding.commits.includes(commit))),
         "Release claim cited commits absent from its supporting findings.");
+
     return evidence.filter((item) => selected.has(item.id) || item.path.startsWith("product-model/areas/"));
 }
 

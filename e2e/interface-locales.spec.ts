@@ -20,6 +20,7 @@ async function expectSingleLineLabels(buttons: Locator, context: string): Promis
         }
 
         const lineHeight = Number.parseFloat(getComputedStyle(button).lineHeight);
+
         return tops.length && Math.max(...tops) - Math.min(...tops) > lineHeight / 2 ? [button.textContent?.trim()] : [];
     }));
     expect.soft(wrapped, `${context}: compact controls keep their labels on one line`).toEqual([]);

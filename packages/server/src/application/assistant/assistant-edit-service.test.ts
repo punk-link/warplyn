@@ -26,6 +26,7 @@ function fixture(context: TestContext) {
         },
     };
     const service = new AssistantEditService(stores.assistant, stores.settings, articles);
+
     return { stores, article, calls, articles, service };
 }
 

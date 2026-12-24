@@ -21,6 +21,7 @@ function createPreview(supportsDialog = true, setup) {
     dialog.showModal = supportsDialog ? () => dialog.setAttribute("open", "") : undefined;
     setup?.(window, figure);
     window.eval(source);
+
     return { dom, window, figure, link, dialog };
 }
 

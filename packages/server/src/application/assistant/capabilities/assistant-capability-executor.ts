@@ -64,6 +64,7 @@ export class AssistantCapabilityExecutor {
             result = await this.streamArtifactCapability(request, excerpt, authorContext, definition, input, signal, primary, setPrimary, onProgress);
 
         onProgress({ type: ASSISTANT_AGENT_EVENT.TOOL_STATUS, tool: definition.id, status: "completed" });
+
         return result;
     }
 
@@ -108,6 +109,7 @@ export class AssistantCapabilityExecutor {
             request.execution.completedCapability = definition.id;
             setPrimary(event);
             this.completeCapability(request, definition);
+
             return { status: "prepared" };
         }
 
@@ -141,6 +143,7 @@ export class AssistantCapabilityExecutor {
             throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM, MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM);
 
         this.completeCapability(request, definition);
+
         return { status: "prepared" };
     }
 

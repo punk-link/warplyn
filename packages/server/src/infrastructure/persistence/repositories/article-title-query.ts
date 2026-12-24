@@ -11,5 +11,6 @@ export function setGeneratedArticleTitle(database: SqliteDatabase, articleId: st
 
     const result = database.prepare(`UPDATE articles SET title = ?, updated_at = ? WHERE id = ? AND current_revision_id = ? AND ${guard}`)
         .run(...parameters);
+
     return result.changes > 0;
 }

@@ -68,6 +68,7 @@ function AssistantEditModeControl({ mode, disabled, setMode }: { mode?: Assistan
     const intl = useIntl();
     const label = intl.formatMessage({ id: "assistant.editMode.direct" });
     const checked = mode === "direct";
+
     return <button
         type="button"
         role="switch"

@@ -15,6 +15,7 @@ export async function captureAssistantCalls() {
     const routing = await captureAssistantRouting();
     const chat = await captureAssistantChat();
     const capabilityContracts = await captureAssistantCapabilityContracts();
+
     return { assistantRouting: routing, assistantChat: chat, assistantCapabilityContracts: capabilityContracts };
 }
 
@@ -53,5 +54,6 @@ async function captureProductionAssistantScenario(scenarioId: typeof assistantCa
 
     const execution = createOfflineEvaluationExecution(scenario);
     await runEvaluationScenario(scenario, { ...execution, signal: AbortSignal.timeout(10_000) });
+
     return execution.modelCalls?.().map(projectCall) ?? [];
 }

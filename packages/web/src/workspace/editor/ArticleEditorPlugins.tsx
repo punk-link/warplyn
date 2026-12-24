@@ -164,6 +164,7 @@ export function AssistantSelectionHighlight({ active }: { active: boolean }) {
         };
 
         captureSelection();
+
         return editor.registerUpdateListener(captureSelection);
     }, [active, editor]);
 

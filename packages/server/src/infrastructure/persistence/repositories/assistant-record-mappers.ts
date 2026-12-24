@@ -96,6 +96,7 @@ function readAssistantMessageRowContext(row: Row) {
     const requestScope = row.request_scope_json === null || row.request_scope_json === undefined
         ? undefined
         : JSON.parse(String(row.request_scope_json)) as AssistantRequestScope;
+
     return { role, kind, status, skillId, skillOffset, requestScope };
 }
 

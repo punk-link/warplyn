@@ -54,6 +54,7 @@ test("stale drafts regenerate automatically, preserve the previous draft, and re
                 assert.equal(draft.reviewed, false);
                 assert.equal(draft.sourceCommit, head);
                 approvals += 1;
+
                 return true;
             },
         });
@@ -86,6 +87,7 @@ function repository(t) {
     writeFileSync(join(cwd, "package-lock.json"), JSON.stringify({ version: "0.5.5", packages: { "": { version: "0.5.5" } } }));
     commit(cwd, "Initial source");
     git(["tag", "v0.5.5"], cwd);
+
     return cwd;
 }
 
@@ -94,6 +96,7 @@ function commit(cwd, subject, path = "change.txt", content = subject) {
     writeFileSync(join(cwd, path), content);
     git(["add", "."], cwd);
     git(["commit", "-m", subject], cwd);
+
     return resolveCommit("HEAD", cwd);
 }
 

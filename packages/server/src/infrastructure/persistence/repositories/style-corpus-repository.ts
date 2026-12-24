@@ -54,6 +54,7 @@ export class StyleCorpusRepository {
             status = "ready";
 
         const corpusTokenPattern = /[\p{L}\p{N}]+/gu;
+
         return {
             items: rows.map((row): StyleCorpusItem => ({
                 id: String(row.id),

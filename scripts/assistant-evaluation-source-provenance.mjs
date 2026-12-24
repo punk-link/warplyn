@@ -58,6 +58,7 @@ function captureProvenance(report, fingerprint, captured, location, cwd) {
     const temporary = `${location.path}.${process.pid}.tmp`;
     writeFileSync(temporary, `${JSON.stringify(provenance, null, 2)}\n`, { mode: 0o600 });
     renameSync(temporary, location.path);
+
     return provenance;
 }
 

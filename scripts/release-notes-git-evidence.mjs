@@ -13,6 +13,7 @@ export function releaseGitEvidence(args, cwd) {
         execFileSync("git", args, { cwd, stdio: ["ignore", descriptor, "pipe"] });
         closeSync(descriptor);
         descriptor = undefined;
+
         return readFileSync(path, "utf8").trim();
     } finally {
         if (descriptor !== undefined)

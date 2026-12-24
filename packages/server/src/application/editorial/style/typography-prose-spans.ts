@@ -37,6 +37,7 @@ function updateFence(line: string, fence: { mark: string; length: number } | und
         return { fence: { mark: mark[0]!, length: mark.length }, hasMarker: true };
 
     const closesFence = mark[0] === fence.mark && mark.length >= fence.length && line.trim() === mark;
+
     return { fence: closesFence ? undefined : fence, hasMarker: true };
 }
 

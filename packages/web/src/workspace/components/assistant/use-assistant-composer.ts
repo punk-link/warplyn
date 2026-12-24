@@ -20,6 +20,7 @@ function getSlashQueryAt(guidance: string, caretOffset: number): { start: number
 
     const query = guidance.slice(start + 1, caretOffset);
     const queryWhitespacePattern = /\s/;
+
     return queryWhitespacePattern.test(query) ? undefined : { start, query };
 }
 
@@ -60,6 +61,7 @@ function handlePickerKeyDown(event: Parameters<KeyboardEventHandler<HTMLDivEleme
 
     event.preventDefault();
     context.selectSkill(context.selectedPickerSkill, event.ctrlKey);
+
     return true;
 }
 

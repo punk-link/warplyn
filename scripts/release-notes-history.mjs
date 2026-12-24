@@ -30,6 +30,7 @@ export function reviewCommitIds(input, all, index) {
         return all;
 
     const selected = new Set((input.changes ?? []).flatMap((change) => changeCommitIds(change, index)));
+
     return selected.size ? [...selected].filter((id) => all.includes(id)) : all;
 }
 

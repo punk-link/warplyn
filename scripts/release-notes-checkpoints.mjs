@@ -12,6 +12,7 @@ export function releaseReviewCheckpoint(cwd, model) {
     const directory = resolve(cwd, git(["rev-parse", "--git-path", "release-notes-cascade"], cwd));
     mkdirSync(directory, { recursive: true });
     const pathFor = (request) => resolve(directory, `${createHash("sha256").update(JSON.stringify({ model, request })).digest("hex")}.json`);
+
     return {
         read(request) {
             const path = pathFor(request);

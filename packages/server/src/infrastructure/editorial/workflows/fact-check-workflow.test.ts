@@ -28,6 +28,7 @@ async function run(claim: string, prior: FactCheckFinding, matches: { claimIndex
     }
 
     assert.ok(factCheck);
+
     return { finding: factCheck.findings[0]!, researchCalls };
 }
 
@@ -95,6 +96,7 @@ test("checks three claims concurrently and reports each completed claim before t
             await new Promise<void>((resolve) => {
                 finish.set(claim, resolve);
             });
+
             return [{ claim, evidence: "Evidence", sources: [] }];
         },
         evaluateClaims: async (items) => {

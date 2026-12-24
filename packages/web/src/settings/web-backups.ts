@@ -192,6 +192,7 @@ async function importWebBackup(client: BackupClient, name: string): Promise<WebB
 
     const backup = await (await folder.getFileHandle(name)).getFile();
     await client.restoreBackup(backup);
+
     return success(undefined);
 }
 
@@ -219,6 +220,7 @@ async function writeWebBackup(
             return saved;
 
         await retainAutomaticBackups(folder, policy);
+
         return success(name);
     }
 
@@ -236,6 +238,7 @@ async function writeWebBackup(
     }
 
     await retainAutomaticBackups(folder, policy);
+
     return success(legacyName);
 }
 

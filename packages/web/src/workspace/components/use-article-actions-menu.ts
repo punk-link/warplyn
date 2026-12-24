@@ -28,6 +28,7 @@ export function useArticleActionsMenu() {
         moreActionsMenu.current.querySelector<HTMLButtonElement>("[role=menuitem]:not(:disabled)")?.focus();
         window.addEventListener("resize", updatePosition);
         window.addEventListener("scroll", updatePosition, true);
+
         return () => {
             window.removeEventListener("resize", updatePosition);
             window.removeEventListener("scroll", updatePosition, true);
@@ -53,6 +54,7 @@ export function useArticleActionsMenu() {
 
         document.addEventListener("pointerdown", dismiss);
         document.addEventListener("keydown", escape);
+
         return () => {
             document.removeEventListener("pointerdown", dismiss);
             document.removeEventListener("keydown", escape);

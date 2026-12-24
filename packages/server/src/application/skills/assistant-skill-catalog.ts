@@ -25,6 +25,7 @@ export class AssistantSkillCatalog implements SkillCatalog {
 
             ids.add(summary.reference.id);
             names.add(name);
+
             return true;
         });
     }

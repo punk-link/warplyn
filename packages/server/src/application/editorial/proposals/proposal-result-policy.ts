@@ -26,6 +26,7 @@ function normalizeTitleLine(line: string): string {
     const headingPrefix = /^#{1,6}\s+/u;
     const closingHeading = /\s+#+$/u;
     const emphasisWrapper = /^(\*\*|__|\*|_)(.*)\1$/u;
+
     return line.trim().replace(headingPrefix, "").replace(closingHeading, "").replace(emphasisWrapper, "$2").trim().normalize("NFC");
 }
 

@@ -29,6 +29,7 @@ function fixture(context: TestContext) {
         host: "127.0.0.1", port: 0, webOrigin: "http://localhost:5173",
         databasePath: join(root, "skladno.sqlite"), aiModel: "test", aiSessionContinuationEnabled: false,
     };
+
     return { root, launch: () => {
         const application = createLocalApplication(config);
         applications.push(application);

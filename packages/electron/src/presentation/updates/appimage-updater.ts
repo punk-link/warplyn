@@ -40,6 +40,7 @@ export async function getInstalledAppImage(packaged: boolean): Promise<string | 
         return undefined;
 
     await access(path, constants.R_OK | constants.X_OK);
+
     return realpath(path);
 }
 
@@ -172,6 +173,7 @@ export function createAppImageUpdater(installed: string, cache: string, fetchAss
                 return false;
 
             downloaded = path;
+
             return true;
         },
         on: (event: "update-downloaded" | "error", listener: () => void) => {

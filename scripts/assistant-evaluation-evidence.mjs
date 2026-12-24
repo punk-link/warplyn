@@ -31,6 +31,7 @@ export function hasValidEvaluationVersionMetadata(report, requiredVersions = [])
         return false;
 
     const packages = Object.entries(report.packageVersions);
+
     return packages.length > 0 && packages.every(([name, version]) => name.trim().length > 0 &&
         typeof version === "string" && version.trim().length > 0);
 }
@@ -172,6 +173,7 @@ export function isValidEvaluationStageDiagnostics(diagnostics) {
         "request_preparation", "assistant_orchestration", "tool_execution", "output_validation", "completion"]);
     const outcomes = new Set(["completed", "failed", "cancelled"]);
     const failures = new Set(["provider", "network", "invalid_output", "incomplete_stream", "session_expired", "unknown"]);
+
     return diagnostics.every((diagnostic) => diagnostic && stages.has(diagnostic.stage) && outcomes.has(diagnostic.outcome) &&
         Number.isFinite(diagnostic.elapsedMs) && diagnostic.elapsedMs >= 0 &&
         (diagnostic.failure === undefined || failures.has(diagnostic.failure)) &&

@@ -191,6 +191,7 @@ function normalizeBindingEntry(overrides: KeyBindingOverrides, commandId: string
     }
 
     overrides[commandId] = normalized;
+
     return success(undefined);
 }
 
@@ -219,6 +220,7 @@ export function prepareKeyBindingOverrides(value: unknown, rejectInvalid = true)
     }
 
     const conflicts = validateKeyBindingConflicts(overrides, rejectInvalid);
+
     return conflicts.ok ? success(overrides) : conflicts;
 }
 

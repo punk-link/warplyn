@@ -39,6 +39,7 @@ export function createEvaluationExecution(raw: unknown, dollars: number, apiKey:
         telemetry.source);
     const agent = new AiSdkAssistantAgent({ languageModel: routing.model, provider: config.provider,
         reasoningEffort: config.reasoningEffort, storeResponses: false, telemetry: telemetry.source });
+
     return { config, budget, engine, agent, verifier, modelStepCount: routing.count, modelCalls: () => routing.calls,
         telemetry: telemetry.source, telemetryEvents: telemetry.events };
 }

@@ -30,6 +30,7 @@ function repository(t) {
         writeFileSync(join(cwd, "fixture.txt"), String(sequence++));
         git("add", ".");
         git("commit", "-m", "Fixture source");
+
         return git("rev-parse", "HEAD");
     };
     commit("0.0.0");
@@ -44,12 +45,14 @@ function repository(t) {
             tag += ".security";
 
         git("tag", "-a", tag, "-m", "Release");
+
         return { tag, source, commit: git("rev-parse", "HEAD") };
     };
     const report = (source, extra = {}) => ({ source, cleanSource: true, rubric: "rubric", config,
         createdAt: "2026-12-01T00:00:00Z", results: [sample],
         usage: { estimatedDollars: 0, reservedDollars: 0, unknownCalls: 0, calls: 0, inputTokens: 0, outputTokens: 0 }, ...extra });
     const archive = (name, value) => writeFileSync(join(cwd, ".assistant-evaluations", name), JSON.stringify(value));
+
     return { cwd, git, commit, release, report, archive };
 }
 

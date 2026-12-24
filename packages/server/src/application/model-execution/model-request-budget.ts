@@ -38,6 +38,7 @@ export class ModelRequestBudget {
             this.corrections += 1;
 
         let settled = false;
+
         return { settle: (usedTokens?: number) => {
             if (settled)
                 return;

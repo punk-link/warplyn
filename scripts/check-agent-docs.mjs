@@ -72,6 +72,7 @@ function isMappedLandingAsset(path) {
         return false;
 
     const publicPath = `/docs/${path.slice(generatedLandingAssetRoot.length)}`;
+
     return readFileSync(mappingPath, "utf8").includes(`"${publicPath}"`);
 }
 

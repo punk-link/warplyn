@@ -114,6 +114,7 @@ function updateTextDelta(articleId: string, streamedId: string, buffers: Record<
         return true;
 
     update({ id: streamedId, articleId, blocks, createdAt: new Date().toISOString(), status: "pending" });
+
     return true;
 }
 
@@ -168,5 +169,6 @@ export function updateStreamedMessage({ event, articleId, streamedId, buffers, u
         return false;
 
     updateCompletedMessage(articleId, streamedId, buffers, update, event, responseKind);
+
     return true;
 }

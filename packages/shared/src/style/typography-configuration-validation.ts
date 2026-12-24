@@ -26,6 +26,7 @@ export function isTypographyPreferences(value: unknown, language: string): value
 
     const ids = value.disabled;
     const ruleId = /^[\w-]{1,80}$/u;
+
     return ids.every((id: unknown) => typeof id === "string" && ruleId.test(id)) &&
         new Set(ids).size === ids.length && !value.rules.some((rule) => ids.includes(rule.id)) &&
         (value.preset === undefined || isSelection(value.preset, language));

@@ -37,5 +37,6 @@ function mapAssistantCompletionError(error: unknown): unknown {
 
     const errorCode = error.kind === "conflict" ? APPLICATION_ERROR.ASSISTANT_EDIT_CONFLICT : APPLICATION_ERROR.ASSISTANT_EDIT_INVALID;
     const status = error.kind === "conflict" ? HTTP_STATUS.CONFLICT : HTTP_STATUS.BAD_REQUEST;
+
     return new ApplicationServiceError(errorCode, status);
 }

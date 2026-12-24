@@ -59,5 +59,6 @@ export async function requestReleaseReview(input, { instructions, schema, name =
         throw new ReleaseNotesCitationError();
 
     assert(valid, "Generated release notes do not match the required format. Retry preparation.");
+
     return result;
 }

@@ -25,6 +25,7 @@ export function ArticleFileDialogs({ state }: { state: ReturnType<typeof useArti
         setFormat("markdown");
         const element = ref.current;
         element.showModal();
+
         return () => element.close();
     }, [dialog]);
 
@@ -32,6 +33,7 @@ export function ArticleFileDialogs({ state }: { state: ReturnType<typeof useArti
         return null;
 
     const reviewing = dialog.kind === "review";
+
     return <Dialog
         ref={ref}
         aria-labelledby="article-file-dialog-heading"

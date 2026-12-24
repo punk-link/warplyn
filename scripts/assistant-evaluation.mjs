@@ -41,6 +41,7 @@ export async function runAssistantEvaluation(args = process.argv.slice(2), cwd =
         const scenario = evaluationScenarios.find((candidate) => candidate.id === id);
         assert(scenario, `Unknown scenario: ${id}`);
         assert(!scenario.offlineOnly, `Scenario ${id} is a deterministic fixture case; it cannot be run against a live model.`);
+
         return scenario;
     });
     assert.equal(new Set(execution.config.scenarios).size, selected.length, "Scenario IDs must be unique. Use repeats for independent samples.");
@@ -80,6 +81,7 @@ export async function runAssistantEvaluation(args = process.argv.slice(2), cwd =
                     routing: { calls: [], discoveries: [], instructionHashes: [] }, text: "", artifacts: [], latencyMs: 0 };
                 report.results.push(skipped);
                 save();
+
                 return { output: skipped };
             }
 
@@ -92,6 +94,7 @@ export async function runAssistantEvaluation(args = process.argv.slice(2), cwd =
                 latencyMs: Math.round(performance.now() - started), usage };
             report.results.push(sample);
             save();
+
             return { output: sample };
         },
     };

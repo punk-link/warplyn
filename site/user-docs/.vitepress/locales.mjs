@@ -51,6 +51,7 @@ function localizeSidebar(canonicalSidebar, lang) {
             const source = readFileSync(new URL(`../${lang}${page}.md`, import.meta.url), "utf8");
             const titlePattern = /^# (.+)$/m;
             const title = source.match(titlePattern)[1];
+
             return { text: title, link: `/${lang}${link}` };
         }),
     }));

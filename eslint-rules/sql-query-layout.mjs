@@ -10,6 +10,7 @@ function getStaticSql(node) {
 
     const left = getStaticSql(node.left);
     const right = getStaticSql(node.right);
+
     return left === undefined || right === undefined ? undefined : left + right;
 }
 
@@ -133,6 +134,7 @@ function formatSql(sql, indentation) {
     formatted += sql.slice(previous);
 
     const lineEndingPattern = /[ \t]+(?=\r?$)/gmu;
+
     return wrapLongLines(formatted, indentation).replace(lineEndingPattern, "");
 }
 
@@ -154,6 +156,7 @@ function wrapLongLines(sql, indentation) {
         }
 
         lines.push(line);
+
         return lines;
     }).join("\n");
 }
@@ -212,6 +215,7 @@ export default {
                     const punctuationPattern = /^[ \t]*/u;
                     const baseIndentation = punctuationPattern.exec(context.sourceCode.text.slice(sourceLine, expression.range[0]))?.[0] ?? "";
                     const indentation = `${baseIndentation}    `;
+
                     return fixer.replaceText(expression, toTemplateLiteral(sql, indentation));
                 },
             });

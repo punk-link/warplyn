@@ -39,6 +39,7 @@ export function AutomaticBackups({ client }: { client: EditorialWorkspaceClient 
 
 
         timer = setTimeout(run, 5_000);
+
         return () => {
             stopped = true;
             clearTimeout(timer);

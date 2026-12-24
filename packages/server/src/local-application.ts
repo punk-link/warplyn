@@ -61,6 +61,7 @@ export function createLocalApplication(config: ServerConfig = loadServerConfig()
         { engines, sessionContinuationEnabled: config.aiSessionContinuationEnabled },
         telemetry,
     );
+
     return {
         services: createApplicationServices({
             stores: {

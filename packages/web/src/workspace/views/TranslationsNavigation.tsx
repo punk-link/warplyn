@@ -95,6 +95,7 @@ export function TranslationsNavigation({ article, sourceArticle, languages, sele
                                 const index = results.indexOf(result);
                                 const id = translationResultId(result);
                                 const selected = id === selectedResultId;
+
                                 return <button
                                     key={id}
                                     className={(("flex min-h-9 w-full items-center gap-2 rounded-control px-2 py-1 text-left text-xs text-ink " +

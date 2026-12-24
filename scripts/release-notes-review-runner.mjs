@@ -74,6 +74,7 @@ async function runReviewRequest(input, contract, validate, policy, session) {
         const result = normalizeReleaseCitations(await session.execute(request));
         validateResult(result);
         session.checkpoint.write(request, result);
+
         return result;
     } catch (error) {
         return recoverReviewFailure(error, { input, contract, validate, policy, request }, session);
@@ -91,7 +92,9 @@ export function createReleaseReviewRunner(options, history) {
                 "Release review request budget reached. Completed reviews were saved; rerun the same command to continue automatically.");
             requests++;
             print(`Release review: ${request.input.stage} (${requests}/${maxRequests} requests this run).`);
+
             return requestReleaseReview(request.input, request.contract, options);
         } };
+
     return (input, contract, validate = () => undefined, policy = {}) => runReviewRequest(input, contract, validate, policy, session);
 }

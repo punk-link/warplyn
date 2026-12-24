@@ -126,6 +126,7 @@ test("missing and malformed assets produce safe errors without exposing asset pa
             assert.equal(error.code, "missing_asset");
             assert.equal(error.message, "assistant_instruction_unavailable");
             assert.ok(!error.message.includes(root));
+
             return true;
         });
 
@@ -197,5 +198,6 @@ function getRegisteredInstructionMappings(inventory: string): [string, string][]
     assert.ok(start >= 0 && end > start, "The model-call inventory must list registered instruction assets.");
 
     const section = inventory.slice(start + sectionStart.length, end);
+
     return [...section.matchAll(instructionMappingPattern)].map(([, id, groups]) => [id!, groups!]);
 }

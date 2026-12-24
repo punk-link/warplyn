@@ -29,6 +29,7 @@ function isPunctuation(value: unknown, allowEmpty = false): value is string {
 
     const punctuationPattern = /^[\p{P}\p{Zs}]*$/u;
     const punctuationPattern2 = /[`*_#[\]<>\\/]/u;
+
     return punctuationPattern.test(value) && !punctuationPattern2.test(value);
 }
 
@@ -156,6 +157,7 @@ export function typographyIssues(value: unknown): TypographyIssue[] {
 
         rules.push(candidate);
     });
+
     return issues;
 }
 

@@ -27,6 +27,7 @@ export function getPullRequestVerificationSteps(desktop, platform = process.plat
         throw new Error("Package and install the Linux app, then set WARPLYN_ELECTRON_EXECUTABLE before using --desktop.");
 
     steps.push(npmStep("verify:desktop"));
+
     return steps;
 }
 
@@ -67,6 +68,7 @@ function verifyPullRequest() {
     }
 
     console.log(`\nPR verification passed for ${dirty ? "the working tree based on" : "committed candidate"} ${head}.`);
+
     return true;
 }
 

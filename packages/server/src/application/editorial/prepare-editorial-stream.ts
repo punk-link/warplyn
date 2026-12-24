@@ -83,6 +83,7 @@ function prepareEditorialEngine(
         ? undefined
         : prepareContinuation(sessions, request.articleContext.articleId, !factCheck && !translation,
             sessionContinuationEnabled, continuationScope);
+
     return success({ engine, continuationScope, previousResponseId });
 }
 

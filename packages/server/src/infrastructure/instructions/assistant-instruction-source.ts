@@ -49,6 +49,7 @@ export class AssistantInstructionSource implements EditorialInstructionRenderer 
             throw new AssistantInstructionError("invalid_registration");
 
         const text = content.replace(placeholderPattern, (_match, name: string) => provided[name] as string);
+
         return { text, versionHash: this.getVersionHash(id) };
     }
 
@@ -67,6 +68,7 @@ export class AssistantInstructionSource implements EditorialInstructionRenderer 
             }
 
             const variables = context.assetVariables[section.id] ?? {};
+
             return [this.render(section.id, variables as never).text];
         });
 

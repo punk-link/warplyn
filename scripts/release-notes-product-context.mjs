@@ -36,6 +36,7 @@ export function productReleaseChanges(path, record, { workingTree, cwd }) {
     }
 
     const after = capabilitySnapshots(current);
+
     return [...new Set([...before.keys(), ...after.keys()])]
         .filter((id) => JSON.stringify(before.get(id)) !== JSON.stringify(after.get(id)))
         .map((id) => ({ before: before.get(id) ?? null, after: after.get(id) ?? null }));

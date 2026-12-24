@@ -284,6 +284,7 @@ test("a slow connection does not delay a healthy connection or an independent Dr
         events.push("slow-completed");
         slowCompletedAt = performance.now();
         slowFinished.resolve(undefined);
+
         return generated("Synthetic revision description");
     } });
     const service = new ArticleService(persistence.articles, persistence.assistant, undefined,

@@ -25,6 +25,7 @@ export function QuickStartDialog({ close, openModelSettings, startWriting }: {
             element.setAttribute("open", "");
 
         primaryAction.current?.focus();
+
         return () => {
             if (element.open && typeof element.close === "function")
                 element.close();

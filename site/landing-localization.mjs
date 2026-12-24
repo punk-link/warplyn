@@ -13,6 +13,7 @@ export function visitLandingCopy(node, transform) {
             data.description = transform(data.description);
 
         text.value = JSON.stringify(data);
+
         return;
     }
 

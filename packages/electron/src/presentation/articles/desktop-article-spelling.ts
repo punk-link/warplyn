@@ -82,5 +82,6 @@ function spellingEntries(params: ContextMenuParams, addWordLabel: string, correc
         entries.push({ type: "separator" });
 
     entries.push(...params.dictionarySuggestions.map((suggestion) => ({ label: suggestion, click: () => correct(suggestion) })));
+
     return entries.length ? [{ type: "separator" }, ...entries] : entries;
 }

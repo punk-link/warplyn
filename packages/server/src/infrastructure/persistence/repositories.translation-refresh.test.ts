@@ -12,6 +12,7 @@ function prepareRefresh(repositories: TestPersistence) {
     const revision = repositories.articles.saveRevision(source.id, { baseRevisionId: source.currentRevisionId, content: "Updated source" });
     const artifact = repositories.editorialArtifacts.createEditorialArtifact({ articleId: source.id, revisionId: revision.id, kind: "assistant-proposal", content: JSON.stringify({ proposal: "Versión actualizada", translation: { targetLanguage: "Spanish", protectedSpans: [] } }) });
     const input: AcceptProposalInput = { baseRevisionId: target.currentRevisionId, content: "Versión actualizada", provenance: {}, translationRefresh: { editorialArtifactId: artifact.id } };
+
     return { source, target, sibling, revision, artifact, input };
 }
 

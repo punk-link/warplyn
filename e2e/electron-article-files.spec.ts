@@ -17,6 +17,7 @@ async function launchArticleFiles(root: string): Promise<ElectronApplication> {
     await page.evaluate(() => localStorage.setItem("skladno.update-permission.v1", "complete"));
     await page.evaluate(() => localStorage.setItem("skladno.quick-start.v1", "complete"));
     await page.reload();
+
     return app;
 }
 

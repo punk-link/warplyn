@@ -53,6 +53,7 @@ async function chooseBackupDirectory({ runtimePath, dataDirectory, chooseDirecto
         return { ok: false, error: "invalid_request" };
 
     updateRuntimeSettings(runtimePath, (current) => ({ ...current, backupDirectory: selected }));
+
     return { ok: true, value: selected };
 }
 
@@ -78,6 +79,7 @@ async function revealCreatedSkillDirectory({ services, shell }: Pick<DesktopSett
         return { ok: false, error: "editorial_request_failed" };
 
     await shell.openPath(directory);
+
     return { ok: true, value: undefined };
 }
 

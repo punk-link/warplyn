@@ -45,6 +45,7 @@ export function persistFactCheckArtifact(input: {
         }
 
         input.factChecks.saveFactCheckRun(created.id, input.articleId, input.revisionId, factCheck);
+
         return created;
     });
 

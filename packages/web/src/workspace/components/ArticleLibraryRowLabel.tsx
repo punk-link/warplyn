@@ -11,6 +11,7 @@ export function ArticleLibraryRowLabel({ article, child, childCount, expanded, a
     const intl = useIntl();
     const title = article.title.trim() || intl.formatMessage({ id: "article.defaultTitle" });
     const chevronClass = expanded ? "rotate-90" : "";
+
     return <span className="flex gap-2">
         {childCount > 0
             ? <ChevronRightIcon className={`mt-1 size-3 shrink-0 text-muted transition-transform duration-150 motion-reduce:transition-none ${chevronClass}`} />

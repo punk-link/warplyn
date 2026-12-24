@@ -16,6 +16,7 @@ export function escapeArticleHtml(value: string): string {
     const lessThanPattern = /</g;
     const greaterThanPattern = />/g;
     const doubleQuotePattern = /"/g;
+
     return value.replace(ampersandPattern, "&amp;").replace(lessThanPattern, "&lt;").replace(greaterThanPattern, "&gt;").replace(doubleQuotePattern, "&quot;");
 }
 
@@ -87,6 +88,7 @@ export function createSafeArticleHtml(html: string): Document {
 
 
     append(source, result.body, 0);
+
     return result;
 }
 

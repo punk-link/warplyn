@@ -175,6 +175,7 @@ export function PlainTextPaste() {
 
         event.preventDefault();
         selection.insertText(text);
+
         return true;
     }, COMMAND_PRIORITY_HIGH), [editor]);
 
@@ -190,6 +191,7 @@ export function PickerKeyboard({ quickActionsOpen, availableSkills, activeSkillI
 
         event.preventDefault();
         focusQuickAction(activeSkillIndex + 1);
+
         return true;
     }, COMMAND_PRIORITY_HIGH), [activeSkillIndex, editor, focusQuickAction, quickActionsOpen]);
     useEffect(() => editor.registerCommand(KEY_ARROW_UP_COMMAND, (event) => {
@@ -198,6 +200,7 @@ export function PickerKeyboard({ quickActionsOpen, availableSkills, activeSkillI
 
         event.preventDefault();
         focusQuickAction(activeSkillIndex - 1);
+
         return true;
     }, COMMAND_PRIORITY_HIGH), [activeSkillIndex, editor, focusQuickAction, quickActionsOpen]);
     useEffect(() => editor.registerCommand(KEY_ENTER_COMMAND, (event) => selectActiveSkill({ event, quickActionsOpen, availableSkills, activeSkillIndex, selectSkill }), COMMAND_PRIORITY_HIGH), [activeSkillIndex, availableSkills, editor, quickActionsOpen, selectSkill]);
@@ -208,6 +211,7 @@ export function PickerKeyboard({ quickActionsOpen, availableSkills, activeSkillI
 
         event.preventDefault();
         setQuickActionsOpen(false);
+
         return true;
     }, COMMAND_PRIORITY_HIGH), [editor, quickActionsOpen, setQuickActionsOpen]);
 
@@ -222,5 +226,6 @@ function selectActiveSkill({ event, quickActionsOpen, availableSkills, activeSki
 
     event?.preventDefault();
     selectSkill(skill, event?.ctrlKey);
+
     return true;
 }

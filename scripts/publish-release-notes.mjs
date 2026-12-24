@@ -21,6 +21,7 @@ export function getRelease(tag, run = github) {
 
     const release = JSON.parse(result.trim().split("\n")[0]);
     assert(release, `Release ${tag} was not found, including drafts.`);
+
     return release;
 }
 

@@ -43,6 +43,7 @@ function setup({ articles = [original, recent, archived, translation], collapsed
         </IntlProvider>
     );
     const result = render(panel(collapsed));
+
     return { ...result, navigation, mutations, rerenderPanel: (isCollapsed: boolean) => result.rerender(panel(isCollapsed)) };
 }
 

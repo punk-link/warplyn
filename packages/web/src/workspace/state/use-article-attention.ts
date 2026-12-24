@@ -42,6 +42,7 @@ export function useArticleAttention(client: EditorialWorkspaceClient, articles: 
         void refresh();
         const interval = window.setInterval(() => void refresh(), 5_000);
         window.addEventListener("focus", refresh);
+
         return () => {
             cancelled = true;
             window.clearInterval(interval);

@@ -58,6 +58,7 @@ async function testFiles() {
     }));
 
     const testFilenamePattern = /\.test\.[cm]?[jt]sx?$/;
+
     return files.flat().filter((path) => testFilenamePattern.test(path));
 }
 

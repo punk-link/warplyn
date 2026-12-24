@@ -21,5 +21,6 @@ export function getDataPropertyChangeScope(path, sourceText, changedLines) {
 
 
     visit(source);
+
     return scope;
 }

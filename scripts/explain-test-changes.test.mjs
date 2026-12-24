@@ -56,6 +56,7 @@ test("summary uses Luna without storage and sends evidence as data", async () =>
         assert.equal(body.model, "gpt-6-luna");
         assert.equal(body.store, false);
         assert.deepEqual(JSON.parse(body.input), evidence);
+
         return { ok: true, json: async () => ({ status: "completed", output: [
             { type: "message", status: "completed", content: [{ type: "output_text", text: "Weaker protection." }] },
         ] }) };

@@ -25,6 +25,7 @@ export async function readArticleFile(path: string): Promise<ArticleFileBytes> {
         }
 
         validateArticleMarkdownSize(offset);
+
         return { fileName: basename(path), bytes: new Uint8Array(bytes.subarray(0, offset)) };
     } finally {
         await handle.close();

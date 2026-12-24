@@ -1,4 +1,4 @@
-/* eslint-disable @stylistic/max-statements-per-line */
+ 
 import { AI_PROVIDER, type AssistantSkillSummary, type AiProvider, type AppModelPreference, type AvailableAiModel, type ModelPreferences } from "@skladno/shared";
 import { getSkillPresentation } from "../../i18n/skill-presentation.js";
 import { useRef, useState } from "react";

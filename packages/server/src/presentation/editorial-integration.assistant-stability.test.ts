@@ -199,6 +199,7 @@ for (const stage of ["replacement", "intent"] as const) {
             providerSignal = signal;
             started();
             await pending;
+
             return true;
         };
         const engine = new CapabilityFixtureEngine([{ type: "completed", responseId: "proposal", text: "Clearer wording." }]);

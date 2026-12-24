@@ -17,6 +17,7 @@ export function ArticleEditorContents({ content, onChange, onSelectionChange, as
     const intl = useIntl();
     const [editor, setEditor] = useState<LexicalEditor>();
     const showScrollbar = useScrollbarActivity();
+
     return <>{editor && <ArticleEditorLinkControl editor={editor} />}
         <div data-focus-area="article-editor" onScroll={showScrollbar}
             className="workspace-scroll min-h-0 flex-1 overflow-y-auto bg-editor-surface">

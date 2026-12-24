@@ -119,10 +119,12 @@ export class ArticleTitleService {
 function hasTitleContext(content: string): boolean {
     const protectedSpanPlaceholderPattern = /\[\[SKLADNO_PROTECTED_\d+\]\]/g;
     const prose = protectArticleSpans(content).protectedText.replace(protectedSpanPlaceholderPattern, "");
+
     const letterCharacterPattern = /\p{L}/gu;
     const letters = prose.match(letterCharacterPattern) ?? [];
     const letterSequencePattern = /\p{L}+/gu;
     const words = new Set(prose.toLowerCase().match(letterSequencePattern));
+
     const ideographPattern = /\p{Script=Han}|\p{Script=Hiragana}|\p{Script=Katakana}/gu;
     const ideographs = prose.match(ideographPattern) ?? [];
 

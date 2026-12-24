@@ -67,6 +67,7 @@ async function createUpdateSnapshot(createSnapshot: (path: string) => Promise<un
             throw new Error("Update snapshot is empty.");
 
         observed.capture({ kind: "backup_finished", outcome: "completed", elapsedMs: observed.elapsedMs() });
+
         return path;
     } catch (error) {
         await rm(temporary, { force: true });
@@ -225,6 +226,7 @@ export function createDesktopUpdateCoordinator(runtime: DesktopUpdateRuntime, so
                 return setState({ ...state, includePrereleases: enabled });
 
             release = undefined;
+
             return setState({
                 kind: "current",
                 currentVersion,
@@ -241,6 +243,7 @@ export function createDesktopUpdateCoordinator(runtime: DesktopUpdateRuntime, so
             setState(downloading);
             updater.setFeedURL({ url: `${releasesDownloadUrl}/${release.tag_name}` });
             updater.checkForUpdates();
+
             return downloading;
         },
         async restartAndUpdate(): Promise<boolean> {

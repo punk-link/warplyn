@@ -18,6 +18,7 @@ function deferred<T>() {
         resolve = complete;
         reject = fail;
     });
+
     return { promise, resolve, reject };
 }
 

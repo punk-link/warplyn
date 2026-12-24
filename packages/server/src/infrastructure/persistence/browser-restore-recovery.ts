@@ -57,6 +57,7 @@ export function recoverPendingBrowserRestore(databasePath: string): boolean {
     }
 
     rmSync(marker, { force: true });
+
     return true;
 }
 

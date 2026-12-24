@@ -30,6 +30,7 @@ function modelResult(input) {
         return { complete: true, findings };
 
     assert(findings.every((finding) => finding.text !== "Discard this partial finding."));
+
     return { draft, entryEvidence: [[...new Set(findings.flatMap((finding) => finding.evidenceIds))]], securityEvidenceIds: [] };
 }
 
@@ -57,6 +58,7 @@ function repository(t) {
     const cwd = mkdtempSync(join(tmpdir(), "warplyn-adaptive-review-test-"));
     t.after(() => rmSync(cwd, { recursive: true, force: true }));
     git(["init", "--initial-branch=main"], cwd);
+
     return cwd;
 }
 
@@ -116,6 +118,7 @@ test("missing coverage and provider-truncated responses automatically retry smal
                 return { complete: true, findings: [] };
 
             const status = failure === "output" ? "incomplete" : "completed";
+
             return new Response(JSON.stringify({ status, output: [{ type: "message", status: "incomplete", content: [] }] }));
         }));
         assert.deepEqual(result, draft);

@@ -70,5 +70,6 @@ async function captureNativeResearch(provider: AiProvider) {
         throw new Error(`No native research tool for ${provider}.`);
 
     await research([claim], instructions, new AbortController().signal);
+
     return model.doGenerateCalls.map(projectCall);
 }

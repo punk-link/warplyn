@@ -30,5 +30,6 @@ export function restoreProtectedSpans(text: string, protectedSpans: readonly str
     }
 
     const numberPattern = /\[\[SKLADNO_PROTECTED_\d+\]\]/;
+
     return numberPattern.test(restored) ? undefined : restored;
 }

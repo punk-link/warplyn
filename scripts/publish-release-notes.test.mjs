@@ -11,6 +11,7 @@ test("draft lookup uses the authenticated paginated release list", () => {
         assert.equal(args[1], "repos/punk-link/warplyn/releases");
         assert(args.includes("--paginate"));
         assert.equal(args.at(-1), '.[] | select(.tag_name == "v1.2.3")');
+
         return JSON.stringify(draft);
     }), draft);
     assert.equal(getRelease(draft.tag_name, () => ""), undefined);
@@ -58,6 +59,7 @@ test("platform creation and retries publish the exact body through a file", () =
 
                 assert.equal(actual.draft, true);
                 published = actual;
+
                 return JSON.stringify(published);
             }
 
@@ -79,6 +81,7 @@ test("creation uses its response even while release listings remain stale", () =
             return readFileSync(args.at(-1), "utf8");
 
         listReads += 1;
+
         return "";
     } });
     assert.equal(listReads, 1);
@@ -122,6 +125,7 @@ test("security-tagged previews publish with their exact identity and prerelease 
             assert.equal(args[2], tag);
             assert(args.includes("--prerelease=true"));
             assert.equal(readFileSync(args[args.indexOf("--notes-file") + 1], "utf8"), body);
+
             return "";
         }
 

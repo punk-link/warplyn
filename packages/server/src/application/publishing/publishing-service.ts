@@ -62,6 +62,7 @@ export class PublishingService {
             return failure(APPLICATION_ERROR.UNSUPPORTED_PUBLISHING_PROFILE);
 
         this.store.saveSetting(publishLimitProfileSettingKey, settings);
+
         return success(settings);
     }
 }

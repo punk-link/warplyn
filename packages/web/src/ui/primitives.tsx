@@ -79,6 +79,7 @@ export const Button = forwardRef<HTMLButtonElement, PropsWithChildren<ButtonHTML
     const { children, className, variant = "primary", compact = true, state = "default", loadingLabel, disabled, ...buttonProps } = props;
     const intl = useIntl();
     const loading = state === "loading";
+
     return <button
         ref={ref}
         {...buttonProps}

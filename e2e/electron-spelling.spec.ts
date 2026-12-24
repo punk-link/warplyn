@@ -18,6 +18,7 @@ async function launchSpelling(root: string): Promise<ElectronApplication> {
             localStorage.setItem("skladno.quick-start.v1", "complete");
         });
         await page.reload({ waitUntil: "domcontentloaded" });
+
         return app;
     } catch (error) {
         app.process().kill();
@@ -62,6 +63,7 @@ test("spelling menu correction follows Lexical Draft recovery and immutable save
                 const menu = original(template);
                 Menu.setApplicationMenu(menu);
                 menu.popup = () => undefined;
+
                 return menu;
             };
         });
@@ -79,6 +81,7 @@ test("spelling menu correction follows Lexical Draft recovery and immutable save
             window.getSelection()?.removeAllRanges();
             window.getSelection()?.addRange(range);
             const rect = range.getBoundingClientRect();
+
             return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
         });
         await page.mouse.click(point.x, point.y, { button: "right" });
@@ -163,6 +166,7 @@ test("native spelling context supplies Russian suggestions for an underlined wor
                 const menu = original(template);
                 Menu.setApplicationMenu(menu);
                 menu.popup = () => undefined;
+
                 return menu;
             };
         });
@@ -181,6 +185,7 @@ test("native spelling context supplies Russian suggestions for an underlined wor
             window.getSelection()?.removeAllRanges();
             window.getSelection()?.addRange(range);
             const rect = range.getBoundingClientRect();
+
             return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
         });
         await page.mouse.click(point.x, point.y, { button: "right" });

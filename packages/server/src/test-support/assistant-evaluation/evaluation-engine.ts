@@ -152,6 +152,7 @@ export class EvaluationEngine implements EditorialEngine, AssistantAgent {
             call.status = "completed";
             this.captureToolOutput(tool.capability, output);
             this.recordArtifactCompletion(tool.capability, call);
+
             return output;
         } finally {
             this.options.onToolExecutionFinished?.(tool.capability);
@@ -198,6 +199,7 @@ export class EvaluationEngine implements EditorialEngine, AssistantAgent {
 
         const steps = modelStepCount - this.assistantModelStepStart;
         this.options.result.routing.modelSteps = steps;
+
         return steps;
     }
 
@@ -265,6 +267,7 @@ export class EvaluationEngine implements EditorialEngine, AssistantAgent {
 
         const start = this.assistantModelStepStart;
         const editorialSteps = [...this.editorialModelCallIndices].filter((index) => index >= start).length;
+
         return total - start - editorialSteps;
     }
 }

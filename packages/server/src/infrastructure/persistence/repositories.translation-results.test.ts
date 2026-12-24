@@ -13,6 +13,7 @@ test("same-Revision translation artifacts recover independently and exact accept
         repositories.assistant.resolveRequest(request.id, "translation", "explicit");
         const artifact = repositories.editorialArtifacts.createEditorialArtifact({ articleId: source.id, revisionId: source.currentRevisionId, kind: "assistant-proposal", content: JSON.stringify({ proposal: content, translation: { targetLanguage: "Spanish", protectedSpans: [] } }) });
         repositories.assistant.completeRequest({ requestId: request.id, articleId: source.id, skillId: "translation", responseKind: "translation_proposal_prepared", content: "", editorialArtifactId: artifact.id });
+
         return artifact;
     });
     const first = artifacts[0]!;

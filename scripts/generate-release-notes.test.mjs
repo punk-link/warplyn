@@ -32,6 +32,7 @@ function reviewResponse(input, value) {
         return { complete: true, findings: items };
 
     const ids = [...new Set(items.flatMap((finding) => finding.evidenceIds))];
+
     return { draft: value, entryEvidence: value.entries.map(() => ids), securityEvidenceIds: value.security ? ids : [] };
 }
 
@@ -66,6 +67,7 @@ test("generation uses the dedicated secret, disables storage, and validates stru
             }
 
             assert(!request.input.includes("test-secret"));
+
             return new Response(JSON.stringify(completed(reviewResponse(JSON.parse(request.input), draft))));
         } });
     assert.deepEqual(result, draft);
@@ -139,6 +141,7 @@ function repository(t) {
     writeFileSync(join(cwd, "packages/web/src/feature.ts"), "export const feature = true;\n");
     git(["add", "."], cwd);
     git(["commit", "-m", "refactor: visible feature"], cwd);
+
     return { cwd, previousCommit, sourceCommit: resolveCommit("HEAD", cwd), version: "0.6.0", previousTag: "v0.5.5" };
 }
 

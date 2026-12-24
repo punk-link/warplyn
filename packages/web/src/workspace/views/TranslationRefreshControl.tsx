@@ -32,6 +32,7 @@ export function TranslationRefreshControl({ translation, linkedTranslations, sta
             element?.setAttribute("open", "");
 
         cancel.current?.focus();
+
         return () => {
             if (element?.open && typeof element.close === "function")
                 element.close();

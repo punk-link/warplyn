@@ -128,6 +128,7 @@ export class SkillRevisionStore implements AuthorSkillRevisionStore {
 
         const files: Record<string, string> = {};
         this.readPackageFiles(root, files);
+
         return Object.keys(files).length > 0 ? files : undefined;
     }
 
@@ -227,6 +228,7 @@ export class SkillRevisionStore implements AuthorSkillRevisionStore {
             return false;
 
         files[relativePath] = readFileSync(path, "utf8");
+
         return true;
     }
 }

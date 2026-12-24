@@ -88,6 +88,7 @@ test("Assistant execution loads Skills from its catalog", async () => {
             assert.equal(action, "rename_article");
             assert.deepEqual(input, { title: "A clearer title" });
             verified = true;
+
             return false;
         },
     }) }, request, "rename_article", { title: "A clearer title" }, new AbortController().signal, history);

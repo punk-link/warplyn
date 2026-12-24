@@ -17,6 +17,7 @@ export function gradeEvaluation(scenario: EvaluationScenario, result: Evaluation
     gradeCompletion(scenario, result, checks);
     gradeResponse(scenario, result, checks);
     gradeRecovery(scenario, result, checks);
+
     return checks;
 }
 

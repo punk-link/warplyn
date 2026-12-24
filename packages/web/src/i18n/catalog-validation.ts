@@ -38,5 +38,6 @@ function getArguments(elements: MessageFormatElement[]): string {
 
 
     collect(elements);
+
     return [...argumentsUsed].sort().join("\n");
 }

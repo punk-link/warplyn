@@ -33,6 +33,7 @@ function useElapsedDuration(state: AssistantState, intl: IntlShape) {
     }, [state]);
 
     const elapsedMinutes = Math.floor(elapsedSeconds / 60);
+
     return elapsedMinutes > 0
         ? intl.formatMessage({ id: "assistant.duration.minutesAndSeconds" }, { minutes: elapsedMinutes, seconds: elapsedSeconds % 60 })
         : intl.formatMessage({ id: "assistant.duration.seconds" }, { seconds: elapsedSeconds });

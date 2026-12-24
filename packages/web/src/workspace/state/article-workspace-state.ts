@@ -203,6 +203,7 @@ export function useArticleWorkspace(client: EditorialWorkspaceClient, preferredS
         });
 
         queues.current.set(articleId, task.then(() => undefined, () => undefined));
+
         return task;
     }
 
@@ -273,6 +274,7 @@ export function useArticleWorkspace(client: EditorialWorkspaceClient, preferredS
             draftLifecycle.send({ articleId, event: { type: "promotion-started" } });
             const revision = await client.saveArticleRevision(articleId, { content, baseRevisionId: checkpointed.baseRevisionId, expectedDraftVersion: checkpointed.draftVersion, interfaceLocale });
             updateRevision(articleId, revision);
+
             return revision;
         } catch (error) {
             reportSaveFailure(articleId, error);

@@ -26,6 +26,7 @@ export default {
             const isMultiline = label.getBoundingClientRect().height > lineHeight + 1;
             title.classList.toggle("is-multiline", isMultiline);
             root.classList.toggle("has-multiline-nav-title", isMultiline);
+
             return true;
         };
 
@@ -43,6 +44,7 @@ export default {
 
             titleResizeObserver.observe(label);
             syncNavTitleLayout();
+
             return true;
         };
         const titleMutationObserver = new MutationObserver(() => {

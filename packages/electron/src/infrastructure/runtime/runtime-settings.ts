@@ -31,6 +31,7 @@ export function readRuntimeSettings(path: string): RuntimeSettings {
             return {};
 
         const record = value as Record<string, unknown>;
+
         return {
             ...(typeof record.backupDirectory === "string" && record.backupDirectory ? { backupDirectory: record.backupDirectory } : {}),
             ...parseUpdateSettings(record),

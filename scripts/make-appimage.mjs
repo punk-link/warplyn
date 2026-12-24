@@ -24,6 +24,7 @@ async function downloadTool(url, name, digest) {
     assert.equal(createHash("sha256").update(bytes).digest("hex"), digest);
     const path = resolve(scratch, name);
     await writeFile(path, bytes, { mode: 0o700 });
+
     return path;
 }
 

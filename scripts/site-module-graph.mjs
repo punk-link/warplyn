@@ -19,5 +19,6 @@ export function readSiteModuleGraph(entry, visited = new Set()) {
 
         return [readSiteModuleGraph(new URL(specifier.text, entry), visited)];
     });
+
     return [source, ...dependencies].join("\n");
 }

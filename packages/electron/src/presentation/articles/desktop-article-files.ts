@@ -59,6 +59,7 @@ export function registerDesktopArticleFilesAdapter({ ipcMain, window, dialog, me
             selected = { target, path: result.filePath, expires: Date.now() + 60_000 };
             expiry = setTimeout(release, 60_000);
             expiry.unref();
+
             return { ok: true, value: target };
         } finally {
             choosing = false;
@@ -81,6 +82,7 @@ export function registerDesktopArticleFilesAdapter({ ipcMain, window, dialog, me
                 return { ok: true, value: null };
 
             const file = await readArticleFile(result.filePaths[0]);
+
             return { ok: true, value: currentGeneration === generation ? file : null };
         } finally {
             choosing = false;

@@ -22,6 +22,7 @@ function parseVersionParts(value: string): number[] | undefined {
         return undefined;
 
     const previewVersion = match[4] ? Number(match[4]) : Number.POSITIVE_INFINITY;
+
     return [Number(match[1]), Number(match[2]), Number(match[3]), previewVersion];
 }
 

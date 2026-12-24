@@ -26,6 +26,7 @@ export function StyleProfileGuidance({ data, actions }: { data: StyleProfileGuid
     const { pendingAction, rules, savedRules, articleRules, savedArticleRules } = data;
     const { setRules, setArticleRules, onSaveRules, onSaveArticleRules, getRuleStatus } = actions;
     const intl = useIntl();
+
     return (
         <section className="mb-7">
             <h2 className="mb-3 text-base font-semibold">{intl.formatMessage({ id: "styleProfile.manualRules" })}</h2>

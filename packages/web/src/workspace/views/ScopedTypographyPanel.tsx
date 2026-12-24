@@ -52,6 +52,7 @@ export function ScopedTypographyPanel({ data, actions }: {
             if (active)
                 setLoadFailed(true);
         });
+
         return () => {
             active = false;
         };

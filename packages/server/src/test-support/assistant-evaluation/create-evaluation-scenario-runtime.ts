@@ -44,6 +44,7 @@ export function createScenarioRuntime(scenario: EvaluationScenario, execution: E
         throw new Error("Evaluation requires the production capability catalog.");
 
     instrumentArticleReads(services.capabilities, scenario, result, (capability) => activeCapabilities.has(capability));
+
     return {
         services,
         catalog: services.capabilities,

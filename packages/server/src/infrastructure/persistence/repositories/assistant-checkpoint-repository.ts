@@ -24,6 +24,7 @@ export class AssistantCheckpointRepository {
             throw new AssistantCheckpointError("invalid");
 
         const tail = getCheckpointTail(this.database, articleId, anchor);
+
         return createCheckpointPreview(this.database, messageId, anchor, tail);
     }
 
@@ -98,6 +99,7 @@ function prepareCheckpointDraftRestore(
     }
 
     database.prepare("DELETE FROM article_drafts WHERE article_id = ?").run(articleId);
+
     return timestamp;
 }
 

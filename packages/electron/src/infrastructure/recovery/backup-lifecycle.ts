@@ -5,6 +5,7 @@ export function runBackup<T>(operation: () => Promise<T>): Promise<T> {
     const pending = operation();
     pendingBackups.add(pending);
     void pending.finally(() => pendingBackups.delete(pending)).catch(() => undefined);
+
     return pending;
 }
 

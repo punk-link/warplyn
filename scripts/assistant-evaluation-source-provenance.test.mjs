@@ -54,6 +54,7 @@ function repository(t) {
         results: [{ id: "read", sample: 1, status: "completed", failureOrigin: "none", failureCategory: null,
             checks: [{ name: "read", pass: true }],
             attempts: { assistantModelSteps: 1, generationAttempts: 0, instrumentedModelStages: 1 }, stageDiagnostics: [] }] };
+
     return { cwd, git, write, commit, report };
 }
 

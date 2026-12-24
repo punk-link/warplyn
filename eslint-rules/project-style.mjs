@@ -1,3 +1,4 @@
+import blankLineBeforeReturn from "./blank-line-before-return.mjs";
 import multilineManyJsxAttributes from "./multiline-many-jsx-attributes.mjs";
 import multilineJsxOpeningTag from "./multiline-jsx-opening-tag.mjs";
 import multilineLongStrings from "./multiline-long-strings.mjs";
@@ -633,6 +634,7 @@ const twoBlankLinesBetweenDeclarations = {
                         const lineStart = sourceCode.text.lastIndexOf("\n", boundaryToken.range[0] - 1) + 1;
                         const indentation = indentationPattern.exec(sourceCode.text.slice(lineStart, boundaryToken.range[0]))?.[0] ?? "";
                         const newline = sourceCode.text.includes("\r\n") ? "\r\n" : "\n";
+
                         return fixer.replaceTextRange(
                             [previousToken.range[1], boundaryToken.range[0]],
                             `${newline}${newline}${newline}${indentation}`,
@@ -662,6 +664,7 @@ const twoBlankLinesBetweenDeclarations = {
 
 export default {
     rules: {
+        "blank-line-before-return": blankLineBeforeReturn,
         "max-data-properties": maxDataProperties,
         "conditional-braces": conditionalBraces,
         "no-accessible-label-selector": noAccessibleLabelSelector,

@@ -152,6 +152,7 @@ export function classifyAssistantImpact(paths, dependencies = [], baselineKnown 
     const categories = new Set(matches.map((match) => match.category));
     const live = ["decisions", "execution", "dependencies", "evaluation"].some((category) => categories.has(category));
     const selectedSuites = [...new Set(matches.flatMap((match) => match.suites))];
+
     return { matches, relevant: matches.length > 0, uncertain: categories.has("uncertain"), live,
         suiteMapVersion: evaluationSuiteMapVersion, suites: selectedSuites,
         checks: { core: matches.length > 0, browser: categories.has("presentation"), desktop: categories.has("presentation") },

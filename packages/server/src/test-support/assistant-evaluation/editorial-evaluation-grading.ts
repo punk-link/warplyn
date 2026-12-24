@@ -230,6 +230,7 @@ function getTableRow(line: string): { columnCount: number; separator: boolean } 
         return undefined;
 
     const cells = trimmed.slice(1, -1).split("|");
+
     return { columnCount: cells.length, separator: cells.every((cell) => tableSeparatorCellPattern.test(cell)) };
 }
 

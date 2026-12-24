@@ -16,6 +16,7 @@ export async function authorizeAssistantAction(
         return failure(APPLICATION_ERROR.INVALID_REQUEST);
 
     signal.throwIfAborted();
+
     return success(undefined);
 }
 

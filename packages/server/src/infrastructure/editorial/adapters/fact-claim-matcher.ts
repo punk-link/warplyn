@@ -28,6 +28,7 @@ export function createFactClaimMatcher(
             throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
         const ids = new Set(candidates.map(({ factId }) => factId));
+
         return result.output.matches.filter(({ claimIndex, factId }) => claimIndex < claims.length && ids.has(factId));
     };
 }

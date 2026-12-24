@@ -47,6 +47,7 @@ test("an untagged selected edit uses the Article selection instead of asking for
         assert.equal(before, "ещё, потом");
         assert.equal(after, "еще, потом");
         assert.equal(locale, "ru");
+
         return new Promise<string>((resolve) => {
             finishDescription = resolve;
         });
@@ -106,6 +107,7 @@ test("completed selection reply applies exact text through one Author click", as
         assert.equal(before, "Before selected after");
         assert.equal(after, "Before improved after");
         assert.equal(locale, "en");
+
         return "Improved selected passage";
     } };
     await withService(engine, async (baseUrl, repositories) => {

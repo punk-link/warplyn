@@ -36,6 +36,7 @@ export function localizeLandingPage(html, language, page = "index") {
     const tree = parse(html);
     translateNode(tree, { language, catalog, page });
     addLanguageLinks(tree, page);
+
     return serialize(tree);
 }
 
@@ -46,6 +47,7 @@ function readCatalog(language, page) {
         return landing;
 
     const plans = JSON.parse(readFileSync(new URL(`./plans-locales/${language}.json`, import.meta.url), "utf8"));
+
     return { ...landing, ...plans };
 }
 
@@ -72,6 +74,7 @@ function translateNode(node, context) {
 
         node.childNodes = parseFragment(translated).childNodes;
         localizeMessageLinks(node, context);
+
         return;
     }
 

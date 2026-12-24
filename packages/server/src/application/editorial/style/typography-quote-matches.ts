@@ -76,6 +76,7 @@ function processQuotationMatch(
         stack.pop();
         const pair = typographyQuotePair(current.depth % 2 === 0 ? definition.outer : definition.nested);
         patches.push(...quotePatches(text, current.index, index, pair));
+
         return 0;
     }
 

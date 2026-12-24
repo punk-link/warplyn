@@ -65,6 +65,7 @@ for (const mismatch of ["intent", "arguments"] as const) {
             checks += 1;
             assert.equal(action, "rename_article");
             assert.deepEqual(input, { title: "Unexpected title" });
+
             return message === "Rename to Expected title" && input.title === "Expected title";
         } });
     });

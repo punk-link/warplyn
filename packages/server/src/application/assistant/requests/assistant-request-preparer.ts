@@ -79,6 +79,7 @@ export class AssistantRequestPreparer {
             return style;
 
         const { agent, usesCapabilityLoop, operation, ...skillRouting } = routing.value;
+
         return success({
             ...replay.value,
             article: { content: articleContent, title: article.title, editorNotes: article.editorNotes,
@@ -111,6 +112,7 @@ export class AssistantRequestPreparer {
             ...(request.targetLanguage ? { targetLanguage: request.targetLanguage } : {}),
         };
         const context = createAssistantStreamContext(request, excerpt, request.authorMessage, definition, input);
+
         return this.dependencies.capabilities.stream(context, signal, true);
     }
 

@@ -24,5 +24,6 @@ export function splitTranslationParagraphs(content: string, protectedSpans: read
     }
 
     paragraphs.push(content.slice(start));
+
     return paragraphs.filter((paragraph) => paragraph.trim().length > 0);
 }

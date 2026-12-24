@@ -41,6 +41,7 @@ function fixture(context: TestContext) {
     const engines = { isGenerationConfigured: () => Boolean(resolve()), resolveAssistant: resolve };
     const dependencies = { articles: stores.articles, assistant: stores.assistant, styleCorpus: stores.styleCorpus, engines, skills };
     const preparation = new AssistantRequestPreparer(dependencies);
+
     return { database, stores, article, request, skill, dependencies, preparation, resolutions: () => resolutions };
 }
 

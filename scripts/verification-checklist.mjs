@@ -28,5 +28,6 @@ export function runVerificationChecklist(staticChecks, tests, run = runVerificat
 
     const testResults = tests.map((step) => ({ name: step.name, passed: run(step) }));
     printResults("Test verification summary", testResults);
+
     return testResults.every((result) => result.passed);
 }

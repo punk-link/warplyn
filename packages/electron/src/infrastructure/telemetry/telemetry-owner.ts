@@ -104,6 +104,7 @@ export function createTelemetryOwner({ runtimePath, delivery }: {
 
                 updateRuntimeSettings(runtimePath, (runtime) => ({ ...runtime, telemetry: { consent: "denied" } }));
                 stop();
+
                 return getTelemetryConsent();
             }
 

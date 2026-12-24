@@ -8,6 +8,7 @@ export function toEvaluationDiscovery(value: unknown): EvaluationDiscovery[] {
 
     const capability = getString(value, "capability");
     const destination = getString(value, "destination");
+
     return [{ operationId: value.operationId, classification: value.classification,
         ...(capability ? { capability } : {}), ...(destination ? { destination } : {}) }];
 }

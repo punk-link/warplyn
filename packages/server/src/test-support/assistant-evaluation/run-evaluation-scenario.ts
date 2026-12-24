@@ -81,6 +81,7 @@ async function runIsolatedScenario(scenario: EvaluationScenario, execution: Eval
         generationAttempts: captured.completion.generationAttempts,
         instrumentedModelStages: countInstrumentedModelStages(captured.stageDiagnostics),
     };
+
     return captured;
 }
 
@@ -263,5 +264,6 @@ function captureScenarioResult(fixture: ScenarioFixture, baseline: ScenarioBasel
         persistedReply: completedReplies > 0,
     };
     fixture.result.checks = gradeEvaluation(fixture.scenario, fixture.result);
+
     return fixture.result;
 }

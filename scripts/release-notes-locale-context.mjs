@@ -41,6 +41,7 @@ function addCatalogChange(catalogs, change, readBefore, readAfter) {
         catalog.after.set(key, value);
 
     catalogs.set(match[1], catalog);
+
     return true;
 }
 
@@ -91,6 +92,7 @@ function literalMessages(content) {
 
 
     visit(source);
+
     return unsupported || !messages.size ? null : messages;
 }
 

@@ -27,6 +27,7 @@ export function useSkillRecovery(client: EditorialWorkspaceClient, review: () =>
             if (generation.current === current)
                 notify({ tone: "error", title: intl.formatMessage({ id: "skills.recovery.loadFailed" }) });
         });
+
         return () => {
             generation.current = current + 1;
         };

@@ -100,5 +100,6 @@ export function openDatabase(filename: string): SqliteDatabase {
     }
 
     restrictDatabasePermissions(filename);
+
     return database;
 }

@@ -251,6 +251,7 @@ export function AssistantTimelineMessage({ message,
     const { authorMessage, skillId, label, messageContent, skillOffset, selectionText, view, handoffOwnsContent, dateTime } = getMessagePresentation(message, generalSettings, skillByRequest, skillNames, intl);
 
     const responseRef = useResponseVisibility(trackRead ? message : undefined);
+
     return <article ref={responseRef} className={authorMessage ? "group ml-6 mt-2" : "p-0"} aria-label={authorMessage ? label : undefined}>
         <div className={authorMessage ? "rounded-panel border border-brand/45 bg-brand-soft p-2" : undefined}>
             {!authorMessage && <p className="text-xs font-semibold text-muted">{label}</p>}

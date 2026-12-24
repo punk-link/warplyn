@@ -50,6 +50,7 @@ function applyTypographyPatches(content: string, occurrences: Occurrence[]): str
     }
 
     parts.push(content.slice(cursor));
+
     return parts.join("");
 }
 
@@ -58,6 +59,7 @@ function occurrenceLines(proposal: string, occurrences: Occurrence[]) {
     let characterDelta = 0;
     let line = 0;
     let cursor = 0;
+
     return occurrences.map((occurrence) => {
         const boundary = occurrence.start + characterDelta;
         while (cursor < boundary) {
@@ -68,6 +70,7 @@ function occurrenceLines(proposal: string, occurrences: Occurrence[]) {
         }
 
         characterDelta += occurrence.replacement.length - (occurrence.end - occurrence.start);
+
         return { line, ruleId: occurrence.ruleId };
     });
 }

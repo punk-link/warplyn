@@ -170,6 +170,7 @@ export class ApplicationSettingsService {
             return unwrapApplicationResult(failure(APPLICATION_ERROR.INVALID_REQUEST));
 
         this.settings.saveSetting("application-model-execution-policy", normalized);
+
         return normalized;
     }
 

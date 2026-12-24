@@ -62,6 +62,7 @@ export class EditorialCapabilityCatalog {
 
         const input: import("@skladno/shared").ArticleAlternativesInput = { kind: type, baseRevisionId: context.baseRevisionId, content };
         const suggestions = await this.articles.generateAlternatives(context.articleId, input, signal, authorInstructions);
+
         return { ...input, title: article.title, language: article.language, suggestions };
     }
 

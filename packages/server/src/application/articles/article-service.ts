@@ -56,6 +56,7 @@ export class ArticleService {
         const style = this.alternativeStyle ? getAlternativeStyleGuidance(this.alternativeStyle, articleId) : undefined;
         const suggestions = await generator.alternatives({ ...input, title: article.title, language: article.language, style, authorInstructions }, bounded);
         bounded.throwIfAborted();
+
         return suggestions;
     }
 
@@ -155,6 +156,7 @@ export class ArticleService {
             return revision;
 
         this.describeRevision(revision.value, previousContent, input.interfaceLocale ?? defaultInterfaceLocale, signal);
+
         return success(this.completeRevisionPromotion(revision.value, signal));
     }
 

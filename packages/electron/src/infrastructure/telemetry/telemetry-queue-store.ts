@@ -53,6 +53,7 @@ export function createTelemetryQueueStore(path: string) {
 
             const versionPattern = /^[0-9A-Za-z.+-]{1,64}$/;
             const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
             return value.entries.filter((entry: unknown): entry is StoredTelemetryEvent =>
                 Boolean(entry && typeof entry === "object" && "event" in entry && isTelemetryEvent(entry.event) &&
                     "queuedAt" in entry && typeof entry.queuedAt === "number" && Number.isFinite(entry.queuedAt) &&

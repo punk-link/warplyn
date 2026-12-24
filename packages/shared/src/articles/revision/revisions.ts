@@ -97,6 +97,7 @@ function replacementLines(change: ProposalChange, preserveBlankLines: boolean): 
         return change.proposalLines;
 
     let index = 0;
+
     return change.baseLines.map((line) => line.trim() === "" ? line : proposedText[index++]!);
 }
 
@@ -175,6 +176,7 @@ export function createTextProposal(baseContent: string, proposedContent: string)
     }
 
     appendProposalChanges(changes, baseIndex, baseLines.slice(baseIndex), proposalLines.slice(proposalIndex));
+
     return { baseContent, proposedContent, changes };
 }
 
@@ -191,6 +193,7 @@ export function applyProposalChanges(proposal: TextProposal, selectedChangeIds: 
     }
 
     result.push(...baseLines.slice(cursor));
+
     return result.join("\n");
 }
 

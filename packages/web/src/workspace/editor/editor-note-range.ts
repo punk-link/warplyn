@@ -83,6 +83,7 @@ export function getEditorNoteRange(editor: LexicalEditor, content: string, ancho
             const range = document.createRange();
             range.setStart(first.node, first.offset);
             range.setEnd(last.node, last.offset);
+
             return range;
         }
     }

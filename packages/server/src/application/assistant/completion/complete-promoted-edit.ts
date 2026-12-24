@@ -17,5 +17,6 @@ export function completePromotedEdit(
     const signal = new AbortController().signal;
     articles.describeRevision(article.currentRevision, request.article.content, request.interfaceLocale ?? defaultInterfaceLocale, signal);
     const revision = articles.completeRevisionPromotion(article.currentRevision, signal);
+
     return { ...event, result: { ...event.result, titleGeneration: revision.titleGeneration } };
 }

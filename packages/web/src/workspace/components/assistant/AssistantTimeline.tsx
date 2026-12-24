@@ -205,6 +205,7 @@ function AssistantTimelineMessages({ data, actions, greeting, lastMessage, compl
     const { assistantMessages, factCheckClaims, activeRequestId, state, streamedMessage, generalSettings } = data;
     const { openView, openSkillFolder, onRetry, onCheckpoint, applyEdit, setClaimSelected } = actions;
     const intl = useIntl();
+
     return <>
         {greeting && (
             <AssistantTimelineMessage
@@ -277,6 +278,7 @@ function AssistantTimelineStatus({ data, actions, activityTrail }: {
     const { state, message, errorDetails, activity, elapsedDuration, hasUnavailableAiConnection } = data;
     const { openSettings } = actions;
     const intl = useIntl();
+
     return <>
         {state === "streaming" && !(data.generalSettings.showExecutionProgress && activity) && (
             <div className="flex items-center gap-2 px-3 py-2 text-xs text-muted" role="status">

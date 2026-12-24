@@ -98,6 +98,7 @@ export function FactCheckView({ data, actions }: { data: FactCheckData; actions:
         findingNavigation.current[nextIndex]?.focus({ preventScroll: true });
     };
     const getResolutionMessage = (resolution: NonNullable<FactCheckFinding["resolution"]>) => intl.formatMessage({ id: `views.factResolution.${resolution}` as never });
+
     return <div className="mx-auto flex h-full min-h-0 w-full max-w-6xl flex-col">
         <header className="shrink-0">
             <div className="mx-auto flex w-full max-w-6xl flex-wrap items-start justify-between gap-x-4 gap-y-3 px-4 py-3">
@@ -251,6 +252,7 @@ function FactCheckRunSelector({ data, selectRun }: { data: FactCheckData; select
         return null;
 
     const selectedLabel = selectedHistoryRun ? runOptionLabel(selectedHistoryRun) : currentRevisionLabel;
+
     return <div className="relative flex max-w-full justify-end self-end">
         <Button
             ref={historyTrigger}
@@ -339,6 +341,7 @@ function RunningFactCheckNotice({ count, previous }: { count: number | undefined
         return null;
 
     const id = previous ? "views.factCheckRunningPrevious" : "views.factCheckRunningEmpty";
+
     return <Banner className={previous ? "mt-4" : undefined} tone="info">
         <span className="inline-flex items-center gap-2"><ActivityIndicator />{intl.formatMessage({ id }, { count })}</span>
     </Banner>;

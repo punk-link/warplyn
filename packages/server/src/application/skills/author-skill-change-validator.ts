@@ -21,6 +21,7 @@ export class AuthorSkillChangeValidator {
 
         const skillPackage = this.source.get(skillId);
         const files = this.source.readFiles(skillId);
+
         return skillPackage?.contentHash && files ? { contentHash: skillPackage.contentHash, files } : undefined;
     }
 

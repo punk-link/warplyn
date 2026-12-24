@@ -31,6 +31,7 @@ export function SpellingSettingsSection() {
         .filter((language) => language.label.toLocaleLowerCase(intl.locale).includes(query))
         .sort((left, right) => Number(right.downloaded) - Number(left.downloaded) || left.label.localeCompare(right.label, intl.locale));
     const words = snapshot?.personal.words.filter((word) => word.toLocaleLowerCase(intl.locale).includes(spelling.search.toLocaleLowerCase(intl.locale))) ?? [];
+
     return <>
         <p className="mt-4 text-sm text-muted">{intl.formatMessage({ id: "spelling.localHint" })}</p>
         <p className="mt-3 text-sm" role="status">{(spelling.busy || spelling.status === "spelling.loading") && <ActivityIndicator className="mr-2 inline-block align-middle" />}{intl.formatMessage({ id: spelling.status })}</p>

@@ -27,6 +27,7 @@ export function StyleProfileInsights({ corpus, generalSettings }: { corpus: Styl
     const intl = useIntl();
     const [sourcesExpanded, setSourcesExpanded] = useState(false);
     const contributors = corpus?.profile?.contributorIds.map((id) => corpus.items.find((item) => item.id === id)?.name).filter((name): name is string => Boolean(name)) ?? [];
+
     return (
         <section className="mb-7">
             <h3 className="mb-3 text-base font-semibold">{intl.formatMessage({ id: "styleProfile.detectedCharacteristics" })}</h3>

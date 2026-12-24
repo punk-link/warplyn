@@ -34,6 +34,7 @@ export function useProposalEdits(review: TextProposal | undefined, blocked: bool
 
         submittingRef.current = true;
         setSubmitting(true);
+
         return true;
     }
 

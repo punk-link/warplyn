@@ -11,6 +11,7 @@ function canonicalPath(path: string): string {
     }
 
     const canonical = join(realpathSync(ancestor), ...suffix);
+
     return process.platform === "win32" ? canonical.toLowerCase() : canonical;
 }
 

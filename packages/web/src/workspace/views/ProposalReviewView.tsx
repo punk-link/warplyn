@@ -84,6 +84,7 @@ export function ProposalReviewView({ data, actions }: { data: ProposalReviewData
     const acceptanceBlocked = accepted || stale || data.edits.submitting || data.generating === true ||
         (!presentation.reliable && counts.accepted > 0 && counts.accepted !== presentation.changes.length);
     const allResolved = counts.pending === 0 && presentation.changes.length > 0;
+
     return <div
         ref={reviewRegion}
         tabIndex={-1}
@@ -139,6 +140,7 @@ export function ProposalReviewView({ data, actions }: { data: ProposalReviewData
                                 pending: "border-border bg-surface-raised"
                             };
                             const decisionClasses = decisionStyles[decision];
+
                             return (
                                 <article
                                     key={change.id}

@@ -20,6 +20,7 @@ function collectImpact(record, cwd) {
             before: () => evaluationGit(cwd, "show", `${record.previousCommit}:${path}`),
             after: () => evaluationGit(cwd, "show", `${record.sourceCommit}:${path}`),
         }));
+
         return classifyAssistantImpact(paths, changedAiDependencies(lock(record.previousCommit), lock(record.sourceCommit)), true, presentationOnly);
     } catch {
         return classifyAssistantImpact([], [], false);
@@ -129,6 +130,7 @@ function hasValidOfflinePlan(plan, acceptedStatuses) {
 
     const statusIds = Object.keys(plan.expectedStatuses).sort();
     const scenarioIds = [...plan.scenarioIds].sort();
+
     return sameStringList(statusIds, scenarioIds) &&
         scenarioIds.every((id) => acceptedStatuses.includes(plan.expectedStatuses[id]));
 }
@@ -198,6 +200,7 @@ function suiteEvidenceSummary(impact, liveReadiness, offlineReport, offlineSourc
         ...(status.live === "ready" || status.live === "not selected" || status.live === "not applicable"
             ? [] : [`${suite} live: ${status.live}`]),
     ]);
+
     return { required, missing };
 }
 
@@ -239,5 +242,6 @@ export function reviewAssistantEvaluation(record, { cwd = process.cwd(), manual 
     assert(acceptedOverride || !impact.uncertain && (!impact.live || readiness === "ready"),
         "Assistant evidence needs review. Run the selected evaluations, or record a source-bound reason in the Git metadata " +
         "assistant-evaluation-override.json and use the explicit --manual release flow.");
+
     return report;
 }

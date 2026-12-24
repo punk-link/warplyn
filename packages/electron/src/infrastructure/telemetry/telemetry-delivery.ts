@@ -263,6 +263,7 @@ export function createTelemetryDelivery({ packaged, appVersion, delivery, osVers
             return false;
 
         state = { ...state, rateWindowStartedAt: windowStartedAt, acceptedInRateWindow: acceptedInRateWindow + 1 };
+
         return true;
     }
 

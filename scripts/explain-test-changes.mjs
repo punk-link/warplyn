@@ -79,6 +79,7 @@ export async function explainTestChanges(evidence, { apiKey, fetchResponse = fet
         "The explanation was refused or unreadable. Review the diff manually.");
     const text = parts.map((part) => part.text).join("").trim();
     assert(text && text.length <= 40_000, "The explanation was empty or exceeded the report limit.");
+
     return text;
 }
 
@@ -98,5 +99,6 @@ export async function reviewReleaseTestChanges(record, { cwd = process.cwd(), ma
     const path = resolve(cwd, git(cwd, "rev-parse", "--git-path", "release-test-changes.md").trim());
     writeFileSync(path, report, "utf8");
     print(`${report}\nSaved test-change review: ${path}`);
+
     return path;
 }

@@ -60,6 +60,7 @@ function readMetadata(frontmatter: string): Record<string, unknown> | undefined 
         return undefined;
 
     const value = document.toJSON();
+
     return isRecord(value) ? value : undefined;
 }
 
@@ -150,6 +151,7 @@ function readSkillMetadata(
         return issue("invalid_reference");
 
     const behavior = parseSkillBehavior(metadata);
+
     return behavior ? { ...identity, instructions, references, behavior } : issue("invalid_metadata");
 }
 

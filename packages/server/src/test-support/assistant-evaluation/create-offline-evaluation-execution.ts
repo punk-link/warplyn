@@ -32,6 +32,7 @@ export function createOfflineEvaluationExecution(scenario: EvaluationScenario, o
         verify: async () => false,
         verifyReplacement: async () => true,
     };
+
     return {
         engine: new AiSdkEditorialEngine({ languageModel: routing.model, provider: AI_PROVIDER.OPENAI, storeResponses: false,
             telemetry: telemetry.source }),

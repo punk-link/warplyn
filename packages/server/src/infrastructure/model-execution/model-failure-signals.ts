@@ -121,6 +121,7 @@ function parseRetryAfter(value: unknown, now: number): number | undefined {
         return Math.max(0, Math.ceil(Number(trimmed) * 1000));
 
     const timestamp = Date.parse(trimmed);
+
     return Number.isFinite(timestamp) ? Math.max(0, timestamp - now) : undefined;
 }
 
@@ -156,6 +157,7 @@ function isTimeoutAbortReason(abortReason: unknown): boolean {
 
     const name = readProperty(reason, "name");
     const code = readProperty(reason, "code");
+
     return (typeof name === "string" && name.trim().toLowerCase() === "timeouterror") ||
         (typeof code === "string" && code.trim().toUpperCase() === "ETIMEDOUT") ||
         (name === "ApplicationServiceError" && code === APPLICATION_ERROR.ASSISTANT_REQUEST_TIMED_OUT);
@@ -166,6 +168,7 @@ export function collectModelFailureSignals(error: unknown, abortReason?: unknown
     const nodes = collectFailureNodes(error, abortReason);
     const status = getStatus(nodes);
     const retryAfterMs = getRetryAfterMs(nodes, now);
+
     return {
         nodes,
         ...(status === undefined ? {} : { status }),

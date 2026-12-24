@@ -53,6 +53,7 @@ async function fixture(marker) {
     }));
 
     spawnSync(process.execPath, [checker, "generate"], { cwd: root });
+
     return root;
 }
 

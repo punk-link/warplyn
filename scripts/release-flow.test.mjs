@@ -30,6 +30,7 @@ function repository(t) {
     writeFileSync(join(cwd, "feature.txt"), "Article import fix");
     git(["add", "."], cwd);
     git(["commit", "-m", "Fix Article import"], cwd);
+
     return cwd;
 }
 

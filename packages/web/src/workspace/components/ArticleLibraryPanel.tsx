@@ -102,6 +102,7 @@ export function ArticleLibraryPanel({ data, navigation, mutations, files, respon
         };
 
         window.addEventListener("mousedown", dismiss);
+
         return () => window.removeEventListener("mousedown", dismiss);
     }, [menuArticleId]);
     const normalizedQuery = query.toLowerCase();
@@ -177,6 +178,7 @@ export function ArticleLibraryPanel({ data, navigation, mutations, files, respon
         const canReorder = !child && article.pinOrder !== undefined && !article.archived;
         const canClearNotification = [article, ...getChildArticles(article.id)]
             .some((item) => hasDismissibleArticleAttention(data.attention?.[item.id]));
+
         return <div
             key={article.id}
             draggable={canReorder}
@@ -280,6 +282,7 @@ export function ArticleLibraryPanel({ data, navigation, mutations, files, respon
                 const visibleArchived = view === "articles" && !query ? [] : archivedRoots;
                 const archivedContent = renderRoots(visibleArchived, close);
                 const empty = [...visiblePinned, ...visibleRecent, ...visibleArchived].every((article) => !isArticleMatch(article) && !getChildArticles(article.id).some(isArticleMatch));
+
                 return <ArticleLibraryNavigation
                     pinnedRoots={visiblePinned}
                     recentRoots={visibleRecent}

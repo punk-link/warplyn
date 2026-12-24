@@ -25,6 +25,7 @@ export function getSourceChangeComparison(base = process.env.BASE_SHA, head = pr
     }
 
     const mergeBase = git("merge-base", baseCommit, "HEAD");
+
     return {
         revision: mergeBase,
         description: `${mergeBase} -> working tree, including local edits; PR base ${baseCommit}`,

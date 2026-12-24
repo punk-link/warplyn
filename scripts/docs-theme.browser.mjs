@@ -53,6 +53,7 @@ function checkContrast(elements) {
         const linear = normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
         return total + linear * [0.2126, 0.7152, 0.0722][index];
     }, 0);
+
     return elements.flatMap((element) => {
         if (!element.textContent.trim())
             return [];
@@ -70,6 +71,7 @@ function checkContrast(elements) {
         const foreground = rgb(globalThis.getComputedStyle(element).color);
         const values = [luminance(foreground), luminance(background)].sort((a, b) => a - b);
         const ratio = (values[1] + 0.05) / (values[0] + 0.05);
+
         return ratio >= 4.5 ? [] : [{ text: element.textContent.trim(), ratio, foreground, background }];
     });
 }

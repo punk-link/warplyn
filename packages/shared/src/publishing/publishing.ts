@@ -93,6 +93,7 @@ export function preparePlainTextForPublishing(content: string): string {
     const markdownHorizontalRulePattern = /^[ \t]{0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/gm;
     const codeFenceOpeningPattern = /^[ \t]*```[^\n]*\n?/gm;
     const inlineCodePattern = /`([^`]+)`/g;
+
     return content
         .replace(lineBreakPattern, "\n")
         .replace(markdownImagePattern, "$1 ($2)")

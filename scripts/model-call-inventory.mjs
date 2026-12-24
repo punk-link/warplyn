@@ -31,6 +31,7 @@ export function collectProductionServerSources(root = repositoryRoot) {
     const sourceRoot = path.join(root, "packages", "server", "src");
     const sources = [];
     collectProductionSources(sourceRoot, root, sources);
+
     return sources.sort();
 }
 
@@ -70,6 +71,7 @@ export function checkModelCallInventory({ sourcePaths, inventory, root = reposit
     const expectedPackages = readInventorySection(inventory, "model-call-packages");
     const fixtureMappings = readInventorySection(inventory, "model-call-fixtures");
     const fixtures = fixtureSnapshot ?? JSON.parse(readFileSync(path.join(root, path.relative(repositoryRoot, fixtureSnapshotPath)), "utf8"));
+
     return [
         ...compareEntries("model call site", actualSites, expectedSites),
         ...compareEntries("model adapter package", actualPackages, expectedPackages),
@@ -200,6 +202,7 @@ function collectSourceModelCallSites(sourceFile, sourcePath) {
 
 
     visit(sourceFile);
+
     return sites;
 }
 
@@ -269,6 +272,7 @@ function getAgentFactoryCall(expression, namedImports, namespaceImports, default
     const propertyFactory = ts.isPropertyAccessExpression(expression.expression) ? expression.expression.name.text : undefined;
     const isImportedFactory = importedFactory === "createAgent";
     const isKnownLocalFactory = propertyFactory === "createAgent" && defaultAgentName !== "Agent";
+
     return isImportedFactory || isKnownLocalFactory ? defaultAgentName : undefined;
 }
 
@@ -284,6 +288,7 @@ function getImportedAgentConstructor(expression, namedImports, namespaceImports,
         return undefined;
 
     const constructor = expression.name.text;
+
     return isAgentConstructorName(constructor) ? constructor : undefined;
 }
 
@@ -439,6 +444,7 @@ function collectModuleSpecifiers(sourceFile) {
 
 
     visit(sourceFile);
+
     return specifiers;
 }
 
@@ -496,6 +502,7 @@ function main() {
             process.stderr.write(`- ${error}\n`);
 
         process.exitCode = 1;
+
         return;
     }
 

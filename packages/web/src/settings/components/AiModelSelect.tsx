@@ -1,4 +1,4 @@
-/* eslint-disable @stylistic/max-statements-per-line */
+ 
 import { AI_PROVIDER, type AiProvider, type AvailableAiModel, type ModelPreferences } from "@skladno/shared";
 import { useEffect, useRef, useState } from "react";
 import { useIntl } from "react-intl";

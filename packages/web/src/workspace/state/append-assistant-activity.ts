@@ -11,5 +11,6 @@ export function appendAssistantActivity(previous: AssistantActivity | undefined,
         steps.push(activity);
 
     const active = steps.find((step) => step.status === "started");
+
     return { ...(active ?? activity), steps };
 }

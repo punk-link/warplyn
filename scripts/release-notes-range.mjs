@@ -27,6 +27,7 @@ export function versionParts(version) {
     const parts = match.slice(1, 4).map(Number);
     parts.push(match[4] ? Number(match[4]) : Number.MAX_SAFE_INTEGER, Number(Boolean(match[5])));
     assert(parts.every(Number.isSafeInteger), "Release version numbers must be safe integers.");
+
     return parts;
 }
 
@@ -86,6 +87,7 @@ export function selectBaseline({ releases, version, sourceCommit, previousTag, c
     assert.equal(previousTag, "v0.5.5", "No earlier Warplyn release. Review the migration baseline and pass --previous-tag v0.5.5.");
     const previousCommit = resolveCommit(`refs/tags/${previousTag}`, cwd);
     assert(isAncestor(previousCommit, sourceCommit, cwd), "The first-release baseline must be an ancestor of the source commit.");
+
     return { previousTag, previousCommit, baseline: "legacy-first-release" };
 }
 

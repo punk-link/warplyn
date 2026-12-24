@@ -7,6 +7,7 @@ function ProtectedValue({ value, count }: { value: string; count: number }) {
     const id = useId();
     const [expanded, setExpanded] = useState(false);
     const explanation = intl.formatMessage({ id: "views.translationProtectedExplanation" }, { count });
+
     return <span>
         <button
             type="button"
@@ -54,5 +55,6 @@ export function ProtectedTranslationText({ content, protectedSpans }: { content:
     }
 
     pieces.push(content.slice(end));
+
     return <>{pieces}</>;
 }

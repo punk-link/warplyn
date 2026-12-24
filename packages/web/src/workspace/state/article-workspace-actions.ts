@@ -99,6 +99,7 @@ export function createArticleWorkspaceActions(options: ArticleWorkspaceActionsOp
         const article = await client.updateArticle(articleId, input);
         const updated = { ...article, titleGeneration: article.currentRevision.titleGeneration };
         replaceArticles((items) => items.map((item) => item.id === articleId ? updated : item));
+
         return updated;
     }
 

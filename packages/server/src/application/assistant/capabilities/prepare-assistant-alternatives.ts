@@ -15,6 +15,7 @@ export async function prepareAssistantAlternatives(catalog: Pick<EditorialCapabi
     const alternatives = await catalog.generateAlternatives(
         { articleId: request.articleId, baseRevisionId: request.scope.baseRevisionId }, type, request.article.content, signal, request.authorMessage);
     signal.throwIfAborted();
+
     return { type: "completed", responseId: randomUUID(), alternatives: { ...alternatives, requestId: request.requestId },
         text: alternatives.suggestions.map((text) => `- ${text}`).join("\n\n") };
 }

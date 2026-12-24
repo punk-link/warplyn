@@ -26,6 +26,7 @@ test("data property ceiling covers declarations, inferred objects, spreads, and 
         const filename = join(directory, `case-${sequence++}.ts`);
         writeFileSync(filename, code);
         const program = ts.createProgram([filename, basePath], { strict: true, noLib: true, target: ts.ScriptTarget.ESNext });
+
         return { code, filename, languageOptions: { parserOptions: { programs: [program] } }, ...errors && { errors } };
     }
 

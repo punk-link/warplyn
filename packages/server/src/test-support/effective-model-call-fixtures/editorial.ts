@@ -100,6 +100,7 @@ export async function captureProposal(request: EditorialEngineRequest) {
     const model = new MockLanguageModelV3({ doStream: textStream("Synthetic proposed revision.") });
     const engine = new AiSdkEditorialEngine({ provider: AI_PROVIDER.OPENAI, languageModel: model, storeResponses: false });
     await drain(engine.stream(request, new AbortController().signal));
+
     return model.doStreamCalls.map(projectCall);
 }
 
@@ -115,6 +116,7 @@ async function captureStyleReview() {
         styleProfile: syntheticStyleProfile(),
         articleStyleRules: "Use sentence case for headings.",
     }, new AbortController().signal));
+
     return model.doGenerateCalls.map(projectCall);
 }
 
@@ -132,6 +134,7 @@ async function captureTranslation(withProfile: boolean) {
         targetLanguage: "Spanish",
         ...(withProfile ? { styleProfile: syntheticStyleProfile(), articleStyleRules: "Keep translated headings sentence-case." } : {}),
     }, new AbortController().signal));
+
     return model.doGenerateCalls.map(projectCall);
 }
 

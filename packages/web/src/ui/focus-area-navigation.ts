@@ -95,6 +95,7 @@ export function useFocusAreaNavigation(order: readonly string[]): { ref: RefObje
             return undefined;
 
         const next = areas[(index + (backwards ? areas.length - 1 : 1)) % areas.length];
+
         return entryFor(next!);
     }
 

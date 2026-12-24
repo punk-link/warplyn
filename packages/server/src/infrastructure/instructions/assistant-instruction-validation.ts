@@ -109,6 +109,7 @@ function validateRegisteredAsset(
         errors.push(`${definition.id}: invalid_tool_reference`);
 
     errors.push(...getStableAssetHashErrors(definition.id, context));
+
     return errors;
 }
 
@@ -165,6 +166,7 @@ function hasInvalidCompositionReference(name: AssistantInstructionCompositionNam
         return true;
 
     const registeredIds = new Set(assistantInstructionRegistry.map(({ id }) => id));
+
     return composition.sections.some((section) => isInvalidCompositionSection(section, registeredIds));
 }
 

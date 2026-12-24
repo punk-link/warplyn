@@ -21,6 +21,7 @@ function prefixLength(text, limit) {
         return hunk + 1;
 
     const line = text.lastIndexOf("\n", low - 1);
+
     return line > low / 2 ? line + 1 : low;
 }
 

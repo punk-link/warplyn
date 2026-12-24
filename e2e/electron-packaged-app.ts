@@ -14,6 +14,7 @@ async function unusedPort(): Promise<number> {
         throw new Error("Could not reserve a local debugging port.");
 
     await new Promise<void>((resolveClose) => server.close(() => resolveClose()));
+
     return address.port;
 }
 
@@ -40,6 +41,7 @@ export async function launchPackaged(root: string, extraArgs: string[] = []): Pr
 
                 const targets: unknown = await response.json();
                 const indexHtmlPattern = /index\.html$/;
+
                 return Array.isArray(targets) && targets.some((target: unknown) =>
                     typeof target === "object" && target !== null && "type" in target && target.type === "page" &&
                     "url" in target && typeof target.url === "string" && indexHtmlPattern.test(target.url));
@@ -56,6 +58,7 @@ export async function launchPackaged(root: string, extraArgs: string[] = []): Pr
 
         const indexHtmlPattern = /index\.html$/;
         await page.waitForURL(indexHtmlPattern, { timeout: 30_000 });
+
         return { process: child, browser, page };
     } catch (error) {
         child.kill();

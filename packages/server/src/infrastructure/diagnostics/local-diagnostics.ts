@@ -34,6 +34,7 @@ function redact(value: unknown, environmentValues: Set<string>, seen = new WeakS
         return "[REDACTED]";
 
     seen.add(value);
+
     return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, privateField.test(key) ? "[REDACTED]" : redact(item, environmentValues, seen)]));
 }
 

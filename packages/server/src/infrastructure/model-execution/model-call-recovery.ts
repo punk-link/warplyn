@@ -62,6 +62,7 @@ export async function waitForModelRetry(
 
     await runtime.sleep(delay, options.signal);
     options.signal.throwIfAborted();
+
     return true;
 }
 
@@ -84,6 +85,7 @@ function getRetryDelay(retryAfterMs: number | undefined, maxRetryAfterMs: number
     const jitterLimit = Math.min(maxJitterDelayMs, baseRetryDelayMs * 2 ** (attempt - 1));
     const safeRandom = Number.isFinite(random) ? Math.max(0, Math.min(random, 0.999999)) : 0;
     const jitter = Math.floor(jitterLimit * safeRandom);
+
     return Math.max(retryAfterMs ?? 0, jitter);
 }
 

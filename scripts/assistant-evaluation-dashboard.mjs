@@ -44,6 +44,7 @@ function routeRepeatability(results) {
     const groups = Map.groupBy(results, (result) => result.id);
     const repeated = [...groups.values()].filter((samples) => samples.length > 1);
     const stable = repeated.filter((samples) => new Set(samples.map(routeSignature)).size === 1).length;
+
     return { stable, total: repeated.length };
 }
 
@@ -96,6 +97,7 @@ export function renderEvaluationDashboard(report, options = {}) {
     const humanReviewStatus = offline ? "Not reviewed" : "Awaiting Author review";
     const viewer = offline ? "promptfoo-offline.html" : targeted ? "promptfoo-targeted.html" : "promptfoo.html";
     const spend = money(report.usage.estimatedDollars);
+
     return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; base-uri 'none'">
 <title>Warplyn Assistant evaluation</title><style>${styles}</style><body><main>
@@ -249,6 +251,7 @@ function renderScenario(result, index, comparison) {
     const calls = result.routing?.calls ?? result.calls ?? [];
     const instructionHashes = result.routing?.instructionHashes ?? [];
     const usage = result.usage ?? { usage: "not available" };
+
     return `<details data-status="${status}"><summary><span class="case-title">${escape(result.id)} / sample ${index + 1}: ${status}</span>` +
         `<span class="badge ${status}">${status}</span></summary><div class="case-body">` +
         `<p class="case-meta">${escape(result.mode)}; ${escape(result.latencyMs ?? "unknown")} ms. ${escape(comparison)}</p>` +
@@ -307,6 +310,7 @@ export function createEvaluationDashboard(args = process.argv.slice(2), cwd = pr
     print(`Dashboard generated: ${mode === "offline" ? "offline baseline" : mode === "targeted" ? "targeted retest" : "full suite"}.`);
     print(selection.message);
     print(`Open ${path}`);
+
     return path;
 }
 

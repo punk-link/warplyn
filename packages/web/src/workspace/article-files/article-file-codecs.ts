@@ -22,6 +22,7 @@ export async function exportArticleFile(content: string, title: string, format: 
     }
 
     validateArticleMarkdownSize(bytes.byteLength);
+
     return bytes;
 }
 

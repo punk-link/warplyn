@@ -60,6 +60,7 @@ export function previewAssistantEdit(database: SqliteDatabase, articleId: string
         return undefined;
 
     const { content } = pendingEdit(row);
+
     return { previousContent: String(row.base_content), content };
 }
 

@@ -75,6 +75,7 @@ export class ConfiguredModelResolver implements ApplicationModelResolver {
             return undefined;
 
         const matchConfiguration = operation === EDITORIAL_OPERATION.FACT_CHECK ? this.resolveAppModelConnection() : undefined;
+
         return createEditorialEngine({
             ...connection,
             telemetry: this.telemetry,
@@ -130,6 +131,7 @@ export class ConfiguredModelResolver implements ApplicationModelResolver {
             return undefined;
 
         const reasoningEffort = skillId ? connection.preferences.skillReasoningEfforts?.[skillId] : connection.preferences.reasoningEffort;
+
         return { ...connection, reasoningEffort };
     }
 

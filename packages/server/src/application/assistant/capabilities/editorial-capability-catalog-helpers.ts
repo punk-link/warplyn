@@ -46,6 +46,7 @@ export function calculateClassificationRank(query: string, entry: EditorialOpera
     const letterPattern = /[^\p{L}\p{N}]+/u;
     const splitIntoWords = (value: string): readonly string[] => value.toLowerCase().split(letterPattern).filter((word) => word.length > 1);
     const queryWords = new Set(splitIntoWords(query));
+
     return splitIntoWords([entry.id, entry.outcome, ...entry.aliases, entry.reason ?? ""].join(" "))
         .reduce((score, word) => score + (queryWords.has(word) ? 1 : 0), 0);
 }

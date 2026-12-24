@@ -46,6 +46,7 @@ export async function runReliabilityEvaluationScenario(scenario: ReliabilityScen
             }
 
             outcome = "completed";
+
             return "synthetic completion";
         }, { signal: new AbortController().signal, replaySafe: scenario.replaySafe,
             policy: { ...defaultModelExecutionPolicy, maxRetries: retryLimit }, runtime });

@@ -177,6 +177,7 @@ export class AiConnectionService {
 
         saved.connections.splice(index, 1);
         this.settings.saveSetting("application-ai-connections", { connections: saved.connections });
+
         return success(undefined);
     }
 

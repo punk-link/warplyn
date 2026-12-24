@@ -119,6 +119,7 @@ export function ArticleEditorContextMenu({ editor, openLink }: { editor: Lexical
         };
 
         document.addEventListener("pointerdown", dismiss);
+
         return () => document.removeEventListener("pointerdown", dismiss);
     }, [position]);
 

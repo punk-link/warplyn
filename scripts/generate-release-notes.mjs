@@ -69,5 +69,6 @@ export async function generateReleaseNotes({ context, commits, apiKey = process.
     const contract = { instructions, schema: outputSchema() };
     const validateDraft = (draft) => renderReleaseDraft(draft, new Set(commits));
     const options = { commits, apiKey, model, fetchResponse, cwd, print, maxRequests, validateDraft };
+
     return cascadeReleaseReview(context, batches, contract, options);
 }

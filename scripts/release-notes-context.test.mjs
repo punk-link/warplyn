@@ -16,6 +16,7 @@ function repository(t) {
     git(["config", "user.name", "Release test"], cwd);
     git(["config", "user.email", "release@example.test"], cwd);
     git(["config", "commit.gpgsign", "false"], cwd);
+
     return cwd;
 }
 

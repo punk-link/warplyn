@@ -40,6 +40,7 @@ export async function prepareReleaseNotes({ version, releases, previousTag, cwd 
     const instructions = "Review the proposed wording; inspect cited diffs for claims needing closer review. " +
         "Combine related visible changes; omit internal or reverted effects.\n";
     writeFileSync(resolve(cwd, reviewPath), instructions + material, "utf8");
+
     return { record, reviewPath, backupPath };
 }
 
@@ -55,6 +56,7 @@ function saveReleaseDraft(destination, record, original, cwd) {
 
     mkdirSync(join(cwd, "release-notes"), { recursive: true });
     writeFileSync(destination, `${JSON.stringify(record, null, 4)}\n`, { flag: original === undefined ? "wx" : "w" });
+
     return backupPath;
 }
 

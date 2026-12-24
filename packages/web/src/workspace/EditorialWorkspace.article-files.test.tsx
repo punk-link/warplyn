@@ -195,6 +195,7 @@ describe("Article file actions", () => {
             article.currentRevision.content = input.content;
             article.language = input.language;
             articles.push(article);
+
             return article;
         });
         const content = "# café 🙂\n\n[docs](https://example.com)\n\n```ts\nconst value = 34;\n```";

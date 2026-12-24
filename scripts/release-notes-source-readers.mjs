@@ -29,5 +29,6 @@ export function releaseSourceReaders(record, { cwd, workingTree }) {
         return snapshots.get(key);
     };
     const current = (path) => workingTree ? readWorkingSource(path, cwd) : historical(record.sourceCommit, path);
+
     return { historical, current };
 }

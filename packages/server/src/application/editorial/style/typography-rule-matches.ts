@@ -72,6 +72,7 @@ function hasNumericRangeNeighbour(text: string, start: number, end: number): boo
 
     const previous = Array.from(text.slice(Math.max(0, before - 1), before + 1)).at(-1) ?? "";
     const next = Array.from(text.slice(after, after + 2))[0] ?? "";
+
     return numericCharacter.test(previous + next);
 }
 

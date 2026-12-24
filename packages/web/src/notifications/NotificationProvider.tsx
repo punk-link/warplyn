@@ -29,6 +29,7 @@ function NotificationTimer({ notification, paused, dismiss, start }: {
 
         start(notification.id);
         const timer = window.setTimeout(() => dismiss(notification.id), notification.remainingDurationMs);
+
         return () => window.clearTimeout(timer);
     }, [dismiss, notification.id, notification.remainingDurationMs, paused, start]);
 
@@ -94,6 +95,7 @@ function useNotificationState(intl: IntlShape) {
         };
 
         setNotifications((current) => [...current, notification]);
+
         return { id, dismiss: () => dismiss(id) };
     }, [dismiss]);
 
@@ -118,6 +120,7 @@ function useNotificationState(intl: IntlShape) {
 
         const notification = notify({ tone: "error", title, message, action: options.action });
         errorNotificationIds.current.set(key, notification.id);
+
         return notification;
     }, [dismiss, intl, notify]);
 

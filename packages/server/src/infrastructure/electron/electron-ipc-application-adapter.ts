@@ -15,6 +15,7 @@ export function registerElectronIpcApplicationAdapter(
     ipcMain.handle(ELECTRON_IPC_CHANNEL.invoke, (_event, request) =>
         invokeElectronApplication(request, services, now, onInterfaceLocaleChanged));
     registerElectronStreamAdapters(ipcMain, services, editorial, controllers);
+
     return () => {
         for (const controller of controllers.values())
             controller.abort();

@@ -37,6 +37,7 @@ class E2eFixtureEngine implements EditorialEngine {
             assert.ok(tool);
             await tool.execute({ type: "opening" }, signal);
             yield { type: "completed", responseId: "alternatives", text: "" };
+
             return;
         }
 
@@ -61,6 +62,7 @@ class E2eFixtureEngine implements EditorialEngine {
                 return;
 
             await new Promise<void>((resolve) => signal.addEventListener("abort", () => resolve(), { once: true }));
+
             return;
         }
 

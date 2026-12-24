@@ -16,6 +16,7 @@ function splitChunk(chunk) {
 
     const start = chunk.excerpt?.start ?? 0;
     const total = chunk.excerpt?.total ?? chunk.patch.length;
+
     return [[0, boundary], [boundary, chunk.patch.length]].map(([from, to]) => ({ ...chunk,
         patch: chunk.patch.slice(from, to), excerpt: { start: start + from, end: start + to, total } }));
 }

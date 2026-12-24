@@ -20,6 +20,7 @@ export function FirstRunUpdatePermission({ ready }: { ready: boolean }) {
             if (active && state.kind !== "unsupported" && !state.networkAccess)
                 setOpen(true);
         }).catch(() => undefined);
+
         return () => {
             active = false;
         };

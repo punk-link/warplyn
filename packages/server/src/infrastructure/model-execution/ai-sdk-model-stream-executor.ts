@@ -36,6 +36,7 @@ export class AiSdkModelStreamExecutor implements ModelStreamExecutor {
             }
 
             yield { type: "failed", error: failure.error };
+
             return;
         }
 

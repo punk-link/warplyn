@@ -64,6 +64,7 @@ export function withFindingFreshness(factCheck: FactCheck, revisionId: string, c
     const contentWhitespacePattern = /\s+/g;
     const normalizedContent = content.replace(contentWhitespacePattern, " ").toLowerCase();
     const claimWhitespacePattern = /\s+/g;
+
     return {
         ...factCheck, findings: factCheck.findings.map((finding) => ({
             ...finding,

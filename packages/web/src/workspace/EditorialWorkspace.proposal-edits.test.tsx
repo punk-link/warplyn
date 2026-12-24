@@ -22,10 +22,12 @@ function proposalClient() {
             createdAt: "2026-01-01T00:01:00.000Z" };
         article.currentRevision = revision;
         article.currentRevisionId = revision.id;
+
         return revision;
     });
     localStorage.setItem("skladno-workspace-layout", JSON.stringify({ version: 3, libraryWidth: 208, assistantWidth: 384,
         libraryCollapsed: false, assistantCollapsed: false, proposalWarningsDismissed: false, view: "proposal", selectedArticleId: "one" }));
+
     return client;
 }
 

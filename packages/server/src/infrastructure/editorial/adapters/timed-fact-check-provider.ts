@@ -15,6 +15,7 @@ export function timeFactCheckProvider(provider: FactCheckProvider, diagnostics: 
             const result = await operation();
             signal.throwIfAborted();
             diagnostics.write("ai.stage_finished", { stage, elapsedMs: Math.round(performance.now() - startedAt), finishReason: "stop" });
+
             return result;
         } catch (error) {
             const category = error instanceof ModelExecutionError ? error.code : createProviderError(error, false).code;

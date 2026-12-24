@@ -64,6 +64,7 @@ function repository(t) {
     const cwd = mkdtempSync(join(tmpdir(), "warplyn-cascade-test-"));
     t.after(() => rmSync(cwd, { recursive: true, force: true }));
     git(["init", "--initial-branch=main"], cwd);
+
     return cwd;
 }
 

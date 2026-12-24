@@ -38,6 +38,7 @@ function mapSkillWriteFailure(error: unknown): Extract<ApplicationResult<never>,
         throw error;
 
     const conflict = code === APPLICATION_ERROR.SKILL_PACKAGE_CONFLICT || code === APPLICATION_ERROR.SKILL_RECOVERY_REQUIRED;
+
     return failure(code, conflict ? "conflict" : "invalid");
 }
 
@@ -132,6 +133,7 @@ export class AuthorSkillChatActions {
         }
 
         request.execution.pendingSkillChange = undefined;
+
         return committed;
     }
 
@@ -179,6 +181,7 @@ export class AuthorSkillChatActions {
             return mapSkillWriteFailure(new Error(validation.issue));
 
         request.execution.pendingSkillChange = change;
+
         return success({ skillId: change.skillId, status: "pending" });
     }
 

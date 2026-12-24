@@ -71,6 +71,7 @@ export function KeyBindingSettings({ overrides, save, general, saveGeneral }: { 
                         const isOverridden = Object.prototype.hasOwnProperty.call(overrides, command.id) &&
                     (override === null || (override !== undefined && !areKeyBindingsEqual(override, command.defaultBinding)));
                         const listening = recording === command.id;
+
                         return <SettingRow
                             key={command.id}
                             headingLevel={3}

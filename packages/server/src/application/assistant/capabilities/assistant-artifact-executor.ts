@@ -17,6 +17,7 @@ export class AssistantArtifactExecutor {
 
         const result = run();
         this.call = { key, result };
+
         return result;
     }
 }

@@ -116,6 +116,7 @@ export class EditorialStylePrompts {
         sections.push(this.instructions.render("editorial.translation-article-rules", {
             articleRules: formatNumberedRules(this.input.articleStyleRules ?? "", "article-rule"),
         }).text);
+
         return sections;
     }
 }

@@ -77,6 +77,7 @@ export function isEditorNoteChange(value: unknown): value is EditorNoteChange {
         return false;
 
     const anchor = value.anchor;
+
     return typeof anchor === "object" && anchor !== null &&
         "quote" in anchor && typeof anchor.quote === "string" && anchor.quote.length > 0 && anchor.quote.length <= 100000 &&
         "preview" in anchor && typeof anchor.preview === "string" && anchor.preview.length > 0 && anchor.preview.length <= 100000 &&

@@ -34,6 +34,7 @@ function summarizeSuite(samples, selectChecks, offline) {
         (!Number.isFinite(sample.usage?.inputTokens) || !Number.isFinite(sample.usage?.outputTokens)));
     const unknownTokenSamples = samples.filter((sample) => !Number.isFinite(sample.usage?.inputTokens) ||
         !Number.isFinite(sample.usage?.outputTokens));
+
     return {
         samples: samples.length,
         passedSamples: reviewedSamples.length - failedRepeats.length,

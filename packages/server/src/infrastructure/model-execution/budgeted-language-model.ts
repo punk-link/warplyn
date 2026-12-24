@@ -15,12 +15,14 @@ export function budgetLanguageModel(model: LanguageModel): LanguageModel {
             const result = await doGenerate();
             params.abortSignal?.throwIfAborted();
             reservation.settle(totalUsage(result.usage));
+
             return result;
         },
         wrapStream: async ({ params, doStream }) => {
             params.abortSignal?.throwIfAborted();
             const reservation = budget.reserve(reservedTokens(params));
             const result = await doStream();
+
             return { ...result, stream: result.stream.pipeThrough(new TransformStream({
                 transform(part, controller) {
                     params.abortSignal?.throwIfAborted();

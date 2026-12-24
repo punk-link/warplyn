@@ -87,6 +87,7 @@ export async function cascadeReleaseReview(context, batches, draftContract, opti
     const findings = await reviewGroups(leaves, run, options);
     const merged = await consolidate(findings, metadata, run, options);
     const evidence = batches.flatMap((batch) => batch.changes);
+
     return synthesizeVerifiedDraft({ metadata, history, evidence, findings: merged }, { run, draftContract, options });
 }
 

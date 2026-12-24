@@ -144,6 +144,7 @@ function matchesRulePath(condition, sourcePath) {
         return true;
 
     const excludedPathPattern = new RegExp(condition.pathNot, "u");
+
     return !excludedPathPattern.test(sourcePath);
 }
 
@@ -352,6 +353,7 @@ async function main() {
             process.stderr.write(`- ${error}\n`);
 
         process.exitCode = 1;
+
         return;
     }
 

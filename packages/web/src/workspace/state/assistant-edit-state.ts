@@ -24,6 +24,7 @@ export function useAssistantEdits(client: EditorialWorkspaceClient, workspace: A
             if (!cancelled)
                 notifyError(error, { fallbackMessage: intl.formatMessage({ id: "errors.assistantEditInvalid" }) });
         });
+
         return () => {
             cancelled = true;
         };

@@ -21,6 +21,7 @@ function interruptedCreation(context: TestContext) {
         kind: "create", skillId: "synthetic-review",
         skillMarkdown: "---\nid: synthetic-review\nname: Synthetic review\ndescription: Review synthetic text.\nversion: 1\n---\nPreserve voice.",
     }, "synthetic-request");
+
     return { source, revisions, journal, skills };
 }
 

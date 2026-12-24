@@ -12,6 +12,7 @@ function deferredDescription() {
         resolve = complete;
         reject = fail;
     });
+
     return { promise, resolve, reject };
 }
 
@@ -25,6 +26,7 @@ test("acceptance returns before description generation and preserves immutable R
             assert.equal(previous, "before");
             assert.equal(content, "after");
             assert.equal(locale, "es");
+
             return generated.promise;
         },
     }));

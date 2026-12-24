@@ -140,6 +140,7 @@ export function createFakeClient(): EditorialWorkspaceClient {
     });
 
     client.listAssistantMessageHistory = vi.fn(async (id: string) => ({ messages: await client.listAssistantMessages(id), revisionContents: {} }));
+
     return client;
 }
 

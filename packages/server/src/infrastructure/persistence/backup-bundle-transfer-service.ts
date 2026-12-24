@@ -133,6 +133,7 @@ export class BackupBundleTransferService implements BackupBundleTransfers {
             await writeFile(join(directory, "manifest.json"), JSON.stringify(manifest));
             const id = randomUUID();
             this.addSession(id, { directory, manifest, kind: "export" });
+
             return { id, manifest };
         } catch (error) {
             await rm(directory, { recursive: true, force: true });
@@ -164,6 +165,7 @@ export class BackupBundleTransferService implements BackupBundleTransfers {
         const directory = await mkdtemp(join(tmpdir(), "skladno-backup-import-"));
         const id = randomUUID();
         this.addSession(id, { directory, manifest: value, kind: "import" });
+
         return id;
     }
 

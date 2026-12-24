@@ -76,6 +76,7 @@ function formatSystemDate(value: string | Date, timeZone: TimeZonePreference): s
     const dayPattern = /d/g;
     const twoDigitMonthPattern = /MM/g;
     const monthPattern = /M/g;
+
     return pattern
         .replace(fourDigitYearPattern, String(year).padStart(4, "0"))
         .replace(twoDigitYearPattern, String(year % 100).padStart(2, "0"))
@@ -131,6 +132,7 @@ function applySystemTimePattern(pattern: string, valueByType: Record<string, str
     const secondPattern = /s/g;
     const dayPeriodPattern = /tt/g;
     const dayPeriodInitialPattern = /t/g;
+
     return pattern
         .replace(twentyFourHourPaddedPattern, String(hour).padStart(2, "0"))
         .replace(twentyFourHourPattern, String(hour))

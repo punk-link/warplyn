@@ -42,6 +42,7 @@ function fixture() {
             calls.credentialDeletes++;
         },
     };
+
     return { records, calls, settings, events, models, disableTelemetry: () => {
         enabled = false;
     },

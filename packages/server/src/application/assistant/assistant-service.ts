@@ -131,6 +131,7 @@ export class AssistantService {
             prepared.editMode = this.getEditMode(prepared.articleId);
             prepared.interfaceLocale ??= normalizeGeneralSettings(this.stores.settings.getSetting("application-general")?.value).interfaceLocale;
             this.startedAt.set(prepared.requestId, observed);
+
             return prepared;
         } catch (error) {
             capturePreparationFailure(observed, error);
