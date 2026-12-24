@@ -24,7 +24,11 @@ export class AssistantCompletionEventStreamer {
     async *stream(request: PreparedAssistantRequest, event: AssistantAgentEvent, signal: AbortSignal): AsyncIterable<AssistantEvent> {
         switch (event.type) {
             case ASSISTANT_AGENT_EVENT.TEXT_DELTA:
-                yield { type: ASSISTANT_EVENT.TEXT_DELTA, requestId: request.requestId, delta: event.delta };
+                yield {
+                    type: ASSISTANT_EVENT.TEXT_DELTA,
+                    requestId: request.requestId,
+                    delta: event.delta
+                };
                 return;
             case ASSISTANT_AGENT_EVENT.TOOL_STATUS:
                 if (event.claims)

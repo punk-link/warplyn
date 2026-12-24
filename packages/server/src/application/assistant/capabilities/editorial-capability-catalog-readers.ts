@@ -64,7 +64,9 @@ export function readEditorialCapability(
         case EDITORIAL_CAPABILITY.INSPECT_PUBLISHING_GUIDANCE: {
             const settings = dependencies.publishing.getSettings();
             const profileId = isPublishLimitProfileId(article.publishingProfileId) ? article.publishingProfileId : settings.defaultProfileId;
-            return { profile: getPublishLimitProfile(profileId, settings) };
+            return {
+                profile: getPublishLimitProfile(profileId, settings)
+            };
         }
         case EDITORIAL_CAPABILITY.INSPECT_STYLE_CORPUS: {
             const corpus = dependencies.styleCorpus.get();
@@ -78,7 +80,9 @@ export function readEditorialCapability(
             };
         }
         case EDITORIAL_CAPABILITY.INSPECT_ARTICLE_STYLE_RULES:
-            return { rules: dependencies.styleCorpus.getArticleRules(article.id) };
+            return {
+                rules: dependencies.styleCorpus.getArticleRules(article.id)
+            };
         case EDITORIAL_CAPABILITY.INSPECT_TRANSLATIONS:
             return readTranslations(dependencies.artifacts, dependencies.articles, article);
     }

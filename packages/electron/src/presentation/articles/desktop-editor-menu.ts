@@ -52,7 +52,9 @@ export async function getEditorMenuEntries(window: { webContents: Pick<BrowserWi
     const formatItem = (format: typeof formats[number]): MenuItemConstructorOptions => {
         if (format.id === "link")
             return {
-                label: label(format.checked ? "editLink" : "link"), accelerator: "CmdOrCtrl+K", registerAccelerator: false,
+                label: label(format.checked ? "editLink" : "link"),
+                accelerator: "CmdOrCtrl+K",
+                registerAccelerator: false,
                 click: () => dispatch("format", format.id)
             };
 

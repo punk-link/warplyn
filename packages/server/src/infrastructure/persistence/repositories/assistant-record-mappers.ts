@@ -134,10 +134,11 @@ function readProposalAcceptance(row: Row): { artifactId: string; value: Proposal
         return { artifactId: provenance.editorialArtifactId, value: { kind: "whole", revisionId, ...(replacements ? { replacements } : {}) } };
 
     if (Array.isArray(provenance.acceptedChangeIds) && provenance.acceptedChangeIds.every((id) => typeof id === "string"))
-        return { artifactId: provenance.editorialArtifactId, value: {
-            kind: "changes", revisionId, acceptedChangeIds: provenance.acceptedChangeIds,
-            ...(replacements ? { replacements } : {})
-        } };
+        return { artifactId: provenance.editorialArtifactId,
+            value: {
+                kind: "changes", revisionId, acceptedChangeIds: provenance.acceptedChangeIds,
+                ...(replacements ? { replacements } : {})
+            } };
 
     return undefined;
 }

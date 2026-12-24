@@ -1,4 +1,5 @@
 import blankLineBeforeReturn from "./blank-line-before-return.mjs";
+import consistentBranchObjectLayout from "./consistent-branch-object-layout.mjs";
 import multilineManyJsxAttributes from "./multiline-many-jsx-attributes.mjs";
 import multilineJsxOpeningTag from "./multiline-jsx-opening-tag.mjs";
 import multilineLongStrings from "./multiline-long-strings.mjs";
@@ -665,6 +666,7 @@ const twoBlankLinesBetweenDeclarations = {
 export default {
     rules: {
         "blank-line-before-return": blankLineBeforeReturn,
+        "consistent-branch-object-layout": consistentBranchObjectLayout,
         "max-data-properties": maxDataProperties,
         "conditional-braces": conditionalBraces,
         "no-accessible-label-selector": noAccessibleLabelSelector,

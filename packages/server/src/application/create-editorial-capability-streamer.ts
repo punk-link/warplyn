@@ -16,20 +16,36 @@ async function* mapEvents(events: AsyncIterable<EditorialEngineEvent>): AsyncIte
     for await (const event of events) {
         switch (event.type) {
             case "text_delta":
-                yield { type: "text_delta", delta: event.delta };
+                yield {
+                    type: "text_delta",
+                    delta: event.delta
+                };
                 break;
             case "tool_status":
-                yield { type: "tool_status", tool: event.tool, status: event.status, claims: event.claims };
+                yield {
+                    type: "tool_status",
+                    tool: event.tool,
+                    status: event.status,
+                    claims: event.claims
+                };
                 break;
             case "fact_check_progress":
-                yield { type: "fact_check_progress", factCheck: event.factCheck };
+                yield {
+                    type: "fact_check_progress",
+                    factCheck: event.factCheck
+                };
                 break;
             case "completed":
                 yield {
-                    type: "completed", responseId: event.responseId, text: event.text,
-                    continuationToken: event.continuationToken, alternatives: event.alternatives,
-                    styleReview: event.styleReview, factCheck: event.factCheck,
-                    translation: event.translation, editorialArtifactId: event.editorialArtifactId,
+                    type: "completed",
+                    responseId: event.responseId,
+                    text: event.text,
+                    continuationToken: event.continuationToken,
+                    alternatives: event.alternatives,
+                    styleReview: event.styleReview,
+                    factCheck: event.factCheck,
+                    translation: event.translation,
+                    editorialArtifactId: event.editorialArtifactId,
                 };
                 break;
         }

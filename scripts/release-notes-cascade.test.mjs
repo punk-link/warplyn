@@ -109,8 +109,9 @@ test("recursive consolidation accepts more than two million characters without l
     const value = await generateReleaseNotes(options({ context: large, fetchResponse: transport((input) => {
         if (input.stage === "review") {
             const review = findings(input);
-            return { ...review, findings: review.findings.flatMap((finding) =>
-                Array.from({ length: 60 }, () => ({ ...finding, text: "Distinct evidence ".repeat(80) }))) };
+            return { ...review,
+                findings: review.findings.flatMap((finding) =>
+                    Array.from({ length: 60 }, () => ({ ...finding, text: "Distinct evidence ".repeat(80) }))) };
         }
 
         if (input.stage === "consolidate") {

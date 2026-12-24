@@ -183,16 +183,32 @@ function getCompositionRenderContext(input: AssistantInstructionCompositionInput
                     : {},
             };
         case "chatReply":
-            return { conditions: { selection: input.scope === "selection" }, assetVariables: {}, runtimeValues: {} };
+            return {
+                conditions: { selection: input.scope === "selection" },
+                assetVariables: {},
+                runtimeValues: {}
+            };
         case "actionIntentVerification":
         case "replacementVerification":
-            return { conditions: {}, assetVariables: {}, runtimeValues: {} };
+            return {
+                conditions: {},
+                assetVariables: {},
+                runtimeValues: {}
+            };
         case "chatContext":
-            return { conditions: { [input.kind]: true }, assetVariables: {}, runtimeValues: {} };
+            return {
+                conditions: { [input.kind]: true },
+                assetVariables: {},
+                runtimeValues: {}
+            };
         case "alternativeTitle":
         case "alternativeOpening":
         case "alternativeDiscussion":
-            return { conditions: {}, assetVariables: {}, runtimeValues: {} };
+            return {
+                conditions: {},
+                assetVariables: {},
+                runtimeValues: {}
+            };
     }
 }
 
