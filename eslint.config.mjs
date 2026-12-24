@@ -35,6 +35,7 @@ export default defineConfig(
         },
         rules: {
             "@typescript-eslint/max-params": ["error", { max: 9 }],
+            "project-style/max-interface-methods": ["warn", { max: 12 }],
             "project-style/blank-line-before-return": "error",
             "project-style/consistent-branch-object-layout": "error",
             "project-style/conditional-braces": "error",

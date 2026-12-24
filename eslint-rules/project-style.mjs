@@ -1,4 +1,5 @@
 import blankLineBeforeReturn from "./blank-line-before-return.mjs";
+import maxInterfaceMethods from "./max-interface-methods.mjs";
 import consistentBranchObjectLayout from "./consistent-branch-object-layout.mjs";
 import multilineManyJsxAttributes from "./multiline-many-jsx-attributes.mjs";
 import multilineJsxOpeningTag from "./multiline-jsx-opening-tag.mjs";
@@ -665,6 +666,7 @@ const twoBlankLinesBetweenDeclarations = {
 
 export default {
     rules: {
+        "max-interface-methods": maxInterfaceMethods,
         "blank-line-before-return": blankLineBeforeReturn,
         "consistent-branch-object-layout": consistentBranchObjectLayout,
         "max-data-properties": maxDataProperties,

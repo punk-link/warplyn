@@ -24,6 +24,11 @@ Start with the smallest check that can fail for the change. Run commands from th
 
 ### PR comparison and final verification
 
+`project-style/max-interface-methods` warns above 12 methods declared directly by an interface.
+It counts overloads once and includes properties written with function types, including optional or nullable callbacks.
+Inherited members, referenced callable type aliases, accessors, and call/construct signatures are excluded.
+The limit is configurable through `{ max: 12 }`. Warnings still fail commands using `--max-warnings 0`.
+
 Before push or handoff on a PR, run `npm run verify:pr` (core and browser) plus `--desktop` where required below. Without a PR run `npm run verify:core` and the additional gates below. Browser and desktop share a port, so run them sequentially.
 
 | Changed behavior | Additional gate |
