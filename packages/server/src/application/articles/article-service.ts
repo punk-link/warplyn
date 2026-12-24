@@ -4,6 +4,9 @@ import { ApplicationServiceError } from "../errors/application-service-error.js"
 import { beginTelemetryCapture, defaultInterfaceLocale, type AcceptedChange, type AcceptProposalInput, Article, ArticleDraft, ArticleRevision, CreateArticleInput, SaveArticleDraftInput, SaveArticleRevisionInput, UpdateArticleInput } from "@skladno/shared";
 
 import type { ArticleStore } from "./article-store.js";
+import type { ArticleDraftStore } from "./article-draft-store.js";
+import type { ArticleRevisionStore } from "./contracts/article-revision-store.js";
+import type { ArticleGeneratedMetadataStore } from "./article-generated-metadata-store.js";
 import type { AssistantGreetingStore } from "./assistant-greeting-store.js";
 import type { TelemetryObserver } from "../telemetry/telemetry-observer.js";
 import type { RevisionDescriptionGenerator } from "../editorial/revision-description-generator.js";
@@ -18,7 +21,7 @@ export class ArticleService {
 
 
     constructor(
-        private readonly store: ArticleStore,
+        private readonly store: ArticleStore & ArticleDraftStore & ArticleRevisionStore & ArticleGeneratedMetadataStore,
         private readonly assistant: AssistantGreetingStore,
         private readonly telemetry?: TelemetryObserver,
         private readonly revisionDescriptionGenerator?: () => RevisionDescriptionGenerator | undefined,

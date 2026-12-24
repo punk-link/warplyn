@@ -2,6 +2,7 @@ import type { ArticleRevision } from "@skladno/shared";
 import { createModelRequestBudget, runWithModelRequestBudget } from "../model-execution/model-request-context.js";
 
 import type { ArticleStore } from "./article-store.js";
+import type { ArticleGeneratedMetadataStore } from "./article-generated-metadata-store.js";
 import type { ArticleTitleGenerator } from "../editorial/article-title-generator.js";
 import { protectArticleSpans } from "../editorial/translation/translation.js";
 
@@ -19,7 +20,10 @@ export class ArticleTitleService {
     private readonly promotions = new Map<string, TitlePromotion>();
 
 
-    constructor(private readonly store: ArticleStore, private readonly resolveGenerator: () => ArticleTitleGenerator | undefined) { }
+    constructor(
+        private readonly store: Pick<ArticleStore, "getArticle"> & Pick<ArticleGeneratedMetadataStore, "setGeneratedTitle">,
+        private readonly resolveGenerator: () => ArticleTitleGenerator | undefined,
+    ) { }
 
 
     getPromotion(revision: ArticleRevision): ArticleRevision {

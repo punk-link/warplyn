@@ -59,7 +59,7 @@ export function getResponseKind(capability?: string): AssistantResponseKind {
 
 export class AssistantCompletionService {
     constructor(private readonly dependencies: {
-        articles: ArticleStore;
+        articles: Pick<ArticleStore, "getArticle">;
         assistant: AssistantStore;
         styleCorpus: StyleCorpusStore;
         artifacts: AssistantArtifactStore;

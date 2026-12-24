@@ -5,6 +5,7 @@ import { unwrapApplicationResult } from "../../errors/unwrap-application-result.
 import type { EditorialEngineResolver } from "../engine/editorial-engine-resolver.js";
 import type { StyleCorpusStore } from "../../capabilities/contracts/style-corpus-store.js";
 import type { ArticleStore } from "../../articles/article-store.js";
+import type { ArticleRevisionStore } from "../../articles/contracts/article-revision-store.js";
 import { typographyReviewResult } from "./typography-review-result.js";
 import { isTypographyConfigurationUpdate } from "@skladno/shared";
 
@@ -39,7 +40,7 @@ export class StyleCorpusService {
     constructor(
         private readonly store: StyleCorpusStore,
         private readonly engines?: EditorialEngineResolver,
-        private readonly articles?: ArticleStore,
+        private readonly articles?: Pick<ArticleStore, "getArticle"> & Pick<ArticleRevisionStore, "getRevision" | "listRevisions">,
         private readonly artifacts?: {
             getLatestTypographyArtifact(articleId: string): import("@skladno/shared").EditorialArtifact | undefined;
         },

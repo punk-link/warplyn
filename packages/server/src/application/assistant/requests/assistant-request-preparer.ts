@@ -23,7 +23,7 @@ import { applicationFailureError, unwrapApplicationResult } from "../../errors/u
 
 export class AssistantRequestPreparer {
     constructor(private readonly dependencies: {
-        articles: ArticleStore;
+        articles: Pick<ArticleStore, "getArticle">;
         assistant: AssistantStore;
         styleCorpus: StyleCorpusStore;
         engines: AssistantAgentResolver;
