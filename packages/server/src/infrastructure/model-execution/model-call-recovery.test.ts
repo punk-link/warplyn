@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { APICallError } from "ai";
+import type { APICallError } from "ai";
+import { createApiFailure } from "../../test-support/model-api-error.test-fixture.js";
 import { defaultModelExecutionPolicy } from "@skladno/shared";
 
 import { MODEL_EXECUTION_ERROR } from "../../application/model-execution/model-execution-errors.js";
@@ -15,13 +16,11 @@ const syntheticDeadlineElapsedPattern = /Synthetic deadline elapsed/;
 
 
 function apiFailure(statusCode: number, retryAfter?: string, message = "Synthetic provider failure"): APICallError {
-    return new APICallError(
+    return createApiFailure(
         {
             message,
-            url: "https://provider.invalid/v1/responses",
-            requestBodyValues: {},
             statusCode,
-            ...(retryAfter ? { responseHeaders: { "Retry-After": retryAfter } } : {}),
+            responseHeaders: retryAfter ? { "Retry-After": retryAfter } : undefined,
         }
     );
 }
@@ -41,6 +40,18 @@ function createFakeRuntime(random = 0.5) {
     };
 
     return { runtime, sleeps };
+}
+
+
+function createFailingCall(error: unknown) {
+    let attempts = 0;
+    return {
+        execute: async () => {
+            attempts += 1;
+            throw error;
+        },
+        attempts: () => attempts,
+    };
 }
 
 
@@ -71,21 +82,18 @@ test(
     "an excessive Retry-After stops without another provider attempt",
     async () => {
         const { runtime, sleeps } = createFakeRuntime();
-        let attempts = 0;
         const failure = apiFailure(429, "6");
 
+        const call = createFailingCall(failure);
         await assert.rejects(
             runWithModelRecovery(
-                async () => {
-                    attempts += 1;
-                    throw failure;
-                },
+                call.execute,
                 { signal: new AbortController().signal, replaySafe: true, runtime }
             ),
             (error) => error === failure
         );
 
-        assert.equal(attempts, 1);
+        assert.equal(call.attempts(), 1);
         assert.deepEqual(sleeps, []);
     }
 );
@@ -119,14 +127,11 @@ test(
     async () => {
         const { runtime, sleeps } = createFakeRuntime();
         const failure = apiFailure(503);
-        let attempts = 0;
 
+        const call = createFailingCall(failure);
         await assert.rejects(
             runWithModelRecovery(
-                async () => {
-                    attempts += 1;
-                    throw failure;
-                },
+                call.execute,
                 {
                     signal: new AbortController().signal,
                     replaySafe: true,
@@ -137,7 +142,7 @@ test(
             (error) => error === failure
         );
 
-        assert.equal(attempts, 1);
+        assert.equal(call.attempts(), 1);
         assert.deepEqual(sleeps, []);
     }
 );
@@ -176,14 +181,11 @@ test(
     async () => {
         const { runtime, sleeps } = createFakeRuntime();
         const failure = apiFailure(429, "2");
-        let attempts = 0;
 
+        const call = createFailingCall(failure);
         await assert.rejects(
             runWithModelRecovery(
-                async () => {
-                    attempts += 1;
-                    throw failure;
-                },
+                call.execute,
                 {
                     signal: new AbortController().signal,
                     replaySafe: true,
@@ -194,7 +196,7 @@ test(
             (error) => error === failure
         );
 
-        assert.equal(attempts, 1);
+        assert.equal(call.attempts(), 1);
         assert.deepEqual(sleeps, []);
     }
 );
@@ -234,20 +236,17 @@ test(
                 ? "Synthetic network error while contacting provider"
                 : "Synthetic provider failure";
             const failure = apiFailure(statusCode, undefined, message);
-            let attempts = 0;
 
+            const call = createFailingCall(failure);
             await assert.rejects(
                 runWithModelRecovery(
-                    async () => {
-                        attempts += 1;
-                        throw failure;
-                    },
+                    call.execute,
                     { signal: new AbortController().signal, replaySafe: true, runtime }
                 ),
                 (error) => error === failure
             );
 
-            assert.equal(attempts, 1, `status ${statusCode}`);
+            assert.equal(call.attempts(), 1, `status ${statusCode}`);
             assert.deepEqual(sleeps, [], `status ${statusCode}`);
             assert.deepEqual(
                 classifyModelFailure(failure),
@@ -265,20 +264,17 @@ test(
     async () => {
         const { runtime, sleeps } = createFakeRuntime();
         const failure = apiFailure(503);
-        let attempts = 0;
 
+        const call = createFailingCall(failure);
         await assert.rejects(
             runWithModelRecovery(
-                async () => {
-                    attempts += 1;
-                    throw failure;
-                },
+                call.execute,
                 { signal: new AbortController().signal, replaySafe: false, runtime }
             ),
             (error) => error === failure
         );
 
-        assert.equal(attempts, 1);
+        assert.equal(call.attempts(), 1);
         assert.deepEqual(sleeps, []);
     }
 );
@@ -292,18 +288,15 @@ test(
             new ModelExecutionError(MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM, MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM)];
 
         for (const failure of failures) {
-            let attempts = 0;
+            const call = createFailingCall(failure);
             await assert.rejects(
                 runWithModelRecovery(
-                    async () => {
-                        attempts += 1;
-                        throw failure;
-                    },
+                    call.execute,
                     { signal: new AbortController().signal, replaySafe: true, runtime }
                 ),
                 (error) => error === failure
             );
-            assert.equal(attempts, 1);
+            assert.equal(call.attempts(), 1);
         }
 
         assert.deepEqual(sleeps, []);

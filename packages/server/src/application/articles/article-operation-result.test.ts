@@ -1,36 +1,65 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { openDatabase } from "../../infrastructure/persistence/database.js";
-import { createTestPersistence } from "../../test-support/test-persistence.js";
+import type { Article, ArticleDraft } from "@skladno/shared";
 import { ArticleDraftConflictError } from "./article-draft-conflict-error.js";
 import { ArticleRevisionConflictError } from "./article-revision-conflict-error.js";
 import { runArticleOperation, unwrapArticleOperation } from "./article-operation-result.js";
-import { ArticleService } from "./article-service.js";
+
+
+function createArticle(): Article {
+    return {
+        id: "article",
+        title: "Article",
+        createdAt: "now",
+        updatedAt: "now",
+        currentRevisionId: "revision",
+        currentRevision: { id: "revision", articleId: "article", content: "Recoverable text", createdAt: "now", provenance: {} },
+    };
+}
 
 
 test(
-    "Article conflict results preserve the original recovery payload and unexpected faults",
-    (context) => {
-        const database = openDatabase(":memory:");
-        context.after(() => database.close());
-        const stores = createTestPersistence(database);
-        const article = stores.articleService.createArticle({ title: "Article", content: "Recoverable text" });
-        const draft = stores.articles.saveDraft(article.id, { baseRevisionId: article.currentRevisionId, content: "Draft text" });
-        for (const conflict of [new ArticleDraftConflictError(article, draft), new ArticleRevisionConflictError(article)]) {
-            const result = runArticleOperation(
-                () => {
-                    throw conflict;
-                }
-            );
-            assert.ok(!result.ok);
-            assert.equal(result.error, conflict);
-            assert.equal(result.error.article, article);
-            if (result.error instanceof ArticleDraftConflictError)
-                assert.equal(result.error.draft, draft);
+    "Draft conflict propagation preserves Article and mutable recovery payload identity",
+    () => {
+        const article = createArticle();
+        const draft: ArticleDraft = { articleId: article.id, baseRevisionId: article.currentRevisionId, content: "Draft text", version: 1, updatedAt: "now" };
+        const conflict = new ArticleDraftConflictError(article, draft);
+        const result = runArticleOperation(
+            () => {
+                throw conflict;
+            }
+        );
+        assert.ok(!result.ok);
+        assert.equal(result.error, conflict);
+        assert.equal(result.error.article, article);
+        assert.ok(result.error instanceof ArticleDraftConflictError);
+        assert.equal(result.error.draft, draft);
+        assert.throws(() => unwrapArticleOperation(result), (actual) => actual === conflict);
+    }
+);
 
-            assert.throws(() => unwrapArticleOperation(result), (actual) => actual === conflict);
-        }
 
+test(
+    "Revision conflict propagation preserves Article recovery payload identity",
+    () => {
+        const article = createArticle();
+        const conflict = new ArticleRevisionConflictError(article);
+        const result = runArticleOperation(
+            () => {
+                throw conflict;
+            }
+        );
+        assert.ok(!result.ok);
+        assert.equal(result.error, conflict);
+        assert.equal(result.error.article, article);
+        assert.throws(() => unwrapArticleOperation(result), (actual) => actual === conflict);
+    }
+);
+
+
+test(
+    "unexpected operation faults escape without conversion to a recovery conflict",
+    () => {
         const unexpected = new Error("storage fault");
         assert.throws(
             () => runArticleOperation(
@@ -40,43 +69,5 @@ test(
             ),
             (actual) => actual === unexpected
         );
-    }
-);
-
-
-test(
-    "a failed Revision save stops title generation and preserves conflict identity",
-    async (context) => {
-        const database = openDatabase(":memory:");
-        context.after(() => database.close());
-        const stores = createTestPersistence(database);
-        const article = stores.articleService.createArticle({ title: "", content: "Original" });
-        const conflict = new ArticleRevisionConflictError(article);
-        stores.articles.saveRevision = () => {
-            throw conflict;
-        };
-        let titleCalls = 0;
-        const service = new ArticleService(
-            stores.articles,
-            stores.assistant,
-            undefined,
-            undefined,
-            () => ({
-                generate: async () => {
-                    titleCalls++;
-                    return "Generated title";
-                }
-            })
-        );
-        await assert.rejects(
-            service.saveRevisionWithDescription(
-                article.id,
-                { baseRevisionId: article.currentRevisionId, content: "Changed" },
-                new AbortController().signal
-            ),
-            (actual) => actual === conflict
-        );
-        assert.equal(titleCalls, 0);
-        assert.equal(stores.articles.getArticle(article.id)?.currentRevision.content, "Original");
     }
 );

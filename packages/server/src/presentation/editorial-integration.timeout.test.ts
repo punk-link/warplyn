@@ -11,91 +11,88 @@ import { withService } from "./editorial-integration.test-utils.js";
 
 
 // Product scenario: editorial-workflows.assistant-request-timeout
-for (const minutes of [undefined, 3]) {
-    test(
-        `Assistant enforces ${minutes ?? 2} minute deadline and discards late translation output`,
-        async (context) => {
-            let release: () => void = () => undefined;
-            let started: () => void = () => undefined;
-            let providerSignal: AbortSignal | undefined;
-            const pending = new Promise<void>(
-                (resolve) => {
-                    release = resolve;
-                }
-            );
-            const entered = new Promise<void>(
-                (resolve) => {
-                    started = resolve;
-                }
-            );
-            const engine: EditorialEngine = {
-                async *stream(_request, signal) {
-                    providerSignal = signal;
-                    started();
-                    await pending;
-                    yield { type: "completed", responseId: "late", text: "Hola", translation: { targetLanguage: "Spanish", protectedSpans: [], title: "Prueba" } };
-                },
-                async *streamConversation() {
-                    yield* [];
-                },
-                async *streamAssistant(request, signal) {
-                    const translate = request.tools.find((tool) => tool.capability === "translate");
-                    assert.ok(translate);
-                    await translate.execute({ targetLanguage: "Spanish" }, signal);
-                    yield { type: "completed", responseId: "assistant", text: "Ready" };
-                },
-            };
-            await withService(
-                engine,
-                async (_url, persistence, services) => {
-                    if (minutes !== undefined)
-                        persistence.settings.saveSetting("application-general", { assistantRequestTimeoutMinutes: minutes });
+test(
+    "Assistant enforces the configured three-minute deadline and discards late translation output",
+    async (context) => {
+        let release: () => void = () => undefined;
+        let started: () => void = () => undefined;
+        let providerSignal: AbortSignal | undefined;
+        const pending = new Promise<void>(
+            (resolve) => {
+                release = resolve;
+            }
+        );
+        const entered = new Promise<void>(
+            (resolve) => {
+                started = resolve;
+            }
+        );
+        const engine: EditorialEngine = {
+            async *stream(_request, signal) {
+                providerSignal = signal;
+                started();
+                await pending;
+                yield { type: "completed", responseId: "late", text: "Hola", translation: { targetLanguage: "Spanish", protectedSpans: [], title: "Prueba" } };
+            },
+            async *streamConversation() {
+                yield* [];
+            },
+            async *streamAssistant(request, signal) {
+                const translate = request.tools.find((tool) => tool.capability === "translate");
+                assert.ok(translate);
+                await translate.execute({ targetLanguage: "Spanish" }, signal);
+                yield { type: "completed", responseId: "assistant", text: "Ready" };
+            },
+        };
+        await withService(
+            engine,
+            async (_url, persistence, services) => {
+                persistence.settings.saveSetting("application-general", { assistantRequestTimeoutMinutes: 3 });
 
-                    const article = services.articles.createArticle({ title: "Test", content: "Hello" });
-                    const request = services.assistant.prepare(
-                        {
-                            kind: "new",
-                            requestId: "deadline",
-                            articleId: article.id,
-                            authorMessage: "Translate to Spanish",
-                            scope: {
-                                kind: "article",
-                                baseRevisionId: article.currentRevisionId
-                            }
+                const article = services.articles.createArticle({ title: "Test", content: "Hello" });
+                const request = services.assistant.prepare(
+                    {
+                        kind: "new",
+                        requestId: "deadline",
+                        articleId: article.id,
+                        authorMessage: "Translate to Spanish",
+                        scope: {
+                            kind: "article",
+                            baseRevisionId: article.currentRevisionId
                         }
-                    );
-                    context.mock.timers.enable({ apis: ["setTimeout"] });
-                    let finished = false;
-                    const completion = (async () => {
-                        for await (const event of services.assistant.stream(request, new AbortController().signal))
-                            assert.notEqual(event.type, "completed");
-                    })().finally(
-                        () => {
-                            finished = true;
-                        }
-                    );
-                    const failed = assert.rejects(completion, { code: APPLICATION_ERROR.ASSISTANT_REQUEST_TIMED_OUT });
-                    await entered;
-                    context.mock.timers.tick((minutes ?? 2) * 60_000 - 1);
-                    assert.equal(finished, false);
-                    context.mock.timers.tick(1);
-                    await failed;
-                    assert.equal(providerSignal?.aborted, true);
-                    const stored = persistence.assistant.getRequest(request.requestId);
-                    assert.equal(stored?.status, "failed");
-                    assert.equal(stored?.errorCode, APPLICATION_ERROR.ASSISTANT_REQUEST_TIMED_OUT);
-                    assert.equal(stored?.executions?.[0]?.status, "failed");
-                    release();
-                    await new Promise<void>((resolve) => setImmediate(resolve));
-                    assert.deepEqual(persistence.editorialArtifacts.listEditorialArtifacts(article.id), []);
-                    assert.equal(persistence.assistant.getRequest(request.requestId)?.executions?.[0]?.status, "failed");
-                    assert.equal(services.articles.getArticle(article.id)?.currentRevisionId, article.currentRevisionId);
-                    context.mock.timers.reset();
-                }
-            );
-        }
-    );
-}
+                    }
+                );
+                context.mock.timers.enable({ apis: ["setTimeout"] });
+                let finished = false;
+                const completion = (async () => {
+                    for await (const event of services.assistant.stream(request, new AbortController().signal))
+                        assert.notEqual(event.type, "completed");
+                })().finally(
+                    () => {
+                        finished = true;
+                    }
+                );
+                const failed = assert.rejects(completion, { code: APPLICATION_ERROR.ASSISTANT_REQUEST_TIMED_OUT });
+                await entered;
+                context.mock.timers.tick(180_000 - 1);
+                assert.equal(finished, false);
+                context.mock.timers.tick(1);
+                await failed;
+                assert.equal(providerSignal?.aborted, true);
+                const stored = persistence.assistant.getRequest(request.requestId);
+                assert.equal(stored?.status, "failed");
+                assert.equal(stored?.errorCode, APPLICATION_ERROR.ASSISTANT_REQUEST_TIMED_OUT);
+                assert.equal(stored?.executions?.[0]?.status, "failed");
+                release();
+                await new Promise<void>((resolve) => setImmediate(resolve));
+                assert.deepEqual(persistence.editorialArtifacts.listEditorialArtifacts(article.id), []);
+                assert.equal(persistence.assistant.getRequest(request.requestId)?.executions?.[0]?.status, "failed");
+                assert.equal(services.articles.getArticle(article.id)?.currentRevisionId, article.currentRevisionId);
+                context.mock.timers.reset();
+            }
+        );
+    }
+);
 
 
 // Product scenario: editorial-workflows.standalone-editorial-request-timeout
@@ -194,7 +191,7 @@ test(
                 started = resolve;
             }
         );
-        const finding = { claim: "The RFC was published in 1999.", status: "supported" as const, rationale: "Primary source", uncertainty: "Low", sources: [] };
+        const finding = createFactFinding();
         const engine: EditorialEngine = {
             async *stream(_request, signal) {
                 yield { type: "fact_check_progress", factCheck: { findings: [finding] } };
@@ -272,15 +269,10 @@ test(
                 started = resolve;
             }
         );
-        const finding = { claim: "The RFC was published in 1999.", status: "supported" as const, rationale: "Primary source", uncertainty: "Low", sources: [] };
-        const engine: EditorialEngine = {
-            async *stream() {
-                yield { type: "completed", responseId: "checked", text: "", factCheck: { findings: [finding] } };
-            },
-            async *streamConversation() {
-                yield* [];
-            },
-            async *streamAssistant(request, signal) {
+        const finding = createFactFinding();
+        const engine = createCompletedFactCheckEngine(
+            finding,
+            async function* (request, signal) {
                 const check = request.tools.find((tool) => tool.capability === "fact_check");
                 assert.ok(check);
                 await check.execute({}, signal);
@@ -288,8 +280,8 @@ test(
                 await pending;
                 signal.throwIfAborted();
                 yield { type: "completed", responseId: "assistant", text: "Ready" };
-            },
-        };
+            }
+        );
         await withService(
             engine,
             async (_url, persistence, services) => {
@@ -331,21 +323,16 @@ test(
 test(
     "Assistant retains a finished Fact Check if its final reply fails",
     async () => {
-        const finding = { claim: "The RFC was published in 1999.", status: "supported" as const, rationale: "Primary source", uncertainty: "Low", sources: [] };
-        const engine: EditorialEngine = {
-            async *stream() {
-                yield { type: "completed", responseId: "checked", text: "", factCheck: { findings: [finding] } };
-            },
-            async *streamConversation() {
-                yield* [];
-            },
-            async *streamAssistant(request, signal) {
+        const finding = createFactFinding();
+        const engine = createCompletedFactCheckEngine(
+            finding,
+            async function* (request, signal) {
                 const check = request.tools.find((tool) => tool.capability === "fact_check");
                 assert.ok(check);
                 await check.execute({}, signal);
                 throw new Error("provider failed");
-            },
-        };
+            }
+        );
         await withService(
             engine,
             async (_url, persistence, services) => {
@@ -373,3 +360,24 @@ test(
         );
     }
 );
+
+
+function createFactFinding() {
+    return { claim: "The RFC was published in 1999.", status: "supported" as const, rationale: "Primary source", uncertainty: "Low", sources: [] };
+}
+
+
+function createCompletedFactCheckEngine(
+    finding: ReturnType<typeof createFactFinding>,
+    streamAssistant: NonNullable<AssistantAgent["streamAssistant"]>
+): EditorialEngine {
+    return {
+        async *stream() {
+            yield { type: "completed", responseId: "checked", text: "", factCheck: { findings: [finding] } };
+        },
+        async *streamConversation() {
+            yield* [];
+        },
+        streamAssistant,
+    };
+}

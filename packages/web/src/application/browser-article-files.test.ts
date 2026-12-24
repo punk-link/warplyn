@@ -27,7 +27,7 @@ describe(
     "browser Article files",
     () => {
         it(
-            "imports Unicode Markdown, handles cancellation and reselection, and maps failures",
+            "imports Unicode Markdown and permits selecting the same file again",
             async () => {
                 vi.spyOn(HTMLInputElement.prototype, "click").mockImplementation(() => undefined);
                 const client = createBrowserArticleFilesClient();
@@ -39,14 +39,37 @@ describe(
                     expect(selected?.fileName).toBe("café.md");
                     expect(Array.from(selected?.bytes ?? [])).toEqual(Array.from(new TextEncoder().encode(content)));
                 }
+            }
+        );
 
+        it(
+            "cancelling file selection removes the picker",
+            async () => {
+                vi.spyOn(HTMLInputElement.prototype, "click").mockImplementation(() => undefined);
+                const client = createBrowserArticleFilesClient();
                 const cancelled = client.loadFile();
                 document.querySelector("input[type=file]")?.dispatchEvent(new Event("cancel"));
                 await expect(cancelled).resolves.toBeNull();
                 expect(document.querySelector("input[type=file]")).toBeNull();
+            }
+        );
+
+        it(
+            "unsupported file selection reports an invalid Article file",
+            async () => {
+                vi.spyOn(HTMLInputElement.prototype, "click").mockImplementation(() => undefined);
+                const client = createBrowserArticleFilesClient();
                 const invalid = client.loadFile();
                 chooseFile("file.pdf", Uint8Array.of(0xff));
                 await expect(invalid).rejects.toMatchObject({ code: "article_file_invalid" });
+            }
+        );
+
+        it(
+            "unreadable file selection returns a safe load failure",
+            async () => {
+                vi.spyOn(HTMLInputElement.prototype, "click").mockImplementation(() => undefined);
+                const client = createBrowserArticleFilesClient();
                 const failed = client.loadFile();
                 chooseFile("file.md", new Uint8Array(), true);
                 await expect(failed).rejects.toMatchObject({ code: "article_file_load_failed", message: "article_file_load_failed" });

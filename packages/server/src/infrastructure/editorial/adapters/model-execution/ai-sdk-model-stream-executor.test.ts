@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { APICallError } from "ai";
+import { createApiFailure } from "../../../../test-support/model-api-error.test-fixture.js";
 import { defaultModelExecutionPolicy } from "@skladno/shared";
 import { MockLanguageModelV3 } from "ai/test";
 import type { LanguageModelV3StreamPart } from "@ai-sdk/provider";
@@ -144,13 +144,10 @@ test(
         const model = new MockLanguageModelV3(
             {
                 doStream: {
-                    stream: new ReadableStream<LanguageModelV3StreamPart>(
-                        {
-                            start(controller) {
-                                controller.enqueue({ type: "error", error: failure });
-                                controller.close();
-                            },
-                        }
+                    stream: streamFromParts(
+                        [
+                            { type: "error", error: failure }
+                        ]
                     )
                 }
             }
@@ -168,11 +165,9 @@ test(
 test(
     "a throttled replay-safe stream retries once before producing output",
     async () => {
-        const failure = new APICallError(
+        const failure = createApiFailure(
             {
                 message: "Synthetic throttling",
-                url: "https://provider.invalid/v1/responses",
-                requestBodyValues: {},
                 statusCode: 429,
                 responseHeaders: { "retry-after": "1" },
                 isRetryable: true
@@ -186,25 +181,20 @@ test(
                     if (attempts === 1)
                         throw failure;
 
-                    const stream = new ReadableStream<LanguageModelV3StreamPart>(
-                        {
-                            start(controller) {
-                                controller.enqueue({ type: "text-start", id: "text" });
-                                controller.enqueue({ type: "text-delta", id: "text", delta: "Recovered writing" });
-                                controller.enqueue({ type: "text-end", id: "text" });
-                                controller.enqueue(
-                                    {
-                                        type: "finish",
-                                        finishReason: { unified: "stop", raw: undefined },
-                                        usage: {
-                                            inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
-                                            outputTokens: { total: 1, text: 1, reasoning: 0 },
-                                        }
-                                    }
-                                );
-                                controller.close();
+                    const stream = streamFromParts(
+                        [
+                            { type: "text-start", id: "text" },
+                            { type: "text-delta", id: "text", delta: "Recovered writing" },
+                            { type: "text-end", id: "text" },
+                            {
+                                type: "finish",
+                                finishReason: { unified: "stop", raw: undefined },
+                                usage: {
+                                    inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
+                                    outputTokens: { total: 1, text: 1, reasoning: 0 },
+                                }
                             }
-                        }
+                        ]
                     );
 
                     return {
@@ -229,11 +219,9 @@ test(
 test(
     "configured stream retries allow two additional provider attempts",
     async () => {
-        const failure = new APICallError(
+        const failure = createApiFailure(
             {
                 message: "Synthetic temporary failure",
-                url: "https://provider.invalid/v1/responses",
-                requestBodyValues: {},
                 statusCode: 503,
                 isRetryable: true
             }
@@ -246,26 +234,21 @@ test(
                     if (attempts <= 2)
                         throw failure;
 
-                    const stream = new ReadableStream<LanguageModelV3StreamPart>(
-                        {
-                            start(controller) {
-                                controller.enqueue({ type: "text-start", id: "text" });
-                                controller.enqueue({ type: "text-delta", id: "text", delta: "Recovered writing" });
-                                controller.enqueue({ type: "text-end", id: "text" });
-                                controller.enqueue(
-                                    {
-                                        type: "finish",
-                                        finishReason: { unified: "stop", raw: undefined },
-                                        usage: {
-                                            inputTokens: { total: 3, noCache: 3, cacheRead: 0, cacheWrite: 0 },
-                                            outputTokens: { total: 2, text: 2, reasoning: 0 }
-                                        },
-                                        providerMetadata: {}
-                                    }
-                                );
-                                controller.close();
+                    const stream = streamFromParts(
+                        [
+                            { type: "text-start", id: "text" },
+                            { type: "text-delta", id: "text", delta: "Recovered writing" },
+                            { type: "text-end", id: "text" },
+                            {
+                                type: "finish",
+                                finishReason: { unified: "stop", raw: undefined },
+                                usage: {
+                                    inputTokens: { total: 3, noCache: 3, cacheRead: 0, cacheWrite: 0 },
+                                    outputTokens: { total: 2, text: 2, reasoning: 0 }
+                                },
+                                providerMetadata: {}
                             }
-                        }
+                        ]
                     );
 
                     return {
@@ -296,11 +279,9 @@ test(
 test(
     "zero stream retries makes exactly one provider attempt",
     async () => {
-        const failure = new APICallError(
+        const failure = createApiFailure(
             {
                 message: "Synthetic temporary failure",
-                url: "https://provider.invalid/v1/responses",
-                requestBodyValues: {},
                 statusCode: 503,
                 isRetryable: true
             }
@@ -336,11 +317,9 @@ test(
 test(
     "a stream failure after output is not replayed or duplicated",
     async () => {
-        const failure = new APICallError(
+        const failure = createApiFailure(
             {
                 message: "Synthetic connection failure",
-                url: "https://provider.invalid/v1/responses",
-                requestBodyValues: {},
                 statusCode: 503,
                 responseHeaders: { "retry-after": "1" },
                 isRetryable: true
@@ -351,15 +330,12 @@ test(
             {
                 doStream: async () => {
                     attempts += 1;
-                    const stream = new ReadableStream<LanguageModelV3StreamPart>(
-                        {
-                            start(controller) {
-                                controller.enqueue({ type: "text-start", id: "text" });
-                                controller.enqueue({ type: "text-delta", id: "text", delta: "Partial writing" });
-                                controller.enqueue({ type: "error", error: failure });
-                                controller.close();
-                            }
-                        }
+                    const stream = streamFromParts(
+                        [
+                            { type: "text-start", id: "text" },
+                            { type: "text-delta", id: "text", delta: "Partial writing" },
+                            { type: "error", error: failure }
+                        ]
                     );
 
                     return {
@@ -384,11 +360,9 @@ test(
 test(
     "partial tool input counts as output and prevents a retry",
     async () => {
-        const failure = new APICallError(
+        const failure = createApiFailure(
             {
                 message: "Synthetic connection failure",
-                url: "https://provider.invalid/v1/responses",
-                requestBodyValues: {},
                 statusCode: 503,
                 responseHeaders: { "retry-after": "1" },
                 isRetryable: true
@@ -399,15 +373,12 @@ test(
             {
                 doStream: async () => {
                     attempts += 1;
-                    const stream = new ReadableStream<LanguageModelV3StreamPart>(
-                        {
-                            start(controller) {
-                                controller.enqueue({ type: "tool-input-start", id: "tool-call", toolName: "save_draft" });
-                                controller.enqueue({ type: "tool-input-delta", id: "tool-call", delta: "{\"title\":" });
-                                controller.enqueue({ type: "error", error: failure });
-                                controller.close();
-                            }
-                        }
+                    const stream = streamFromParts(
+                        [
+                            { type: "tool-input-start", id: "tool-call", toolName: "save_draft" },
+                            { type: "tool-input-delta", id: "tool-call", delta: "{\"title\":" },
+                            { type: "error", error: failure }
+                        ]
                     );
 
                     return {
@@ -430,11 +401,9 @@ test(
 test(
     "a saved continuation is not retried even before output",
     async () => {
-        const failure = new APICallError(
+        const failure = createApiFailure(
             {
                 message: "Synthetic temporary failure",
-                url: "https://provider.invalid/v1/responses",
-                requestBodyValues: {},
                 statusCode: 503,
                 isRetryable: true
             }
@@ -480,24 +449,19 @@ test(
                         return { stream };
                     }
 
-                    const stream = new ReadableStream<LanguageModelV3StreamPart>(
-                        {
-                            start(controller) {
-                                controller.enqueue({ type: "text-start", id: "text" });
-                                controller.enqueue({ type: "text-delta", id: "text", delta: "Recovered after timeout" });
-                                controller.enqueue(
-                                    {
-                                        type: "finish",
-                                        finishReason: { unified: "stop", raw: undefined },
-                                        usage: {
-                                            inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
-                                            outputTokens: { total: 1, text: 1, reasoning: 0 },
-                                        }
-                                    }
-                                );
-                                controller.close();
+                    const stream = streamFromParts(
+                        [
+                            { type: "text-start", id: "text" },
+                            { type: "text-delta", id: "text", delta: "Recovered after timeout" },
+                            {
+                                type: "finish",
+                                finishReason: { unified: "stop", raw: undefined },
+                                usage: {
+                                    inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
+                                    outputTokens: { total: 1, text: 1, reasoning: 0 },
+                                }
                             }
-                        }
+                        ]
                     );
 
                     return {
@@ -579,3 +543,17 @@ test(
         assert.deepEqual(events, ["Partial writing", "aborted"]);
     }
 );
+
+
+function streamFromParts(parts: readonly LanguageModelV3StreamPart[]): ReadableStream<LanguageModelV3StreamPart> {
+    return new ReadableStream<LanguageModelV3StreamPart>(
+        {
+            start(controller) {
+                for (const part of parts)
+                    controller.enqueue(part);
+
+                controller.close();
+            }
+        }
+    );
+}
