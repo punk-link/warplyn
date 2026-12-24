@@ -18,12 +18,14 @@ export function createFactClaimMatcher(
 ): NonNullable<FactCheckProvider["matchClaims"]> {
     const executor = new AiSdkStructuredModelExecutor(model, undefined, undefined, executionPolicy);
     return async (claims, candidates, signal) => {
-        const result = await executor.generate({
-            signal,
-            system: instructionSource.render("fact-check.claim-matching-system", {}).text,
-            prompt: JSON.stringify({ claims: claims.map((claim, claimIndex) => ({ claimIndex, claim })), candidates }),
-            schema: z.object({ matches: z.array(z.object({ claimIndex: z.number().int().nonnegative(), factId: z.string() })) }),
-        });
+        const result = await executor.generate(
+            {
+                signal,
+                system: instructionSource.render("fact-check.claim-matching-system", {}).text,
+                prompt: JSON.stringify({ claims: claims.map((claim, claimIndex) => ({ claimIndex, claim })), candidates }),
+                schema: z.object({ matches: z.array(z.object({ claimIndex: z.number().int().nonnegative(), factId: z.string() })) }),
+            }
+        );
         if (!result.output || !isAcceptedFinish(result.finishReason))
             throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 

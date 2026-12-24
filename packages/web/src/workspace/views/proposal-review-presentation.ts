@@ -13,10 +13,12 @@ export interface ProposalReviewPresentation {
 
 
 export function presentProposalReview(review: TextProposal): ProposalReviewPresentation {
-    const changes = review.changes.map((change) => ({
-        ...change,
-        kind: change.baseLines.length === 0 ? "addition" : change.proposalLines.length === 0 ? "removal" : "replacement" as ProposalChangeKind,
-    }));
+    const changes = review.changes.map(
+        (change) => ({
+            ...change,
+            kind: change.baseLines.length === 0 ? "addition" : change.proposalLines.length === 0 ? "removal" : "replacement" as ProposalChangeKind,
+        })
+    );
     const ordered = changes.every((change, index) => index === 0 || changes[index - 1]!.baseEnd <= change.baseStart);
     const reliable = ordered &&
         new Set(changes.map((change) => change.id)).size === changes.length &&

@@ -89,9 +89,11 @@ async function start(): Promise<void> {
         }
 
 
-        const backupTransfers = new BackupBundleTransferService(dirname(config.databasePath),
+        const backupTransfers = new BackupBundleTransferService(
+            dirname(config.databasePath),
             () => application.services.settings.createBackup(),
-            async (directory) => restoreBackup(readFileSync(join(directory, "database.sqlite")), directory));
+            async (directory) => restoreBackup(readFileSync(join(directory, "database.sqlite")), directory)
+        );
         const service = createLocalService(config, application.editorial, application.services, diagnostics, () => application, restoreBackup, backupTransfers);
         let shuttingDown = false;
 
@@ -114,12 +116,18 @@ async function start(): Promise<void> {
         }
 
 
-        process.once("SIGINT", () => {
-            void shutdown(0);
-        });
-        process.once("SIGTERM", () => {
-            void shutdown(0);
-        });
+        process.once(
+            "SIGINT",
+            () => {
+                void shutdown(0);
+            }
+        );
+        process.once(
+            "SIGTERM",
+            () => {
+                void shutdown(0);
+            }
+        );
 
         try {
             await listenForLocalService(service, config.port, config.host);

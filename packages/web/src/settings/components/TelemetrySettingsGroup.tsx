@@ -12,9 +12,12 @@ export function TelemetrySettingsGroup({ client }: { client: DesktopTelemetryCli
     const [error, setError] = useState(false);
     const [copied, setCopied] = useState(false);
 
-    useEffect(() => {
-        void client.getTelemetryConsent().then(setConsent).catch(() => setError(true));
-    }, [client]);
+    useEffect(
+        () => {
+            void client.getTelemetryConsent().then(setConsent).catch(() => setError(true));
+        },
+        [client]
+    );
 
     const status = telemetryStatus(consent, error, intl);
 

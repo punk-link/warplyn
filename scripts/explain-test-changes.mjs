@@ -64,19 +64,26 @@ export async function explainTestChanges(evidence, { apiKey, fetchResponse = fet
         return "No test, fixture, snapshot, or test-runner configuration changes detected. This does not establish test coverage.";
 
     assert(apiKey, "OPENAI_COMMIT_GENERATION_KEY is unavailable. Review test changes manually.");
-    const response = await fetchResponse("https://api.openai.com/v1/responses", {
-        method: "POST", redirect: "error", signal: AbortSignal.timeout(120_000),
-        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ model, store: false, instructions, input: JSON.stringify(evidence), max_output_tokens: 6000 }),
-    });
+    const response = await fetchResponse(
+        "https://api.openai.com/v1/responses",
+        {
+            method: "POST",
+            redirect: "error",
+            signal: AbortSignal.timeout(120_000),
+            headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ model, store: false, instructions, input: JSON.stringify(evidence), max_output_tokens: 6000 }),
+        }
+    );
     assert(response.ok, `Test-change explanation failed with HTTP ${response.status}. Review the diff manually.`);
     const payload = await response.json();
     assert(payload.status === "completed", "Test-change explanation was incomplete. Review the diff manually.");
     const messages = payload.output?.filter((item) => item.type === "message");
     assert(messages?.length && messages.every((item) => item.status === "completed"), "No completed explanation was returned.");
     const parts = messages.flatMap((item) => item.content ?? []);
-    assert(parts.length && parts.every((part) => part.type === "output_text" && typeof part.text === "string"),
-        "The explanation was refused or unreadable. Review the diff manually.");
+    assert(
+        parts.length && parts.every((part) => part.type === "output_text" && typeof part.text === "string"),
+        "The explanation was refused or unreadable. Review the diff manually."
+    );
     const text = parts.map((part) => part.text).join("").trim();
     assert(text && text.length <= 40_000, "The explanation was empty or exceeded the report limit.");
 
@@ -84,14 +91,22 @@ export async function explainTestChanges(evidence, { apiKey, fetchResponse = fet
 }
 
 
-export async function reviewReleaseTestChanges(record, { cwd = process.cwd(), manual = false,
-    generate = explainTestChanges, print = console.log } = {}) {
+export async function reviewReleaseTestChanges(
+    record,
+    { cwd = process.cwd(), manual = false,
+        generate = explainTestChanges, print = console.log } = {}
+) {
     assert(shaPattern.test(record.previousCommit) && shaPattern.test(record.sourceCommit), "Provide full base and head commit SHAs.");
     let summary = "Manual mode: test changes have not been summarized. Review the test diff manually.";
     if (!manual) {
         const evidence = collectTestChanges(record.previousCommit, record.sourceCommit, "punk-link/warplyn", cwd);
-        summary = evidence.unavailable ?? await generate(evidence, { apiKey: process.env.OPENAI_COMMIT_GENERATION_KEY,
-            model: process.env.OPENAI_COMMIT_GENERATION_MODEL || "gpt-6-luna" });
+        summary = evidence.unavailable ?? await generate(
+            evidence,
+            {
+                apiKey: process.env.OPENAI_COMMIT_GENERATION_KEY,
+                model: process.env.OPENAI_COMMIT_GENERATION_MODEL || "gpt-6-luna"
+            }
+        );
     }
 
     const report = "# Test-change explanation\n\nAdvisory interpretation, not a test result or approval.\n\n" +

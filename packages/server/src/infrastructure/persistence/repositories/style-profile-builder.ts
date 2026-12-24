@@ -25,8 +25,16 @@ export function createStyleProfile(items: { id: string; content: string }[], rul
         .filter((phrase, index, phrases) => phrases.indexOf(phrase) === index && phrases.filter((item) => item === phrase).length >= 2)
         .slice(0, 5);
 
-    const traits = createStyleTraits({ firstPerson, averageSentenceWords, sentenceCount: sentences.length,
-        paragraphCount: paragraphs.length, contractions, transitionCount });
+    const traits = createStyleTraits(
+        {
+            firstPerson,
+            averageSentenceWords,
+            sentenceCount: sentences.length,
+            paragraphCount: paragraphs.length,
+            contractions,
+            transitionCount
+        }
+    );
     const characterCount = content.length;
     const confidence = getProfileConfidence(items.length, characterCount);
 
@@ -44,14 +52,16 @@ export function createStyleProfile(items: { id: string; content: string }[], rul
 }
 
 
-function createStyleTraits(metrics: {
-    firstPerson: number;
-    averageSentenceWords: number;
-    sentenceCount: number;
-    paragraphCount: number;
-    contractions: number;
-    transitionCount: number;
-}): StyleTrait[] {
+function createStyleTraits(
+    metrics: {
+        firstPerson: number;
+        averageSentenceWords: number;
+        sentenceCount: number;
+        paragraphCount: number;
+        contractions: number;
+        transitionCount: number;
+    }
+): StyleTrait[] {
     return [{
         id: "voice",
         label: metrics.firstPerson > 0 ? "personal author presence" : "impersonal explanatory voice",

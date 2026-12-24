@@ -23,8 +23,11 @@ const usage = {
 };
 
 
-export function createOfflineEvaluationExecution(scenario: EvaluationScenario, overrideSteps?: readonly OfflineModelStep[],
-    transformModelCall?: (call: LanguageModelV4CallOptions) => LanguageModelV4CallOptions) {
+export function createOfflineEvaluationExecution(
+    scenario: EvaluationScenario,
+    overrideSteps?: readonly OfflineModelStep[],
+    transformModelCall?: (call: LanguageModelV4CallOptions) => LanguageModelV4CallOptions
+) {
     const model = new MockLanguageModelV3({ doStream: (overrideSteps ?? createOfflineModelSteps(scenario)).map(createModelResponse) });
     const routing = captureEvaluationModelCalls(model, transformModelCall);
     const telemetry = createEvaluationTelemetry();
@@ -34,10 +37,22 @@ export function createOfflineEvaluationExecution(scenario: EvaluationScenario, o
     };
 
     return {
-        engine: new AiSdkEditorialEngine({ languageModel: routing.model, provider: AI_PROVIDER.OPENAI, storeResponses: false,
-            telemetry: telemetry.source }),
-        agent: new AiSdkAssistantAgent({ languageModel: routing.model, provider: AI_PROVIDER.OPENAI, storeResponses: false,
-            telemetry: telemetry.source }),
+        engine: new AiSdkEditorialEngine(
+            {
+                languageModel: routing.model,
+                provider: AI_PROVIDER.OPENAI,
+                storeResponses: false,
+                telemetry: telemetry.source
+            }
+        ),
+        agent: new AiSdkAssistantAgent(
+            {
+                languageModel: routing.model,
+                provider: AI_PROVIDER.OPENAI,
+                storeResponses: false,
+                telemetry: telemetry.source
+            }
+        ),
         verifier,
         liveWorkflow: false,
         mode: "offline-fixture" as const,
@@ -112,20 +127,30 @@ function text(value: string): OfflineModelStep {
 
 
 function createModelResponse(step: OfflineModelStep) {
-    return { stream: new ReadableStream<LanguageModelV3StreamPart>({
-        start(controller) {
-            if (step.type === "tool") {
-                controller.enqueue({ type: "tool-call", toolCallId: step.capability, toolName: step.capability,
-                    input: JSON.stringify(step.input ?? {}) });
-                controller.enqueue({ type: "finish", finishReason: { unified: "tool-calls", raw: undefined }, usage });
-            } else {
-                controller.enqueue({ type: "text-start", id: "text" });
-                controller.enqueue({ type: "text-delta", id: "text", delta: step.text });
-                controller.enqueue({ type: "text-end", id: "text" });
-                controller.enqueue({ type: "finish", finishReason: { unified: "stop", raw: undefined }, usage });
-            }
+    return {
+        stream: new ReadableStream<LanguageModelV3StreamPart>(
+            {
+                start(controller) {
+                    if (step.type === "tool") {
+                        controller.enqueue(
+                            {
+                                type: "tool-call",
+                                toolCallId: step.capability,
+                                toolName: step.capability,
+                                input: JSON.stringify(step.input ?? {})
+                            }
+                        );
+                        controller.enqueue({ type: "finish", finishReason: { unified: "tool-calls", raw: undefined }, usage });
+                    } else {
+                        controller.enqueue({ type: "text-start", id: "text" });
+                        controller.enqueue({ type: "text-delta", id: "text", delta: step.text });
+                        controller.enqueue({ type: "text-end", id: "text" });
+                        controller.enqueue({ type: "finish", finishReason: { unified: "stop", raw: undefined }, usage });
+                    }
 
-            controller.close();
-        },
-    }) };
+                    controller.close();
+                },
+            }
+        )
+    };
 }

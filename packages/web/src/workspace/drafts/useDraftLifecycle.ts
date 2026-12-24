@@ -10,18 +10,24 @@ export function useDraftLifecycle(initialSessions: DraftLifecycleSessions = {}) 
     const sessionsRef = useRef<DraftLifecycleSessions>(initialSessions);
     const [sessions, dispatch] = useReducer(reduceDraftLifecycleSessions, initialSessions);
 
-    const send = useCallback((action: DraftLifecycleSessionEvent): DraftLifecycleSessions => {
-        const next = reduceDraftLifecycleSessions(sessionsRef.current, action);
-        sessionsRef.current = next;
-        dispatch(action);
+    const send = useCallback(
+        (action: DraftLifecycleSessionEvent): DraftLifecycleSessions => {
+            const next = reduceDraftLifecycleSessions(sessionsRef.current, action);
+            sessionsRef.current = next;
+            dispatch(action);
 
-        return next;
-    }, []);
+            return next;
+        },
+        []
+    );
 
-    const replace = useCallback((next: DraftLifecycleSessions) => {
-        sessionsRef.current = next;
-        dispatch({ type: "replace", sessions: next });
-    }, []);
+    const replace = useCallback(
+        (next: DraftLifecycleSessions) => {
+            sessionsRef.current = next;
+            dispatch({ type: "replace", sessions: next });
+        },
+        []
+    );
 
     return {
         sessions,

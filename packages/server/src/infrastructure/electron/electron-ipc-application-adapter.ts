@@ -8,12 +8,18 @@ import type { ElectronIpcMain } from "./electron-ipc-types.js";
 
 
 export function registerElectronIpcApplicationAdapter(
-    ipcMain: ElectronIpcMain, services: ApplicationServices, editorial: EditorialService,
-    now = () => new Date().toISOString(), onInterfaceLocaleChanged?: (locale: InterfaceLocale) => void,
+    ipcMain: ElectronIpcMain,
+    services: ApplicationServices,
+    editorial: EditorialService,
+    now = () => new Date().toISOString(),
+    onInterfaceLocaleChanged?: (locale: InterfaceLocale) => void,
 ): () => void {
     const controllers = new Map<string, AbortController>();
-    ipcMain.handle(ELECTRON_IPC_CHANNEL.invoke, (_event, request) =>
-        invokeElectronApplication(request, services, now, onInterfaceLocaleChanged));
+    ipcMain.handle(
+        ELECTRON_IPC_CHANNEL.invoke,
+        (_event, request) =>
+            invokeElectronApplication(request, services, now, onInterfaceLocaleChanged)
+    );
     registerElectronStreamAdapters(ipcMain, services, editorial, controllers);
 
     return () => {

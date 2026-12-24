@@ -13,35 +13,37 @@ import type { AssistantSelectionScope, StreamedAssistantMessage } from "./state/
 import type { KeyBindingDispatcher } from "../key-bindings/dispatcher.js";
 
 
-export function TestEditorialAssistantPanel(props: {
-    articleId?: string;
-    state: "idle" | "streaming" | "error";
-    message: string;
-    errorDetails?: string;
-    activity?: AssistantCapabilityActivity;
-    factCheckClaims?: FactCheckClaimPreview[];
-    onRequest: (authorMessage: string, skillId?: string, language?: string | readonly string[], skillOffset?: number) => Promise<void>;
-    authorSkills?: readonly AssistantSkillSummary[];
-    loadAuthorSkills?: () => Promise<void>;
-    onCancel: () => void;
-    onRetry?: (requestId: string) => void;
-    collapsed: boolean;
-    setCollapsed: (value: boolean) => void;
-    translationLanguages?: readonly string[];
-    assistantMessages?: AssistantMessage[];
-    streamedMessage?: StreamedAssistantMessage;
-    dispatcher?: KeyBindingDispatcher;
-    shortcutOverrides?: KeyBindingOverrides;
-    openView?: (view: "proposal" | "fact-check" | "style-profile" | "translations") => void;
-    selection?: AssistantSelectionScope;
-    clearSelection?: () => void;
-    generalSettings?: GeneralSettings;
-    hasUnavailableAiConnection?: boolean;
-    openSettings?: () => void;
-    language?: string;
-    article?: Article;
-    updateArticle?: (articleId: string, input: unknown) => Promise<unknown>;
-}) {
+export function TestEditorialAssistantPanel(
+    props: {
+        articleId?: string;
+        state: "idle" | "streaming" | "error";
+        message: string;
+        errorDetails?: string;
+        activity?: AssistantCapabilityActivity;
+        factCheckClaims?: FactCheckClaimPreview[];
+        onRequest: (authorMessage: string, skillId?: string, language?: string | readonly string[], skillOffset?: number) => Promise<void>;
+        authorSkills?: readonly AssistantSkillSummary[];
+        loadAuthorSkills?: () => Promise<void>;
+        onCancel: () => void;
+        onRetry?: (requestId: string) => void;
+        collapsed: boolean;
+        setCollapsed: (value: boolean) => void;
+        translationLanguages?: readonly string[];
+        assistantMessages?: AssistantMessage[];
+        streamedMessage?: StreamedAssistantMessage;
+        dispatcher?: KeyBindingDispatcher;
+        shortcutOverrides?: KeyBindingOverrides;
+        openView?: (view: "proposal" | "fact-check" | "style-profile" | "translations") => void;
+        selection?: AssistantSelectionScope;
+        clearSelection?: () => void;
+        generalSettings?: GeneralSettings;
+        hasUnavailableAiConnection?: boolean;
+        openSettings?: () => void;
+        language?: string;
+        article?: Article;
+        updateArticle?: (articleId: string, input: unknown) => Promise<unknown>;
+    }
+) {
     const { articleId, state, message, errorDetails, activity, factCheckClaims, onRequest, onCancel, onRetry, collapsed, setCollapsed, translationLanguages, assistantMessages, streamedMessage, dispatcher, shortcutOverrides, openView, selection, clearSelection, generalSettings, hasUnavailableAiConnection, openSettings, authorSkills, loadAuthorSkills } = props;
     return <EditorialAssistantPanel
         data={{ articleId, state, message, errorDetails, activity, factCheckClaims, translationLanguages, assistantMessages, streamedMessage, selection, generalSettings, hasUnavailableAiConnection, authorSkills: [...skillCatalogFixture, ...(authorSkills ?? [])] }}
@@ -100,17 +102,21 @@ export function createFakeClient(): EditorialWorkspaceClient {
         setArticleStyleRules: vi.fn(),
         getPublishingSettings: vi.fn().mockResolvedValue(defaultPublishingSettings),
         setPublishingSettings: vi.fn(),
-        getApplicationSettings: vi.fn().mockResolvedValue({
-            general: defaultGeneralSettings,
-            connections: [],
-            modelPreferences: {
-                defaultModel: "", skillOverrides: {}
-            },
-            backupPolicy: {
-                schedule: "off",
-                retention: { mode: "count", count: 7 }
-            }, keyBindingOverrides: {}
-        }),
+        getApplicationSettings: vi.fn().mockResolvedValue(
+            {
+                general: defaultGeneralSettings,
+                connections: [],
+                modelPreferences: {
+                    defaultModel: "",
+                    skillOverrides: {}
+                },
+                backupPolicy: {
+                    schedule: "off",
+                    retention: { mode: "count", count: 7 }
+                },
+                keyBindingOverrides: {}
+            }
+        ),
         updateGeneralSettings: vi.fn(),
         updateBackupPolicy: vi.fn(),
         updateKeyBindingOverrides: vi.fn(),
@@ -123,21 +129,25 @@ export function createFakeClient(): EditorialWorkspaceClient {
         updateModelPreferences: vi.fn(),
     } as unknown as EditorialWorkspaceClient;
     client.listArticleSummaries = vi.fn(async () => (await client.listArticles()).map(summarizeArticle));
-    client.getArticle = vi.fn(async (id: string) => {
-        const article = (await client.listArticles()).find((item) => item.id === id);
-        if (!article)
-            throw new Error("Article missing in fixture");
+    client.getArticle = vi.fn(
+        async (id: string) => {
+            const article = (await client.listArticles()).find((item) => item.id === id);
+            if (!article)
+                throw new Error("Article missing in fixture");
 
-        return article;
-    });
+            return article;
+        }
+    );
     client.listArticleRevisionSummaries = vi.fn(async (id: string) => (await client.listArticleRevisions(id)).map(({ content, ...revision }) => ({ ...revision, characterCount: Array.from(content).length })));
-    client.getArticleRevision = vi.fn(async (id: string, revisionId: string) => {
-        const revision = (await client.listArticleRevisions(id)).find((item) => item.id === revisionId);
-        if (!revision)
-            throw new Error("Revision missing in fixture");
+    client.getArticleRevision = vi.fn(
+        async (id: string, revisionId: string) => {
+            const revision = (await client.listArticleRevisions(id)).find((item) => item.id === revisionId);
+            if (!revision)
+                throw new Error("Revision missing in fixture");
 
-        return revision;
-    });
+            return revision;
+        }
+    );
 
     client.listAssistantMessageHistory = vi.fn(async (id: string) => ({ messages: await client.listAssistantMessages(id), revisionContents: {} }));
 

@@ -18,19 +18,25 @@ type AssistantState = "idle" | "streaming" | "error";
 function useElapsedDuration(state: AssistantState, intl: IntlShape) {
     const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
-    useEffect(() => {
-        if (state !== "streaming") {
-            setElapsedSeconds(0);
-            return;
-        }
+    useEffect(
+        () => {
+            if (state !== "streaming") {
+                setElapsedSeconds(0);
+                return;
+            }
 
-        const startedAt = Date.now();
-        const interval = window.setInterval(() => {
-            setElapsedSeconds(Math.floor((Date.now() - startedAt) / 1_000));
-        }, 1_000);
+            const startedAt = Date.now();
+            const interval = window.setInterval(
+                () => {
+                    setElapsedSeconds(Math.floor((Date.now() - startedAt) / 1_000));
+                },
+                1_000
+            );
 
-        return () => window.clearInterval(interval);
-    }, [state]);
+            return () => window.clearInterval(interval);
+        },
+        [state]
+    );
 
     const elapsedMinutes = Math.floor(elapsedSeconds / 60);
 
@@ -90,10 +96,12 @@ interface EditorialAssistantLayout {
 }
 
 
-export function EditorialAssistantPanel({ data, actions, layout, editorNotes }: {
-    data: EditorialAssistantData; actions: EditorialAssistantActions; layout: EditorialAssistantLayout;
-    editorNotes?: readonly import("@skladno/shared").EditorNote[];
-}) {
+export function EditorialAssistantPanel(
+    { data, actions, layout, editorNotes }: {
+        data: EditorialAssistantData; actions: EditorialAssistantActions; layout: EditorialAssistantLayout;
+        editorNotes?: readonly import("@skladno/shared").EditorNote[];
+    }
+) {
     const { articleId, state, message, errorDetails, activity, factCheckClaims, activeRequestId, translationLanguages = [], assistantMessages, streamedMessage, selection, generalSettings = defaultGeneralSettings, editMode, hasUnavailableAiConnection, checkpointPreview, restoredComposer, authorSkills } = data;
     const { onRequest, onCancel, onRetry, setClaimSelected, setEditMode, applyEdit, loadAuthorSkills, dispatcher, shortcutOverrides, openView, openSkillFolder, clearSelection, openSettings, previewCheckpoint, restoreCheckpoint, closeCheckpoint } = actions;
     const { collapsed, setCollapsed } = layout;
@@ -101,14 +109,20 @@ export function EditorialAssistantPanel({ data, actions, layout, editorNotes }: 
     const composerState = useAssistantComposer({ articleId, intl, state, onRequest, onCancel, translationLanguages, authorSkills, loadAuthorSkills, dispatcher, selection, clearSelection, assistantSendMode: generalSettings.assistantSendMode, shortcutOverrides: shortcutOverrides ?? {}, restoredComposer });
     const elapsedDuration = useElapsedDuration(state, intl);
     const checkpointOrigin = useRef<HTMLElement>();
-    const openCheckpoint = useCallback((messageId: string) => {
-        checkpointOrigin.current = document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
-        return previewCheckpoint?.(messageId);
-    }, [previewCheckpoint]);
-    const closeCheckpointAndRestoreFocus = useCallback(() => {
-        closeCheckpoint?.();
-        checkpointOrigin.current?.focus();
-    }, [closeCheckpoint]);
+    const openCheckpoint = useCallback(
+        (messageId: string) => {
+            checkpointOrigin.current = document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
+            return previewCheckpoint?.(messageId);
+        },
+        [previewCheckpoint]
+    );
+    const closeCheckpointAndRestoreFocus = useCallback(
+        () => {
+            closeCheckpoint?.();
+            checkpointOrigin.current?.focus();
+        },
+        [closeCheckpoint]
+    );
 
     if (collapsed)
         return <aside
@@ -144,9 +158,23 @@ export function EditorialAssistantPanel({ data, actions, layout, editorNotes }: 
             <h2 className="text-base font-semibold text-brand">{intl.formatMessage({ id: "assistant.heading" })}</h2>
         </header>
         <AssistantTimeline
-            data={{ currentRevisionId: data.currentRevisionId, hasProposal: data.hasProposal,
-                state, message, errorDetails, activity, factCheckClaims, activeRequestId,
-                collapsed, assistantMessages, streamedMessage, generalSettings, elapsedDuration, hasUnavailableAiConnection, authorSkills }}
+            data={{
+                currentRevisionId: data.currentRevisionId,
+                hasProposal: data.hasProposal,
+                state,
+                message,
+                errorDetails,
+                activity,
+                factCheckClaims,
+                activeRequestId,
+                collapsed,
+                assistantMessages,
+                streamedMessage,
+                generalSettings,
+                elapsedDuration,
+                hasUnavailableAiConnection,
+                authorSkills
+            }}
             actions={{ openView, openSkillFolder, onRetry, openSettings, onCheckpoint: openCheckpoint, applyEdit, setClaimSelected }} />
         {data.hasUsableAiConnection === false && (
             <div role="status" className="mx-3 my-2 flex shrink-0 items-start gap-2 text-xs text-warning">

@@ -17,12 +17,14 @@ export async function matchFactCandidates(claims: Claim[], history: FactCheckFin
     if (!candidates.length)
         return matched;
 
-    const unresolved = claims.flatMap(({ claim }, index) => {
-        if (matched.has(index) || !candidates.some((candidate) => sameMaterialAnchors(claim, candidate.claim)))
-            return [];
+    const unresolved = claims.flatMap(
+        ({ claim }, index) => {
+            if (matched.has(index) || !candidates.some((candidate) => sameMaterialAnchors(claim, candidate.claim)))
+                return [];
 
-        return [{ claim, index }];
-    });
+            return [{ claim, index }];
+        }
+    );
     if (!unresolved.length)
         return matched;
 

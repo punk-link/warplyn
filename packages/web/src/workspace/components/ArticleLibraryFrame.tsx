@@ -21,56 +21,62 @@ function getLanguageCode(language: string | undefined): string {
 type LibraryView = "articles" | "search" | "archive";
 
 
-function PinnedArticleShortcuts({ articles, selectedArticleId, drawerOpen, onSelect, attention }: {
-    attention?: Record<string, ArticleAttention>;
-    articles: readonly ArticleSummary[];
-    selectedArticleId: string | undefined;
-    drawerOpen: boolean;
-    onSelect: (articleId: string, trigger: HTMLButtonElement) => void;
-}) {
+function PinnedArticleShortcuts(
+    { articles, selectedArticleId, drawerOpen, onSelect, attention }: {
+        attention?: Record<string, ArticleAttention>;
+        articles: readonly ArticleSummary[];
+        selectedArticleId: string | undefined;
+        drawerOpen: boolean;
+        onSelect: (articleId: string, trigger: HTMLButtonElement) => void;
+    }
+) {
     const intl = useIntl();
     if (articles.length === 0)
         return null;
 
     return <div role="group" aria-label={intl.formatMessage({ id: "navigation.pinned" })} className="mt-2 flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto border-t border-border pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {articles.map((article) => {
-            const title = article.title.trim() || intl.formatMessage({ id: "article.defaultTitle" });
-            const initials = Array.from(article.title.trim().toLocaleUpperCase(intl.locale)).slice(0, 2).join("");
-            const selected = article.id === selectedArticleId;
+        {articles.map(
+            (article) => {
+                const title = article.title.trim() || intl.formatMessage({ id: "article.defaultTitle" });
+                const initials = Array.from(article.title.trim().toLocaleUpperCase(intl.locale)).slice(0, 2).join("");
+                const selected = article.id === selectedArticleId;
 
-            return <IconButton
-                key={article.id}
-                variant="quiet"
-                className="relative shrink-0 text-xs font-medium aria-current:border-brand"
-                label={intl.formatMessage({ id: "navigation.openPinnedArticle" }, { articleTitle: title })}
-                title={title}
-                data-focus-area-entry={selected && !drawerOpen || undefined}
-                aria-current={selected ? "page" : undefined}
-                aria-pressed={selected}
-                onClick={(event) => onSelect(article.id, event.currentTarget)}>{initials || <ArticleIcon className="size-4" />}
-                <span className="absolute bottom-0 right-0"><ArticleAttentionIndicator attention={attention?.[article.id]} /></span>
-            </IconButton>;
-        })}
+                return <IconButton
+                    key={article.id}
+                    variant="quiet"
+                    className="relative shrink-0 text-xs font-medium aria-current:border-brand"
+                    label={intl.formatMessage({ id: "navigation.openPinnedArticle" }, { articleTitle: title })}
+                    title={title}
+                    data-focus-area-entry={selected && !drawerOpen || undefined}
+                    aria-current={selected ? "page" : undefined}
+                    aria-pressed={selected}
+                    onClick={(event) => onSelect(article.id, event.currentTarget)}>{initials || <ArticleIcon className="size-4" />}
+                    <span className="absolute bottom-0 right-0"><ArticleAttentionIndicator attention={attention?.[article.id]} /></span>
+                </IconButton>;
+            }
+        )}
     </div>;
 }
 
 
-export function ArticleLibraryFrame({ data, navigation, search, overlay, children }: {
-    data: { collapsed: boolean; language: string | undefined; pinnedArticles: readonly ArticleSummary[];
-        selectedArticleId: string | undefined; attention?: Record<string, ArticleAttention> };
-    navigation: {
-        selectArticle: (articleId: string) => void;
-        setCollapsed: (value: boolean) => void;
-        createBlank: () => Promise<unknown>;
-        openStyleProfile: () => void;
-        openSettings: () => void;
-        dispatcher?: KeyBindingDispatcher;
-        shortcutOverrides?: KeyBindingOverrides;
-    };
-    search: { query: string; setQuery: (value: string) => void };
-    overlay: { menuRef: RefObject<HTMLDivElement>; modalOpen: boolean; dismissMenu: () => void };
-    children: (view: LibraryView | undefined, close: () => void) => ReactNode;
-}) {
+export function ArticleLibraryFrame(
+    { data, navigation, search, overlay, children }: {
+        data: { collapsed: boolean; language: string | undefined; pinnedArticles: readonly ArticleSummary[];
+            selectedArticleId: string | undefined; attention?: Record<string, ArticleAttention> };
+        navigation: {
+            selectArticle: (articleId: string) => void;
+            setCollapsed: (value: boolean) => void;
+            createBlank: () => Promise<unknown>;
+            openStyleProfile: () => void;
+            openSettings: () => void;
+            dispatcher?: KeyBindingDispatcher;
+            shortcutOverrides?: KeyBindingOverrides;
+        };
+        search: { query: string; setQuery: (value: string) => void };
+        overlay: { menuRef: RefObject<HTMLDivElement>; modalOpen: boolean; dismissMenu: () => void };
+        children: (view: LibraryView | undefined, close: () => void) => ReactNode;
+    }
+) {
     const { collapsed, language, pinnedArticles, selectedArticleId } = data;
     const { selectArticle, setCollapsed, createBlank, openStyleProfile, openSettings, dispatcher, shortcutOverrides } = navigation;
     const { menuRef, modalOpen, dismissMenu } = overlay;
@@ -83,67 +89,85 @@ export function ArticleLibraryFrame({ data, navigation, search, overlay, childre
     const drawerId = useId();
     const headingId = useId();
     const activeView = collapsed ? view : undefined;
-    const close = useCallback(() => {
-        setView(undefined);
-        dismissMenu();
-        triggerRef.current?.focus();
-    }, [dismissMenu]);
-    useEffect(() => {
-        if (!collapsed)
+    const close = useCallback(
+        () => {
             setView(undefined);
-    }, [collapsed]);
-    useEffect(() => dispatcher?.register(KEY_BINDING_COMMAND.SEARCH_ARTICLES, () => {
-        if (collapsed) {
-            triggerRef.current = frameRef.current?.querySelector<HTMLButtonElement>("[data-library-view=search]") ?? undefined;
-            setView("search");
-        }
-
-        searchRef.current?.focus();
-    }), [collapsed, dispatcher]);
-    useEffect(() => {
-        if (!activeView)
-            return;
-
-        if (activeView === "search") {
-            searchRef.current?.focus();
-        } else {
-            const selected = drawerRef.current?.querySelector<HTMLButtonElement>("[aria-current=page]");
-            const first = drawerRef.current?.querySelector<HTMLButtonElement>("[data-library-article]") ?? drawerRef.current?.querySelector<HTMLButtonElement>("header button");
-            (selected ?? first)?.focus();
-        }
-    }, [activeView]);
-    useEffect(() => {
-        if (!activeView || modalOpen)
-            return;
-
-
-        function dismiss(event: PointerEvent) {
-            if (!(event.target instanceof Node) || frameRef.current?.contains(event.target) || menuRef.current?.contains(event.target))
-                return;
-
-            close();
-        }
-
-
-        function leave(event: FocusEvent) {
-            if (event.target instanceof Element && event.target.closest("dialog[open]"))
-                return;
-
-            if (event.target instanceof Node && !frameRef.current?.contains(event.target) && !menuRef.current?.contains(event.target)) {
+            dismissMenu();
+            triggerRef.current?.focus();
+        },
+        [dismissMenu]
+    );
+    useEffect(
+        () => {
+            if (!collapsed)
                 setView(undefined);
-                dismissMenu();
+        },
+        [collapsed]
+    );
+    useEffect(
+        () => dispatcher?.register(
+            KEY_BINDING_COMMAND.SEARCH_ARTICLES,
+            () => {
+                if (collapsed) {
+                    triggerRef.current = frameRef.current?.querySelector<HTMLButtonElement>("[data-library-view=search]") ?? undefined;
+                    setView("search");
+                }
+
+                searchRef.current?.focus();
             }
-        }
+        ),
+        [collapsed, dispatcher]
+    );
+    useEffect(
+        () => {
+            if (!activeView)
+                return;
+
+            if (activeView === "search") {
+                searchRef.current?.focus();
+            } else {
+                const selected = drawerRef.current?.querySelector<HTMLButtonElement>("[aria-current=page]");
+                const first = drawerRef.current?.querySelector<HTMLButtonElement>("[data-library-article]") ?? drawerRef.current?.querySelector<HTMLButtonElement>("header button");
+                (selected ?? first)?.focus();
+            }
+        },
+        [activeView]
+    );
+    useEffect(
+        () => {
+            if (!activeView || modalOpen)
+                return;
 
 
-        document.addEventListener("pointerdown", dismiss);
-        document.addEventListener("focusin", leave);
+            function dismiss(event: PointerEvent) {
+                if (!(event.target instanceof Node) || frameRef.current?.contains(event.target) || menuRef.current?.contains(event.target))
+                    return;
 
-        return () => {
-            document.removeEventListener("pointerdown", dismiss);
-            document.removeEventListener("focusin", leave);
-        };
-    }, [activeView, close, menuRef, modalOpen, dismissMenu]);
+                close();
+            }
+
+
+            function leave(event: FocusEvent) {
+                if (event.target instanceof Element && event.target.closest("dialog[open]"))
+                    return;
+
+                if (event.target instanceof Node && !frameRef.current?.contains(event.target) && !menuRef.current?.contains(event.target)) {
+                    setView(undefined);
+                    dismissMenu();
+                }
+            }
+
+
+            document.addEventListener("pointerdown", dismiss);
+            document.addEventListener("focusin", leave);
+
+            return () => {
+                document.removeEventListener("pointerdown", dismiss);
+                document.removeEventListener("focusin", leave);
+            };
+        },
+        [activeView, close, menuRef, modalOpen, dismissMenu]
+    );
 
 
     function openView(next: LibraryView, trigger: HTMLButtonElement) {

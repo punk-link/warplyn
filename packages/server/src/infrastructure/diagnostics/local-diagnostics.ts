@@ -63,15 +63,17 @@ function writeDiagnosticBestEffort(writer: DiagnosticWriter, event: DiagnosticEv
 }
 
 
-export function createLocalDiagnostics({
-    stdout = (line) => {
-        process.stdout.write(line);
-    },
-    stderr = (line) => {
-        process.stderr.write(line);
-    },
-    environment = process.env,
-}: LocalDiagnosticsOptions = {}): DiagnosticsWriter {
+export function createLocalDiagnostics(
+    {
+        stdout = (line) => {
+            process.stdout.write(line);
+        },
+        stderr = (line) => {
+            process.stderr.write(line);
+        },
+        environment = process.env,
+    }: LocalDiagnosticsOptions = {}
+): DiagnosticsWriter {
     return {
         write(event: DiagnosticEvent, context: Record<string, unknown> = {}, error?: unknown): void {
             const environmentValues = new Set(Object.values(environment).filter((value): value is string => Boolean(value)));

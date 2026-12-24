@@ -35,21 +35,28 @@ export async function runReliabilityEvaluationScenario(scenario: ReliabilityScen
     let outcome: ReliabilityEvaluationResult["outcome"] = "failed";
 
     try {
-        await runWithModelRecovery(async () => {
-            attempts++;
-            providerAttemptMs.push(12);
-            elapsedMs += 12;
-            const shouldFail = scenario.mode !== "recover" || attempts === 1;
-            if (shouldFail) {
-                lastFailure = createSyntheticNetworkFailure();
-                throw lastFailure;
+        await runWithModelRecovery(
+            async () => {
+                attempts++;
+                providerAttemptMs.push(12);
+                elapsedMs += 12;
+                const shouldFail = scenario.mode !== "recover" || attempts === 1;
+                if (shouldFail) {
+                    lastFailure = createSyntheticNetworkFailure();
+                    throw lastFailure;
+                }
+
+                outcome = "completed";
+
+                return "synthetic completion";
+            },
+            {
+                signal: new AbortController().signal,
+                replaySafe: scenario.replaySafe,
+                policy: { ...defaultModelExecutionPolicy, maxRetries: retryLimit },
+                runtime
             }
-
-            outcome = "completed";
-
-            return "synthetic completion";
-        }, { signal: new AbortController().signal, replaySafe: scenario.replaySafe,
-            policy: { ...defaultModelExecutionPolicy, maxRetries: retryLimit }, runtime });
+        );
     } catch (error) {
         lastFailure = error;
     }

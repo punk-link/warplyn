@@ -22,30 +22,36 @@ function runInTransaction<T>(database: SqliteDatabase, operation: () => T): T {
 
 
 export function deleteArticle(database: SqliteDatabase, articleId: string, findArticle: FindArticle): void {
-    runInTransaction(database, () => {
-        const current = findArticle(articleId);
-        if (!current)
-            throwArticleNotFound();
+    runInTransaction(
+        database,
+        () => {
+            const current = findArticle(articleId);
+            if (!current)
+                throwArticleNotFound();
 
-        if (current.sourceArticleId)
-            database.prepare("DELETE FROM articles WHERE id = ?").run(articleId);
-        else
-            database.prepare("DELETE FROM articles WHERE id = ? OR source_article_id = ?").run(articleId, articleId);
-    });
+            if (current.sourceArticleId)
+                database.prepare("DELETE FROM articles WHERE id = ?").run(articleId);
+            else
+                database.prepare("DELETE FROM articles WHERE id = ? OR source_article_id = ?").run(articleId, articleId);
+        }
+    );
 }
 
 
 export function setArticleArchived(database: SqliteDatabase, articleId: string, archived: boolean, findArticle: FindArticle, listArticles: () => Article[]): Article[] {
-    const rootId = runInTransaction(database, () => {
-        const current = findArticle(articleId);
-        if (!current)
-            throwArticleNotFound();
+    const rootId = runInTransaction(
+        database,
+        () => {
+            const current = findArticle(articleId);
+            if (!current)
+                throwArticleNotFound();
 
-        const rootId = current.sourceArticleId ?? current.id;
-        database.prepare("UPDATE articles SET archived = ? WHERE id = ? OR source_article_id = ?").run(Number(archived), rootId, rootId);
+            const rootId = current.sourceArticleId ?? current.id;
+            database.prepare("UPDATE articles SET archived = ? WHERE id = ? OR source_article_id = ?").run(Number(archived), rootId, rootId);
 
-        return rootId;
-    });
+            return rootId;
+        }
+    );
 
     return listArticles().filter((article) => article.id === rootId || article.sourceArticleId === rootId);
 }
@@ -73,10 +79,13 @@ export function reorderPinnedArticles(database: SqliteDatabase, articleIds: stri
     if (articleIds.length !== pinned.length || new Set(articleIds).size !== articleIds.length || articleIds.some((id) => !pinned.includes(id)))
         throwInvalidArticleRequest();
 
-    runInTransaction(database, () => {
-        const update = database.prepare("UPDATE articles SET pin_order = ? WHERE id = ?");
-        articleIds.forEach((id, index) => update.run(index, id));
-    });
+    runInTransaction(
+        database,
+        () => {
+            const update = database.prepare("UPDATE articles SET pin_order = ? WHERE id = ?");
+            articleIds.forEach((id, index) => update.run(index, id));
+        }
+    );
 
     return listArticles();
 }

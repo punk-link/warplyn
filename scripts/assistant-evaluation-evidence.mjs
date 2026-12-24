@@ -14,12 +14,16 @@ export function evaluationGit(cwd, ...args) {
 
 export function evaluationPackageVersions(cwd) {
     const lock = JSON.parse(readFileSync(join(cwd, "package-lock.json"), "utf8"));
-    return Object.fromEntries(Object.entries(lock.packages ?? {})
-        .filter(([path, entry]) => (path === "node_modules/ai" || path === "node_modules/promptfoo" ||
+    return Object.fromEntries(
+        Object.entries(lock.packages ?? {})
+            .filter(
+                ([path, entry]) => (path === "node_modules/ai" || path === "node_modules/promptfoo" ||
             path.startsWith("node_modules/@ai-sdk/") && !path.slice("node_modules/@ai-sdk/".length).includes("/node_modules/")) &&
-            typeof entry?.version === "string")
-        .map(([path, entry]) => [path.slice("node_modules/".length), entry.version])
-        .sort(([left], [right]) => left.localeCompare(right)));
+            typeof entry?.version === "string"
+            )
+            .map(([path, entry]) => [path.slice("node_modules/".length), entry.version])
+            .sort(([left], [right]) => left.localeCompare(right))
+    );
 }
 
 
@@ -32,8 +36,10 @@ export function hasValidEvaluationVersionMetadata(report, requiredVersions = [])
 
     const packages = Object.entries(report.packageVersions);
 
-    return packages.length > 0 && packages.every(([name, version]) => name.trim().length > 0 &&
-        typeof version === "string" && version.trim().length > 0);
+    return packages.length > 0 && packages.every(
+        ([name, version]) => name.trim().length > 0 &&
+        typeof version === "string" && version.trim().length > 0
+    );
 }
 
 
@@ -45,8 +51,15 @@ export function evaluationSourceClean(cwd) {
 export function evaluationFingerprint(cwd, config) {
     const hash = createHash("sha256");
     hash.update(JSON.stringify(config));
-    const files = evaluationGit(cwd, "ls-files", "--cached", "--others", "--exclude-standard", "-z",
-        ...evaluationSourcePaths)
+    const files = evaluationGit(
+        cwd,
+        "ls-files",
+        "--cached",
+        "--others",
+        "--exclude-standard",
+        "-z",
+        ...evaluationSourcePaths
+    )
         .split(String.fromCharCode(0)).filter(Boolean);
     const fixtures = join(cwd, "packages/server/src/test-support/assistant-evaluation");
     if (existsSync(fixtures))
@@ -107,8 +120,11 @@ export function evidenceReadiness(report, identity, scenarios) {
             return `missing or failed scenario: ${id}`;
     }
 
-    const expectedSamples = scenarios.reduce((total, id) => total + (report.config.repeatScenarios?.includes(id)
-        ? Math.max(2, report.config.repeats ?? 1) : report.config.repeats ?? 1), 0);
+    const expectedSamples = scenarios.reduce(
+        (total, id) => total + (report.config.repeatScenarios?.includes(id)
+            ? Math.max(2, report.config.repeats ?? 1) : report.config.repeats ?? 1),
+        0
+    );
     if (report.samplePlan.liveSamples.expectedSamples !== expectedSamples || report.results.length !== expectedSamples)
         return "missing or invalid repeat plan";
 
@@ -132,10 +148,12 @@ function hasExpectedSampleNumbers(samples, expected) {
 
 
 function hasCompleteSampleEvidence(sample) {
-    return Boolean(sample && typeof sample === "object" && sample.status !== "skipped" &&
+    return Boolean(
+        sample && typeof sample === "object" && sample.status !== "skipped" &&
         Array.isArray(sample.checks) && sample.checks.length > 0 &&
         sample.checks.every((check) => check?.pass === true) && isValidEvaluationAttempts(sample.attempts) &&
-        isValidEvaluationFailureMetadata(sample) && isValidEvaluationStageDiagnostics(sample.stageDiagnostics));
+        isValidEvaluationFailureMetadata(sample) && isValidEvaluationStageDiagnostics(sample.stageDiagnostics)
+    );
 }
 
 
@@ -152,8 +170,10 @@ export function isValidEvaluationAttempts(attempts) {
     if (!supportedShapes.some((shape) => JSON.stringify([...shape].sort()) === JSON.stringify(keys)))
         return false;
 
-    return keys.every((key) => attempts[key] === null && key === "assistantModelSteps" ||
-        Number.isSafeInteger(attempts[key]) && attempts[key] >= 0);
+    return keys.every(
+        (key) => attempts[key] === null && key === "assistantModelSteps" ||
+        Number.isSafeInteger(attempts[key]) && attempts[key] >= 0
+    );
 }
 
 
@@ -169,13 +189,17 @@ export function isValidEvaluationStageDiagnostics(diagnostics) {
     if (!Array.isArray(diagnostics))
         return false;
 
-    const stages = new Set(["assistant_step", "editorial_generation", "action_intent_verification", "replacement_verification",
-        "request_preparation", "assistant_orchestration", "tool_execution", "output_validation", "completion"]);
+    const stages = new Set(
+        ["assistant_step", "editorial_generation", "action_intent_verification", "replacement_verification",
+            "request_preparation", "assistant_orchestration", "tool_execution", "output_validation", "completion"]
+    );
     const outcomes = new Set(["completed", "failed", "cancelled"]);
     const failures = new Set(["provider", "network", "invalid_output", "incomplete_stream", "session_expired", "unknown"]);
 
-    return diagnostics.every((diagnostic) => diagnostic && stages.has(diagnostic.stage) && outcomes.has(diagnostic.outcome) &&
+    return diagnostics.every(
+        (diagnostic) => diagnostic && stages.has(diagnostic.stage) && outcomes.has(diagnostic.outcome) &&
         Number.isFinite(diagnostic.elapsedMs) && diagnostic.elapsedMs >= 0 &&
         (diagnostic.failure === undefined || failures.has(diagnostic.failure)) &&
-        Object.keys(diagnostic).every((key) => ["stage", "outcome", "elapsedMs", "failure"].includes(key)));
+        Object.keys(diagnostic).every((key) => ["stage", "outcome", "elapsedMs", "failure"].includes(key))
+    );
 }

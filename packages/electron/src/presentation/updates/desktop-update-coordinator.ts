@@ -124,30 +124,36 @@ export function createDesktopUpdateCoordinator(runtime: DesktopUpdateRuntime, so
 
         const runtime = readCurrentRuntimeSettings();
         if (runtime.updateNetworkAccess !== true)
-            return setState({
-                kind: "current",
+            return setState(
+                {
+                    kind: "current",
+                    currentVersion,
+                    ...(runtime.lastUpdateCheckAt ? { lastCheckedAt: runtime.lastUpdateCheckAt } : {}),
+                    ...updatePreferences(runtime, currentVersion)
+                }
+            );
+
+        setState(
+            {
+                kind: "checking",
                 currentVersion,
                 ...(runtime.lastUpdateCheckAt ? { lastCheckedAt: runtime.lastUpdateCheckAt } : {}),
                 ...updatePreferences(runtime, currentVersion)
-            });
-
-        setState({
-            kind: "checking",
-            currentVersion,
-            ...(runtime.lastUpdateCheckAt ? { lastCheckedAt: runtime.lastUpdateCheckAt } : {}),
-            ...updatePreferences(runtime, currentVersion)
-        });
+            }
+        );
 
         try {
             return await discoverUpdate(runtime);
         } catch {
-            return setState({
-                kind: "failed",
-                currentVersion,
-                error: "discovery_failed",
-                ...(runtime.lastUpdateCheckAt ? { lastCheckedAt: runtime.lastUpdateCheckAt } : {}),
-                ...updatePreferences(runtime, currentVersion)
-            });
+            return setState(
+                {
+                    kind: "failed",
+                    currentVersion,
+                    error: "discovery_failed",
+                    ...(runtime.lastUpdateCheckAt ? { lastCheckedAt: runtime.lastUpdateCheckAt } : {}),
+                    ...updatePreferences(runtime, currentVersion)
+                }
+            );
         }
     }
 
@@ -172,26 +178,34 @@ export function createDesktopUpdateCoordinator(runtime: DesktopUpdateRuntime, so
     }
 
 
-    updater.on("update-downloaded", () => {
-        if (state.kind === "downloading") {
-            const runtime = { ...readCurrentRuntimeSettings(), stagedUpdateVersion: state.version };
-            writeRuntimeSettings(runtimePath, runtime);
-            setState({ ...state, kind: "ready" });
+    updater.on(
+        "update-downloaded",
+        () => {
+            if (state.kind === "downloading") {
+                const runtime = { ...readCurrentRuntimeSettings(), stagedUpdateVersion: state.version };
+                writeRuntimeSettings(runtimePath, runtime);
+                setState({ ...state, kind: "ready" });
+            }
         }
-    });
-    updater.on("error", () => {
-        if (state.kind !== "downloading" && state.kind !== "ready")
-            return;
+    );
+    updater.on(
+        "error",
+        () => {
+            if (state.kind !== "downloading" && state.kind !== "ready")
+                return;
 
-        const runtime = readCurrentRuntimeSettings();
-        setState({
-            kind: "failed",
-            currentVersion,
-            error: state.kind === "downloading" ? "download_failed" : "apply_failed",
-            ...(runtime.lastUpdateCheckAt ? { lastCheckedAt: runtime.lastUpdateCheckAt } : {}),
-            ...updatePreferences(runtime, currentVersion)
-        });
-    });
+            const runtime = readCurrentRuntimeSettings();
+            setState(
+                {
+                    kind: "failed",
+                    currentVersion,
+                    error: state.kind === "downloading" ? "download_failed" : "apply_failed",
+                    ...(runtime.lastUpdateCheckAt ? { lastCheckedAt: runtime.lastUpdateCheckAt } : {}),
+                    ...updatePreferences(runtime, currentVersion)
+                }
+            );
+        }
+    );
 
     return {
         getState: () => state,
@@ -204,12 +218,14 @@ export function createDesktopUpdateCoordinator(runtime: DesktopUpdateRuntime, so
             if (state.kind === "unsupported")
                 return setState({ ...state, networkAccess: enabled });
 
-            return setState({
-                kind: "current",
-                currentVersion,
-                ...(runtime.lastUpdateCheckAt ? { lastCheckedAt: runtime.lastUpdateCheckAt } : {}),
-                ...updatePreferences(runtime, currentVersion)
-            });
+            return setState(
+                {
+                    kind: "current",
+                    currentVersion,
+                    ...(runtime.lastUpdateCheckAt ? { lastCheckedAt: runtime.lastUpdateCheckAt } : {}),
+                    ...updatePreferences(runtime, currentVersion)
+                }
+            );
         },
         setAutomaticChecks(enabled: boolean) {
             const runtime = { ...readCurrentRuntimeSettings(), automaticUpdateChecks: enabled };
@@ -227,12 +243,14 @@ export function createDesktopUpdateCoordinator(runtime: DesktopUpdateRuntime, so
 
             release = undefined;
 
-            return setState({
-                kind: "current",
-                currentVersion,
-                ...(runtime.lastUpdateCheckAt ? { lastCheckedAt: runtime.lastUpdateCheckAt } : {}),
-                ...updatePreferences(runtime, currentVersion)
-            });
+            return setState(
+                {
+                    kind: "current",
+                    currentVersion,
+                    ...(runtime.lastUpdateCheckAt ? { lastCheckedAt: runtime.lastUpdateCheckAt } : {}),
+                    ...updatePreferences(runtime, currentVersion)
+                }
+            );
         },
         checkNow,
         download(): DesktopUpdateState {

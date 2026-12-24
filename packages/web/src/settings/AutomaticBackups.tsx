@@ -10,41 +10,44 @@ export function AutomaticBackups({ client }: { client: EditorialWorkspaceClient 
     const intl = useIntl();
     const { notify } = useNotifications();
 
-    useEffect(() => {
-        const reportFailure = () => notify({ tone: "error", title: intl.formatMessage({ id: "settings.automaticBackupFailed" }) });
-        if (getDesktopSettingsClient()) {
-            window.addEventListener("warplyn:automatic-backup-failed", reportFailure);
-            window.dispatchEvent(new Event("warplyn:automatic-backup-listener-ready"));
-            return () => window.removeEventListener("warplyn:automatic-backup-failed", reportFailure);
-        }
-
-        let stopped = false;
-        let timer: ReturnType<typeof setTimeout>;
-
-
-        async function run() {
-            const startedAt = Date.now();
-            try {
-                const { backupPolicy } = await client.getApplicationSettings();
-                if (!stopped)
-                    await saveScheduledWebBackup(client, backupPolicy);
-            } catch {
-                if (!stopped)
-                    reportFailure();
-            } finally {
-                if (!stopped)
-                    timer = setTimeout(run, Math.max(0, 86_400_000 - (Date.now() - startedAt)));
+    useEffect(
+        () => {
+            const reportFailure = () => notify({ tone: "error", title: intl.formatMessage({ id: "settings.automaticBackupFailed" }) });
+            if (getDesktopSettingsClient()) {
+                window.addEventListener("warplyn:automatic-backup-failed", reportFailure);
+                window.dispatchEvent(new Event("warplyn:automatic-backup-listener-ready"));
+                return () => window.removeEventListener("warplyn:automatic-backup-failed", reportFailure);
             }
-        }
+
+            let stopped = false;
+            let timer: ReturnType<typeof setTimeout>;
 
 
-        timer = setTimeout(run, 5_000);
+            async function run() {
+                const startedAt = Date.now();
+                try {
+                    const { backupPolicy } = await client.getApplicationSettings();
+                    if (!stopped)
+                        await saveScheduledWebBackup(client, backupPolicy);
+                } catch {
+                    if (!stopped)
+                        reportFailure();
+                } finally {
+                    if (!stopped)
+                        timer = setTimeout(run, Math.max(0, 86_400_000 - (Date.now() - startedAt)));
+                }
+            }
 
-        return () => {
-            stopped = true;
-            clearTimeout(timer);
-        };
-    }, [client, intl, notify]);
+
+            timer = setTimeout(run, 5_000);
+
+            return () => {
+                stopped = true;
+                clearTimeout(timer);
+            };
+        },
+        [client, intl, notify]
+    );
 
     return null;
 }

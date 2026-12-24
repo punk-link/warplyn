@@ -43,21 +43,27 @@ export function registerDesktopSpelling({ ipcMain, window, runtimePath, preferre
 
     ipcMain.on(desktopSpellingLanguageChannel, changeLanguage);
     ipcMain.removeHandler(desktopSpellingChannel);
-    ipcMain.handle(desktopSpellingChannel, async (event, request: unknown): Promise<DesktopSpellingResult> => {
-        if (event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame || !isDesktopSpellingRequest(request))
-            return { ok: false };
+    ipcMain.handle(
+        desktopSpellingChannel,
+        async (event, request: unknown): Promise<DesktopSpellingResult> => {
+            if (event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame || !isDesktopSpellingRequest(request))
+                return { ok: false };
 
-        try {
-            return await execute(request);
-        } catch {
-            return { ok: false };
+            try {
+                return await execute(request);
+            } catch {
+                return { ok: false };
+            }
         }
-    });
+    );
 
     window.webContents.on("did-start-navigation", () => spelling.setArticleLanguage(null));
-    window.once("closed", () => {
-        spelling.dispose();
-        ipcMain.removeListener(desktopSpellingLanguageChannel, changeLanguage);
-        ipcMain.removeHandler(desktopSpellingChannel);
-    });
+    window.once(
+        "closed",
+        () => {
+            spelling.dispose();
+            ipcMain.removeListener(desktopSpellingLanguageChannel, changeLanguage);
+            ipcMain.removeHandler(desktopSpellingChannel);
+        }
+    );
 }

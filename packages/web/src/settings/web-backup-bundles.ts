@@ -23,10 +23,12 @@ function isBackupBundleManifest(value: unknown): value is BackupBundleManifest {
         return false;
 
     const punctuationPattern = /^[a-f0-9]{64}$/;
-    return value.files.every((entry: unknown) => entry && typeof entry === "object" && "path" in entry &&
+    return value.files.every(
+        (entry: unknown) => entry && typeof entry === "object" && "path" in entry &&
         typeof entry.path === "string" && entry.path !== "manifest.json" && isSafeBundlePath(entry.path) &&
         "size" in entry && typeof entry.size === "number" && Number.isSafeInteger(entry.size) &&
-        "sha256" in entry && typeof entry.sha256 === "string" && punctuationPattern.test(entry.sha256));
+        "sha256" in entry && typeof entry.sha256 === "string" && punctuationPattern.test(entry.sha256)
+    );
 }
 
 
@@ -99,8 +101,10 @@ export async function writeBackupBundle(client: BackupBundleClient, folder: Back
 
 
 async function writeBundleContents(
-    client: Required<Pick<BackupBundleClient, "readBackupExport">>, directory: BackupDirectoryHandle,
-    id: string, manifest: BackupBundleManifest,
+    client: Required<Pick<BackupBundleClient, "readBackupExport">>,
+    directory: BackupDirectoryHandle,
+    id: string,
+    manifest: BackupBundleManifest,
 ): Promise<WebBackupResult<void>> {
     for (const [index, entry] of manifest.files.entries()) {
         const written = await writeBundleFile(directory, entry.path, await client.readBackupExport(id, index));

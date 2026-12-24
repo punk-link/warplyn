@@ -70,10 +70,14 @@ export function useArticleFiles(files: ArticleFilesClient, client: EditorialWork
                 return false;
 
             await latestWorkspace.current.flushSelected();
-            await createArticleWithDefaults(client, latestWorkspace.current.create, {
-                title: getImportedArticleTitle(file, intl.formatMessage({ id: "article.defaultTitle" })),
-                content: file.content,
-            });
+            await createArticleWithDefaults(
+                client,
+                latestWorkspace.current.create,
+                {
+                    title: getImportedArticleTitle(file, intl.formatMessage({ id: "article.defaultTitle" })),
+                    content: file.content,
+                }
+            );
 
             openWrite();
             requestAnimationFrame(() => document.querySelector<HTMLElement>("[data-focus-area='article-editor'] [contenteditable='true']")?.focus());

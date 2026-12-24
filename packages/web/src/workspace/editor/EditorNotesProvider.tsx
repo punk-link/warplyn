@@ -9,33 +9,50 @@ import type { EditorNotesBinding } from "./editor-notes-binding.js";
 import { getEditorNoteRange } from "./editor-note-range.js";
 
 
-export function EditorNotesProvider({ binding, content, children }: {
-    binding?: EditorNotesBinding; content: string; children: ReactNode;
-}) {
+export function EditorNotesProvider(
+    { binding, content, children }: {
+        binding?: EditorNotesBinding; content: string; children: ReactNode;
+    }
+) {
     const [editor] = useLexicalComposerContext();
     const [canAdd, setCanAdd] = useState(false);
     const [dialog, setDialog] = useState<{ note?: EditorNote }>();
 
-    useEffect(() => editor.registerUpdateListener(({ editorState }) => editorState.read(() => {
-        const selection = $getSelection();
-        setCanAdd($isRangeSelection(selection) && !selection.isCollapsed() && Boolean(selection.getTextContent().trim()));
-    })), [editor]);
+    useEffect(
+        () => editor.registerUpdateListener(
+            ({ editorState }) => editorState.read(
+                () => {
+                    const selection = $getSelection();
+                    setCanAdd($isRangeSelection(selection) && !selection.isCollapsed() && Boolean(selection.getTextContent().trim()));
+                }
+            )
+        ),
+        [editor]
+    );
 
-    const capture = useCallback(() => {
-        const selection = editor.getEditorState().read(() => {
-            const current = $getSelection();
-            return $isRangeSelection(current) && !current.isCollapsed() ? current.clone() : undefined;
-        });
-        const snapshot = selection && captureAssistantSelection(editor, selection);
-        return snapshot?.preview.trim()
-            ? createEditorNoteAnchor(snapshot.markdown, snapshot.startOffset, snapshot.endOffset, snapshot.preview) : undefined;
-    }, [editor]);
+    const capture = useCallback(
+        () => {
+            const selection = editor.getEditorState().read(
+                () => {
+                    const current = $getSelection();
+                    return $isRangeSelection(current) && !current.isCollapsed() ? current.clone() : undefined;
+                }
+            );
+            const snapshot = selection && captureAssistantSelection(editor, selection);
+            return snapshot?.preview.trim()
+                ? createEditorNoteAnchor(snapshot.markdown, snapshot.startOffset, snapshot.endOffset, snapshot.preview) : undefined;
+        },
+        [editor]
+    );
 
-    const add = useCallback(() => {
-        const anchor = capture();
-        if (anchor)
-            setDialog({ note: { id: crypto.randomUUID(), version: 0, text: "", anchor } });
-    }, [capture]);
+    const add = useCallback(
+        () => {
+            const anchor = capture();
+            if (anchor)
+                setDialog({ note: { id: crypto.randomUUID(), version: 0, text: "", anchor } });
+        },
+        [capture]
+    );
 
     if (!binding)
         return children;

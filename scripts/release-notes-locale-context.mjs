@@ -13,8 +13,14 @@ export function compactLocaleChanges(changes, readBefore, readAfter) {
 
     for (const [path, catalog] of catalogs) {
         const summary = catalogSummary(catalog);
-        retained.push({ path, sourcePaths: catalog.paths, workingTree: catalog.workingTree,
-            patch: JSON.stringify({ paths: catalog.paths, ...summary }) });
+        retained.push(
+            {
+                path,
+                sourcePaths: catalog.paths,
+                workingTree: catalog.workingTree,
+                patch: JSON.stringify({ paths: catalog.paths, ...summary })
+            }
+        );
     }
 
     return retained;
@@ -104,10 +110,12 @@ function literalCatalogStatement(statement) {
     if (!ts.isVariableStatement(statement))
         return false;
 
-    return statement.declarationList.declarations.every((declaration) => {
-        const value = unwrappedInitializer(declaration.initializer);
-        return value && ts.isObjectLiteralExpression(value);
-    });
+    return statement.declarationList.declarations.every(
+        (declaration) => {
+            const value = unwrappedInitializer(declaration.initializer);
+            return value && ts.isObjectLiteralExpression(value);
+        }
+    );
 }
 
 

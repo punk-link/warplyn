@@ -10,30 +10,50 @@ export function summarizeEvaluationOutcomes({ routingSamples = [], writingSample
 
 
 function summarizeSuite(samples, selectChecks, offline) {
-    const reviewedSamples = samples.map((sample, index) => {
-        const checks = selectChecks(sample);
-        const failedChecks = checks.filter((check) => !check.pass);
-        return { id: sample.id, sample: sample.sample ?? index + 1, passed: checks.length > 0 && failedChecks.length === 0,
-            failedChecks: failedChecks.map(({ name, dimension }) => ({ dimension: dimension ?? null, name })),
-            costDollars: sampleCost(sample, offline) };
-    });
+    const reviewedSamples = samples.map(
+        (sample, index) => {
+            const checks = selectChecks(sample);
+            const failedChecks = checks.filter((check) => !check.pass);
+            return {
+                id: sample.id,
+                sample: sample.sample ?? index + 1,
+                passed: checks.length > 0 && failedChecks.length === 0,
+                failedChecks: failedChecks.map(({ name, dimension }) => ({ dimension: dimension ?? null, name })),
+                costDollars: sampleCost(sample, offline)
+            };
+        }
+    );
     const failedRepeats = reviewedSamples.filter((sample) => !sample.passed);
     const allChecks = samples.flatMap(selectChecks);
     const passedChecks = allChecks.filter((check) => check.pass).length;
     const knownCosts = reviewedSamples.map(({ costDollars }) => costDollars).filter(Number.isFinite);
-    const qualityFailureSamples = samples.filter((sample) => sample.checks.some((check) => !check.pass &&
-        ["routing", "context", "response", "writing"].includes(check.dimension)));
-    const recoveryFailureSamples = samples.filter((sample) => sample.checks.some((check) => !check.pass &&
-        ["completion", "recovery"].includes(check.dimension)));
-    const providerFailureSamples = samples.filter((sample) => sample.failureOrigin === "provider" &&
+    const qualityFailureSamples = samples.filter(
+        (sample) => sample.checks.some(
+            (check) => !check.pass &&
+        ["routing", "context", "response", "writing"].includes(check.dimension)
+        )
+    );
+    const recoveryFailureSamples = samples.filter(
+        (sample) => sample.checks.some(
+            (check) => !check.pass &&
+        ["completion", "recovery"].includes(check.dimension)
+        )
+    );
+    const providerFailureSamples = samples.filter(
+        (sample) => sample.failureOrigin === "provider" &&
         (["provider", "network"].includes(sample.failureCategory) ||
-            sample.stageDiagnostics?.some((stage) => ["provider", "network"].includes(stage.failure))));
+            sample.stageDiagnostics?.some((stage) => ["provider", "network"].includes(stage.failure)))
+    );
     const simulatedFailureSamples = samples.filter((sample) => sample.failureOrigin === "simulated");
-    const unknownUsageSamples = samples.filter((sample) => sample.usage?.unknownCalls > 0 ||
+    const unknownUsageSamples = samples.filter(
+        (sample) => sample.usage?.unknownCalls > 0 ||
         (sample.usage?.calls ?? sample.usage?.providerCalls ?? 0) > 0 &&
-        (!Number.isFinite(sample.usage?.inputTokens) || !Number.isFinite(sample.usage?.outputTokens)));
-    const unknownTokenSamples = samples.filter((sample) => !Number.isFinite(sample.usage?.inputTokens) ||
-        !Number.isFinite(sample.usage?.outputTokens));
+        (!Number.isFinite(sample.usage?.inputTokens) || !Number.isFinite(sample.usage?.outputTokens))
+    );
+    const unknownTokenSamples = samples.filter(
+        (sample) => !Number.isFinite(sample.usage?.inputTokens) ||
+        !Number.isFinite(sample.usage?.outputTokens)
+    );
 
     return {
         samples: samples.length,

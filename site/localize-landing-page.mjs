@@ -4,19 +4,23 @@ import { parse, parseFragment, serialize } from "parse5";
 const source = readCatalog("en", "index");
 const plansSource = readCatalog("en", "plans");
 const messageIds = new Map(Object.entries({ ...source, ...plansSource }).map(([id, text]) => [text, id]));
-const screenshotNames = new Map([
-    ["/docs/images/editorial-assistant-example.png", "workspace.png"],
-    ["/revision-history-detail.png", "revision-history.png"],
-    ["/editor-note-detail.png", "editor-notes.png"],
-]);
+const screenshotNames = new Map(
+    [
+        ["/docs/images/editorial-assistant-example.png", "workspace.png"],
+        ["/revision-history-detail.png", "revision-history.png"],
+        ["/editor-note-detail.png", "editor-notes.png"],
+    ]
+);
 const whitespacePattern = /\s+/g;
 const letterPattern = /\p{L}/u;
-const technicalText = new Set([
-    "Warplyn", "GitHub", "B", "I", "H₁", "H₂", "A",
-    "English", "Deutsch", "Español", "Français", "Italiano", "日本語", "한국어",
-    "Polski", "Português (Brasil)", "Русский", "简体中文",
-    "OpenAI", "Anthropic", "Google Gemini API", "xAI Grok", "DeepSeek", "OpenCode Zen",
-]);
+const technicalText = new Set(
+    [
+        "Warplyn", "GitHub", "B", "I", "H₁", "H₂", "A",
+        "English", "Deutsch", "Español", "Français", "Italiano", "日本語", "한국어",
+        "Polski", "Português (Brasil)", "Русский", "简体中文",
+        "OpenAI", "Anthropic", "Google Gemini API", "xAI Grok", "DeepSeek", "OpenCode Zen",
+    ]
+);
 
 
 export const landingLanguages = ["en", "de", "es", "fr", "it", "ja", "ko", "pl", "pt-BR", "ru", "zh-CN"];
@@ -188,11 +192,13 @@ function addLanguageLinks(tree, page) {
     const html = tree.childNodes.find((node) => node.tagName === "html");
     const head = html.childNodes.find((node) => node.tagName === "head");
     head.childNodes = head.childNodes.filter((node) => !node.attrs?.some((attribute) => attribute.name === "hreflang"));
-    const links = [...landingLanguages, "x-default"].map((language) => {
-        const target = language === "x-default" ? "en" : language;
-        const path = landingPath(target, page);
-        return `<link rel="alternate" hreflang="${language}" href="https://warplyn.com${path}">`;
-    });
+    const links = [...landingLanguages, "x-default"].map(
+        (language) => {
+            const target = language === "x-default" ? "en" : language;
+            const path = landingPath(target, page);
+            return `<link rel="alternate" hreflang="${language}" href="https://warplyn.com${path}">`;
+        }
+    );
     const fragment = parseFragment(links.join(""));
     for (const node of fragment.childNodes) {
         node.parentNode = head;

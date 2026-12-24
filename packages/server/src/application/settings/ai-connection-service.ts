@@ -32,7 +32,9 @@ export class AiConnectionService {
             provider: provider.value,
             label: typeof value.label === "string" && value.label.trim()
                 ? value.label.trim() : this.getProviderLabel(provider.value),
-            credentialSource: { kind: "environment-variable", environmentVariableName: requestedName.value }, active: true, status: "unchecked"
+            credentialSource: { kind: "environment-variable", environmentVariableName: requestedName.value },
+            active: true,
+            status: "unchecked"
         };
         saved.connections.push(connection);
         this.settings.saveSetting("application-ai-connections", { connections: saved.connections });
@@ -109,7 +111,8 @@ export class AiConnectionService {
             saved.connections[index] = { ...connection, status: "connected", lastCheckedAt: new Date().toISOString(), diagnostic: undefined };
         } catch (error) {
             saved.connections[index] = {
-                ...connection, status: "unavailable",
+                ...connection,
+                status: "unavailable",
                 lastCheckedAt: new Date().toISOString(),
                 diagnostic: error instanceof Error ? error.message : APPLICATION_ERROR.AI_CONNECTION_VERIFICATION_FAILED
             };
@@ -136,8 +139,10 @@ export class AiConnectionService {
         const updated = {
             ...connection,
             label: typeof value.label === "string" && value.label.trim() ? value.label.trim() : connection.label,
-            credentialSource: { kind: "environment-variable" as const,
-                environmentVariableName: environmentName.value },
+            credentialSource: {
+                kind: "environment-variable" as const,
+                environmentVariableName: environmentName.value
+            },
             status: "unchecked" as const,
             diagnostic: undefined,
             lastCheckedAt: undefined

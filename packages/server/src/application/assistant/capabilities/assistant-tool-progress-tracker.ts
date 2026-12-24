@@ -15,8 +15,10 @@ export class AssistantToolProgressTracker {
     }
 
 
-    async *stream(source: AsyncIterable<AssistantAgentEvent>,
-        resolve: (event: AssistantAgentEvent) => AssistantAgentEvent | undefined): AsyncIterable<AssistantAgentEvent> {
+    async *stream(
+        source: AsyncIterable<AssistantAgentEvent>,
+        resolve: (event: AssistantAgentEvent) => AssistantAgentEvent | undefined
+    ): AsyncIterable<AssistantAgentEvent> {
         let done = false;
         let failure: unknown;
         const produce = (async () => {
@@ -40,9 +42,11 @@ export class AssistantToolProgressTracker {
                 continue;
             }
 
-            await new Promise<void>((resolveWait) => {
-                this.notify = resolveWait;
-            });
+            await new Promise<void>(
+                (resolveWait) => {
+                    this.notify = resolveWait;
+                }
+            );
         }
 
         await produce;

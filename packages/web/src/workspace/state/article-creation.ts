@@ -8,9 +8,11 @@ export async function createArticleWithDefaults(client: EditorialWorkspaceClient
     const { defaultProfileId } = await client.getPublishingSettings();
     const language = settings.general.defaultArticleLanguage;
 
-    return create({
-        ...content,
-        language: normalizeWritingLanguage(language) ?? "en",
-        publishingProfileId: isPublishLimitProfileId(defaultProfileId) ? defaultProfileId : defaultPublishLimitProfileId,
-    });
+    return create(
+        {
+            ...content,
+            language: normalizeWritingLanguage(language) ?? "en",
+            publishingProfileId: isPublishLimitProfileId(defaultProfileId) ? defaultProfileId : defaultPublishLimitProfileId,
+        }
+    );
 }

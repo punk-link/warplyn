@@ -5,9 +5,14 @@ import { throwInvalidArticleRequest } from "./article-repository-errors.js";
 
 export function listEditorNotes(database: SqliteDatabase, articleId: string): EditorNote[] {
     return database.prepare("SELECT id, text, anchor_json, version FROM article_editor_notes WHERE article_id = ? ORDER BY rowid")
-        .all(articleId).map((row) => ({
-            id: String(row.id), text: String(row.text), anchor: JSON.parse(String(row.anchor_json)), version: Number(row.version),
-        }));
+        .all(articleId).map(
+            (row) => ({
+                id: String(row.id),
+                text: String(row.text),
+                anchor: JSON.parse(String(row.anchor_json)),
+                version: Number(row.version),
+            })
+        );
 }
 
 

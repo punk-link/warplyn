@@ -6,8 +6,11 @@ export function createFactCheckClaimPrompt(
     previousFindings: { claim: string }[],
     instructionSource = new AssistantInstructionSource(),
 ): string {
-    return instructionSource.render("fact-check.claim-extraction-user", {
-        previousClaims: JSON.stringify(previousFindings.map(({ claim }) => claim)),
-        article,
-    }).text;
+    return instructionSource.render(
+        "fact-check.claim-extraction-user",
+        {
+            previousClaims: JSON.stringify(previousFindings.map(({ claim }) => claim)),
+            article,
+        }
+    ).text;
 }

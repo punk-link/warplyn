@@ -51,15 +51,20 @@ export function resolveEditorNoteAnchor(content: string, anchor: EditorNoteAncho
 }
 
 
-export function getRelevantEditorNotes(notes: readonly EditorNote[], content: string,
-    scope: EditorNoteScope): EditorNote[] {
-    return notes.filter((note) => {
-        const anchor = resolveEditorNoteAnchor(content, note.anchor);
-        if (!anchor)
-            return false;
+export function getRelevantEditorNotes(
+    notes: readonly EditorNote[],
+    content: string,
+    scope: EditorNoteScope
+): EditorNote[] {
+    return notes.filter(
+        (note) => {
+            const anchor = resolveEditorNoteAnchor(content, note.anchor);
+            if (!anchor)
+                return false;
 
-        return scope.kind === "article" || (anchor.startOffset < scope.endOffset && anchor.endOffset > scope.startOffset);
-    });
+            return scope.kind === "article" || (anchor.startOffset < scope.endOffset && anchor.endOffset > scope.startOffset);
+        }
+    );
 }
 
 

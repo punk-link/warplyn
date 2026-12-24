@@ -46,21 +46,31 @@ function attachPendingSummaries(compacted, changes, compact, sourceCommit) {
 export function collectReleaseContext(record, { workingTree = false, cwd = process.cwd() } = {}) {
     const range = `${record.previousCommit}..${record.sourceCommit}`;
     const commits = releaseCommits(record.previousCommit, record.sourceCommit, cwd);
-    const history = releaseEvidenceHistory(releaseGitEvidence(
-        ["-c", "core.quotepath=false", "log", "--reverse", "--format=%H %s", "--name-only", range], cwd));
+    const history = releaseEvidenceHistory(
+        releaseGitEvidence(
+            ["-c", "core.quotepath=false", "log", "--reverse", "--format=%H %s", "--name-only", range],
+            cwd
+        )
+    );
     const comparison = workingTree ? [record.previousCommit] : [record.previousCommit, record.sourceCommit];
     const paths = git(["diff", "--name-only", "-z", ...comparison, "--"], cwd).split(nullSeparator).filter(isReleaseEvidencePath);
     const pendingPaths = workingTree ? git(["diff", "--name-only", "-z", record.sourceCommit, "--"], cwd).split(nullSeparator) : [];
     const pending = new Set(pendingPaths);
     const readers = releaseSourceReaders(record, { cwd, workingTree });
     const { historical, current } = readers;
-    const changes = paths.map((path) => ({ path,
-        patch: sourcePatch(path, record, { cwd, workingTree, comparison }),
-        ...(pending.has(path) ? {
-            uncommittedPatch: sourcePatch(path, { ...record, previousCommit: record.sourceCommit },
-                { cwd, workingTree, comparison: [record.sourceCommit] }),
-        } : {}),
-    }));
+    const changes = paths.map(
+        (path) => ({
+            path,
+            patch: sourcePatch(path, record, { cwd, workingTree, comparison }),
+            ...(pending.has(path) ? {
+                uncommittedPatch: sourcePatch(
+                    path,
+                    { ...record, previousCommit: record.sourceCommit },
+                    { cwd, workingTree, comparison: [record.sourceCommit] }
+                ),
+            } : {}),
+        })
+    );
     if (workingTree)
         appendWorkingTreeSources(changes, commits, cwd);
 
@@ -69,13 +79,21 @@ export function collectReleaseContext(record, { workingTree = false, cwd = proce
     if (workingTree)
         attachPendingSummaries(compacted, changes, compact, record.sourceCommit);
 
-    const context = { previousTag: record.previousTag, version: record.version,
-        previousCommit: record.previousCommit, sourceCommit: record.sourceCommit, history, changes: compacted };
+    const context = {
+        previousTag: record.previousTag,
+        version: record.version,
+        previousCommit: record.previousCommit,
+        sourceCommit: record.sourceCommit,
+        history,
+        changes: compacted
+    };
     const size = JSON.stringify(context).length;
     const largest = compacted.map((change) => ({ path: change.path, size: JSON.stringify(change).length }))
         .sort((a, b) => b.size - a.size).slice(0, 5).map((change) => `${change.path}: ${change.size}`).join(", ");
-    console.log(`Release context: ${record.previousTag} (${record.previousCommit}) -> ${record.sourceCommit}` +
-        `${workingTree ? " + working tree" : ""}; ${commits.length} commits; ${size} characters. Largest: ${largest}`);
+    console.log(
+        `Release context: ${record.previousTag} (${record.previousCommit}) -> ${record.sourceCommit}` +
+        `${workingTree ? " + working tree" : ""}; ${commits.length} commits; ${size} characters. Largest: ${largest}`
+    );
 
     return { context, commits, cwd };
 }

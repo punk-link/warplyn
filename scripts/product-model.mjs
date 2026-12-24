@@ -34,11 +34,15 @@ async function areaFiles() {
 
 async function filesUnder(directory) {
     const entries = await readdir(directory, { withFileTypes: true });
-    const files = await Promise.all(entries.map((entry) => {
-        const path = resolve(directory, entry.name);
+    const files = await Promise.all(
+        entries.map(
+            (entry) => {
+                const path = resolve(directory, entry.name);
 
-        return entry.isDirectory() ? filesUnder(path) : [path];
-    }));
+                return entry.isDirectory() ? filesUnder(path) : [path];
+            }
+        )
+    );
 
     return files.flat();
 }
@@ -47,15 +51,19 @@ async function filesUnder(directory) {
 async function testFiles() {
     const packagesDirectory = resolve(root, "packages");
     const workspaces = await readdir(packagesDirectory, { withFileTypes: true });
-    const files = await Promise.all(workspaces.filter((entry) => entry.isDirectory()).map(async (entry) => {
-        const workspace = resolve(packagesDirectory, entry.name);
-        const packagePath = resolve(workspace, "package.json");
-        const sourcePath = resolve(workspace, "src");
-        if (!await exists(packagePath) || !await exists(sourcePath) || !(await readJson(packagePath)).scripts?.test)
-            return [];
+    const files = await Promise.all(
+        workspaces.filter((entry) => entry.isDirectory()).map(
+            async (entry) => {
+                const workspace = resolve(packagesDirectory, entry.name);
+                const packagePath = resolve(workspace, "package.json");
+                const sourcePath = resolve(workspace, "src");
+                if (!await exists(packagePath) || !await exists(sourcePath) || !(await readJson(packagePath)).scripts?.test)
+                    return [];
 
-        return filesUnder(sourcePath);
-    }));
+                return filesUnder(sourcePath);
+            }
+        )
+    );
 
     const testFilenamePattern = /\.test\.[cm]?[jt]sx?$/;
 
@@ -176,12 +184,14 @@ function normalizeLineEndings(source) {
 function renderInventory(area) {
     const source = `product-model/areas/${area.area}.json`;
     const modelDigest = createHash("sha256").update(JSON.stringify(area)).digest("hex");
-    const rows = area.capabilities.map((capability) => [
-        capability.id,
-        capability.title,
-        titleCaseStatus(capability.status),
-        capability.relatedCapabilityIds?.join(", ") ?? "—",
-    ].map((value) => value.replaceAll("|", "\\|")).join(" | "));
+    const rows = area.capabilities.map(
+        (capability) => [
+            capability.id,
+            capability.title,
+            titleCaseStatus(capability.status),
+            capability.relatedCapabilityIds?.join(", ") ?? "—",
+        ].map((value) => value.replaceAll("|", "\\|")).join(" | ")
+    );
 
     return [
         `# ${titleCaseArea(area.area)} inventory`,

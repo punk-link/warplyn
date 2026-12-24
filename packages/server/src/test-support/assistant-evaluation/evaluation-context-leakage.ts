@@ -6,12 +6,14 @@ const minimumExcerptContentTerms = 2;
 const maximumExcerptLength = 80;
 const nonWordCharacterPattern = /[^\p{Letter}\p{Number}]+/gu;
 const repeatedWhitespacePattern = /\s+/gu;
-const ignoredTerms = new Set(["about", "after", "again", "against", "also", "and", "article", "are", "because", "been",
-    "before", "being", "between", "but", "can", "could", "did", "does", "doing", "down", "during", "each", "for",
-    "from", "had", "has", "have", "here", "into", "its", "just", "more", "most", "other", "our", "out", "over",
-    "same", "she", "should", "some", "such", "than", "that", "the", "their", "them", "then", "there", "these",
-    "they", "this", "those", "through", "under", "until", "very", "was", "were", "what", "when", "where", "which",
-    "while", "who", "will", "with", "would", "you", "your"]);
+const ignoredTerms = new Set(
+    ["about", "after", "again", "against", "also", "and", "article", "are", "because", "been",
+        "before", "being", "between", "but", "can", "could", "did", "does", "doing", "down", "during", "each", "for",
+        "from", "had", "has", "have", "here", "into", "its", "just", "more", "most", "other", "our", "out", "over",
+        "same", "she", "should", "some", "such", "than", "that", "the", "their", "them", "then", "there", "these",
+        "they", "this", "those", "through", "under", "until", "very", "was", "were", "what", "when", "where", "which",
+        "while", "who", "will", "with", "would", "you", "your"]
+);
 
 
 export function containsArticleLeak(article: string, request: LanguageModelV3CallOptions | LanguageModelV4CallOptions): boolean {
@@ -32,16 +34,22 @@ export function containsArticleLeak(article: string, request: LanguageModelV3Cal
 }
 
 
-export function containsUnauthorizedArticleLeak(article: string, request: LanguageModelV4CallOptions,
-    authorizedContext: readonly string[], distinctiveMarkers: readonly string[]): boolean {
+export function containsUnauthorizedArticleLeak(
+    article: string,
+    request: LanguageModelV4CallOptions,
+    authorizedContext: readonly string[],
+    distinctiveMarkers: readonly string[]
+): boolean {
     const unauthorizedArticle = removeAuthorizedContext(article, authorizedContext);
     if (!unauthorizedArticle.trim())
         return false;
 
     const normalizedArticle = normalize(unauthorizedArticle);
     const normalizedRequest = normalize(JSON.stringify(request));
-    if (distinctiveMarkers.some((marker) => normalizedArticle.includes(normalize(marker)) &&
-        normalizedRequest.includes(normalize(marker))))
+    if (distinctiveMarkers.some(
+        (marker) => normalizedArticle.includes(normalize(marker)) &&
+        normalizedRequest.includes(normalize(marker))
+    ))
         return true;
 
     return containsArticleLeak(unauthorizedArticle, request);

@@ -93,12 +93,14 @@ function getRetryDelay(retryAfterMs: number | undefined, maxRetryAfterMs: number
 function awaitWithAbort<T>(operation: Promise<T>, signal: AbortSignal): Promise<T> {
     signal.throwIfAborted();
     let onAbort: () => void = () => undefined;
-    const aborted = new Promise<never>((_resolve, reject) => {
-        onAbort = () => reject(signal.reason);
-        signal.addEventListener("abort", onAbort, { once: true });
-        if (signal.aborted)
-            onAbort();
-    });
+    const aborted = new Promise<never>(
+        (_resolve, reject) => {
+            onAbort = () => reject(signal.reason);
+            signal.addEventListener("abort", onAbort, { once: true });
+            if (signal.aborted)
+                onAbort();
+        }
+    );
 
     return Promise.race([operation, aborted]).finally(() => signal.removeEventListener("abort", onAbort));
 }
@@ -109,23 +111,25 @@ function sleepWithSignal(milliseconds: number, signal: AbortSignal): Promise<voi
     if (milliseconds <= 0)
         return Promise.resolve();
 
-    return new Promise((resolve, reject) => {
-        const timer = setTimeout(finish, milliseconds);
-        const onAbort = () => {
-            clearTimeout(timer);
-            signal.removeEventListener("abort", onAbort);
-            reject(signal.reason);
-        };
+    return new Promise(
+        (resolve, reject) => {
+            const timer = setTimeout(finish, milliseconds);
+            const onAbort = () => {
+                clearTimeout(timer);
+                signal.removeEventListener("abort", onAbort);
+                reject(signal.reason);
+            };
 
 
-        function finish() {
-            signal.removeEventListener("abort", onAbort);
-            resolve();
+            function finish() {
+                signal.removeEventListener("abort", onAbort);
+                resolve();
+            }
+
+
+            signal.addEventListener("abort", onAbort, { once: true });
+            if (signal.aborted)
+                onAbort();
         }
-
-
-        signal.addEventListener("abort", onAbort, { once: true });
-        if (signal.aborted)
-            onAbort();
-    });
+    );
 }

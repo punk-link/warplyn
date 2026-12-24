@@ -47,13 +47,16 @@ function DesktopUpdateControl({ client, className }: { client: DesktopUpdateClie
     }
 
 
-    useEffect(() => {
-        if (!client)
-            return;
+    useEffect(
+        () => {
+            if (!client)
+                return;
 
-        void client.getState().then(setState).catch(() => undefined);
-        return client.subscribe(setState);
-    }, [client]);
+            void client.getState().then(setState).catch(() => undefined);
+            return client.subscribe(setState);
+        },
+        [client]
+    );
 
     if (!state || state.kind === "unsupported" || state.kind === "current")
         return null;
@@ -94,7 +97,9 @@ function updateLabel(state: DesktopUpdateState, intl: IntlShape): string {
             return intl.formatMessage({ id: "status.updateDownloading" });
         case "available":
             return intl.formatMessage(
-                { id: state.installsOnNextLaunch ? "status.windowsUpdateAvailable" : "status.updateAvailable" }, { version: state.version });
+                { id: state.installsOnNextLaunch ? "status.windowsUpdateAvailable" : "status.updateAvailable" },
+                { version: state.version }
+            );
         default:
             return "";
     }

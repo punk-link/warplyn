@@ -22,8 +22,11 @@ const historicalResult = /accessibility-results[/\\]\d{4}-\d\d-\d\d\.md$/;
 function hasHeading(path, anchor) {
     if (!headings.has(path)) {
         const source = readFileSync(path, "utf8");
-        const names = Array.from(source.matchAll(headingPattern), ([, name]) =>
-            name.trim().toLowerCase().replaceAll(punctuation, "").replaceAll(" ", "-"));
+        const names = Array.from(
+            source.matchAll(headingPattern),
+            ([, name]) =>
+                name.trim().toLowerCase().replaceAll(punctuation, "").replaceAll(" ", "-")
+        );
         headings.set(path, new Set(names));
     }
 

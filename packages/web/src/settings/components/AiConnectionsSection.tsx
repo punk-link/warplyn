@@ -69,43 +69,45 @@ export function AiConnectionsSection(props: Pick<AiSettingsSectionProps, "settin
                 <h3 className="text-sm font-semibold">{intl.formatMessage({ id: "settings.configuredConnections" })}</h3>
                 <p className="mt-1 text-sm leading-5 text-muted">{intl.formatMessage({ id: "settings.configuredConnectionsHint" })}</p>
                 <div className="mt-4 divide-y divide-border border-y border-border">
-                    {props.settings.connections.filter((connection): connection is AiConnection => Boolean(connection)).map((connection) => (
-                        <div key={connection.id} className="flex flex-col gap-3 py-2.5 sm:flex-row sm:items-center">
-                            <div className="min-w-0 flex-1">
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <p className="text-sm font-medium">{connection.label}</p>
-                                    {connection.active !== false && (
-                                        <Badge className="shrink-0" role="status">
-                                            {intl.formatMessage({ id: "settings.activeConnectionShort" })}
-                                        </Badge>
-                                    )}
+                    {props.settings.connections.filter((connection): connection is AiConnection => Boolean(connection)).map(
+                        (connection) => (
+                            <div key={connection.id} className="flex flex-col gap-3 py-2.5 sm:flex-row sm:items-center">
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <p className="text-sm font-medium">{connection.label}</p>
+                                        {connection.active !== false && (
+                                            <Badge className="shrink-0" role="status">
+                                                {intl.formatMessage({ id: "settings.activeConnectionShort" })}
+                                            </Badge>
+                                        )}
+                                    </div>
+                                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+                                        <span className="truncate">
+                                            {getCredentialSourceLabel(connection, intl.formatMessage({ id: "settings.managedCredential" }))}
+                                        </span>
+                                        <span className="shrink-0">{getProviderLabel(connection.provider)}</span>
+                                    </div>
                                 </div>
-                                <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-                                    <span className="truncate">
-                                        {getCredentialSourceLabel(connection, intl.formatMessage({ id: "settings.managedCredential" }))}
-                                    </span>
-                                    <span className="shrink-0">{getProviderLabel(connection.provider)}</span>
-                                </div>
-                            </div>
-                            <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
-                                {props.onRequestConnectionRename &&
+                                <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
+                                    {props.onRequestConnectionRename &&
                                     (getCredentialSource(connection).kind !== "managed" || props.canRenameManagedConnection) &&
                                     (
                                         <Button compact variant="quiet" onClick={() => props.onRequestConnectionRename?.(connection)}>
                                             {intl.formatMessage({ id: "settings.renameConnectionShort" })}
                                         </Button>
                                     )}
-                                <Button compact variant="quiet" onClick={() => props.onSetConnectionActive(connection.id, connection.active === false)}>
-                                    {intl.formatMessage(
-                                        { id: connection.active === false ? "settings.activateConnectionShort" : "settings.deactivateConnectionShort" }
-                                    )}
-                                </Button>
-                                <Button compact variant="quiet" onClick={() => props.onRequestConnectionRemoval(connection)}>
-                                    {intl.formatMessage({ id: "settings.removeConnectionShort" })}
-                                </Button>
+                                    <Button compact variant="quiet" onClick={() => props.onSetConnectionActive(connection.id, connection.active === false)}>
+                                        {intl.formatMessage(
+                                            { id: connection.active === false ? "settings.activateConnectionShort" : "settings.deactivateConnectionShort" }
+                                        )}
+                                    </Button>
+                                    <Button compact variant="quiet" onClick={() => props.onRequestConnectionRemoval(connection)}>
+                                        {intl.formatMessage({ id: "settings.removeConnectionShort" })}
+                                    </Button>
+                                </div>
                             </div>
-                        </div>
-                    ))}
+                        )
+                    )}
                 </div>
             </div>
         )}

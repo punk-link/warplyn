@@ -16,10 +16,15 @@ function collectImpact(record, cwd) {
         const paths = evaluationGit(cwd, "diff", "--name-only", "--no-renames", "-z", record.previousCommit, record.sourceCommit)
             .split(String.fromCharCode(0)).filter(Boolean);
         const lock = (commit) => JSON.parse(evaluationGit(cwd, "show", `${commit}:package-lock.json`));
-        const presentationOnly = paths.filter((path) => isPresentationOnlySettingsChange(path, {
-            before: () => evaluationGit(cwd, "show", `${record.previousCommit}:${path}`),
-            after: () => evaluationGit(cwd, "show", `${record.sourceCommit}:${path}`),
-        }));
+        const presentationOnly = paths.filter(
+            (path) => isPresentationOnlySettingsChange(
+                path,
+                {
+                    before: () => evaluationGit(cwd, "show", `${record.previousCommit}:${path}`),
+                    after: () => evaluationGit(cwd, "show", `${record.sourceCommit}:${path}`),
+                }
+            )
+        );
 
         return classifyAssistantImpact(paths, changedAiDependencies(lock(record.previousCommit), lock(record.sourceCommit)), true, presentationOnly);
     } catch {
@@ -33,8 +38,14 @@ function collectProductImpact(impact, cwd) {
         return { unavailable: "Product impact command is unavailable in this checkout." };
 
     try {
-        return JSON.parse(execFileSync(process.execPath, ["scripts/product-model.mjs", "impact", "--full",
-            ...impact.matches.map((match) => match.path)], { cwd, encoding: "utf8", maxBuffer: 4_000_000 }));
+        return JSON.parse(
+            execFileSync(
+                process.execPath,
+                ["scripts/product-model.mjs", "impact", "--full",
+                    ...impact.matches.map((match) => match.path)],
+                { cwd, encoding: "utf8", maxBuffer: 4_000_000 }
+            )
+        );
     } catch {
         return { unavailable: "Product impact could not be collected. Review matched owners manually." };
     }
@@ -115,8 +126,10 @@ function hasOfflineVersionMetadata(report, requiredVersions) {
 
 
 function hasOfflineUsage(usage) {
-    return Boolean(usage && usage.calls === 0 && usage.unknownCalls === 0 && usage.reservedDollars === 0 &&
-        usage.inputTokens === null && usage.outputTokens === null);
+    return Boolean(
+        usage && usage.calls === 0 && usage.unknownCalls === 0 && usage.reservedDollars === 0 &&
+        usage.inputTokens === null && usage.outputTokens === null
+    );
 }
 
 
@@ -182,24 +195,54 @@ function hasSimulatedStageLatency(latency, attempts) {
 
 function suiteEvidenceSummary(impact, liveReadiness, offlineReport, offlineSourceMatch) {
     const offline = {
-        assistant: offlineSuiteReadiness(offlineReport, offlineSourceMatch, "results", "assistantRouting", ["completed", "failed"],
-            ["datasetVersion", "fixtureVersion"]),
-        editorial: offlineSuiteReadiness(offlineReport, offlineSourceMatch, "editorialResults", "editorialWriting", ["passed"],
-            ["editorialDatasetVersion", "editorialRubricVersion"]),
-        reliability: offlineSuiteReadiness(offlineReport, offlineSourceMatch, "reliabilityResults", "simulatedReliability", ["passed"],
-            ["reliabilityFixtureVersion"]),
-        integrated: offlineSuiteReadiness(offlineReport, offlineSourceMatch, "integratedResults", "integratedOutcomes", ["completed"],
-            ["datasetVersion", "fixtureVersion", "editorialDatasetVersion", "editorialRubricVersion"]),
+        assistant: offlineSuiteReadiness(
+            offlineReport,
+            offlineSourceMatch,
+            "results",
+            "assistantRouting",
+            ["completed", "failed"],
+            ["datasetVersion", "fixtureVersion"]
+        ),
+        editorial: offlineSuiteReadiness(
+            offlineReport,
+            offlineSourceMatch,
+            "editorialResults",
+            "editorialWriting",
+            ["passed"],
+            ["editorialDatasetVersion", "editorialRubricVersion"]
+        ),
+        reliability: offlineSuiteReadiness(
+            offlineReport,
+            offlineSourceMatch,
+            "reliabilityResults",
+            "simulatedReliability",
+            ["passed"],
+            ["reliabilityFixtureVersion"]
+        ),
+        integrated: offlineSuiteReadiness(
+            offlineReport,
+            offlineSourceMatch,
+            "integratedResults",
+            "integratedOutcomes",
+            ["completed"],
+            ["datasetVersion", "fixtureVersion", "editorialDatasetVersion", "editorialRubricVersion"]
+        ),
     };
-    const required = Object.fromEntries(impact.suites.map((suite) => [suite, {
-        offline: offline[suite],
-        live: suite === "assistant" || suite === "integrated" ? impact.live ? liveReadiness : "not selected" : "not applicable",
-    }]));
-    const missing = Object.entries(required).flatMap(([suite, status]) => [
-        ...(status.offline === "ready" ? [] : [`${suite} offline: ${status.offline}`]),
-        ...(status.live === "ready" || status.live === "not selected" || status.live === "not applicable"
-            ? [] : [`${suite} live: ${status.live}`]),
-    ]);
+    const required = Object.fromEntries(
+        impact.suites.map(
+            (suite) => [suite, {
+                offline: offline[suite],
+                live: suite === "assistant" || suite === "integrated" ? impact.live ? liveReadiness : "not selected" : "not applicable",
+            }]
+        )
+    );
+    const missing = Object.entries(required).flatMap(
+        ([suite, status]) => [
+            ...(status.offline === "ready" ? [] : [`${suite} offline: ${status.offline}`]),
+            ...(status.live === "ready" || status.live === "not selected" || status.live === "not applicable"
+                ? [] : [`${suite} live: ${status.live}`]),
+        ]
+    );
 
     return { required, missing };
 }
@@ -224,14 +267,24 @@ export function reviewAssistantEvaluation(record, { cwd = process.cwd(), manual 
     const override = existsSync(overridePath) ? JSON.parse(readFileSync(overridePath, "utf8")) : undefined;
     const acceptedOverride = manual && override?.source === record.sourceCommit &&
         override?.previousCommit === record.previousCommit && typeof override?.reason === "string" && override.reason.trim().length >= 10;
-    const report = { source: record.sourceCommit, previousCommit: record.previousCommit, impact, readiness,
+    const report = {
+        source: record.sourceCommit,
+        previousCommit: record.previousCommit,
+        impact,
+        readiness,
         suiteEvidence,
         productImpact: collectProductImpact(impact, cwd),
-        evidence: evidence ? { source: evidence.source, sourceMatch: sourceMatch.kind,
-            createdAt: evidence.createdAt, config: evidence.config, usage: evidence.usage } : null,
+        evidence: evidence ? {
+            source: evidence.source,
+            sourceMatch: sourceMatch.kind,
+            createdAt: evidence.createdAt,
+            config: evidence.config,
+            usage: evidence.usage
+        } : null,
         override: acceptedOverride ? override.reason : null,
         command: "npm run assistant:eval -- --live --config <local-config.json> --budget <USD>",
-        note: "Detection makes no provider calls. Core, browser, desktop, and manual quality checks remain separate." };
+        note: "Detection makes no provider calls. Core, browser, desktop, and manual quality checks remain separate."
+    };
     const path = resolve(cwd, evaluationGit(cwd, "rev-parse", "--git-path", "release-assistant-evaluation.json"));
     writeFileSync(path, `${JSON.stringify(report, null, 2)}\n`);
     print(`Assistant evaluation: ${readiness}. Impact: ${impact.matches.map((match) => `${match.category}: ${match.path}`).join(", ") || "none"}.`);
@@ -239,9 +292,11 @@ export function reviewAssistantEvaluation(record, { cwd = process.cwd(), manual 
         print(`Evaluation evidence gaps: ${suiteEvidence.missing.join("; ")}.`);
 
     print(`Saved ${path}. ${report.command}`);
-    assert(acceptedOverride || !impact.uncertain && (!impact.live || readiness === "ready"),
+    assert(
+        acceptedOverride || !impact.uncertain && (!impact.live || readiness === "ready"),
         "Assistant evidence needs review. Run the selected evaluations, or record a source-bound reason in the Git metadata " +
-        "assistant-evaluation-override.json and use the explicit --manual release flow.");
+        "assistant-evaluation-override.json and use the explicit --manual release flow."
+    );
 
     return report;
 }

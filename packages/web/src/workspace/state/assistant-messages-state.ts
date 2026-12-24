@@ -26,59 +26,74 @@ export function useAssistantMessages(client: EditorialWorkspaceClient, workspace
     const [checkpointPreview, setCheckpointPreview] = useState<AssistantCheckpointPreview>();
     const [restoredComposer, setRestoredComposer] = useState<RestoreAssistantCheckpointResult["composer"]>();
     const edits = useAssistantEdits(client, workspace, article?.id, reload);
-    const setClaimSelected = useCallback(async (claim: string, selected: boolean) => {
-        if (!article)
-            return;
+    const setClaimSelected = useCallback(
+        async (claim: string, selected: boolean) => {
+            if (!article)
+                return;
 
-        const requestId = store.activeRequestIdByArticle[article.id];
-        if (!requestId)
-            return;
+            const requestId = store.activeRequestIdByArticle[article.id];
+            if (!requestId)
+                return;
 
-        try {
-            await client.setAssistantClaimSelected(article.id, requestId, claim, selected);
-        } catch (error) {
-            notifyError(error, { fallbackMessage: intl.formatMessage({ id: "assistant.changeClaimSelectionFailed" }) });
-            throw error;
-        }
-    }, [article, client, intl, notifyError, store.activeRequestIdByArticle]);
-    const previewCheckpoint = useCallback(async (messageId: string) => {
-        if (!article || store.stateByArticle[article.id] === "streaming")
-            return;
+            try {
+                await client.setAssistantClaimSelected(article.id, requestId, claim, selected);
+            } catch (error) {
+                notifyError(error, { fallbackMessage: intl.formatMessage({ id: "assistant.changeClaimSelectionFailed" }) });
+                throw error;
+            }
+        },
+        [article, client, intl, notifyError, store.activeRequestIdByArticle]
+    );
+    const previewCheckpoint = useCallback(
+        async (messageId: string) => {
+            if (!article || store.stateByArticle[article.id] === "streaming")
+                return;
 
-        try {
-            setCheckpointPreview(await client.previewAssistantCheckpoint(article.id, messageId));
-        } catch (error) {
-            notifyError(error, { fallbackMessage: intl.formatMessage({ id: "errors.assistantCheckpointInvalid" }) });
-        }
-    }, [article, client, intl, notifyError, store.stateByArticle]);
-    const restoreCheckpoint = useCallback(async (draftMode?: AssistantCheckpointDraftMode) => {
-        if (!article || !checkpointPreview)
-            return;
+            try {
+                setCheckpointPreview(await client.previewAssistantCheckpoint(article.id, messageId));
+            } catch (error) {
+                notifyError(error, { fallbackMessage: intl.formatMessage({ id: "errors.assistantCheckpointInvalid" }) });
+            }
+        },
+        [article, client, intl, notifyError, store.stateByArticle]
+    );
+    const restoreCheckpoint = useCallback(
+        async (draftMode?: AssistantCheckpointDraftMode) => {
+            if (!article || !checkpointPreview)
+                return;
 
-        try {
-            const result = await client.restoreAssistantCheckpoint(article.id, checkpointPreview.messageId, { tailToken: checkpointPreview.tailToken, ...(draftMode ? { draftMode } : {}) });
-            store.setMessagesByArticle((current) => ({ ...current, [article.id]: result.messages }));
-            clearStream(article.id);
-            clearAssistantRequestFeedback(store, article.id);
-            store.setStateByArticle((current) => ({ ...current, [article.id]: "idle" }));
+            try {
+                const result = await client.restoreAssistantCheckpoint(article.id, checkpointPreview.messageId, { tailToken: checkpointPreview.tailToken, ...(draftMode ? { draftMode } : {}) });
+                store.setMessagesByArticle((current) => ({ ...current, [article.id]: result.messages }));
+                clearStream(article.id);
+                clearAssistantRequestFeedback(store, article.id);
+                store.setStateByArticle((current) => ({ ...current, [article.id]: "idle" }));
 
-            workspace.applyPersistedArticle(result.article);
-            notifyTitleGeneration(result.article.currentRevision.titleGeneration, intl, notify);
-            setRestoredComposer(result.composer);
-            setCheckpointPreview(undefined);
+                workspace.applyPersistedArticle(result.article);
+                notifyTitleGeneration(result.article.currentRevision.titleGeneration, intl, notify);
+                setRestoredComposer(result.composer);
+                setCheckpointPreview(undefined);
 
-            return result;
-        } catch (error) {
-            notifyError(error, { fallbackMessage: intl.formatMessage({ id: "errors.assistantCheckpointInvalid" }) });
-            throw error;
-        }
-    }, [article, checkpointPreview, clearStream, client, intl, notify, notifyError, store, workspace]);
+                return result;
+            } catch (error) {
+                notifyError(error, { fallbackMessage: intl.formatMessage({ id: "errors.assistantCheckpointInvalid" }) });
+                throw error;
+            }
+        },
+        [article, checkpointPreview, clearStream, client, intl, notify, notifyError, store, workspace]
+    );
 
     return {
         libraryActivity: { stateByArticle: store.stateByArticle, messagesByArticle: store.messagesByArticle },
         ...selectedMessageState(store, article?.id),
         setClaimSelected,
-        request, retry, checkpointPreview, previewCheckpoint, restoreCheckpoint, closeCheckpoint: () => setCheckpointPreview(undefined), restoredComposer,
+        request,
+        retry,
+        checkpointPreview,
+        previewCheckpoint,
+        restoreCheckpoint,
+        closeCheckpoint: () => setCheckpointPreview(undefined),
+        restoredComposer,
         ...edits,
         reload,
         cancel: () => article && store.controllers.current.get(article.id)?.abort(),

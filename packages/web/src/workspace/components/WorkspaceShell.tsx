@@ -14,15 +14,17 @@ function clamp(value: number, minimum: number, maximum: number): number {
 }
 
 
-function ResizeHandle({ label, value, minimum, maximum, direction = 1, edge = "end", onChange }: {
-    label: string;
-    value: number;
-    minimum: number;
-    maximum: number;
-    direction?: 1 | -1;
-    edge?: "start" | "end";
-    onChange: (value: number) => void;
-}) {
+function ResizeHandle(
+    { label, value, minimum, maximum, direction = 1, edge = "end", onChange }: {
+        label: string;
+        value: number;
+        minimum: number;
+        maximum: number;
+        direction?: 1 | -1;
+        edge?: "start" | "end";
+        onChange: (value: number) => void;
+    }
+) {
     function adjust(value: number) {
         onChange(clamp(value, minimum, maximum));
     }
@@ -146,23 +148,29 @@ export function WorkspaceShell({ content, layout }: { content: WorkspaceShellCon
     const [responsiveAssistantExpanded, setResponsiveAssistantExpanded] = useState(false);
     const panelLayout = calculatePanelLayout(layout, viewportWidth, responsiveAssistantExpanded);
 
-    useEffect(() => {
-        function updateViewportWidth() {
-            setViewportWidth(window.innerWidth);
-        }
+    useEffect(
+        () => {
+            function updateViewportWidth() {
+                setViewportWidth(window.innerWidth);
+            }
 
 
-        window.addEventListener("resize", updateViewportWidth);
+            window.addEventListener("resize", updateViewportWidth);
 
-        return () => window.removeEventListener("resize", updateViewportWidth);
-    }, []);
+            return () => window.removeEventListener("resize", updateViewportWidth);
+        },
+        []
+    );
 
-    useEffect(() => {
-        if (assistantCollapsed)
-            setResponsiveAssistantExpanded(false);
-        else if (assistantOpenRequest > 0)
-            setResponsiveAssistantExpanded(true);
-    }, [assistantCollapsed, assistantOpenRequest]);
+    useEffect(
+        () => {
+            if (assistantCollapsed)
+                setResponsiveAssistantExpanded(false);
+            else if (assistantOpenRequest > 0)
+                setResponsiveAssistantExpanded(true);
+        },
+        [assistantCollapsed, assistantOpenRequest]
+    );
 
     return <main
         ref={focusAreas.ref}

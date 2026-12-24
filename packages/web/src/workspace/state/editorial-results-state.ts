@@ -33,7 +33,11 @@ type TranslationRefreshResult = Result<void, {
 
 
 async function refreshLinkedTranslation(
-    client: EditorialWorkspaceClient, workspace: ArticleWorkspaceState, target: ArticleSummary, result: TranslationResult, intl: IntlShape,
+    client: EditorialWorkspaceClient,
+    workspace: ArticleWorkspaceState,
+    target: ArticleSummary,
+    result: TranslationResult,
+    intl: IntlShape,
 ): Promise<TranslationRefreshResult> {
     const persisted = await client.getArticle(target.id);
     if (persisted.currentRevisionId !== target.currentRevisionId)
@@ -45,13 +49,16 @@ async function refreshLinkedTranslation(
     if (!result.value.editorialArtifactId)
         return failure({ messageId: "views.translationRefreshUnavailable" });
 
-    await client.acceptProposal(target.id, {
-        baseRevisionId: persisted.currentRevisionId,
-        content: result.value.content,
-        provenance: { kind: "accepted-translation" },
-        translationRefresh: { editorialArtifactId: result.value.editorialArtifactId },
-        interfaceLocale: intl.locale,
-    });
+    await client.acceptProposal(
+        target.id,
+        {
+            baseRevisionId: persisted.currentRevisionId,
+            content: result.value.content,
+            provenance: { kind: "accepted-translation" },
+            translationRefresh: { editorialArtifactId: result.value.editorialArtifactId },
+            interfaceLocale: intl.locale,
+        }
+    );
 
     await workspace.refreshArticle(target.id, true);
     workspace.selectArticle(target.id);
@@ -66,10 +73,13 @@ export function withFindingFreshness(factCheck: FactCheck, revisionId: string, c
     const claimWhitespacePattern = /\s+/g;
 
     return {
-        ...factCheck, findings: factCheck.findings.map((finding) => ({
-            ...finding,
-            stale: factCheck.reviewedRevisionId !== revisionId && !finding.resolution && !normalizedContent.includes(finding.claim.replace(claimWhitespacePattern, " ").toLowerCase()),
-        }))
+        ...factCheck,
+        findings: factCheck.findings.map(
+            (finding) => ({
+                ...finding,
+                stale: factCheck.reviewedRevisionId !== revisionId && !finding.resolution && !normalizedContent.includes(finding.claim.replace(claimWhitespacePattern, " ").toLowerCase()),
+            })
+        )
     };
 }
 
@@ -78,18 +88,24 @@ function useFactCheckResults(client: EditorialWorkspaceClient, workspace: Articl
     const [factCheckResult, setFactCheckResult] = useState<EditorialResult<FactCheck[]>>();
     const [selectedRun, setSelectedRun] = useState<{ articleId: string; revisionId: string; index: number }>();
 
-    const loadFactChecks = useCallback(async () => {
-        const article = workspace.selectedArticle;
-        if (!article || !client.listFactChecks)
-            return;
+    const loadFactChecks = useCallback(
+        async () => {
+            const article = workspace.selectedArticle;
+            if (!article || !client.listFactChecks)
+                return;
 
-        const checks = await client.listFactChecks(article.id);
-        setFactCheckResult({ articleId: article.id, baseRevisionId: article.currentRevisionId, value: checks });
-    }, [client, workspace.selectedArticle]);
+            const checks = await client.listFactChecks(article.id);
+            setFactCheckResult({ articleId: article.id, baseRevisionId: article.currentRevisionId, value: checks });
+        },
+        [client, workspace.selectedArticle]
+    );
 
-    useEffect(() => {
-        void loadFactChecks();
-    }, [loadFactChecks]);
+    useEffect(
+        () => {
+            void loadFactChecks();
+        },
+        [loadFactChecks]
+    );
 
     const article = workspace.selectedArticle;
     const factCheckRuns = factCheckResult && factCheckResult.articleId === article?.id ? factCheckResult.value : [];
@@ -103,23 +119,32 @@ function useFactCheckResults(client: EditorialWorkspaceClient, workspace: Articl
     const factCheckStale = Boolean(factCheck && factCheck.reviewedRevisionId !== workspace.selectedArticle?.currentRevisionId);
     const factCheckHistorical = selectedIndex !== undefined && selectedIndex !== factCheckRuns.findIndex((check) => check.reviewedRevisionId === article?.currentRevisionId);
 
-    const resolveFactCheck = useCallback(async (findingId: string, resolution: NonNullable<FactCheck["findings"][number]["resolution"]>) => {
-        const article = workspace.selectedArticle;
-        if (!article || !client.resolveFactCheckFinding)
-            return;
+    const resolveFactCheck = useCallback(
+        async (findingId: string, resolution: NonNullable<FactCheck["findings"][number]["resolution"]>) => {
+            const article = workspace.selectedArticle;
+            if (!article || !client.resolveFactCheckFinding)
+                return;
 
-        await client.resolveFactCheckFinding(article.id, findingId, resolution);
-        await loadFactChecks();
-    }, [client, loadFactChecks, workspace.selectedArticle]);
+            await client.resolveFactCheckFinding(article.id, findingId, resolution);
+            await loadFactChecks();
+        },
+        [client, loadFactChecks, workspace.selectedArticle]
+    );
 
-    const setFactCheck = useCallback((result: EditorialResult<FactCheck>) => {
-        setFactCheckResult((current) => ({ ...result, value: [result.value, ...(current?.articleId === result.articleId ? current.value : [])] }));
-        setSelectedRun(undefined);
-    }, []);
-    const selectFactCheckRun = useCallback((index: number | undefined) => {
-        const article = workspace.selectedArticle;
-        setSelectedRun(article && index !== undefined ? { articleId: article.id, revisionId: article.currentRevisionId, index } : undefined);
-    }, [workspace.selectedArticle]);
+    const setFactCheck = useCallback(
+        (result: EditorialResult<FactCheck>) => {
+            setFactCheckResult((current) => ({ ...result, value: [result.value, ...(current?.articleId === result.articleId ? current.value : [])] }));
+            setSelectedRun(undefined);
+        },
+        []
+    );
+    const selectFactCheckRun = useCallback(
+        (index: number | undefined) => {
+            const article = workspace.selectedArticle;
+            setSelectedRun(article && index !== undefined ? { articleId: article.id, revisionId: article.currentRevisionId, index } : undefined);
+        },
+        [workspace.selectedArticle]
+    );
 
     return { factCheck, factCheckRuns, selectedFactCheckRun: selectedIndex, selectFactCheckRun, factCheckStale, factCheckHistorical, loadFactChecks, resolveFactCheck, setFactCheck };
 }
@@ -133,78 +158,95 @@ function useTranslationResults(client: EditorialWorkspaceClient, workspace: Arti
     const currentContext = useRef({ workspace, translationResults });
     currentContext.current = { workspace, translationResults };
 
-    const retainTranslation = useCallback((result: TranslationResult) => {
-        setTranslationResults((current) => [...current.filter((item) => !result.value.editorialArtifactId || item.value.editorialArtifactId !== result.value.editorialArtifactId), { ...result, value: { ...result.value, resultId: result.value.editorialArtifactId, createdAt: new Date().toISOString() } }]);
-    }, []);
+    const retainTranslation = useCallback(
+        (result: TranslationResult) => {
+            setTranslationResults((current) => [...current.filter((item) => !result.value.editorialArtifactId || item.value.editorialArtifactId !== result.value.editorialArtifactId), { ...result, value: { ...result.value, resultId: result.value.editorialArtifactId, createdAt: new Date().toISOString() } }]);
+        },
+        []
+    );
 
-    const replaceTranslations = useCallback((articleId: string, messages: readonly AssistantMessage[] | undefined) => {
-        const completed = (messages ?? []).flatMap((message) => message.status === "completed" && message.translation && message.baseRevisionId
-            ? [{ articleId, baseRevisionId: message.baseRevisionId, value: { ...message.translation, editorialArtifactId: message.editorialArtifactId, resultId: message.editorialArtifactId ?? message.id, createdAt: message.createdAt } }]
-            : []);
-        const translations = [...new Map(completed.map((result) => [result.value.resultId, result])).values()];
-        setTranslationResults((current) => [...current.filter((result) => result.articleId !== articleId), ...translations]);
-    }, []);
+    const replaceTranslations = useCallback(
+        (articleId: string, messages: readonly AssistantMessage[] | undefined) => {
+            const completed = (messages ?? []).flatMap(
+                (message) => message.status === "completed" && message.translation && message.baseRevisionId
+                    ? [{ articleId, baseRevisionId: message.baseRevisionId, value: { ...message.translation, editorialArtifactId: message.editorialArtifactId, resultId: message.editorialArtifactId ?? message.id, createdAt: message.createdAt } }]
+                    : []
+            );
+            const translations = [...new Map(completed.map((result) => [result.value.resultId, result])).values()];
+            setTranslationResults((current) => [...current.filter((result) => result.articleId !== articleId), ...translations]);
+        },
+        []
+    );
 
     const translations = translationResults.filter((result) => result.articleId === selectedArticleId);
     const translationStale = translations.some((result) => result.baseRevisionId !== workspace.selectedArticle?.currentRevisionId);
 
-    const createTranslation = useCallback(async (resultId: string, target?: ArticleSummary) => {
-        const article = workspace.selectedArticle;
-        const translationResult = translations.find((result) => (result.value.resultId ?? result.value.editorialArtifactId) === resultId);
-        if (!article || !translationResult || translationResult.baseRevisionId !== article.currentRevisionId || workspace.content !== article.currentRevision.content)
-            return;
-
-        const translation = translationResult.value.metadata;
-
-        try {
-            if (target) {
-                const refreshed = await refreshLinkedTranslation(client, workspace, target, translationResult, intl);
-                if (!refreshed.ok)
-                    throw new Error(intl.formatMessage({ id: refreshed.messageId }));
-
+    const createTranslation = useCallback(
+        async (resultId: string, target?: ArticleSummary) => {
+            const article = workspace.selectedArticle;
+            const translationResult = translations.find((result) => (result.value.resultId ?? result.value.editorialArtifactId) === resultId);
+            if (!article || !translationResult || translationResult.baseRevisionId !== article.currentRevisionId || workspace.content !== article.currentRevision.content)
                 return;
+
+            const translation = translationResult.value.metadata;
+
+            try {
+                if (target) {
+                    const refreshed = await refreshLinkedTranslation(client, workspace, target, translationResult, intl);
+                    if (!refreshed.ok)
+                        throw new Error(intl.formatMessage({ id: refreshed.messageId }));
+
+                    return;
+                }
+
+                const { defaultProfileId: configuredDefaultProfile } = await client.getPublishingSettings();
+                if (!translationStillCurrent(currentContext.current.workspace, currentContext.current.translationResults, translationResult))
+                    throw new Error(intl.formatMessage({ id: "workspace.createTranslationFailed" }));
+
+                let publishingProfileId: PublishLimitProfileId = defaultPublishLimitProfileId;
+                if (isPublishLimitProfileId(configuredDefaultProfile))
+                    publishingProfileId = configuredDefaultProfile;
+
+                if (isPublishLimitProfileId(article.publishingProfileId))
+                    publishingProfileId = article.publishingProfileId;
+
+                await workspace.create(
+                    {
+                        title: translation.title ?? article.title,
+                        content: translationResult.value.content,
+                        language: getTargetLanguageId(translationResult.value.metadata.targetLanguage),
+                        publishingProfileId,
+                        sourceArticleId: article.id,
+                        sourceRevisionId: translationResult.baseRevisionId,
+                        provenance: { kind: "accepted-translation", targetLanguage: translation.targetLanguage, ...(translationResult.value.editorialArtifactId ? { editorialArtifactId: translationResult.value.editorialArtifactId } : {}) },
+                    }
+                );
+            } catch (error) {
+                notifyError(error, { fallbackMessage: intl.formatMessage({ id: target ? "views.translationRefreshFailed" : "workspace.createTranslationFailed" }) });
+                throw error;
             }
+        },
+        [client, intl, notifyError, translations, workspace]
+    );
 
-            const { defaultProfileId: configuredDefaultProfile } = await client.getPublishingSettings();
-            if (!translationStillCurrent(currentContext.current.workspace, currentContext.current.translationResults, translationResult))
-                throw new Error(intl.formatMessage({ id: "workspace.createTranslationFailed" }));
+    const rejectTranslation = useCallback(
+        async (resultId: string) => {
+            const article = workspace.selectedArticle;
+            const translationResult = translations.find((result) => (result.value.resultId ?? result.value.editorialArtifactId) === resultId);
+            if (!article || !translationResult?.value.editorialArtifactId)
+                return;
 
-            let publishingProfileId: PublishLimitProfileId = defaultPublishLimitProfileId;
-            if (isPublishLimitProfileId(configuredDefaultProfile))
-                publishingProfileId = configuredDefaultProfile;
-
-            if (isPublishLimitProfileId(article.publishingProfileId))
-                publishingProfileId = article.publishingProfileId;
-
-            await workspace.create({
-                title: translation.title ?? article.title,
-                content: translationResult.value.content,
-                language: getTargetLanguageId(translationResult.value.metadata.targetLanguage),
-                publishingProfileId,
-                sourceArticleId: article.id,
-                sourceRevisionId: translationResult.baseRevisionId,
-                provenance: { kind: "accepted-translation", targetLanguage: translation.targetLanguage, ...(translationResult.value.editorialArtifactId ? { editorialArtifactId: translationResult.value.editorialArtifactId } : {}) },
-            });
-        } catch (error) {
-            notifyError(error, { fallbackMessage: intl.formatMessage({ id: target ? "views.translationRefreshFailed" : "workspace.createTranslationFailed" }) });
-            throw error;
-        }
-    }, [client, intl, notifyError, translations, workspace]);
-
-    const rejectTranslation = useCallback(async (resultId: string) => {
-        const article = workspace.selectedArticle;
-        const translationResult = translations.find((result) => (result.value.resultId ?? result.value.editorialArtifactId) === resultId);
-        if (!article || !translationResult?.value.editorialArtifactId)
-            return;
-
-        await client.rejectTranslation(article.id, translationResult.value.editorialArtifactId);
-        setTranslationResults((current) => current.filter((result) => result !== translationResult));
-    }, [client, translations, workspace.selectedArticle]);
+            await client.rejectTranslation(article.id, translationResult.value.editorialArtifactId);
+            setTranslationResults((current) => current.filter((result) => result !== translationResult));
+        },
+        [client, translations, workspace.selectedArticle]
+    );
 
     return {
         translation: translations.at(-1)?.value.metadata,
         translations: translations.map((result) => ({ ...result.value, baseRevisionId: result.baseRevisionId })),
-        translationStale, createTranslation,
+        translationStale,
+        createTranslation,
         rejectTranslation,
         retainTranslation,
         replaceTranslations
@@ -216,8 +258,10 @@ function translationStillCurrent(workspace: ArticleWorkspaceState, results: read
     return workspace.selectedArticle?.id === result.articleId &&
         workspace.selectedArticle.currentRevisionId === result.baseRevisionId &&
         workspace.content === workspace.selectedArticle.currentRevision.content &&
-        results.some((item) => item.articleId === result.articleId &&
-            item.value.resultId === result.value.resultId && item.value.editorialArtifactId === result.value.editorialArtifactId);
+        results.some(
+            (item) => item.articleId === result.articleId &&
+            item.value.resultId === result.value.resultId && item.value.editorialArtifactId === result.value.editorialArtifactId
+        );
 }
 
 
@@ -233,16 +277,19 @@ export function useEditorialResults(client: EditorialWorkspaceClient, workspace:
     const styleReview = styleReviewResult && styleReviewResult.articleId === selectedArticleId ? styleReviewResult.value : undefined;
     const styleReviewStale = Boolean(styleReviewResult && styleReviewResult.articleId === selectedArticleId && styleReviewResult.baseRevisionId !== workspace.selectedArticle?.currentRevisionId);
 
-    const applyResult = useCallback((articleId: string, baseRevisionId: string, result: AssistantEditorialResult, editorialArtifactId?: string) => {
-        if (result.factCheck)
-            setFactCheck({ articleId, baseRevisionId, value: result.factCheck });
+    const applyResult = useCallback(
+        (articleId: string, baseRevisionId: string, result: AssistantEditorialResult, editorialArtifactId?: string) => {
+            if (result.factCheck)
+                setFactCheck({ articleId, baseRevisionId, value: result.factCheck });
 
-        if (result.styleReview)
-            setStyleReviewResult({ articleId, baseRevisionId, value: result.styleReview });
+            if (result.styleReview)
+                setStyleReviewResult({ articleId, baseRevisionId, value: result.styleReview });
 
-        if (result.translation)
-            retainTranslation({ articleId, baseRevisionId, value: { ...result.translation, editorialArtifactId } });
-    }, [retainTranslation, setFactCheck]);
+            if (result.translation)
+                retainTranslation({ articleId, baseRevisionId, value: { ...result.translation, editorialArtifactId } });
+        },
+        [retainTranslation, setFactCheck]
+    );
 
     return {
         ...factChecks,

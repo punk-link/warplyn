@@ -40,14 +40,17 @@ if (previewImage && viewport && typeof dialog?.showModal === "function") {
             continue;
 
         link.setAttribute("aria-haspopup", "dialog");
-        link.addEventListener("click", (event) => {
-            if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
-                return;
+        link.addEventListener(
+            "click",
+            (event) => {
+                if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+                    return;
 
-            event.preventDefault();
-            openedFrom = link;
-            showScreenshot(link, image);
-        });
+                event.preventDefault();
+                openedFrom = link;
+                showScreenshot(link, image);
+            }
+        );
     }
 
     dialog.addEventListener("close", () => openedFrom?.focus({ preventScroll: true }));

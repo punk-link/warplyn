@@ -90,11 +90,16 @@ function prepareCheckpointDraftRestore(
 
     if (draftMode === "preserve") {
         const preservedTimestamp = getCurrentTimestamp();
-        insertArticleRevision(database, {
-            revisionId: createId(), articleId, content: draft.content,
-            provenance: { kind: REVISION_PROVENANCE_KIND.AUTHOR_DRAFT, baseRevisionId: draft.baseRevisionId },
-            timestamp: preservedTimestamp,
-        });
+        insertArticleRevision(
+            database,
+            {
+                revisionId: createId(),
+                articleId,
+                content: draft.content,
+                provenance: { kind: REVISION_PROVENANCE_KIND.AUTHOR_DRAFT, baseRevisionId: draft.baseRevisionId },
+                timestamp: preservedTimestamp,
+            }
+        );
         timestamp = new Date(Date.parse(preservedTimestamp) + 1).toISOString();
     }
 
@@ -105,7 +110,11 @@ function prepareCheckpointDraftRestore(
 
 
 function removeCheckpointTail(
-    database: SqliteDatabase, articleId: string, messageId: string, anchor: Row, tail: ReturnType<typeof getCheckpointTail>,
+    database: SqliteDatabase,
+    articleId: string,
+    messageId: string,
+    anchor: Row,
+    tail: ReturnType<typeof getCheckpointTail>,
 ) {
     if (tail.artifactIds.length > 0) {
         const timestamp = getCurrentTimestamp();
@@ -115,9 +124,11 @@ function removeCheckpointTail(
 
     database.prepare("DELETE FROM assistant_requests WHERE article_id = ? AND (created_at > ? OR (created_at = ? AND id >= ?))")
         .run(articleId, String(anchor.request_created_at), String(anchor.request_created_at), String(anchor.request_id));
-    database.prepare(`DELETE FROM assistant_messages
+    database.prepare(
+        `DELETE FROM assistant_messages
         WHERE article_id = ? AND request_id IS NULL AND kind <> 'greeting'
-            AND (created_at > ? OR (created_at = ? AND id >= ?))`)
+            AND (created_at > ? OR (created_at = ? AND id >= ?))`
+    )
         .run(articleId, String(anchor.created_at), String(anchor.created_at), messageId);
 }
 
@@ -127,10 +138,15 @@ function appendRestoredRevision(database: SqliteDatabase, articleId: string, rev
         return;
 
     const historical = database.prepare("SELECT content FROM article_revisions WHERE id = ? AND article_id = ?").get(revisionId, articleId) as Row;
-    insertArticleRevision(database, {
-        revisionId: createId(), articleId, content: String(historical.content),
-        provenance: { kind: REVISION_PROVENANCE_KIND.RESTORE, restoredFromRevisionId: revisionId },
-        restoredFromRevisionId: revisionId,
-        timestamp,
-    });
+    insertArticleRevision(
+        database,
+        {
+            revisionId: createId(),
+            articleId,
+            content: String(historical.content),
+            provenance: { kind: REVISION_PROVENANCE_KIND.RESTORE, restoredFromRevisionId: revisionId },
+            restoredFromRevisionId: revisionId,
+            timestamp,
+        }
+    );
 }

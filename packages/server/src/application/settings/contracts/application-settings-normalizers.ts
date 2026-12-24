@@ -60,10 +60,12 @@ function normalizeAiConnection(value: unknown): AiConnection | undefined {
 
 export function normalizeAiConnections(value: unknown): { connections: AiConnection[]; activeConnectionId?: string } {
     const candidate = value && typeof value === "object" ? value as { connections?: unknown; activeConnectionId?: unknown } : {};
-    const connections = Array.isArray(candidate.connections) ? candidate.connections.flatMap((connection) => {
-        const normalized = normalizeAiConnection(connection);
-        return normalized ? [normalized] : [];
-    }) : [];
+    const connections = Array.isArray(candidate.connections) ? candidate.connections.flatMap(
+        (connection) => {
+            const normalized = normalizeAiConnection(connection);
+            return normalized ? [normalized] : [];
+        }
+    ) : [];
     const activeConnectionId = typeof candidate.activeConnectionId === "string" &&
         connections.some((connection) => connection.id === candidate.activeConnectionId) ? candidate.activeConnectionId : connections[0]?.id;
 
@@ -121,19 +123,27 @@ export function normalizeAppModel(value: unknown, legacyConnectionId?: string): 
 
 
 function normalizeSkillOverrides(values: unknown, legacyConnectionId?: string): ModelPreferences["skillOverrides"] {
-    return Object.fromEntries(Object.entries(values ?? {}).flatMap(([skill, model]) => {
-        const preference = normalizeModelPreference(model, legacyConnectionId);
-        const lowercaseIdentifierPattern = /^[a-z][a-z0-9_-]{2,63}$/;
-        return lowercaseIdentifierPattern.test(skill) && preference ? [[skill, preference]] : [];
-    })) as ModelPreferences["skillOverrides"];
+    return Object.fromEntries(
+        Object.entries(values ?? {}).flatMap(
+            ([skill, model]) => {
+                const preference = normalizeModelPreference(model, legacyConnectionId);
+                const lowercaseIdentifierPattern = /^[a-z][a-z0-9_-]{2,63}$/;
+                return lowercaseIdentifierPattern.test(skill) && preference ? [[skill, preference]] : [];
+            }
+        )
+    ) as ModelPreferences["skillOverrides"];
 }
 
 
 function normalizeSkillReasoningEfforts(values: ModelPreferences["skillReasoningEfforts"]): NonNullable<ModelPreferences["skillReasoningEfforts"]> {
-    return Object.fromEntries(Object.entries(values ?? {}).flatMap(([skill, effort]) => {
-        const lowercaseIdentifierPattern = /^[a-z][a-z0-9_-]{2,63}$/;
-        return lowercaseIdentifierPattern.test(skill) && (effort === "low" || effort === "medium" || effort === "high") ? [[skill, effort]] : [];
-    })) as NonNullable<ModelPreferences["skillReasoningEfforts"]>;
+    return Object.fromEntries(
+        Object.entries(values ?? {}).flatMap(
+            ([skill, effort]) => {
+                const lowercaseIdentifierPattern = /^[a-z][a-z0-9_-]{2,63}$/;
+                return lowercaseIdentifierPattern.test(skill) && (effort === "low" || effort === "medium" || effort === "high") ? [[skill, effort]] : [];
+            }
+        )
+    ) as NonNullable<ModelPreferences["skillReasoningEfforts"]>;
 }
 
 

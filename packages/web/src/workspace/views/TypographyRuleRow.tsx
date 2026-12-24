@@ -5,18 +5,20 @@ import { defaultTypographyDefinition, formatTypographyRule, typographyKindMessag
 import { TypographyRuleFields } from "./TypographyRuleFields.js";
 
 
-export function TypographyRuleRow({ rule, number, editing, unsaved, pending, issue, change, toggle, remove, source }: {
-    rule: TypographyRule;
-    number: number;
-    editing: boolean;
-    unsaved: boolean;
-    pending: boolean;
-    issue?: TypographyIssue["reason"];
-    change: (definition: TypographyDefinition) => void;
-    toggle: () => void;
-    remove: () => void;
-    source?: "preset" | "language" | "article";
-}) {
+export function TypographyRuleRow(
+    { rule, number, editing, unsaved, pending, issue, change, toggle, remove, source }: {
+        rule: TypographyRule;
+        number: number;
+        editing: boolean;
+        unsaved: boolean;
+        pending: boolean;
+        issue?: TypographyIssue["reason"];
+        change: (definition: TypographyDefinition) => void;
+        toggle: () => void;
+        remove: () => void;
+        source?: "preset" | "language" | "article";
+    }
+) {
     const intl = useIntl();
     const status = unsaved ? "typography.unsavedRule" : "typography.savedRule";
     return (
@@ -38,11 +40,13 @@ export function TypographyRuleRow({ rule, number, editing, unsaved, pending, iss
                             value={rule.definition.kind}
                             onChange={(event) => change(defaultTypographyDefinition(event.target.value))}
                         >
-                            {Object.entries(typographyKindMessages).map(([kind, message]) => (
-                                <option key={kind} value={kind}>
-                                    {intl.formatMessage({ id: message })}
-                                </option>
-                            ))}
+                            {Object.entries(typographyKindMessages).map(
+                                ([kind, message]) => (
+                                    <option key={kind} value={kind}>
+                                        {intl.formatMessage({ id: message })}
+                                    </option>
+                                )
+                            )}
                         </Select>
                         <TypographyRuleFields definition={rule.definition} change={change} />
                     </div>

@@ -17,39 +17,49 @@ export function usePendingArticleTitles(
     const apply = useRef(replace);
     apply.current = replace;
 
-    useEffect(() => {
-        const pending = articles.filter((article) => article.titleGeneration?.status === "pending");
-        if (!pending.length)
-            return;
-
-        let cancelled = false;
-        let fetching = false;
-        const timer = setInterval(() => {
-            if (fetching)
+    useEffect(
+        () => {
+            const pending = articles.filter((article) => article.titleGeneration?.status === "pending");
+            if (!pending.length)
                 return;
 
-            fetching = true;
-            void client.listArticleSummaries().then((summaries) => {
-                for (const captured of pending) {
-                    const current = cache.current.get(captured.id) ?? articles.find((article) => article.id === captured.id);
-                    const updated = summaries.find((article) => article.id === captured.id);
-                    if (cancelled || !current || !updated || current.currentRevisionId !== captured.currentRevisionId || current.title !== captured.title ||
+            let cancelled = false;
+            let fetching = false;
+            const timer = setInterval(
+                () => {
+                    if (fetching)
+                        return;
+
+                    fetching = true;
+                    void client.listArticleSummaries().then(
+                        (summaries) => {
+                            for (const captured of pending) {
+                                const current = cache.current.get(captured.id) ?? articles.find((article) => article.id === captured.id);
+                                const updated = summaries.find((article) => article.id === captured.id);
+                                if (cancelled || !current || !updated || current.currentRevisionId !== captured.currentRevisionId || current.title !== captured.title ||
                         updated.currentRevisionId !== captured.currentRevisionId)
-                        continue;
+                                    continue;
 
-                    apply.current((items) => items.map((item) => item.id === current.id ? withGeneratedTitle(current, updated) : item));
-                    notifyTitleGeneration(updated.titleGeneration, intl, notify);
-                }
-            }).catch(() => undefined).finally(() => {
-                fetching = false;
-            });
-        }, 500);
+                                apply.current((items) => items.map((item) => item.id === current.id ? withGeneratedTitle(current, updated) : item));
+                                notifyTitleGeneration(updated.titleGeneration, intl, notify);
+                            }
+                        }
+                    ).catch(() => undefined).finally(
+                        () => {
+                            fetching = false;
+                        }
+                    );
+                },
+                500
+            );
 
-        return () => {
-            cancelled = true;
-            clearInterval(timer);
-        };
-    }, [articles, cache, client, intl, notify]);
+            return () => {
+                cancelled = true;
+                clearInterval(timer);
+            };
+        },
+        [articles, cache, client, intl, notify]
+    );
 }
 
 

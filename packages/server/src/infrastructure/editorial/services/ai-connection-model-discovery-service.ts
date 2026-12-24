@@ -42,16 +42,18 @@ function getModelIds(body: unknown, provider: AiProvider): string[] {
     if (!Array.isArray(collection))
         return [];
 
-    return collection.flatMap((model) => {
-        if (!model || typeof model !== "object")
-            return [];
+    return collection.flatMap(
+        (model) => {
+            if (!model || typeof model !== "object")
+                return [];
 
-        const id = Reflect.get(model, "id") ?? Reflect.get(model, "name");
-        if (typeof id !== "string" || !id.trim())
-            return [];
+            const id = Reflect.get(model, "id") ?? Reflect.get(model, "name");
+            if (typeof id !== "string" || !id.trim())
+                return [];
 
-        return [normalizeModelId(id, provider)];
-    });
+            return [normalizeModelId(id, provider)];
+        }
+    );
 }
 
 

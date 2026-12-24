@@ -6,8 +6,10 @@ import type { TypographyRule } from "./typography.js";
 
 
 function applyPreferences(
-    rules: Map<string, TypographyRule>, sources: TypographyCapture["sources"],
-    preferences: TypographyPreferences | undefined, origin: "language" | "article",
+    rules: Map<string, TypographyRule>,
+    sources: TypographyCapture["sources"],
+    preferences: TypographyPreferences | undefined,
+    origin: "language" | "article",
 ) {
     for (const id of preferences?.disabled ?? []) {
         rules.delete(id);
@@ -39,12 +41,14 @@ export function resolveTypography(language: string | undefined, configuration?: 
         applyPreferences(rules, sources, override, "article");
     }
 
-    const effective = [...rules.values()].sort((a, b) => {
-        if (a.id === b.id)
-            return 0;
+    const effective = [...rules.values()].sort(
+        (a, b) => {
+            if (a.id === b.id)
+                return 0;
 
-        return a.id < b.id ? -1 : 1;
-    });
+            return a.id < b.id ? -1 : 1;
+        }
+    );
     const canonicalCapture = { language: normalized, preset: selection, rules: effective, sources };
     const fingerprint = JSON.stringify(canonicalCapture);
     let coverage: TypographyCapture["coverage"] = "configured";

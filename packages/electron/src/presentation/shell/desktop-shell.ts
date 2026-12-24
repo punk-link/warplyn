@@ -64,12 +64,15 @@ export function executeDesktopShellCommand(window: DesktopShellWindow, command: 
 
 
 export function registerDesktopShellAdapter({ ipcMain, window, checkForUpdates, quit }: { ipcMain: IpcMain; window: BrowserWindow; checkForUpdates(): void; quit(): void }): void {
-    ipcMain.on(desktopShellChannel, (event, command: unknown) => {
-        if (event.sender !== window.webContents || !isDesktopShellCommand(command))
-            return;
+    ipcMain.on(
+        desktopShellChannel,
+        (event, command: unknown) => {
+            if (event.sender !== window.webContents || !isDesktopShellCommand(command))
+                return;
 
-        executeDesktopShellCommand(window, command, { checkForUpdates, quit });
-    });
+            executeDesktopShellCommand(window, command, { checkForUpdates, quit });
+        }
+    );
 }
 
 

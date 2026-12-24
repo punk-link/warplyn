@@ -195,9 +195,11 @@ export function createAppImageUpdater(installed: string, cache: string, fetchAss
             busy = true;
             downloaded = undefined;
             controller = new AbortController();
-            void download().catch(() => events.emit("error")).finally(() => {
-                busy = false;
-            });
+            void download().catch(() => events.emit("error")).finally(
+                () => {
+                    busy = false;
+                }
+            );
         },
         cancelDownload() {
             controller.abort();

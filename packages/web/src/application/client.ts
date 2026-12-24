@@ -169,10 +169,13 @@ export class HttpApplicationClient extends HttpArticleClient implements Editoria
 
 
     async setPublishingSettings(settings: PublishingSettings): Promise<PublishingSettings> {
-        return this.request<PublishingSettings>(publishSettingsPath, {
-            method: HTTP_METHOD.PUT,
-            body: JSON.stringify(settings),
-        });
+        return this.request<PublishingSettings>(
+            publishSettingsPath,
+            {
+                method: HTTP_METHOD.PUT,
+                body: JSON.stringify(settings),
+            }
+        );
     }
 
 

@@ -34,11 +34,13 @@ export class AssistantCompletionEventStreamer {
                 if (event.claims)
                     this.claimSelection.updateClaims(request.requestId, event.claims);
 
-                yield { type: ASSISTANT_EVENT.TOOL_STATUS,
+                yield {
+                    type: ASSISTANT_EVENT.TOOL_STATUS,
                     requestId: request.requestId,
                     tool: event.tool,
                     status: event.status,
-                    ...(event.claims ? { claims: event.claims } : {}) };
+                    ...(event.claims ? { claims: event.claims } : {})
+                };
                 return;
             case ASSISTANT_AGENT_EVENT.COMPLETED:
                 yield* this.complete(request, event, signal);
@@ -49,10 +51,12 @@ export class AssistantCompletionEventStreamer {
     }
 
 
-    private async *complete(request: PreparedAssistantRequest,
+    private async *complete(
+        request: PreparedAssistantRequest,
         event: Extract<AssistantAgentEvent,
             { type: "completed" }>,
-        signal: AbortSignal): AsyncIterable<AssistantEvent> {
+        signal: AbortSignal
+    ): AsyncIterable<AssistantEvent> {
         signal.throwIfAborted();
 
         unwrapApplicationResult(await authorizeCompletedEdit(request, event, signal, this.capabilityLoop, this.completion.policy));

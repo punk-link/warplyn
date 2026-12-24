@@ -24,10 +24,17 @@ export function getAiStageDiagnostics(
 
         reported = true;
         try {
-            capture({
-                kind: "ai_stage_finished", stage, outcome, elapsedMs: Math.round(performance.now() - startedAt),
-                ...(failure ? { failure } : {}), ...(httpStatus ? { httpStatus } : {}), ...(operationId ? { operationId } : {})
-            });
+            capture(
+                {
+                    kind: "ai_stage_finished",
+                    stage,
+                    outcome,
+                    elapsedMs: Math.round(performance.now() - startedAt),
+                    ...(failure ? { failure } : {}),
+                    ...(httpStatus ? { httpStatus } : {}),
+                    ...(operationId ? { operationId } : {})
+                }
+            );
         } catch {
             return;
         }
@@ -39,35 +46,49 @@ export function getAiStageDiagnostics(
             reported = false;
         },
         onStepEnd: ({ finishReason }: { finishReason: string }) => {
-            environmentFreeDiagnostics.write("ai.stage_finished",
-                { stage,
+            environmentFreeDiagnostics.write(
+                "ai.stage_finished",
+                {
+                    stage,
                     elapsedMs: Math.round(performance.now() - startedAt),
                     finishReason: finishReasons.has(finishReason)
-                        ? finishReason : "unknown" });
+                        ? finishReason : "unknown"
+                }
+            );
 
             report(finishReason === "stop" || finishReason === "tool-calls" ? "completed" : "failed");
         },
         onAbort: () => {
-            const classification = classifyModelFailure(undefined, {
-                abortReason: signal?.aborted ? signal.reason : undefined,
-            });
+            const classification = classifyModelFailure(
+                undefined,
+                {
+                    abortReason: signal?.aborted ? signal.reason : undefined,
+                }
+            );
             if (classification.category === "network")
                 report("failed", classification.category, classification.status);
             else
                 report("cancelled");
         },
         onError: ({ error }: { error: unknown }) => {
-            const classification = classifyModelFailure(error, {
-                abortReason: signal?.aborted ? signal.reason : undefined,
-                hadPreviousResponseId: context?.hadPreviousResponseId,
-            });
+            const classification = classifyModelFailure(
+                error,
+                {
+                    abortReason: signal?.aborted ? signal.reason : undefined,
+                    hadPreviousResponseId: context?.hadPreviousResponseId,
+                }
+            );
             const { category, status } = classification;
-            environmentFreeDiagnostics.write("ai.stage_failed",
-                { stage,
+            environmentFreeDiagnostics.write(
+                "ai.stage_failed",
+                {
+                    stage,
                     elapsedMs: Math.round(performance.now() - startedAt),
                     category,
                     ...(status
-                        ? { status } : {}) });
+                        ? { status } : {})
+                }
+            );
 
 
             if (category === "cancelled" || signal?.aborted && category === "unknown")

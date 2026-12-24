@@ -91,9 +91,11 @@ export class ApplicationSettingsService {
 
 
     private hasLegacyModelIds(rawPreferences: unknown, legacyPreferences: unknown): boolean {
-        return Boolean(rawPreferences && typeof rawPreferences === "object" && !Array.isArray(rawPreferences) &&
+        return Boolean(
+            rawPreferences && typeof rawPreferences === "object" && !Array.isArray(rawPreferences) &&
             !legacyPreferences && typeof (rawPreferences as { defaultModel?: unknown }).defaultModel === "string" &&
-            !parseAiModelPreferenceId((rawPreferences as { defaultModel: string }).defaultModel));
+            !parseAiModelPreferenceId((rawPreferences as { defaultModel: string }).defaultModel)
+        );
     }
 
 
@@ -164,8 +166,10 @@ export class ApplicationSettingsService {
 
     updateModelExecutionPolicy(value: unknown): ModelExecutionPolicySettings {
         const normalized = unwrapApplicationResult(prepareModelExecutionPolicySettings(value));
-        const connectionIds = new Set(normalizeAiConnections(this.settings.getSetting("application-ai-connections")?.value)
-            .connections.map((connection) => connection.id));
+        const connectionIds = new Set(
+            normalizeAiConnections(this.settings.getSetting("application-ai-connections")?.value)
+                .connections.map((connection) => connection.id)
+        );
         if (Object.keys(normalized.connectionOverrides).some((connectionId) => !connectionIds.has(connectionId)))
             return unwrapApplicationResult(failure(APPLICATION_ERROR.INVALID_REQUEST));
 
@@ -208,7 +212,8 @@ export class ApplicationSettingsService {
     deleteAiConnection(connectionId: string): void {
         unwrapApplicationResult(this.connections.delete(connectionId));
         const policy = normalizeModelExecutionPolicySettings(
-            this.settings.getSetting("application-model-execution-policy")?.value);
+            this.settings.getSetting("application-model-execution-policy")?.value
+        );
         if (!policy.connectionOverrides[connectionId])
             return;
 
@@ -220,9 +225,13 @@ export class ApplicationSettingsService {
 
     async listAiModels(): Promise<AvailableAiModel[]> {
         const saved = normalizeAiConnections(this.settings.getSetting("application-ai-connections")?.value);
-        const lists = await Promise.allSettled(saved.connections.filter((connection) => connection.active).map(async (connection) =>
-            (await this.models.list(connection))
-                .map((model) => ({ id: getAiModelPreferenceId(connection.id, model), model, connectionId: connection.id, provider: connection.provider }))));
+        const lists = await Promise.allSettled(
+            saved.connections.filter((connection) => connection.active).map(
+                async (connection) =>
+                    (await this.models.list(connection))
+                        .map((model) => ({ id: getAiModelPreferenceId(connection.id, model), model, connectionId: connection.id, provider: connection.provider }))
+            )
+        );
 
         return lists.flatMap((result) => result.status === "fulfilled" ? result.value : []);
     }

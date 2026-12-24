@@ -156,10 +156,14 @@ export class AssistantService {
             initialized = true;
             yield* getAssistantInitialEvents(request);
 
-            for await (const event of streamWithAssistantDeadline((requestSignal) => this.streamRequestCompletion(request,
-                requestSignal),
-            signal,
-            getAssistantRequestTimeoutMs(this.stores.settings))) {
+            for await (const event of streamWithAssistantDeadline(
+                (requestSignal) => this.streamRequestCompletion(
+                    request,
+                    requestSignal
+                ),
+                signal,
+                getAssistantRequestTimeoutMs(this.stores.settings)
+            )) {
                 yield completePromotedEdit(event, request, this.articles);
             }
 
@@ -207,8 +211,10 @@ export class AssistantService {
     }
 
 
-    private async *consumeEditorialEvents(request: PreparedAssistantRequest,
-        signal: AbortSignal): AsyncGenerator<AssistantEvent,
+    private async *consumeEditorialEvents(
+        request: PreparedAssistantRequest,
+        signal: AbortSignal
+    ): AsyncGenerator<AssistantEvent,
         AssistantAgentEvent | undefined> {
         let completedEvent: AssistantAgentEvent | undefined;
         for await (const event of this.streamEditorialEvents(request, signal)) {
@@ -227,35 +233,43 @@ export class AssistantService {
     }
 
 
-    private handleStreamFailure(request: PreparedAssistantRequest,
+    private handleStreamFailure(
+        request: PreparedAssistantRequest,
         signal: AbortSignal,
         observed: TimedTelemetryCapture,
         initialized: boolean,
-        error: unknown): void {
+        error: unknown
+    ): void {
         const cancelled = signal.aborted;
         if (initialized)
-            this.stores.assistant.failRequest(request.requestId,
+            this.stores.assistant.failRequest(
+                request.requestId,
                 cancelled ? "cancelled" : "failed",
-                cancelled ? "request_cancelled" : getAssistantRequestErrorCode(error));
+                cancelled ? "request_cancelled" : getAssistantRequestErrorCode(error)
+            );
 
         captureAssistantOutcome(observed, cancelled ? "cancelled" : "failed", cancelled ? "cancelled" : getAiFailureCategory(error));
     }
 
 
     private initializeRequest(request: PreparedAssistantRequest): void {
-        this.stores.assistant.createRequest({
-            id: request.requestId,
-            articleId: request.articleId,
-            authorMessage: request.authorMessage,
-            scope: request.scope,
-            explicitSkillId: request.explicitSkillId,
-            skillOffset: request.skillOffset,
-            targetLanguage: request.targetLanguage,
-            retryOfRequestId: request.retryOfRequestId
-        });
-        this.stores.assistant.resolveRequest(request.requestId,
+        this.stores.assistant.createRequest(
+            {
+                id: request.requestId,
+                articleId: request.articleId,
+                authorMessage: request.authorMessage,
+                scope: request.scope,
+                explicitSkillId: request.explicitSkillId,
+                skillOffset: request.skillOffset,
+                targetLanguage: request.targetLanguage,
+                retryOfRequestId: request.retryOfRequestId
+            }
+        );
+        this.stores.assistant.resolveRequest(
+            request.requestId,
             request.resolvedSkillId,
-            request.explicitSkillId ? "explicit" : request.resolvedSkillId ? "inferred" : undefined);
+            request.explicitSkillId ? "explicit" : request.resolvedSkillId ? "inferred" : undefined
+        );
     }
 
 

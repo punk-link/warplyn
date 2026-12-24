@@ -41,29 +41,38 @@ const instructions = [
 
 function outputSchema() {
     return {
-        type: "object", additionalProperties: false,
+        type: "object",
+        additionalProperties: false,
         required: ["maintenanceOnly", "entries", "security", "securityReason", "securityCommits"],
         properties: {
             maintenanceOnly: { type: "boolean" },
             security: { type: "boolean" },
             securityReason: { type: "string", maxLength: 600 },
             securityCommits: { type: "array", items: { type: "string" } },
-            entries: { type: "array", maxItems: 8, items: {
-                type: "object", additionalProperties: false, required: ["text", "commits", "bugFix"],
-                properties: {
-                    bugFix: { type: "boolean" },
-                    text: { type: "string", minLength: 1, maxLength: 600, pattern: plainEntryPattern },
-                    commits: { type: "array", minItems: 1, items: { type: "string" } },
-                },
-            } },
+            entries: {
+                type: "array",
+                maxItems: 8,
+                items: {
+                    type: "object",
+                    additionalProperties: false,
+                    required: ["text", "commits", "bugFix"],
+                    properties: {
+                        bugFix: { type: "boolean" },
+                        text: { type: "string", minLength: 1, maxLength: 600, pattern: plainEntryPattern },
+                        commits: { type: "array", minItems: 1, items: { type: "string" } },
+                    },
+                }
+            },
         },
     };
 }
 
 
-export async function generateReleaseNotes({ context, commits, apiKey = process.env.OPENAI_COMMIT_GENERATION_KEY,
-    model = process.env.OPENAI_COMMIT_GENERATION_MODEL || "gpt-6-luna", fetchResponse = fetch, cwd, print = console.log,
-    maxRequests = Number(process.env.WARPLYN_RELEASE_REVIEW_MAX_REQUESTS || 100) }) {
+export async function generateReleaseNotes(
+    { context, commits, apiKey = process.env.OPENAI_COMMIT_GENERATION_KEY,
+        model = process.env.OPENAI_COMMIT_GENERATION_MODEL || "gpt-6-luna", fetchResponse = fetch, cwd, print = console.log,
+        maxRequests = Number(process.env.WARPLYN_RELEASE_REVIEW_MAX_REQUESTS || 100) }
+) {
     assert(typeof apiKey === "string" && apiKey.trim(), "Set OPENAI_COMMIT_GENERATION_KEY before preparing notes, or use --manual.");
     const batches = releaseContextBatches(context);
     const contract = { instructions, schema: outputSchema() };

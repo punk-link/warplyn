@@ -42,14 +42,18 @@ function nonbreakingMatches(text: string, definition: Extract<TypographyDefiniti
 function dashMatches(text: string, definition: Extract<TypographyDefinition, { kind: "dash" }>): TypographyPatch[] {
     const space = definition.spacing === "space" ? " " : "";
     const proseDash = /(?<=[\p{L}"”»])(?: +[—–-] +| *— *(?=[\p{L}"“«]))/gu;
-    return patternMatches(text, proseDash, (match) => {
-        const next = text[match.index + match[0].length] ?? "";
-        const letterPattern = /[\p{L}"“«]/u;
-        if (!letterPattern.test(next))
-            return undefined;
+    return patternMatches(
+        text,
+        proseDash,
+        (match) => {
+            const next = text[match.index + match[0].length] ?? "";
+            const letterPattern = /[\p{L}"“«]/u;
+            if (!letterPattern.test(next))
+                return undefined;
 
-        return `${space}${definition.mark}${space}`;
-    });
+            return `${space}${definition.mark}${space}`;
+        }
+    );
 }
 
 
@@ -87,12 +91,16 @@ function skipHorizontalSpace(text: string, index: number, step: -1 | 1): number 
 
 function literalMatches(text: string, definition: Extract<TypographyDefinition, { kind: "literal" }>): TypographyPatch[] {
     const literalPunctuation = new RegExp(escapePattern(definition.source), "gu");
-    return patternMatches(text, literalPunctuation, (match) => {
-        if (hasNumericNeighbour(text, match.index, match.index + match[0].length))
-            return undefined;
+    return patternMatches(
+        text,
+        literalPunctuation,
+        (match) => {
+            if (hasNumericNeighbour(text, match.index, match.index + match[0].length))
+                return undefined;
 
-        return definition.replacement;
-    });
+            return definition.replacement;
+        }
+    );
 }
 
 

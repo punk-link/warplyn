@@ -141,24 +141,26 @@ function formatSql(sql, indentation) {
 
 function wrapLongLines(sql, indentation) {
     const lineBreakPattern = /\r?\n/u;
-    return sql.split(lineBreakPattern).flatMap((sourceLine) => {
-        const lines = [];
-        let line = sourceLine;
+    return sql.split(lineBreakPattern).flatMap(
+        (sourceLine) => {
+            const lines = [];
+            let line = sourceLine;
 
-        while (Array.from(line).length >= 160) {
-            const maskedLine = maskSqlLiterals(line);
-            const comma = maskedLine.lastIndexOf(",", 149);
-            if (comma < 0)
-                break;
+            while (Array.from(line).length >= 160) {
+                const maskedLine = maskSqlLiterals(line);
+                const comma = maskedLine.lastIndexOf(",", 149);
+                if (comma < 0)
+                    break;
 
-            lines.push(line.slice(0, comma + 1));
-            line = `${indentation}    ${line.slice(comma + 1).trimStart()}`;
+                lines.push(line.slice(0, comma + 1));
+                line = `${indentation}    ${line.slice(comma + 1).trimStart()}`;
+            }
+
+            lines.push(line);
+
+            return lines;
         }
-
-        lines.push(line);
-
-        return lines;
-    }).join("\n");
+    ).join("\n");
 }
 
 
@@ -207,18 +209,20 @@ export default {
             if (!sql || Array.from(sql).length < 160 || hasStructuredClauses(sql))
                 return;
 
-            context.report({
-                node: expression,
-                messageId: "structuredSql",
-                fix(fixer) {
-                    const sourceLine = context.sourceCode.text.lastIndexOf("\n", expression.range[0] - 1) + 1;
-                    const punctuationPattern = /^[ \t]*/u;
-                    const baseIndentation = punctuationPattern.exec(context.sourceCode.text.slice(sourceLine, expression.range[0]))?.[0] ?? "";
-                    const indentation = `${baseIndentation}    `;
+            context.report(
+                {
+                    node: expression,
+                    messageId: "structuredSql",
+                    fix(fixer) {
+                        const sourceLine = context.sourceCode.text.lastIndexOf("\n", expression.range[0] - 1) + 1;
+                        const punctuationPattern = /^[ \t]*/u;
+                        const baseIndentation = punctuationPattern.exec(context.sourceCode.text.slice(sourceLine, expression.range[0]))?.[0] ?? "";
+                        const indentation = `${baseIndentation}    `;
 
-                    return fixer.replaceText(expression, toTemplateLiteral(sql, indentation));
-                },
-            });
+                        return fixer.replaceText(expression, toTemplateLiteral(sql, indentation));
+                    },
+                }
+            );
         }
 
 

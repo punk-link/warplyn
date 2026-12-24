@@ -100,8 +100,11 @@ function createAssistantResponseStream(response: ServerResponse): AbortControlle
 
 
 async function streamAssistantRequest(
-    request: PreparedAssistantRequest, incomingRequest: IncomingMessage, response: ServerResponse,
-    assistant: AssistantService, diagnostics?: DiagnosticsWriter,
+    request: PreparedAssistantRequest,
+    incomingRequest: IncomingMessage,
+    response: ServerResponse,
+    assistant: AssistantService,
+    diagnostics?: DiagnosticsWriter,
 ): Promise<void> {
     const controller = createAssistantResponseStream(response);
     incomingRequest.once("aborted", () => controller.abort());
@@ -176,7 +179,10 @@ export async function restoreAssistantCheckpointRoute(request: IncomingMessage, 
 
 
 export async function createAssistantRequestRoute(
-    request: IncomingMessage, response: ServerResponse, articleId: string, assistant: AssistantService,
+    request: IncomingMessage,
+    response: ServerResponse,
+    articleId: string,
+    assistant: AssistantService,
     diagnostics?: DiagnosticsWriter,
 ): Promise<void> {
     const input = readAssistantRequest(parseObject(await readJson(request)));

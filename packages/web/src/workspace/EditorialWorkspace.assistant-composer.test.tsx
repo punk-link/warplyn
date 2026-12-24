@@ -12,350 +12,431 @@ import { AssistantQuickActions } from "./components/assistant/AssistantComposerA
 
 // Product scenarios: workspace.assistant.quick-action
 
-describe("Editorial Assistant composer", () => {
-    afterEach(resetWorkspaceTestEnvironment);
+describe(
+    "Editorial Assistant composer",
+    () => {
+        afterEach(resetWorkspaceTestEnvironment);
 
-    it("inserts the translation chip without configured target languages", async () => {
-        const user = userEvent.setup();
-        const panel = renderLocalized(<EditorialAssistantPanel
-            state="idle"
-            message=""
-            onRequest={vi.fn()}
-            onCancel={vi.fn()}
-            collapsed={false}
-            setCollapsed={vi.fn()}
-            assistantMessages={[]} />);
-        await user.click(screen.getByRole("button", { name: getMessage("assistant.quickActions") }));
-        await user.click(screen.getByRole("button", { name: getMessage("assistant.showAllSkills") }));
-        await user.click(screen.getByRole("option", { name: getMessage("assistant.skill.translation.label") }));
-        await waitFor(() => expect(panel.container.querySelector("[data-assistant-skill-chip]")?.textContent).toContain("Translate text"));
-    });
-
-    it("sends a Quick action immediately when Ctrl is held", async () => {
-        const onRequest = vi.fn().mockResolvedValue(undefined);
-        renderLocalized(<EditorialAssistantPanel
-            state="idle"
-            message=""
-            onRequest={onRequest}
-            onCancel={vi.fn()}
-            collapsed={false}
-            setCollapsed={vi.fn()}
-            assistantMessages={[]} />);
-        fireEvent.click(screen.getByRole("button", { name: getMessage("assistant.quickActions") }));
-        fireEvent.click(screen.getByRole("option", { name: getMessage("assistant.skill.talkingPoints.label") }), { ctrlKey: true });
-        await waitFor(() => expect(onRequest).toHaveBeenCalledWith("", "talking_points", undefined, 0));
-    });
-
-    it("restores an unsent message only for its Article and clears it after sending", async () => {
-        const user = userEvent.setup();
-        const onRequest = vi.fn().mockResolvedValue(undefined);
-        const panel = (articleId: string) => (
-            <EditorialAssistantPanel
-                articleId={articleId}
-                state="idle"
-                message=""
-                onRequest={onRequest}
-                onCancel={vi.fn()}
-                collapsed={false}
-                setCollapsed={vi.fn()}
-                assistantMessages={[]} />
+        it(
+            "inserts the translation chip without configured target languages",
+            async () => {
+                const user = userEvent.setup();
+                const panel = renderLocalized(
+                    <EditorialAssistantPanel
+                        state="idle"
+                        message=""
+                        onRequest={vi.fn()}
+                        onCancel={vi.fn()}
+                        collapsed={false}
+                        setCollapsed={vi.fn()}
+                        assistantMessages={[]} />
+                );
+                await user.click(screen.getByRole("button", { name: getMessage("assistant.quickActions") }));
+                await user.click(screen.getByRole("button", { name: getMessage("assistant.showAllSkills") }));
+                await user.click(screen.getByRole("option", { name: getMessage("assistant.skill.translation.label") }));
+                await waitFor(() => expect(panel.container.querySelector("[data-assistant-skill-chip]")?.textContent).toContain("Translate text"));
+            }
         );
-        const first = renderLocalized(panel("one"));
-        await user.click(screen.getByRole("button", { name: getMessage("assistant.quickActions") }));
-        await user.click(screen.getByRole("option", { name: getMessage("assistant.skill.talkingPoints.label") }));
-        await waitFor(() => expect(localStorage.getItem("skladno-assistant-composer:one")).toContain("talking_points"));
-        first.unmount();
 
-        const second = renderLocalized(panel("two"));
-        expect(screen.getByRole("combobox", { name: getMessage("assistant.guidance") }).textContent).toBe("");
-        second.unmount();
+        it(
+            "sends a Quick action immediately when Ctrl is held",
+            async () => {
+                const onRequest = vi.fn().mockResolvedValue(undefined);
+                renderLocalized(
+                    <EditorialAssistantPanel
+                        state="idle"
+                        message=""
+                        onRequest={onRequest}
+                        onCancel={vi.fn()}
+                        collapsed={false}
+                        setCollapsed={vi.fn()}
+                        assistantMessages={[]} />
+                );
+                fireEvent.click(screen.getByRole("button", { name: getMessage("assistant.quickActions") }));
+                fireEvent.click(screen.getByRole("option", { name: getMessage("assistant.skill.talkingPoints.label") }), { ctrlKey: true });
+                await waitFor(() => expect(onRequest).toHaveBeenCalledWith("", "talking_points", undefined, 0));
+            }
+        );
 
-        renderLocalized(panel("one"));
-        const restored = screen.getByRole("combobox", { name: getMessage("assistant.guidance") });
-        await waitFor(() => expect(restored.textContent).toContain("Develop key points"));
-        expect(onRequest).not.toHaveBeenCalled();
-        await user.click(screen.getByRole("button", { name: getMessage("assistant.send") }));
-        await waitFor(() => expect(localStorage.getItem("skladno-assistant-composer:one")).toBeNull());
-    });
+        it(
+            "restores an unsent message only for its Article and clears it after sending",
+            async () => {
+                const user = userEvent.setup();
+                const onRequest = vi.fn().mockResolvedValue(undefined);
+                const panel = (articleId: string) => (
+                    <EditorialAssistantPanel
+                        articleId={articleId}
+                        state="idle"
+                        message=""
+                        onRequest={onRequest}
+                        onCancel={vi.fn()}
+                        collapsed={false}
+                        setCollapsed={vi.fn()}
+                        assistantMessages={[]} />
+                );
+                const first = renderLocalized(panel("one"));
+                await user.click(screen.getByRole("button", { name: getMessage("assistant.quickActions") }));
+                await user.click(screen.getByRole("option", { name: getMessage("assistant.skill.talkingPoints.label") }));
+                await waitFor(() => expect(localStorage.getItem("skladno-assistant-composer:one")).toContain("talking_points"));
+                first.unmount();
 
-    it("restores saved Author text without sending it", async () => {
-        const onRequest = vi.fn().mockResolvedValue(undefined);
-        localStorage.setItem("skladno-assistant-composer:one", JSON.stringify({ guidance: "Unsent direction", skillOffset: 0 }));
-        renderLocalized(<EditorialAssistantPanel
-            articleId="one"
-            state="idle"
-            message=""
-            onRequest={onRequest}
-            onCancel={vi.fn()}
-            collapsed={false}
-            setCollapsed={vi.fn()}
-            assistantMessages={[]} />);
+                const second = renderLocalized(panel("two"));
+                expect(screen.getByRole("combobox", { name: getMessage("assistant.guidance") }).textContent).toBe("");
+                second.unmount();
 
-        await waitFor(() => expect(screen.getByRole("combobox", { name: getMessage("assistant.guidance") }).textContent).toBe("Unsent direction"));
-        expect(onRequest).not.toHaveBeenCalled();
-    });
+                renderLocalized(panel("one"));
+                const restored = screen.getByRole("combobox", { name: getMessage("assistant.guidance") });
+                await waitFor(() => expect(restored.textContent).toContain("Develop key points"));
+                expect(onRequest).not.toHaveBeenCalled();
+                await user.click(screen.getByRole("button", { name: getMessage("assistant.send") }));
+                await waitFor(() => expect(localStorage.getItem("skladno-assistant-composer:one")).toBeNull());
+            }
+        );
 
-    it("inserts a Quick action before sending an editorial request", async () => {
-        const user = userEvent.setup();
-        const onRequest = vi.fn().mockResolvedValue(undefined);
-        const updateArticle = vi.fn().mockResolvedValue(undefined);
-        const panel = renderLocalized(<EditorialAssistantPanel
-            state="idle"
-            message=""
-            onRequest={onRequest}
-            onCancel={vi.fn()}
-            collapsed={false}
-            setCollapsed={vi.fn()}
-            translationLanguages={["Portuguese"]}
-            assistantMessages={[{ id: "greeting", articleId: "one", role: "assistant", kind: "greeting", status: "completed", template: "greeting", createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" }]}
-            article={createArticleFixture("one", "First Article")}
-            updateArticle={updateArticle} />);
-        const panelScope = within(panel.container);
+        it(
+            "restores saved Author text without sending it",
+            async () => {
+                const onRequest = vi.fn().mockResolvedValue(undefined);
+                localStorage.setItem("skladno-assistant-composer:one", JSON.stringify({ guidance: "Unsent direction", skillOffset: 0 }));
+                renderLocalized(
+                    <EditorialAssistantPanel
+                        articleId="one"
+                        state="idle"
+                        message=""
+                        onRequest={onRequest}
+                        onCancel={vi.fn()}
+                        collapsed={false}
+                        setCollapsed={vi.fn()}
+                        assistantMessages={[]} />
+                );
 
-        const hereHelpShapePattern = /here to help shape this Article/;
-        expect(panelScope.getByText(hereHelpShapePattern)).toBeTruthy();
-        expect(panelScope.queryByRole("button", { name: "Develop key points" })).toBeNull();
+                await waitFor(() => expect(screen.getByRole("combobox", { name: getMessage("assistant.guidance") }).textContent).toBe("Unsent direction"));
+                expect(onRequest).not.toHaveBeenCalled();
+            }
+        );
 
-        const quickActions = panelScope.getByRole("button", { name: getMessage("assistant.quickActions") });
-        expect(quickActions.getAttribute("aria-haspopup")).toBe("listbox");
-        expect(quickActions.querySelector("svg")?.classList.contains("transition-transform")).toBe(true);
-        await user.click(quickActions);
+        it(
+            "inserts a Quick action before sending an editorial request",
+            async () => {
+                const user = userEvent.setup();
+                const onRequest = vi.fn().mockResolvedValue(undefined);
+                const updateArticle = vi.fn().mockResolvedValue(undefined);
+                const panel = renderLocalized(
+                    <EditorialAssistantPanel
+                        state="idle"
+                        message=""
+                        onRequest={onRequest}
+                        onCancel={vi.fn()}
+                        collapsed={false}
+                        setCollapsed={vi.fn()}
+                        translationLanguages={["Portuguese"]}
+                        assistantMessages={[{ id: "greeting", articleId: "one", role: "assistant", kind: "greeting", status: "completed", template: "greeting", createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" }]}
+                        article={createArticleFixture("one", "First Article")}
+                        updateArticle={updateArticle} />
+                );
+                const panelScope = within(panel.container);
 
-        await user.click(panelScope.getByRole("button", { name: getMessage("assistant.showAllSkills") }));
-        expect(panelScope.getByRole("option", { name: "Develop key points" })).toBeTruthy();
-        expect(panelScope.getByRole("option", { name: "Turn ideas into a draft" })).toBeTruthy();
-        expect(panelScope.getByRole("option", { name: "Improve flow and clarity" })).toBeTruthy();
-        expect(panelScope.getByRole("option", { name: "Shorten text" })).toBeTruthy();
-        expect(panelScope.getByRole("option", { name: "Check facts" })).toBeTruthy();
-        expect(panelScope.getByRole("option", { name: "Check technical terms" })).toBeTruthy();
-        expect(panelScope.getByRole("option", { name: "Review writing style" })).toBeTruthy();
-        expect(panelScope.getByRole("option", { name: "Translate text" })).toBeTruthy();
-        expect(panelScope.getByRole("option", { name: "Skill Creator" })).toBeTruthy();
-        expect(panelScope.getByRole("listbox", { name: getMessage("assistant.quickActions") }).getAttribute("aria-describedby")).toBe("assistant-skill-picker-hint");
-        expect(panelScope.getByText(getMessage("assistant.customSkillsHint"))).toBeTruthy();
+                const hereHelpShapePattern = /here to help shape this Article/;
+                expect(panelScope.getByText(hereHelpShapePattern)).toBeTruthy();
+                expect(panelScope.queryByRole("button", { name: "Develop key points" })).toBeNull();
 
-        await user.click(panelScope.getByRole("option", { name: getMessage("assistant.skill.translation.label") }));
-        expect(onRequest).not.toHaveBeenCalled();
-        await user.click(panelScope.getByRole("button", { name: getMessage("assistant.send") }));
-        expect(onRequest).toHaveBeenCalledWith("", "translation", ["Portuguese"], 0);
-    });
+                const quickActions = panelScope.getByRole("button", { name: getMessage("assistant.quickActions") });
+                expect(quickActions.getAttribute("aria-haspopup")).toBe("listbox");
+                expect(quickActions.querySelector("svg")?.classList.contains("transition-transform")).toBe(true);
+                await user.click(quickActions);
 
-    it("selects a Quick action", async () => {
-        const user = userEvent.setup();
-        const onRequest = vi.fn().mockResolvedValue(undefined);
-        const panel = renderLocalized(<EditorialAssistantPanel
-            state="idle"
-            message=""
-            onRequest={onRequest}
-            onCancel={vi.fn()}
-            collapsed={false}
-            setCollapsed={vi.fn()}
-            language="Portuguese"
-            assistantMessages={[]}
-            article={createArticleFixture("one", "First Article")}
-            updateArticle={vi.fn()} />);
-        const panelScope = within(panel.container);
-        await user.click(panelScope.getByRole("button", { name: getMessage("assistant.quickActions") }));
-        await user.click(panelScope.getByRole("option", { name: getMessage("assistant.skill.narrativeDraft.label") }));
-        await waitFor(() => expect(panel.container.querySelector("[data-assistant-skill-chip]")?.textContent).toContain("Turn ideas into a draft"));
-        const composer = panelScope.getByRole("combobox", { name: getMessage("assistant.guidance") });
-        expect(composer.textContent).toBe("Turn ideas into a draft ");
-        await user.click(panelScope.getByRole("button", { name: getMessage("assistant.send") }));
-        expect(onRequest).toHaveBeenCalledWith("", "narrative_draft", undefined, 0);
-    });
+                await user.click(panelScope.getByRole("button", { name: getMessage("assistant.showAllSkills") }));
+                expect(panelScope.getByRole("option", { name: "Develop key points" })).toBeTruthy();
+                expect(panelScope.getByRole("option", { name: "Turn ideas into a draft" })).toBeTruthy();
+                expect(panelScope.getByRole("option", { name: "Improve flow and clarity" })).toBeTruthy();
+                expect(panelScope.getByRole("option", { name: "Shorten text" })).toBeTruthy();
+                expect(panelScope.getByRole("option", { name: "Check facts" })).toBeTruthy();
+                expect(panelScope.getByRole("option", { name: "Check technical terms" })).toBeTruthy();
+                expect(panelScope.getByRole("option", { name: "Review writing style" })).toBeTruthy();
+                expect(panelScope.getByRole("option", { name: "Translate text" })).toBeTruthy();
+                expect(panelScope.getByRole("option", { name: "Skill Creator" })).toBeTruthy();
+                expect(panelScope.getByRole("listbox", { name: getMessage("assistant.quickActions") }).getAttribute("aria-describedby")).toBe("assistant-skill-picker-hint");
+                expect(panelScope.getByText(getMessage("assistant.customSkillsHint"))).toBeTruthy();
 
-    it("shows built-in Skills by default", async () => {
-        const user = userEvent.setup();
-        const panel = renderLocalized(<EditorialAssistantPanel
-            state="idle"
-            message=""
-            onRequest={vi.fn().mockResolvedValue(undefined)}
-            onCancel={vi.fn()}
-            collapsed={false}
-            setCollapsed={vi.fn()}
-            assistantMessages={[]}
-            authorSkills={[{ reference: { source: "author", id: "house-style", version: "1" }, name: "House style", description: "Apply the Author's preferred house style." }]} />);
-        const panelScope = within(panel.container);
+                await user.click(panelScope.getByRole("option", { name: getMessage("assistant.skill.translation.label") }));
+                expect(onRequest).not.toHaveBeenCalled();
+                await user.click(panelScope.getByRole("button", { name: getMessage("assistant.send") }));
+                expect(onRequest).toHaveBeenCalledWith("", "translation", ["Portuguese"], 0);
+            }
+        );
 
-        await user.click(panelScope.getByRole("button", { name: getMessage("assistant.quickActions") }));
-        const builtIn = panelScope.getByRole("option", { name: "Develop key points" });
-        expect(builtIn.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
-        expect(panelScope.queryByRole("option", { name: "House style" })).toBeNull();
-    });
+        it(
+            "selects a Quick action",
+            async () => {
+                const user = userEvent.setup();
+                const onRequest = vi.fn().mockResolvedValue(undefined);
+                const panel = renderLocalized(
+                    <EditorialAssistantPanel
+                        state="idle"
+                        message=""
+                        onRequest={onRequest}
+                        onCancel={vi.fn()}
+                        collapsed={false}
+                        setCollapsed={vi.fn()}
+                        language="Portuguese"
+                        assistantMessages={[]}
+                        article={createArticleFixture("one", "First Article")}
+                        updateArticle={vi.fn()} />
+                );
+                const panelScope = within(panel.container);
+                await user.click(panelScope.getByRole("button", { name: getMessage("assistant.quickActions") }));
+                await user.click(panelScope.getByRole("option", { name: getMessage("assistant.skill.narrativeDraft.label") }));
+                await waitFor(() => expect(panel.container.querySelector("[data-assistant-skill-chip]")?.textContent).toContain("Turn ideas into a draft"));
+                const composer = panelScope.getByRole("combobox", { name: getMessage("assistant.guidance") });
+                expect(composer.textContent).toBe("Turn ideas into a draft ");
+                await user.click(panelScope.getByRole("button", { name: getMessage("assistant.send") }));
+                expect(onRequest).toHaveBeenCalledWith("", "narrative_draft", undefined, 0);
+            }
+        );
 
-    it("distinguishes built-in and Author Skills in the picker", () => {
-        const picker = renderLocalized(<AssistantQuickActions context={{ state: "idle", composer: createRef<HTMLDivElement>() }} picker={{
-            quickActionsOpen: true,
-            availableSkills: [{ id: "skill_creator", name: "Skill Creator", source: "built-in" }, { id: "house-style", name: "House style", source: "author" }],
-            activeSkillIndex: 0,
-            showAllSkills: true,
-            setShowAllSkills: vi.fn(),
-            searchingSkills: false,
-            hasMoreSkills: false,
-            setQuickActionsOpen: vi.fn(),
-            setActiveSkillIndex: vi.fn(),
-            selectSkill: vi.fn(),
-            focusQuickAction: vi.fn(),
-        }} />);
-        const options = within(picker.container);
-        const builtIn = options.getByRole("option", { name: "Skill Creator" });
-        const authorSkill = options.getByRole("option", { name: "House style" });
+        it(
+            "shows built-in Skills by default",
+            async () => {
+                const user = userEvent.setup();
+                const panel = renderLocalized(
+                    <EditorialAssistantPanel
+                        state="idle"
+                        message=""
+                        onRequest={vi.fn().mockResolvedValue(undefined)}
+                        onCancel={vi.fn()}
+                        collapsed={false}
+                        setCollapsed={vi.fn()}
+                        assistantMessages={[]}
+                        authorSkills={[{ reference: { source: "author", id: "house-style", version: "1" }, name: "House style", description: "Apply the Author's preferred house style." }]} />
+                );
+                const panelScope = within(panel.container);
 
-        expect(authorSkill.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
-        expect(authorSkill.querySelector("svg path")?.getAttribute("d")).not.toBe(builtIn.querySelector("svg path")?.getAttribute("d"));
-    });
+                await user.click(panelScope.getByRole("button", { name: getMessage("assistant.quickActions") }));
+                const builtIn = panelScope.getByRole("option", { name: "Develop key points" });
+                expect(builtIn.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+                expect(panelScope.queryByRole("option", { name: "House style" })).toBeNull();
+            }
+        );
 
-    it("focuses the composer when clicking empty space beside its actions", async () => {
-        const user = userEvent.setup();
-        const panel = renderLocalized(<EditorialAssistantPanel
-            state="idle"
-            message=""
-            onRequest={vi.fn().mockResolvedValue(undefined)}
-            onCancel={vi.fn()}
-            collapsed={false}
-            setCollapsed={vi.fn()}
-            assistantMessages={[]} />);
-        const composer = within(panel.container).getByRole("combobox", { name: getMessage("assistant.guidance") });
-        const actionRow = panel.container.querySelector("[data-assistant-composer-actions]");
+        it(
+            "distinguishes built-in and Author Skills in the picker",
+            () => {
+                const picker = renderLocalized(
+                    <AssistantQuickActions context={{ state: "idle", composer: createRef<HTMLDivElement>() }} picker={{
+                        quickActionsOpen: true,
+                        availableSkills: [{ id: "skill_creator", name: "Skill Creator", source: "built-in" }, { id: "house-style", name: "House style", source: "author" }],
+                        activeSkillIndex: 0,
+                        showAllSkills: true,
+                        setShowAllSkills: vi.fn(),
+                        searchingSkills: false,
+                        hasMoreSkills: false,
+                        setQuickActionsOpen: vi.fn(),
+                        setActiveSkillIndex: vi.fn(),
+                        selectSkill: vi.fn(),
+                        focusQuickAction: vi.fn(),
+                    }} />
+                );
+                const options = within(picker.container);
+                const builtIn = options.getByRole("option", { name: "Skill Creator" });
+                const authorSkill = options.getByRole("option", { name: "House style" });
 
-        expect(actionRow).toBeTruthy();
-        await user.click(actionRow!);
-        expect(document.activeElement).toBe(composer);
+                expect(authorSkill.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+                expect(authorSkill.querySelector("svg path")?.getAttribute("d")).not.toBe(builtIn.querySelector("svg path")?.getAttribute("d"));
+            }
+        );
 
-        const quickActions = within(panel.container).getByRole("button", { name: getMessage("assistant.quickActions") });
-        await user.click(quickActions);
-        expect(document.activeElement).toBe(quickActions);
-        expect(within(panel.container).getByRole("listbox", { name: getMessage("assistant.quickActions") })).toBeTruthy();
-    });
+        it(
+            "focuses the composer when clicking empty space beside its actions",
+            async () => {
+                const user = userEvent.setup();
+                const panel = renderLocalized(
+                    <EditorialAssistantPanel
+                        state="idle"
+                        message=""
+                        onRequest={vi.fn().mockResolvedValue(undefined)}
+                        onCancel={vi.fn()}
+                        collapsed={false}
+                        setCollapsed={vi.fn()}
+                        assistantMessages={[]} />
+                );
+                const composer = within(panel.container).getByRole("combobox", { name: getMessage("assistant.guidance") });
+                const actionRow = panel.container.querySelector("[data-assistant-composer-actions]");
 
-    it("undoes composer edits with Ctrl+Z", async () => {
-        const user = userEvent.setup();
-        const execute = vi.fn();
-        window.skladnoShell = { execute };
-        Object.defineProperty(window, "innerWidth", { configurable: true, value: 1440, writable: true });
-        render(<App client={createFakeClient()} />);
-        const composer = await screen.findByRole("combobox", { name: getMessage("assistant.guidance") });
-        await user.type(composer, "Draft guidance");
-        await user.keyboard("{Control>}z{/Control}");
-        await waitFor(() => expect(composer.textContent).toBe(""));
-        expect(execute).not.toHaveBeenCalledWith("undo");
-    });
+                expect(actionRow).toBeTruthy();
+                await user.click(actionRow!);
+                expect(document.activeElement).toBe(composer);
 
-    it("keeps native copy and paste shortcuts in the composer", async () => {
-        const execute = vi.fn();
-        window.skladnoShell = { execute };
-        Object.defineProperty(window, "innerWidth", { configurable: true, value: 1440, writable: true });
-        render(<App client={createFakeClient()} />);
-        const composer = await screen.findByRole("combobox", { name: getMessage("assistant.guidance") });
-        composer.dispatchEvent(new KeyboardEvent("keydown", { key: "c", ctrlKey: true, bubbles: true, cancelable: true }));
-        composer.dispatchEvent(new KeyboardEvent("keydown", { key: "v", ctrlKey: true, bubbles: true, cancelable: true }));
-        expect(execute).toHaveBeenCalledWith("copy");
-        expect(execute).toHaveBeenCalledWith("paste");
-    });
+                const quickActions = within(panel.container).getByRole("button", { name: getMessage("assistant.quickActions") });
+                await user.click(quickActions);
+                expect(document.activeElement).toBe(quickActions);
+                expect(within(panel.container).getByRole("listbox", { name: getMessage("assistant.quickActions") })).toBeTruthy();
+            }
+        );
 
-    it("does not move focus to the composer when an Assistant request finishes", async () => {
-        const user = userEvent.setup();
-        let finishRequest: (() => void) | undefined;
-        const onRequest = vi.fn(() => new Promise<void>((resolve) => {
-            finishRequest = resolve;
-        }));
-        const panel = renderLocalized(<EditorialAssistantPanel
-            state="idle"
-            message=""
-            onRequest={onRequest}
-            onCancel={vi.fn()}
-            collapsed={false}
-            setCollapsed={vi.fn()}
-            assistantMessages={[]} />);
-        const composer = within(panel.container).getByRole("combobox", { name: getMessage("assistant.guidance") });
-        const articleControl = document.createElement("button");
-        panel.container.append(articleControl);
-        await user.type(composer, "Review this");
-        await user.click(within(panel.container).getByRole("button", { name: getMessage("assistant.send") }));
-        articleControl.focus();
-        finishRequest?.();
-        await waitFor(() => expect(composer.textContent).toBe(""));
-        expect(document.activeElement).toBe(articleControl);
-    });
+        it(
+            "undoes composer edits with Ctrl+Z",
+            async () => {
+                const user = userEvent.setup();
+                const execute = vi.fn();
+                window.skladnoShell = { execute };
+                Object.defineProperty(window, "innerWidth", { configurable: true, value: 1440, writable: true });
+                render(<App client={createFakeClient()} />);
+                const composer = await screen.findByRole("combobox", { name: getMessage("assistant.guidance") });
+                await user.type(composer, "Draft guidance");
+                await user.keyboard("{Control>}z{/Control}");
+                await waitFor(() => expect(composer.textContent).toBe(""));
+                expect(execute).not.toHaveBeenCalledWith("undo");
+            }
+        );
 
-    it("clears the composer while an Assistant response streams", async () => {
-        const user = userEvent.setup();
-        const onRequest = vi.fn(() => new Promise<void>(() => undefined));
-        const panel = renderLocalized(<EditorialAssistantPanel
-            state="idle"
-            message=""
-            onRequest={onRequest}
-            onCancel={vi.fn()}
-            collapsed={false}
-            setCollapsed={vi.fn()}
-            assistantMessages={[]} />);
-        const panelScope = within(panel.container);
-        await user.click(panelScope.getByRole("button", { name: getMessage("assistant.quickActions") }));
-        await user.click(panelScope.getByRole("option", { name: getMessage("assistant.skill.talkingPoints.label") }));
-        await user.click(panelScope.getByRole("button", { name: getMessage("assistant.send") }));
-        await waitFor(() => expect(panel.container.querySelector("[data-assistant-skill-chip]")).toBeNull());
-    });
+        it(
+            "keeps native copy and paste shortcuts in the composer",
+            async () => {
+                const execute = vi.fn();
+                window.skladnoShell = { execute };
+                Object.defineProperty(window, "innerWidth", { configurable: true, value: 1440, writable: true });
+                render(<App client={createFakeClient()} />);
+                const composer = await screen.findByRole("combobox", { name: getMessage("assistant.guidance") });
+                composer.dispatchEvent(new KeyboardEvent("keydown", { key: "c", ctrlKey: true, bubbles: true, cancelable: true }));
+                composer.dispatchEvent(new KeyboardEvent("keydown", { key: "v", ctrlKey: true, bubbles: true, cancelable: true }));
+                expect(execute).toHaveBeenCalledWith("copy");
+                expect(execute).toHaveBeenCalledWith("paste");
+            }
+        );
 
-    it("sends the assistant request with Ctrl+Enter when configured", async () => {
-        const user = userEvent.setup();
-        const onRequest = vi.fn(() => new Promise<void>(() => undefined));
-        const panel = renderLocalized(<EditorialAssistantPanel
-            state="idle"
-            message=""
-            onRequest={onRequest}
-            onCancel={vi.fn()}
-            collapsed={false}
-            setCollapsed={vi.fn()}
-            generalSettings={{ ...defaultGeneralSettings, assistantSendMode: "ctrl-enter" }}
-            assistantMessages={[]} />);
-        const composer = within(panel.container).getByRole("combobox", { name: getMessage("assistant.guidance") });
-        await user.click(within(panel.container).getByRole("button", { name: getMessage("assistant.quickActions") }));
-        await user.click(within(panel.container).getByRole("option", { name: getMessage("assistant.skill.talkingPoints.label") }));
-        fireEvent.keyDown(composer, { key: "Enter" });
-        expect(onRequest).not.toHaveBeenCalled();
-        fireEvent.keyDown(composer, { key: "Enter", ctrlKey: true });
-        await waitFor(() => expect(onRequest).toHaveBeenCalledWith("", "talking_points", undefined, 0));
-        await waitFor(() => expect(panel.container.querySelector("[data-assistant-skill-chip]")).toBeNull());
-    });
+        it(
+            "does not move focus to the composer when an Assistant request finishes",
+            async () => {
+                const user = userEvent.setup();
+                let finishRequest: (() => void) | undefined;
+                const onRequest = vi.fn(
+                    () => new Promise<void>(
+                        (resolve) => {
+                            finishRequest = resolve;
+                        }
+                    )
+                );
+                const panel = renderLocalized(
+                    <EditorialAssistantPanel
+                        state="idle"
+                        message=""
+                        onRequest={onRequest}
+                        onCancel={vi.fn()}
+                        collapsed={false}
+                        setCollapsed={vi.fn()}
+                        assistantMessages={[]} />
+                );
+                const composer = within(panel.container).getByRole("combobox", { name: getMessage("assistant.guidance") });
+                const articleControl = document.createElement("button");
+                panel.container.append(articleControl);
+                await user.type(composer, "Review this");
+                await user.click(within(panel.container).getByRole("button", { name: getMessage("assistant.send") }));
+                articleControl.focus();
+                finishRequest?.();
+                await waitFor(() => expect(composer.textContent).toBe(""));
+                expect(document.activeElement).toBe(articleControl);
+            }
+        );
 
-    it("sends a selected skill without guidance as an Article request", async () => {
-        const user = userEvent.setup();
-        const onRequest = vi.fn().mockResolvedValue(undefined);
-        const panel = renderLocalized(<EditorialAssistantPanel
-            state="idle"
-            message=""
-            onRequest={onRequest}
-            onCancel={vi.fn()}
-            collapsed={false}
-            setCollapsed={vi.fn()}
-            language="Portuguese"
-            assistantMessages={[]} />);
-        const panelScope = within(panel.container);
-        await user.click(panelScope.getByRole("button", { name: getMessage("assistant.quickActions") }));
-        await user.click(panelScope.getByRole("option", { name: getMessage("assistant.skill.flowAndClarity.label") }));
-        expect(panelScope.getByRole("button", { name: getMessage("assistant.send") }).hasAttribute("disabled")).toBe(false);
-        await user.click(panelScope.getByRole("button", { name: getMessage("assistant.send") }));
-        expect(onRequest).toHaveBeenCalledWith("", "flow_and_clarity", undefined, 0);
-    });
+        it(
+            "clears the composer while an Assistant response streams",
+            async () => {
+                const user = userEvent.setup();
+                const onRequest = vi.fn(() => new Promise<void>(() => undefined));
+                const panel = renderLocalized(
+                    <EditorialAssistantPanel
+                        state="idle"
+                        message=""
+                        onRequest={onRequest}
+                        onCancel={vi.fn()}
+                        collapsed={false}
+                        setCollapsed={vi.fn()}
+                        assistantMessages={[]} />
+                );
+                const panelScope = within(panel.container);
+                await user.click(panelScope.getByRole("button", { name: getMessage("assistant.quickActions") }));
+                await user.click(panelScope.getByRole("option", { name: getMessage("assistant.skill.talkingPoints.label") }));
+                await user.click(panelScope.getByRole("button", { name: getMessage("assistant.send") }));
+                await waitFor(() => expect(panel.container.querySelector("[data-assistant-skill-chip]")).toBeNull());
+            }
+        );
 
-    it("creates a translation proposal for every configured default language", async () => {
-        const user = userEvent.setup();
-        const onRequest = vi.fn().mockResolvedValue(undefined);
-        const panel = renderLocalized(<EditorialAssistantPanel
-            state="idle"
-            message=""
-            onRequest={onRequest}
-            onCancel={vi.fn()}
-            collapsed={false}
-            setCollapsed={vi.fn()}
-            language="Portuguese"
-            translationLanguages={["Spanish", "German"]}
-            assistantMessages={[]} />);
-        const panelScope = within(panel.container);
-        await user.click(panelScope.getByRole("button", { name: getMessage("assistant.quickActions") }));
-        await user.click(panelScope.getByRole("button", { name: getMessage("assistant.showAllSkills") }));
-        await user.click(panelScope.getByRole("option", { name: getMessage("assistant.skill.translation.label") }));
-        await user.click(panelScope.getByRole("button", { name: getMessage("assistant.send") }));
-        expect(onRequest).toHaveBeenCalledWith("", "translation", ["Spanish", "German"], 0);
-    });
-});
+        it(
+            "sends the assistant request with Ctrl+Enter when configured",
+            async () => {
+                const user = userEvent.setup();
+                const onRequest = vi.fn(() => new Promise<void>(() => undefined));
+                const panel = renderLocalized(
+                    <EditorialAssistantPanel
+                        state="idle"
+                        message=""
+                        onRequest={onRequest}
+                        onCancel={vi.fn()}
+                        collapsed={false}
+                        setCollapsed={vi.fn()}
+                        generalSettings={{ ...defaultGeneralSettings, assistantSendMode: "ctrl-enter" }}
+                        assistantMessages={[]} />
+                );
+                const composer = within(panel.container).getByRole("combobox", { name: getMessage("assistant.guidance") });
+                await user.click(within(panel.container).getByRole("button", { name: getMessage("assistant.quickActions") }));
+                await user.click(within(panel.container).getByRole("option", { name: getMessage("assistant.skill.talkingPoints.label") }));
+                fireEvent.keyDown(composer, { key: "Enter" });
+                expect(onRequest).not.toHaveBeenCalled();
+                fireEvent.keyDown(composer, { key: "Enter", ctrlKey: true });
+                await waitFor(() => expect(onRequest).toHaveBeenCalledWith("", "talking_points", undefined, 0));
+                await waitFor(() => expect(panel.container.querySelector("[data-assistant-skill-chip]")).toBeNull());
+            }
+        );
+
+        it(
+            "sends a selected skill without guidance as an Article request",
+            async () => {
+                const user = userEvent.setup();
+                const onRequest = vi.fn().mockResolvedValue(undefined);
+                const panel = renderLocalized(
+                    <EditorialAssistantPanel
+                        state="idle"
+                        message=""
+                        onRequest={onRequest}
+                        onCancel={vi.fn()}
+                        collapsed={false}
+                        setCollapsed={vi.fn()}
+                        language="Portuguese"
+                        assistantMessages={[]} />
+                );
+                const panelScope = within(panel.container);
+                await user.click(panelScope.getByRole("button", { name: getMessage("assistant.quickActions") }));
+                await user.click(panelScope.getByRole("option", { name: getMessage("assistant.skill.flowAndClarity.label") }));
+                expect(panelScope.getByRole("button", { name: getMessage("assistant.send") }).hasAttribute("disabled")).toBe(false);
+                await user.click(panelScope.getByRole("button", { name: getMessage("assistant.send") }));
+                expect(onRequest).toHaveBeenCalledWith("", "flow_and_clarity", undefined, 0);
+            }
+        );
+
+        it(
+            "creates a translation proposal for every configured default language",
+            async () => {
+                const user = userEvent.setup();
+                const onRequest = vi.fn().mockResolvedValue(undefined);
+                const panel = renderLocalized(
+                    <EditorialAssistantPanel
+                        state="idle"
+                        message=""
+                        onRequest={onRequest}
+                        onCancel={vi.fn()}
+                        collapsed={false}
+                        setCollapsed={vi.fn()}
+                        language="Portuguese"
+                        translationLanguages={["Spanish", "German"]}
+                        assistantMessages={[]} />
+                );
+                const panelScope = within(panel.container);
+                await user.click(panelScope.getByRole("button", { name: getMessage("assistant.quickActions") }));
+                await user.click(panelScope.getByRole("button", { name: getMessage("assistant.showAllSkills") }));
+                await user.click(panelScope.getByRole("option", { name: getMessage("assistant.skill.translation.label") }));
+                await user.click(panelScope.getByRole("button", { name: getMessage("assistant.send") }));
+                expect(onRequest).toHaveBeenCalledWith("", "translation", ["Spanish", "German"], 0);
+            }
+        );
+    }
+);

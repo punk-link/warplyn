@@ -66,13 +66,18 @@ function assertMissingPackagedGuidanceIsDetected(sourceRoot, resourcesPath, appP
 
     const incompleteRoot = getAssistantInstructionRoot({ packaged: true, appPath, resourcesPath: incompleteResourcesPath });
     const incompleteSource = withInstructionRoot(incompleteRoot, () => new AssistantInstructionSource());
-    assert.ok(incompleteSource.validate().includes("editorial.translation-policy: missing_asset"),
-        "Packaged instruction validation must identify missing translation guidance.");
-    assert.throws(() => incompleteSource.render("editorial.translation-policy", {}), {
-        name: "AssistantInstructionError",
-        code: "missing_asset",
-        message: "assistant_instruction_unavailable",
-    });
+    assert.ok(
+        incompleteSource.validate().includes("editorial.translation-policy: missing_asset"),
+        "Packaged instruction validation must identify missing translation guidance."
+    );
+    assert.throws(
+        () => incompleteSource.render("editorial.translation-policy", {}),
+        {
+            name: "AssistantInstructionError",
+            code: "missing_asset",
+            message: "assistant_instruction_unavailable",
+        }
+    );
 }
 
 
@@ -131,12 +136,18 @@ function renderSyntheticFixture(name) {
 
     const source = new AssistantInstructionSource(resolve("packages/server/src/application/assistant/instructions"));
     const fixture = getSyntheticFixture(name, source);
-    console.log(JSON.stringify({
-        fixture: name,
-        compositionVersionHash: fixture.versionHash,
-        instructionVersionHashes: source.getVersionHashes(),
-        rendered: fixture.rendered,
-    }, null, 2));
+    console.log(
+        JSON.stringify(
+            {
+                fixture: name,
+                compositionVersionHash: fixture.versionHash,
+                instructionVersionHashes: source.getVersionHashes(),
+                rendered: fixture.rendered,
+            },
+            null,
+            2
+        )
+    );
 }
 
 
@@ -178,39 +189,49 @@ function renderRoutingFixture(scope, source) {
         scope,
     };
     const rendered = createAssistantInstructions(request, source);
-    const composition = source.renderComposition({
-        name: "routing",
-        interfaceLocale: request.interfaceLocale,
-        availableSkills: "synthetic-skill: Synthetic Skill. Uses synthetic fixture content only.",
-        resolvedSkillInstructions: request.instructions,
-        scope,
-    });
+    const composition = source.renderComposition(
+        {
+            name: "routing",
+            interfaceLocale: request.interfaceLocale,
+            availableSkills: "synthetic-skill: Synthetic Skill. Uses synthetic fixture content only.",
+            resolvedSkillInstructions: request.instructions,
+            scope,
+        }
+    );
 
     return { versionHash: composition.versionHash, rendered };
 }
 
 
 function renderChatFixture(scope, source) {
-    const system = createAssistantInstructions({
-        interfaceLocale: "en",
-        skills: [],
-        instructions: [],
-        scope,
-    }, source);
-    const systemComposition = source.renderComposition({
-        name: "routing",
-        interfaceLocale: "en",
-        availableSkills: "",
-        resolvedSkillInstructions: [],
-        scope,
-    });
+    const system = createAssistantInstructions(
+        {
+            interfaceLocale: "en",
+            skills: [],
+            instructions: [],
+            scope,
+        },
+        source
+    );
+    const systemComposition = source.renderComposition(
+        {
+            name: "routing",
+            interfaceLocale: "en",
+            availableSkills: "",
+            resolvedSkillInstructions: [],
+            scope,
+        }
+    );
     const context = source.renderComposition({ name: "chatContext", kind: "selection" });
-    const messages = createAssistantConversationPrompt({
-        message: "Explain this synthetic selection.",
-        article: "",
-        history: [{ role: "author", content: "Earlier synthetic question." }, { role: "assistant", content: "Earlier synthetic answer." }],
-        scope,
-    }, source);
+    const messages = createAssistantConversationPrompt(
+        {
+            message: "Explain this synthetic selection.",
+            article: "",
+            history: [{ role: "author", content: "Earlier synthetic question." }, { role: "assistant", content: "Earlier synthetic answer." }],
+            scope,
+        },
+        source
+    );
 
     return {
         versionHash: systemComposition.versionHash,
@@ -221,13 +242,16 @@ function renderChatFixture(scope, source) {
 
 function renderChatContextFixture(kind, source) {
     const composition = source.renderComposition({ name: "chatContext", kind });
-    const messages = createAssistantConversationPrompt({
-        message: "Answer this synthetic request.",
-        article: "",
-        history: [],
-        scope: "article",
-        ...(kind === "article-unread" ? { tools: [{ capability: "inspect_article" }] } : {}),
-    }, source);
+    const messages = createAssistantConversationPrompt(
+        {
+            message: "Answer this synthetic request.",
+            article: "",
+            history: [],
+            scope: "article",
+            ...(kind === "article-unread" ? { tools: [{ capability: "inspect_article" }] } : {}),
+        },
+        source
+    );
 
     return { versionHash: composition.versionHash, rendered: { context: composition.text, messages } };
 }

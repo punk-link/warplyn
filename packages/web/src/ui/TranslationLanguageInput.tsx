@@ -2,15 +2,17 @@ import { useEffect, useId, useState, type RefObject } from "react";
 import { Field } from "./primitives.js";
 
 
-export function TranslationLanguageInput({ label, placeholder, describedBy, value, options, inputRef, change }: {
-    label: string;
-    placeholder: string;
-    describedBy: string;
-    value: string;
-    options: readonly string[];
-    inputRef: RefObject<HTMLInputElement>;
-    change: (value: string) => void;
-}) {
+export function TranslationLanguageInput(
+    { label, placeholder, describedBy, value, options, inputRef, change }: {
+        label: string;
+        placeholder: string;
+        describedBy: string;
+        value: string;
+        options: readonly string[];
+        inputRef: RefObject<HTMLInputElement>;
+        change: (value: string) => void;
+    }
+) {
     const inputId = useId();
     const listId = useId();
     const [open, setOpen] = useState(false);
@@ -21,10 +23,13 @@ export function TranslationLanguageInput({ label, placeholder, describedBy, valu
     const visible = open && matches.length > 0;
     const activeOption = visible && active >= 0 && active < matches.length ? active : undefined;
 
-    useEffect(() => {
-        if (activeOption !== undefined)
-            document.getElementById(`${listId}-${activeOption}`)?.scrollIntoView?.({ block: "nearest" });
-    }, [activeOption, listId]);
+    useEffect(
+        () => {
+            if (activeOption !== undefined)
+                document.getElementById(`${listId}-${activeOption}`)?.scrollIntoView?.({ block: "nearest" });
+        },
+        [activeOption, listId]
+    );
 
     const show = () => {
         const bounds = inputRef.current?.getBoundingClientRect();
@@ -77,12 +82,14 @@ export function TranslationLanguageInput({ label, placeholder, describedBy, valu
                         event.preventDefault();
                         show();
                         const step = event.key === "ArrowDown" ? 1 : -1;
-                        setActive((index) => {
-                            if (index < 0)
-                                return step === 1 ? 0 : matches.length - 1;
+                        setActive(
+                            (index) => {
+                                if (index < 0)
+                                    return step === 1 ? 0 : matches.length - 1;
 
-                            return (index + step + matches.length) % matches.length;
-                        });
+                                return (index + step + matches.length) % matches.length;
+                            }
+                        );
                     } else if (event.key === "Enter" && activeOption !== undefined) {
                         event.preventDefault();
                         choose(matches[activeOption]!);
@@ -103,21 +110,23 @@ export function TranslationLanguageInput({ label, placeholder, describedBy, valu
                         "[scrollbar-color:var(--color-border-strong)_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-2 " +
                         "[&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb]:rounded-full " +
                         "[&::-webkit-scrollbar-thumb]:bg-border-strong " + (upward ? "-translate-y-full -mt-1" : "mt-1")}>
-                    {matches.map((option, index) => (
-                        <button
-                            key={option}
-                            id={`${listId}-${index}`}
-                            type="button"
-                            role="option"
-                            tabIndex={-1}
-                            aria-selected={activeOption === index}
-                            className={"flex min-h-9 w-full items-center rounded-control px-2 text-left text-sm text-ink " +
+                    {matches.map(
+                        (option, index) => (
+                            <button
+                                key={option}
+                                id={`${listId}-${index}`}
+                                type="button"
+                                role="option"
+                                tabIndex={-1}
+                                aria-selected={activeOption === index}
+                                className={"flex min-h-9 w-full items-center rounded-control px-2 text-left text-sm text-ink " +
                                 "hover:bg-brand-soft hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand " +
                                 (activeOption === index ? "bg-brand-soft text-brand" : "")}
-                            onPointerDown={(event) => event.preventDefault()}
-                            onClick={() => choose(option)}>{option}
-                        </button>
-                    ))}
+                                onPointerDown={(event) => event.preventDefault()}
+                                onClick={() => choose(option)}>{option}
+                            </button>
+                        )
+                    )}
                 </div>
             )}
         </div>

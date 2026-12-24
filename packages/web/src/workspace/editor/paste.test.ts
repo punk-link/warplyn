@@ -13,47 +13,61 @@ import { sanitizeRichPasteDocument } from "./paste.js";
 
 
 function importHtmlAsMarkdown(html: string): string {
-    const editor = createEditor({
-        namespace: "paste-test",
-        nodes: [HeadingNode, QuoteNode, ListNode, ListItemNode, LinkNode, CodeNode],
-        onError: (error) => {
-            throw error;
-        },
-    });
+    const editor = createEditor(
+        {
+            namespace: "paste-test",
+            nodes: [HeadingNode, QuoteNode, ListNode, ListItemNode, LinkNode, CodeNode],
+            onError: (error) => {
+                throw error;
+            },
+        }
+    );
     let markdown = "";
 
-    editor.update(() => {
-        const document = sanitizeRichPasteDocument(html);
-        $getRoot().append(...$generateNodesFromDOM(editor, document));
-        markdown = $convertToMarkdownString(articleMarkdownTransformers, undefined, true);
-    }, { discrete: true });
+    editor.update(
+        () => {
+            const document = sanitizeRichPasteDocument(html);
+            $getRoot().append(...$generateNodesFromDOM(editor, document));
+            markdown = $convertToMarkdownString(articleMarkdownTransformers, undefined, true);
+        },
+        { discrete: true }
+    );
 
     return markdown;
 }
 
 
 function normalizeMarkdown(markdown: string): string {
-    const editor = createEditor({
-        namespace: "markdown-normalization-test",
-        nodes: [HeadingNode, QuoteNode, ListNode, ListItemNode, LinkNode, CodeNode],
-        onError: (error) => {
-            throw error;
-        },
-    });
+    const editor = createEditor(
+        {
+            namespace: "markdown-normalization-test",
+            nodes: [HeadingNode, QuoteNode, ListNode, ListItemNode, LinkNode, CodeNode],
+            onError: (error) => {
+                throw error;
+            },
+        }
+    );
     let normalized = "";
 
-    editor.update(() => {
-        importArticleMarkdown(markdown);
-        normalized = exportArticleMarkdown();
-    }, { discrete: true });
+    editor.update(
+        () => {
+            importArticleMarkdown(markdown);
+            normalized = exportArticleMarkdown();
+        },
+        { discrete: true }
+    );
 
     return normalized;
 }
 
 
-describe("Word and rich-text paste", () => {
-    test("preserves blocks, combined inline formatting, and one contiguous Word list", () => {
-        const html = ("\n            <h2>10. Situación política hipotética<br><span></span></h2>\n            <p><span style=\"font-weight: " +
+describe(
+    "Word and rich-text paste",
+    () => {
+        test(
+            "preserves blocks, combined inline formatting, and one contiguous Word list",
+            () => {
+                const html = ("\n            <h2>10. Situación política hipotética<br><span></span></h2>\n            <p><span style=\"font-weight: " +
             "bold\">Situación:</span><br><span></span></p>\n            <p>Sos <span style=\"font-style: italic\">asesor</span> de un gobernador " +
             "argentino.</p>\n            <p class=\"MsoListParagraphCxSpFirst\" style=\"mso-list: l0 level1 lfo1\"><span style=\"mso-list: " +
             "Ignore\">•&nbsp;</span>qué harías primero;<br></p>\n            <p class=\"MsoListParagraphCxSpMiddle\" style=\"mso-list: l0 level1 lfo1\"><span " +
@@ -61,21 +75,26 @@ describe("Word and rich-text paste", () => {
             "<p class=\"MsoListParagraphCxSpLast\" style=\"mso-list: l0 level1 lfo1\"><span style=\"mso-list: Ignore\">•&nbsp;</span>qué consecuencias podrían " +
             "aparecer.<br></p>\n            <p><strong>Debés usar:</strong></p>\n        ");
 
-        const markdown = importHtmlAsMarkdown(html);
-        expect(markdown).toBe([
-            "## 10. Situación política hipotética",
-            "**Situación:**",
-            "Sos *asesor* de un gobernador argentino.",
-            "- qué harías primero;",
-            "- ***qué medidas evitarías;***",
-            "- qué consecuencias podrían aparecer.",
-            "**Debés usar:**",
-        ].join("\n"));
-        expect(normalizeMarkdown(markdown)).toBe(markdown);
-    });
+                const markdown = importHtmlAsMarkdown(html);
+                expect(markdown).toBe(
+                    [
+                        "## 10. Situación política hipotética",
+                        "**Situación:**",
+                        "Sos *asesor* de un gobernador argentino.",
+                        "- qué harías primero;",
+                        "- ***qué medidas evitarías;***",
+                        "- qué consecuencias podrían aparecer.",
+                        "**Debés usar:**",
+                    ].join("\n")
+                );
+                expect(normalizeMarkdown(markdown)).toBe(markdown);
+            }
+        );
 
-    test("preserves semantic headings, quotes, nested lists, links, and code", () => {
-        const html = `
+        test(
+            "preserves semantic headings, quotes, nested lists, links, and code",
+            () => {
+                const html = `
             <h1>Heading</h1>
             <blockquote>Quoted <strong>claim</strong></blockquote>
             <ol>
@@ -86,63 +105,80 @@ describe("Word and rich-text paste", () => {
             <pre>const safe = true;</pre>
         `;
 
-        const markdown = importHtmlAsMarkdown(html);
+                const markdown = importHtmlAsMarkdown(html);
 
-        expect(markdown).toContain("# Heading");
-        expect(markdown).toContain("> Quoted **claim**");
-        expect(markdown).toContain("1. First");
-        expect(markdown).toContain("    - Nested");
-        expect(markdown).toContain("[the docs](https://example.com/docs)");
-        expect(markdown).toContain("`npm test`");
-        expect(markdown).toContain("```\nconst safe = true;\n```");
-    });
+                expect(markdown).toContain("# Heading");
+                expect(markdown).toContain("> Quoted **claim**");
+                expect(markdown).toContain("1. First");
+                expect(markdown).toContain("    - Nested");
+                expect(markdown).toContain("[the docs](https://example.com/docs)");
+                expect(markdown).toContain("`npm test`");
+                expect(markdown).toContain("```\nconst safe = true;\n```");
+            }
+        );
 
-    test("drops media, executable elements, unsafe links, and presentation attributes", () => {
-        const html = `
+        test(
+            "drops media, executable elements, unsafe links, and presentation attributes",
+            () => {
+                const html = `
             <p id="private" class="remote" style="color: red; font-size: 40px">
                 Safe <a href="javascript:alert(1)" style="color: blue">label</a>
                 <img src="private.png"><script>alert(1)</script><iframe src="https://example.com"></iframe>
             </p>
         `;
 
-        const document = sanitizeRichPasteDocument(html);
-        const paragraph = document.body.querySelector("p");
+                const document = sanitizeRichPasteDocument(html);
+                const paragraph = document.body.querySelector("p");
 
-        expect(document.body.querySelector("img, script, iframe")).toBeNull();
-        expect(document.body.querySelector("a")).toBeNull();
-        const whitespacePattern = /\s+/g;
-        expect(paragraph?.textContent?.replace(whitespacePattern, " ").trim()).toBe("Safe label");
-        expect(paragraph?.attributes).toHaveLength(0);
-        expect(importHtmlAsMarkdown(html).trim()).toBe("Safe label");
-    });
+                expect(document.body.querySelector("img, script, iframe")).toBeNull();
+                expect(document.body.querySelector("a")).toBeNull();
+                const whitespacePattern = /\s+/g;
+                expect(paragraph?.textContent?.replace(whitespacePattern, " ").trim()).toBe("Safe label");
+                expect(paragraph?.attributes).toHaveLength(0);
+                expect(importHtmlAsMarkdown(html).trim()).toBe("Safe label");
+            }
+        );
 
-    test("does not turn numbered prose into a list", () => {
-        expect(importHtmlAsMarkdown("<p>10. Situación política hipotética</p>").trim()).toBe("10. Situación política hipotética");
-    });
+        test(
+            "does not turn numbered prose into a list",
+            () => {
+                expect(importHtmlAsMarkdown("<p>10. Situación política hipotética</p>").trim()).toBe("10. Situación política hipotética");
+            }
+        );
 
-    test("recognizes Word numbered lists and preserves genuine internal line breaks", () => {
-        const html = `
+        test(
+            "recognizes Word numbered lists and preserves genuine internal line breaks",
+            () => {
+                const html = `
             <p class="MsoListParagraphCxSpFirst" style="mso-list: l2 level1 lfo2"><span style="mso-list: Ignore">1.&nbsp;</span>First</p>
             <p class="MsoListParagraphCxSpLast" style="mso-list: l2 level1 lfo2"><span style="mso-list: Ignore">2.&nbsp;</span>Second</p>
             <p>Line one<br>line two</p>
         `;
 
-        const markdown = importHtmlAsMarkdown(html);
+                const markdown = importHtmlAsMarkdown(html);
 
-        expect(markdown).toContain("1. First\n2. Second");
-        expect(markdown).toContain("Line one\nline two");
-        expect(normalizeMarkdown(markdown)).toBe(markdown);
-    });
+                expect(markdown).toContain("1. First\n2. Second");
+                expect(markdown).toContain("Line one\nline two");
+                expect(normalizeMarkdown(markdown)).toBe(markdown);
+            }
+        );
 
-    test("preserves a pasted link whose URL contains parentheses after reload", () => {
-        const markdown = importHtmlAsMarkdown('<p><a href="https://ru.wikipedia.org/wiki/Example_(person)">Двое исследователей</a> согласились</p>');
-        const normalized = normalizeMarkdown(markdown);
-        expect(normalized).toBe("[Двое исследователей](https://ru.wikipedia.org/wiki/Example_%28person%29) согласились");
-        expect(normalizeMarkdown(normalized)).toBe(normalized);
-    });
+        test(
+            "preserves a pasted link whose URL contains parentheses after reload",
+            () => {
+                const markdown = importHtmlAsMarkdown('<p><a href="https://ru.wikipedia.org/wiki/Example_(person)">Двое исследователей</a> согласились</p>');
+                const normalized = normalizeMarkdown(markdown);
+                expect(normalized).toBe("[Двое исследователей](https://ru.wikipedia.org/wiki/Example_%28person%29) согласились");
+                expect(normalizeMarkdown(normalized)).toBe(normalized);
+            }
+        );
 
-    test("keeps neighboring links and code separate while normalizing destinations", () => {
-        const markdown = "[One](https://example.com/a_(b)) [Two](https://example.com/c_(d))\n`[Code](https://example.com/e_(f))`";
-        expect(normalizeMarkdown(markdown)).toBe("[One](https://example.com/a_%28b%29) [Two](https://example.com/c_%28d%29)\n`[Code](https://example.com/e_(f))`");
-    });
-});
+        test(
+            "keeps neighboring links and code separate while normalizing destinations",
+            () => {
+                const markdown = "[One](https://example.com/a_(b)) [Two](https://example.com/c_(d))\n`[Code](https://example.com/e_(f))`";
+                expect(normalizeMarkdown(markdown)).toBe("[One](https://example.com/a_%28b%29) [Two](https://example.com/c_%28d%29)\n`[Code](https://example.com/e_(f))`");
+            }
+        );
+    }
+);

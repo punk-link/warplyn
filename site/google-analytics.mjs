@@ -16,11 +16,14 @@ export function startGoogleAnalytics() {
     window.gtag("js", new Date());
     window.gtag("config", measurementId);
 
-    document.addEventListener("click", (event) => {
-        const link = event.target.closest?.("a");
-        if (link?.href === downloadUrl)
-            window.gtag("event", "download_clicked");
-    });
+    document.addEventListener(
+        "click",
+        (event) => {
+            const link = event.target.closest?.("a");
+            if (link?.href === downloadUrl)
+                window.gtag("event", "download_clicked");
+        }
+    );
 
     const script = document.createElement("script");
     script.id = "google-analytics";

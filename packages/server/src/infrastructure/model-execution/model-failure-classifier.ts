@@ -26,25 +26,29 @@ interface ModelFailureOptions {
 }
 
 
-const providerCodeCategoryByCode = new Map<string, ModelFailureCategory>([
-    ["previous_response_not_found", "session_expired"], ["continuation_expired", "session_expired"], ["session_expired", "session_expired"],
-    ["connection_error", "network"], ["overloaded_error", "network"], ["rate_limit_error", "network"], ["rate_limit_exceeded", "network"],
-    ["request_timeout", "network"], ["server_error", "network"], ["service_unavailable", "network"],
-    ["temporarily_unavailable", "network"], ["timeout", "network"],
-    ["invalid_json", "invalid_output"], ["invalid_output", "invalid_output"], ["invalid_response_format", "invalid_output"],
-    ["json_parse_error", "invalid_output"], ["output_validation_failed", "invalid_output"], ["type_validation_error", "invalid_output"],
-    ["validation_error", "invalid_output"], ["empty_response", "incomplete_stream"], ["incomplete_stream", "incomplete_stream"],
-    ["missing_completion", "incomplete_stream"], ["authentication_error", "provider"], ["forbidden", "provider"],
-    ["insufficient_quota", "provider"], ["invalid_api_key", "provider"], ["invalid_request_error", "provider"],
-    ["model_not_found", "provider"], ["permission_denied", "provider"], ["unsupported_parameter", "provider"],
-]);
+const providerCodeCategoryByCode = new Map<string, ModelFailureCategory>(
+    [
+        ["previous_response_not_found", "session_expired"], ["continuation_expired", "session_expired"], ["session_expired", "session_expired"],
+        ["connection_error", "network"], ["overloaded_error", "network"], ["rate_limit_error", "network"], ["rate_limit_exceeded", "network"],
+        ["request_timeout", "network"], ["server_error", "network"], ["service_unavailable", "network"],
+        ["temporarily_unavailable", "network"], ["timeout", "network"],
+        ["invalid_json", "invalid_output"], ["invalid_output", "invalid_output"], ["invalid_response_format", "invalid_output"],
+        ["json_parse_error", "invalid_output"], ["output_validation_failed", "invalid_output"], ["type_validation_error", "invalid_output"],
+        ["validation_error", "invalid_output"], ["empty_response", "incomplete_stream"], ["incomplete_stream", "incomplete_stream"],
+        ["missing_completion", "incomplete_stream"], ["authentication_error", "provider"], ["forbidden", "provider"],
+        ["insufficient_quota", "provider"], ["invalid_api_key", "provider"], ["invalid_request_error", "provider"],
+        ["model_not_found", "provider"], ["permission_denied", "provider"], ["unsupported_parameter", "provider"],
+    ]
+);
 const abortReasonNames = new Set(["abort", "aborted", "abort_err", "aborterror", "cancel", "canceled", "cancelled", "user_canceled", "user_cancelled"]);
 const normalizedSeparatorsPattern = /[\s-]+/g;
 const networkFailureMessagePattern = /\b(?:failed to fetch|fetch failed|network error|socket hang up|connection (?:refused|reset)|timed out)\b/i;
-const networkSystemCodes = new Set([
-    "ECONNABORTED", "ECONNREFUSED", "ECONNRESET", "EAI_AGAIN", "ENETDOWN", "ENETUNREACH", "ENOTFOUND",
-    "EPIPE", "ETIMEDOUT",
-]);
+const networkSystemCodes = new Set(
+    [
+        "ECONNABORTED", "ECONNREFUSED", "ECONNRESET", "EAI_AGAIN", "ENETDOWN", "ENETUNREACH", "ENOTFOUND",
+        "EPIPE", "ETIMEDOUT",
+    ]
+);
 
 
 function readProperty(record: Record<string, unknown>, key: string): unknown {
@@ -76,19 +80,23 @@ function isAbortFailure(nodes: Record<string, unknown>[], abortReason: unknown):
     if (reasonName && abortReasonNames.has(reasonName))
         return true;
 
-    return nodes.some((node) => {
-        const name = getNormalizedString(node, "name");
-        const code = getNormalizedString(node, "code");
-        const retryReason = getNormalizedString(node, "reason");
+    return nodes.some(
+        (node) => {
+            const name = getNormalizedString(node, "name");
+            const code = getNormalizedString(node, "code");
+            const retryReason = getNormalizedString(node, "reason");
 
-        return name === "aborterror" || code === "abort_err" || retryReason === "abort";
-    });
+            return name === "aborterror" || code === "abort_err" || retryReason === "abort";
+        }
+    );
 }
 
 
 function isTimeoutFailure(nodes: Record<string, unknown>[]): boolean {
-    return nodes.some((node) => getNormalizedString(node, "name") === "timeouterror" ||
-        getNormalizedString(node, "code") === "etimedout");
+    return nodes.some(
+        (node) => getNormalizedString(node, "name") === "timeouterror" ||
+        getNormalizedString(node, "code") === "etimedout"
+    );
 }
 
 
@@ -105,30 +113,38 @@ function getProviderCodeCategory(nodes: Record<string, unknown>[]): ModelFailure
 
 
 function hasInvalidOutputSdkError(nodes: Record<string, unknown>[]): boolean {
-    return nodes.some((node) => NoObjectGeneratedError.isInstance(node) || TypeValidationError.isInstance(node) ||
-        JSONParseError.isInstance(node) || InvalidResponseDataError.isInstance(node));
+    return nodes.some(
+        (node) => NoObjectGeneratedError.isInstance(node) || TypeValidationError.isInstance(node) ||
+        JSONParseError.isInstance(node) || InvalidResponseDataError.isInstance(node)
+    );
 }
 
 
 function hasIncompleteStreamSdkError(nodes: Record<string, unknown>[]): boolean {
-    return nodes.some((node) => EmptyResponseBodyError.isInstance(node) || InvalidStreamPartError.isInstance(node) ||
-        NoContentGeneratedError.isInstance(node) || NoOutputGeneratedError.isInstance(node));
+    return nodes.some(
+        (node) => EmptyResponseBodyError.isInstance(node) || InvalidStreamPartError.isInstance(node) ||
+        NoContentGeneratedError.isInstance(node) || NoOutputGeneratedError.isInstance(node)
+    );
 }
 
 
 function hasNetworkSystemCode(nodes: Record<string, unknown>[]): boolean {
-    return nodes.some((node) => {
-        const code = readProperty(node, "code");
-        return typeof code === "string" && networkSystemCodes.has(code.toUpperCase());
-    });
+    return nodes.some(
+        (node) => {
+            const code = readProperty(node, "code");
+            return typeof code === "string" && networkSystemCodes.has(code.toUpperCase());
+        }
+    );
 }
 
 
 function hasKnownNetworkMessage(nodes: Record<string, unknown>[]): boolean {
-    return nodes.some((node) => {
-        const message = readProperty(node, "message");
-        return typeof message === "string" && networkFailureMessagePattern.test(message);
-    });
+    return nodes.some(
+        (node) => {
+            const message = readProperty(node, "message");
+            return typeof message === "string" && networkFailureMessagePattern.test(message);
+        }
+    );
 }
 
 
@@ -198,7 +214,9 @@ function classifyKnownSdkError(nodes: Record<string, unknown>[]): ModelFailureCl
 
 
 function classifyCancellation(
-    nodes: Record<string, unknown>[], options: ModelFailureOptions, status: number | undefined,
+    nodes: Record<string, unknown>[],
+    options: ModelFailureOptions,
+    status: number | undefined,
 ): ModelFailureClassification | undefined {
     return isAbortFailure(nodes, options.abortReason) ? withStatus("cancelled", status) : undefined;
 }
@@ -210,7 +228,9 @@ function classifyTimeout(nodes: Record<string, unknown>[], status: number | unde
 
 
 function classifyContinuationMessage(
-    hasMissingContinuationMessage: boolean, options: ModelFailureOptions, status: number | undefined,
+    hasMissingContinuationMessage: boolean,
+    options: ModelFailureOptions,
+    status: number | undefined,
 ): ModelFailureClassification | undefined {
     const isExpiredContinuation = options.hadPreviousResponseId && isContinuationStatusCompatible(status) && hasMissingContinuationMessage;
     return isExpiredContinuation ? withStatus("session_expired", status) : undefined;
@@ -224,7 +244,8 @@ function classifyNetworkFailure(nodes: Record<string, unknown>[]): ModelFailureC
 
 
 function classifyFromSignals(
-    signals: ReturnType<typeof collectModelFailureSignals>, options: ModelFailureOptions,
+    signals: ReturnType<typeof collectModelFailureSignals>,
+    options: ModelFailureOptions,
 ): ModelFailureClassification | undefined {
     const { nodes, status } = signals;
     if (signals.isTimeoutAbortReason)

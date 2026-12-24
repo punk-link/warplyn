@@ -11,9 +11,12 @@ export function useStyleCorpus(client: EditorialWorkspaceClient, onRebuilt?: (ac
     const [corpus, setCorpus] = useState<StyleCorpus>();
     const getArticleTypography = useCallback((articleId: string) => client.getArticleTypography(articleId), [client]);
 
-    useEffect(() => {
-        client.getStyleCorpus().then(setCorpus).catch((error) => notifyError(error, { fallbackMessage: intl.formatMessage({ id: "workspace.styleCorpusLoadFailed" }) }));
-    }, [client, intl, notifyError]);
+    useEffect(
+        () => {
+            client.getStyleCorpus().then(setCorpus).catch((error) => notifyError(error, { fallbackMessage: intl.formatMessage({ id: "workspace.styleCorpusLoadFailed" }) }));
+        },
+        [client, intl, notifyError]
+    );
 
     return {
         corpus,

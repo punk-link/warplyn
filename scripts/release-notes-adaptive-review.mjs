@@ -17,8 +17,13 @@ function splitChunk(chunk) {
     const start = chunk.excerpt?.start ?? 0;
     const total = chunk.excerpt?.total ?? chunk.patch.length;
 
-    return [[0, boundary], [boundary, chunk.patch.length]].map(([from, to]) => ({ ...chunk,
-        patch: chunk.patch.slice(from, to), excerpt: { start: start + from, end: start + to, total } }));
+    return [[0, boundary], [boundary, chunk.patch.length]].map(
+        ([from, to]) => ({
+            ...chunk,
+            patch: chunk.patch.slice(from, to),
+            excerpt: { start: start + from, end: start + to, total }
+        })
+    );
 }
 
 
@@ -54,16 +59,23 @@ export async function reviewReleaseGroup(group, options, depth = 0) {
 
     const children = smallerGroups(group, depth);
     try {
-        return await options.run(group, findingsRequest(), (result) => validateGroup(result, group, options.commits),
-            { subdivide: children.length > 0 });
+        return await options.run(
+            group,
+            findingsRequest(),
+            (result) => validateGroup(result, group, options.commits),
+            { subdivide: children.length > 0 }
+        );
     } catch (error) {
         if (!(error instanceof ReleaseReviewIncompleteError))
             throw error;
 
         if (!children.length) {
             const scope = group.changes?.[0]?.path ?? group.stage;
-            throw new Error(`Release reviewer could not finish the reduced ${scope} review after automatic subdivision. ` +
-                "Completed reviews were saved; retry to resume. No partial findings or release notes were accepted.", { cause: error });
+            throw new Error(
+                `Release reviewer could not finish the reduced ${scope} review after automatic subdivision. ` +
+                "Completed reviews were saved; retry to resume. No partial findings or release notes were accepted.",
+                { cause: error }
+            );
         }
     }
 

@@ -61,11 +61,13 @@ export function StyleProfileDialogs({ data, actions }: { data: StyleProfileDialo
                     className="mt-1"
                     value={snapshotRevisionId}
                     onChange={(event) => onSelectSnapshot(event.target.value)}>
-                    {revisions.map(({ revision, number }) => (
-                        <option key={revision.id} value={revision.id}>
-                            {intl.formatMessage({ id: "styleProfile.revision" }, { number })}
-                        </option>
-                    ))}
+                    {revisions.map(
+                        ({ revision, number }) => (
+                            <option key={revision.id} value={revision.id}>
+                                {intl.formatMessage({ id: "styleProfile.revision" }, { number })}
+                            </option>
+                        )
+                    )}
                 </Select>
                 <div className="mt-5 flex justify-end gap-3">
                     <Button variant="secondary" autoFocus onClick={onCloseSnapshot}>{intl.formatMessage({ id: "editor.cancel" })}</Button>

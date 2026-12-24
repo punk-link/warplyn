@@ -20,12 +20,14 @@ function createFactCheckProvider(options: Parameters<typeof createEditorialEngin
 
     let provider: FactCheckProvider;
     if (options.provider === AI_PROVIDER.OPENAI) {
-        provider = createOpenAIFactCheckProvider({
-            client: createOpenAI({ apiKey: options.apiKey }),
-            model: options.model,
-            executionPolicy: options.executionPolicy,
-            providerOptions: (previousResponseId) => getOpenAiResponsesProviderOptions(options.storeResponses, previousResponseId, options.reasoningEffort),
-        });
+        provider = createOpenAIFactCheckProvider(
+            {
+                client: createOpenAI({ apiKey: options.apiKey }),
+                model: options.model,
+                executionPolicy: options.executionPolicy,
+                providerOptions: (previousResponseId) => getOpenAiResponsesProviderOptions(options.storeResponses, previousResponseId, options.reasoningEffort),
+            }
+        );
     } else {
         const model = createProviderModel(options);
         const research = createNativeFactCheckResearch(options.provider, options.apiKey, model, options.executionPolicy);
@@ -35,27 +37,38 @@ function createFactCheckProvider(options: Parameters<typeof createEditorialEngin
         provider = createSourcedFactCheckProvider(model, research, options.executionPolicy);
     }
 
-    return timeFactCheckProvider({ ...provider, matchClaims: createFactClaimMatcher(
-        options.matchModel ?? createProviderModel(options), options.matchExecutionPolicy ?? options.executionPolicy) });
+    return timeFactCheckProvider(
+        {
+            ...provider,
+            matchClaims: createFactClaimMatcher(
+                options.matchModel ?? createProviderModel(options),
+                options.matchExecutionPolicy ?? options.executionPolicy
+            )
+        }
+    );
 }
 
 
-export function createEditorialEngine(options: {
-    apiKey: string; provider: AiProvider; model: string; storeResponses: boolean; sourcedResearch: boolean; connectionId?: string;
-    reasoningEffort?: "low" | "medium" | "high"; matchModel?: LanguageModel; telemetry?: TelemetryCaptureSource;
-    executionPolicy?: ModelExecutionPolicy;
-    matchExecutionPolicy?: ModelExecutionPolicy;
-}): EditorialEngine {
+export function createEditorialEngine(
+    options: {
+        apiKey: string; provider: AiProvider; model: string; storeResponses: boolean; sourcedResearch: boolean; connectionId?: string;
+        reasoningEffort?: "low" | "medium" | "high"; matchModel?: LanguageModel; telemetry?: TelemetryCaptureSource;
+        executionPolicy?: ModelExecutionPolicy;
+        matchExecutionPolicy?: ModelExecutionPolicy;
+    }
+): EditorialEngine {
     const factCheckProvider = createFactCheckProvider(options);
 
-    return new AiSdkEditorialEngine({
-        provider: options.provider,
-        telemetry: options.telemetry,
-        languageModel: createProviderModel(options),
-        factCheckProvider,
-        storeResponses: options.storeResponses,
-        executionPolicy: options.executionPolicy,
-        reasoningEffort: options.reasoningEffort,
-        ...(options.connectionId ? { continuationScope: { connectionId: options.connectionId, provider: options.provider, model: options.model } } : {}),
-    });
+    return new AiSdkEditorialEngine(
+        {
+            provider: options.provider,
+            telemetry: options.telemetry,
+            languageModel: createProviderModel(options),
+            factCheckProvider,
+            storeResponses: options.storeResponses,
+            executionPolicy: options.executionPolicy,
+            reasoningEffort: options.reasoningEffort,
+            ...(options.connectionId ? { continuationScope: { connectionId: options.connectionId, provider: options.provider, model: options.model } } : {}),
+        }
+    );
 }

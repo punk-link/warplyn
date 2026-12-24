@@ -28,10 +28,12 @@ export class StyleCorpusRepository {
 
 
     getStyleCorpus(): StyleCorpus {
-        const rows = this.database.prepare((`SELECT author_materials.*, style_corpus_items.included, style_corpus_items.origin, style_corpus_items.article_id, style_corpus_items.revision_id
+        const rows = this.database.prepare((
+            `SELECT author_materials.*, style_corpus_items.included, style_corpus_items.origin, style_corpus_items.article_id, style_corpus_items.revision_id
             FROM style_corpus_items
             JOIN author_materials ON author_materials.id = style_corpus_items.author_material_id
-            ORDER BY style_corpus_items.created_at, author_materials.id`)).all() as Row[];
+            ORDER BY style_corpus_items.created_at, author_materials.id`)
+        ).all() as Row[];
         const rules = String((this.database.prepare("SELECT rules FROM style_corpus_settings WHERE id = 1").get() as Row | undefined)?.rules ?? "");
         const typographyRules = this.getTypographyRules();
         const typographyConfiguration = new TypographySettingsRepository(this.database).get();
@@ -56,20 +58,26 @@ export class StyleCorpusRepository {
         const corpusTokenPattern = /[\p{L}\p{N}]+/gu;
 
         return {
-            items: rows.map((row): StyleCorpusItem => ({
-                id: String(row.id),
-                name: String(row.name),
-                characterCount: String(row.content).length,
-                wordCount: String(row.content).match(corpusTokenPattern)?.length ?? 0,
-                excerpt: createExcerpt(String(row.content)),
-                createdAt: String(row.created_at),
-                updatedAt: String(row.updated_at),
-                included: Number(row.included) === 1,
-                origin: String(row.origin) as StyleCorpusItem["origin"],
-                ...(row.article_id ? { articleId: String(row.article_id) } : {}),
-                ...(row.revision_id ? { revisionId: String(row.revision_id) } : {})
-            })),
-            ...(profile ? { profile } : {}), rules, typographyRules, typographyConfiguration, status
+            items: rows.map(
+                (row): StyleCorpusItem => ({
+                    id: String(row.id),
+                    name: String(row.name),
+                    characterCount: String(row.content).length,
+                    wordCount: String(row.content).match(corpusTokenPattern)?.length ?? 0,
+                    excerpt: createExcerpt(String(row.content)),
+                    createdAt: String(row.created_at),
+                    updatedAt: String(row.updated_at),
+                    included: Number(row.included) === 1,
+                    origin: String(row.origin) as StyleCorpusItem["origin"],
+                    ...(row.article_id ? { articleId: String(row.article_id) } : {}),
+                    ...(row.revision_id ? { revisionId: String(row.revision_id) } : {})
+                })
+            ),
+            ...(profile ? { profile } : {}),
+            rules,
+            typographyRules,
+            typographyConfiguration,
+            status
         };
     }
 
@@ -136,17 +144,22 @@ export class StyleCorpusRepository {
 
 
     rebuildStyleProfile(): StyleCorpus {
-        const rows = this.database.prepare((`SELECT author_materials.id, author_materials.content
+        const rows = this.database.prepare((
+            `SELECT author_materials.id, author_materials.content
             FROM style_corpus_items
             JOIN author_materials ON author_materials.id = style_corpus_items.author_material_id
             WHERE style_corpus_items.included = 1
-            ORDER BY style_corpus_items.created_at, author_materials.id`)).all() as Row[];
+            ORDER BY style_corpus_items.created_at, author_materials.id`)
+        ).all() as Row[];
         const rules = String((this.database.prepare("SELECT rules FROM style_corpus_settings WHERE id = 1").get() as Row).rules);
         const typography = this.getTypographyRules();
         const version = Number((this.database.prepare("SELECT COALESCE(MAX(version), 0) + 1 AS version FROM style_profile_versions").get() as Row).version);
         const typographyConfiguration = new TypographySettingsRepository(this.database).get();
-        const profile = createStyleProfile(rows.map((row) => ({ id: String(row.id), content: String(row.content) })),
-            { manual: rules, typography, typographyConfiguration }, version);
+        const profile = createStyleProfile(
+            rows.map((row) => ({ id: String(row.id), content: String(row.content) })),
+            { manual: rules, typography, typographyConfiguration },
+            version
+        );
         this.database.prepare("INSERT INTO style_profile_versions (version, profile_json, created_at) VALUES (?, ?, ?)").run(version, JSON.stringify(profile), profile.updatedAt);
 
         return this.getStyleCorpus();
@@ -185,10 +198,12 @@ export class StyleCorpusRepository {
 
 
     setArticleStyleRules(articleId: string, rules: string): string {
-        this.database.prepare((`INSERT INTO article_style_rules (article_id, rules, updated_at)
+        this.database.prepare((
+            `INSERT INTO article_style_rules (article_id, rules, updated_at)
             VALUES (?, ?, ?)
             ON CONFLICT(article_id) DO UPDATE
-            SET rules = excluded.rules, updated_at = excluded.updated_at`))
+            SET rules = excluded.rules, updated_at = excluded.updated_at`)
+        )
             .run(articleId, rules, getCurrentTimestamp());
 
         return rules;

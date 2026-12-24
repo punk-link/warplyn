@@ -9,8 +9,10 @@ export interface AssistantMessageHistory {
 
 
 export function hydrateAssistantMessageHistory(history: AssistantMessageHistory): AssistantMessage[] {
-    return history.messages.map((message) => {
-        const content = message.baseRevisionId ? history.revisionContents[message.baseRevisionId] : undefined;
-        return content === undefined ? message : { ...message, baseRevisionContent: content };
-    });
+    return history.messages.map(
+        (message) => {
+            const content = message.baseRevisionId ? history.revisionContents[message.baseRevisionId] : undefined;
+            return content === undefined ? message : { ...message, baseRevisionContent: content };
+        }
+    );
 }

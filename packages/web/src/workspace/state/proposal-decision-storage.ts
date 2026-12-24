@@ -18,8 +18,12 @@ export function loadProposalDecisions(base: ProposalBase): Record<string, Propos
         if (!value || typeof value !== "object" || Array.isArray(value))
             return {};
 
-        return Object.fromEntries(Object.entries(value).filter((entry): entry is [string, ProposalDecision] =>
-            entry[1] === "pending" || entry[1] === "accepted" || entry[1] === "rejected"));
+        return Object.fromEntries(
+            Object.entries(value).filter(
+                (entry): entry is [string, ProposalDecision] =>
+                    entry[1] === "pending" || entry[1] === "accepted" || entry[1] === "rejected"
+            )
+        );
     } catch {
         return {};
     }

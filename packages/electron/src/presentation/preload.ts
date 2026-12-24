@@ -46,10 +46,13 @@ function parseCheckpointResult(value: unknown, requestId: string): ElectronCheck
 
 exposeElectronApplicationClient(ipcRenderer, contextBridge);
 contextBridge.exposeInMainWorld("warplynSpelling", createDesktopSpellingClient(ipcRenderer));
-ipcRenderer.on("warplyn:spelling-failed", (_event, kind: unknown) => {
-    if (kind === "word" || kind === "correction" || kind === "language")
-        window.dispatchEvent(new CustomEvent("warplyn:spelling-failed", { detail: kind }));
-});
+ipcRenderer.on(
+    "warplyn:spelling-failed",
+    (_event, kind: unknown) => {
+        if (kind === "word" || kind === "correction" || kind === "language")
+            window.dispatchEvent(new CustomEvent("warplyn:spelling-failed", { detail: kind }));
+    }
+);
 
 contextBridge.exposeInMainWorld("skladnoArticleFiles", createDesktopArticleFilesClient(ipcRenderer));
 contextBridge.exposeInMainWorld("skladnoDesktop", createDesktopSettingsClient(ipcRenderer));
@@ -61,22 +64,25 @@ if (supportsReleaseDiscovery())
 
 contextBridge.exposeInMainWorld("skladnoTelemetry", createDesktopTelemetryClient(ipcRenderer));
 
-ipcRenderer.on(ELECTRON_LIFECYCLE_CHANNEL.prepareClose, (_event, payload: unknown) => {
-    if (!isPrepareCloseRequest(payload))
-        return;
-
-    const receiveResult = (event: Event) => {
-        if (!(event instanceof CustomEvent))
+ipcRenderer.on(
+    ELECTRON_LIFECYCLE_CHANNEL.prepareClose,
+    (_event, payload: unknown) => {
+        if (!isPrepareCloseRequest(payload))
             return;
 
-        const result = parseCheckpointResult(event.detail, payload.requestId);
-        if (!result)
-            return;
+        const receiveResult = (event: Event) => {
+            if (!(event instanceof CustomEvent))
+                return;
 
-        window.removeEventListener(ELECTRON_LIFECYCLE_EVENT.checkpointResult, receiveResult);
-        ipcRenderer.send(ELECTRON_LIFECYCLE_CHANNEL.checkpointResult, result);
-    };
+            const result = parseCheckpointResult(event.detail, payload.requestId);
+            if (!result)
+                return;
 
-    window.addEventListener(ELECTRON_LIFECYCLE_EVENT.checkpointResult, receiveResult);
-    window.dispatchEvent(new CustomEvent<string>(ELECTRON_LIFECYCLE_EVENT.prepareClose, { detail: payload.requestId }));
-});
+            window.removeEventListener(ELECTRON_LIFECYCLE_EVENT.checkpointResult, receiveResult);
+            ipcRenderer.send(ELECTRON_LIFECYCLE_CHANNEL.checkpointResult, result);
+        };
+
+        window.addEventListener(ELECTRON_LIFECYCLE_EVENT.checkpointResult, receiveResult);
+        window.dispatchEvent(new CustomEvent<string>(ELECTRON_LIFECYCLE_EVENT.prepareClose, { detail: payload.requestId }));
+    }
+);

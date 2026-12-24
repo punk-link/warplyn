@@ -29,22 +29,28 @@ function readSystemTheme(): ResolvedTheme {
 function useThemeAppearance(theme: ThemePreference): void {
     const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(readSystemTheme);
 
-    useEffect(() => {
-        if (typeof window === "undefined" || !window.matchMedia)
-            return;
+    useEffect(
+        () => {
+            if (typeof window === "undefined" || !window.matchMedia)
+                return;
 
-        const media = window.matchMedia("(prefers-color-scheme: dark)");
-        const update = () => setSystemTheme(media.matches ? "dark" : "light");
-        media.addEventListener?.("change", update);
+            const media = window.matchMedia("(prefers-color-scheme: dark)");
+            const update = () => setSystemTheme(media.matches ? "dark" : "light");
+            media.addEventListener?.("change", update);
 
-        return () => media.removeEventListener?.("change", update);
-    }, []);
+            return () => media.removeEventListener?.("change", update);
+        },
+        []
+    );
 
-    useLayoutEffect(() => {
-        const resolved = resolveTheme(theme, systemTheme);
-        document.documentElement.dataset.theme = resolved;
-        document.documentElement.style.colorScheme = resolved;
-    }, [systemTheme, theme]);
+    useLayoutEffect(
+        () => {
+            const resolved = resolveTheme(theme, systemTheme);
+            document.documentElement.dataset.theme = resolved;
+            document.documentElement.style.colorScheme = resolved;
+        },
+        [systemTheme, theme]
+    );
 }
 
 
@@ -61,26 +67,37 @@ export function App({ client = defaultClient }: { client?: EditorialWorkspaceCli
 
     useThemeAppearance(theme);
 
-    useEffect(() => {
-        void client.getApplicationSettings().then((settings) => {
-            setKeyBindingOverrides(settings.keyBindingOverrides);
-            setTheme(settings.general.theme);
-            document.documentElement.dataset.animations = settings.general.animationsEnabled === false ? "off" : "on";
-            setQuickStartConnectionReady(hasUsableAiConnection(settings));
-        }).catch(() => setQuickStartConnectionReady(false));
-    }, [client]);
+    useEffect(
+        () => {
+            void client.getApplicationSettings().then(
+                (settings) => {
+                    setKeyBindingOverrides(settings.keyBindingOverrides);
+                    setTheme(settings.general.theme);
+                    document.documentElement.dataset.animations = settings.general.animationsEnabled === false ? "off" : "on";
+                    setQuickStartConnectionReady(hasUsableAiConnection(settings));
+                }
+            ).catch(() => setQuickStartConnectionReady(false));
+        },
+        [client]
+    );
 
-    const refreshQuickStartConnection = useCallback(() => {
-        setQuickStartConnectionReady(undefined);
-        void client.getApplicationSettings().then(
-            (settings) => setQuickStartConnectionReady(hasUsableAiConnection(settings)),
-            () => setQuickStartConnectionReady(false),
-        );
-    }, [client]);
+    const refreshQuickStartConnection = useCallback(
+        () => {
+            setQuickStartConnectionReady(undefined);
+            void client.getApplicationSettings().then(
+                (settings) => setQuickStartConnectionReady(hasUsableAiConnection(settings)),
+                () => setQuickStartConnectionReady(false),
+            );
+        },
+        [client]
+    );
 
-    useEffect(() => {
-        void getDesktopUpdateClient()?.rendererReady();
-    }, []);
+    useEffect(
+        () => {
+            void getDesktopUpdateClient()?.rendererReady();
+        },
+        []
+    );
 
     const closeQuickStart = () => {
         localStorage.setItem(quickStartCompletionKey, "complete");
@@ -100,22 +117,28 @@ export function App({ client = defaultClient }: { client?: EditorialWorkspaceCli
         setScreen("editorial-workspace");
     };
 
-    useEffect(() => {
-        if (!desktopShell)
-            return;
+    useEffect(
+        () => {
+            if (!desktopShell)
+                return;
 
-        const unregister = desktopShellCommands.map((command) => dispatcher.register(command, () => desktopShell.execute(command)));
-        return () => unregister.forEach((remove) => remove());
-    }, [desktopShell, dispatcher]);
+            const unregister = desktopShellCommands.map((command) => dispatcher.register(command, () => desktopShell.execute(command)));
+            return () => unregister.forEach((remove) => remove());
+        },
+        [desktopShell, dispatcher]
+    );
 
-    useEffect(() => {
-        const openUpdates = () => {
-            setFocusUpdates(true);
-            setScreen("application-settings");
-        };
-        window.addEventListener("skladno:open-updates", openUpdates);
-        return () => window.removeEventListener("skladno:open-updates", openUpdates);
-    }, []);
+    useEffect(
+        () => {
+            const openUpdates = () => {
+                setFocusUpdates(true);
+                setScreen("application-settings");
+            };
+            window.addEventListener("skladno:open-updates", openUpdates);
+            return () => window.removeEventListener("skladno:open-updates", openUpdates);
+        },
+        []
+    );
 
     return <I18nProvider client={client}>
         <NotificationProvider>
@@ -123,15 +146,20 @@ export function App({ client = defaultClient }: { client?: EditorialWorkspaceCli
             <FirstRunUpdatePermission ready={!quickStartOpen} />
             <ApplicationScreens
                 context={{ client, screen, settingsSection }}
-                navigation={{ openSettings: () => {
-                    setSettingsSection("general");
-                    setScreen("application-settings");
-                }, openStyleProfile: () => setScreen("style-profile"), openModelSettings, openQuickStart,
-                openSkillRecovery: () => {
-                    setSettingsSection("ai");
-                    setScreen("application-settings");
-                },
-                backToWorkspace: () => setScreen("editorial-workspace") }}
+                navigation={{
+                    openSettings: () => {
+                        setSettingsSection("general");
+                        setScreen("application-settings");
+                    },
+                    openStyleProfile: () => setScreen("style-profile"),
+                    openModelSettings,
+                    openQuickStart,
+                    openSkillRecovery: () => {
+                        setSettingsSection("ai");
+                        setScreen("application-settings");
+                    },
+                    backToWorkspace: () => setScreen("editorial-workspace")
+                }}
                 bindings={{ dispatcher, keyBindingOverrides: keyBindingOverrides ?? {}, onKeyBindingsUpdated: setKeyBindingOverrides, onThemeApplied: setTheme }}
                 updates={{ focusUpdates, onUpdatesFocused: () => setFocusUpdates(false) }}
             />

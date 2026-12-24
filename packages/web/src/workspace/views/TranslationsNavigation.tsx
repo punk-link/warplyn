@@ -39,22 +39,27 @@ export function TranslationsNavigation({ article, sourceArticle, languages, sele
         const description = revision
             ? getRevisionTitle(revision, intl.formatMessage({ id: getProvenanceMessageId(revision, revisions) }))
             : intl.formatMessage({ id: "revisions.saved" });
-        return intl.formatMessage({ id: "views.translationResultOption" }, {
-            separator: " · ",
-            number: index + 1,
-            date: result.createdAt ? formatDate(result.createdAt, generalSettings?.dateFormat, generalSettings?.timeZone) : "",
-            description,
-        });
+        return intl.formatMessage(
+            { id: "views.translationResultOption" },
+            {
+                separator: " · ",
+                number: index + 1,
+                date: result.createdAt ? formatDate(result.createdAt, generalSettings?.dateFormat, generalSettings?.timeZone) : "",
+                description,
+            }
+        );
     };
 
     return <>
         {languages.length > 1 && (
             <TabList className="mt-4">
-                {languages.map((language) => (
-                    <Tab key={language} selected={language === selectedLanguage} onClick={() => selectTargetLanguage?.(language)}>
-                        {getDisplayLanguageName(language, intl.locale)}
-                    </Tab>
-                ))}
+                {languages.map(
+                    (language) => (
+                        <Tab key={language} selected={language === selectedLanguage} onClick={() => selectTargetLanguage?.(language)}>
+                            {getDisplayLanguageName(language, intl.locale)}
+                        </Tab>
+                    )
+                )}
             </TabList>
         )}
         {results.length > 1 && translation && (
@@ -87,31 +92,36 @@ export function TranslationsNavigation({ article, sourceArticle, languages, sele
                             id={resultMenuId}
                             role="menu"
                             aria-label={intl.formatMessage({ id: "views.translationResultSelector" })}
-                            onKeyDown={(event) => handleStatusMenuKeyDown(event, () => {
-                                setResultMenuOpen(false);
-                                trigger.current?.focus();
-                            })}>
-                            {[...results].reverse().map((result) => {
-                                const index = results.indexOf(result);
-                                const id = translationResultId(result);
-                                const selected = id === selectedResultId;
+                            onKeyDown={(event) => handleStatusMenuKeyDown(
+                                event,
+                                () => {
+                                    setResultMenuOpen(false);
+                                    trigger.current?.focus();
+                                }
+                            )}>
+                            {[...results].reverse().map(
+                                (result) => {
+                                    const index = results.indexOf(result);
+                                    const id = translationResultId(result);
+                                    const selected = id === selectedResultId;
 
-                                return <button
-                                    key={id}
-                                    className={(("flex min-h-9 w-full items-center gap-2 rounded-control px-2 py-1 text-left text-xs text-ink " +
+                                    return <button
+                                        key={id}
+                                        className={(("flex min-h-9 w-full items-center gap-2 rounded-control px-2 py-1 text-left text-xs text-ink " +
                                         "hover:bg-brand-soft focus:outline-none ") +
                             "focus-visible:ring-2 focus-visible:ring-brand")}
-                                    type="button"
-                                    role="menuitemradio"
-                                    aria-checked={selected}
-                                    onClick={() => {
-                                        selectResult(id);
-                                        setResultMenuOpen(false);
-                                    }}>
-                                    <span className="min-w-0 flex-1 truncate">{resultLabel(result, index)}</span>
-                                    {selected && <span className="text-micro font-semibold text-muted">{intl.formatMessage({ id: "revisions.current" })}</span>}
-                                </button>;
-                            })}
+                                        type="button"
+                                        role="menuitemradio"
+                                        aria-checked={selected}
+                                        onClick={() => {
+                                            selectResult(id);
+                                            setResultMenuOpen(false);
+                                        }}>
+                                        <span className="min-w-0 flex-1 truncate">{resultLabel(result, index)}</span>
+                                        {selected && <span className="text-micro font-semibold text-muted">{intl.formatMessage({ id: "revisions.current" })}</span>}
+                                    </button>;
+                                }
+                            )}
                         </div>
                     </div>
                 )}

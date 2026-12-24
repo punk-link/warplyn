@@ -3,13 +3,15 @@ import type { TypographyReview } from "@skladno/shared";
 import { TypographyChangeSupport } from "./TypographyChangeSupport.js";
 
 
-export function ProposalChangeSupport({ edited, typography, changeId, summary, loading }: {
-    edited: boolean;
-    typography?: TypographyReview;
-    changeId: string;
-    summary?: string;
-    loading: boolean;
-}) {
+export function ProposalChangeSupport(
+    { edited, typography, changeId, summary, loading }: {
+        edited: boolean;
+        typography?: TypographyReview;
+        changeId: string;
+        summary?: string;
+        loading: boolean;
+    }
+) {
     const intl = useIntl();
     if (edited)
         return <p>{intl.formatMessage({ id: "views.proposalAuthorEdited" })}</p>;

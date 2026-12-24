@@ -24,31 +24,40 @@ export async function launchPackaged(root: string, extraArgs: string[] = []): Pr
     const executable = process.platform === "win32" ? "Warplyn.exe" : "Warplyn";
     const executablePath = process.env.WARPLYN_ELECTRON_EXECUTABLE || resolve(`packages/electron/out/Warplyn-${process.platform}-x64/${executable}`);
     const args = ["--remote-debugging-address=127.0.0.1", `--remote-debugging-port=${port}`, `--user-data-dir=${join(root, "profile")}`, ...extraArgs];
-    const child = spawn(executablePath, args, {
-        env: { ...process.env, WARPLYN_DATA_DIR: join(root, "data"), WARPLYN_AI_API_KEY: "" },
-        stdio: "ignore",
-    });
+    const child = spawn(
+        executablePath,
+        args,
+        {
+            env: { ...process.env, WARPLYN_DATA_DIR: join(root, "data"), WARPLYN_AI_API_KEY: "" },
+            stdio: "ignore",
+        }
+    );
 
     try {
-        await expect.poll(async () => {
-            if (child.exitCode !== null)
-                throw new Error("Packaged Warplyn exited before opening its window.");
+        await expect.poll(
+            async () => {
+                if (child.exitCode !== null)
+                    throw new Error("Packaged Warplyn exited before opening its window.");
 
-            try {
-                const response = await fetch(`http://127.0.0.1:${port}/json/list`);
-                if (!response.ok)
+                try {
+                    const response = await fetch(`http://127.0.0.1:${port}/json/list`);
+                    if (!response.ok)
+                        return false;
+
+                    const targets: unknown = await response.json();
+                    const indexHtmlPattern = /index\.html$/;
+
+                    return Array.isArray(targets) && targets.some(
+                        (target: unknown) =>
+                            typeof target === "object" && target !== null && "type" in target && target.type === "page" &&
+                    "url" in target && typeof target.url === "string" && indexHtmlPattern.test(target.url)
+                    );
+                } catch {
                     return false;
-
-                const targets: unknown = await response.json();
-                const indexHtmlPattern = /index\.html$/;
-
-                return Array.isArray(targets) && targets.some((target: unknown) =>
-                    typeof target === "object" && target !== null && "type" in target && target.type === "page" &&
-                    "url" in target && typeof target.url === "string" && indexHtmlPattern.test(target.url));
-            } catch {
-                return false;
-            }
-        }, { timeout: 30_000 }).toBe(true);
+                }
+            },
+            { timeout: 30_000 }
+        ).toBe(true);
 
         const browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
         await expect.poll(() => browser.contexts()[0]?.pages().length, { timeout: 30_000 }).toBeGreaterThan(0);

@@ -14,39 +14,50 @@ const claim = { claim: "The synthetic garden opened in 2020." };
 
 
 export async function captureFactCheckCalls() {
-    const model = new MockLanguageModelV3({
-        doGenerate: [
-            generated('{"claims":[{"claim":"The synthetic garden opened in 2020."}]}'),
-            generated('{"findings":[]}'),
-            generated('{"matches":[{"claimIndex":0,"factId":"finding-synthetic"}]}'),
-        ],
-    });
-    const provider = createSourcedFactCheckProvider(model, async (claims) => claims.map(({ claim: factClaim }) => ({
-        claim: factClaim,
-        evidence: "Synthetic evidence.",
-        sources: [],
-    })));
+    const model = new MockLanguageModelV3(
+        {
+            doGenerate: [
+                generated('{"claims":[{"claim":"The synthetic garden opened in 2020."}]}'),
+                generated('{"findings":[]}'),
+                generated('{"matches":[{"claimIndex":0,"factId":"finding-synthetic"}]}'),
+            ],
+        }
+    );
+    const provider = createSourcedFactCheckProvider(
+        model,
+        async (claims) => claims.map(
+            ({ claim: factClaim }) => ({
+                claim: factClaim,
+                evidence: "Synthetic evidence.",
+                sources: [],
+            })
+        )
+    );
     const signal = new AbortController().signal;
     await provider.extractClaims("Synthetic Article claim.", instructions, signal, []);
     await provider.evaluateClaims([{ ...claim, evidence: "Synthetic evidence.", sources: [] }], instructions, signal);
     await createFactClaimMatcher(model)([claim.claim], [{ factId: "finding-synthetic", claim: claim.claim }], signal);
 
-    const openAiResearchModel = new MockLanguageModelV3({
-        doGenerate: [
-            generated('{"claims":[{"claim":"The synthetic garden opened in 2020."}]}'),
-            generated("The synthetic garden opened in 2020. https://example.test/garden-history"),
-            generated('{"findings":[]}'),
-        ],
-    });
+    const openAiResearchModel = new MockLanguageModelV3(
+        {
+            doGenerate: [
+                generated('{"claims":[{"claim":"The synthetic garden opened in 2020."}]}'),
+                generated("The synthetic garden opened in 2020. https://example.test/garden-history"),
+                generated('{"findings":[]}'),
+            ],
+        }
+    );
     const openAiClient = {
         ...createOpenAI({ apiKey: "synthetic-test-key" }),
         responses: () => openAiResearchModel,
     } as unknown as ReturnType<typeof createOpenAI>;
-    const openAiProvider = createOpenAIFactCheckProvider({
-        client: openAiClient,
-        model: "synthetic-model",
-        providerOptions: () => ({ openai: { store: false } }),
-    });
+    const openAiProvider = createOpenAIFactCheckProvider(
+        {
+            client: openAiClient,
+            model: "synthetic-model",
+            providerOptions: () => ({ openai: { store: false } }),
+        }
+    );
     await openAiProvider.extractClaims("Synthetic Article claim.", instructions, signal, []);
     await openAiProvider.researchClaims([claim], instructions, signal);
     await openAiProvider.evaluateClaims([{ ...claim, evidence: "Synthetic evidence.", sources: [] }], instructions, signal);

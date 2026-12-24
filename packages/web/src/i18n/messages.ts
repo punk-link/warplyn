@@ -8,7 +8,7 @@ export type MessageId = keyof typeof messages;
 
 
 declare global {
-     
+
     namespace FormatjsIntl {
         interface Message {
             ids: MessageId;

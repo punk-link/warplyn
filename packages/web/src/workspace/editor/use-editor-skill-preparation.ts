@@ -11,14 +11,17 @@ export function useEditorSkillPreparation(intl: IntlShape, selectSkill: (skill: 
     const consume = context?.consume;
     const lastPrepared = useRef<AssistantSkillSummary>();
 
-    useEffect(() => {
-        const prepared = context?.prepared;
-        if (!prepared || lastPrepared.current === prepared)
-            return;
+    useEffect(
+        () => {
+            const prepared = context?.prepared;
+            if (!prepared || lastPrepared.current === prepared)
+                return;
 
-        lastPrepared.current = prepared;
-        selectSkill(getSkillPresentation(prepared, intl), context?.immediate);
-        consume?.();
-        window.requestAnimationFrame(() => document.querySelector<HTMLElement>("[data-assistant-composer]")?.focus());
-    }, [consume, context?.prepared, context?.immediate, intl, selectSkill]);
+            lastPrepared.current = prepared;
+            selectSkill(getSkillPresentation(prepared, intl), context?.immediate);
+            consume?.();
+            window.requestAnimationFrame(() => document.querySelector<HTMLElement>("[data-assistant-composer]")?.focus());
+        },
+        [consume, context?.prepared, context?.immediate, intl, selectSkill]
+    );
 }

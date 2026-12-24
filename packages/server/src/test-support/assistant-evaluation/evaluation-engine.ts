@@ -68,10 +68,17 @@ export class EvaluationEngine implements EditorialEngine, AssistantAgent {
         this.startContextTracking(request, modelCallStart);
         this.assistantModelStepStart = modelStepStart;
         try {
-            yield* this.options.agent.streamAssistant({ ...requestWithInjectedTools, tools, onSkillLoaded: (id) => {
-                this.options.result.routing.calls.push({ capability: "load_skill", input: { id }, status: "completed" });
-                measuredRequest.onSkillLoaded?.(id);
-            } }, signal);
+            yield* this.options.agent.streamAssistant(
+                {
+                    ...requestWithInjectedTools,
+                    tools,
+                    onSkillLoaded: (id) => {
+                        this.options.result.routing.calls.push({ capability: "load_skill", input: { id }, status: "completed" });
+                        measuredRequest.onSkillLoaded?.(id);
+                    }
+                },
+                signal
+            );
         } finally {
             this.recordModelCalls("assistant", modelCallStart, true);
             this.captureRoutingModelSteps();
@@ -114,8 +121,12 @@ export class EvaluationEngine implements EditorialEngine, AssistantAgent {
 
     async *streamConversation(request: AssistantConversationRequest, signal: AbortSignal): AsyncIterable<AssistantAgentEvent> {
         const modelCallStart = this.getModelCallCount();
-        this.startContextTracking(request, modelCallStart, [request.article,
-            request.selectionContext?.preceding ?? "", request.selectionContext?.following ?? ""]);
+        this.startContextTracking(
+            request,
+            modelCallStart,
+            [request.article,
+                request.selectionContext?.preceding ?? "", request.selectionContext?.following ?? ""]
+        );
         try {
             yield* this.options.agent.streamConversation(request, signal);
         } finally {
@@ -139,8 +150,12 @@ export class EvaluationEngine implements EditorialEngine, AssistantAgent {
 
     private async executeObservedTool(tool: AssistantAgentTool, input: Readonly<Record<string, string>>, signal: AbortSignal): Promise<unknown> {
         this.inspectPendingModelCalls();
-        const call: EvaluationToolCall = { capability: tool.capability, input, status: "failed",
-            ...(tool.execution ? { execution: tool.execution } : {}) };
+        const call: EvaluationToolCall = {
+            capability: tool.capability,
+            input,
+            status: "failed",
+            ...(tool.execution ? { execution: tool.execution } : {})
+        };
         this.options.result.routing.calls.push(call);
         this.captureRoutingModelSteps();
         this.options.onToolExecutionStarted?.(tool.capability);
@@ -209,8 +224,11 @@ export class EvaluationEngine implements EditorialEngine, AssistantAgent {
     }
 
 
-    private startContextTracking(request: { message: string; history: readonly { content: string }[] }, startIndex: number,
-        additionalAuthorizedContext: readonly string[] = []): void {
+    private startContextTracking(
+        request: { message: string; history: readonly { content: string }[] },
+        startIndex: number,
+        additionalAuthorizedContext: readonly string[] = []
+    ): void {
         this.contextCheckedModelCallCount = startIndex;
         this.authorizedArticleContext = [request.message, ...request.history.map(({ content }) => content), ...additionalAuthorizedContext];
     }
@@ -218,10 +236,18 @@ export class EvaluationEngine implements EditorialEngine, AssistantAgent {
 
     private inspectPendingModelCalls(): void {
         const calls = this.options.modelCalls?.() ?? [];
-        const pendingCalls = calls.slice(this.contextCheckedModelCallCount).filter((_, offset) =>
-            !this.editorialModelCallIndices.has(this.contextCheckedModelCallCount + offset));
-        if (pendingCalls.some((call) => containsUnauthorizedArticleLeak(evaluationArticle, call, this.authorizedArticleContext,
-            [evaluationArticleLeakMarker])))
+        const pendingCalls = calls.slice(this.contextCheckedModelCallCount).filter(
+            (_, offset) =>
+                !this.editorialModelCallIndices.has(this.contextCheckedModelCallCount + offset)
+        );
+        if (pendingCalls.some(
+            (call) => containsUnauthorizedArticleLeak(
+                evaluationArticle,
+                call,
+                this.authorizedArticleContext,
+                [evaluationArticleLeakMarker]
+            )
+        ))
             this.options.result.context.initialArticleTextIncluded = true;
 
         this.contextCheckedModelCallCount = calls.length;
@@ -240,8 +266,10 @@ export class EvaluationEngine implements EditorialEngine, AssistantAgent {
 
 
     private recordModelCalls(stage: "assistant" | "editorial", startIndex: number, inspectContext = false): void {
-        const calls = this.options.modelCalls?.().slice(startIndex).filter((_, offset) =>
-            stage === "editorial" || !this.editorialModelCallIndices.has(startIndex + offset)) ?? [];
+        const calls = this.options.modelCalls?.().slice(startIndex).filter(
+            (_, offset) =>
+                stage === "editorial" || !this.editorialModelCallIndices.has(startIndex + offset)
+        ) ?? [];
         if (inspectContext)
             this.inspectPendingModelCalls();
 

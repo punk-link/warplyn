@@ -12,10 +12,12 @@ interface OwnerState {
 
 
 /** Main-process-only telemetry consent owner. Delivery is delegated to TelemetryDelivery. */
-export function createTelemetryOwner({ runtimePath, delivery }: {
-    runtimePath: string;
-    delivery: TelemetryDelivery;
-}) {
+export function createTelemetryOwner(
+    { runtimePath, delivery }: {
+        runtimePath: string;
+        delivery: TelemetryDelivery;
+    }
+) {
     let state: OwnerState = { generation: 0, sessionStartedGeneration: -1, disposed: false };
     const models = new Set<string>();
 

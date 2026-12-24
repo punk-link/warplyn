@@ -22,14 +22,16 @@ import { applicationFailureError, unwrapApplicationResult } from "../../errors/u
 
 
 export class AssistantRequestPreparer {
-    constructor(private readonly dependencies: {
-        articles: Pick<ArticleStore, "getArticle">;
-        assistant: AssistantStore;
-        styleCorpus: StyleCorpusStore;
-        engines: AssistantAgentResolver;
-        capabilities?: EditorialCapabilityCatalog;
-        skills: AssistantSkillCatalog;
-    }) { }
+    constructor(
+        private readonly dependencies: {
+            articles: Pick<ArticleStore, "getArticle">;
+            assistant: AssistantStore;
+            styleCorpus: StyleCorpusStore;
+            engines: AssistantAgentResolver;
+            capabilities?: EditorialCapabilityCatalog;
+            skills: AssistantSkillCatalog;
+        }
+    ) { }
 
 
     listMessages(articleId: string): AssistantMessage[] {
@@ -80,21 +82,30 @@ export class AssistantRequestPreparer {
 
         const { agent, usesCapabilityLoop, operation, ...skillRouting } = routing.value;
 
-        return success({
-            ...replay.value,
-            article: { content: articleContent, title: article.title, editorNotes: article.editorNotes,
-                ...style.value, ...this.publishingLimit(article.publishingProfileId) },
-            ...skillRouting,
-            execution: { agent,
-                streamGeneration: (prepared, signal) => this.streamGeneration(prepared, signal),
-                usesCapabilityLoop,
-                operation,
-                capabilityActivities: [],
-                pendingActions: [],
-                authorizedActions: [],
+        return success(
+            {
+                ...replay.value,
+                article: {
+                    content: articleContent,
+                    title: article.title,
+                    editorNotes: article.editorNotes,
+                    ...style.value,
+                    ...this.publishingLimit(article.publishingProfileId)
+                },
+                ...skillRouting,
+                execution: {
+                    agent,
+                    streamGeneration: (prepared, signal) => this.streamGeneration(prepared, signal),
+                    usesCapabilityLoop,
+                    operation,
+                    capabilityActivities: [],
+                    pendingActions: [],
+                    authorizedActions: [],
 
-                ...(!usesCapabilityLoop && operation ? { completedCapability: getCapabilityForEditorialOperation(operation) } : {}) },
-        });
+                    ...(!usesCapabilityLoop && operation ? { completedCapability: getCapabilityForEditorialOperation(operation) } : {})
+                },
+            }
+        );
     }
 
 
@@ -118,7 +129,8 @@ export class AssistantRequestPreparer {
 
 
     private captureStyle(
-        article: { id: string; language?: string }, translation = false,
+        article: { id: string; language?: string },
+        translation = false,
     ): AssistantPreparationResult<Pick<PreparedAssistantRequest["article"], "styleContext">> {
         const corpus = this.dependencies.styleCorpus.getStyleCorpus();
         if (corpus.status !== "ready" || !corpus.profile)
@@ -126,15 +138,25 @@ export class AssistantRequestPreparer {
 
         const capturedProfile = corpus.profile;
         const typography = translation ? undefined : this.dependencies.styleCorpus.getArticleTypography(article.id);
-        const profile = preparationStep(prepareStyleTypography(
-            capturedProfile, article.language, typography), APPLICATION_ERROR.TYPOGRAPHY_RULES_INVALID);
+        const profile = preparationStep(
+            prepareStyleTypography(
+                capturedProfile,
+                article.language,
+                typography
+            ),
+            APPLICATION_ERROR.TYPOGRAPHY_RULES_INVALID
+        );
         if (!profile.ok)
             return profile;
 
-        return success({ styleContext: {
-            profile: profile.value,
-            articleRules: this.dependencies.styleCorpus.getArticleStyleRules(article.id),
-        } });
+        return success(
+            {
+                styleContext: {
+                    profile: profile.value,
+                    articleRules: this.dependencies.styleCorpus.getArticleStyleRules(article.id),
+                }
+            }
+        );
     }
 
 
@@ -146,18 +168,20 @@ export class AssistantRequestPreparer {
         if (!original || original.articleId !== request.articleId || (original.status !== "failed" && original.status !== "cancelled"))
             return failure({ code: APPLICATION_ERROR.ASSISTANT_RETRY_INVALID });
 
-        return success({
-            kind: "new",
-            requestId: request.requestId,
-            authorMessage: original.authorMessage,
-            scope: original.scope,
-            ...(request.interfaceLocale ? { interfaceLocale: request.interfaceLocale } : {}),
-            ...(original.explicitSkillId ? { explicitSkillId: original.explicitSkillId } : {}),
-            ...(original.skillOffset === undefined ? {} : { skillOffset: original.skillOffset }),
-            ...(original.targetLanguage ? { targetLanguage: original.targetLanguage } : {}),
-            retryOfRequestId: original.id,
-            articleId: request.articleId,
-        });
+        return success(
+            {
+                kind: "new",
+                requestId: request.requestId,
+                authorMessage: original.authorMessage,
+                scope: original.scope,
+                ...(request.interfaceLocale ? { interfaceLocale: request.interfaceLocale } : {}),
+                ...(original.explicitSkillId ? { explicitSkillId: original.explicitSkillId } : {}),
+                ...(original.skillOffset === undefined ? {} : { skillOffset: original.skillOffset }),
+                ...(original.targetLanguage ? { targetLanguage: original.targetLanguage } : {}),
+                retryOfRequestId: original.id,
+                articleId: request.articleId,
+            }
+        );
     }
 
 
@@ -170,8 +194,10 @@ export class AssistantRequestPreparer {
 
         const scope = request.scope;
         if (scope.kind === "selection")
-            return preparationStep(checkSelectionOffsets(articleContent, scope.startOffset, scope.endOffset),
-                APPLICATION_ERROR.ASSISTANT_SELECTION_INVALID);
+            return preparationStep(
+                checkSelectionOffsets(articleContent, scope.startOffset, scope.endOffset),
+                APPLICATION_ERROR.ASSISTANT_SELECTION_INVALID
+            );
 
         return success(undefined);
     }
@@ -212,8 +238,10 @@ export class AssistantRequestPreparer {
         if (!resolvedSkill)
             return failure({ code: APPLICATION_ERROR.ASSISTANT_SKILL_UNSUPPORTED });
 
-        const resolved = preparationStep(prepareSkillExecution(resolvedSkill, request.scope.kind),
-            APPLICATION_ERROR.ASSISTANT_SKILL_SCOPE_INCOMPATIBLE);
+        const resolved = preparationStep(
+            prepareSkillExecution(resolvedSkill, request.scope.kind),
+            APPLICATION_ERROR.ASSISTANT_SKILL_SCOPE_INCOMPATIBLE
+        );
         if (!resolved.ok)
             return resolved;
 
@@ -230,7 +258,9 @@ export class AssistantRequestPreparer {
 
 
     private validateResolvedRequest(
-        request: ReplayedAssistantRequest, operation: EditorialOperation | undefined, usesCapabilityLoop: boolean,
+        request: ReplayedAssistantRequest,
+        operation: EditorialOperation | undefined,
+        usesCapabilityLoop: boolean,
     ): AssistantPreparationResult<void> {
         if (!usesCapabilityLoop && operation === "translation" && !request.targetLanguage?.trim())
             return failure({ code: APPLICATION_ERROR.TARGET_LANGUAGE_REQUIRED });

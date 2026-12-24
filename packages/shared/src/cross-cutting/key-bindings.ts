@@ -66,9 +66,13 @@ function createKeyBinding(key: string, options: Partial<Omit<KeyBinding, "key">>
 
 export const keyBindingCommands = [
     {
-        id: KEY_BINDING_COMMAND.EDITOR_NOTES, category: "editing", labelMessageId: "notes.title",
-        hintMessageId: "keyBindings.editingHint", defaultBinding: createKeyBinding("n", { alt: true }),
-        scope: "application", allowInEditable: true,
+        id: KEY_BINDING_COMMAND.EDITOR_NOTES,
+        category: "editing",
+        labelMessageId: "notes.title",
+        hintMessageId: "keyBindings.editingHint",
+        defaultBinding: createKeyBinding("n", { alt: true }),
+        scope: "application",
+        allowInEditable: true,
     },
     { id: KEY_BINDING_COMMAND.NEW_ARTICLE, category: "general", labelMessageId: "keyBindings.newArticle", hintMessageId: "keyBindings.generalHint", defaultBinding: createKeyBinding("n"), scope: "application", allowInEditable: true },
     { id: KEY_BINDING_COMMAND.SAVE_REVISION, category: "general", labelMessageId: "keyBindings.saveRevision", hintMessageId: "keyBindings.generalHint", defaultBinding: createKeyBinding("s"), scope: "application", allowInEditable: true },

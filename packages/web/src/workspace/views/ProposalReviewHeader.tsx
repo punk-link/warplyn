@@ -5,30 +5,32 @@ import { presentProposalReview } from "./proposal-review-presentation.js";
 import { ProposalDecisionMenu } from "./ProposalDecisionMenu.js";
 
 
-export function ProposalReviewHeader({ presentation, counts, stale, displayMode, setDisplayMode, highlightChanges, setHighlightChanges,
-    autoScroll, setAutoScroll, rejectAll, markAllAccepted, resetAllDecisions, applyDecisions, acceptanceBlocked, bulkBlocked, allResolved,
-    moveChange, openWrite, openAssistant, dismissProposal }: {
-    presentation: ReturnType<typeof presentProposalReview>;
-    counts: { pending: number; accepted: number; rejected: number };
-    stale: boolean;
-    displayMode: "side-by-side" | "stacked";
-    setDisplayMode: (mode: "side-by-side" | "stacked") => void;
-    highlightChanges: boolean;
-    setHighlightChanges: (update: (current: boolean) => boolean) => void;
-    autoScroll: boolean;
-    setAutoScroll: (enabled: boolean) => void;
-    rejectAll: () => void;
-    markAllAccepted: () => void;
-    resetAllDecisions: () => void;
-    applyDecisions: () => Promise<void>;
-    acceptanceBlocked: boolean;
-    bulkBlocked: boolean;
-    allResolved: boolean;
-    moveChange: (direction: -1 | 1) => void;
-    openWrite: () => void;
-    openAssistant: () => void;
-    dismissProposal: () => void;
-}) {
+export function ProposalReviewHeader(
+    { presentation, counts, stale, displayMode, setDisplayMode, highlightChanges, setHighlightChanges,
+        autoScroll, setAutoScroll, rejectAll, markAllAccepted, resetAllDecisions, applyDecisions, acceptanceBlocked, bulkBlocked, allResolved,
+        moveChange, openWrite, openAssistant, dismissProposal }: {
+        presentation: ReturnType<typeof presentProposalReview>;
+        counts: { pending: number; accepted: number; rejected: number };
+        stale: boolean;
+        displayMode: "side-by-side" | "stacked";
+        setDisplayMode: (mode: "side-by-side" | "stacked") => void;
+        highlightChanges: boolean;
+        setHighlightChanges: (update: (current: boolean) => boolean) => void;
+        autoScroll: boolean;
+        setAutoScroll: (enabled: boolean) => void;
+        rejectAll: () => void;
+        markAllAccepted: () => void;
+        resetAllDecisions: () => void;
+        applyDecisions: () => Promise<void>;
+        acceptanceBlocked: boolean;
+        bulkBlocked: boolean;
+        allResolved: boolean;
+        moveChange: (direction: -1 | 1) => void;
+        openWrite: () => void;
+        openAssistant: () => void;
+        dismissProposal: () => void;
+    }
+) {
     const intl = useIntl();
     const disabled = bulkBlocked || presentation.changes.length === 0;
     return <header className="shrink-0 border-b border-border bg-canvas">
@@ -51,8 +53,13 @@ export function ProposalReviewHeader({ presentation, counts, stale, displayMode,
                                 ? intl.formatMessage({ id: "views.proposalWhole" }, { changes: presentation.changes.length, separator: " · " })
                                 : intl.formatMessage(
                                     { id: "views.proposalCounts" },
-                                    { total: presentation.changes.length, pending: counts.pending,
-                                        accepted: counts.accepted, rejected: counts.rejected, separator: " · " }
+                                    {
+                                        total: presentation.changes.length,
+                                        pending: counts.pending,
+                                        accepted: counts.accepted,
+                                        rejected: counts.rejected,
+                                        separator: " · "
+                                    }
                                 )}
                             </p>
                         </div>

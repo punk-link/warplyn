@@ -77,12 +77,14 @@ export async function captureAuthorSkillInventory(dataDirectory: string): Promis
     const files: FileInventory = {};
     for (const name of skillDirectories) {
         const path = join(dataDirectory, name);
-        const stat = await lstat(path).catch((error: unknown) => {
-            if (error && typeof error === "object" && "code" in error && error.code === "ENOENT")
-                return undefined;
+        const stat = await lstat(path).catch(
+            (error: unknown) => {
+                if (error && typeof error === "object" && "code" in error && error.code === "ENOENT")
+                    return undefined;
 
-            throw error;
-        });
+                throw error;
+            }
+        );
         if (!stat)
             continue;
 

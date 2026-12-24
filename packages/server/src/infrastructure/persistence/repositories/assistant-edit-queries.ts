@@ -7,14 +7,16 @@ import { createId, getCurrentTimestamp, type Row } from "./repository-utils.js";
 
 
 function readEditRow(database: SqliteDatabase, articleId: string, messageId: string): Row {
-    const row = database.prepare(`SELECT m.*, r.base_revision_id, r.scope_json, b.content AS base_content, a.current_revision_id,
+    const row = database.prepare(
+        `SELECT m.*, r.base_revision_id, r.scope_json, b.content AS base_content, a.current_revision_id,
         d.version AS draft_version
         FROM assistant_messages m
         JOIN assistant_requests r ON r.id = m.request_id
         JOIN articles a ON a.id = m.article_id
         JOIN article_revisions b ON b.id = r.base_revision_id
         LEFT JOIN article_drafts d ON d.article_id = m.article_id
-        WHERE m.id = ? AND m.article_id = ? AND m.role = 'assistant'`).get(messageId, articleId) as Row | undefined;
+        WHERE m.id = ? AND m.article_id = ? AND m.role = 'assistant'`
+    ).get(messageId, articleId) as Row | undefined;
 
     if (!row || !row.edit_candidate_json || row.status !== "completed")
         throw new AssistantEditError("invalid");
@@ -77,20 +79,23 @@ export function applyAssistantEdit(database: SqliteDatabase, articleId: string, 
 
     const { content, target } = pendingEdit(row);
     const revisionId = createId();
-    insertArticleRevision(database, {
-        revisionId,
-        articleId,
-        content,
-        description,
-        provenance: {
-            kind: REVISION_PROVENANCE_KIND.ASSISTANT_EDIT,
-            requestId: String(row.request_id),
-            messageId,
-            baseRevisionId: String(row.base_revision_id),
-            target
-        },
-        timestamp: getCurrentTimestamp()
-    });
+    insertArticleRevision(
+        database,
+        {
+            revisionId,
+            articleId,
+            content,
+            description,
+            provenance: {
+                kind: REVISION_PROVENANCE_KIND.ASSISTANT_EDIT,
+                requestId: String(row.request_id),
+                messageId,
+                baseRevisionId: String(row.base_revision_id),
+                target
+            },
+            timestamp: getCurrentTimestamp()
+        }
+    );
     database.prepare("UPDATE assistant_messages SET applied_revision_id = ?, updated_at = ? WHERE id = ?").run(revisionId, getCurrentTimestamp(), messageId);
 
     return getArticleRevision(database, articleId, revisionId)!;

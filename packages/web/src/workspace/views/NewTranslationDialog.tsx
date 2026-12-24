@@ -6,17 +6,19 @@ import { getProviderLanguageName, getTargetLanguageId } from "../state/editorial
 import { TranslationLanguagePicker } from "../../ui/TranslationLanguagePicker.js";
 
 
-export function NewTranslationDialog({ article, content, defaults, viewedLanguage, revisionNumber, active, close, generate, existing }: {
-    article: Article;
-    content: string;
-    defaults: readonly string[];
-    viewedLanguage?: string;
-    revisionNumber?: number;
-    active: boolean;
-    close: () => void;
-    generate: (languages: readonly string[]) => void;
-    existing: readonly string[];
-}) {
+export function NewTranslationDialog(
+    { article, content, defaults, viewedLanguage, revisionNumber, active, close, generate, existing }: {
+        article: Article;
+        content: string;
+        defaults: readonly string[];
+        viewedLanguage?: string;
+        revisionNumber?: number;
+        active: boolean;
+        close: () => void;
+        generate: (languages: readonly string[]) => void;
+        existing: readonly string[];
+    }
+) {
     const intl = useIntl();
     const viewed = viewedLanguage ? getTargetLanguageId(viewedLanguage) : undefined;
     const [languages, setLanguages] = useState<readonly string[]>(viewed && viewed !== article.language ? [viewed] : defaults);
@@ -27,26 +29,29 @@ export function NewTranslationDialog({ article, content, defaults, viewedLanguag
     const dialog = useRef<HTMLDialogElement>(null);
     const cancel = useRef<HTMLButtonElement>(null);
 
-    useLayoutEffect(() => {
-        const trigger = document.activeElement;
-        const element = dialog.current;
-        if (element && typeof element.showModal === "function")
-            element.showModal();
-        else
-            element?.setAttribute("open", "");
-
-        cancel.current?.focus();
-
-        return () => {
-            if (element?.open && typeof element.close === "function")
-                element.close();
+    useLayoutEffect(
+        () => {
+            const trigger = document.activeElement;
+            const element = dialog.current;
+            if (element && typeof element.showModal === "function")
+                element.showModal();
             else
-                element?.removeAttribute("open");
+                element?.setAttribute("open", "");
 
-            if (trigger instanceof HTMLElement && trigger.isConnected)
-                trigger.focus();
-        };
-    }, []);
+            cancel.current?.focus();
+
+            return () => {
+                if (element?.open && typeof element.close === "function")
+                    element.close();
+                else
+                    element?.removeAttribute("open");
+
+                if (trigger instanceof HTMLElement && trigger.isConnected)
+                    trigger.focus();
+            };
+        },
+        []
+    );
 
     const selected = languages.filter((language) => language !== article.language);
     const confirm = () => {

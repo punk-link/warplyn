@@ -17,18 +17,22 @@ const failuresOnly = process.argv.includes("--failures-only");
 
 async function sourceFiles(directory) {
     const entries = await readdir(directory, { withFileTypes: true });
-    const files = await Promise.all(entries.map(async (entry) => {
-        const path = join(directory, entry.name);
+    const files = await Promise.all(
+        entries.map(
+            async (entry) => {
+                const path = join(directory, entry.name);
 
-        if (entry.isDirectory())
-            return sourceFiles(path);
+                if (entry.isDirectory())
+                    return sourceFiles(path);
 
-        const testFilenamePattern = /\.test\.[^.]+$/;
+                const testFilenamePattern = /\.test\.[^.]+$/;
 
-        return extensions.has(path.slice(path.lastIndexOf("."))) && !testFilenamePattern.test(entry.name)
-            ? [path]
-            : [];
-    }));
+                return extensions.has(path.slice(path.lastIndexOf("."))) && !testFilenamePattern.test(entry.name)
+                    ? [path]
+                    : [];
+            }
+        )
+    );
 
     return files.flat();
 }
@@ -97,8 +101,13 @@ async function main() {
         const trailingNewlinePattern = /(\r\n|\r|\n)$/;
         const lineCount = content === "" ? 0 : content.split(newlineSeparatorPattern).length - (trailingNewlinePattern.test(content) ? 1 : 0);
         const relativePath = relative(root, path).replaceAll("\\", "/");
-        const sourceFile = ts.createSourceFile(path, content, ts.ScriptTarget.Latest, true,
-            path.endsWith(".tsx") || path.endsWith(".jsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+        const sourceFile = ts.createSourceFile(
+            path,
+            content,
+            ts.ScriptTarget.Latest,
+            true,
+            path.endsWith(".tsx") || path.endsWith(".jsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS
+        );
 
         if (!fileLengthExclusions.has(relativePath) && lineCount >= fileReviewThreshold)
             longFiles.push({ path: relativePath, lineCount });
@@ -124,9 +133,11 @@ async function main() {
 
     const failures = violations.filter(({ score }) => score >= failureThreshold);
     const reviewOnly = violations.length - failures.length;
-    console.log(failuresOnly
-        ? `${failures.length} function(s) above the complexity ceiling of ${failureThreshold - 1}`
-        : `${failures.length} function(s) above the complexity ceiling of ${failureThreshold - 1}; ${reviewOnly} additional function(s) in the review range ${reviewThreshold}-${failureThreshold - 1}`);
+    console.log(
+        failuresOnly
+            ? `${failures.length} function(s) above the complexity ceiling of ${failureThreshold - 1}`
+            : `${failures.length} function(s) above the complexity ceiling of ${failureThreshold - 1}; ${reviewOnly} additional function(s) in the review range ${reviewThreshold}-${failureThreshold - 1}`
+    );
     if (failures.length)
 
         process.exitCode = 1;
@@ -138,9 +149,11 @@ async function main() {
     }
 
     const oversizedFiles = longFiles.filter(({ lineCount }) => lineCount >= fileFailureThreshold);
-    console.log(failuresOnly
-        ? `${oversizedFiles.length} file(s) at or above ${fileFailureThreshold} lines`
-        : `${oversizedFiles.length} file(s) at or above ${fileFailureThreshold} lines; ${longFiles.length - oversizedFiles.length} additional file(s) in the review range ${fileReviewThreshold}-${fileFailureThreshold - 1}`);
+    console.log(
+        failuresOnly
+            ? `${oversizedFiles.length} file(s) at or above ${fileFailureThreshold} lines`
+            : `${oversizedFiles.length} file(s) at or above ${fileFailureThreshold} lines; ${longFiles.length - oversizedFiles.length} additional file(s) in the review range ${fileReviewThreshold}-${fileFailureThreshold - 1}`
+    );
     if (oversizedFiles.length)
         process.exitCode = 1;
 }

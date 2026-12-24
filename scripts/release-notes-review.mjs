@@ -24,8 +24,10 @@ function publishedReleases() {
 
 
 async function approveRelease(question) {
-    assert(stdin.isTTY && stdout.isTTY,
-        "Release review needs an interactive terminal. Review the saved draft, set reviewed to true, then rerun the same release command.");
+    assert(
+        stdin.isTTY && stdout.isTTY,
+        "Release review needs an interactive terminal. Review the saved draft, set reviewed to true, then rerun the same release command."
+    );
     const terminal = createInterface({ input: stdin, output: stdout });
     try {
         const answer = await terminal.question(question);
@@ -38,13 +40,17 @@ async function approveRelease(question) {
 }
 
 
-export async function reviewReleaseNotes({ version, previousTag, manual = false, cwd = process.cwd() },
+export async function reviewReleaseNotes(
+    { version, previousTag, manual = false, cwd = process.cwd() },
     { releases = publishedReleases, generate, approve = approveRelease, print = console.log,
-        reviewTests = reviewReleaseTestChanges, reviewAssistant = reviewAssistantEvaluation } = {}) {
+        reviewTests = reviewReleaseTestChanges, reviewAssistant = reviewAssistantEvaluation } = {}
+) {
     assertReleaseWorktree(version, cwd);
     const path = join(cwd, "release-notes", `${version}.json`);
-    const prepare = (replace = false) => prepareReviewNotes({ version, previousTag, cwd, manual, replace },
-        { releases, generate, print, approve });
+    const prepare = (replace = false) => prepareReviewNotes(
+        { version, previousTag, cwd, manual, replace },
+        { releases, generate, print, approve }
+    );
     if (!existsSync(path))
         await prepare();
 
@@ -66,9 +72,11 @@ export async function reviewReleaseNotes({ version, previousTag, manual = false,
         await runReleaseStep("Reviewing Assistant evaluation", () => reviewAssistant(record, { cwd, manual, print }), print);
         print(`\nRelease v${releaseVersion}\n\n${body}\n\nSecurity: ${record.security ? record.securityReason : "ordinary release"}\n`);
         if (record.security && !releaseVersion.includes("-preview."))
-            print("Security update warning: installed versions before 0.8.0 cannot recognize stable security releases. " +
+            print(
+                "Security update warning: installed versions before 0.8.0 cannot recognize stable security releases. " +
                 "They will offer this as an ordinary update. Adding .security would hide it from those installations. " +
-                "Versions 0.8.0 and later recognize the Security release heading.");
+                "Versions 0.8.0 and later recognize the Security release heading."
+            );
 
         if (record.reviewed === true)
             return record;
@@ -95,8 +103,10 @@ export async function reviewReleaseNotes({ version, previousTag, manual = false,
 
 
 async function waitForDraftEdit(path, approve) {
-    assert(await approve(`Edit ${path} and save it, then type yes to reload and review; anything else to cancel: `) === true,
-        "Release cancelled. The saved draft is available for a later retry.");
+    assert(
+        await approve(`Edit ${path} and save it, then type yes to reload and review; anything else to cancel: `) === true,
+        "Release cancelled. The saved draft is available for a later retry."
+    );
 }
 
 
@@ -126,8 +136,12 @@ async function readReviewDraft({ path, version, cwd }, { approve, print }) {
 
 async function prepareReviewNotes({ version, previousTag, cwd, manual, replace }, { releases, generate, print, approve }) {
     const published = await runReleaseStep("Reading published releases", releases, print);
-    const result = await runReleaseStep("Preparing release notes", () =>
-        prepareReleaseNotes({ version, previousTag, cwd, replace, releases: published, generate: manual ? null : generate }), print);
+    const result = await runReleaseStep(
+        "Preparing release notes",
+        () =>
+            prepareReleaseNotes({ version, previousTag, cwd, replace, releases: published, generate: manual ? null : generate }),
+        print
+    );
     print(`Generated release-notes/${version}.json. Review evidence: ${result.reviewPath}`);
     if (result.backupPath)
         print(`Previous draft saved to ${result.backupPath}`);

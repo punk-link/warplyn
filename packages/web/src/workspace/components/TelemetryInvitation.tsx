@@ -13,25 +13,30 @@ export function TelemetryInvitation() {
     const [failed, setFailed] = useState(false);
     const telemetry = getDesktopTelemetryClient();
 
-    useEffect(() => {
-        let active = true;
-        let dismissed: boolean;
-        try {
-            dismissed = localStorage.getItem(dismissalKey) === "true";
-        } catch {
-            dismissed = false;
-        }
+    useEffect(
+        () => {
+            let active = true;
+            let dismissed: boolean;
+            try {
+                dismissed = localStorage.getItem(dismissalKey) === "true";
+            } catch {
+                dismissed = false;
+            }
 
-        if (!dismissed && telemetry)
-            void telemetry.getTelemetryConsent().then((consent) => {
-                if (active)
-                    setVisible(consent.supported && !consent.enabled);
-            }).catch(() => undefined);
+            if (!dismissed && telemetry)
+                void telemetry.getTelemetryConsent().then(
+                    (consent) => {
+                        if (active)
+                            setVisible(consent.supported && !consent.enabled);
+                    }
+                ).catch(() => undefined);
 
-        return () => {
-            active = false;
-        };
-    }, [telemetry]);
+            return () => {
+                active = false;
+            };
+        },
+        [telemetry]
+    );
 
 
     function dismiss() {

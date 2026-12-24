@@ -16,51 +16,69 @@ export function useSpellingSettings() {
     const inFlight = useRef(false);
     const sequence = useRef(0);
 
-    const load = useCallback(async (request: DesktopSpellingRequest) => {
-        const current = ++sequence.current;
-        if (!client)
-            throw new Error("Desktop spelling unavailable");
+    const load = useCallback(
+        async (request: DesktopSpellingRequest) => {
+            const current = ++sequence.current;
+            if (!client)
+                throw new Error("Desktop spelling unavailable");
 
-        const result = await client.request(request);
-        if (!result.ok)
-            throw new Error("Desktop spelling failed");
+            const result = await client.request(request);
+            if (!result.ok)
+                throw new Error("Desktop spelling failed");
 
-        if (mounted.current && current === sequence.current) {
-            setSnapshot(result.value);
-            setSelected((selected) => selected.filter((language) => result.value.dictionaries.states[language] !== "ready" && result.value.dictionaries.states[language] !== "unloaded"));
-        }
+            if (mounted.current && current === sequence.current) {
+                setSnapshot(result.value);
+                setSelected((selected) => selected.filter((language) => result.value.dictionaries.states[language] !== "ready" && result.value.dictionaries.states[language] !== "unloaded"));
+            }
 
-        return result.value;
-    }, [client]);
+            return result.value;
+        },
+        [client]
+    );
 
-    useEffect(() => {
-        mounted.current = true;
-        if (client)
-            void load({ method: "snapshot" }).then(() => {
-                if (mounted.current)
-                    setStatus("spelling.loaded");
-            }).catch(() => {
-                if (mounted.current)
-                    setStatus("spelling.loadFailed");
-            });
+    useEffect(
+        () => {
+            mounted.current = true;
+            if (client)
+                void load({ method: "snapshot" }).then(
+                    () => {
+                        if (mounted.current)
+                            setStatus("spelling.loaded");
+                    }
+                ).catch(
+                    () => {
+                        if (mounted.current)
+                            setStatus("spelling.loadFailed");
+                    }
+                );
 
-        return () => {
-            mounted.current = false;
-        };
-    }, [client, load]);
+            return () => {
+                mounted.current = false;
+            };
+        },
+        [client, load]
+    );
 
-    useEffect(() => {
-        if (busy || !Object.values(snapshot?.dictionaries.states ?? {}).includes("preparing"))
-            return;
+    useEffect(
+        () => {
+            if (busy || !Object.values(snapshot?.dictionaries.states ?? {}).includes("preparing"))
+                return;
 
-        const timer = setTimeout(() => {
-            void load({ method: "snapshot" }).catch(() => {
-                if (mounted.current)
-                    setStatus("spelling.loadFailed");
-            });
-        }, 1000);
-        return () => clearTimeout(timer);
-    }, [busy, load, snapshot]);
+            const timer = setTimeout(
+                () => {
+                    void load({ method: "snapshot" }).catch(
+                        () => {
+                            if (mounted.current)
+                                setStatus("spelling.loadFailed");
+                        }
+                    );
+                },
+                1000
+            );
+            return () => clearTimeout(timer);
+        },
+        [busy, load, snapshot]
+    );
 
 
     async function mutate(request: DesktopSpellingRequest): Promise<DesktopSpellingSnapshot | undefined> {
@@ -104,7 +122,16 @@ export function useSpellingSettings() {
 
 
     return {
-        available: Boolean(client), snapshot, selected, setSelected, input, setInput, search, setSearch, busy, status,
+        available: Boolean(client),
+        snapshot,
+        selected,
+        setSelected,
+        input,
+        setInput,
+        search,
+        setSearch,
+        busy,
+        status,
         prepare: () => mutate({ method: "prepare", languages: selected }),
         unload: (language: string) => mutate({ method: "unload", language }),
         addWords,

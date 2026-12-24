@@ -24,8 +24,13 @@ export async function runOfflineAssistantEvaluation(cwd = process.cwd()) {
         await import("../packages/server/dist/test-support/assistant-evaluation/reliability-evaluation.js");
     const integratedScenario = evaluationScenarios.find(({ id }) => id === "selection-proposal");
     assert(integratedScenario, "Offline integrated Editorial scenario missing.");
-    const config = { provider: "fixture", model: "MockLanguageModelV3", repeats: offlineRepeats,
-        liveWorkflow: false, scenarios: evaluationScenarios.map((scenario) => scenario.id) };
+    const config = {
+        provider: "fixture",
+        model: "MockLanguageModelV3",
+        repeats: offlineRepeats,
+        liveWorkflow: false,
+        scenarios: evaluationScenarios.map((scenario) => scenario.id)
+    };
     const source = evaluationGit(cwd, "rev-parse", "HEAD");
     const fingerprint = evaluationFingerprint(cwd, config);
     const output = resolve(cwd, ".assistant-evaluations");
@@ -49,8 +54,10 @@ export async function runOfflineAssistantEvaluation(cwd = process.cwd()) {
         createdAt: new Date().toISOString(),
         config,
         samplePlan: {
-            assistantRouting: createOfflineSamplePlan(evaluationScenarios,
-                ({ outcome }) => outcome === "failed" ? "failed" : "completed"),
+            assistantRouting: createOfflineSamplePlan(
+                evaluationScenarios,
+                ({ outcome }) => outcome === "failed" ? "failed" : "completed"
+            ),
             editorialWriting: createOfflineSamplePlan(editorialEvaluationScenarios, () => "passed"),
             simulatedReliability: createOfflineSamplePlan(reliabilityEvaluationScenarios, () => "passed"),
             integratedOutcomes: createOfflineSamplePlan([integratedScenario], () => "completed"),
@@ -69,8 +76,15 @@ export async function runOfflineAssistantEvaluation(cwd = process.cwd()) {
         promptfooId: null,
     };
     const save = () => {
-        report.outcomes = summarizeEvaluationOutcomes({ routingSamples: report.results, writingSamples: report.editorialResults,
-            reliabilitySamples: report.reliabilityResults, integratedSamples: report.integratedResults }, { offline: true });
+        report.outcomes = summarizeEvaluationOutcomes(
+            {
+                routingSamples: report.results,
+                writingSamples: report.editorialResults,
+                reliabilitySamples: report.reliabilityResults,
+                integratedSamples: report.integratedResults
+            },
+            { offline: true }
+        );
         writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);
     };
     const provider = {
@@ -81,8 +95,12 @@ export async function runOfflineAssistantEvaluation(cwd = process.cwd()) {
             const execution = createOfflineEvaluationExecution(scenario);
             const started = performance.now();
             const result = await runEvaluationScenario(scenario, { ...execution, signal: AbortSignal.timeout(10_000) });
-            const sample = { ...result, sample: Number(context.vars.repeat) + 1, latencyMs: Math.round(performance.now() - started),
-                usage: { providerCalls: 0, inputTokens: null, outputTokens: null } };
+            const sample = {
+                ...result,
+                sample: Number(context.vars.repeat) + 1,
+                latencyMs: Math.round(performance.now() - started),
+                usage: { providerCalls: 0, inputTokens: null, outputTokens: null }
+            };
             report.results.push(sample);
             report.fixtureModelSteps = (report.fixtureModelSteps ?? 0) + (result.routing.modelSteps ?? 0);
             save();
@@ -90,16 +108,30 @@ export async function runOfflineAssistantEvaluation(cwd = process.cwd()) {
             return { output: sample };
         },
     };
-    const tests = evaluationScenarios.flatMap((scenario) => Array.from({ length: offlineRepeats }, (_, repeat) => ({
-        description: `${scenario.id} / fixture repeat ${repeat + 1}`,
-        vars: { scenario: scenario.id, repeat },
-        assert: [{ type: "javascript", value: gradeEvaluationOutput }],
-    })));
+    const tests = evaluationScenarios.flatMap(
+        (scenario) => Array.from(
+            { length: offlineRepeats },
+            (_, repeat) => ({
+                description: `${scenario.id} / fixture repeat ${repeat + 1}`,
+                vars: { scenario: scenario.id, repeat },
+                assert: [{ type: "javascript", value: gradeEvaluationOutput }],
+            })
+        )
+    );
     let repeatabilityFailures;
     try {
-        const evaluation = await evaluate({ description: `Warplyn offline Assistant baseline ${source}`,
-            prompts: ["{{scenario}}"], providers: [provider], tests, sharing: false, writeLatestResults: false, outputPath: viewerPath },
-        { cache: false, maxConcurrency: 1 });
+        const evaluation = await evaluate(
+            {
+                description: `Warplyn offline Assistant baseline ${source}`,
+                prompts: ["{{scenario}}"],
+                providers: [provider],
+                tests,
+                sharing: false,
+                writeLatestResults: false,
+                outputPath: viewerPath
+            },
+            { cache: false, maxConcurrency: 1 }
+        );
         report.promptfooId = evaluation.id;
         repeatabilityFailures = addOfflineRepeatabilityChecks(report.results, offlineRepeats, evaluationScenarios.map(({ id }) => id));
     } finally {
@@ -118,18 +150,29 @@ export async function runOfflineAssistantEvaluation(cwd = process.cwd()) {
     }
 
     for (let repeat = 0; repeat < offlineRepeats; repeat++) {
-        const execution = createOfflineEvaluationExecution(integratedScenario, [
-            { type: "tool", capability: "generate_proposal", input: { operation: "flow_revision" } },
-            { type: "text", text: "The record helped." },
-        ]);
-        const integrated = await runEvaluationScenario(integratedScenario, {
-            ...execution,
-            liveWorkflow: true,
-            mode: "offline-integrated",
-            signal: AbortSignal.timeout(10_000),
-        });
-        report.integratedResults.push({ ...integrated, sample: repeat + 1,
-            usage: { providerCalls: 0, inputTokens: null, outputTokens: null, costDollars: 0 } });
+        const execution = createOfflineEvaluationExecution(
+            integratedScenario,
+            [
+                { type: "tool", capability: "generate_proposal", input: { operation: "flow_revision" } },
+                { type: "text", text: "The record helped." },
+            ]
+        );
+        const integrated = await runEvaluationScenario(
+            integratedScenario,
+            {
+                ...execution,
+                liveWorkflow: true,
+                mode: "offline-integrated",
+                signal: AbortSignal.timeout(10_000),
+            }
+        );
+        report.integratedResults.push(
+            {
+                ...integrated,
+                sample: repeat + 1,
+                usage: { providerCalls: 0, inputTokens: null, outputTokens: null, costDollars: 0 }
+            }
+        );
         save();
     }
 
@@ -145,17 +188,25 @@ export async function runOfflineAssistantEvaluation(cwd = process.cwd()) {
     writeFileSync(archive, `${JSON.stringify(report, null, 2)}\n`);
     assert.equal(evaluationFingerprint(cwd, config), fingerprint, "Source changed during offline evaluation; baseline is stale.");
     assert.equal(repeatabilityFailures.length, 0, "Offline Assistant routes differed between repeated scenario runs.");
-    assert(report.results.length === tests.length && report.results.every((result) => result.checks.every((check) => check.pass)),
-        "Offline Assistant baseline failed. Inspect the local report; no provider calls were made.");
-    assert(report.editorialResults.length === editorialEvaluationScenarios.length * offlineRepeats &&
+    assert(
+        report.results.length === tests.length && report.results.every((result) => result.checks.every((check) => check.pass)),
+        "Offline Assistant baseline failed. Inspect the local report; no provider calls were made."
+    );
+    assert(
+        report.editorialResults.length === editorialEvaluationScenarios.length * offlineRepeats &&
         report.editorialResults.every((result) => result.status === "passed"),
-    "Offline Editorial writing baseline failed. Inspect .assistant-evaluations/latest-offline.json; no provider calls were made.");
-    assert(report.integratedResults.length === offlineRepeats &&
+        "Offline Editorial writing baseline failed. Inspect .assistant-evaluations/latest-offline.json; no provider calls were made."
+    );
+    assert(
+        report.integratedResults.length === offlineRepeats &&
         report.integratedResults.every((result) => result.checks.every((check) => check.pass)),
-    "Offline integrated Assistant and Editorial baseline failed. Inspect .assistant-evaluations/latest-offline.json; no provider calls were made.");
-    assert(report.reliabilityResults.length === reliabilityEvaluationScenarios.length * offlineRepeats &&
+        "Offline integrated Assistant and Editorial baseline failed. Inspect .assistant-evaluations/latest-offline.json; no provider calls were made."
+    );
+    assert(
+        report.reliabilityResults.length === reliabilityEvaluationScenarios.length * offlineRepeats &&
         report.reliabilityResults.every((result) => result.status === "passed" && result.usage.providerCalls === 0),
-    "Simulated reliability checks failed. Inspect .assistant-evaluations/latest-offline.json; no provider calls were made.");
+        "Simulated reliability checks failed. Inspect .assistant-evaluations/latest-offline.json; no provider calls were made."
+    );
     console.log(`Saved ${reportPath}. Run npm run assistant:eval:dashboard -- --offline to inspect the baseline.`);
 }
 
@@ -200,13 +251,20 @@ export function addOfflineRepeatabilityChecks(results, expectedRepeats, expected
 
 
 function getOfflineRouteTrace(result) {
-    return JSON.stringify({ calls: result.routing.calls, discoveries: result.routing.discoveries,
-        effectiveRequests: result.routing.instructionHashes });
+    return JSON.stringify(
+        {
+            calls: result.routing.calls,
+            discoveries: result.routing.discoveries,
+            effectiveRequests: result.routing.instructionHashes
+        }
+    );
 }
 
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url)
-    runOfflineAssistantEvaluation().catch(() => {
-        console.error("Offline Assistant evaluation did not pass. Inspect .assistant-evaluations/latest-offline.json; no provider calls were made.");
-        process.exitCode = 1;
-    });
+    runOfflineAssistantEvaluation().catch(
+        () => {
+            console.error("Offline Assistant evaluation did not pass. Inspect .assistant-evaluations/latest-offline.json; no provider calls were made.");
+            process.exitCode = 1;
+        }
+    );

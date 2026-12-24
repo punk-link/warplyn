@@ -116,23 +116,27 @@ function readSkillReferences(root: string, skillPath: string, text: string, refe
 }
 
 
-export function loadSkillPackage(input: {
-    root: string;
-    source: string;
-    reservedIds?: readonly string[];
-    reservedNames?: readonly string[];
-}): SkillPackageParseResult {
+export function loadSkillPackage(
+    input: {
+        root: string;
+        source: string;
+        reservedIds?: readonly string[];
+        reservedNames?: readonly string[];
+    }
+): SkillPackageParseResult {
     const root = resolve(input.root);
     const skillPath = resolve(root, "SKILL.md");
     const text = readSkillFile(root, skillPath);
     if (typeof text !== "string")
         return text;
 
-    return parseSkillPackage({
-        text,
-        source: input.source,
-        reservedIds: input.reservedIds,
-        reservedNames: input.reservedNames,
-        readReferences: (references) => readSkillReferences(root, skillPath, text, references),
-    });
+    return parseSkillPackage(
+        {
+            text,
+            source: input.source,
+            reservedIds: input.reservedIds,
+            reservedNames: input.reservedNames,
+            readReferences: (references) => readSkillReferences(root, skillPath, text, references),
+        }
+    );
 }

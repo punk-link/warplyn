@@ -47,9 +47,12 @@ export function ProposalReviewView({ data, actions }: { data: ProposalReviewData
     const intl = useIntl();
     const cards = useRef<(HTMLElement | null)[]>([]);
     const reviewRegion = useRef<HTMLDivElement>(null);
-    useEffect(() => {
-        reviewRegion.current?.focus({ preventScroll: true });
-    }, []);
+    useEffect(
+        () => {
+            reviewRegion.current?.focus({ preventScroll: true });
+        },
+        []
+    );
     const [displayMode, setDisplayMode] = useViewPreference<"side-by-side" | "stacked">("proposal.layout", "side-by-side", ["side-by-side", "stacked"]);
     const [highlightChanges, setHighlightChanges] = useViewPreference("proposal.highlight-changes", false, [false, true]);
     const [currentChange, setCurrentChange] = useState<number>();
@@ -130,89 +133,94 @@ export function ProposalReviewView({ data, actions }: { data: ProposalReviewData
                         <EmptyState title={intl.formatMessage({ id: "views.proposalNoChanges" })} />
                     )
                     : presentation.reliable && !stale && (
-                        <div className="mt-3 space-y-3">{presentation.changes.map((change, index) => {
-                            const decision = decisions[change.id] ?? "pending";
-                            const proposed = data.edits.replacements[change.id] ?? change.proposalLines.join("\n");
-                            const edited = proposed !== change.proposalLines.join("\n");
-                            const decisionStyles = {
-                                accepted: "border-success bg-success-soft",
-                                rejected: "border-danger bg-danger-soft",
-                                pending: "border-border bg-surface-raised"
-                            };
-                            const decisionClasses = decisionStyles[decision];
+                        <div className="mt-3 space-y-3">{presentation.changes.map(
+                            (change, index) => {
+                                const decision = decisions[change.id] ?? "pending";
+                                const proposed = data.edits.replacements[change.id] ?? change.proposalLines.join("\n");
+                                const edited = proposed !== change.proposalLines.join("\n");
+                                const decisionStyles = {
+                                    accepted: "border-success bg-success-soft",
+                                    rejected: "border-danger bg-danger-soft",
+                                    pending: "border-border bg-surface-raised"
+                                };
+                                const decisionClasses = decisionStyles[decision];
 
-                            return (
-                                <article
-                                    key={change.id}
-                                    ref={(element) => {
-                                        cards.current[index] = element;
-                                    }}
-                                    tabIndex={-1}
-                                    className={`rounded-panel border p-3 ${decisionClasses}`}
-                                >
-                                    <div className="flex flex-wrap items-center justify-between gap-3">
-                                        <div>
-                                            <h3 className="text-sm font-semibold">
-                                                {intl.formatMessage(
-                                                    { id: `views.changeType.${change.kind}` as never },
-                                                    { index: index + 1, total: presentation.changes.length, separator: " · " },
-                                                )}
-                                            </h3>
-                                            <p className="mt-1 text-xs text-muted">
-                                                {intl.formatMessage({ id: `views.decision.${decision}` as never })}
-                                            </p>
+                                return (
+                                    <article
+                                        key={change.id}
+                                        ref={(element) => {
+                                            cards.current[index] = element;
+                                        }}
+                                        tabIndex={-1}
+                                        className={`rounded-panel border p-3 ${decisionClasses}`}
+                                    >
+                                        <div className="flex flex-wrap items-center justify-between gap-3">
+                                            <div>
+                                                <h3 className="text-sm font-semibold">
+                                                    {intl.formatMessage(
+                                                        { id: `views.changeType.${change.kind}` as never },
+                                                        { index: index + 1, total: presentation.changes.length, separator: " · " },
+                                                    )}
+                                                </h3>
+                                                <p className="mt-1 text-xs text-muted">
+                                                    {intl.formatMessage({ id: `views.decision.${decision}` as never })}
+                                                </p>
+                                            </div>
+                                            <div className="flex gap-2">
+                                                <Button
+                                                    variant="secondary"
+                                                    state={decision === "rejected" ? "error" : "default"}
+                                                    disabled={acceptanceBlocked || !presentation.reliable}
+                                                    onClick={() => {
+                                                        setDecision(change.id, "rejected");
+                                                        if (autoScroll)
+                                                            moveToNextChange(index);
+                                                    }}
+                                                >
+                                                    {intl.formatMessage({ id: "views.rejectChange" })}
+                                                </Button>
+                                                <Button
+                                                    variant="secondary"
+                                                    state={decision === "accepted" ? "success" : "default"}
+                                                    disabled={acceptanceBlocked || !presentation.reliable}
+                                                    onClick={() => {
+                                                        setDecision(change.id, "accepted");
+                                                        if (autoScroll)
+                                                            moveToNextChange(index);
+                                                    }}
+                                                >
+                                                    {intl.formatMessage({ id: "views.acceptChange" })}
+                                                </Button>
+                                            </div>
                                         </div>
-                                        <div className="flex gap-2">
-                                            <Button
-                                                variant="secondary"
-                                                state={decision === "rejected" ? "error" : "default"}
-                                                disabled={acceptanceBlocked || !presentation.reliable}
-                                                onClick={() => {
-                                                    setDecision(change.id, "rejected");
-                                                    if (autoScroll)
-                                                        moveToNextChange(index);
-                                                }}
-                                            >
-                                                {intl.formatMessage({ id: "views.rejectChange" })}
-                                            </Button>
-                                            <Button
-                                                variant="secondary"
-                                                state={decision === "accepted" ? "success" : "default"}
-                                                disabled={acceptanceBlocked || !presentation.reliable}
-                                                onClick={() => {
-                                                    setDecision(change.id, "accepted");
-                                                    if (autoScroll)
-                                                        moveToNextChange(index);
-                                                }}
-                                            >
-                                                {intl.formatMessage({ id: "views.acceptChange" })}
-                                            </Button>
+                                        <div className="mt-4 flex min-h-9 items-start gap-2 border-y border-border py-3 text-sm" aria-live="polite">
+                                            <AssistantIcon className="mt-0.5 size-4 shrink-0 text-brand" />
+                                            <ProposalChangeSupport
+                                                edited={edited}
+                                                typography={data.typography}
+                                                changeId={change.id}
+                                                summary={summaries?.[change.id]}
+                                                loading={summaryState === "loading"} />
                                         </div>
-                                    </div>
-                                    <div className="mt-4 flex min-h-9 items-start gap-2 border-y border-border py-3 text-sm" aria-live="polite">
-                                        <AssistantIcon className="mt-0.5 size-4 shrink-0 text-brand" />
-                                        <ProposalChangeSupport
-                                            edited={edited}
-                                            typography={data.typography}
-                                            changeId={change.id}
-                                            summary={summaries?.[change.id]}
-                                            loading={summaryState === "loading"} />
-                                    </div>
-                                    <div className="mt-4">
-                                        <ProposalChangeDiff
-                                            decision={decision}
-                                            original={change.baseLines.join("\n")}
-                                            proposed={proposed}
-                                            layout={displayMode === "side-by-side" ? "columns" : "stacked"}
-                                            highlight={highlightChanges}
-                                            stripes={showProposalDiffStripes}
-                                            editing={{ index: index + 1, disabled: acceptanceBlocked,
-                                                setText: (text) => actions.setReplacement(change.id, text) }}
-                                        />
-                                    </div>
-                                </article>
-                            );
-                        })}
+                                        <div className="mt-4">
+                                            <ProposalChangeDiff
+                                                decision={decision}
+                                                original={change.baseLines.join("\n")}
+                                                proposed={proposed}
+                                                layout={displayMode === "side-by-side" ? "columns" : "stacked"}
+                                                highlight={highlightChanges}
+                                                stripes={showProposalDiffStripes}
+                                                editing={{
+                                                    index: index + 1,
+                                                    disabled: acceptanceBlocked,
+                                                    setText: (text) => actions.setReplacement(change.id, text)
+                                                }}
+                                            />
+                                        </div>
+                                    </article>
+                                );
+                            }
+                        )}
                         </div>
                     )
                 }

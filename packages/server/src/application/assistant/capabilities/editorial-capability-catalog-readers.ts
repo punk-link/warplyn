@@ -38,15 +38,17 @@ export function readEditorialCapability(
         case EDITORIAL_CAPABILITY.INSPECT_LINKED_ARTICLES:
             return dependencies.articles.listArticles()
                 .filter((candidate) => candidate.id === article.sourceArticleId || candidate.sourceArticleId === article.id)
-                .map((candidate) => ({
-                    id: candidate.id,
-                    title: candidate.title,
-                    language: candidate.language,
-                    sourceArticleId: candidate.sourceArticleId,
-                    sourceRevisionId: candidate.sourceRevisionId,
-                    currentRevisionId: candidate.currentRevisionId,
-                    updatedAt: candidate.updatedAt
-                }));
+                .map(
+                    (candidate) => ({
+                        id: candidate.id,
+                        title: candidate.title,
+                        language: candidate.language,
+                        sourceArticleId: candidate.sourceArticleId,
+                        sourceRevisionId: candidate.sourceRevisionId,
+                        currentRevisionId: candidate.currentRevisionId,
+                        updatedAt: candidate.updatedAt
+                    })
+                );
         case EDITORIAL_CAPABILITY.INSPECT_REVISIONS:
             return dependencies.articles.listRevisions(article.id).map((revision) => ({ id: revision.id, createdAt: revision.createdAt, provenance: revision.provenance, restoredFromRevisionId: revision.restoredFromRevisionId }));
         case EDITORIAL_CAPABILITY.INSPECT_DRAFT:
@@ -56,11 +58,13 @@ export function readEditorialCapability(
         case EDITORIAL_CAPABILITY.INSPECT_ARTIFACTS:
             return dependencies.artifacts.listEditorialArtifacts(article.id).map(({ id, revisionId, kind, createdAt }) => ({ id, revisionId, kind, createdAt }));
         case EDITORIAL_CAPABILITY.INSPECT_FACT_CHECKS:
-            return dependencies.factChecks.listFactChecks(article.id).map((check) => ({
-                reviewedRevisionId: check.reviewedRevisionId,
-                createdAt: check.createdAt,
-                findings: check.findings.map(({ claim, status, sources, uncertainty, checkedAt, occurrenceId, resolution, stale }) => ({ claim, status, sources, uncertainty, checkedAt, occurrenceId, resolution, stale }))
-            }));
+            return dependencies.factChecks.listFactChecks(article.id).map(
+                (check) => ({
+                    reviewedRevisionId: check.reviewedRevisionId,
+                    createdAt: check.createdAt,
+                    findings: check.findings.map(({ claim, status, sources, uncertainty, checkedAt, occurrenceId, resolution, stale }) => ({ claim, status, sources, uncertainty, checkedAt, occurrenceId, resolution, stale }))
+                })
+            );
         case EDITORIAL_CAPABILITY.INSPECT_PUBLISHING_GUIDANCE: {
             const settings = dependencies.publishing.getSettings();
             const profileId = isPublishLimitProfileId(article.publishingProfileId) ? article.publishingProfileId : settings.defaultProfileId;
@@ -74,8 +78,11 @@ export function readEditorialCapability(
                 status: corpus.status,
                 itemCount: corpus.items.length,
                 rules: corpus.rules,
-                typographyRuleCount: resolveTypography(article.language, corpus.typographyConfiguration,
-                    dependencies.styleCorpus.getArticleTypography(article.id)).rules.length,
+                typographyRuleCount: resolveTypography(
+                    article.language,
+                    corpus.typographyConfiguration,
+                    dependencies.styleCorpus.getArticleTypography(article.id)
+                ).rules.length,
                 currentRevisionIncluded: corpus.items.some((item) => item.revisionId === article.currentRevisionId)
             };
         }
@@ -96,34 +103,40 @@ export function readProposalSummary(artifacts: EditorialArtifactReader, articleI
 
     const content: unknown = JSON.parse(artifact.content);
 
-    return success(content && typeof content === "object" && !Array.isArray(content)
-        ? { artifactId: artifact.id, summaries: (content as { proposalSummaries?: unknown }).proposalSummaries ?? [] }
-        : { artifactId: artifact.id, summaries: [] });
+    return success(
+        content && typeof content === "object" && !Array.isArray(content)
+            ? { artifactId: artifact.id, summaries: (content as { proposalSummaries?: unknown }).proposalSummaries ?? [] }
+            : { artifactId: artifact.id, summaries: [] }
+    );
 }
 
 
 function readTranslations(artifacts: EditorialArtifactReader, articles: ArticleService, article: Article): unknown {
-    const prepared = artifacts.listEditorialArtifacts(article.id).flatMap((artifact) => {
-        try {
-            const content = JSON.parse(artifact.content) as { translation?: { targetLanguage?: unknown } };
-            return typeof content.translation?.targetLanguage === "string"
-                ? [{ artifactId: artifact.id, revisionId: artifact.revisionId, targetLanguage: content.translation.targetLanguage, fresh: artifact.revisionId === article.currentRevisionId }]
-                : [];
-        } catch {
-            return [];
+    const prepared = artifacts.listEditorialArtifacts(article.id).flatMap(
+        (artifact) => {
+            try {
+                const content = JSON.parse(artifact.content) as { translation?: { targetLanguage?: unknown } };
+                return typeof content.translation?.targetLanguage === "string"
+                    ? [{ artifactId: artifact.id, revisionId: artifact.revisionId, targetLanguage: content.translation.targetLanguage, fresh: artifact.revisionId === article.currentRevisionId }]
+                    : [];
+            } catch {
+                return [];
+            }
         }
-    });
+    );
 
     return {
         prepared,
         linked: articles.listArticles()
             .filter((candidate) => candidate.sourceArticleId === article.id)
-            .map((candidate) => ({
-                id: candidate.id,
-                title: candidate.title,
-                language: candidate.language,
-                sourceRevisionId: candidate.sourceRevisionId,
-                fresh: candidate.sourceRevisionId === article.currentRevisionId
-            }))
+            .map(
+                (candidate) => ({
+                    id: candidate.id,
+                    title: candidate.title,
+                    language: candidate.language,
+                    sourceRevisionId: candidate.sourceRevisionId,
+                    fresh: candidate.sourceRevisionId === article.currentRevisionId
+                })
+            )
     };
 }

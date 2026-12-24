@@ -64,13 +64,19 @@ export async function* streamSelectableFixtureClaims(request: EditorialEngineReq
     const first = "The first fixture claim.";
     const second = "The second fixture claim.";
     yield {
-        type: EDITORIAL_ENGINE_EVENT.TOOL_STATUS, tool: "claim_extraction", status: "completed", claims: [
+        type: EDITORIAL_ENGINE_EVENT.TOOL_STATUS,
+        tool: "claim_extraction",
+        status: "completed",
+        claims: [
             { claim: first, checked: false }, { claim: second, checked: false },
         ]
     };
 
     yield {
-        type: EDITORIAL_ENGINE_EVENT.TOOL_STATUS, tool: "claim_extraction", status: "completed", claims: [
+        type: EDITORIAL_ENGINE_EVENT.TOOL_STATUS,
+        tool: "claim_extraction",
+        status: "completed",
+        claims: [
             { claim: first, checked: false, checking: true }, { claim: second, checked: false, checking: true },
         ]
     };
@@ -81,29 +87,46 @@ export async function* streamSelectableFixtureClaims(request: EditorialEngineReq
 
     const claims = request.authorContext === "restore pending claims" ? [first, second] : [second];
     yield {
-        type: EDITORIAL_ENGINE_EVENT.COMPLETED, responseId: "e2e-fact-check", text: "", factCheck: {
-            findings: claims.map((claim) => ({
-                claim, status: FACT_CHECK_STATUS.SUPPORTED, rationale: "Fixture evidence.", uncertainty: "low", sources: [],
-            }))
+        type: EDITORIAL_ENGINE_EVENT.COMPLETED,
+        responseId: "e2e-fact-check",
+        text: "",
+        factCheck: {
+            findings: claims.map(
+                (claim) => ({
+                    claim,
+                    status: FACT_CHECK_STATUS.SUPPORTED,
+                    rationale: "Fixture evidence.",
+                    uncertainty: "low",
+                    sources: [],
+                })
+            )
         }
     };
 }
 
 
 function waitForFixtureSelection(request: EditorialEngineRequest, signal: AbortSignal, claim: string): Promise<void> {
-    return new Promise((resolve) => {
-        let skipped = false;
-        const interval = setInterval(() => {
-            skipped ||= Boolean(request.skipFactCheckClaim?.(claim));
-            if (signal.aborted || (skipped && (request.authorContext === "inspect pending claims" || !request.skipFactCheckClaim?.(claim)))) {
-                clearInterval(interval);
-                clearTimeout(timeout);
-                resolve();
-            }
-        }, 20);
-        const timeout = setTimeout(() => {
-            clearInterval(interval);
-            resolve();
-        }, 60_000);
-    });
+    return new Promise(
+        (resolve) => {
+            let skipped = false;
+            const interval = setInterval(
+                () => {
+                    skipped ||= Boolean(request.skipFactCheckClaim?.(claim));
+                    if (signal.aborted || (skipped && (request.authorContext === "inspect pending claims" || !request.skipFactCheckClaim?.(claim)))) {
+                        clearInterval(interval);
+                        clearTimeout(timeout);
+                        resolve();
+                    }
+                },
+                20
+            );
+            const timeout = setTimeout(
+                () => {
+                    clearInterval(interval);
+                    resolve();
+                },
+                60_000
+            );
+        }
+    );
 }

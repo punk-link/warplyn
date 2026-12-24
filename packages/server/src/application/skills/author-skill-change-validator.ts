@@ -52,8 +52,13 @@ export class AuthorSkillChangeValidator {
             if (!current)
                 return skillWriteFailure("skill_package_conflict");
 
-            return this.source.validateReplaceResult({ directory: change.skillId, expectedHash: change.expectedHash,
-                files: withNextSkillVersion(this.source, change.skillId, { ...current.files, "SKILL.md": change.skillMarkdown }) });
+            return this.source.validateReplaceResult(
+                {
+                    directory: change.skillId,
+                    expectedHash: change.expectedHash,
+                    files: withNextSkillVersion(this.source, change.skillId, { ...current.files, "SKILL.md": change.skillMarkdown })
+                }
+            );
         }
 
         return this.validateRestore(change, current);
@@ -61,7 +66,8 @@ export class AuthorSkillChangeValidator {
 
 
     private validateRestore(
-        change: Extract<AuthorSkillChange, { kind: "restore" }>, current: ReturnType<AuthorSkillChangeValidator["readCurrent"]>,
+        change: Extract<AuthorSkillChange, { kind: "restore" }>,
+        current: ReturnType<AuthorSkillChangeValidator["readCurrent"]>,
     ): SkillWriteResult<void> {
         const files = this.revisions.readFiles({ skillId: change.skillId, revisionId: change.revisionId });
         if (!files)

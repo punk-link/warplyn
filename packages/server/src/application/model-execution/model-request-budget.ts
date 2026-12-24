@@ -39,13 +39,15 @@ export class ModelRequestBudget {
 
         let settled = false;
 
-        return { settle: (usedTokens?: number) => {
-            if (settled)
-                return;
+        return {
+            settle: (usedTokens?: number) => {
+                if (settled)
+                    return;
 
-            settled = true;
-            if (usedTokens !== undefined && Number.isSafeInteger(usedTokens) && usedTokens >= 0)
-                this.tokens += usedTokens - tokens;
-        } };
+                settled = true;
+                if (usedTokens !== undefined && Number.isSafeInteger(usedTokens) && usedTokens >= 0)
+                    this.tokens += usedTokens - tokens;
+            }
+        };
     }
 }

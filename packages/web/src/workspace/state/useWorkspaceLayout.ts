@@ -91,33 +91,38 @@ function readStoredPreferences(stored: string): WorkspaceLayoutPreferences | und
 
 
 export function useWorkspaceLayout() {
-    const [preferences, setPreferences] = useState(() => {
-        const stored = localStorage.getItem("skladno-workspace-layout");
+    const [preferences, setPreferences] = useState(
+        () => {
+            const stored = localStorage.getItem("skladno-workspace-layout");
 
-        const parsed = stored ? readStoredPreferences(stored) : undefined;
-        if (parsed)
-            return parsed;
+            const parsed = stored ? readStoredPreferences(stored) : undefined;
+            if (parsed)
+                return parsed;
 
 
-        const migrated = migratedPreferences();
+            const migrated = migratedPreferences();
 
-        localStorage.setItem("skladno-workspace-layout", JSON.stringify(migrated));
-        localStorage.removeItem("skladno-navigation-collapsed");
-        localStorage.removeItem("skladno-assistant-collapsed");
+            localStorage.setItem("skladno-workspace-layout", JSON.stringify(migrated));
+            localStorage.removeItem("skladno-navigation-collapsed");
+            localStorage.removeItem("skladno-assistant-collapsed");
 
-        return migrated;
-    });
+            return migrated;
+        }
+    );
     const [focusMode, setFocusMode] = useState(false);
     const [assistantOpenRequest, setAssistantOpenRequest] = useState(0);
 
     const setView = useCallback((view: WorkspaceView) => setPreferences((current) => ({ ...current, view })), []);
     const setSelectedArticleId = useCallback((selectedArticleId: string | undefined) => setPreferences((current) => ({ ...current, ...(selectedArticleId ? { selectedArticleId } : { selectedArticleId: undefined }) })), []);
     const setSelectedTranslationLanguage = useCallback((articleId: string, targetLanguage: string) => setPreferences((current) => ({ ...current, selectedTranslationLanguages: { ...current.selectedTranslationLanguages, [articleId]: targetLanguage } })), []);
-    const setAssistantCollapsed = useCallback((assistantCollapsed: boolean) => {
-        setPreferences((current) => ({ ...current, assistantCollapsed }));
-        if (!assistantCollapsed)
-            setAssistantOpenRequest((current) => current + 1);
-    }, []);
+    const setAssistantCollapsed = useCallback(
+        (assistantCollapsed: boolean) => {
+            setPreferences((current) => ({ ...current, assistantCollapsed }));
+            if (!assistantCollapsed)
+                setAssistantOpenRequest((current) => current + 1);
+        },
+        []
+    );
 
     useEffect(() => localStorage.setItem("skladno-workspace-layout", JSON.stringify(preferences)), [preferences]);
 

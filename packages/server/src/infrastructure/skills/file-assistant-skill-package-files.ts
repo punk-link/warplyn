@@ -44,8 +44,10 @@ export class FileAssistantSkillPackageFiles {
 
 
     isAvailable(skillPackage: AssistantSkillPackage, replacedId?: string): boolean {
-        return !Array.from(this.packages()).some((candidate) => candidate.reference.id !== replacedId &&
-            (candidate.reference.id === skillPackage.reference.id || normalizeSkillName(candidate.name) === normalizeSkillName(skillPackage.name)));
+        return !Array.from(this.packages()).some(
+            (candidate) => candidate.reference.id !== replacedId &&
+            (candidate.reference.id === skillPackage.reference.id || normalizeSkillName(candidate.name) === normalizeSkillName(skillPackage.name))
+        );
     }
 
 

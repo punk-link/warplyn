@@ -8,39 +8,44 @@ import type { TranslationsActions } from "./translations-view-actions.js";
 import { translationResultId } from "./translation-result-selection.js";
 
 
-export function TranslationRefreshControl({ translation, linkedTranslations, stale, create }: {
-    translation: Translation;
-    linkedTranslations: readonly ArticleSummary[];
-    stale: boolean;
-    create: TranslationsActions["create"];
-}) {
+export function TranslationRefreshControl(
+    { translation, linkedTranslations, stale, create }: {
+        translation: Translation;
+        linkedTranslations: readonly ArticleSummary[];
+        stale: boolean;
+        create: TranslationsActions["create"];
+    }
+) {
     const intl = useIntl();
     const [target, setTarget] = useState<ArticleSummary>();
     const [applying, setApplying] = useState(false);
     const dialog = useRef<HTMLDialogElement>(null);
     const cancel = useRef<HTMLButtonElement>(null);
     const confirmationOpen = Boolean(target);
-    useLayoutEffect(() => {
-        if (!confirmationOpen)
-            return;
+    useLayoutEffect(
+        () => {
+            if (!confirmationOpen)
+                return;
 
-        const trigger = document.activeElement;
-        const element = dialog.current;
-        if (element && typeof element.showModal === "function")
-            element.showModal();
-        else
-            element?.setAttribute("open", "");
+            const trigger = document.activeElement;
+            const element = dialog.current;
+            if (element && typeof element.showModal === "function")
+                element.showModal();
+            else
+                element?.setAttribute("open", "");
 
-        cancel.current?.focus();
+            cancel.current?.focus();
 
-        return () => {
-            if (element?.open && typeof element.close === "function")
-                element.close();
+            return () => {
+                if (element?.open && typeof element.close === "function")
+                    element.close();
 
-            if (trigger instanceof HTMLElement && trigger.isConnected)
-                trigger.focus();
-        };
-    }, [confirmationOpen]);
+                if (trigger instanceof HTMLElement && trigger.isConnected)
+                    trigger.focus();
+            };
+        },
+        [confirmationOpen]
+    );
     const targets = linkedTranslations.filter((article) => getProviderLanguageName(article.language ?? "") === translation.metadata.targetLanguage);
     if (!targets.length)
         return null;
@@ -91,20 +96,22 @@ export function TranslationRefreshControl({ translation, linkedTranslations, sta
                             value={target.id}
                             disabled={applying}
                             onChange={(event) => setTarget(targets.find((article) => article.id === event.target.value))}>
-                            {targets.map((article) => (
-                                <option key={article.id} value={article.id}>
-                                    {intl.formatMessage(
-                                        { id: "views.translationLinkedTarget" },
-                                        {
-                                            title: article.title,
-                                            articleId: article.id,
-                                            revisionId: article.sourceRevisionNumber ??
+                            {targets.map(
+                                (article) => (
+                                    <option key={article.id} value={article.id}>
+                                        {intl.formatMessage(
+                                            { id: "views.translationLinkedTarget" },
+                                            {
+                                                title: article.title,
+                                                articleId: article.id,
+                                                revisionId: article.sourceRevisionNumber ??
                                         article.sourceRevisionId ??
                                         ""
-                                        }
-                                    )}
-                                </option>
-                            ))}
+                                            }
+                                        )}
+                                    </option>
+                                )
+                            )}
                         </Select>
                     </div>
                 )}

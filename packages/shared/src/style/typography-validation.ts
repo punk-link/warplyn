@@ -141,22 +141,24 @@ export function typographyIssues(value: unknown): TypographyIssue[] {
 
     const issues: TypographyIssue[] = [];
     const rules: TypographyRule[] = [];
-    value.forEach((candidate: unknown, index: number) => {
-        if (!isTypographyRule(candidate)) {
-            issues.push({ index, reason: "invalid" });
-            return;
+    value.forEach(
+        (candidate: unknown, index: number) => {
+            if (!isTypographyRule(candidate)) {
+                issues.push({ index, reason: "invalid" });
+                return;
+            }
+
+            if (candidate.definition.kind === "literal" && candidate.definition.replacement.includes(candidate.definition.source))
+                issues.push({ index, reason: "conflict" });
+
+            if (rules.some((rule) => rule.id === candidate.id || JSON.stringify(rule.definition) === JSON.stringify(candidate.definition)))
+                issues.push({ index, reason: "duplicate" });
+            else if (rules.some((rule) => conflicts(rule.definition, candidate.definition)))
+                issues.push({ index, reason: "conflict" });
+
+            rules.push(candidate);
         }
-
-        if (candidate.definition.kind === "literal" && candidate.definition.replacement.includes(candidate.definition.source))
-            issues.push({ index, reason: "conflict" });
-
-        if (rules.some((rule) => rule.id === candidate.id || JSON.stringify(rule.definition) === JSON.stringify(candidate.definition)))
-            issues.push({ index, reason: "duplicate" });
-        else if (rules.some((rule) => conflicts(rule.definition, candidate.definition)))
-            issues.push({ index, reason: "conflict" });
-
-        rules.push(candidate);
-    });
+    );
 
     return issues;
 }

@@ -25,17 +25,20 @@ function getSlashQueryAt(guidance: string, caretOffset: number): { start: number
 }
 
 
-function handleComposerKeyDown(event: Parameters<KeyboardEventHandler<HTMLDivElement>>[0], context: {
-    quickActionsOpen: boolean;
-    selectedPickerSkill: AssistantComposerSkill | undefined;
-    selectSkill: (skill: AssistantComposerSkill, immediate?: boolean) => void;
-    assistantSendMode: GeneralSettings["assistantSendMode"];
-    shortcutOverrides: KeyBindingOverrides;
-    send: () => void;
-    activeSkillIndex: number;
-    focusQuickAction: (index: number) => void;
-    setQuickActionsOpen: (open: boolean) => void;
-}) {
+function handleComposerKeyDown(
+    event: Parameters<KeyboardEventHandler<HTMLDivElement>>[0],
+    context: {
+        quickActionsOpen: boolean;
+        selectedPickerSkill: AssistantComposerSkill | undefined;
+        selectSkill: (skill: AssistantComposerSkill, immediate?: boolean) => void;
+        assistantSendMode: GeneralSettings["assistantSendMode"];
+        shortcutOverrides: KeyBindingOverrides;
+        send: () => void;
+        activeSkillIndex: number;
+        focusQuickAction: (index: number) => void;
+        setQuickActionsOpen: (open: boolean) => void;
+    }
+) {
     if (handlePickerKeyDown(event, context))
         return;
 
@@ -175,30 +178,36 @@ export function useAssistantComposer({ articleId, intl, state, onRequest, onCanc
     const [caretOffset, setCaretOffset] = useState(initialDraft?.caretOffset ?? 0);
     const [activeSkillIndex, setActiveSkillIndex] = useState(0);
     const [restoredTargetLanguage, setRestoredTargetLanguage] = useState<string>();
-    useEffect(() => {
-        if (!articleId)
-            return;
+    useEffect(
+        () => {
+            if (!articleId)
+                return;
 
-        if (guidance || selectedSkill)
-            localStorage.setItem(draftKey(articleId), JSON.stringify({ guidance, selectedSkill, skillOffset }));
-        else
-            localStorage.removeItem(draftKey(articleId));
-    }, [articleId, guidance, selectedSkill, skillOffset]);
+            if (guidance || selectedSkill)
+                localStorage.setItem(draftKey(articleId), JSON.stringify({ guidance, selectedSkill, skillOffset }));
+            else
+                localStorage.removeItem(draftKey(articleId));
+        },
+        [articleId, guidance, selectedSkill, skillOffset]
+    );
     const restoredCheckpoint = useRef<AssistantCheckpointComposer>();
-    useEffect(() => {
-        if (!restoredComposer || restoredCheckpoint.current === restoredComposer)
-            return;
+    useEffect(
+        () => {
+            if (!restoredComposer || restoredCheckpoint.current === restoredComposer)
+                return;
 
-        restoredCheckpoint.current = restoredComposer;
-        const skill = authorSkills.find((candidate) => candidate.reference.id === restoredComposer.skillId);
-        setGuidance(restoredComposer.text);
-        setSelectedSkill(restoredComposer.skillId ? { id: restoredComposer.skillId, name: skill ? getSkillPresentation(skill, intl).name : restoredComposer.skillId } : undefined);
-        setSkillOffset(restoredComposer.skillOffset ?? 0);
-        setCaretOffset(restoredComposer.text.length);
-        setRestoredTargetLanguage(restoredComposer.targetLanguage);
-        clearSelection?.();
-        window.requestAnimationFrame(() => document.querySelector<HTMLElement>("[data-assistant-composer]")?.focus());
-    }, [clearSelection, restoredComposer, authorSkills, intl]);
+            restoredCheckpoint.current = restoredComposer;
+            const skill = authorSkills.find((candidate) => candidate.reference.id === restoredComposer.skillId);
+            setGuidance(restoredComposer.text);
+            setSelectedSkill(restoredComposer.skillId ? { id: restoredComposer.skillId, name: skill ? getSkillPresentation(skill, intl).name : restoredComposer.skillId } : undefined);
+            setSkillOffset(restoredComposer.skillOffset ?? 0);
+            setCaretOffset(restoredComposer.text.length);
+            setRestoredTargetLanguage(restoredComposer.targetLanguage);
+            clearSelection?.();
+            window.requestAnimationFrame(() => document.querySelector<HTMLElement>("[data-assistant-composer]")?.focus());
+        },
+        [clearSelection, restoredComposer, authorSkills, intl]
+    );
     const selectedDefinition = authorSkills.find((skill) => skill.reference.id === selectedSkill?.id);
     const isTranslation = selectedDefinition?.execution?.capability === "translate";
     const incompatibleSelectionSkill = Boolean(selection && selectedDefinition && !(selectedDefinition.scopes ?? ["article", "selection"]).includes("selection"));
@@ -216,12 +225,15 @@ export function useAssistantComposer({ articleId, intl, state, onRequest, onCanc
     const hasMoreSkills = pickerSkills.length > recentSkillLimit;
 
     const slashPickerWasOpen = useRef(false);
-    useEffect(() => {
-        if (slashRange && !slashPickerWasOpen.current)
-            void loadAuthorSkills?.();
+    useEffect(
+        () => {
+            if (slashRange && !slashPickerWasOpen.current)
+                void loadAuthorSkills?.();
 
-        slashPickerWasOpen.current = slashRange !== undefined;
-    }, [loadAuthorSkills, slashRange]);
+            slashPickerWasOpen.current = slashRange !== undefined;
+        },
+        [loadAuthorSkills, slashRange]
+    );
 
 
     function focusQuickAction(index: number) {
@@ -235,92 +247,107 @@ export function useAssistantComposer({ articleId, intl, state, onRequest, onCanc
 
 
     const [immediateSend, setImmediateSend] = useState(false);
-    const selectSkill = useCallback((skill: AssistantComposerSkill, immediate = false) => {
-        const insertionOffset = selectedSkill ? skillOffset : slashRange?.start ?? caretOffset;
-        const guidanceWithoutSlash = slashRange
-            ? `${guidance.slice(0, slashRange.start)}${guidance.slice(slashRange.end)}`
-            : guidance;
-        const whitespacePattern = /\s/;
-        const needsTrailingSpace = insertionOffset === guidanceWithoutSlash.length || !whitespacePattern.test(guidanceWithoutSlash[insertionOffset] ?? "");
-        const nextGuidance = needsTrailingSpace
-            ? `${guidanceWithoutSlash.slice(0, insertionOffset)} ${guidanceWithoutSlash.slice(insertionOffset)}`
-            : guidanceWithoutSlash;
-        setQuickActionsOpen(false);
-        setSelectedSkill({ id: skill.id, name: skill.name, source: skill.source });
-        setRestoredTargetLanguage(undefined);
-        setSkillOffset(insertionOffset);
-        setCaretOffset(insertionOffset + (needsTrailingSpace ? 1 : 0));
-        setSlashRange(undefined);
-        setSlashQuery("");
-        setGuidance(nextGuidance);
-        setImmediateSend(immediate);
-    }, [caretOffset, guidance, selectedSkill, skillOffset, slashRange]);
+    const selectSkill = useCallback(
+        (skill: AssistantComposerSkill, immediate = false) => {
+            const insertionOffset = selectedSkill ? skillOffset : slashRange?.start ?? caretOffset;
+            const guidanceWithoutSlash = slashRange
+                ? `${guidance.slice(0, slashRange.start)}${guidance.slice(slashRange.end)}`
+                : guidance;
+            const whitespacePattern = /\s/;
+            const needsTrailingSpace = insertionOffset === guidanceWithoutSlash.length || !whitespacePattern.test(guidanceWithoutSlash[insertionOffset] ?? "");
+            const nextGuidance = needsTrailingSpace
+                ? `${guidanceWithoutSlash.slice(0, insertionOffset)} ${guidanceWithoutSlash.slice(insertionOffset)}`
+                : guidanceWithoutSlash;
+            setQuickActionsOpen(false);
+            setSelectedSkill({ id: skill.id, name: skill.name, source: skill.source });
+            setRestoredTargetLanguage(undefined);
+            setSkillOffset(insertionOffset);
+            setCaretOffset(insertionOffset + (needsTrailingSpace ? 1 : 0));
+            setSlashRange(undefined);
+            setSlashQuery("");
+            setGuidance(nextGuidance);
+            setImmediateSend(immediate);
+        },
+        [caretOffset, guidance, selectedSkill, skillOffset, slashRange]
+    );
 
     useEditorSkillPreparation(intl, selectSkill);
 
-    const send = useCallback(() => {
-        if (!canSend)
-            return;
+    const send = useCallback(
+        () => {
+            if (!canSend)
+                return;
 
-        const authorMessage = guidance.trim();
-        const leadingWhitespace = guidance.length - guidance.trimStart().length;
-        const requestSkill = selectedSkill?.id;
-        const selectedSkillOffset = requestSkill ? Math.max(0, skillOffset - leadingWhitespace) : undefined;
+            const authorMessage = guidance.trim();
+            const leadingWhitespace = guidance.length - guidance.trimStart().length;
+            const requestSkill = selectedSkill?.id;
+            const selectedSkillOffset = requestSkill ? Math.max(0, skillOffset - leadingWhitespace) : undefined;
 
-        if (requestSkill && selectedDefinition?.reference.source === "built-in") {
-            const nextRecentSkillIds = [requestSkill, ...recentSkillIds.filter((id) => id !== requestSkill)].slice(0, recentSkillLimit);
-            setRecentSkillIds(nextRecentSkillIds);
-            saveRecentSkillIds(nextRecentSkillIds);
-        }
+            if (requestSkill && selectedDefinition?.reference.source === "built-in") {
+                const nextRecentSkillIds = [requestSkill, ...recentSkillIds.filter((id) => id !== requestSkill)].slice(0, recentSkillLimit);
+                setRecentSkillIds(nextRecentSkillIds);
+                saveRecentSkillIds(nextRecentSkillIds);
+            }
 
-        setGuidance("");
-        setSelectedSkill(undefined);
-        clearSelection?.();
-        void onRequest(authorMessage, requestSkill, isTranslation ? restoredTargetLanguage ?? translationLanguages : undefined, selectedSkillOffset);
-        setRestoredTargetLanguage(undefined);
-    }, [canSend, clearSelection, guidance, isTranslation, onRequest, recentSkillIds, restoredTargetLanguage,
-        selectedDefinition, selectedSkill, skillOffset, translationLanguages]);
+            setGuidance("");
+            setSelectedSkill(undefined);
+            clearSelection?.();
+            void onRequest(authorMessage, requestSkill, isTranslation ? restoredTargetLanguage ?? translationLanguages : undefined, selectedSkillOffset);
+            setRestoredTargetLanguage(undefined);
+        },
+        [canSend, clearSelection, guidance, isTranslation, onRequest, recentSkillIds, restoredTargetLanguage,
+            selectedDefinition, selectedSkill, skillOffset, translationLanguages]
+    );
 
     useImmediateSkillSend(immediateSend, setImmediateSend, send);
 
-    useEffect(() => {
-        const unregisterSend = dispatcher?.register(KEY_BINDING_COMMAND.SEND_EDITORIAL_REQUEST, send);
-        const unregisterStop = dispatcher?.register(KEY_BINDING_COMMAND.STOP_EDITORIAL_REQUEST, onCancel);
-        return () => {
-            unregisterSend?.();
-            unregisterStop?.();
-        };
-    }, [dispatcher, onCancel, send]);
+    useEffect(
+        () => {
+            const unregisterSend = dispatcher?.register(KEY_BINDING_COMMAND.SEND_EDITORIAL_REQUEST, send);
+            const unregisterStop = dispatcher?.register(KEY_BINDING_COMMAND.STOP_EDITORIAL_REQUEST, onCancel);
+            return () => {
+                unregisterSend?.();
+                unregisterStop?.();
+            };
+        },
+        [dispatcher, onCancel, send]
+    );
 
-    const onChange = useCallback((value: AssistantComposerValue) => {
-        setGuidance(value.guidance);
-        setSelectedSkill(value.selectedSkill);
-        setSkillOffset(value.skillOffset);
-        setCaretOffset(value.caretOffset);
-        const slash = getSlashQueryAt(value.guidance, value.caretOffset);
-        if (slash) {
-            setQuickActionsOpen(true);
-            setActiveSkillIndex(0);
-            setSlashRange({ start: slash.start, end: value.caretOffset });
-            setSlashQuery(slash.query);
-        } else if (slashRange) {
-            setQuickActionsOpen(false);
-            setSlashRange(undefined);
-            setSlashQuery("");
+    const onChange = useCallback(
+        (value: AssistantComposerValue) => {
+            setGuidance(value.guidance);
+            setSelectedSkill(value.selectedSkill);
+            setSkillOffset(value.skillOffset);
+            setCaretOffset(value.caretOffset);
+            const slash = getSlashQueryAt(value.guidance, value.caretOffset);
+            if (slash) {
+                setQuickActionsOpen(true);
+                setActiveSkillIndex(0);
+                setSlashRange({ start: slash.start, end: value.caretOffset });
+                setSlashQuery(slash.query);
+            } else if (slashRange) {
+                setQuickActionsOpen(false);
+                setSlashRange(undefined);
+                setSlashQuery("");
+            }
+        },
+        [slashRange]
+    );
+
+    const onKeyDown: KeyboardEventHandler<HTMLDivElement> = (event) => handleComposerKeyDown(
+        event,
+        {
+            quickActionsOpen,
+            selectedPickerSkill: availableSkills[activeSkillIndex],
+            selectSkill,
+            assistantSendMode,
+            shortcutOverrides,
+            send,
+            activeSkillIndex,
+            focusQuickAction,
+            setQuickActionsOpen,
         }
-    }, [slashRange]);
-
-    const onKeyDown: KeyboardEventHandler<HTMLDivElement> = (event) => handleComposerKeyDown(event, {
-        quickActionsOpen,
-        selectedPickerSkill: availableSkills[activeSkillIndex],
-        selectSkill,
-        assistantSendMode,
-        shortcutOverrides,
-        send,
-        activeSkillIndex,
-        focusQuickAction,
-        setQuickActionsOpen,
-    });
+    );
 
     return {
         canSend,

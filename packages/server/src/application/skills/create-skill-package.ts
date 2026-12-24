@@ -5,11 +5,13 @@ import type { AssistantSkillPackage } from "./assistant-skill-package.js";
 
 
 export function createSkillPackage(input: Omit<AssistantSkillPackage, "contentHash">): AssistantSkillPackage {
-    const behavior = JSON.stringify([
-        input.execution ?? defaultSkillExecution,
-        input.scopes ?? ["article", "selection"],
-        input.presentation,
-    ]);
+    const behavior = JSON.stringify(
+        [
+            input.execution ?? defaultSkillExecution,
+            input.scopes ?? ["article", "selection"],
+            input.presentation,
+        ]
+    );
     const legacyBehavior = JSON.stringify([defaultSkillExecution, ["article", "selection"], undefined]);
     const metadata = behavior === legacyBehavior ? [] : [behavior];
     const content = [

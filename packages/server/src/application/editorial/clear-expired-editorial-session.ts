@@ -5,8 +5,10 @@ import { MODEL_EXECUTION_ERROR } from "../model-execution/model-execution-errors
 
 
 export function clearExpiredEditorialSession(
-    sessions: EditorialServiceStores["sessions"], articleId: string,
-    context: EditorialStreamContext | undefined, error: unknown,
+    sessions: EditorialServiceStores["sessions"],
+    articleId: string,
+    context: EditorialStreamContext | undefined,
+    error: unknown,
 ): void {
     if (!(error instanceof ModelExecutionError) || error.code !== MODEL_EXECUTION_ERROR.SESSION_EXPIRED)
         return;

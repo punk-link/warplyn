@@ -50,16 +50,18 @@ function routeRepeatability(results) {
 
 
 function routeSignature(result) {
-    return JSON.stringify({
-        calls: result.routing?.calls ?? result.calls ?? [],
-        discoveries: result.routing?.discoveries ?? result.discovered ?? [],
-        context: result.context ? {
-            initialArticleTextIncluded: result.context.initialArticleTextIncluded,
-            articleReadAttempts: result.context.articleReadAttempts,
-            selectionReads: result.context.selectionReads,
-            generation: result.context.generation && { selection: result.context.generation.selection, source: result.context.generation.source },
-        } : null,
-    });
+    return JSON.stringify(
+        {
+            calls: result.routing?.calls ?? result.calls ?? [],
+            discoveries: result.routing?.discoveries ?? result.discovered ?? [],
+            context: result.context ? {
+                initialArticleTextIncluded: result.context.initialArticleTextIncluded,
+                articleReadAttempts: result.context.articleReadAttempts,
+                selectionReads: result.context.selectionReads,
+                generation: result.context.generation && { selection: result.context.generation.selection, source: result.context.generation.source },
+            } : null,
+        }
+    );
 }
 
 
@@ -81,11 +83,13 @@ export function renderEvaluationDashboard(report, options = {}) {
     } = options;
     const compatible = compatibleEvaluationBaseline(report, baseline);
     const groups = ["selection", "recovery", "scope", "formatting", "workflow"];
-    const rows = groups.map((category) => {
-        const samples = report.results.filter((result) => result.category === category);
-        return `<tr><td>${category}</td><td>${samples.filter((sample) => verdict(sample) === "pass").length}</td>` +
+    const rows = groups.map(
+        (category) => {
+            const samples = report.results.filter((result) => result.category === category);
+            return `<tr><td>${category}</td><td>${samples.filter((sample) => verdict(sample) === "pass").length}</td>` +
             `<td>${samples.filter((sample) => verdict(sample) === "fail").length}</td><td>${samples.length}</td></tr>`;
-    }).join("");
+        }
+    ).join("");
     const cases = report.results.map((result, index) => renderScenario(result, index, scenarioComparison(result, baseline, compatible))).join("");
     const passed = report.results.filter((result) => verdict(result) === "pass").length;
     const failed = report.results.filter((result) => verdict(result) === "fail").length;
@@ -135,8 +139,10 @@ ${metric("Meaning and voice", humanReviewStatus, "separate human rubrics")}</sec
 <p>Unknown-usage calls: ${measurement(report.usage.unknownCalls)}. Reserved: ${money(report.usage.reservedDollars)}.</p>
 <div class="baseline">${escape(baselineMessage ?? baselineDescription(baseline, compatible))}</div></section></div>
 <section class="panel release"><h2>Release evidence</h2><p class="muted">Core, browser and desktop gates remain separate.</p>
-<pre>${escape(release ? JSON.stringify(release, null, 2)
-    : "No release-impact report available. Core, browser and desktop gates are not established by this report.")}</pre></section>
+<pre>${escape(
+    release ? JSON.stringify(release, null, 2)
+        : "No release-impact report available. Core, browser and desktop gates are not established by this report."
+)}</pre></section>
 <div class="section-heading"><h2>Scenarios <span class="muted">/ ${report.results.length} samples</span></h2>
 <label class="filter"><input type="checkbox" id="failures">Show failures and skipped cases only</label></div>${cases}
 ${renderEvaluationSuite(
@@ -169,18 +175,22 @@ function sampleTotals(results) {
 
 
 function renderEvaluationSuite(title, description, results) {
-    const entries = results.map((result, index) => {
-        const status = verdict(result);
-        const sample = result.sample ?? index + 1;
-        return `<details data-status="${status}"><summary><span class="case-title">${escape(result.id)} / sample ${sample}: ${status}</span>` +
+    const entries = results.map(
+        (result, index) => {
+            const status = verdict(result);
+            const sample = result.sample ?? index + 1;
+            return `<details data-status="${status}"><summary><span class="case-title">${escape(result.id)} / sample ${sample}: ${status}</span>` +
             `<span class="badge ${status}">${status}</span></summary><div class="case-body">` +
             `<p class="case-meta">${escape(result.mode)}; ${escape(result.latencyMs ?? result.stageLatencyMs?.total ?? "unknown")} ms.</p>` +
-            `<ul class="checks">${result.checks.map((check) => `<li class="${check.pass ? "" : "failed"}">` +
-                `${check.pass ? "PASS" : "FAIL"} (${escape(check.dimension ?? "general")}): ${escape(check.name)}</li>`).join("")}</ul>` +
+            `<ul class="checks">${result.checks.map(
+                (check) => `<li class="${check.pass ? "" : "failed"}">` +
+                `${check.pass ? "PASS" : "FAIL"} (${escape(check.dimension ?? "general")}): ${escape(check.name)}</li>`
+            ).join("")}</ul>` +
             (result.text ? `<section class="reply"><h3>Generated text</h3><pre class="prose">${escape(result.text)}</pre></section>` : "") +
             renderSuiteUsage(result) + renderSuiteAttempts(result) + renderStageDiagnostics(result) +
             "</div></details>";
-    }).join("");
+        }
+    ).join("");
     return `<section class="panel evaluation-suite"><h2>${escape(title)} <span class="muted">/ ${results.length} samples</span></h2>` +
         `<p class="muted">${escape(description)}</p>${entries || "<p class=\"muted\">No samples in this report.</p>"}</section>`;
 }
@@ -255,13 +265,17 @@ function renderScenario(result, index, comparison) {
     return `<details data-status="${status}"><summary><span class="case-title">${escape(result.id)} / sample ${index + 1}: ${status}</span>` +
         `<span class="badge ${status}">${status}</span></summary><div class="case-body">` +
         `<p class="case-meta">${escape(result.mode)}; ${escape(result.latencyMs ?? "unknown")} ms. ${escape(comparison)}</p>` +
-        `<ul class="checks">${result.checks.map((check) => `<li class="${check.pass ? "" : "failed"}">` +
-            `${check.pass ? "PASS" : "FAIL"} (${escape(check.dimension ?? "general")}): ${escape(check.name)}</li>`).join("")}</ul>` +
+        `<ul class="checks">${result.checks.map(
+            (check) => `<li class="${check.pass ? "" : "failed"}">` +
+            `${check.pass ? "PASS" : "FAIL"} (${escape(check.dimension ?? "general")}): ${escape(check.name)}</li>`
+        ).join("")}</ul>` +
         (result.text ? `<section class="reply"><h3>Assistant response</h3><pre class="prose">${escape(result.text)}</pre></section>` : "") +
         "<div class=\"comparison\"><section><h3>Generation source</h3>" +
         `<pre class="prose">${escape(generation?.source ?? "No generation")}</pre></section>` +
-        `<section><h3>Generated artifacts for review</h3>${(result.artifacts ?? []).map((artifact) =>
-            `<p class="muted">${escape(artifact.kind)}</p><pre class="prose">${escape(artifactText(artifact))}</pre>`).join("") ||
+        `<section><h3>Generated artifacts for review</h3>${(result.artifacts ?? []).map(
+            (artifact) =>
+                `<p class="muted">${escape(artifact.kind)}</p><pre class="prose">${escape(artifactText(artifact))}</pre>`
+        ).join("") ||
             "<p class=\"muted\">No generated artifacts</p>"}</section></div>` +
         `<div class="technical"><section><h3>Tool activity</h3><pre>${escape(JSON.stringify(calls, null, 2))}</pre></section>` +
         `<section><h3>Effective instruction hashes</h3><pre>${escape(JSON.stringify(instructionHashes, null, 2))}</pre></section>` +
@@ -283,9 +297,17 @@ function baselineDescription(baseline, compatible) {
 
 
 export function createEvaluationDashboard(args = process.argv.slice(2), cwd = process.cwd(), print = console.log) {
-    const { values } = parseArgs({ args, options: {
-        report: { type: "string" }, baseline: { type: "string" }, targeted: { type: "boolean" }, offline: { type: "boolean" },
-    } });
+    const { values } = parseArgs(
+        {
+            args,
+            options: {
+                report: { type: "string" },
+                baseline: { type: "string" },
+                targeted: { type: "boolean" },
+                offline: { type: "boolean" },
+            }
+        }
+    );
     const mode = values.offline ? "offline" : values.targeted ? "targeted" : "full";
     const paths = dashboardPaths(mode);
     const reportPath = resolve(cwd, values.report ?? paths.report);
@@ -305,8 +327,21 @@ export function createEvaluationDashboard(args = process.argv.slice(2), cwd = pr
         createEvaluationDashboard(["--targeted"], cwd, () => undefined);
 
     const path = resolve(cwd, paths.dashboard);
-    writeFileSync(path, renderEvaluationDashboard(report, { stale, baseline: selection.baseline,
-        baselineMessage: selection.message, release, targeted: mode === "targeted", offline: mode === "offline", hasRetest }));
+    writeFileSync(
+        path,
+        renderEvaluationDashboard(
+            report,
+            {
+                stale,
+                baseline: selection.baseline,
+                baselineMessage: selection.message,
+                release,
+                targeted: mode === "targeted",
+                offline: mode === "offline",
+                hasRetest
+            }
+        )
+    );
     print(`Dashboard generated: ${mode === "offline" ? "offline baseline" : mode === "targeted" ? "targeted retest" : "full suite"}.`);
     print(selection.message);
     print(`Open ${path}`);

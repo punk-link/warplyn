@@ -17,32 +17,38 @@ export function landingLanguagesPlugin() {
             for (const page of ["index", "plans"]) {
                 const template = bundle[`${page}.html`];
                 for (const language of landingLanguages.filter((lang) => lang !== "en")) {
-                    this.emitFile({
-                        type: "asset",
-                        fileName: `${language}/${page}.html`,
-                        source: localizeLandingPage(template.source, language, page),
-                    });
+                    this.emitFile(
+                        {
+                            type: "asset",
+                            fileName: `${language}/${page}.html`,
+                            source: localizeLandingPage(template.source, language, page),
+                        }
+                    );
                 }
             }
         },
         configureServer(server) {
-            server.middlewares.use(async (request, response, next) => {
-                const url = new URL(request.url, "http://localhost");
-                const language = landingLanguages.find((lang) =>
-                    url.pathname === `/${lang}/` || url.pathname === `/${lang}/plans.html`);
-                if (!language || language === "en")
-                    return next();
+            server.middlewares.use(
+                async (request, response, next) => {
+                    const url = new URL(request.url, "http://localhost");
+                    const language = landingLanguages.find(
+                        (lang) =>
+                            url.pathname === `/${lang}/` || url.pathname === `/${lang}/plans.html`
+                    );
+                    if (!language || language === "en")
+                        return next();
 
-                try {
-                    const page = url.pathname.endsWith("plans.html") ? "plans" : "index";
-                    const source = readFileSync(new URL(`./${page}.html`, import.meta.url), "utf8");
-                    const html = localizeLandingPage(source, language, page);
-                    response.setHeader("Content-Type", "text/html; charset=utf-8");
-                    response.end(await server.transformIndexHtml(request.url, html));
-                } catch (error) {
-                    next(error);
+                    try {
+                        const page = url.pathname.endsWith("plans.html") ? "plans" : "index";
+                        const source = readFileSync(new URL(`./${page}.html`, import.meta.url), "utf8");
+                        const html = localizeLandingPage(source, language, page);
+                        response.setHeader("Content-Type", "text/html; charset=utf-8");
+                        response.end(await server.transformIndexHtml(request.url, html));
+                    } catch (error) {
+                        next(error);
+                    }
                 }
-            });
+            );
         },
     };
 }

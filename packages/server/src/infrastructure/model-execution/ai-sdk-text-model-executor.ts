@@ -6,26 +6,44 @@ import { runWithModelRecovery } from "./model-call-recovery.js";
 
 
 export class AiSdkTextModelExecutor implements TextModelExecutor {
-    constructor(private readonly model: LanguageModel, private readonly providerOptions?: SupportingTextProviderOptions,
+    constructor(
+        private readonly model: LanguageModel,
+        private readonly providerOptions?: SupportingTextProviderOptions,
         private readonly research?: { tools: ToolSet; toolChoice?: ToolChoice<ToolSet> },
-        private readonly executionPolicy: ModelExecutionPolicy = defaultModelExecutionPolicy) { }
+        private readonly executionPolicy: ModelExecutionPolicy = defaultModelExecutionPolicy
+    ) { }
 
 
     async generate(request: { prompt: string; system?: string; signal: AbortSignal }) {
-        const result = await runWithModelRecovery(() => generateText({
-            ...createAiSdkGenerationOptions({ model: this.model, signal: request.signal, providerOptions: this.providerOptions,
-                executionPolicy: this.executionPolicy, streaming: false }),
-            prompt: request.prompt,
-            system: request.system,
-            ...this.research,
-        }), {
-            signal: request.signal,
-            replaySafe: !this.research,
-            policy: this.executionPolicy,
-        });
+        const result = await runWithModelRecovery(
+            () => generateText(
+                {
+                    ...createAiSdkGenerationOptions(
+                        {
+                            model: this.model,
+                            signal: request.signal,
+                            providerOptions: this.providerOptions,
+                            executionPolicy: this.executionPolicy,
+                            streaming: false
+                        }
+                    ),
+                    prompt: request.prompt,
+                    system: request.system,
+                    ...this.research,
+                }
+            ),
+            {
+                signal: request.signal,
+                replaySafe: !this.research,
+                policy: this.executionPolicy,
+            }
+        );
 
         return {
-            text: result.text, sources: result.sources, finishReason: result.finishReason, usage: {
+            text: result.text,
+            sources: result.sources,
+            finishReason: result.finishReason,
+            usage: {
                 inputTokens: result.totalUsage.inputTokens,
                 outputTokens: result.totalUsage.outputTokens,
                 totalTokens: result.totalUsage.totalTokens,

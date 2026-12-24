@@ -4,10 +4,12 @@ import { fileURLToPath, URL } from "node:url";
 import { landingLanguages } from "./localize-landing-page.mjs";
 
 const guideRoot = fileURLToPath(new URL("./user-docs/", import.meta.url));
-const landingIndexPaths = new Set([
-    "index.md",
-    ...landingLanguages.filter((language) => language !== "en").map((language) => `${language}/index.md`),
-]);
+const landingIndexPaths = new Set(
+    [
+        "index.md",
+        ...landingLanguages.filter((language) => language !== "en").map((language) => `${language}/index.md`),
+    ]
+);
 
 
 export function legacyGuideRoutePlugin() {
@@ -22,11 +24,13 @@ export function legacyGuideRoutePlugin() {
                 const markdownExtensionPattern = /\.md$/;
                 const legacyPagePath = pagePath.replace(markdownExtensionPattern, ".html");
                 const targetPath = `/docs/${legacyPagePath}`;
-                this.emitFile({
-                    type: "asset",
-                    fileName: legacyPagePath,
-                    source: createRedirectPage(pagePath, targetPath),
-                });
+                this.emitFile(
+                    {
+                        type: "asset",
+                        fileName: legacyPagePath,
+                        source: createRedirectPage(pagePath, targetPath),
+                    }
+                );
             }
         },
     };
@@ -34,16 +38,18 @@ export function legacyGuideRoutePlugin() {
 
 
 function findGuidePages(directory, prefix = "") {
-    return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-        if (entry.isDirectory()) {
-            if (entry.name.startsWith("."))
-                return [];
+    return readdirSync(directory, { withFileTypes: true }).flatMap(
+        (entry) => {
+            if (entry.isDirectory()) {
+                if (entry.name.startsWith("."))
+                    return [];
 
-            return findGuidePages(join(directory, entry.name), `${prefix}${entry.name}/`);
+                return findGuidePages(join(directory, entry.name), `${prefix}${entry.name}/`);
+            }
+
+            return entry.isFile() && entry.name.endsWith(".md") ? [`${prefix}${entry.name}`] : [];
         }
-
-        return entry.isFile() && entry.name.endsWith(".md") ? [`${prefix}${entry.name}`] : [];
-    });
+    );
 }
 
 

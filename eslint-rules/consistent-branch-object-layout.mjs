@@ -61,8 +61,10 @@ function multilineFix(sourceCode, node, fixer) {
 
 
 function needsMultilineLayout(node) {
-    return node.loc.start.line === node.loc.end.line || node.properties.some((property, index) =>
-        index > 0 && property.loc.start.line === node.properties[index - 1].loc.end.line);
+    return node.loc.start.line === node.loc.end.line || node.properties.some(
+        (property, index) =>
+            index > 0 && property.loc.start.line === node.properties[index - 1].loc.end.line
+    );
 }
 
 
@@ -100,11 +102,13 @@ export default {
                     if (!needsMultilineLayout(object))
                         continue;
 
-                    context.report({
-                        node: object,
-                        messageId: "multiline",
-                        fix: (fixer) => multilineFix(context.sourceCode, object, fixer),
-                    });
+                    context.report(
+                        {
+                            node: object,
+                            messageId: "multiline",
+                            fix: (fixer) => multilineFix(context.sourceCode, object, fixer),
+                        }
+                    );
                 }
             }
         }

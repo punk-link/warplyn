@@ -48,10 +48,15 @@ export function registerDesktopArticleFilesAdapter({ ipcMain, window, dialog, me
         choosing = true;
         const currentGeneration = generation;
         try {
-            const result = await dialog.showSaveDialog(window, {
-                title: messages["electron.articleFiles.save"], filters: getFilters(),
-                defaultPath: getArticleFileName(fileName, "markdown"), properties: ["showOverwriteConfirmation"],
-            });
+            const result = await dialog.showSaveDialog(
+                window,
+                {
+                    title: messages["electron.articleFiles.save"],
+                    filters: getFilters(),
+                    defaultPath: getArticleFileName(fileName, "markdown"),
+                    properties: ["showOverwriteConfirmation"],
+                }
+            );
             if (currentGeneration !== generation || result.canceled || !result.filePath)
                 return { ok: true, value: null };
 
@@ -75,9 +80,14 @@ export function registerDesktopArticleFilesAdapter({ ipcMain, window, dialog, me
         const currentGeneration = generation;
 
         try {
-            const result = await dialog.showOpenDialog(window, {
-                title: messages["electron.articleFiles.load"], filters: getFilters(), properties: ["openFile"],
-            });
+            const result = await dialog.showOpenDialog(
+                window,
+                {
+                    title: messages["electron.articleFiles.load"],
+                    filters: getFilters(),
+                    properties: ["openFile"],
+                }
+            );
             if (currentGeneration !== generation || result.canceled || !result.filePaths[0])
                 return { ok: true, value: null };
 
@@ -129,17 +139,20 @@ export function registerDesktopArticleFilesAdapter({ ipcMain, window, dialog, me
     window.webContents.on("render-process-gone", invalidate);
     window.webContents.on("did-start-navigation", invalidate);
     ipcMain.removeHandler(articleFilesChannel);
-    ipcMain.handle(articleFilesChannel, async (event, request: unknown): Promise<ArticleFilesResult> => {
-        if (event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame || !isArticleFilesRequest(request))
-            return { ok: false, error: "invalid_request" };
+    ipcMain.handle(
+        articleFilesChannel,
+        async (event, request: unknown): Promise<ArticleFilesResult> => {
+            if (event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame || !isArticleFilesRequest(request))
+                return { ok: false, error: "invalid_request" };
 
-        try {
-            return await execute(request);
-        } catch (error) {
-            if (error instanceof ApplicationClientError)
-                return { ok: false, error: error.code };
+            try {
+                return await execute(request);
+            } catch (error) {
+                if (error instanceof ApplicationClientError)
+                    return { ok: false, error: error.code };
 
-            return { ok: false, error: request.method === "loadFile" ? "article_file_load_failed" : "article_file_save_failed" };
+                return { ok: false, error: request.method === "loadFile" ? "article_file_load_failed" : "article_file_save_failed" };
+            }
         }
-    });
+    );
 }

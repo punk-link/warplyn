@@ -56,11 +56,14 @@ export abstract class HttpSettingsClient implements SettingsTransportClient {
 
 
     async restoreBackup(backup: Blob): Promise<void> {
-        const response = await fetch(`${this.serviceUrl}${restoreBackupPath}`, {
-            method: HTTP_METHOD.POST,
-            headers: { "content-type": "application/vnd.sqlite3" },
-            body: backup,
-        });
+        const response = await fetch(
+            `${this.serviceUrl}${restoreBackupPath}`,
+            {
+                method: HTTP_METHOD.POST,
+                headers: { "content-type": "application/vnd.sqlite3" },
+                body: backup,
+            }
+        );
         if (!response.ok)
             throw new ApplicationClientError("editorial_request_failed", { status: response.status }, response.status);
     }

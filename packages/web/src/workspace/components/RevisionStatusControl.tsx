@@ -45,41 +45,46 @@ export function RevisionStatusControl({ revisionNumber, revisionSelector, open, 
                     id={menuId}
                     role="menu"
                     aria-label={intl.formatMessage({ id: "status.revisionMenu" })}
-                    onKeyDown={(event) => handleStatusMenuKeyDown(event, () => {
-                        onClose();
-                        trigger.current?.focus();
-                    })}>
-                    {[...availableRevisions].reverse().map((revision) => {
-                        const itemRevisionNumber = availableRevisions.indexOf(revision) + 1;
-                        const current = revision.id === revisionSelector.currentRevisionId;
-                        const description = revision.description ?? intl.formatMessage({ id: getProvenanceMessageId(revision, availableRevisions) });
-                        const kind = getTimelineKind(revision, availableRevisions);
-                        const TimelineIcon = timelineIcons[kind];
+                    onKeyDown={(event) => handleStatusMenuKeyDown(
+                        event,
+                        () => {
+                            onClose();
+                            trigger.current?.focus();
+                        }
+                    )}>
+                    {[...availableRevisions].reverse().map(
+                        (revision) => {
+                            const itemRevisionNumber = availableRevisions.indexOf(revision) + 1;
+                            const current = revision.id === revisionSelector.currentRevisionId;
+                            const description = revision.description ?? intl.formatMessage({ id: getProvenanceMessageId(revision, availableRevisions) });
+                            const kind = getTimelineKind(revision, availableRevisions);
+                            const TimelineIcon = timelineIcons[kind];
 
-                        return <button
-                            key={revision.id}
-                            className={(("flex min-h-9 w-full items-center gap-2 rounded-control px-2 py-1 text-left text-xs text-ink " +
+                            return <button
+                                key={revision.id}
+                                className={(("flex min-h-9 w-full items-center gap-2 rounded-control px-2 py-1 text-left text-xs text-ink " +
                                 "hover:bg-brand-soft focus:outline-none ") +
                                 "focus-visible:ring-2 focus-visible:ring-brand")}
-                            type="button"
-                            role="menuitem"
-                            aria-label={[description, current ? intl.formatMessage({ id: "revisions.current" }) : undefined].filter(Boolean).join(", ")}
-                            onClick={() => {
-                                if (!current) {
-                                    revisionSelector.selectForRestore(revision);
-                                    onClose();
-                                }
-                            }}>
-                            <span
-                                className="grid size-5 shrink-0 place-items-center rounded-full border border-border bg-surface-raised text-brand"
-                                data-revision-timeline-icon={kind}>
-                                <TimelineIcon className={kind === "ai" || kind === "restored" ? "size-3" : "size-4"} />
-                            </span>
-                            <span className="font-semibold">{intl.formatMessage({ id: "status.revision" }, { revisionNumber: itemRevisionNumber })}</span>
-                            <span className="min-w-0 flex-1 truncate" title={description}>{description}</span>
-                            {current && <span className="text-micro font-semibold text-muted">{intl.formatMessage({ id: "revisions.current" })}</span>}
-                        </button>;
-                    })}
+                                type="button"
+                                role="menuitem"
+                                aria-label={[description, current ? intl.formatMessage({ id: "revisions.current" }) : undefined].filter(Boolean).join(", ")}
+                                onClick={() => {
+                                    if (!current) {
+                                        revisionSelector.selectForRestore(revision);
+                                        onClose();
+                                    }
+                                }}>
+                                <span
+                                    className="grid size-5 shrink-0 place-items-center rounded-full border border-border bg-surface-raised text-brand"
+                                    data-revision-timeline-icon={kind}>
+                                    <TimelineIcon className={kind === "ai" || kind === "restored" ? "size-3" : "size-4"} />
+                                </span>
+                                <span className="font-semibold">{intl.formatMessage({ id: "status.revision" }, { revisionNumber: itemRevisionNumber })}</span>
+                                <span className="min-w-0 flex-1 truncate" title={description}>{description}</span>
+                                {current && <span className="text-micro font-semibold text-muted">{intl.formatMessage({ id: "revisions.current" })}</span>}
+                            </button>;
+                        }
+                    )}
                 </div>
             </div>
         )}

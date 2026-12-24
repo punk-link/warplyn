@@ -64,8 +64,11 @@ async function* researchClaims(request: FactCheckRequest, signal: AbortSignal, p
                 continue;
 
             started.add(index);
-            pending.set(index, checkClaim(claim, request.instructions, signal, provider, extraction.claims, matched)
-                .then((result) => ({ ...result, index }), (error: unknown) => ({ index, error })));
+            pending.set(
+                index,
+                checkClaim(claim, request.instructions, signal, provider, extraction.claims, matched)
+                    .then((result) => ({ ...result, index }), (error: unknown) => ({ index, error }))
+            );
         }
     };
 
@@ -124,11 +127,13 @@ function retainExistingClaims(article: string, extracted: { claim: string }[], p
         }
     }
 
-    return claims.sort((left, right) => {
-        const leftAt = articleText.indexOf(left.claim.toLocaleLowerCase());
-        const rightAt = articleText.indexOf(right.claim.toLocaleLowerCase());
-        return (leftAt < 0 ? articleText.length : leftAt) - (rightAt < 0 ? articleText.length : rightAt);
-    });
+    return claims.sort(
+        (left, right) => {
+            const leftAt = articleText.indexOf(left.claim.toLocaleLowerCase());
+            const rightAt = articleText.indexOf(right.claim.toLocaleLowerCase());
+            return (leftAt < 0 ? articleText.length : leftAt) - (rightAt < 0 ? articleText.length : rightAt);
+        }
+    );
 }
 
 
@@ -155,17 +160,21 @@ async function checkClaim(claim: { claim: string }, instructions: string, signal
 
     return {
         responseId: evaluation.responseId,
-        findings: evaluation.findings.map((finding) => ({
-            ...finding,
-            ...inheritFactIdentity(finding.claim, claims, matched),
-            sources: finding.sources
-                .filter((source) => punctuationPattern.test(source.url))
-                .map(({ excerpt, publishedAt, ...source }) => ({
-                    ...source,
-                    ...(excerpt ? { excerpt } : {}),
-                    ...(publishedAt ? { publishedAt } : {}),
-                })),
-        })),
+        findings: evaluation.findings.map(
+            (finding) => ({
+                ...finding,
+                ...inheritFactIdentity(finding.claim, claims, matched),
+                sources: finding.sources
+                    .filter((source) => punctuationPattern.test(source.url))
+                    .map(
+                        ({ excerpt, publishedAt, ...source }) => ({
+                            ...source,
+                            ...(excerpt ? { excerpt } : {}),
+                            ...(publishedAt ? { publishedAt } : {}),
+                        })
+                    ),
+            })
+        ),
     };
 }
 

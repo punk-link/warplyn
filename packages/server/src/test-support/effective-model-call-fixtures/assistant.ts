@@ -29,13 +29,18 @@ async function captureAssistantChat() {
     const model = new MockLanguageModelV3({ doStream: textStream("Synthetic answer.") });
     const engine = new AiSdkAssistantAgent({ provider: AI_PROVIDER.OPENAI, languageModel: model, storeResponses: false });
 
-    await drain(engine.streamConversation({
-        message: "Resume esta selección.",
-        article: "Synthetic selected passage.",
-        scope: "selection",
-        selectionContext: { preceding: "Synthetic preceding context.", following: "Synthetic following context." },
-        history: [{ role: "author", content: "Earlier synthetic question." }, { role: "assistant", content: "Earlier synthetic answer." }],
-    }, new AbortController().signal));
+    await drain(
+        engine.streamConversation(
+            {
+                message: "Resume esta selección.",
+                article: "Synthetic selected passage.",
+                scope: "selection",
+                selectionContext: { preceding: "Synthetic preceding context.", following: "Synthetic following context." },
+                history: [{ role: "author", content: "Earlier synthetic question." }, { role: "assistant", content: "Earlier synthetic answer." }],
+            },
+            new AbortController().signal
+        )
+    );
 
     return model.doStreamCalls.map(projectCall);
 }

@@ -93,18 +93,20 @@ async function createBackup({ runtime, dataDirectory, createSnapshot, telemetry,
 
 
 async function deleteLocalData({ dialog, messages, deletion }: Pick<DesktopSettingsContext, "dialog" | "messages"> & { deletion: ReturnType<typeof createLocalDataDeletion> }): Promise<unknown> {
-    const confirmation = await dialog.showMessageBox({
-        type: "warning",
-        title: messages["electron.deleteData.title"],
-        message: messages["electron.deleteData.message"],
-        detail: messages["electron.deleteData.detail"],
-        buttons: [messages["electron.deleteData.delete"], messages["electron.deleteData.cancel"]],
-        defaultId: 1,
-        cancelId: 1,
-        checkboxLabel: messages["electron.deleteData.backup"],
-        checkboxChecked: deletion.backupAvailable,
-        noLink: true,
-    });
+    const confirmation = await dialog.showMessageBox(
+        {
+            type: "warning",
+            title: messages["electron.deleteData.title"],
+            message: messages["electron.deleteData.message"],
+            detail: messages["electron.deleteData.detail"],
+            buttons: [messages["electron.deleteData.delete"], messages["electron.deleteData.cancel"]],
+            defaultId: 1,
+            cancelId: 1,
+            checkboxLabel: messages["electron.deleteData.backup"],
+            checkboxChecked: deletion.backupAvailable,
+            noLink: true,
+        }
+    );
     if (confirmation.response !== 0)
         return { ok: true, value: undefined };
 
@@ -127,16 +129,18 @@ async function restoreNativeBackup({ dialog, messages, restoration }: Pick<Deskt
     if (selection.kind === "invalid")
         return { ok: false, error: "invalid_request" };
 
-    const confirmation = await dialog.showMessageBox({
-        type: "warning",
-        title: messages["electron.restoreBackup.title"],
-        message: messages["electron.restoreBackup.message"],
-        detail: `${messages["electron.restoreBackup.detail"]}\n\n${basename(selection.path)}`,
-        buttons: [messages["electron.restoreBackup.restore"], messages["electron.restoreBackup.cancel"]],
-        defaultId: 1,
-        cancelId: 1,
-        noLink: true,
-    });
+    const confirmation = await dialog.showMessageBox(
+        {
+            type: "warning",
+            title: messages["electron.restoreBackup.title"],
+            message: messages["electron.restoreBackup.message"],
+            detail: `${messages["electron.restoreBackup.detail"]}\n\n${basename(selection.path)}`,
+            buttons: [messages["electron.restoreBackup.restore"], messages["electron.restoreBackup.cancel"]],
+            defaultId: 1,
+            cancelId: 1,
+            noLink: true,
+        }
+    );
 
     if (confirmation.response !== 0)
         return { ok: true, value: undefined };
@@ -169,77 +173,88 @@ function removeManagedAiConnection({ services }: Pick<DesktopSettingsContext, "s
 export function registerDesktopSettingsAdapter({ ipcMain, userDataPath, ...options }: DesktopSettingsAdapterOptions): void {
     const runtimePath = join(userDataPath, "runtime-settings.json");
     let changingData = false;
-    ipcMain.handle(desktopSettingsChannel, async (_event, request: unknown) => {
-        const method = request && typeof request === "object" ? (request as Record<string, unknown>).method : undefined;
-        const args = request && typeof request === "object" && Array.isArray((request as Record<string, unknown>).args) ? (request as { args: unknown[] }).args : [];
-        const runtime = readRuntimeSettings(runtimePath);
-        const context = { ...options, runtimePath, runtime };
-        if (changingData)
-            return { ok: false, error: "editorial_request_failed" };
+    ipcMain.handle(
+        desktopSettingsChannel,
+        async (_event, request: unknown) => {
+            const method = request && typeof request === "object" ? (request as Record<string, unknown>).method : undefined;
+            const args = request && typeof request === "object" && Array.isArray((request as Record<string, unknown>).args) ? (request as { args: unknown[] }).args : [];
+            const runtime = readRuntimeSettings(runtimePath);
+            const context = { ...options, runtimePath, runtime };
+            if (changingData)
+                return { ok: false, error: "editorial_request_failed" };
 
-        const changesData = method === "restoreNativeBackup" || method === "deleteLocalData";
-        if (changesData)
-            changingData = true;
-
-        try {
-            switch (method) {
-                case "getLocations":
-                    return { ok: true, value: getLocations(context) };
-                case "chooseBackupDirectory":
-                    return await chooseBackupDirectory(context);
-                case "revealBackupDirectory":
-                    return await revealBackupDirectory(context);
-                case "revealDataDirectory":
-                    return await revealDataDirectory(context);
-                case "revealCreatedSkillDirectory":
-                    return await revealCreatedSkillDirectory(context, String(args[0]));
-                case "createNativeBackup":
-                    return await createBackup(context);
-                case "restoreNativeBackup":
-                    return await restoreNativeBackup({
-                        dialog: context.dialog,
-                        messages: context.messages,
-                        restoration: createNativeBackupRestoration({
-                            runtimePath: context.runtimePath,
-                            dataDirectory: context.dataDirectory,
-                            backupDirectory: context.runtime.backupDirectory,
-                            createSnapshot: context.createSnapshot,
-                            readPersonalWords: context.readPersonalWords,
-                            chooseBackupSnapshot: context.chooseBackupSnapshot,
-                            requestCheckpoint: context.requestCheckpoint,
-                            closeApplication: context.closeApplication,
-                            restart: context.restart,
-                            telemetry: context.telemetry,
-                        }),
-                    });
-                case "deleteLocalData":
-                    return await deleteLocalData({
-                        dialog: context.dialog,
-                        messages: context.messages,
-                        deletion: createLocalDataDeletion({
-                            dataDirectory: context.dataDirectory,
-                            backupDirectory: context.runtime.backupDirectory,
-                            createSnapshot: context.createSnapshot,
-                            readPersonalWords: context.readPersonalWords,
-                            closeApplication: context.closeApplication,
-                            restart: context.restart,
-                            telemetry: context.telemetry,
-                        }),
-                    });
-                case "addManagedAiConnection":
-                    return await addManagedAiConnection(context, args);
-                case "renameManagedAiConnection":
-                    return renameManagedAiConnection(context, args);
-                case "removeManagedAiConnection":
-                    return removeManagedAiConnection(context, args);
-                default:
-                    return { ok: false, error: "invalid_request" };
-            }
-        } catch {
-            return { ok: false, error: "editorial_request_failed" };
-        } finally {
+            const changesData = method === "restoreNativeBackup" || method === "deleteLocalData";
             if (changesData)
-                changingData = false;
+                changingData = true;
+
+            try {
+                switch (method) {
+                    case "getLocations":
+                        return { ok: true, value: getLocations(context) };
+                    case "chooseBackupDirectory":
+                        return await chooseBackupDirectory(context);
+                    case "revealBackupDirectory":
+                        return await revealBackupDirectory(context);
+                    case "revealDataDirectory":
+                        return await revealDataDirectory(context);
+                    case "revealCreatedSkillDirectory":
+                        return await revealCreatedSkillDirectory(context, String(args[0]));
+                    case "createNativeBackup":
+                        return await createBackup(context);
+                    case "restoreNativeBackup":
+                        return await restoreNativeBackup(
+                            {
+                                dialog: context.dialog,
+                                messages: context.messages,
+                                restoration: createNativeBackupRestoration(
+                                    {
+                                        runtimePath: context.runtimePath,
+                                        dataDirectory: context.dataDirectory,
+                                        backupDirectory: context.runtime.backupDirectory,
+                                        createSnapshot: context.createSnapshot,
+                                        readPersonalWords: context.readPersonalWords,
+                                        chooseBackupSnapshot: context.chooseBackupSnapshot,
+                                        requestCheckpoint: context.requestCheckpoint,
+                                        closeApplication: context.closeApplication,
+                                        restart: context.restart,
+                                        telemetry: context.telemetry,
+                                    }
+                                ),
+                            }
+                        );
+                    case "deleteLocalData":
+                        return await deleteLocalData(
+                            {
+                                dialog: context.dialog,
+                                messages: context.messages,
+                                deletion: createLocalDataDeletion(
+                                    {
+                                        dataDirectory: context.dataDirectory,
+                                        backupDirectory: context.runtime.backupDirectory,
+                                        createSnapshot: context.createSnapshot,
+                                        readPersonalWords: context.readPersonalWords,
+                                        closeApplication: context.closeApplication,
+                                        restart: context.restart,
+                                        telemetry: context.telemetry,
+                                    }
+                                ),
+                            }
+                        );
+                    case "addManagedAiConnection":
+                        return await addManagedAiConnection(context, args);
+                    case "renameManagedAiConnection":
+                        return renameManagedAiConnection(context, args);
+                    case "removeManagedAiConnection":
+                        return removeManagedAiConnection(context, args);
+                    default:
+                        return { ok: false, error: "invalid_request" };
+                }
+            } catch {
+                return { ok: false, error: "editorial_request_failed" };
+            } finally {
+                if (changesData)
+                    changingData = false;
+            }
         }
-    });
+    );
 }

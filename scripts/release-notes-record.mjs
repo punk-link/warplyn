@@ -69,8 +69,10 @@ function validateSecurityClassification(record, commits) {
     assert.equal(typeof record.securityReason, "string", "Provide a securityReason string.");
     assert(Array.isArray(record.securityCommits), "Provide a securityCommits array.");
     if (!record.security) {
-        assert(record.securityReason === "" && record.securityCommits.length === 0,
-            "Clear securityReason and securityCommits when security is false.");
+        assert(
+            record.securityReason === "" && record.securityCommits.length === 0,
+            "Clear securityReason and securityCommits when security is false."
+        );
         return;
     }
 

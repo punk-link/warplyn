@@ -13,48 +13,60 @@ export function useArticleRevisions(client: EditorialWorkspaceClient, article: A
     const articleId = article?.id;
     const currentRevision = article?.currentRevision;
 
-    useEffect(() => {
-        let cancelled = false;
-        if (!articleId) {
-            setRevisions([]);
+    useEffect(
+        () => {
+            let cancelled = false;
+            if (!articleId) {
+                setRevisions([]);
+                return () => {
+                    cancelled = true;
+                };
+            }
+
+            setRevisions(
+                (items) => {
+                    const history = items.filter((revision) => revision.articleId === articleId);
+                    if (!currentRevision || history.some((revision) => revision.id === currentRevision.id))
+                        return history;
+
+                    return [...history, currentRevision];
+                }
+            );
+
+            void client.listArticleRevisionSummaries(articleId).then(
+                (items) => {
+                    if (!cancelled)
+                        setRevisions(items.map((revision) => revision.id === currentRevision?.id ? currentRevision : revision));
+                }
+            ).catch(
+                (error) => {
+                    if (!cancelled)
+                        notifyError(error, { fallbackMessage: intl.formatMessage({ id: "workspace.revisionHistoryFailed" }) });
+                }
+            );
+
             return () => {
                 cancelled = true;
             };
-        }
+        },
+        [articleId, currentRevision, client, intl, notifyError]
+    );
 
-        setRevisions((items) => {
-            const history = items.filter((revision) => revision.articleId === articleId);
-            if (!currentRevision || history.some((revision) => revision.id === currentRevision.id))
-                return history;
 
-            return [...history, currentRevision];
-        });
+    const loadRevision = useCallback(
+        async (revisionId: string) => {
+            if (!articleId)
+                throw new Error(intl.formatMessage({ id: "workspace.revisionHistoryFailed" }));
 
-        void client.listArticleRevisionSummaries(articleId).then((items) => {
-            if (!cancelled)
-                setRevisions(items.map((revision) => revision.id === currentRevision?.id ? currentRevision : revision));
-        }).catch((error) => {
-            if (!cancelled)
+            try {
+                return await client.getArticleRevision(articleId, revisionId);
+            } catch (error) {
                 notifyError(error, { fallbackMessage: intl.formatMessage({ id: "workspace.revisionHistoryFailed" }) });
-        });
-
-        return () => {
-            cancelled = true;
-        };
-    }, [articleId, currentRevision, client, intl, notifyError]);
-
-
-    const loadRevision = useCallback(async (revisionId: string) => {
-        if (!articleId)
-            throw new Error(intl.formatMessage({ id: "workspace.revisionHistoryFailed" }));
-
-        try {
-            return await client.getArticleRevision(articleId, revisionId);
-        } catch (error) {
-            notifyError(error, { fallbackMessage: intl.formatMessage({ id: "workspace.revisionHistoryFailed" }) });
-            throw error;
-        }
-    }, [articleId, client, intl, notifyError]);
+                throw error;
+            }
+        },
+        [articleId, client, intl, notifyError]
+    );
 
 
     async function restore(mode: "keep" | "save" | "discard") {

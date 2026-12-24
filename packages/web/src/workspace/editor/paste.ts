@@ -24,10 +24,12 @@ function getWordListType(node: HTMLElement): "bullet" | "number" | undefined {
 
 
 function removeLeadingListMarker(node: HTMLElement, listType: "bullet" | "number") {
-    node.querySelectorAll<HTMLElement>("*").forEach((element) => {
-        if (WORD_PASTE.listMarkerIgnorePattern.test(element.getAttribute("style") ?? ""))
-            element.remove();
-    });
+    node.querySelectorAll<HTMLElement>("*").forEach(
+        (element) => {
+            if (WORD_PASTE.listMarkerIgnorePattern.test(element.getAttribute("style") ?? ""))
+                element.remove();
+        }
+    );
 
     const walker = node.ownerDocument.createTreeWalker(node, NodeFilter.SHOW_TEXT);
     let textNode = walker.nextNode();

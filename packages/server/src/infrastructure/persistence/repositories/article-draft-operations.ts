@@ -26,10 +26,12 @@ export function saveArticleDraft(database: SqliteDatabase, articleId: string, in
 
         const timestamp = getCurrentTimestamp();
         const version = (existing?.version ?? 0) + 1;
-        database.prepare((`INSERT INTO article_drafts (article_id, content, base_revision_id, version, updated_at)
+        database.prepare((
+            `INSERT INTO article_drafts (article_id, content, base_revision_id, version, updated_at)
             VALUES (?, ?, ?, ?, ?)
             ON CONFLICT(article_id) DO UPDATE
-            SET content = excluded.content, base_revision_id = excluded.base_revision_id, version = excluded.version, updated_at = excluded.updated_at`))
+            SET content = excluded.content, base_revision_id = excluded.base_revision_id, version = excluded.version, updated_at = excluded.updated_at`)
+        )
             .run(articleId, input.content, input.baseRevisionId, version, timestamp);
         database.exec("COMMIT;");
     } catch (error) {

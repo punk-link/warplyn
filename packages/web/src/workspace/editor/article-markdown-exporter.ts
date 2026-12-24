@@ -5,26 +5,28 @@ import { articleMarkdownTransformers, exportArticleMarkdown } from "./markdown.j
 
 export function createArticleMarkdownExporter() {
     const blocks = new Map<NodeKey, string>();
-    const transformers = articleMarkdownTransformers.map((transformer): Transformer => {
-        if ((transformer.type !== "element" && transformer.type !== "multiline-element") || !transformer.export)
-            return transformer;
+    const transformers = articleMarkdownTransformers.map(
+        (transformer): Transformer => {
+            if ((transformer.type !== "element" && transformer.type !== "multiline-element") || !transformer.export)
+                return transformer;
 
-        const exportNode = transformer.export;
-        const exportCached: typeof exportNode = (node, traverseChildren, selection) => {
-            const topLevel = node.getParent()?.getType() === "root";
-            const cached = topLevel ? blocks.get(node.getKey()) : undefined;
-            if (cached !== undefined)
-                return cached;
+            const exportNode = transformer.export;
+            const exportCached: typeof exportNode = (node, traverseChildren, selection) => {
+                const topLevel = node.getParent()?.getType() === "root";
+                const cached = topLevel ? blocks.get(node.getKey()) : undefined;
+                if (cached !== undefined)
+                    return cached;
 
-            const result = topLevel && $isParagraphNode(node) ? traverseChildren(node) : exportNode(node, traverseChildren, selection);
-            if (topLevel && result !== null)
-                blocks.set(node.getKey(), result);
+                const result = topLevel && $isParagraphNode(node) ? traverseChildren(node) : exportNode(node, traverseChildren, selection);
+                if (topLevel && result !== null)
+                    blocks.set(node.getKey(), result);
 
-            return result;
-        };
+                return result;
+            };
 
-        return { ...transformer, export: exportCached };
-    });
+            return { ...transformer, export: exportCached };
+        }
+    );
 
     return {
         invalidate: (dirtyElements: ReadonlyMap<NodeKey, boolean>) => {

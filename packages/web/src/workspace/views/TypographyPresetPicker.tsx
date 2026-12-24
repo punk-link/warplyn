@@ -4,12 +4,14 @@ import { typographyPresets } from "@skladno/shared";
 import { Button, Select } from "../../ui/primitives.js";
 
 
-export function TypographyPresetPicker({ language, saved, disabled, apply }: {
-    language: string;
-    saved?: { id: string; version: number };
-    disabled?: boolean;
-    apply: (selection: { id: string; version: number }) => Promise<void>;
-}) {
+export function TypographyPresetPicker(
+    { language, saved, disabled, apply }: {
+        language: string;
+        saved?: { id: string; version: number };
+        disabled?: boolean;
+        apply: (selection: { id: string; version: number }) => Promise<void>;
+    }
+) {
     const intl = useIntl();
     const helpId = useId();
     const [preview, setPreview] = useState<string>();
@@ -24,13 +26,15 @@ export function TypographyPresetPicker({ language, saved, disabled, apply }: {
             {intl.formatMessage({ id: "typography.preset" })}
             <Select value={selected} aria-describedby={description} onChange={(event) => setPreview(event.target.value)}>
                 <option value="">{intl.formatMessage({ id: "typography.noPreset" })}</option>
-                {typographyPresets.filter((item) => item.language.split("-")[0] === language.split("-")[0]).map((item) => (
-                    <option key={`${item.id}@${item.version}`} value={`${item.id}@${item.version}`}>
-                        {item.review.status === "pending" ? intl.formatMessage(
-                            { id: "typography.presetPending" }, { language: item.language, separator: " · " },
-                        ) : item.language}
-                    </option>
-                ),
+                {typographyPresets.filter((item) => item.language.split("-")[0] === language.split("-")[0]).map(
+                    (item) => (
+                        <option key={`${item.id}@${item.version}`} value={`${item.id}@${item.version}`}>
+                            {item.review.status === "pending" ? intl.formatMessage(
+                                { id: "typography.presetPending" },
+                                { language: item.language, separator: " · " },
+                            ) : item.language}
+                        </option>
+                    ),
                 )}
             </Select>
         </label>

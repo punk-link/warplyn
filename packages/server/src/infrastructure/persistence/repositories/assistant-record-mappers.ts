@@ -74,7 +74,8 @@ export function mapAssistantMessageFromRow(row: Row): AssistantMessage {
         ...getSelectionRequestFields(row, role, requestScope),
         ...getAssistantRequestFields(row),
         ...getAssistantArtifactFields(row, artifactContent, proposalContent),
-        createdAt: String(row.created_at), updatedAt: String(row.updated_at),
+        createdAt: String(row.created_at),
+        updatedAt: String(row.updated_at),
     };
 }
 
@@ -134,11 +135,15 @@ function readProposalAcceptance(row: Row): { artifactId: string; value: Proposal
         return { artifactId: provenance.editorialArtifactId, value: { kind: "whole", revisionId, ...(replacements ? { replacements } : {}) } };
 
     if (Array.isArray(provenance.acceptedChangeIds) && provenance.acceptedChangeIds.every((id) => typeof id === "string"))
-        return { artifactId: provenance.editorialArtifactId,
+        return {
+            artifactId: provenance.editorialArtifactId,
             value: {
-                kind: "changes", revisionId, acceptedChangeIds: provenance.acceptedChangeIds,
+                kind: "changes",
+                revisionId,
+                acceptedChangeIds: provenance.acceptedChangeIds,
                 ...(replacements ? { replacements } : {})
-            } };
+            }
+        };
 
     return undefined;
 }

@@ -7,33 +7,45 @@ export function budgetLanguageModel(model: LanguageModel): LanguageModel {
     if (typeof model === "string")
         throw new TypeError("Model execution requires an explicit provider model.");
 
-    return wrapLanguageModel({ model, middleware: {
-        transformParams: async ({ params }) => ({ ...params, maxOutputTokens: Math.min(params.maxOutputTokens ?? 8192, 8192) }),
-        wrapGenerate: async ({ params, doGenerate }) => {
-            params.abortSignal?.throwIfAborted();
-            const reservation = budget.reserve(reservedTokens(params));
-            const result = await doGenerate();
-            params.abortSignal?.throwIfAborted();
-            reservation.settle(totalUsage(result.usage));
-
-            return result;
-        },
-        wrapStream: async ({ params, doStream }) => {
-            params.abortSignal?.throwIfAborted();
-            const reservation = budget.reserve(reservedTokens(params));
-            const result = await doStream();
-
-            return { ...result, stream: result.stream.pipeThrough(new TransformStream({
-                transform(part, controller) {
+    return wrapLanguageModel(
+        {
+            model,
+            middleware: {
+                transformParams: async ({ params }) => ({ ...params, maxOutputTokens: Math.min(params.maxOutputTokens ?? 8192, 8192) }),
+                wrapGenerate: async ({ params, doGenerate }) => {
                     params.abortSignal?.throwIfAborted();
-                    if (part.type === "finish")
-                        reservation.settle(totalUsage(part.usage));
+                    const reservation = budget.reserve(reservedTokens(params));
+                    const result = await doGenerate();
+                    params.abortSignal?.throwIfAborted();
+                    reservation.settle(totalUsage(result.usage));
 
-                    controller.enqueue(part);
+                    return result;
                 },
-            })) };
-        },
-    } });
+                wrapStream: async ({ params, doStream }) => {
+                    params.abortSignal?.throwIfAborted();
+                    const reservation = budget.reserve(reservedTokens(params));
+                    const result = await doStream();
+
+                    return {
+                        ...result,
+                        stream: result.stream.pipeThrough(
+                            new TransformStream(
+                                {
+                                    transform(part, controller) {
+                                        params.abortSignal?.throwIfAborted();
+                                        if (part.type === "finish")
+                                            reservation.settle(totalUsage(part.usage));
+
+                                        controller.enqueue(part);
+                                    },
+                                }
+                            )
+                        )
+                    };
+                },
+            }
+        }
+    );
 }
 
 

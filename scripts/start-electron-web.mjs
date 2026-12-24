@@ -3,11 +3,13 @@ import { createServer } from "node:net";
 
 
 async function isPortAvailable(port) {
-    return new Promise((resolve, reject) => {
-        const server = createServer();
-        server.once("error", (error) => error.code === "EADDRINUSE" ? resolve(false) : reject(error));
-        server.listen({ port, host: "127.0.0.1" }, () => server.close(() => resolve(true)));
-    });
+    return new Promise(
+        (resolve, reject) => {
+            const server = createServer();
+            server.once("error", (error) => error.code === "EADDRINUSE" ? resolve(false) : reject(error));
+            server.listen({ port, host: "127.0.0.1" }, () => server.close(() => resolve(true)));
+        }
+    );
 }
 
 

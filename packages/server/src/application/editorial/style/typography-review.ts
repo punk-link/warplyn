@@ -60,19 +60,21 @@ function occurrenceLines(proposal: string, occurrences: Occurrence[]) {
     let line = 0;
     let cursor = 0;
 
-    return occurrences.map((occurrence) => {
-        const boundary = occurrence.start + characterDelta;
-        while (cursor < boundary) {
-            if (proposal[cursor] === "\n")
-                line++;
+    return occurrences.map(
+        (occurrence) => {
+            const boundary = occurrence.start + characterDelta;
+            while (cursor < boundary) {
+                if (proposal[cursor] === "\n")
+                    line++;
 
-            cursor++;
+                cursor++;
+            }
+
+            characterDelta += occurrence.replacement.length - (occurrence.end - occurrence.start);
+
+            return { line, ruleId: occurrence.ruleId };
         }
-
-        characterDelta += occurrence.replacement.length - (occurrence.end - occurrence.start);
-
-        return { line, ruleId: occurrence.ruleId };
-    });
+    );
 }
 
 
@@ -81,15 +83,17 @@ function changeSupport(source: string, proposal: string, occurrences: Occurrence
     let lineDelta = 0;
     const locations = occurrenceLines(proposal, occurrences);
 
-    return finalDiff.changes.flatMap((change) => {
-        const start = change.baseStart + lineDelta;
-        lineDelta += change.proposalLines.length - change.baseLines.length;
-        const ruleIds = locations
-            .filter((location) => location.line >= start && location.line < start + change.proposalLines.length)
-            .map((location) => location.ruleId);
+    return finalDiff.changes.flatMap(
+        (change) => {
+            const start = change.baseStart + lineDelta;
+            lineDelta += change.proposalLines.length - change.baseLines.length;
+            const ruleIds = locations
+                .filter((location) => location.line >= start && location.line < start + change.proposalLines.length)
+                .map((location) => location.ruleId);
 
-        return ruleIds.length ? [{ changeId: change.id, ruleIds: [...new Set(ruleIds)] }] : [];
-    });
+            return ruleIds.length ? [{ changeId: change.id, ruleIds: [...new Set(ruleIds)] }] : [];
+        }
+    );
 }
 
 
@@ -105,7 +109,11 @@ export function reviewTypography(
 
 
 export function applyTypographyReview(
-    source: string, candidate: string, profile: StyleProfile, previous?: StyleReview, local = false,
+    source: string,
+    candidate: string,
+    profile: StyleProfile,
+    previous?: StyleReview,
+    local = false,
 ): ApplicationResult<{ text: string; styleReview: StyleReview }> {
     const { occurrences, skipped } = collectTypographyPatches(candidate, profile);
     const text = applyTypographyPatches(candidate, occurrences);
@@ -113,34 +121,38 @@ export function applyTypographyReview(
         return failure(APPLICATION_ERROR.TYPOGRAPHY_CORRECTIONS_CONFLICT);
 
     const rulesById = new Map(profile.rules.typography.map((rule) => [rule.id, rule]));
-    const findings = occurrences.map((occurrence) => ({
-        divergence: candidate.slice(occurrence.start, occurrence.end),
-        suggestion: occurrence.replacement,
-        traitIds: [typographyRuleId(rulesById.get(occurrence.ruleId)!)],
-        typographyOccurrence: occurrence,
-    }));
+    const findings = occurrences.map(
+        (occurrence) => ({
+            divergence: candidate.slice(occurrence.start, occurrence.end),
+            suggestion: occurrence.replacement,
+            traitIds: [typographyRuleId(rulesById.get(occurrence.ruleId)!)],
+            typographyOccurrence: occurrence,
+        })
+    );
 
-    return success({
-        text,
-        styleReview: {
-            ...previous,
-            findings: [...(previous?.findings ?? []), ...findings],
-            profileVersion: profile.version,
-            confidence: profile.confidence,
-            profileSnapshot: profile,
-            traitLabels: {
-                ...previous?.traitLabels,
-                ...Object.fromEntries(profile.rules.typography.map((rule) => [typographyRuleId(rule), typographyRuleLabel(rule)])),
+    return success(
+        {
+            text,
+            styleReview: {
+                ...previous,
+                findings: [...(previous?.findings ?? []), ...findings],
+                profileVersion: profile.version,
+                confidence: profile.confidence,
+                profileSnapshot: profile,
+                traitLabels: {
+                    ...previous?.traitLabels,
+                    ...Object.fromEntries(profile.rules.typography.map((rule) => [typographyRuleId(rule), typographyRuleLabel(rule)])),
+                },
+                typography: {
+                    ...(profile.rules.typographyCapture ? { capture: profile.rules.typographyCapture } : {}),
+                    local,
+                    rules: profile.rules.typography,
+                    occurrences,
+                    skipped,
+                    contextualRuleIds: profile.rules.typography.filter((rule) => rule.definition.kind === "contextual").map((rule) => rule.id),
+                    changes: changeSupport(source, text, occurrences),
+                },
             },
-            typography: {
-                ...(profile.rules.typographyCapture ? { capture: profile.rules.typographyCapture } : {}),
-                local,
-                rules: profile.rules.typography,
-                occurrences,
-                skipped,
-                contextualRuleIds: profile.rules.typography.filter((rule) => rule.definition.kind === "contextual").map((rule) => rule.id),
-                changes: changeSupport(source, text, occurrences),
-            },
-        },
-    });
+        }
+    );
 }

@@ -55,27 +55,33 @@ export function WorkspaceViewRouter({ content, actions, navigation }: { content:
     const { proposalWarningsDismissed, dismissProposalWarnings, openWrite, openAssistant, selectedTranslationLanguages, setSelectedTranslationLanguage } = navigation;
     const reviewing = view === "proposal" && Boolean(editorial.review);
     const staleSnapshot = useRef(editorial.proposalStale ? editorial.review : undefined);
-    useEffect(() => {
-        if (!editorial.proposalStale) {
-            staleSnapshot.current = undefined;
-            return;
-        }
+    useEffect(
+        () => {
+            if (!editorial.proposalStale) {
+                staleSnapshot.current = undefined;
+                return;
+            }
 
-        if (staleSnapshot.current === editorial.review)
-            return;
+            if (staleSnapshot.current === editorial.review)
+                return;
 
-        staleSnapshot.current = editorial.review;
-        if (view === "proposal")
-            openWrite();
-    }, [editorial.review, editorial.proposalStale, view, openWrite]);
+            staleSnapshot.current = editorial.review;
+            if (view === "proposal")
+                openWrite();
+        },
+        [editorial.review, editorial.proposalStale, view, openWrite]
+    );
     const editorSurface = useRef<HTMLDivElement>(null);
     const previousView = useRef(view);
-    useEffect(() => {
-        if (previousView.current === "proposal" && view === "write")
-            editorSurface.current?.querySelector<HTMLElement>("[contenteditable=true]")?.focus({ preventScroll: true });
+    useEffect(
+        () => {
+            if (previousView.current === "proposal" && view === "write")
+                editorSurface.current?.querySelector<HTMLElement>("[contenteditable=true]")?.focus({ preventScroll: true });
 
-        previousView.current = view;
-    }, [view]);
+            previousView.current = view;
+        },
+        [view]
+    );
     const panelView = view === "proposal" ? "write" : view;
     const renderPanel = (children: ReactNode) => (
         <section
@@ -87,67 +93,73 @@ export function WorkspaceViewRouter({ content, actions, navigation }: { content:
         </section>
     );
     const articleRevisions = revisions.revisions.length ? revisions.revisions : [article.currentRevision];
-    const translationRevisions: ArticleRevisionSummary[] = articleRevisions.map((revision) => {
-        if (!("content" in revision))
-            return revision;
+    const translationRevisions: ArticleRevisionSummary[] = articleRevisions.map(
+        (revision) => {
+            if (!("content" in revision))
+                return revision;
 
-        const { content, ...summary } = revision;
-        return { ...summary, characterCount: Array.from(content).length };
-    });
+            const { content, ...summary } = revision;
+            return { ...summary, characterCount: Array.from(content).length };
+        }
+    );
 
     switch (view) {
         case "write":
         case "proposal":
-            return renderPanel(<>
-                <div ref={editorSurface} hidden={reviewing} className={reviewing ? "hidden" : "min-h-0 flex-1 flex flex-col"}>
-                    <ArticleEditorView
-                        articleId={article.id}
-                        notes={{ items: article.editorNotes ?? [], change: (editorNoteChange) => workspace.updateArticle(article.id, { editorNoteChange }) }}
-                        content={workspace.content}
-                        setContent={workspace.setContent}
-                        onSelectionChange={onSelectionChange}
-                        assistantSelection={assistantSelection}
-                        language={article.language} />
-                </div>
-                {reviewing && (
-                    <ProposalReviewView
-                        data={{
-                            review: editorial.proposalStale ? editorial.edits.effectiveReview : editorial.review,
-                            accepted: editorial.accepted,
-                            stale: editorial.proposalStale,
-                            decisions: editorial.decisions,
-                            summaries: editorial.summary.values,
-                            summaryState: editorial.summary.state,
-                            warningsDismissed: proposalWarningsDismissed,
-                            typography: editorial.base?.typography,
-                            edits: editorial.edits,
-                            generating: editorial.state === "streaming",
-                            showProposalDiffStripes: generalSettings.showProposalDiffStripes,
-                        }}
-                        actions={{
-                            setDecision: editorial.setDecision,
-                            setReplacement: editorial.edits.setReplacement,
-                            markAllAccepted: editorial.markAllAccepted,
-                            resetAllDecisions: editorial.resetAllDecisions,
-                            applyDecisions: editorial.applyDecisions,
-                            rejectAll: editorial.rejectAll,
-                            dismissProposal: editorial.dismissProposal,
-                            dismissWarnings: dismissProposalWarnings,
-                            openWrite,
-                            openAssistant,
-                        }}
-                    />
-                )}
-            </>);
+            return renderPanel(
+                <>
+                    <div ref={editorSurface} hidden={reviewing} className={reviewing ? "hidden" : "min-h-0 flex-1 flex flex-col"}>
+                        <ArticleEditorView
+                            articleId={article.id}
+                            notes={{ items: article.editorNotes ?? [], change: (editorNoteChange) => workspace.updateArticle(article.id, { editorNoteChange }) }}
+                            content={workspace.content}
+                            setContent={workspace.setContent}
+                            onSelectionChange={onSelectionChange}
+                            assistantSelection={assistantSelection}
+                            language={article.language} />
+                    </div>
+                    {reviewing && (
+                        <ProposalReviewView
+                            data={{
+                                review: editorial.proposalStale ? editorial.edits.effectiveReview : editorial.review,
+                                accepted: editorial.accepted,
+                                stale: editorial.proposalStale,
+                                decisions: editorial.decisions,
+                                summaries: editorial.summary.values,
+                                summaryState: editorial.summary.state,
+                                warningsDismissed: proposalWarningsDismissed,
+                                typography: editorial.base?.typography,
+                                edits: editorial.edits,
+                                generating: editorial.state === "streaming",
+                                showProposalDiffStripes: generalSettings.showProposalDiffStripes,
+                            }}
+                            actions={{
+                                setDecision: editorial.setDecision,
+                                setReplacement: editorial.edits.setReplacement,
+                                markAllAccepted: editorial.markAllAccepted,
+                                resetAllDecisions: editorial.resetAllDecisions,
+                                applyDecisions: editorial.applyDecisions,
+                                rejectAll: editorial.rejectAll,
+                                dismissProposal: editorial.dismissProposal,
+                                dismissWarnings: dismissProposalWarnings,
+                                openWrite,
+                                openAssistant,
+                            }}
+                        />
+                    )}
+                </>
+            );
 
         case "revisions":
-            return renderPanel(<RevisionHistoryView
-                loadRevision={revisions.loadRevision}
-                revisions={revisions.revisions}
-                currentRevisionId={article.currentRevisionId}
-                select={revisions.setCandidate}
-                generalSettings={generalSettings}
-                files={actions.articleFiles} />);
+            return renderPanel(
+                <RevisionHistoryView
+                    loadRevision={revisions.loadRevision}
+                    revisions={revisions.revisions}
+                    currentRevisionId={article.currentRevisionId}
+                    select={revisions.setCandidate}
+                    generalSettings={generalSettings}
+                    files={actions.articleFiles} />
+            );
 
         case "fact-check": {
             const revisionNumber = revisions.revisions.findIndex((revision) => revision.id === editorial.factCheck?.reviewedRevisionId);

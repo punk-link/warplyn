@@ -16,54 +16,69 @@ export function useSkillRecovery(client: EditorialWorkspaceClient, review: () =>
     const refreshRef = useRef(refreshSkills);
     refreshRef.current = refreshSkills;
 
-    useEffect(() => {
-        const current = ++generation.current;
-        setStatus(undefined);
-        setRetrying(false);
-        void client.getAssistantSkillRecovery().then((loaded) => {
-            if (generation.current === current)
-                setStatus(loaded);
-        }).catch(() => {
-            if (generation.current === current)
-                notify({ tone: "error", title: intl.formatMessage({ id: "skills.recovery.loadFailed" }) });
-        });
+    useEffect(
+        () => {
+            const current = ++generation.current;
+            setStatus(undefined);
+            setRetrying(false);
+            void client.getAssistantSkillRecovery().then(
+                (loaded) => {
+                    if (generation.current === current)
+                        setStatus(loaded);
+                }
+            ).catch(
+                () => {
+                    if (generation.current === current)
+                        notify({ tone: "error", title: intl.formatMessage({ id: "skills.recovery.loadFailed" }) });
+                }
+            );
 
-        return () => {
-            generation.current = current + 1;
-        };
-    }, [client, intl, notify]);
+            return () => {
+                generation.current = current + 1;
+            };
+        },
+        [client, intl, notify]
+    );
 
-    useEffect(() => {
-        if (status?.kind !== "blocked")
-            return;
+    useEffect(
+        () => {
+            if (status?.kind !== "blocked")
+                return;
 
-        const notification = notify({
-            tone: "warning",
-            title: intl.formatMessage({ id: "skills.recovery.title" }),
-            message: intl.formatMessage({ id: "skills.recovery.message" }),
-            action: { label: intl.formatMessage({ id: "skills.recovery.review" }), onAction: () => reviewRef.current() },
-        });
-        return notification.dismiss;
-    }, [intl, notify, status]);
+            const notification = notify(
+                {
+                    tone: "warning",
+                    title: intl.formatMessage({ id: "skills.recovery.title" }),
+                    message: intl.formatMessage({ id: "skills.recovery.message" }),
+                    action: { label: intl.formatMessage({ id: "skills.recovery.review" }), onAction: () => reviewRef.current() },
+                }
+            );
+            return notification.dismiss;
+        },
+        [intl, notify, status]
+    );
 
-    const retry = useCallback(async () => {
-        const current = generation.current;
-        setRetrying(true);
-        try {
-            const result = await client.retryAssistantSkillRecovery();
-            if (generation.current === current) {
-                setStatus(result);
-                if (result.kind === "ready")
-                    await refreshRef.current();
+    const retry = useCallback(
+        async () => {
+            const current = generation.current;
+            setRetrying(true);
+            try {
+                const result = await client.retryAssistantSkillRecovery();
+                if (generation.current === current) {
+                    setStatus(result);
+                    if (result.kind === "ready")
+                        await refreshRef.current();
+                }
+            } catch {
+                if (generation.current === current)
+                    notify({ tone: "error", title: intl.formatMessage({ id: "skills.recovery.retryFailed" }) });
+            } finally {
+                if (generation.current === current)
+                    setRetrying(false);
             }
-        } catch {
-            if (generation.current === current)
-                notify({ tone: "error", title: intl.formatMessage({ id: "skills.recovery.retryFailed" }) });
-        } finally {
-            if (generation.current === current)
-                setRetrying(false);
-        }
-    }, [client, intl, notify]);
+        },
+        [client, intl, notify]
+    );
 
     return { status, retrying, retry };
 }

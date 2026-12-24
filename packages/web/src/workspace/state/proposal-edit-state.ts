@@ -2,16 +2,23 @@ import { useMemo, useRef, useState } from "react";
 import { applyProposalChanges, withProposalReplacements, type TextProposal } from "@skladno/shared";
 
 
-export function useProposalEdits(review: TextProposal | undefined, blocked: boolean, recovered?: Record<string, string>, identity?: string,
-    persist?: (replacements: Record<string, string>) => boolean) {
+export function useProposalEdits(
+    review: TextProposal | undefined,
+    blocked: boolean,
+    recovered?: Record<string, string>,
+    identity?: string,
+    persist?: (replacements: Record<string, string>) => boolean
+) {
     const [draft, setDraft] = useState({ source: review, identity, replacements: recovered ?? {} });
     const [submitting, setSubmitting] = useState(false);
     const submittingRef = useRef(false);
     if (draft.source !== review || draft.identity !== identity)
         setDraft({ source: review, identity, replacements: recovered ?? {} });
 
-    const replacements = useMemo(() => draft.source === review && draft.identity === identity ? draft.replacements : recovered ?? {},
-        [draft, review, recovered, identity]);
+    const replacements = useMemo(
+        () => draft.source === review && draft.identity === identity ? draft.replacements : recovered ?? {},
+        [draft, review, recovered, identity]
+    );
     const effectiveReview = useMemo(() => review && withProposalReplacements(review, replacements), [review, replacements]);
     const reliable = Boolean(review && applyProposalChanges(review, new Set(review.changes.map((change) => change.id))) === review.proposedContent);
 

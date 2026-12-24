@@ -18,16 +18,18 @@ export class AssistantSkillCatalog implements SkillCatalog {
     discover(): AssistantSkillSummary[] {
         const ids = new Set<string>();
         const names = new Set<string>();
-        return this.sources.flatMap((source) => source.summaries()).filter((summary) => {
-            const name = normalizeSkillName(summary.name);
-            if (ids.has(summary.reference.id) || names.has(name))
-                return false;
+        return this.sources.flatMap((source) => source.summaries()).filter(
+            (summary) => {
+                const name = normalizeSkillName(summary.name);
+                if (ids.has(summary.reference.id) || names.has(name))
+                    return false;
 
-            ids.add(summary.reference.id);
-            names.add(name);
+                ids.add(summary.reference.id);
+                names.add(name);
 
-            return true;
-        });
+                return true;
+            }
+        );
     }
 
 

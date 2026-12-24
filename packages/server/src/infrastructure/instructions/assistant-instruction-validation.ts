@@ -16,12 +16,14 @@ import { isSafeAssistantInstructionAssetName } from "./assistant-instruction-ass
 const placeholderPattern = /\{\{([A-Za-z][A-Za-z0-9]*)\}\}/g;
 const registeredRuntimeSections = new Set(["resolved-skill-instructions"]);
 const validConditions = new Set<AssistantInstructionCondition>(["selection", "article-unread", "no-article"]);
-const validToolIds = new Set([
-    ...Object.values(EDITORIAL_CAPABILITY),
-    "find_capabilities",
-    "load_skill",
-    "read_selection",
-]);
+const validToolIds = new Set(
+    [
+        ...Object.values(EDITORIAL_CAPABILITY),
+        "find_capabilities",
+        "load_skill",
+        "read_selection",
+    ]
+);
 
 
 interface InstructionValidationContext {
@@ -48,13 +50,15 @@ export function validateAssistantInstructionAssets(context: InstructionValidatio
 
 
 function listMarkdownAssets(directory: string, prefix = ""): string[] {
-    return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-        const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name;
-        if (entry.isDirectory())
-            return listMarkdownAssets(resolve(directory, entry.name), relativePath);
+    return readdirSync(directory, { withFileTypes: true }).flatMap(
+        (entry) => {
+            const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name;
+            if (entry.isDirectory())
+                return listMarkdownAssets(resolve(directory, entry.name), relativePath);
 
-        return entry.isFile() && entry.name.endsWith(".md") ? [relativePath] : [];
-    });
+            return entry.isFile() && entry.name.endsWith(".md") ? [relativePath] : [];
+        }
+    );
 }
 
 

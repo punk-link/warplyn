@@ -122,8 +122,14 @@ export class AuthorSkillService implements AssistantSkillSource, AuthorSkillMana
             if (!previousFiles)
                 throw new Error("skill_package_conflict");
 
-            revision = this.update({ skillId: change.skillId, files: { ...previousFiles, "SKILL.md": change.skillMarkdown },
-                expectedHash: change.expectedHash, requestId });
+            revision = this.update(
+                {
+                    skillId: change.skillId,
+                    files: { ...previousFiles, "SKILL.md": change.skillMarkdown },
+                    expectedHash: change.expectedHash,
+                    requestId
+                }
+            );
         } else {
             revision = this.restore({ skillId: change.skillId, revisionId: change.revisionId, expectedHash: change.expectedHash, requestId });
         }
@@ -264,21 +270,25 @@ export class AuthorSkillService implements AssistantSkillSource, AuthorSkillMana
     }
 
 
-    private record(input: {
-        skillPackage: AssistantSkillPackage; files: Readonly<Record<string, string>>; requestId?: string; restoredFromId?: string;
-    }): AuthorSkillRevision {
+    private record(
+        input: {
+            skillPackage: AssistantSkillPackage; files: Readonly<Record<string, string>>; requestId?: string; restoredFromId?: string;
+        }
+    ): AuthorSkillRevision {
         if (!input.skillPackage.contentHash)
             throw new Error("invalid_skill_package");
 
         const latest = this.revisions.list(input.skillPackage.reference.id).at(-1);
-        return this.revisions.create({
-            skillId: input.skillPackage.reference.id,
-            contentHash: input.skillPackage.contentHash,
-            files: input.files,
-            ...(latest ? { parentId: latest.id } : {}),
-            ...(input.restoredFromId ? { restoredFromId: input.restoredFromId } : {}),
-            ...(input.requestId ? { requestId: input.requestId } : {}),
-        });
+        return this.revisions.create(
+            {
+                skillId: input.skillPackage.reference.id,
+                contentHash: input.skillPackage.contentHash,
+                files: input.files,
+                ...(latest ? { parentId: latest.id } : {}),
+                ...(input.restoredFromId ? { restoredFromId: input.restoredFromId } : {}),
+                ...(input.requestId ? { requestId: input.requestId } : {}),
+            }
+        );
     }
 
 

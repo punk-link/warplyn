@@ -4,26 +4,31 @@ import type { DraftConflict } from "../drafts/draft-lifecycle.js";
 import { Button, Diff } from "../../ui/primitives.js";
 
 
-export function DraftConflictDialog({ conflict, open, close, resolve }: {
-    conflict: DraftConflict | undefined;
-    open: boolean;
-    close: () => void;
-    resolve: (mode: "keep" | "draft" | "revision") => Promise<void>;
-}) {
+export function DraftConflictDialog(
+    { conflict, open, close, resolve }: {
+        conflict: DraftConflict | undefined;
+        open: boolean;
+        close: () => void;
+        resolve: (mode: "keep" | "draft" | "revision") => Promise<void>;
+    }
+) {
     const intl = useIntl();
     const dialog = useRef<HTMLDialogElement>(null);
 
-    useEffect(() => {
-        const element = dialog.current;
-        if (!element)
-            return;
+    useEffect(
+        () => {
+            const element = dialog.current;
+            if (!element)
+                return;
 
-        if (open && !element.open)
-            element.showModal();
+            if (open && !element.open)
+                element.showModal();
 
-        if (!open && element.open)
-            element.close();
-    }, [open]);
+            if (!open && element.open)
+                element.close();
+        },
+        [open]
+    );
 
     if (!conflict)
         return null;

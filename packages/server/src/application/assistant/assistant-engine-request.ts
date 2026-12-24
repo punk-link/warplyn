@@ -13,15 +13,19 @@ import { getSelectionContext } from "../capabilities/contracts/selection-context
 import { getEditorNoteGuidance } from "../capabilities/contracts/editor-note-guidance.js";
 
 
-export function streamAssistantEngineEvents(request: PreparedAssistantRequest,
+export function streamAssistantEngineEvents(
+    request: PreparedAssistantRequest,
     stores: { assistant: AssistantStore; styleCorpus: StyleCorpusStore; factChecks: FactChecksStore },
-    signal: AbortSignal): AsyncIterable<AssistantAgentEvent> {
+    signal: AbortSignal
+): AsyncIterable<AssistantAgentEvent> {
     return unwrapApplicationResult(prepareAssistantEngineStream(request, stores, signal));
 }
 
 
 function prepareAssistantEngineStream(
-    request: PreparedAssistantRequest, stores: Parameters<typeof streamAssistantEngineEvents>[1], signal: AbortSignal,
+    request: PreparedAssistantRequest,
+    stores: Parameters<typeof streamAssistantEngineEvents>[1],
+    signal: AbortSignal,
 ): ApplicationResult<AsyncIterable<AssistantAgentEvent>> {
     if (!request.resolvedSkillId)
         return success(streamAssistantConversation(request, stores.assistant, getAssistantArticleExcerpt(request), signal));
@@ -40,17 +44,22 @@ export function getAssistantArticleExcerpt(request: PreparedAssistantRequest): s
 }
 
 
-function streamAssistantConversation(request: PreparedAssistantRequest,
+function streamAssistantConversation(
+    request: PreparedAssistantRequest,
     assistant: AssistantStore,
     excerpt: string,
-    signal: AbortSignal): AsyncIterable<AssistantAgentEvent> {
-    return request.execution.agent.streamConversation({
-        message: request.authorMessage + getEditorNoteGuidance(request.article.editorNotes ?? [], request.article.content, request.scope),
-        article: excerpt,
-        scope: request.scope.kind,
-        ...(request.scope.kind === "selection" ? {
-            selectionContext: getSelectionContext(request.article.content, request.scope.startOffset, request.scope.endOffset),
-        } : {}),
-        history: getConversationHistory(assistant, request.articleId)
-    }, signal);
+    signal: AbortSignal
+): AsyncIterable<AssistantAgentEvent> {
+    return request.execution.agent.streamConversation(
+        {
+            message: request.authorMessage + getEditorNoteGuidance(request.article.editorNotes ?? [], request.article.content, request.scope),
+            article: excerpt,
+            scope: request.scope.kind,
+            ...(request.scope.kind === "selection" ? {
+                selectionContext: getSelectionContext(request.article.content, request.scope.startOffset, request.scope.endOffset),
+            } : {}),
+            history: getConversationHistory(assistant, request.articleId)
+        },
+        signal
+    );
 }

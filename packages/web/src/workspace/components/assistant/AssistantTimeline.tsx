@@ -71,36 +71,43 @@ export function AssistantTimeline({ data, actions }: { data: AssistantTimelineDa
         }} />
     ) : undefined;
 
-    useLayoutEffect(() => {
-        if (collapsed)
-            return;
+    useLayoutEffect(
+        () => {
+            if (collapsed)
+                return;
 
-        const element = timeline.current;
-        if (!element)
-            return;
+            const element = timeline.current;
+            if (!element)
+                return;
 
-        const loadedPersistedMessages = !messagesLoaded.current && assistantMessages !== undefined;
-        const shouldScroll = !initialized.current || loadedPersistedMessages || previousCollapsed.current || state === "streaming" && followStream.current;
-        if (shouldScroll)
-            element.scrollTop = element.scrollHeight;
+            const loadedPersistedMessages = !messagesLoaded.current && assistantMessages !== undefined;
+            const shouldScroll = !initialized.current || loadedPersistedMessages || previousCollapsed.current || state === "streaming" && followStream.current;
+            if (shouldScroll)
+                element.scrollTop = element.scrollHeight;
 
-        const completionNeedsScroll = previousState.current === "streaming" && state === "idle" && !element.contains(document.activeElement);
+            const completionNeedsScroll = previousState.current === "streaming" && state === "idle" && !element.contains(document.activeElement);
 
-        previousState.current = state;
-        previousCollapsed.current = collapsed;
-        messagesLoaded.current = assistantMessages !== undefined;
-        initialized.current = true;
+            previousState.current = state;
+            previousCollapsed.current = collapsed;
+            messagesLoaded.current = assistantMessages !== undefined;
+            initialized.current = true;
 
-        if (!loadedPersistedMessages && !completionNeedsScroll)
-            return;
+            if (!loadedPersistedMessages && !completionNeedsScroll)
+                return;
 
-        window.requestAnimationFrame(() => {
-            window.requestAnimationFrame(() => {
-                if (loadedPersistedMessages || !element.contains(document.activeElement))
-                    element.scrollTop = element.scrollHeight;
-            });
-        });
-    }, [assistantMessages, collapsed, data.activity, data.generalSettings.showExecutionProgress, factCheckClaims, state, streamedMessage]);
+            window.requestAnimationFrame(
+                () => {
+                    window.requestAnimationFrame(
+                        () => {
+                            if (loadedPersistedMessages || !element.contains(document.activeElement))
+                                element.scrollTop = element.scrollHeight;
+                        }
+                    );
+                }
+            );
+        },
+        [assistantMessages, collapsed, data.activity, data.generalSettings.showExecutionProgress, factCheckClaims, state, streamedMessage]
+    );
 
 
     function trackScroll() {
@@ -192,16 +199,18 @@ function findLatestCompletedFactCheck(messages: AssistantMessage[] | undefined):
 }
 
 
-function AssistantTimelineMessages({ data, actions, greeting, lastMessage, completedFactCheck, skillByRequest, skillNames, activityTrail }: {
-    data: AssistantTimelineData;
-    actions: AssistantTimelineActions;
-    greeting: AssistantMessage | undefined;
-    lastMessage: AssistantMessage | undefined;
-    completedFactCheck: AssistantMessage | undefined;
-    skillByRequest: Map<string, string>;
-    skillNames: ReadonlyMap<string, string>;
-    activityTrail?: ReactNode;
-}) {
+function AssistantTimelineMessages(
+    { data, actions, greeting, lastMessage, completedFactCheck, skillByRequest, skillNames, activityTrail }: {
+        data: AssistantTimelineData;
+        actions: AssistantTimelineActions;
+        greeting: AssistantMessage | undefined;
+        lastMessage: AssistantMessage | undefined;
+        completedFactCheck: AssistantMessage | undefined;
+        skillByRequest: Map<string, string>;
+        skillNames: ReadonlyMap<string, string>;
+        activityTrail?: ReactNode;
+    }
+) {
     const { assistantMessages, factCheckClaims, activeRequestId, state, streamedMessage, generalSettings } = data;
     const { openView, openSkillFolder, onRetry, onCheckpoint, applyEdit, setClaimSelected } = actions;
     const intl = useIntl();
@@ -214,24 +223,26 @@ function AssistantTimelineMessages({ data, actions, greeting, lastMessage, compl
                 skillByRequest={skillByRequest}
                 skillNames={skillNames} />
         )}
-        {assistantMessages?.filter((item) => item !== greeting).map((item) => (
-            <AssistantTimelineMessage
-                key={item.id}
-                trackRead
-                message={item}
-                earlierSuggestion={Boolean(data.currentRevisionId && item.baseRevisionId && item.baseRevisionId !== data.currentRevisionId)}
-                factCheckClaims={item === completedFactCheck ? factCheckClaims : undefined}
-                openView={data.hasProposal === false && item.responseKind === "proposal_prepared" ? undefined : openView}
-                openSkillFolder={openSkillFolder}
-                onRetry={item === lastMessage && !streamedMessage ? onRetry : undefined}
-                onCheckpoint={state === "streaming" ? undefined : onCheckpoint}
-                applyEdit={applyEdit}
-                generalSettings={generalSettings}
-                skillByRequest={skillByRequest}
-                skillNames={skillNames}>
-                {item === lastMessage ? activityTrail : undefined}
-            </AssistantTimelineMessage>
-        ))}
+        {assistantMessages?.filter((item) => item !== greeting).map(
+            (item) => (
+                <AssistantTimelineMessage
+                    key={item.id}
+                    trackRead
+                    message={item}
+                    earlierSuggestion={Boolean(data.currentRevisionId && item.baseRevisionId && item.baseRevisionId !== data.currentRevisionId)}
+                    factCheckClaims={item === completedFactCheck ? factCheckClaims : undefined}
+                    openView={data.hasProposal === false && item.responseKind === "proposal_prepared" ? undefined : openView}
+                    openSkillFolder={openSkillFolder}
+                    onRetry={item === lastMessage && !streamedMessage ? onRetry : undefined}
+                    onCheckpoint={state === "streaming" ? undefined : onCheckpoint}
+                    applyEdit={applyEdit}
+                    generalSettings={generalSettings}
+                    skillByRequest={skillByRequest}
+                    skillNames={skillNames}>
+                    {item === lastMessage ? activityTrail : undefined}
+                </AssistantTimelineMessage>
+            )
+        )}
         <StreamedTimelineMessage
             message={streamedMessage}
             openView={openView}
@@ -263,18 +274,22 @@ function StreamedTimelineMessage({ message, openView, onRetry, generalSettings, 
     if (message?.blocks.length)
         return <article className="p-0">
             <p className="text-xs font-semibold text-muted">{intl.formatMessage({ id: "assistant.heading" })}</p>
-            {message.blocks.map((block, index) => (
-                <AssistantMarkdown key={`${message.id}-${index}`} content={block} />
-            ))}
+            {message.blocks.map(
+                (block, index) => (
+                    <AssistantMarkdown key={`${message.id}-${index}`} content={block} />
+                )
+            )}
         </article>;
 
     return null;
 }
 
 
-function AssistantTimelineStatus({ data, actions, activityTrail }: {
-    data: AssistantTimelineData; actions: AssistantTimelineActions; activityTrail?: ReactNode;
-}) {
+function AssistantTimelineStatus(
+    { data, actions, activityTrail }: {
+        data: AssistantTimelineData; actions: AssistantTimelineActions; activityTrail?: ReactNode;
+    }
+) {
     const { state, message, errorDetails, activity, elapsedDuration, hasUnavailableAiConnection } = data;
     const { openSettings } = actions;
     const intl = useIntl();

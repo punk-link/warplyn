@@ -57,19 +57,21 @@ function $createBlock(type: BlockType): ElementNode {
 
 function getCurrentBlock(editor: LexicalEditor): BlockType {
     let value: BlockType = "paragraph";
-    editor.getEditorState().read(() => {
-        const selection = $getSelection();
-        if (!$isRangeSelection(selection))
-            return;
+    editor.getEditorState().read(
+        () => {
+            const selection = $getSelection();
+            if (!$isRangeSelection(selection))
+                return;
 
-        const node = selection.anchor.getNode().getTopLevelElementOrThrow();
-        if ($isHeadingNode(node))
-            value = node.getTag() as BlockType;
-        else if ($isQuoteNode(node))
-            value = "quote";
-        else if (node instanceof CodeNode)
-            value = "code";
-    });
+            const node = selection.anchor.getNode().getTopLevelElementOrThrow();
+            if ($isHeadingNode(node))
+                value = node.getTag() as BlockType;
+            else if ($isQuoteNode(node))
+                value = "quote";
+            else if (node instanceof CodeNode)
+                value = "code";
+        }
+    );
 
     return value;
 }
@@ -77,17 +79,19 @@ function getCurrentBlock(editor: LexicalEditor): BlockType {
 
 function getCurrentListType(editor: LexicalEditor): ListType | undefined {
     let value: ListType | undefined;
-    editor.getEditorState().read(() => {
-        const selection = $getSelection();
-        if (!$isRangeSelection(selection))
-            return;
+    editor.getEditorState().read(
+        () => {
+            const selection = $getSelection();
+            if (!$isRangeSelection(selection))
+                return;
 
-        const node = selection.anchor.getNode();
-        const list = $isListNode(node)
-            ? node
-            : node.getParents().find($isListNode);
-        value = list?.getListType();
-    });
+            const node = selection.anchor.getNode();
+            const list = $isListNode(node)
+                ? node
+                : node.getParents().find($isListNode);
+            value = list?.getListType();
+        }
+    );
 
     return value;
 }
@@ -102,27 +106,34 @@ export function ArticleEditorToolbar({ editor, openLink, children }: { editor: L
     const [linkUrl, setLinkUrl] = useState("");
     const savedBlockSelection = useRef<BaseSelection | null>(null);
 
-    useEffect(() => editor.registerUpdateListener(() => editor.getEditorState().read(() => {
-        const selection = $getSelection();
-        if ($isRangeSelection(selection)) {
-            setFormats(new Set(["bold", "italic", "strikethrough", "code"].filter((format) => selection.hasFormat(format as "bold"))));
+    useEffect(
+        () => editor.registerUpdateListener(
+            () => editor.getEditorState().read(
+                () => {
+                    const selection = $getSelection();
+                    if ($isRangeSelection(selection)) {
+                        setFormats(new Set(["bold", "italic", "strikethrough", "code"].filter((format) => selection.hasFormat(format as "bold"))));
 
-            const node = selection.anchor.getNode();
-            const link = $isLinkNode(node)
-                ? node
-                : node.getParents().find($isLinkNode);
-            const url = link?.getURL() ?? "";
+                        const node = selection.anchor.getNode();
+                        const link = $isLinkNode(node)
+                            ? node
+                            : node.getParents().find($isLinkNode);
+                        const url = link?.getURL() ?? "";
 
-            setLinkActive(Boolean(link));
-            setLinkUrl(isSupportedArticleLink(url) ? url : "");
-        } else {
-            setLinkActive(false);
-            setLinkUrl("");
-        }
+                        setLinkActive(Boolean(link));
+                        setLinkUrl(isSupportedArticleLink(url) ? url : "");
+                    } else {
+                        setLinkActive(false);
+                        setLinkUrl("");
+                    }
 
-        setBlock(getCurrentBlock(editor));
-        setListType(getCurrentListType(editor));
-    })), [editor]);
+                    setBlock(getCurrentBlock(editor));
+                    setListType(getCurrentListType(editor));
+                }
+            )
+        ),
+        [editor]
+    );
 
     const activate = (action: () => void) => {
         action();
@@ -131,20 +142,24 @@ export function ArticleEditorToolbar({ editor, openLink, children }: { editor: L
 
 
     function rememberBlockSelection() {
-        editor.getEditorState().read(() => {
-            const selection = $getSelection();
-            savedBlockSelection.current = selection?.clone() ?? null;
-        });
+        editor.getEditorState().read(
+            () => {
+                const selection = $getSelection();
+                savedBlockSelection.current = selection?.clone() ?? null;
+            }
+        );
     }
 
 
     function applyBlockType(type: BlockType) {
-        editor.update(() => {
-            if (savedBlockSelection.current)
-                $setSelection(savedBlockSelection.current.clone());
+        editor.update(
+            () => {
+                if (savedBlockSelection.current)
+                    $setSelection(savedBlockSelection.current.clone());
 
-            $setBlockType(type);
-        });
+                $setBlockType(type);
+            }
+        );
 
         savedBlockSelection.current = null;
         editor.focus();
@@ -152,32 +167,36 @@ export function ArticleEditorToolbar({ editor, openLink, children }: { editor: L
 
 
     function applyTextFormat(format: TextFormatType) {
-        editor.update(() => {
-            const selection = $getSelection();
-            if ($isRangeSelection(selection))
-                selection.formatText(format);
-        });
+        editor.update(
+            () => {
+                const selection = $getSelection();
+                if ($isRangeSelection(selection))
+                    selection.formatText(format);
+            }
+        );
 
         editor.focus();
     }
 
 
     function applyList(type: ListType) {
-        editor.update(() => {
-            const selection = $getSelection();
-            if (!$isRangeSelection(selection))
-                return;
+        editor.update(
+            () => {
+                const selection = $getSelection();
+                if (!$isRangeSelection(selection))
+                    return;
 
-            const node = selection.anchor.getNode();
-            const list = $isListNode(node)
-                ? node
-                : node.getParents().find($isListNode);
+                const node = selection.anchor.getNode();
+                const list = $isListNode(node)
+                    ? node
+                    : node.getParents().find($isListNode);
 
-            if (list?.getListType() === type)
-                $removeList();
-            else
-                $insertList(type);
-        });
+                if (list?.getListType() === type)
+                    $removeList();
+                else
+                    $insertList(type);
+            }
+        );
 
         editor.focus();
     }
@@ -228,20 +247,22 @@ export function ArticleEditorToolbar({ editor, openLink, children }: { editor: L
                 <option value="quote">{intl.formatMessage({ id: "editor.blockQuote" })}</option>
                 <option value="code">{intl.formatMessage({ id: "editor.codeBlock" })}</option>
             </select>
-            {controls.map(([label, Icon, format, shortcut]) => {
-                const controlLabel = intl.formatMessage({ id: label });
-                return <IconButton
-                    variant="toolbar"
-                    key={format}
-                    data-editor-command={format}
-                    type="button"
-                    label={controlLabel}
-                    title={getToolbarHint(controlLabel, shortcut)}
-                    aria-pressed={formats.has(format)}
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => applyTextFormat(format)}><Icon />
-                </IconButton>;
-            })}
+            {controls.map(
+                ([label, Icon, format, shortcut]) => {
+                    const controlLabel = intl.formatMessage({ id: label });
+                    return <IconButton
+                        variant="toolbar"
+                        key={format}
+                        data-editor-command={format}
+                        type="button"
+                        label={controlLabel}
+                        title={getToolbarHint(controlLabel, shortcut)}
+                        aria-pressed={formats.has(format)}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => applyTextFormat(format)}><Icon />
+                    </IconButton>;
+                }
+            )}
             <IconButton
                 variant="toolbar"
                 type="button"

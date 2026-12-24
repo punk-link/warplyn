@@ -70,10 +70,12 @@ export function typographyRuleLabel(rule: TypographyRule): string {
     const definition = rule.definition;
     switch (definition.kind) {
         case "quotes":
-            return [definition.outer, definition.nested].map((form) => {
-                const pair = typographyQuotePair(form);
-                return `${pair.open}${pair.space ?? ""}…${pair.space ?? ""}${pair.close}`;
-            }).join(" / ");
+            return [definition.outer, definition.nested].map(
+                (form) => {
+                    const pair = typographyQuotePair(form);
+                    return `${pair.open}${pair.space ?? ""}…${pair.space ?? ""}${pair.close}`;
+                }
+            ).join(" / ");
         case "punctuation-space":
             return `${definition.marks} / U+${definition.before.codePointAt(0)?.toString(16).toUpperCase() ?? "∅"}`;
         case "dash":

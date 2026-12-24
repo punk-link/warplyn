@@ -73,11 +73,13 @@ export function openDatabase(filename: string): SqliteDatabase {
     database.exec("PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;");
     database.exec("BEGIN IMMEDIATE;");
     try {
-        database.exec(`
+        database.exec(
+            `
             CREATE TABLE IF NOT EXISTS schema_migrations (
             version INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at TEXT NOT NULL
             );
-`);
+`
+        );
         const applied = new Set(
             database.prepare("SELECT version FROM schema_migrations ORDER BY version")
                 .all()

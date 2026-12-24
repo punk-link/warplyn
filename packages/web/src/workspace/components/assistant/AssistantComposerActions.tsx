@@ -19,10 +19,12 @@ interface AssistantQuickActionsPicker extends AssistantSkillPickerControls {
 }
 
 
-export function AssistantQuickActions({ context, picker }: {
-    context: { state: "idle" | "streaming" | "error"; composer: RefObject<HTMLDivElement> };
-    picker: AssistantQuickActionsPicker;
-}) {
+export function AssistantQuickActions(
+    { context, picker }: {
+        context: { state: "idle" | "streaming" | "error"; composer: RefObject<HTMLDivElement> };
+        picker: AssistantQuickActionsPicker;
+    }
+) {
     const { state, composer } = context;
     const {
         quickActionsOpen, availableSkills, activeSkillIndex, showAllSkills, searchingSkills, hasMoreSkills,
@@ -31,16 +33,19 @@ export function AssistantQuickActions({ context, picker }: {
     const intl = useIntl();
     const pickerRoot = useRef<HTMLDivElement>(null);
 
-    useEffect(() => {
-        function closeOnOutsideMouseDown(event: MouseEvent) {
-            if (event.target instanceof Node && !pickerRoot.current?.contains(event.target))
-                setQuickActionsOpen(false);
-        }
+    useEffect(
+        () => {
+            function closeOnOutsideMouseDown(event: MouseEvent) {
+                if (event.target instanceof Node && !pickerRoot.current?.contains(event.target))
+                    setQuickActionsOpen(false);
+            }
 
 
-        document.addEventListener("mousedown", closeOnOutsideMouseDown);
-        return () => document.removeEventListener("mousedown", closeOnOutsideMouseDown);
-    }, [setQuickActionsOpen]);
+            document.addEventListener("mousedown", closeOnOutsideMouseDown);
+            return () => document.removeEventListener("mousedown", closeOnOutsideMouseDown);
+        },
+        [setQuickActionsOpen]
+    );
 
 
     return <div ref={pickerRoot} className="relative">
@@ -51,12 +56,14 @@ export function AssistantQuickActions({ context, picker }: {
             aria-expanded={quickActionsOpen}
             aria-controls={quickActionsOpen ? "assistant-skill-picker" : undefined}
             aria-haspopup="listbox"
-            onClick={() => setQuickActionsOpen((open) => {
-                if (!open)
-                    setActiveSkillIndex(0);
+            onClick={() => setQuickActionsOpen(
+                (open) => {
+                    if (!open)
+                        setActiveSkillIndex(0);
 
-                return !open;
-            })}><ChevronDownIcon className={`size-4 transition-transform duration-150 motion-reduce:transition-none ${quickActionsOpen ? "rotate-180" : ""}`} />
+                    return !open;
+                }
+            )}><ChevronDownIcon className={`size-4 transition-transform duration-150 motion-reduce:transition-none ${quickActionsOpen ? "rotate-180" : ""}`} />
         </Button>
         {quickActionsOpen && (
             <div className="absolute bottom-full right-0 z-10 mb-2 w-56 rounded-panel border border-border bg-surface-raised p-1 shadow-raised">
@@ -69,18 +76,20 @@ export function AssistantQuickActions({ context, picker }: {
                     "[&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-button]:hidden " +
                     "[&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border-strong"}>
                     {availableSkills.length
-                        ? availableSkills.map((skill, index) => (
-                            <SkillOption
-                                key={skill.id}
-                                skill={skill}
-                                index={index}
-                                state={state}
-                                activeSkillIndex={activeSkillIndex}
-                                selectSkill={selectSkill}
-                                focusQuickAction={focusQuickAction}
-                                setQuickActionsOpen={setQuickActionsOpen}
-                                composer={composer} />
-                        ))
+                        ? availableSkills.map(
+                            (skill, index) => (
+                                <SkillOption
+                                    key={skill.id}
+                                    skill={skill}
+                                    index={index}
+                                    state={state}
+                                    activeSkillIndex={activeSkillIndex}
+                                    selectSkill={selectSkill}
+                                    focusQuickAction={focusQuickAction}
+                                    setQuickActionsOpen={setQuickActionsOpen}
+                                    composer={composer} />
+                            )
+                        )
                         : <p className="px-3 py-2 text-xs text-muted" role="status">{intl.formatMessage({ id: "assistant.skillNoMatches" })}</p>}
                 </div>
                 {!searchingSkills && hasMoreSkills && (
@@ -105,16 +114,18 @@ export function AssistantQuickActions({ context, picker }: {
 }
 
 
-function SkillOption({ skill, index, state, activeSkillIndex, selectSkill, focusQuickAction, setQuickActionsOpen, composer }: {
-    skill: AssistantComposerSkill;
-    index: number;
-    state: "idle" | "streaming" | "error";
-    activeSkillIndex: number;
-    selectSkill: AssistantSkillPickerControls["selectSkill"];
-    focusQuickAction: (index: number) => void;
-    setQuickActionsOpen: AssistantSkillPickerControls["setQuickActionsOpen"];
-    composer: RefObject<HTMLDivElement>;
-}) {
+function SkillOption(
+    { skill, index, state, activeSkillIndex, selectSkill, focusQuickAction, setQuickActionsOpen, composer }: {
+        skill: AssistantComposerSkill;
+        index: number;
+        state: "idle" | "streaming" | "error";
+        activeSkillIndex: number;
+        selectSkill: AssistantSkillPickerControls["selectSkill"];
+        focusQuickAction: (index: number) => void;
+        setQuickActionsOpen: AssistantSkillPickerControls["setQuickActionsOpen"];
+        composer: RefObject<HTMLDivElement>;
+    }
+) {
     const hintId = `assistant-skill-hint-${skill.id}`;
     const speedHintId = `assistant-skill-speed-hint-${skill.id}`;
     const describedBy = [skill.description ? hintId : undefined, skill.speedHint ? speedHintId : undefined].filter(Boolean).join(" ");

@@ -87,60 +87,63 @@ function createStream(
     if (signal?.aborted)
         return Promise.reject(createAbortError());
 
-    return new Promise<void>((resolve, reject) => {
-        let settled = false;
-        const listener = (_event: unknown, payload: ElectronStreamEvent) => {
-            if (payload.streamId !== subscription.request.streamId || payload.kind !== subscription.kind)
-                return;
+    return new Promise<void>(
+        (resolve, reject) => {
+            let settled = false;
+            const listener = (_event: unknown, payload: ElectronStreamEvent) => {
+                if (payload.streamId !== subscription.request.streamId || payload.kind !== subscription.kind)
+                    return;
 
-            if (!deliverStreamEvent(subscription, payload))
-                return;
+                if (!deliverStreamEvent(subscription, payload))
+                    return;
 
-            if (payload.event.type === "error") {
-                const parameters = "parameters" in payload.event ? payload.event.parameters : undefined;
-                settle(createClientError({ code: payload.event.errorCode, status: 500, ...(parameters ? { parameters } : {}) }));
+                if (payload.event.type === "error") {
+                    const parameters = "parameters" in payload.event ? payload.event.parameters : undefined;
+                    settle(createClientError({ code: payload.event.errorCode, status: 500, ...(parameters ? { parameters } : {}) }));
 
-                return;
-            }
+                    return;
+                }
 
-            if (payload.event.type === "completed")
-                settle();
-        };
-        const cleanup = () => {
-            ipcRenderer.removeListener(ELECTRON_IPC_CHANNEL.streamEvent, listener);
-            signal?.removeEventListener("abort", abort);
-        };
-        const settle = (error?: Error) => {
-            if (settled)
-                return;
+                if (payload.event.type === "completed")
+                    settle();
+            };
+            const cleanup = () => {
+                ipcRenderer.removeListener(ELECTRON_IPC_CHANNEL.streamEvent, listener);
+                signal?.removeEventListener("abort", abort);
+            };
+            const settle = (error?: Error) => {
+                if (settled)
+                    return;
 
-            settled = true;
-            cleanup();
-            if (error)
-                reject(error);
-            else
-                resolve();
-        };
-        const abort = () => {
-            if (settled)
-                return;
+                settled = true;
+                cleanup();
+                if (error)
+                    reject(error);
+                else
+                    resolve();
+            };
+            const abort = () => {
+                if (settled)
+                    return;
 
-            settled = true;
-            ipcRenderer.send(ELECTRON_IPC_CHANNEL.cancel, { streamId: subscription.request.streamId });
-            cleanup();
-            reject(createAbortError());
-        };
+                settled = true;
+                ipcRenderer.send(ELECTRON_IPC_CHANNEL.cancel, { streamId: subscription.request.streamId });
+                cleanup();
+                reject(createAbortError());
+            };
 
-        ipcRenderer.on(ELECTRON_IPC_CHANNEL.streamEvent, listener);
-        signal?.addEventListener("abort", abort, { once: true });
-        ipcRenderer.send(ELECTRON_IPC_CHANNEL.stream, subscription.request);
-    });
+            ipcRenderer.on(ELECTRON_IPC_CHANNEL.streamEvent, listener);
+            signal?.addEventListener("abort", abort, { once: true });
+            ipcRenderer.send(ELECTRON_IPC_CHANNEL.stream, subscription.request);
+        }
+    );
 }
 
 
 export function createElectronApplicationClient(ipcRenderer: ElectronIpcRenderer, createStreamId = () => crypto.randomUUID()): EditorialWorkspaceClient {
     async function invoke<Method extends ElectronApplicationMethod>(
-        method: Method, ...args: ElectronApplicationArguments<Method>
+        method: Method,
+        ...args: ElectronApplicationArguments<Method>
     ): Promise<ElectronApplicationResult<Method>> {
         const response = await ipcRenderer.invoke(ELECTRON_IPC_CHANNEL.invoke, { method, args } as ElectronInvokeRequest) as ElectronInvokeResult<Method>;
         if (!response.ok)
@@ -229,10 +232,13 @@ export function createElectronApplicationClient(ipcRenderer: ElectronIpcRenderer
 
 export function exposeElectronApplicationClient(ipcRenderer: ElectronIpcRenderer, contextBridge: ElectronContextBridge, name = "skladno"): void {
     const client = createElectronApplicationClient(ipcRenderer);
-    contextBridge.exposeInMainWorld(name, {
-        ...client,
-        streamAssistantRequest: (streamId, articleId, input, onEvent) => createStream(ipcRenderer, { kind: "assistant", request: { streamId, kind: "assistant", articleId, input }, onEvent }),
-        streamEditorial: (streamId, articleId, input, onEvent) => createStream(ipcRenderer, { kind: "editorial", request: { streamId, kind: "editorial", articleId, input }, onEvent }),
-        cancelStream: (streamId) => ipcRenderer.send(ELECTRON_IPC_CHANNEL.cancel, { streamId }),
-    });
+    contextBridge.exposeInMainWorld(
+        name,
+        {
+            ...client,
+            streamAssistantRequest: (streamId, articleId, input, onEvent) => createStream(ipcRenderer, { kind: "assistant", request: { streamId, kind: "assistant", articleId, input }, onEvent }),
+            streamEditorial: (streamId, articleId, input, onEvent) => createStream(ipcRenderer, { kind: "editorial", request: { streamId, kind: "editorial", articleId, input }, onEvent }),
+            cancelStream: (streamId) => ipcRenderer.send(ELECTRON_IPC_CHANNEL.cancel, { streamId }),
+        }
+    );
 }

@@ -35,8 +35,10 @@ export class FileAssistantSkillSource implements AuthorSkillSource {
 
     summaries(): readonly AssistantSkillSummary[] {
         this.refresh();
-        return [...this.packages.values()].map(({ reference, name, description, execution, scopes, presentation }) =>
-            ({ reference, name, description, execution, scopes, presentation }));
+        return [...this.packages.values()].map(
+            ({ reference, name, description, execution, scopes, presentation }) =>
+                ({ reference, name, description, execution, scopes, presentation })
+        );
     }
 
 

@@ -81,8 +81,14 @@ function acceptanceProvenance(base: ProposalBase, ids: ReadonlySet<string>, whol
 }
 
 
-function acceptedProposalContent(base: ProposalBase, review: TextProposal, ids: ReadonlySet<string>, whole: boolean,
-    acceptWhole: boolean, edited: boolean): string {
+function acceptedProposalContent(
+    base: ProposalBase,
+    review: TextProposal,
+    ids: ReadonlySet<string>,
+    whole: boolean,
+    acceptWhole: boolean,
+    edited: boolean
+): string {
     if (base.correctedFindingIds?.length && !edited) {
         const selected = acceptWhole ? new Set(review.changes.map((change) => change.id)) : ids;
         return applyProposalChanges(review, selected, true);
@@ -92,9 +98,12 @@ function acceptedProposalContent(base: ProposalBase, review: TextProposal, ids: 
 }
 
 
-export function useProposalActions({ client, workspace, openWrite, intl, proposal: { base, review, accepted, stale, decisions },
-    summaries: { setProposalSummaries, setProposalSummaryLocale }, results, recovery, controller, edits
-}: ProposalActionsInput, setters: ProposalSetters) {
+export function useProposalActions(
+    { client, workspace, openWrite, intl, proposal: { base, review, accepted, stale, decisions },
+        summaries: { setProposalSummaries, setProposalSummaryLocale }, results, recovery, controller, edits
+    }: ProposalActionsInput,
+    setters: ProposalSetters
+) {
     const { notifyError } = useNotifications();
     const { articleIds: restoredArticleIds, dates: recoveredDates } = recovery;
     const telemetry = getDesktopTelemetryClient();
@@ -119,14 +128,21 @@ export function useProposalActions({ client, workspace, openWrite, intl, proposa
             return;
 
         setState("error");
-        setMessage(error instanceof ApplicationClientError
-            ? intl.formatMessage({ id: getErrorMessageId(error.code) }, error.parameters)
-            : intl.formatMessage({ id: "errors.editorialRequestFailed" }));
+        setMessage(
+            error instanceof ApplicationClientError
+                ? intl.formatMessage({ id: getErrorMessageId(error.code) }, error.parameters)
+                : intl.formatMessage({ id: "errors.editorialRequestFailed" })
+        );
     }
 
 
-    async function request(operation: EditorialOperation, authorContext: string, targetLanguage?: string,
-        correctedFindingIds?: string[], reviewMode?: "typography") {
+    async function request(
+        operation: EditorialOperation,
+        authorContext: string,
+        targetLanguage?: string,
+        correctedFindingIds?: string[],
+        reviewMode?: "typography"
+    ) {
         const article = workspace.selectedArticle;
         if (!article)
             return;
@@ -150,14 +166,37 @@ export function useProposalActions({ client, workspace, openWrite, intl, proposa
 
             const requestController = new AbortController();
             controller.current = requestController;
-            await client.streamEditorial(article.id, {
-                requestId: crypto.randomUUID(), operation, authorContext, ...(reviewMode ? { reviewMode } : {}),
-                ...(targetLanguage ? { targetLanguage: getProviderLanguageName(targetLanguage) } : {}),
-                correctionSelection: correctionSelection(revisionId, correctedFindingIds),
-            }, (event) => handleEditorialEvent({
-                event, articleId: article.id, content, revisionId, operation, correctedFindingIds,
-                setProposal, setBase, setState, setMessage, setFactCheck, loadFactChecks, setStyleReview, retainTranslation, intl,
-            }), requestController.signal);
+            await client.streamEditorial(
+                article.id,
+                {
+                    requestId: crypto.randomUUID(),
+                    operation,
+                    authorContext,
+                    ...(reviewMode ? { reviewMode } : {}),
+                    ...(targetLanguage ? { targetLanguage: getProviderLanguageName(targetLanguage) } : {}),
+                    correctionSelection: correctionSelection(revisionId, correctedFindingIds),
+                },
+                (event) => handleEditorialEvent(
+                    {
+                        event,
+                        articleId: article.id,
+                        content,
+                        revisionId,
+                        operation,
+                        correctedFindingIds,
+                        setProposal,
+                        setBase,
+                        setState,
+                        setMessage,
+                        setFactCheck,
+                        loadFactChecks,
+                        setStyleReview,
+                        retainTranslation,
+                        intl,
+                    }
+                ),
+                requestController.signal
+            );
         } catch (error) {
             reportRequestFailure(error);
         }
@@ -169,24 +208,37 @@ export function useProposalActions({ client, workspace, openWrite, intl, proposa
         if (!article || !base || !review || stale || accepted || !edits.effectiveReview || !edits.beginSubmission(wholeProposal))
             return;
 
-        const replacements = Object.fromEntries(review.changes.filter((change) => acceptedChangeIds.has(change.id) &&
-            edits.replacements[change.id] !== undefined && edits.replacements[change.id] !== change.proposalLines.join("\n"))
-            .map((change) => [change.id, edits.replacements[change.id]!]));
+        const replacements = Object.fromEntries(
+            review.changes.filter(
+                (change) => acceptedChangeIds.has(change.id) &&
+            edits.replacements[change.id] !== undefined && edits.replacements[change.id] !== change.proposalLines.join("\n")
+            )
+                .map((change) => [change.id, edits.replacements[change.id]!])
+        );
         const edited = Object.keys(replacements).length > 0;
         const completeCorrection = Boolean(base.correctedFindingIds?.length && acceptedChangeIds.size === review.changes.length);
         const acceptWhole = (wholeProposal || completeCorrection) && !edited;
 
         const acceptedReview = edited ? edits.effectiveReview : review;
-        const content = acceptedProposalContent(base, acceptedReview, acceptedChangeIds, wholeProposal,
-            completeCorrection, edited);
+        const content = acceptedProposalContent(
+            base,
+            acceptedReview,
+            acceptedChangeIds,
+            wholeProposal,
+            completeCorrection,
+            edited
+        );
         try {
             const telemetryGeneration = await beginBestEffortTelemetryCapture(telemetry);
-            const revision = await client.acceptProposal(article.id, {
-                baseRevisionId: base.revisionId,
-                content,
-                interfaceLocale: intl.locale,
-                provenance: acceptanceProvenance(base, acceptedChangeIds, acceptWhole, replacements),
-            });
+            const revision = await client.acceptProposal(
+                article.id,
+                {
+                    baseRevisionId: base.revisionId,
+                    content,
+                    interfaceLocale: intl.locale,
+                    provenance: acceptanceProvenance(base, acceptedChangeIds, acceptWhole, replacements),
+                }
+            );
 
             workspace.updateRevision(article.id, revision);
             dismissProposal();
@@ -208,51 +260,62 @@ export function useProposalActions({ client, workspace, openWrite, intl, proposa
     }
 
 
-    const applyAssistantResult = useCallback((articleId: string, baseRevisionId: string, result: AssistantEditorialResult, editorialArtifactId?: string) => {
-        const article = workspace.articles.find((item) => item.id === articleId);
-        if (!article)
-            return;
+    const applyAssistantResult = useCallback(
+        (articleId: string, baseRevisionId: string, result: AssistantEditorialResult, editorialArtifactId?: string) => {
+            const article = workspace.articles.find((item) => item.id === articleId);
+            if (!article)
+                return;
 
-        if (result.proposal) {
-            restoredArticleIds.current.delete(articleId);
-            recoveredDates.current.delete(articleId);
-            setBase({
-                articleId, content: workspace.content, revisionId: baseRevisionId, typography: result.styleReview?.typography,
-                ...(editorialArtifactId ? { editorialArtifactId } : {}),
-            });
-            setProposal(result.proposal);
-            setProposalSummaries({});
-            setProposalSummaryLocale(undefined);
-            setDecisions({});
-        }
+            if (result.proposal) {
+                restoredArticleIds.current.delete(articleId);
+                recoveredDates.current.delete(articleId);
+                setBase(
+                    {
+                        articleId,
+                        content: workspace.content,
+                        revisionId: baseRevisionId,
+                        typography: result.styleReview?.typography,
+                        ...(editorialArtifactId ? { editorialArtifactId } : {}),
+                    }
+                );
+                setProposal(result.proposal);
+                setProposalSummaries({});
+                setProposalSummaryLocale(undefined);
+                setDecisions({});
+            }
 
-        applyResult(articleId, baseRevisionId, result, editorialArtifactId);
-    }, [applyResult, restoredArticleIds, recoveredDates, setBase, setDecisions, setProposal,
-        setProposalSummaries, setProposalSummaryLocale, workspace.articles, workspace.content]);
+            applyResult(articleId, baseRevisionId, result, editorialArtifactId);
+        },
+        [applyResult, restoredArticleIds, recoveredDates, setBase, setDecisions, setProposal,
+            setProposalSummaries, setProposalSummaryLocale, workspace.articles, workspace.content]
+    );
 
-    const restoreAssistantProposal = useCallback((messages: AssistantMessage[] | undefined) => {
-        const article = workspace.selectedArticle;
-        if (!article)
-            return;
+    const restoreAssistantProposal = useCallback(
+        (messages: AssistantMessage[] | undefined) => {
+            const article = workspace.selectedArticle;
+            if (!article)
+                return;
 
-        replaceTranslations(article.id, messages);
-        const message = findLatestRestorableProposal(messages);
-        if (!message || !canRecoverProposal(article.id, message.createdAt, base, recovery))
-            return;
+            replaceTranslations(article.id, messages);
+            const message = findLatestRestorableProposal(messages);
+            if (!message || !canRecoverProposal(article.id, message.createdAt, base, recovery))
+                return;
 
-        restoredArticleIds.current.add(article.id);
-        recoveredDates.current.set(article.id, message.createdAt);
+            restoredArticleIds.current.add(article.id);
+            recoveredDates.current.set(article.id, message.createdAt);
 
-        const restoredReview = createTextProposal(message.baseRevisionContent!, message.proposalContent!);
-        const acceptance = restoredAcceptance(article, message, restoredReview);
-        setBase(restoredProposalBase(article, message, Boolean(acceptance)));
-        setProposal(message.proposalContent!);
-        setProposalSummaries(Object.fromEntries((message.proposalSummaries ?? []).map((summary) => [summary.changeId, summary.summary])));
-        setProposalSummaryLocale(message.proposalSummaryLocale);
-        setDecisions(acceptance ?? loadProposalDecisions(restoredProposalBase(article, message, false)));
+            const restoredReview = createTextProposal(message.baseRevisionContent!, message.proposalContent!);
+            const acceptance = restoredAcceptance(article, message, restoredReview);
+            setBase(restoredProposalBase(article, message, Boolean(acceptance)));
+            setProposal(message.proposalContent!);
+            setProposalSummaries(Object.fromEntries((message.proposalSummaries ?? []).map((summary) => [summary.changeId, summary.summary])));
+            setProposalSummaryLocale(message.proposalSummaryLocale);
+            setDecisions(acceptance ?? loadProposalDecisions(restoredProposalBase(article, message, false)));
 
-    }, [replaceTranslations, restoredArticleIds, recoveredDates, recovery, base, setBase, setDecisions,
-        setProposal, setProposalSummaries, setProposalSummaryLocale, workspace.selectedArticle]);
+        },
+        [replaceTranslations, restoredArticleIds, recoveredDates, recovery, base, setBase, setDecisions,
+            setProposal, setProposalSummaries, setProposalSummaryLocale, workspace.selectedArticle]
+    );
 
     const updateDecisions = (next: Record<string, ProposalDecision>) => {
         try {

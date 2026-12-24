@@ -23,6 +23,8 @@ export function loadBuiltInSkillPackages(
     if (new Set(packages.map((skill) => skill.reference.id)).size !== packages.length)
         throw new Error("invalid_builtin_skill_package");
 
-    return packages.sort((left, right) =>
-        (left.presentation?.order ?? 0) - (right.presentation?.order ?? 0) || left.reference.id.localeCompare(right.reference.id));
+    return packages.sort(
+        (left, right) =>
+            (left.presentation?.order ?? 0) - (right.presentation?.order ?? 0) || left.reference.id.localeCompare(right.reference.id)
+    );
 }

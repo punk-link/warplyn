@@ -59,18 +59,20 @@ export function PublishingSettingsSection({ publishing, save }: { publishing: Pu
                 </div>
                 {publishing.customProfiles.length > 0 && (
                     <ul className="mt-4 divide-y divide-border border-y border-border">
-                        {publishing.customProfiles.map((profile) => (
-                            <li key={profile.id} className="flex items-center gap-3 py-2.5 text-sm">
-                                <span className="min-w-0 flex-1 truncate text-ink">{profile.name}</span>
-                                <Badge className="shrink-0">{intl.formatNumber(profile.characterLimit)}</Badge>
-                                <Button
-                                    variant="quiet"
-                                    onClick={() => setPendingRemoval(profile)}
-                                    aria-label={intl.formatMessage({ id: "settings.removeCustomProfile" }, { name: profile.name })}>
-                                    {intl.formatMessage({ id: "settings.remove" })}
-                                </Button>
-                            </li>
-                        ))}
+                        {publishing.customProfiles.map(
+                            (profile) => (
+                                <li key={profile.id} className="flex items-center gap-3 py-2.5 text-sm">
+                                    <span className="min-w-0 flex-1 truncate text-ink">{profile.name}</span>
+                                    <Badge className="shrink-0">{intl.formatNumber(profile.characterLimit)}</Badge>
+                                    <Button
+                                        variant="quiet"
+                                        onClick={() => setPendingRemoval(profile)}
+                                        aria-label={intl.formatMessage({ id: "settings.removeCustomProfile" }, { name: profile.name })}>
+                                        {intl.formatMessage({ id: "settings.remove" })}
+                                    </Button>
+                                </li>
+                            )
+                        )}
                     </ul>
                 )}
             </div>

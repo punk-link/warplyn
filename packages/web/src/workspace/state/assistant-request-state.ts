@@ -62,12 +62,28 @@ export function useAssistantRequestStore(): AssistantRequestStore {
     const streamBuffers = useRef<Record<string, StreamBuffer>>({});
 
     return {
-        translationLanguagesByArticle, setTranslationLanguagesByArticle,
-        messagesByArticle, setMessagesByArticle, stateByArticle, setStateByArticle,
-        messageByArticle, setMessageByArticle, errorDetailsByArticle, setErrorDetailsByArticle,
-        aiConnectionUnavailableByArticle, setAiConnectionUnavailableByArticle,
-        factCheckClaimsByArticle, setFactCheckClaimsByArticle, activeRequestIdByArticle, setActiveRequestIdByArticle, activityByArticle, setActivityByArticle,
-        streamedMessagesByArticle, setStreamedMessagesByArticle, controllers, streamBuffers,
+        translationLanguagesByArticle,
+        setTranslationLanguagesByArticle,
+        messagesByArticle,
+        setMessagesByArticle,
+        stateByArticle,
+        setStateByArticle,
+        messageByArticle,
+        setMessageByArticle,
+        errorDetailsByArticle,
+        setErrorDetailsByArticle,
+        aiConnectionUnavailableByArticle,
+        setAiConnectionUnavailableByArticle,
+        factCheckClaimsByArticle,
+        setFactCheckClaimsByArticle,
+        activeRequestIdByArticle,
+        setActiveRequestIdByArticle,
+        activityByArticle,
+        setActivityByArticle,
+        streamedMessagesByArticle,
+        setStreamedMessagesByArticle,
+        controllers,
+        streamBuffers,
     };
 }
 
@@ -92,11 +108,13 @@ interface AssistantRequestActionsOptions {
 
 
 function removeArticleValue<T>(setValue: Setter<Record<string, T>>, articleId: string) {
-    setValue((current) => {
-        const next = { ...current };
-        delete next[articleId];
-        return next;
-    });
+    setValue(
+        (current) => {
+            const next = { ...current };
+            delete next[articleId];
+            return next;
+        }
+    );
 }
 
 
@@ -134,12 +152,14 @@ async function recoverRequest({ articleId, error, intl, store, reload, clearStre
 
     store.setStateByArticle((states) => ({ ...states, [articleId]: "error" }));
     store.setMessageByArticle((messages) => ({ ...messages, [articleId]: intl.formatMessage({ id: "assistant.requestStartFailed" }) }));
-    store.setErrorDetailsByArticle((details) => ({
-        ...details,
-        [articleId]: error instanceof ApplicationClientError
-            ? intl.formatMessage({ id: getErrorMessageId(error.code) }, error.parameters)
-            : intl.formatMessage({ id: "errors.editorialRequestFailed" }),
-    }));
+    store.setErrorDetailsByArticle(
+        (details) => ({
+            ...details,
+            [articleId]: error instanceof ApplicationClientError
+                ? intl.formatMessage({ id: getErrorMessageId(error.code) }, error.parameters)
+                : intl.formatMessage({ id: "errors.editorialRequestFailed" }),
+        })
+    );
 
     store.setAiConnectionUnavailableByArticle((connections) => ({ ...connections, [articleId]: isAiConnectionUnavailable(error) }));
     await reload(articleId).catch(() => undefined);
@@ -160,20 +180,30 @@ async function runRequest({ articleId, perform, ...options }: AssistantRequestAc
 type SelectedArticle = NonNullable<ArticleWorkspaceState["selectedArticle"]>;
 
 
-async function performNewAssistantRequest({ options, article, authorMessage, explicitSkillId, targetLanguage, skillOffset, batch }: {
-    options: AssistantRequestActionsOptions;
-    article: SelectedArticle;
-    authorMessage: string;
-    explicitSkillId: string | undefined;
-    targetLanguage: string | undefined;
-    skillOffset: number | undefined;
-    batch?: { revision: ArticleRevision; controller: AbortController };
-}) {
+async function performNewAssistantRequest(
+    { options, article, authorMessage, explicitSkillId, targetLanguage, skillOffset, batch }: {
+        options: AssistantRequestActionsOptions;
+        article: SelectedArticle;
+        authorMessage: string;
+        explicitSkillId: string | undefined;
+        targetLanguage: string | undefined;
+        skillOffset: number | undefined;
+        batch?: { revision: ArticleRevision; controller: AbortController };
+    }
+) {
     const requestId = crypto.randomUUID();
-    appendPendingMessage({
-        store: options.store, articleId: article.id, requestId, authorMessage, explicitSkillId, skillOffset, targetLanguage,
-        selection: options.selection,
-    });
+    appendPendingMessage(
+        {
+            store: options.store,
+            articleId: article.id,
+            requestId,
+            authorMessage,
+            explicitSkillId,
+            skillOffset,
+            targetLanguage,
+            selection: options.selection,
+        }
+    );
 
     const selectedSkill = explicitSkillId ? (await options.client.listAssistantSkills()).find((skill) => skill.reference.id === explicitSkillId) : undefined;
     const creatorRequest = selectedSkill?.execution?.capability === "manage_skills";
@@ -193,25 +223,35 @@ async function performNewAssistantRequest({ options, article, authorMessage, exp
     const matchingSelection = validatedSelection.value;
     const streamedId = `streaming-${crypto.randomUUID()}`;
 
-    await options.client.streamAssistantRequest(article.id, {
-        kind: "new", requestId, authorMessage,
-        interfaceLocale: options.intl.locale,
-        scope: matchingSelection
-            ? { kind: "selection", baseRevisionId: revision.id, startOffset: matchingSelection.startOffset, endOffset: matchingSelection.endOffset }
-            : { kind: "article", baseRevisionId: revision.id },
-        ...(explicitSkillId ? { explicitSkillId } : {}),
-        ...(skillOffset === undefined ? {} : { skillOffset }),
-        ...(targetLanguage ? { targetLanguage: getProviderLanguageName(targetLanguage) } : {}),
-    }, (event) => {
-        const shouldHandleEventOutsideParallelReviewStream = !batch || event.type !== ASSISTANT_EVENT.TEXT_DELTA;
-        if (shouldHandleEventOutsideParallelReviewStream)
-            options.handleAssistantEvent(event, article.id, revision.id, streamedId);
-    }, controller.signal);
+    await options.client.streamAssistantRequest(
+        article.id,
+        {
+            kind: "new",
+            requestId,
+            authorMessage,
+            interfaceLocale: options.intl.locale,
+            scope: matchingSelection
+                ? { kind: "selection", baseRevisionId: revision.id, startOffset: matchingSelection.startOffset, endOffset: matchingSelection.endOffset }
+                : { kind: "article", baseRevisionId: revision.id },
+            ...(explicitSkillId ? { explicitSkillId } : {}),
+            ...(skillOffset === undefined ? {} : { skillOffset }),
+            ...(targetLanguage ? { targetLanguage: getProviderLanguageName(targetLanguage) } : {}),
+        },
+        (event) => {
+            const shouldHandleEventOutsideParallelReviewStream = !batch || event.type !== ASSISTANT_EVENT.TEXT_DELTA;
+            if (shouldHandleEventOutsideParallelReviewStream)
+                options.handleAssistantEvent(event, article.id, revision.id, streamedId);
+        },
+        controller.signal
+    );
 }
 
 
 async function validateRequestSelection(
-    creatorRequest: boolean, selection: AssistantRequestActionsOptions["selection"], articleId: string, content: string,
+    creatorRequest: boolean,
+    selection: AssistantRequestActionsOptions["selection"],
+    articleId: string,
+    content: string,
 ): Promise<Result<AssistantRequestActionsOptions["selection"], { code: "assistant_selection_invalid" }>> {
     if (creatorRequest || !selection)
         return success(undefined);
@@ -232,34 +272,53 @@ async function performRetryAssistantRequest(options: AssistantRequestActionsOpti
     clearAssistantRequestFeedback(options.store, article.id);
     const streamedId = `streaming-${crypto.randomUUID()}`;
 
-    await options.client.streamAssistantRequest(article.id, {
-        kind: "retry", requestId: crypto.randomUUID(), retryOfRequestId: options.retryOfRequestId, interfaceLocale: options.intl.locale,
-    }, (event) => options.handleAssistantEvent(event, article.id, article.currentRevisionId, streamedId), controller.signal);
+    await options.client.streamAssistantRequest(
+        article.id,
+        {
+            kind: "retry",
+            requestId: crypto.randomUUID(),
+            retryOfRequestId: options.retryOfRequestId,
+            interfaceLocale: options.intl.locale,
+        },
+        (event) => options.handleAssistantEvent(event, article.id, article.currentRevisionId, streamedId),
+        controller.signal
+    );
 }
 
 
-function appendPendingMessage({ store, articleId, requestId, authorMessage, explicitSkillId, skillOffset, targetLanguage, selection }: {
-    store: AssistantRequestStore;
-    articleId: string;
-    requestId: string;
-    authorMessage: string;
-    explicitSkillId: string | undefined;
-    skillOffset: number | undefined;
-    selection: AssistantSelectionScope | undefined;
-    targetLanguage: string | undefined;
-}) {
+function appendPendingMessage(
+    { store, articleId, requestId, authorMessage, explicitSkillId, skillOffset, targetLanguage, selection }: {
+        store: AssistantRequestStore;
+        articleId: string;
+        requestId: string;
+        authorMessage: string;
+        explicitSkillId: string | undefined;
+        skillOffset: number | undefined;
+        selection: AssistantSelectionScope | undefined;
+        targetLanguage: string | undefined;
+    }
+) {
     const timestamp = new Date().toISOString();
-    store.setMessagesByArticle((messages) => ({
-        ...messages,
-        [articleId]: [...(messages[articleId] ?? []), {
-            id: `pending-${requestId}`, articleId, requestId, role: "author", kind: "message", status: "completed", content: authorMessage,
-            ...(explicitSkillId ? { skillId: explicitSkillId } : {}),
-            ...(skillOffset === undefined ? {} : { skillOffset }),
-            ...(selection ? { selectionText: selection.preview } : {}),
-            ...(targetLanguage ? { targetLanguage: getProviderLanguageName(targetLanguage) } : {}),
-            createdAt: timestamp, updatedAt: timestamp,
-        }],
-    }));
+    store.setMessagesByArticle(
+        (messages) => ({
+            ...messages,
+            [articleId]: [...(messages[articleId] ?? []), {
+                id: `pending-${requestId}`,
+                articleId,
+                requestId,
+                role: "author",
+                kind: "message",
+                status: "completed",
+                content: authorMessage,
+                ...(explicitSkillId ? { skillId: explicitSkillId } : {}),
+                ...(skillOffset === undefined ? {} : { skillOffset }),
+                ...(selection ? { selectionText: selection.preview } : {}),
+                ...(targetLanguage ? { targetLanguage: getProviderLanguageName(targetLanguage) } : {}),
+                createdAt: timestamp,
+                updatedAt: timestamp,
+            }],
+        })
+    );
 }
 
 
@@ -285,8 +344,12 @@ async function requestAssistant(options: AssistantRequestActionsOptions & { auth
     const perform = async () => {
         if (targetLanguage && typeof targetLanguage !== "string") {
             const revision = await workspace.save(article.id) ?? article.currentRevision;
-            await runTranslationBatch(requestedTranslationLanguages(authorMessage, targetLanguage), controller.signal, (language) =>
-                performNewAssistantRequest({ options, article, authorMessage, explicitSkillId, targetLanguage: language, skillOffset, batch: { revision, controller } }));
+            await runTranslationBatch(
+                requestedTranslationLanguages(authorMessage, targetLanguage),
+                controller.signal,
+                (language) =>
+                    performNewAssistantRequest({ options, article, authorMessage, explicitSkillId, targetLanguage: language, skillOffset, batch: { revision, controller } })
+            );
             return;
         }
 

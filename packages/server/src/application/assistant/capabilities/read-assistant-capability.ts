@@ -13,11 +13,13 @@ export function readAssistantCapability(
     definition: EditorialCapabilityDefinition,
     input: Readonly<Record<string, string>>,
 ): unknown {
-    const read = () => capabilities.read({
-        capability: definition.id as ReadCapability,
-        context: { articleId: request.articleId, baseRevisionId: request.scope.baseRevisionId },
-        input,
-    });
+    const read = () => capabilities.read(
+        {
+            capability: definition.id as ReadCapability,
+            context: { articleId: request.articleId, baseRevisionId: request.scope.baseRevisionId },
+            input,
+        }
+    );
     try {
         return read();
     } catch (error) {

@@ -23,10 +23,13 @@ function SkillTag({ skill, nodeKey }: { skill: AssistantComposerSkill; nodeKey: 
     const intl = useIntl();
     const [editor] = useLexicalComposerContext();
     const label = skill.name;
-    const remove = useCallback(() => {
-        editor.update(() => $getNodeByKey(nodeKey)?.remove());
-        editor.focus();
-    }, [editor, nodeKey]);
+    const remove = useCallback(
+        () => {
+            editor.update(() => $getNodeByKey(nodeKey)?.remove());
+            editor.focus();
+        },
+        [editor, nodeKey]
+    );
 
     return <span
         data-assistant-skill-tag

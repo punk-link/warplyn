@@ -4,17 +4,21 @@ export function formatUiTerminologyTable(installedCatalogs) {
         throw new Error("English catalog is missing.");
 
     const catalogs = [english, ...installedCatalogs.filter((catalog) => catalog.code !== "en")];
-    const rows = Object.keys(english.messages).map((id) => {
-        const cells = catalogs.map((catalog) => {
-            const value = catalog.messages[id];
-            if (typeof value !== "string")
-                throw new Error(`Missing message ${id} in ${catalog.code}.`);
+    const rows = Object.keys(english.messages).map(
+        (id) => {
+            const cells = catalogs.map(
+                (catalog) => {
+                    const value = catalog.messages[id];
+                    if (typeof value !== "string")
+                        throw new Error(`Missing message ${id} in ${catalog.code}.`);
 
-            return escapeCell(value);
-        });
+                    return escapeCell(value);
+                }
+            );
 
-        return `| \`${id}\` | ${cells.join(" | ")} |`;
-    });
+            return `| \`${id}\` | ${cells.join(" | ")} |`;
+        }
+    );
     const headings = catalogs.map((catalog) => catalog.code === "en" ? "English" : catalog.code);
 
     return [

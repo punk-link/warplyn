@@ -29,10 +29,12 @@ export function useFocusAreaNavigation(order: readonly string[]): { ref: RefObje
 
     function controlsFor(name: string): HTMLElement[] {
         const areas = ref.current?.querySelectorAll<HTMLElement>(`[data-focus-area='${name}']`) ?? [];
-        return [...areas].flatMap((area) => {
-            const candidates = area.matches(focusableSelector) ? [area, ...area.querySelectorAll<HTMLElement>(focusableSelector)] : [...area.querySelectorAll<HTMLElement>(focusableSelector)];
-            return candidates.filter((candidate) => (candidate.tabIndex >= 0 || candidate.isContentEditable || candidate.getAttribute("contenteditable") === "true") && isAvailable(candidate));
-        });
+        return [...areas].flatMap(
+            (area) => {
+                const candidates = area.matches(focusableSelector) ? [area, ...area.querySelectorAll<HTMLElement>(focusableSelector)] : [...area.querySelectorAll<HTMLElement>(focusableSelector)];
+                return candidates.filter((candidate) => (candidate.tabIndex >= 0 || candidate.isContentEditable || candidate.getAttribute("contenteditable") === "true") && isAvailable(candidate));
+            }
+        );
     }
 
 

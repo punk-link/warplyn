@@ -8,7 +8,10 @@ import type { useArticleFileDialogs } from "./article-file-dialog-state.js";
 
 
 const formatMessages: Record<ArticleFileFormat, MessageId> = {
-    markdown: "articleFiles.formatMarkdown", html: "articleFiles.formatHtml", docx: "articleFiles.formatDocx", rtf: "articleFiles.formatRtf",
+    markdown: "articleFiles.formatMarkdown",
+    html: "articleFiles.formatHtml",
+    docx: "articleFiles.formatDocx",
+    rtf: "articleFiles.formatRtf",
 };
 
 
@@ -18,16 +21,19 @@ export function ArticleFileDialogs({ state }: { state: ReturnType<typeof useArti
     const [format, setFormat] = useState<ArticleFileFormat>("markdown");
     const { dialog, close, confirm } = state;
 
-    useEffect(() => {
-        if (!dialog || !ref.current)
-            return;
+    useEffect(
+        () => {
+            if (!dialog || !ref.current)
+                return;
 
-        setFormat("markdown");
-        const element = ref.current;
-        element.showModal();
+            setFormat("markdown");
+            const element = ref.current;
+            element.showModal();
 
-        return () => element.close();
-    }, [dialog]);
+            return () => element.close();
+        },
+        [dialog]
+    );
 
     if (!dialog)
         return null;

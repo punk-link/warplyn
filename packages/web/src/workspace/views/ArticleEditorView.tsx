@@ -3,15 +3,17 @@ import type { AssistantSelectionSnapshot } from "../editor/ArticleEditorPlugins.
 import type { EditorNotesBinding } from "../editor/editor-notes-binding.js";
 
 
-export function ArticleEditorView({ articleId, content, setContent, onSelectionChange, assistantSelection, language, notes }: {
-    articleId: string;
-    content: string;
-    setContent: (value: string) => void;
-    onSelectionChange?: (value: AssistantSelectionSnapshot | undefined) => void;
-    assistantSelection?: string;
-    language?: string;
-    notes?: EditorNotesBinding;
-}) {
+export function ArticleEditorView(
+    { articleId, content, setContent, onSelectionChange, assistantSelection, language, notes }: {
+        articleId: string;
+        content: string;
+        setContent: (value: string) => void;
+        onSelectionChange?: (value: AssistantSelectionSnapshot | undefined) => void;
+        assistantSelection?: string;
+        language?: string;
+        notes?: EditorNotesBinding;
+    }
+) {
     return <ArticleRichEditor
         articleId={articleId}
         content={content}

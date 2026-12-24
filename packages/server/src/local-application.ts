@@ -53,8 +53,10 @@ export function createLocalApplication(config: ServerConfig = loadServerConfig()
     assistant.seedGreetings();
 
     const skills = createLocalSkills(dirname(config.databasePath), skillPackages?.builtInRoot);
-    new AssistantSkillRecoveryService(skills.authorSkills,
-        (requestId) => assistant.getRequest(requestId)?.status === "completed").recover();
+    new AssistantSkillRecoveryService(
+        skills.authorSkills,
+        (requestId) => assistant.getRequest(requestId)?.status === "completed"
+    ).recover();
 
     const editorial = new EditorialService(
         { articles, sessions: editorialSessions, styleCorpus, artifacts: editorialArtifacts, factChecks },
@@ -63,30 +65,35 @@ export function createLocalApplication(config: ServerConfig = loadServerConfig()
     );
 
     return {
-        services: createApplicationServices({
-            stores: {
-                articles,
-                styleCorpus,
-                assistant,
-                artifacts: editorialArtifacts,
-                engines,
-                factChecks,
-            },
-            settings: {
-                settings,
-                dateTimeFormat: { read: readSystemDateTimeFormat },
-                models: {
-                    list: (connection, apiKey) => modelDiscovery.list(connection, apiKey ?? (connection.credentialSource.kind === "environment-variable"
-                        ? process.env[connection.credentialSource.environmentVariableName]
-                        : credentialStore?.get(connection.id)))
+        services: createApplicationServices(
+            {
+                stores: {
+                    articles,
+                    styleCorpus,
+                    assistant,
+                    artifacts: editorialArtifacts,
+                    engines,
+                    factChecks,
                 },
-                createConnectionId: randomUUID,
-                backups: new SqliteBackupSnapshotCreator(database),
-                credentialStore,
-            },
-            integration: { editorial, telemetry },
-            skills,
-        }),
+                settings: {
+                    settings,
+                    dateTimeFormat: { read: readSystemDateTimeFormat },
+                    models: {
+                        list: (connection, apiKey) => modelDiscovery.list(
+                            connection,
+                            apiKey ?? (connection.credentialSource.kind === "environment-variable"
+                                ? process.env[connection.credentialSource.environmentVariableName]
+                                : credentialStore?.get(connection.id))
+                        )
+                    },
+                    createConnectionId: randomUUID,
+                    backups: new SqliteBackupSnapshotCreator(database),
+                    credentialStore,
+                },
+                integration: { editorial, telemetry },
+                skills,
+            }
+        ),
         editorial,
         database,
     };

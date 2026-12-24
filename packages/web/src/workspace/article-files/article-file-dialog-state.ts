@@ -23,24 +23,32 @@ export function useArticleFileDialogs() {
     }
 
 
-    useEffect(() => () => {
-        if (active.current?.kind === "format")
-            active.current.resolve(null);
-        else
-            active.current?.resolve(false);
-    }, []);
+    useEffect(
+        () => () => {
+            if (active.current?.kind === "format")
+                active.current.resolve(null);
+            else
+                active.current?.resolve(false);
+        },
+        []
+    );
 
 
     return {
-        dialog, close,
-        chooseFormat: () => new Promise<ArticleFileFormat | null>((resolve) => {
-            active.current = { kind: "format", resolve };
-            setDialog(active.current);
-        }),
-        review: (file: ArticleMarkdownFile) => new Promise<boolean>((resolve) => {
-            active.current = { kind: "review", file, resolve };
-            setDialog(active.current);
-        }),
+        dialog,
+        close,
+        chooseFormat: () => new Promise<ArticleFileFormat | null>(
+            (resolve) => {
+                active.current = { kind: "format", resolve };
+                setDialog(active.current);
+            }
+        ),
+        review: (file: ArticleMarkdownFile) => new Promise<boolean>(
+            (resolve) => {
+                active.current = { kind: "review", file, resolve };
+                setDialog(active.current);
+            }
+        ),
         confirm: (format: ArticleFileFormat) => {
             const current = active.current;
             active.current = undefined;

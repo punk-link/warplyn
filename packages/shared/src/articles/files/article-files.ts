@@ -131,8 +131,10 @@ export function getArticleFileFormat(fileName: string): ArticleFileFormat {
 
 export const articleFileExtensions: Record<ArticleFileFormat, string> = { markdown: "md", html: "html", docx: "docx", rtf: "rtf" };
 export const articleFileMimeTypes: Record<ArticleFileFormat, string> = {
-    markdown: "text/markdown;charset=utf-8", html: "text/html;charset=utf-8",
-    docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", rtf: "application/rtf",
+    markdown: "text/markdown;charset=utf-8",
+    html: "text/html;charset=utf-8",
+    docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    rtf: "application/rtf",
 };
 
 

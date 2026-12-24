@@ -70,7 +70,8 @@ function isCapabilityActivity(value: unknown): boolean {
 
 
 function isClaimPreviews(value: unknown): value is FactCheckClaimPreview[] {
-    return Array.isArray(value) && value.every((claim) => isRecord(claim) &&
+    return Array.isArray(value) && value.every(
+        (claim) => isRecord(claim) &&
         typeof claim.claim === "string" &&
         typeof claim.checked === "boolean" &&
         (claim.checking === undefined || typeof claim.checking === "boolean")

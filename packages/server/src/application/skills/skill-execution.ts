@@ -29,12 +29,14 @@ export function prepareSkillExecution(skill: AssistantSkillPackage, scope: "arti
     if (!(skill.scopes ?? ["article", "selection"]).includes(scope))
         return failure(APPLICATION_ERROR.ASSISTANT_SKILL_SCOPE_INCOMPATIBLE);
 
-    return success({
-        resolvedSkill: skill,
-        resolvedSkillId: skill.reference.id,
-        operation: getSkillOperation(skill.execution ?? defaultSkillExecution),
-        loadedSkills: [skill],
-    });
+    return success(
+        {
+            resolvedSkill: skill,
+            resolvedSkillId: skill.reference.id,
+            operation: getSkillOperation(skill.execution ?? defaultSkillExecution),
+            loadedSkills: [skill],
+        }
+    );
 }
 
 

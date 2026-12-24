@@ -14,19 +14,22 @@ export function EditorialWorkspace({ model }: { model: ReturnType<typeof useEdit
         <WorkspaceScreen
             content={content}
             actions={actions}
-            environment={{ ...environment, overlays: <>
-                <ArticleFileDialogs state={articleFiles.dialogs} />
-                <RestoreRevisionDialog
-                    candidate={revisions.candidate}
-                    hasUncommittedChanges={workspace.hasUncommittedChanges}
-                    close={() => revisions.setCandidate(undefined)}
-                    restore={revisions.restore} />
-                <DraftConflictDialog
-                    conflict={workspace.conflict}
-                    open={Boolean(workspace.comparisonArticleId)}
-                    close={workspace.closeComparison}
-                    resolve={workspace.resolveConflict} />
-            </> }}
+            environment={{
+                ...environment,
+                overlays: <>
+                    <ArticleFileDialogs state={articleFiles.dialogs} />
+                    <RestoreRevisionDialog
+                        candidate={revisions.candidate}
+                        hasUncommittedChanges={workspace.hasUncommittedChanges}
+                        close={() => revisions.setCandidate(undefined)}
+                        restore={revisions.restore} />
+                    <DraftConflictDialog
+                        conflict={workspace.conflict}
+                        open={Boolean(workspace.comparisonArticleId)}
+                        close={workspace.closeComparison}
+                        resolve={workspace.resolveConflict} />
+                </>
+            }}
             selection={selection} />
     </ArticleResponseSeenContext.Provider>
     </AssistantAlternativesProvider>;

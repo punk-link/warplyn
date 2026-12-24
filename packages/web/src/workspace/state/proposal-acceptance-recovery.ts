@@ -17,8 +17,11 @@ export function restoredAcceptance(article: Article, message: AssistantMessage, 
 }
 
 
-export function restoredRevisionAcceptance(article: Article, message: Pick<AssistantMessage, "baseRevisionId" | "editorialArtifactId">,
-    review: TextProposal): Record<string, ProposalDecision> | undefined {
+export function restoredRevisionAcceptance(
+    article: Article,
+    message: Pick<AssistantMessage, "baseRevisionId" | "editorialArtifactId">,
+    review: TextProposal
+): Record<string, ProposalDecision> | undefined {
     const provenance = article.currentRevision.provenance;
     if (provenance.kind !== REVISION_PROVENANCE_KIND.ACCEPTED_PROPOSAL || provenance.baseRevisionId !== message.baseRevisionId)
         return undefined;
@@ -58,8 +61,12 @@ export function restoredProposalBase(article: Article, message: AssistantMessage
         acceptedReplacements = parseProposalReplacements(article.currentRevision.provenance.proposalReplacements);
 
     return {
-        articleId: article.id, content: message.baseRevisionContent!, revisionId: message.baseRevisionId!, recoveredAt: message.createdAt,
-        ...(message.editorialArtifactId ? { editorialArtifactId: message.editorialArtifactId } : {}), ...(accepted ? { accepted: true } : {}),
+        articleId: article.id,
+        content: message.baseRevisionContent!,
+        revisionId: message.baseRevisionId!,
+        recoveredAt: message.createdAt,
+        ...(message.editorialArtifactId ? { editorialArtifactId: message.editorialArtifactId } : {}),
+        ...(accepted ? { accepted: true } : {}),
         ...(acceptedReplacements ? { acceptedReplacements } : {}),
     };
 }

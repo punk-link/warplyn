@@ -9,74 +9,103 @@ import { openDatabase } from "./database.js";
 import { SqliteBackupSnapshotCreator } from "./sqlite-backup-snapshot-creator.js";
 
 
-test("exports and imports a database with current and deleted Skill history", async () => {
-    const root = mkdtempSync(join(tmpdir(), "skladno-bundle-roundtrip-"));
-    const database = openDatabase(join(root, "skladno.sqlite"));
-    const revision = join(root, "skill-history", "deleted", "revision-1");
-    const installed = join(root, "skills", "current");
-    let restored = false;
-    try {
-        mkdirSync(revision, { recursive: true });
-        mkdirSync(installed, { recursive: true });
-        writeFileSync(join(revision, "SKILL.md"), "deleted history");
-        writeFileSync(join(installed, "SKILL.md"), "current skill");
-        const snapshotCreator = new SqliteBackupSnapshotCreator(database);
-        const transfers = new BackupBundleTransferService(root, () => snapshotCreator.createTemporary(), async (directory) => {
-            assert.equal(readFileSync(join(directory, "skills", "current", "SKILL.md"), "utf8"), "current skill");
-            assert.equal(readFileSync(join(directory, "skill-history", "deleted", "revision-1", "SKILL.md"), "utf8"), "deleted history");
-            restored = true;
-        });
-        const { id, manifest } = await transfers.createExport();
-        assert.deepEqual(manifest.files.map((file) => file.path), [
-            "database.sqlite", "skill-history/deleted/revision-1/SKILL.md", "skills/current/SKILL.md",
-        ]);
+test(
+    "exports and imports a database with current and deleted Skill history",
+    async () => {
+        const root = mkdtempSync(join(tmpdir(), "skladno-bundle-roundtrip-"));
+        const database = openDatabase(join(root, "skladno.sqlite"));
+        const revision = join(root, "skill-history", "deleted", "revision-1");
+        const installed = join(root, "skills", "current");
+        let restored = false;
+        try {
+            mkdirSync(revision, { recursive: true });
+            mkdirSync(installed, { recursive: true });
+            writeFileSync(join(revision, "SKILL.md"), "deleted history");
+            writeFileSync(join(installed, "SKILL.md"), "current skill");
+            const snapshotCreator = new SqliteBackupSnapshotCreator(database);
+            const transfers = new BackupBundleTransferService(
+                root,
+                () => snapshotCreator.createTemporary(),
+                async (directory) => {
+                    assert.equal(readFileSync(join(directory, "skills", "current", "SKILL.md"), "utf8"), "current skill");
+                    assert.equal(readFileSync(join(directory, "skill-history", "deleted", "revision-1", "SKILL.md"), "utf8"), "deleted history");
+                    restored = true;
+                }
+            );
+            const { id, manifest } = await transfers.createExport();
+            assert.deepEqual(
+                manifest.files.map((file) => file.path),
+                [
+                    "database.sqlite", "skill-history/deleted/revision-1/SKILL.md", "skills/current/SKILL.md",
+                ]
+            );
 
-        const imported = await transfers.beginImport(manifest);
-        for (const [index] of manifest.files.entries())
-            await transfers.writeImport(imported, index, await transfers.readExport(id, index));
+            const imported = await transfers.beginImport(manifest);
+            for (const [index] of manifest.files.entries())
+                await transfers.writeImport(imported, index, await transfers.readExport(id, index));
 
-        await transfers.restoreImport(imported);
-        await transfers.remove(id);
-        assert.equal(restored, true);
-    } finally {
-        database.close();
-        rmSync(root, { recursive: true, force: true });
+            await transfers.restoreImport(imported);
+            await transfers.remove(id);
+            assert.equal(restored, true);
+        } finally {
+            database.close();
+            rmSync(root, { recursive: true, force: true });
+        }
     }
-});
+);
 
 
-test("rejects a modified bundle before restoring", async () => {
-    const root = mkdtempSync(join(tmpdir(), "skladno-bundle-integrity-"));
-    const database = openDatabase(join(root, "skladno.sqlite"));
-    let restored = false;
-    try {
-        const snapshotCreator = new SqliteBackupSnapshotCreator(database);
-        const transfers = new BackupBundleTransferService(root, () => snapshotCreator.createTemporary(), async () => {
-            restored = true;
-        });
-        const { id, manifest } = await transfers.createExport();
-        const imported = await transfers.beginImport(manifest);
-        const changed = Buffer.from(await transfers.readExport(id, 0));
-        changed[0] = changed[0] === 0 ? 1 : 0;
-        const backupBundleInvalidPattern = /backup_bundle_invalid_file/;
-        await assert.rejects(() => transfers.writeImport(imported, 0, changed), backupBundleInvalidPattern);
-        await assert.rejects(transfers.restoreImport(imported));
-        assert.equal(restored, false);
-        await transfers.remove(id);
-    } finally {
-        database.close();
-        rmSync(root, { recursive: true, force: true });
+test(
+    "rejects a modified bundle before restoring",
+    async () => {
+        const root = mkdtempSync(join(tmpdir(), "skladno-bundle-integrity-"));
+        const database = openDatabase(join(root, "skladno.sqlite"));
+        let restored = false;
+        try {
+            const snapshotCreator = new SqliteBackupSnapshotCreator(database);
+            const transfers = new BackupBundleTransferService(
+                root,
+                () => snapshotCreator.createTemporary(),
+                async () => {
+                    restored = true;
+                }
+            );
+            const { id, manifest } = await transfers.createExport();
+            const imported = await transfers.beginImport(manifest);
+            const changed = Buffer.from(await transfers.readExport(id, 0));
+            changed[0] = changed[0] === 0 ? 1 : 0;
+            const backupBundleInvalidPattern = /backup_bundle_invalid_file/;
+            await assert.rejects(() => transfers.writeImport(imported, 0, changed), backupBundleInvalidPattern);
+            await assert.rejects(transfers.restoreImport(imported));
+            assert.equal(restored, false);
+            await transfers.remove(id);
+        } finally {
+            database.close();
+            rmSync(root, { recursive: true, force: true });
+        }
     }
-});
+);
 
 
-test("rejects a browser bundle beyond the transfer limit", async () => {
-    const transfers = new BackupBundleTransferService("unused", () => {
-        throw new Error("unused");
-    }, async () => undefined);
-    const backupBundleInvalidPattern = /backup_bundle_invalid_manifest/;
-    await assert.rejects(() => transfers.beginImport({
-        format: 1,
-        files: [{ path: "database.sqlite", size: 100_000_001, sha256: "0".repeat(64) }],
-    }), backupBundleInvalidPattern);
-});
+test(
+    "rejects a browser bundle beyond the transfer limit",
+    async () => {
+        const transfers = new BackupBundleTransferService(
+            "unused",
+            () => {
+                throw new Error("unused");
+            },
+            async () => undefined
+        );
+        const backupBundleInvalidPattern = /backup_bundle_invalid_manifest/;
+        await assert.rejects(
+            () => transfers.beginImport(
+                {
+                    format: 1,
+                    files: [{ path: "database.sqlite", size: 100_000_001, sha256: "0".repeat(64) }],
+                }
+            ),
+            backupBundleInvalidPattern
+        );
+    }
+);

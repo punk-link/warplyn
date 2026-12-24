@@ -4,29 +4,39 @@ import { typographyRuleId, typographyRuleLabel, type StyleProfile, type StyleRev
 import { MODEL_EXECUTION_ERROR } from "../../../application/model-execution/model-execution-errors.js";
 import { ModelExecutionError } from "../../../application/model-execution/model-execution-error.js";
 
-export const styleReviewSchema = z.object({
-    proposal: z.string().min(1).describe("Proposed Article body Markdown only. Do not include the Article title or a title label."),
-    findings: z.array(z.object({
-        divergence: z.string().min(1),
-        suggestion: z.string().min(1),
-        traitIds: z.array(z.string().min(1)).min(1),
-    })),
-});
+export const styleReviewSchema = z.object(
+    {
+        proposal: z.string().min(1).describe("Proposed Article body Markdown only. Do not include the Article title or a title label."),
+        findings: z.array(
+            z.object(
+                {
+                    divergence: z.string().min(1),
+                    suggestion: z.string().min(1),
+                    traitIds: z.array(z.string().min(1)).min(1),
+                }
+            )
+        ),
+    }
+);
 
-export const translationSchema = (targetLanguage: string) => z.object({
-    translation: z.string().min(1).describe("Translated Article body only. Do not include the Article title or a title label unless present in the source body."),
-    title: z.string().describe("Translated Article title, separate from the body."),
-    targetLanguage: z.literal(targetLanguage),
-});
+export const translationSchema = (targetLanguage: string) => z.object(
+    {
+        translation: z.string().min(1).describe("Translated Article body only. Do not include the Article title or a title label unless present in the source body."),
+        title: z.string().describe("Translated Article title, separate from the body."),
+        targetLanguage: z.literal(targetLanguage),
+    }
+);
 
 
 export function mapStyleReview(value: z.infer<typeof styleReviewSchema>, profile: StyleProfile, articleRules = ""): StyleReview {
-    const availableTraits = new Set([
-        ...profile.traits.map((trait) => trait.id),
-        ...profile.rules.typography.filter((rule) => rule.definition.kind === "contextual").map(typographyRuleId),
-        ...profile.rules.manual.split("\n").filter(Boolean).map((_rule, index) => `global-rule-${index + 1}`),
-        ...articleRules.split("\n").filter(Boolean).map((_rule, index) => `article-rule-${index + 1}`)
-    ]);
+    const availableTraits = new Set(
+        [
+            ...profile.traits.map((trait) => trait.id),
+            ...profile.rules.typography.filter((rule) => rule.definition.kind === "contextual").map(typographyRuleId),
+            ...profile.rules.manual.split("\n").filter(Boolean).map((_rule, index) => `global-rule-${index + 1}`),
+            ...articleRules.split("\n").filter(Boolean).map((_rule, index) => `article-rule-${index + 1}`)
+        ]
+    );
 
     if (value.findings.some((finding) => finding.traitIds.some((traitId) => !availableTraits.has(traitId))))
         throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
@@ -35,20 +45,22 @@ export function mapStyleReview(value: z.infer<typeof styleReviewSchema>, profile
         findings: value.findings,
         profileVersion: profile.version,
         confidence: profile.confidence,
-        traitLabels: Object.fromEntries([
-            ...profile.traits.map((trait) => [trait.id, trait.label]),
-            ...profile.rules.typography
-                .filter((rule) => rule.definition.kind === "contextual")
-                .map((rule) => [typographyRuleId(rule), typographyRuleLabel(rule)]),
-            ...profile.rules.manual
-                .split("\n")
-                .filter(Boolean)
-                .map((rule, index) => [`global-rule-${index + 1}`, rule]),
-            ...articleRules
-                .split("\n")
-                .filter(Boolean)
-                .map((rule, index) => [`article-rule-${index + 1}`, rule]),
-        ]),
+        traitLabels: Object.fromEntries(
+            [
+                ...profile.traits.map((trait) => [trait.id, trait.label]),
+                ...profile.rules.typography
+                    .filter((rule) => rule.definition.kind === "contextual")
+                    .map((rule) => [typographyRuleId(rule), typographyRuleLabel(rule)]),
+                ...profile.rules.manual
+                    .split("\n")
+                    .filter(Boolean)
+                    .map((rule, index) => [`global-rule-${index + 1}`, rule]),
+                ...articleRules
+                    .split("\n")
+                    .filter(Boolean)
+                    .map((rule, index) => [`article-rule-${index + 1}`, rule]),
+            ]
+        ),
         globalRules: profile.rules.manual.split("\n").filter(Boolean),
         articleRules: articleRules.split("\n").filter(Boolean),
     };

@@ -46,11 +46,13 @@ export function registerArticleSpellingMenu(window: BrowserWindow, spelling: Spe
 
         if (article && params.misspelledWord) {
             const correct = (suggestion: string) => void apply(() => window.webContents.replaceMisspelling(suggestion)).catch(() => showFailure("correction"));
-            const add = () => void apply(async () => {
-                const failed = await spelling.addWords([params.misspelledWord]);
-                if (failed.length)
-                    showFailure("word");
-            }).catch(() => showFailure("word"));
+            const add = () => void apply(
+                async () => {
+                    const failed = await spelling.addWords([params.misspelledWord]);
+                    if (failed.length)
+                        showFailure("word");
+                }
+            ).catch(() => showFailure("word"));
             entries.push(...spellingEntries(params, messages["electron.spelling.addWord"], correct, add));
         }
 

@@ -47,15 +47,17 @@ function encodeLinkDestinationParentheses(markdown: string): string {
         return markdown;
 
     let fenced = false;
-    return markdown.split("\n").map((line) => {
-        const trimmed = line.trimStart();
-        if (trimmed.startsWith("```") || trimmed.startsWith("~~~")) {
-            fenced = !fenced;
-            return line;
-        }
+    return markdown.split("\n").map(
+        (line) => {
+            const trimmed = line.trimStart();
+            if (trimmed.startsWith("```") || trimmed.startsWith("~~~")) {
+                fenced = !fenced;
+                return line;
+            }
 
-        return fenced ? line : encodeMarkdownLine(line);
-    }).join("\n");
+            return fenced ? line : encodeMarkdownLine(line);
+        }
+    ).join("\n");
 }
 
 

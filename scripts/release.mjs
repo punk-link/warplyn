@@ -46,24 +46,35 @@ export function nextReleaseVersion(currentVersion, preview, requestedVersion, ex
 
 
 function run(command, args, options = {}) {
-    return new Promise((resolve, reject) => {
-        const child = spawn(command, args, { stdio: "inherit", ...options });
-        let output = "";
-        let errors = "";
-        child.stdout?.setEncoding("utf8").on("data", (chunk) => {
-            output += chunk;
-        });
-        child.stderr?.setEncoding("utf8").on("data", (chunk) => {
-            errors += chunk;
-        });
-        child.on("error", reject);
-        child.on("close", (code, signal) => {
-            if (code === 0)
-                resolve(output);
-            else
-                reject(new Error(`${command} failed (${signal ?? code}). ${errors.trim()}`));
-        });
-    });
+    return new Promise(
+        (resolve, reject) => {
+            const child = spawn(command, args, { stdio: "inherit", ...options });
+            let output = "";
+            let errors = "";
+            child.stdout?.setEncoding("utf8").on(
+                "data",
+                (chunk) => {
+                    output += chunk;
+                }
+            );
+            child.stderr?.setEncoding("utf8").on(
+                "data",
+                (chunk) => {
+                    errors += chunk;
+                }
+            );
+            child.on("error", reject);
+            child.on(
+                "close",
+                (code, signal) => {
+                    if (code === 0)
+                        resolve(output);
+                    else
+                        reject(new Error(`${command} failed (${signal ?? code}). ${errors.trim()}`));
+                }
+            );
+        }
+    );
 }
 
 
@@ -78,13 +89,23 @@ async function assertReleaseTagAvailable(tag, execute) {
 }
 
 
-export async function release(args = process.argv.slice(2), { cwd = process.cwd(), runCommand = run, npm = runNpm,
-    reviewNotes = reviewReleaseNotes, compareNotes = previewComparison } = {}) {
-    const { positionals, values } = parseArgs({ args, allowPositionals: true,
-        options: { "previous-tag": { type: "string" }, compare: { type: "string" }, manual: { type: "boolean" } } });
+export async function release(
+    args = process.argv.slice(2),
+    { cwd = process.cwd(), runCommand = run, npm = runNpm,
+        reviewNotes = reviewReleaseNotes, compareNotes = previewComparison } = {}
+) {
+    const { positionals, values } = parseArgs(
+        {
+            args,
+            allowPositionals: true,
+            options: { "previous-tag": { type: "string" }, compare: { type: "string" }, manual: { type: "boolean" } }
+        }
+    );
     const [mode, requestedVersion] = positionals;
-    assert(positionals.length <= 2 && ["stable", "preview"].includes(mode),
-        "Use npm run release or npm run release:preview with an optional base version.");
+    assert(
+        positionals.length <= 2 && ["stable", "preview"].includes(mode),
+        "Use npm run release or npm run release:preview with an optional base version."
+    );
     assert(!values.compare || (!values.manual && !values["previous-tag"]), "Comparison mode cannot use --manual or --previous-tag.");
     const execute = (command, commandArgs, options = {}) => runCommand(command, commandArgs, { cwd, ...options });
     await runReleaseStep("Fetching release tags", () => execute("git", ["fetch", "origin", "--tags", "--quiet"]));
@@ -114,8 +135,11 @@ export async function release(args = process.argv.slice(2), { cwd = process.cwd(
     const source = (await execute("git", ["rev-parse", "HEAD"], { stdio: "pipe" })).trim();
     await runReleaseStep("Running core verification", () => npm(["run", "verify:core"], { cwd }));
     await runReleaseStep("Running browser verification", () => npm(["run", "verify:browser"], { cwd }));
-    assert.equal((await execute("git", ["rev-parse", "HEAD"], { stdio: "pipe" })).trim(), source,
-        "Source changed during verification. Rerun release.");
+    assert.equal(
+        (await execute("git", ["rev-parse", "HEAD"], { stdio: "pipe" })).trim(),
+        source,
+        "Source changed during verification. Rerun release."
+    );
     assertReleaseWorktree(draftVersion, cwd);
     const notesPath = `release-notes/${draftVersion}.json`;
     assert.deepEqual(JSON.parse(readFileSync(join(cwd, notesPath), "utf8")), record, "Notes changed during verification. Review them again.");
@@ -128,13 +152,18 @@ export async function release(args = process.argv.slice(2), { cwd = process.cwd(
     await execute("git", ["add", notesPath, "package.json", "package-lock.json", "packages/electron/package.json"]);
     await runReleaseStep("Committing reviewed release", () => execute("git", ["commit", "-m", `Release ${tag}`]));
     await execute("git", ["tag", tag]);
-    await runReleaseStep("Pushing the release commit and tag", () =>
-        execute("git", ["push", "--atomic", "origin", `HEAD:refs/heads/${branch}`, `refs/tags/${tag}`]));
+    await runReleaseStep(
+        "Pushing the release commit and tag",
+        () =>
+            execute("git", ["push", "--atomic", "origin", `HEAD:refs/heads/${branch}`, `refs/tags/${tag}`])
+    );
 }
 
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url)
-    release().catch((error) => {
-        console.error(error.message);
-        process.exitCode = 1;
-    });
+    release().catch(
+        (error) => {
+            console.error(error.message);
+            process.exitCode = 1;
+        }
+    );

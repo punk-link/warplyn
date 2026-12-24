@@ -74,7 +74,10 @@ export class ArticleTitleService {
             return { ...revision, titleGeneration: { status: "insufficient-context" } };
 
         const pending: TitlePromotion = {
-            id: revision.id, articleId: revision.articleId, titleGeneration: { status: "pending" }, cancellation: new AbortController(),
+            id: revision.id,
+            articleId: revision.articleId,
+            titleGeneration: { status: "pending" },
+            cancellation: new AbortController(),
             expectedTitle: article.title,
         };
         this.promotions.set(revision.articleId, pending);

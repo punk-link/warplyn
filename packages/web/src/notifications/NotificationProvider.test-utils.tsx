@@ -17,13 +17,15 @@ function NotificationHarness({ onReady }: { onReady: (notifications: Notificatio
 
 export function renderNotifications() {
     let notifications: Notifications | undefined;
-    render(<IntlProvider locale="en" messages={messages}>
-        <NotificationProvider>
-            <NotificationHarness onReady={(value) => {
-                notifications = value;
-            }} />
-        </NotificationProvider>
-    </IntlProvider>);
+    render(
+        <IntlProvider locale="en" messages={messages}>
+            <NotificationProvider>
+                <NotificationHarness onReady={(value) => {
+                    notifications = value;
+                }} />
+            </NotificationProvider>
+        </IntlProvider>
+    );
 
     if (!notifications)
         throw new Error("Notification harness did not initialize.");
@@ -31,9 +33,11 @@ export function renderNotifications() {
     return {
         notify(input: Parameters<Notifications["notify"]>[0]) {
             let handle: ReturnType<Notifications["notify"]> | undefined;
-            act(() => {
-                handle = notifications?.notify(input);
-            });
+            act(
+                () => {
+                    handle = notifications?.notify(input);
+                }
+            );
             if (!handle)
                 throw new Error("Notification was not created.");
 
@@ -41,9 +45,11 @@ export function renderNotifications() {
         },
         notifyError(error: unknown, options?: Parameters<Notifications["notifyError"]>[1]) {
             let handle: ReturnType<Notifications["notifyError"]> | undefined;
-            act(() => {
-                handle = notifications?.notifyError(error, options);
-            });
+            act(
+                () => {
+                    handle = notifications?.notifyError(error, options);
+                }
+            );
             if (!handle)
                 throw new Error("Error notification was not created.");
 

@@ -8,31 +8,41 @@ import { createAiSdkTotalTimeout } from "./ai-sdk-provider.js";
 
 /** Compatibility boundary for existing infrastructure-built message requests. */
 export class AiSdkStructuredRequestExecutor {
-    constructor(private readonly options: PreparedModelRequest,
+    constructor(
+        private readonly options: PreparedModelRequest,
         private readonly continuation: (metadata: unknown) => string | undefined,
         private readonly replaySafe: boolean,
-        private readonly executionPolicy: ModelExecutionPolicy = defaultModelExecutionPolicy) { }
+        private readonly executionPolicy: ModelExecutionPolicy = defaultModelExecutionPolicy
+    ) { }
 
 
     async generate<T>(schema: z.ZodType<T>) {
-        const result = await runWithModelRecovery(() => generateText({
-            ...this.options,
-            maxRetries: 0,
-            timeout: createAiSdkTotalTimeout(this.executionPolicy),
-            output: Output.object({ schema }),
-        }), {
-            signal: this.options.abortSignal,
-            replaySafe: this.replaySafe,
-            policy: this.executionPolicy,
-        });
+        const result = await runWithModelRecovery(
+            () => generateText(
+                {
+                    ...this.options,
+                    maxRetries: 0,
+                    timeout: createAiSdkTotalTimeout(this.executionPolicy),
+                    output: Output.object({ schema }),
+                }
+            ),
+            {
+                signal: this.options.abortSignal,
+                replaySafe: this.replaySafe,
+                policy: this.executionPolicy,
+            }
+        );
         return {
             get output() {
                 return result.output;
             },
             finishReason: result.finishReason,
             continuation: this.continuation(result.providerMetadata),
-            usage: { inputTokens: result.totalUsage.inputTokens, outputTokens: result.totalUsage.outputTokens,
-                totalTokens: result.totalUsage.totalTokens },
+            usage: {
+                inputTokens: result.totalUsage.inputTokens,
+                outputTokens: result.totalUsage.outputTokens,
+                totalTokens: result.totalUsage.totalTokens
+            },
         };
     }
 }

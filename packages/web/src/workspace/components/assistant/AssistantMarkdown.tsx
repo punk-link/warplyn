@@ -32,15 +32,21 @@ function getDescendants(node: LexicalNode): LexicalNode[] {
 function MarkdownContent({ content }: { content: string }) {
     const [editor] = useLexicalComposerContext();
 
-    useEffect(() => {
-        editor.update(() => {
-            importArticleMarkdown(content);
-            for (const node of getDescendants($getRoot())) {
-                if ($isLinkNode(node) && !isSafeLink(node.getURL()))
-                    node.replace($createTextNode(node.getTextContent()));
-            }
-        }, { tag: "assistant-markdown" });
-    }, [content, editor]);
+    useEffect(
+        () => {
+            editor.update(
+                () => {
+                    importArticleMarkdown(content);
+                    for (const node of getDescendants($getRoot())) {
+                        if ($isLinkNode(node) && !isSafeLink(node.getURL()))
+                            node.replace($createTextNode(node.getTextContent()));
+                    }
+                },
+                { tag: "assistant-markdown" }
+            );
+        },
+        [content, editor]
+    );
 
     return null;
 }

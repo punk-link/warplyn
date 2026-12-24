@@ -36,8 +36,14 @@ function createOpenCodeZenModel(config: ProviderModelConfiguration, fetchImpleme
         return createGoogle({ apiKey: config.apiKey, baseURL: openCodeZenBaseUrl, fetch: fetchImplementation })(model);
 
     if (["deepseek", "minimax", "glm", "kimi", "big-pickle", "mimo", "ling", "nemotron"].some((prefix) => model.startsWith(prefix)))
-        return createOpenAICompatible({ apiKey: config.apiKey, baseURL: openCodeZenBaseUrl, name: "opencode",
-            fetch: fetchImplementation })(model);
+        return createOpenAICompatible(
+            {
+                apiKey: config.apiKey,
+                baseURL: openCodeZenBaseUrl,
+                name: "opencode",
+                fetch: fetchImplementation
+            }
+        )(model);
 
     return throwUnsupportedOpenCodeZenModel();
 }

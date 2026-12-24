@@ -21,26 +21,33 @@ const providerImportRule = "server-provider-sdk-only-infrastructure";
 const safeExternalPackages = new Set(["@napi-rs/keyring", "@skladno/shared", "yaml", "zod"]);
 const nodeProtocolPrefixPattern = /^node:/u;
 const nodeBuiltins = new Set(builtinModules.flatMap((name) => [name, name.replace(nodeProtocolPrefixPattern, "")]));
-const trustedModelAdapterPath = new RegExp([
-    "^packages/server/src/infrastructure/(?:editorial/(?:adapters|engines)/|",
-    "assistant/ai-sdk-assistant(?:-agent|-executor|-action-intent-verifier)?\\.ts$|model-execution/)",
-].join(""), "u");
-const configuredFeatureBoundaryRules = new Set(["server-assistant-no-editorial-imports", "server-editorial-no-assistant-imports",
-    "server-skills-no-editorial-imports", "server-assistant-no-private-skill-imports", "server-assistant-only-public-skill-contracts",
-    "server-editorial-no-skill-imports", "server-skills-no-assistant-execution-imports"]);
-const publicFeatureContracts = new Set([
-    "packages/server/src/application/articles/article-service.ts",
-    "packages/server/src/application/articles/article-store.ts",
-    "packages/server/src/application/editorial/article-title-generator.ts",
-    "packages/server/src/application/editorial/revision-description-generator.ts",
-    "packages/server/src/application/editorial/engine/editorial-engine.ts",
-    "packages/server/src/application/editorial/translation/translation.ts",
-    "packages/server/src/application/publishing/publishing-service.ts",
-    "packages/server/src/application/settings/settings-store.ts",
-    "packages/server/src/application/settings/credential-store.ts",
-    "packages/server/src/application/telemetry/model-usage.ts",
-    "packages/server/src/application/telemetry/telemetry-observer.ts",
-]);
+const trustedModelAdapterPath = new RegExp(
+    [
+        "^packages/server/src/infrastructure/(?:editorial/(?:adapters|engines)/|",
+        "assistant/ai-sdk-assistant(?:-agent|-executor|-action-intent-verifier)?\\.ts$|model-execution/)",
+    ].join(""),
+    "u"
+);
+const configuredFeatureBoundaryRules = new Set(
+    ["server-assistant-no-editorial-imports", "server-editorial-no-assistant-imports",
+        "server-skills-no-editorial-imports", "server-assistant-no-private-skill-imports", "server-assistant-only-public-skill-contracts",
+        "server-editorial-no-skill-imports", "server-skills-no-assistant-execution-imports"]
+);
+const publicFeatureContracts = new Set(
+    [
+        "packages/server/src/application/articles/article-service.ts",
+        "packages/server/src/application/articles/article-store.ts",
+        "packages/server/src/application/editorial/article-title-generator.ts",
+        "packages/server/src/application/editorial/revision-description-generator.ts",
+        "packages/server/src/application/editorial/engine/editorial-engine.ts",
+        "packages/server/src/application/editorial/translation/translation.ts",
+        "packages/server/src/application/publishing/publishing-service.ts",
+        "packages/server/src/application/settings/settings-store.ts",
+        "packages/server/src/application/settings/credential-store.ts",
+        "packages/server/src/application/telemetry/model-usage.ts",
+        "packages/server/src/application/telemetry/telemetry-observer.ts",
+    ]
+);
 const testSourceFilenamePattern = /\.test(?:-utils)?\.ts$/;
 const applicationFeaturePathPattern = /^packages\/server\/src\/application\/([^/]+)\//u;
 const featureOwnerPathPattern = /^packages\/server\/src\/(?:application|infrastructure)\/([^/]+)\//u;
@@ -80,18 +87,22 @@ async function collectProductionSources(directoryPath, repositoryRelativeDirecto
 
 
 function runDependencyCruiser(root) {
-    const result = spawnSync(process.execPath, [
-        dependencyCruiserCli,
-        "--config",
-        configPath,
-        "--output-type",
-        "json",
-        inputGlob,
-    ], {
-        cwd: root,
-        encoding: "utf8",
-        maxBuffer: 10 * 1024 * 1024,
-    });
+    const result = spawnSync(
+        process.execPath,
+        [
+            dependencyCruiserCli,
+            "--config",
+            configPath,
+            "--output-type",
+            "json",
+            inputGlob,
+        ],
+        {
+            cwd: root,
+            encoding: "utf8",
+            maxBuffer: 10 * 1024 * 1024,
+        }
+    );
 
     if (result.error)
         throw new Error(`Could not start dependency-cruiser: ${result.error.message}`);
@@ -113,10 +124,14 @@ function violationKey(ruleName, from, to) {
 
 
 function getFeatureNames(expectedSources) {
-    return new Set(expectedSources.flatMap((sourcePath) => {
-        const feature = sourcePath.match(applicationFeaturePathPattern)?.[1];
-        return feature && !["errors", "model-execution"].includes(feature) ? [feature] : [];
-    }));
+    return new Set(
+        expectedSources.flatMap(
+            (sourcePath) => {
+                const feature = sourcePath.match(applicationFeaturePathPattern)?.[1];
+                return feature && !["errors", "model-execution"].includes(feature) ? [feature] : [];
+            }
+        )
+    );
 }
 
 
@@ -150,8 +165,10 @@ function matchesRulePath(condition, sourcePath) {
 
 
 function isCoveredByConfiguredRule(from, to) {
-    return dependencyCruiserConfig.forbidden.some((rule) => configuredFeatureBoundaryRules.has(rule.name) &&
-        matchesRulePath(rule.from, from) && matchesRulePath(rule.to, to));
+    return dependencyCruiserConfig.forbidden.some(
+        (rule) => configuredFeatureBoundaryRules.has(rule.name) &&
+        matchesRulePath(rule.from, from) && matchesRulePath(rule.to, to)
+    );
 }
 
 
@@ -275,8 +292,10 @@ function checkReport(report, exceptions, expectedSources) {
     const summary = report?.summary;
     const serverSources = new Set(modules.map((module) => module.source).filter(isProductionSource));
     const missingSources = expectedSources.filter((sourcePath) => !serverSources.has(sourcePath));
-    const availableTypeScript = summary?.environment?.transpilersFound?.some((transpiler) =>
-        transpiler.name === "typescript" && transpiler.available);
+    const availableTypeScript = summary?.environment?.transpilersFound?.some(
+        (transpiler) =>
+            transpiler.name === "typescript" && transpiler.available
+    );
 
     if (!summary || summary.totalCruised === 0 || modules.length === 0)
         errors.push("Dependency-cruiser produced an empty graph; check the explicit source glob.");
@@ -294,8 +313,12 @@ function checkReport(report, exceptions, expectedSources) {
     errors.push(...validateExceptions(exceptions, knownRuleNames));
 
     const currentViolations = Array.isArray(summary?.violations) ? [...summary.violations] : [];
-    const currentViolationKeys = new Set(currentViolations.map((violation) =>
-        violationKey(violation.rule?.name, violation.from, violation.to)));
+    const currentViolationKeys = new Set(
+        currentViolations.map(
+            (violation) =>
+                violationKey(violation.rule?.name, violation.from, violation.to)
+        )
+    );
     const additionalViolations = [...getPrivateFeatureImportViolations(modules, expectedSources), ...getUnknownExternalImportViolations(modules)];
     for (const violation of additionalViolations) {
         const key = violationKey(violation.rule.name, violation.from, violation.to);
@@ -305,13 +328,21 @@ function checkReport(report, exceptions, expectedSources) {
         }
     }
 
-    const liveKeys = new Set(currentViolations.map((violation) =>
-        violationKey(violation.rule?.name, violation.from, violation.to)));
+    const liveKeys = new Set(
+        currentViolations.map(
+            (violation) =>
+                violationKey(violation.rule?.name, violation.from, violation.to)
+        )
+    );
     const exceptionEntries = Array.isArray(exceptions?.exceptions) ? exceptions.exceptions : [];
-    const exceptionsByKey = new Map(exceptionEntries.map((exception) => [
-        violationKey(exception.rule, exception.from, exception.to),
-        exception,
-    ]));
+    const exceptionsByKey = new Map(
+        exceptionEntries.map(
+            (exception) => [
+                violationKey(exception.rule, exception.from, exception.to),
+                exception,
+            ]
+        )
+    );
 
     for (const violation of currentViolations) {
         const key = violationKey(violation.rule?.name, violation.from, violation.to);

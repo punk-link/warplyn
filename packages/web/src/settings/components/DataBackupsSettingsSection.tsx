@@ -19,16 +19,22 @@ export function DataBackupsSettingsSection({ client, backupPolicy, save }: { cli
     const [restoreNames, setRestoreNames] = useState<string[]>([]);
     const [deleteStatus, setDeleteStatus] = useState<string>();
 
-    useEffect(() => {
-        if (desktop)
-            void desktop.getLocations().then((locations) => setFolderName(locations.backupDirectory), () => undefined);
-        else
-            void getSelectedBackupFolderName().then((name) => {
-                setFolderName(name);
-                if (name)
-                    void listWebBackups().then(setRestoreNames, () => undefined);
-            }, () => undefined);
-    }, [desktop]);
+    useEffect(
+        () => {
+            if (desktop)
+                void desktop.getLocations().then((locations) => setFolderName(locations.backupDirectory), () => undefined);
+            else
+                void getSelectedBackupFolderName().then(
+                    (name) => {
+                        setFolderName(name);
+                        if (name)
+                            void listWebBackups().then(setRestoreNames, () => undefined);
+                    },
+                    () => undefined
+                );
+        },
+        [desktop]
+    );
 
     return <>
         <SettingsGroup label={intl.formatMessage({ id: "settings.backupStorage" })}>
@@ -36,13 +42,14 @@ export function DataBackupsSettingsSection({ client, backupPolicy, save }: { cli
                 headingLevel={3}
                 label={intl.formatMessage({ id: "settings.backupFolder" })}
                 hint={intl.formatMessage({ id: "settings.backupFolderHint" })}
-                status={folderStatus ?? (folderName ? intl.formatMessage({ id: "settings.backupFolderSelected" }, { folderName }) : undefined)}><div className="flex gap-2"><Button variant="secondary" onClick={() => void (desktop ? desktop.chooseBackupDirectory() : chooseBackupFolder()).then((name) => {
-                    setFolderName(name);
-                    setFolderStatus(intl.formatMessage({ id: "settings.backupFolderSelected" }, { folderName: name }));
-                    if (!desktop)
-                        void listWebBackups().then(setRestoreNames, () => undefined);
-                },
-                (error) => setFolderStatus(intl.formatMessage({ id: getWebBackupErrorMessageId(error, "settings.backupFolderFailed") }))
+                status={folderStatus ?? (folderName ? intl.formatMessage({ id: "settings.backupFolderSelected" }, { folderName }) : undefined)}><div className="flex gap-2"><Button variant="secondary" onClick={() => void (desktop ? desktop.chooseBackupDirectory() : chooseBackupFolder()).then(
+                    (name) => {
+                        setFolderName(name);
+                        setFolderStatus(intl.formatMessage({ id: "settings.backupFolderSelected" }, { folderName: name }));
+                        if (!desktop)
+                            void listWebBackups().then(setRestoreNames, () => undefined);
+                    },
+                    (error) => setFolderStatus(intl.formatMessage({ id: getWebBackupErrorMessageId(error, "settings.backupFolderFailed") }))
                 )}>
                     {intl.formatMessage({ id: "settings.chooseBackupFolder" })}
                 </Button>

@@ -22,31 +22,46 @@ export function createNativeFactCheckResearch(
     if (provider === AI_PROVIDER.ANTHROPIC) {
         const tool = createAnthropic({ apiKey }).tools.webSearch_20250305({ maxUses: 3 });
         const executor = new AiSdkTextModelExecutor(model, undefined, { tools: { web_search: tool } as ToolSet }, executionPolicy);
-        return (claims, instructions, signal) => researchClaims(claims, async (claim) => executor.generate({
-            signal,
-            system: instructions,
-            prompt: createResearchPrompt(claim, instructionSource),
-        }));
+        return (claims, instructions, signal) => researchClaims(
+            claims,
+            async (claim) => executor.generate(
+                {
+                    signal,
+                    system: instructions,
+                    prompt: createResearchPrompt(claim, instructionSource),
+                }
+            )
+        );
     }
 
     if (provider === AI_PROVIDER.GOOGLE) {
         const tool = createGoogle({ apiKey }).tools.googleSearch({});
         const executor = new AiSdkTextModelExecutor(model, undefined, { tools: { web_search: tool } as ToolSet }, executionPolicy);
-        return (claims, instructions, signal) => researchClaims(claims, async (claim) => executor.generate({
-            signal,
-            system: instructions,
-            prompt: createResearchPrompt(claim, instructionSource),
-        }));
+        return (claims, instructions, signal) => researchClaims(
+            claims,
+            async (claim) => executor.generate(
+                {
+                    signal,
+                    system: instructions,
+                    prompt: createResearchPrompt(claim, instructionSource),
+                }
+            )
+        );
     }
 
     if (provider === AI_PROVIDER.XAI) {
         const tool = createXai({ apiKey }).tools.webSearch();
         const executor = new AiSdkTextModelExecutor(model, undefined, { tools: { web_search: tool } as ToolSet }, executionPolicy);
-        return (claims, instructions, signal) => researchClaims(claims, async (claim) => executor.generate({
-            signal,
-            system: instructions,
-            prompt: createResearchPrompt(claim, instructionSource),
-        }));
+        return (claims, instructions, signal) => researchClaims(
+            claims,
+            async (claim) => executor.generate(
+                {
+                    signal,
+                    system: instructions,
+                    prompt: createResearchPrompt(claim, instructionSource),
+                }
+            )
+        );
     }
 
     return undefined;

@@ -30,21 +30,35 @@ async function downloadTool(url, name, digest) {
 
 
 try {
-    const tool = await downloadTool("https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage",
-        "appimagetool", "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0");
-    const runtime = await downloadTool("https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64",
-        "runtime", "2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d");
+    const tool = await downloadTool(
+        "https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage",
+        "appimagetool",
+        "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0"
+    );
+    const runtime = await downloadTool(
+        "https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64",
+        "runtime",
+        "2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d"
+    );
     const appDir = resolve(scratch, "Warplyn.AppDir");
     await cp(resolve(projectDir, "out/Warplyn-linux-x64"), appDir, { recursive: true });
     await writeFile(resolve(appDir, "AppRun"), '#!/bin/sh\nset -eu\nexec "$APPDIR/Warplyn" "$@"\n', { mode: 0o755 });
     await cp(resolve(projectDir, "assets/icon.png"), resolve(appDir, "warplyn.png"));
-    await writeFile(resolve(appDir, "warplyn.desktop"), [
-        "[Desktop Entry]", "Type=Application", "Name=Warplyn", "Exec=AppRun %U", "Icon=warplyn",
-        "Terminal=false", "Categories=Office;", "StartupWMClass=Warplyn", `X-AppImage-Version=${version}`, "",
-    ].join("\n"));
-    const result = await execute(tool, ["--no-appstream", "--runtime-file", runtime, appDir, resolve(output, file)], {
-        env: { ...process.env, ARCH: "x86_64", APPIMAGE_EXTRACT_AND_RUN: "1" }, maxBuffer: 16 * 1024 * 1024,
-    });
+    await writeFile(
+        resolve(appDir, "warplyn.desktop"),
+        [
+            "[Desktop Entry]", "Type=Application", "Name=Warplyn", "Exec=AppRun %U", "Icon=warplyn",
+            "Terminal=false", "Categories=Office;", "StartupWMClass=Warplyn", `X-AppImage-Version=${version}`, "",
+        ].join("\n")
+    );
+    const result = await execute(
+        tool,
+        ["--no-appstream", "--runtime-file", runtime, appDir, resolve(output, file)],
+        {
+            env: { ...process.env, ARCH: "x86_64", APPIMAGE_EXTRACT_AND_RUN: "1" },
+            maxBuffer: 16 * 1024 * 1024,
+        }
+    );
     process.stdout.write(result.stdout);
     process.stderr.write(result.stderr);
     await chmod(resolve(output, file), 0o755);
@@ -52,9 +66,18 @@ try {
     for await (const chunk of createReadStream(resolve(output, file)))
         hash.update(chunk);
 
-    await writeFile(resolve(output, "warplyn-appimage-x64.json"), JSON.stringify({
-        version, architecture: "x64", file, size: (await stat(resolve(output, file))).size, sha256: hash.digest("hex"),
-    }) + "\n");
+    await writeFile(
+        resolve(output, "warplyn-appimage-x64.json"),
+        JSON.stringify(
+            {
+                version,
+                architecture: "x64",
+                file,
+                size: (await stat(resolve(output, file))).size,
+                sha256: hash.digest("hex"),
+            }
+        ) + "\n"
+    );
 } finally {
     await rm(scratch, { recursive: true, force: true });
 }

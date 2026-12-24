@@ -58,7 +58,8 @@ export class TypographySettingsRepository {
             return this.saveArticle(input, configuration);
 
         const next: TypographyConfiguration = {
-            ...emptyTypographyConfiguration, languages: { ...configuration.languages, [input.language]: input.preferences },
+            ...emptyTypographyConfiguration,
+            languages: { ...configuration.languages, [input.language]: input.preferences },
         };
 
         if (!isTypographyConfiguration(next))
@@ -96,10 +97,12 @@ export class TypographySettingsRepository {
         if (JSON.stringify(this.getArticle(input.articleId!)) === JSON.stringify(next))
             return false;
 
-        this.database.prepare(`INSERT INTO article_style_rules (article_id, rules, typography_json, updated_at)
+        this.database.prepare(
+            `INSERT INTO article_style_rules (article_id, rules, typography_json, updated_at)
             VALUES (?, '', ?, ?)
             ON CONFLICT(article_id) DO UPDATE
-            SET typography_json = excluded.typography_json, updated_at = excluded.updated_at`)
+            SET typography_json = excluded.typography_json, updated_at = excluded.updated_at`
+        )
             .run(input.articleId!, JSON.stringify(next), getCurrentTimestamp());
 
         return true;

@@ -8,6 +8,15 @@ Start with the smallest check that can fail for the change. Run commands from th
 
 ## Commands
 
+`project-style/multiline-list-layout` requires each argument, parameter, or object property on its own line
+when its enclosing parentheses or braces span multiple lines. Opening and closing delimiters surround the items
+on separate lines. Nested lists are checked independently; single-line lists remain compact. The rule autofixes
+whitespace and works with the indentation rule.
+
+`project-style/no-inline-returned-constructor` warns about multiline constructors used directly as properties
+of a returned object. Prefer a named variable when it improves composition readability. Extraction has no autofix
+because evaluation order and scope need review. Warnings still fail commands using `--max-warnings 0`.
+
 - `npm run verify:pr -- 83` checks PR #83 against its current GitHub base. Omit the number for the current branch’s PR. Requires authenticated GitHub CLI and `npx playwright install chromium`.
 - `npm run verify:core` runs all static checks independently, then workspace and script tests if they pass. E2E runs separately.
 - `npm run verify:browser` builds once and runs Chromium journeys against Vite preview. One worker isolates mutations to shared backend settings and data.

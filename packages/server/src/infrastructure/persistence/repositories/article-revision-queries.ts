@@ -22,20 +22,25 @@ const revisionSelect = `SELECT r.*, g.description generated_description FROM art
 
 
 export function setGeneratedRevisionDescription(database: SqliteDatabase, articleId: string, revisionId: string, description: string): void {
-    database.prepare(`INSERT OR IGNORE INTO generated_revision_descriptions (revision_id, description)
-        SELECT id, ? FROM article_revisions WHERE id = ? AND article_id = ?`).run(description, revisionId, articleId);
+    database.prepare(
+        `INSERT OR IGNORE INTO generated_revision_descriptions (revision_id, description)
+        SELECT id, ? FROM article_revisions WHERE id = ? AND article_id = ?`
+    ).run(description, revisionId, articleId);
 }
 
 
-export function insertArticleRevision(database: SqliteDatabase, revision: {
-    revisionId: string;
-    articleId: string;
-    content: string;
-    description?: string;
-    provenance: Record<string, unknown>;
-    restoredFromRevisionId?: string;
-    timestamp: string;
-}): void {
+export function insertArticleRevision(
+    database: SqliteDatabase,
+    revision: {
+        revisionId: string;
+        articleId: string;
+        content: string;
+        description?: string;
+        provenance: Record<string, unknown>;
+        restoredFromRevisionId?: string;
+        timestamp: string;
+    }
+): void {
     const { revisionId, articleId, content, description, provenance, restoredFromRevisionId, timestamp } = revision;
     if (restoredFromRevisionId) {
         const historical = getArticleRevision(database, articleId, restoredFromRevisionId);
@@ -61,13 +66,15 @@ export function restoreTranslationSourceRevision(database: SqliteDatabase, histo
 
 
 function findFirstLaterLegacySourceRevision(database: SqliteDatabase, historical: ArticleRevision): unknown {
-    return database.prepare((`SELECT json_extract(provenance_json, '$.previousSourceRevisionId') source_revision_id
+    return database.prepare((
+        `SELECT json_extract(provenance_json, '$.previousSourceRevisionId') source_revision_id
         FROM article_revisions
         WHERE article_id = ? AND rowid > (
         SELECT rowid
         FROM article_revisions
         WHERE id = ?) AND json_extract(provenance_json, '$.previousSourceRevisionId') IS NOT NULL
         ORDER BY rowid
-        LIMIT 1`))
+        LIMIT 1`)
+    )
         .get(historical.articleId, historical.id)?.source_revision_id;
 }

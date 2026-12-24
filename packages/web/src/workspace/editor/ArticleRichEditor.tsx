@@ -12,20 +12,23 @@ import type { EditorNotesBinding } from "./editor-notes-binding.js";
 export { articleEditorNodes, articleEditorTheme } from "./article-editor-config.js";
 
 
-export function ArticleRichEditor({ articleId, content, setContent, onSelectionChange, assistantSelection, language, notes }: {
-    articleId: string; content: string; setContent: (value: string) => void;
-    onSelectionChange?: (value: AssistantSelectionSnapshot | undefined) => void;
-    assistantSelection?: string; language?: string; notes?: EditorNotesBinding;
-}) {
-    const config = useMemo(() => ({
-        namespace: `skladno-article-${articleId}`,
-        nodes: articleEditorNodes,
-        theme: articleEditorTheme,
-        onError: (error: Error) => {
-            throw error;
-        }
-    }),
-    [articleId]
+export function ArticleRichEditor(
+    { articleId, content, setContent, onSelectionChange, assistantSelection, language, notes }: {
+        articleId: string; content: string; setContent: (value: string) => void;
+        onSelectionChange?: (value: AssistantSelectionSnapshot | undefined) => void;
+        assistantSelection?: string; language?: string; notes?: EditorNotesBinding;
+    }
+) {
+    const config = useMemo(
+        () => ({
+            namespace: `skladno-article-${articleId}`,
+            nodes: articleEditorNodes,
+            theme: articleEditorTheme,
+            onError: (error: Error) => {
+                throw error;
+            }
+        }),
+        [articleId]
     );
 
     return <LexicalComposer key={articleId} initialConfig={config}>

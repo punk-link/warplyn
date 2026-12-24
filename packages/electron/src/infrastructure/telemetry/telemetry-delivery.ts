@@ -149,14 +149,16 @@ function retryAfter(response: Response): number {
 }
 
 
-export function createTelemetryDelivery({ packaged, appVersion, delivery, osVersion = release(), environment = {}, queuePath }: {
-    packaged: boolean;
-    appVersion: string;
-    delivery?: { endpoint?: string; projectKey?: string };
-    osVersion?: string;
-    environment?: TelemetryDeliveryEnvironment;
-    queuePath?: string;
-}): TelemetryDelivery {
+export function createTelemetryDelivery(
+    { packaged, appVersion, delivery, osVersion = release(), environment = {}, queuePath }: {
+        packaged: boolean;
+        appVersion: string;
+        delivery?: { endpoint?: string; projectKey?: string };
+        osVersion?: string;
+        environment?: TelemetryDeliveryEnvironment;
+        queuePath?: string;
+    }
+): TelemetryDelivery {
     const { fetch: fetchImplementation = fetch, scheduleTimeout = (callback, delay) => setTimeout(callback, delay),
         clearScheduledTimeout = clearTimeout, now = Date.now, requestTimeout = requestTimeoutMs } = environment;
     const deliveryConfiguration = packaged ? parseTelemetryDeliveryConfiguration(delivery ?? {}) : undefined;
@@ -216,27 +218,31 @@ export function createTelemetryDelivery({ packaged, appVersion, delivery, osVers
 
         loading = true;
         const currentGeneration = state.generation;
-        void store.load(id, now(), expiryMs).then((entries) => {
-            if (currentGeneration !== state.generation || installationId !== id)
-                return;
+        void store.load(id, now(), expiryMs).then(
+            (entries) => {
+                if (currentGeneration !== state.generation || installationId !== id)
+                    return;
 
-            const restored = entries.flatMap(({ event, queuedAt, appVersion: originalVersion, uuid }) => {
-                const outbound = createOutboundTelemetryEvent(event, id, originalVersion ?? appVersion, osVersion);
-                if (!outbound)
-                    return [];
+                const restored = entries.flatMap(
+                    ({ event, queuedAt, appVersion: originalVersion, uuid }) => {
+                        const outbound = createOutboundTelemetryEvent(event, id, originalVersion ?? appVersion, osVersion);
+                        if (!outbound)
+                            return [];
 
-                outbound.properties.timestamp = new Date(queuedAt).toISOString();
-                if (uuid)
-                    outbound.uuid = uuid;
+                        outbound.properties.timestamp = new Date(queuedAt).toISOString();
+                        if (uuid)
+                            outbound.uuid = uuid;
 
-                return [{ event, outbound, queuedAt, retries: 0 }];
-            });
+                        return [{ event, outbound, queuedAt, retries: 0 }];
+                    }
+                );
 
-            state = { ...state, queue: [...restored.slice(0, queueLimit - state.queue.length), ...state.queue] };
-            loading = false;
-            persist();
-            schedule(currentGeneration);
-        });
+                state = { ...state, queue: [...restored.slice(0, queueLimit - state.queue.length), ...state.queue] };
+                loading = false;
+                persist();
+                schedule(currentGeneration);
+            }
+        );
     }
 
 
@@ -289,13 +295,16 @@ export function createTelemetryDelivery({ packaged, appVersion, delivery, osVers
         const timeout = setTimeout(() => controller.abort(), requestTimeout);
         const { retry, delay } = await (async () => {
             try {
-                const response = await fetchImplementation(deliveryConfiguration.endpoint, {
-                    method: "POST",
-                    headers: { "content-type": "application/json" },
-                    body: JSON.stringify({ api_key: deliveryConfiguration.projectKey, batch: batch.map((entry) => entry.outbound) }),
-                    signal: controller.signal,
-                    redirect: "manual",
-                });
+                const response = await fetchImplementation(
+                    deliveryConfiguration.endpoint,
+                    {
+                        method: "POST",
+                        headers: { "content-type": "application/json" },
+                        body: JSON.stringify({ api_key: deliveryConfiguration.projectKey, batch: batch.map((entry) => entry.outbound) }),
+                        signal: controller.signal,
+                        redirect: "manual",
+                    }
+                );
                 return {
                     retry: response.status === 429 || response.status >= 500,
                     delay: response.status === 429 ? retryAfter(response) : retryDelayMs,

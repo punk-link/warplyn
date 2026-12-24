@@ -10,9 +10,11 @@ interface EditorialArticleStore {
 
 interface EditorialSessionStore {
     getEditorialSession(articleId: string): import("@skladno/shared").EditorialSession | undefined;
-    saveEditorialSession(articleId: string,
+    saveEditorialSession(
+        articleId: string,
         session: Pick<import("@skladno/shared").EditorialSession,
-         "continuationToken" | "connectionId" | "provider" | "model">): void;
+         "continuationToken" | "connectionId" | "provider" | "model">
+    ): void;
 
     removeEditorialSession(articleId: string): void;
 }

@@ -19,13 +19,15 @@ export function CopyStatusControl({ copyMarkdown, copyPlainText, open, onToggle,
 
 
     function copy(copyText: () => Promise<boolean>) {
-        void copyText().then((copied) => {
-            setCopyStatus(copied ? "copied" : "failed");
-            onClose();
-            trigger.current?.focus();
-            clearTimeout(copyTimer.current);
-            copyTimer.current = setTimeout(() => setCopyStatus("idle"), 1200);
-        });
+        void copyText().then(
+            (copied) => {
+                setCopyStatus(copied ? "copied" : "failed");
+                onClose();
+                trigger.current?.focus();
+                clearTimeout(copyTimer.current);
+                copyTimer.current = setTimeout(() => setCopyStatus("idle"), 1200);
+            }
+        );
     }
 
 
@@ -65,10 +67,13 @@ export function CopyStatusControl({ copyMarkdown, copyPlainText, open, onToggle,
                 className="absolute bottom-6 right-0 z-10 w-40 rounded-control border border-border bg-surface-raised p-1 shadow-raised"
                 role="menu"
                 aria-label={menuLabel}
-                onKeyDown={(event) => handleStatusMenuKeyDown(event, () => {
-                    onClose();
-                    trigger.current?.focus();
-                })}>
+                onKeyDown={(event) => handleStatusMenuKeyDown(
+                    event,
+                    () => {
+                        onClose();
+                        trigger.current?.focus();
+                    }
+                )}>
                 <button
                     className="flex min-h-9 w-full items-center rounded-control px-2 text-left text-xs text-ink hover:bg-brand-soft focus:outline-none"
                     type="button"

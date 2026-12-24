@@ -7,8 +7,11 @@ import type { EditorialCapabilityStreamContext } from "./editorial-capability-st
 
 
 export function createAssistantStreamContext(
-    request: PreparedAssistantRequest, excerpt: string, authorContext: string,
-    definition: EditorialCapabilityDefinition, input: Readonly<Record<string, string>>,
+    request: PreparedAssistantRequest,
+    excerpt: string,
+    authorContext: string,
+    definition: EditorialCapabilityDefinition,
+    input: Readonly<Record<string, string>>,
 ): EditorialCapabilityStreamContext {
     return {
         capability: definition.id as EditorialCapabilityStreamContext["capability"],

@@ -36,25 +36,30 @@ export class EditorialStylePrompts {
         if (!profile)
             return failure(APPLICATION_ERROR.STYLE_CORPUS_REQUIRED);
 
-        return success([
-            { role: "system", content: this.input.skill?.instructions ?? "" },
-            {
-                role: "user",
-                content: this.instructions.render("editorial.style-review-user", {
-                    articleTitleContext: this.articleTitleContext,
-                    article: this.input.article,
-                    confidence: profile.confidence,
-                    corpusItemCount: String(profile.corpusItemCount),
-                    characterCount: String(profile.characterCount),
-                    typographyLanguage: profile.rules.typographyCapture?.language ?? "Unspecified",
-                    traits: formatStyleTraits(profile),
-                    globalRules: formatNumberedRules(profile.rules.manual, "global-rule"),
-                    contextualRules: formatContextualTypographyRules(profile),
-                    articleRules: formatNumberedRules(this.input.articleStyleRules ?? "", "article-rule"),
-                    authorGuidance: this.authorGuidance,
-                }).text,
-            },
-        ]);
+        return success(
+            [
+                { role: "system", content: this.input.skill?.instructions ?? "" },
+                {
+                    role: "user",
+                    content: this.instructions.render(
+                        "editorial.style-review-user",
+                        {
+                            articleTitleContext: this.articleTitleContext,
+                            article: this.input.article,
+                            confidence: profile.confidence,
+                            corpusItemCount: String(profile.corpusItemCount),
+                            characterCount: String(profile.characterCount),
+                            typographyLanguage: profile.rules.typographyCapture?.language ?? "Unspecified",
+                            traits: formatStyleTraits(profile),
+                            globalRules: formatNumberedRules(profile.rules.manual, "global-rule"),
+                            contextualRules: formatContextualTypographyRules(profile),
+                            articleRules: formatNumberedRules(this.input.articleStyleRules ?? "", "article-rule"),
+                            authorGuidance: this.authorGuidance,
+                        }
+                    ).text,
+                },
+            ]
+        );
     }
 
 
@@ -63,21 +68,26 @@ export class EditorialStylePrompts {
         if (!targetLanguage)
             return failure(APPLICATION_ERROR.TARGET_LANGUAGE_REQUIRED);
 
-        return success([
-            {
-                role: "system",
-                content: this.createTranslationInstructions(),
-            },
-            {
-                role: "user",
-                content: this.instructions.render("editorial.translation-user", {
-                    targetLanguage,
-                    articleTitle: this.input.articleTitle ?? "",
-                    article: this.input.article,
-                    authorGuidance: this.authorGuidance,
-                }).text,
-            },
-        ]);
+        return success(
+            [
+                {
+                    role: "system",
+                    content: this.createTranslationInstructions(),
+                },
+                {
+                    role: "user",
+                    content: this.instructions.render(
+                        "editorial.translation-user",
+                        {
+                            targetLanguage,
+                            articleTitle: this.input.articleTitle ?? "",
+                            article: this.input.article,
+                            authorGuidance: this.authorGuidance,
+                        }
+                    ).text,
+                },
+            ]
+        );
     }
 
 
@@ -101,21 +111,35 @@ export class EditorialStylePrompts {
 
         if (profile)
             sections.push(
-                this.instructions.render("editorial.translation-global-rules", {
-                    globalRules: formatNumberedRules(profile.rules.manual, "global-rule"),
-                }).text,
-                this.instructions.render("editorial.translation-learned-traits", {
-                    confidence: profile.confidence,
-                    traits: formatStyleTraits(profile),
-                }).text,
-                this.instructions.render("editorial.translation-phrases-to-avoid", {
-                    phrases: profile.phrasesToAvoid.join("\n"),
-                }).text,
+                this.instructions.render(
+                    "editorial.translation-global-rules",
+                    {
+                        globalRules: formatNumberedRules(profile.rules.manual, "global-rule"),
+                    }
+                ).text,
+                this.instructions.render(
+                    "editorial.translation-learned-traits",
+                    {
+                        confidence: profile.confidence,
+                        traits: formatStyleTraits(profile),
+                    }
+                ).text,
+                this.instructions.render(
+                    "editorial.translation-phrases-to-avoid",
+                    {
+                        phrases: profile.phrasesToAvoid.join("\n"),
+                    }
+                ).text,
             );
 
-        sections.push(this.instructions.render("editorial.translation-article-rules", {
-            articleRules: formatNumberedRules(this.input.articleStyleRules ?? "", "article-rule"),
-        }).text);
+        sections.push(
+            this.instructions.render(
+                "editorial.translation-article-rules",
+                {
+                    articleRules: formatNumberedRules(this.input.articleStyleRules ?? "", "article-rule"),
+                }
+            ).text
+        );
 
         return sections;
     }

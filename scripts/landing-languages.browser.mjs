@@ -24,18 +24,21 @@ async function showLanguagePicker(page) {
 const browser = await chromium.launch();
 try {
     const page = await browser.newPage();
-    await page.route("**/*", async (route) => {
-        const url = new URL(route.request().url());
-        if (url.hostname !== "landing.test")
-            return route.abort();
+    await page.route(
+        "**/*",
+        async (route) => {
+            const url = new URL(route.request().url());
+            if (url.hostname !== "landing.test")
+                return route.abort();
 
-        const path = url.pathname.endsWith("/") ? `${url.pathname}index.html` : url.pathname;
-        try {
-            await route.fulfill({ path: fileURLToPath(new URL(`../site/dist${path}`, import.meta.url)) });
-        } catch {
-            await route.fulfill({ status: 404, body: "Not found" });
+            const path = url.pathname.endsWith("/") ? `${url.pathname}index.html` : url.pathname;
+            try {
+                await route.fulfill({ path: fileURLToPath(new URL(`../site/dist${path}`, import.meta.url)) });
+            } catch {
+                await route.fulfill({ status: 404, body: "Not found" });
+            }
         }
-    });
+    );
     for (const width of [1440, 768, 390]) {
         await page.setViewportSize({ width, height: 1000 });
         for (const language of landingLanguages) {

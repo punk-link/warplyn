@@ -36,9 +36,11 @@ const multilineJsxOpeningTag = {
 
             return Object.entries(node)
                 .filter(([key]) => key !== "parent")
-                .some(([, value]) => Array.isArray(value)
-                    ? value.some(containsMultilineJsx)
-                    : containsMultilineJsx(value));
+                .some(
+                    ([, value]) => Array.isArray(value)
+                        ? value.some(containsMultilineJsx)
+                        : containsMultilineJsx(value)
+                );
         }
 
 
@@ -59,19 +61,21 @@ const multilineJsxOpeningTag = {
                 const arrowPrefix = sourceCode.text.slice(arrowLineStart, arrowToken.range[0]);
                 const arrowIndentation = leadingWhitespacePattern.exec(arrowPrefix)?.[0] ?? "";
                 const openingIndentation = `${arrowIndentation}    `;
-                context.report({
-                    node,
-                    messageId: "ownLine",
-                    fix(fixer) {
-                        return [
-                            fixer.replaceTextRange(
-                                [arrowToken.range[1], node.body.range[0]],
-                                ` (\n${openingIndentation}`,
-                            ),
-                            fixer.insertTextAfter(node.body, `${lineBreak}${arrowIndentation})`),
-                        ];
-                    },
-                });
+                context.report(
+                    {
+                        node,
+                        messageId: "ownLine",
+                        fix(fixer) {
+                            return [
+                                fixer.replaceTextRange(
+                                    [arrowToken.range[1], node.body.range[0]],
+                                    ` (\n${openingIndentation}`,
+                                ),
+                                fixer.insertTextAfter(node.body, `${lineBreak}${arrowIndentation})`),
+                            ];
+                        },
+                    }
+                );
             },
 
             JSXOpeningElement(node) {
@@ -110,19 +114,21 @@ const multilineJsxOpeningTag = {
                     const operatorPrefix = sourceCode.text.slice(operatorLineStart, previousToken.range[0]);
                     const operatorIndentation = leadingWhitespacePattern.exec(operatorPrefix)?.[0] ?? "";
                     const openingIndentation = `${operatorIndentation}    `;
-                    context.report({
-                        node,
-                        messageId: "ownLine",
-                        fix(fixer) {
-                            return [
-                                fixer.replaceTextRange(
-                                    [previousToken.range[1], node.range[0]],
-                                    ` (\n${openingIndentation}`,
-                                ),
-                                fixer.insertTextAfter(closingElement, `${lineBreak}${operatorIndentation})`),
-                            ];
-                        },
-                    });
+                    context.report(
+                        {
+                            node,
+                            messageId: "ownLine",
+                            fix(fixer) {
+                                return [
+                                    fixer.replaceTextRange(
+                                        [previousToken.range[1], node.range[0]],
+                                        ` (\n${openingIndentation}`,
+                                    ),
+                                    fixer.insertTextAfter(closingElement, `${lineBreak}${operatorIndentation})`),
+                                ];
+                            },
+                        }
+                    );
 
                     return;
                 }
@@ -138,19 +144,21 @@ const multilineJsxOpeningTag = {
                 const operatorPrefix = sourceCode.text.slice(operatorLineStart, previousToken.range[0]);
                 const operatorIndentation = leadingWhitespacePattern.exec(operatorPrefix)?.[0] ?? "";
                 const openingIndentation = `${operatorIndentation}    `;
-                context.report({
-                    node,
-                    messageId: "ownLine",
-                    fix(fixer) {
-                        return [
-                            fixer.replaceTextRange(
-                                [previousToken.range[1], node.range[0]],
-                                ` (\n${openingIndentation}`,
-                            ),
-                            fixer.insertTextAfter(closingElement, `${lineBreak}${operatorIndentation})`),
-                        ];
-                    },
-                });
+                context.report(
+                    {
+                        node,
+                        messageId: "ownLine",
+                        fix(fixer) {
+                            return [
+                                fixer.replaceTextRange(
+                                    [previousToken.range[1], node.range[0]],
+                                    ` (\n${openingIndentation}`,
+                                ),
+                                fixer.insertTextAfter(closingElement, `${lineBreak}${operatorIndentation})`),
+                            ];
+                        },
+                    }
+                );
             },
         };
     },

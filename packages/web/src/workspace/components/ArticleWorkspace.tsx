@@ -168,17 +168,30 @@ export function ArticleWorkspace({ state, actions }: { state: ArticleWorkspaceVi
             )} />
         <WorkspaceViewRouter
             content={{
-                view: layout.view, article, workspace, editorial, revisions, generalSettings, checkingClaimCount,
-                requestActive: state.requestActive, translationGeneration: state.translationGeneration,
-                publishProfile: publishing.profile, publishProfileLabel,
+                view: layout.view,
+                article,
+                workspace,
+                editorial,
+                revisions,
+                generalSettings,
+                checkingClaimCount,
+                requestActive: state.requestActive,
+                translationGeneration: state.translationGeneration,
+                publishProfile: publishing.profile,
+                publishProfileLabel,
             }}
             actions={{ runFactCheck, runTranslation, rejectTranslation, onSelectionChange, assistantSelection, articleFiles }}
             navigation={{
-                proposalWarningsDismissed: layout.proposalWarningsDismissed, dismissProposalWarnings: () => layout.setProposalWarningsDismissed(true), openWrite: () => layout.setView("write"), openAssistant: () => {
+                proposalWarningsDismissed: layout.proposalWarningsDismissed,
+                dismissProposalWarnings: () => layout.setProposalWarningsDismissed(true),
+                openWrite: () => layout.setView("write"),
+                openAssistant: () => {
                     layout.setAssistantCollapsed(false);
                     layout.setView("write");
                     actions.updateSuggestion?.();
-                }, selectedTranslationLanguages: layout.selectedTranslationLanguages, setSelectedTranslationLanguage: layout.setSelectedTranslationLanguage
+                },
+                selectedTranslationLanguages: layout.selectedTranslationLanguages,
+                setSelectedTranslationLanguage: layout.setSelectedTranslationLanguage
             }} />
         <ArticleStatusBar
             revisionNumber={revisionNumber}

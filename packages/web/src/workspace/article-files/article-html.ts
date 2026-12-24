@@ -94,9 +94,15 @@ export function createSafeArticleHtml(html: string): Document {
 
 
 function createConversionEditor() {
-    return createEditor({ namespace: "article-file-conversion", nodes: articleEditorNodes, onError: (error) => {
-        throw error;
-    } });
+    return createEditor(
+        {
+            namespace: "article-file-conversion",
+            nodes: articleEditorNodes,
+            onError: (error) => {
+                throw error;
+            }
+        }
+    );
 }
 
 
@@ -111,9 +117,12 @@ export function articleMarkdownToHtml(content: string): string {
 export function articleHtmlToMarkdown(html: string): string {
     const safe = createSafeArticleHtml(html);
     const editor = createConversionEditor();
-    editor.update(() => {
-        $getRoot().append(...$generateNodesFromDOM(editor, safe));
-    }, { discrete: true });
+    editor.update(
+        () => {
+            $getRoot().append(...$generateNodesFromDOM(editor, safe));
+        },
+        { discrete: true }
+    );
 
     const content = editor.getEditorState().read(() => exportArticleMarkdown());
     encodeArticleMarkdown(content);

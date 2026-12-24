@@ -63,23 +63,29 @@ export function supportsReleaseDiscovery(platform = process.platform): boolean {
 
 
 export function registerDesktopUpdatesAdapter({ ipcMain, coordinator }: { ipcMain: IpcMain; coordinator: ReturnType<typeof createDesktopUpdateCoordinator> }): void {
-    ipcMain.handle(desktopUpdatesChannel, async (_event, request: unknown) => {
-        const method = request && typeof request === "object" ? (request as Record<string, unknown>).method : undefined;
-        try {
-            return await handleDesktopUpdateRequest(method, request, coordinator);
-        } catch {
-            return { ok: false, error: "editorial_request_failed" };
+    ipcMain.handle(
+        desktopUpdatesChannel,
+        async (_event, request: unknown) => {
+            const method = request && typeof request === "object" ? (request as Record<string, unknown>).method : undefined;
+            try {
+                return await handleDesktopUpdateRequest(method, request, coordinator);
+            } catch {
+                return { ok: false, error: "editorial_request_failed" };
+            }
         }
-    });
+    );
 }
 
 
 export function createDesktopUpdateClient(ipcRenderer: Pick<IpcRenderer, "invoke" | "on" | "removeListener">): DesktopUpdateClient {
     async function invoke<T>(method: string, enabled?: boolean): Promise<T> {
-        const result = await ipcRenderer.invoke(desktopUpdatesChannel, {
-            method,
-            ...(enabled === undefined ? {} : { enabled })
-        }) as { ok: boolean; value?: T; error?: ApplicationErrorCode };
+        const result = await ipcRenderer.invoke(
+            desktopUpdatesChannel,
+            {
+                method,
+                ...(enabled === undefined ? {} : { enabled })
+            }
+        ) as { ok: boolean; value?: T; error?: ApplicationErrorCode };
 
         if (!result.ok)
             throw new ApplicationClientError(result.error ?? "editorial_request_failed", undefined, 500);

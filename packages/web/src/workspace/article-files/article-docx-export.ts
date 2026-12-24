@@ -42,8 +42,12 @@ export async function exportArticleDocx(html: string, title: string): Promise<Ui
     const paragraphs: Paragraph[] = [];
     const numbering: { reference: string; levels: ILevelsOptions[] }[] = [];
     const headings: Record<string, typeof HeadingLevel[keyof typeof HeadingLevel]> = {
-        h1: HeadingLevel.HEADING_1, h2: HeadingLevel.HEADING_2, h3: HeadingLevel.HEADING_3,
-        h4: HeadingLevel.HEADING_4, h5: HeadingLevel.HEADING_5, h6: HeadingLevel.HEADING_6,
+        h1: HeadingLevel.HEADING_1,
+        h2: HeadingLevel.HEADING_2,
+        h3: HeadingLevel.HEADING_3,
+        h4: HeadingLevel.HEADING_4,
+        h5: HeadingLevel.HEADING_5,
+        h6: HeadingLevel.HEADING_6,
     };
 
 
@@ -54,16 +58,28 @@ export async function exportArticleDocx(html: string, title: string): Promise<Ui
             const ordered = tag === "ol";
             const start = Number(element.getAttribute("start") ?? "1");
 
-            numbering.push({ reference: listReference, levels: Array.from({ length: 9 }, (_, depth) => ({
-                level: depth, format: ordered ? LevelFormat.DECIMAL : LevelFormat.BULLET,
-                text: ordered ? `%${depth + 1}.` : "•", start,
-                style: { paragraph: { indent: { left: 720 * (depth + 1), hanging: 360 } } },
-            })) });
+            numbering.push(
+                {
+                    reference: listReference,
+                    levels: Array.from(
+                        { length: 9 },
+                        (_, depth) => ({
+                            level: depth,
+                            format: ordered ? LevelFormat.DECIMAL : LevelFormat.BULLET,
+                            text: ordered ? `%${depth + 1}.` : "•",
+                            start,
+                            style: { paragraph: { indent: { left: 720 * (depth + 1), hanging: 360 } } },
+                        })
+                    )
+                }
+            );
 
-            [...element.children].forEach((child) => {
-                if (child instanceof HTMLElement)
-                    render(child, level, listReference);
-            });
+            [...element.children].forEach(
+                (child) => {
+                    if (child instanceof HTMLElement)
+                        render(child, level, listReference);
+                }
+            );
 
             return;
         }
@@ -79,29 +95,37 @@ export async function exportArticleDocx(html: string, title: string): Promise<Ui
             style = "Quote";
 
         paragraphs.push(new Paragraph({ children: runs, heading: headings[tag], style, numbering: paragraphNumbering }));
-        [...element.children].forEach((child) => {
-            if (child instanceof HTMLElement && ["UL", "OL"].includes(child.tagName))
-                render(child, level + 1);
-        });
+        [...element.children].forEach(
+            (child) => {
+                if (child instanceof HTMLElement && ["UL", "OL"].includes(child.tagName))
+                    render(child, level + 1);
+            }
+        );
     }
 
 
-    [...safe.body.children].forEach((element) => {
-        if (element instanceof HTMLElement)
-            render(element);
-    });
+    [...safe.body.children].forEach(
+        (element) => {
+            if (element instanceof HTMLElement)
+                render(element);
+        }
+    );
 
-    const article = new Document({
-        title, creator: "Warplyn", numbering: { config: numbering },
-        styles: {
-            paragraphStyles: [
-                { id: "Quote", name: "Quote", basedOn: "Normal", paragraph: { indent: { left: 720 } } },
-                { id: "Code", name: "Code", basedOn: "Normal", run: { font: "Courier New" } },
-            ],
-            characterStyles: [{ id: "InlineCode", name: "InlineCode", run: { font: "Courier New" } }],
-        },
-        sections: [{ children: paragraphs }],
-    });
+    const article = new Document(
+        {
+            title,
+            creator: "Warplyn",
+            numbering: { config: numbering },
+            styles: {
+                paragraphStyles: [
+                    { id: "Quote", name: "Quote", basedOn: "Normal", paragraph: { indent: { left: 720 } } },
+                    { id: "Code", name: "Code", basedOn: "Normal", run: { font: "Courier New" } },
+                ],
+                characterStyles: [{ id: "InlineCode", name: "InlineCode", run: { font: "Courier New" } }],
+            },
+            sections: [{ children: paragraphs }],
+        }
+    );
 
     return new Uint8Array(await Packer.toArrayBuffer(article));
 }

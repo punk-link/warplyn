@@ -10,50 +10,68 @@ import type { AssistantAgentRequest } from "../../assistant/agent/assistant-agen
 import { EDITORIAL_ENGINE_EVENT } from "../../editorial/engine/editorial-engine-events.js";
 
 
-test("each translation request binds its explicit language even when the model chooses another", async () => {
-    const languages: (string | undefined)[] = [];
-    const engine = {
-        async *stream() {
-            return;
-        },
-        async *streamConversation() {
-            return;
-        },
-        async *streamAssistant(request: AssistantAgentRequest, signal: AbortSignal) {
-            assert.ok(request.instructions.some((instruction) => instruction === "Target translation language: German"));
-            const tool = request.tools.find((candidate) => candidate.capability === "translate");
-            assert.ok(tool);
-            await tool.execute({ targetLanguage: "Spanish" }, signal);
-            yield { type: EDITORIAL_ENGINE_EVENT.COMPLETED, responseId: "assistant", text: "Done" } as const;
-        },
-    };
-    const request: PreparedAssistantRequest = {
-        kind: "new", requestId: "request", articleId: "article", authorMessage: "", targetLanguage: "German",
-        scope: { kind: "article", baseRevisionId: "revision" }, article: { content: "Source", title: "Title" },
-        resolvedSkillId: BUILT_IN_SKILL.TRANSLATION,
-        execution: { agent: engine, usesCapabilityLoop: true, capabilityActivities: [], pendingActions: [], authorizedActions: [] },
-    };
-    const loop = new AssistantCapabilityLoop({
-        assistant: { setExecution: () => undefined, resolveRequest: () => undefined }, engines: {},
-        capabilities: {
-            generateAlternatives: async () => {
-                throw new Error("Unexpected alternatives generation");
+test(
+    "each translation request binds its explicit language even when the model chooses another",
+    async () => {
+        const languages: (string | undefined)[] = [];
+        const engine = {
+            async *stream() {
+                return;
             },
-            getDefinitions: () => editorialCapabilityDefinitions.filter((definition) => definition.id === "translate"),
-            discover: () => [], read: () => undefined, executeAction: () => ({ items: [], rules: "", status: "empty" }),
-            stream: async function* (context) {
-                languages.push(context.article.targetLanguage);
-                yield { type: EDITORIAL_ENGINE_EVENT.COMPLETED,
-                    responseId: "translation",
-                    text: "Übersetzung",
-                    translation: { targetLanguage: "German",
-                        protectedSpans: [] } } as const;
+            async *streamConversation() {
+                return;
             },
-        },
-        skills: new AssistantSkillCatalog([builtInSkillSource]), conversationHistory: () => [],
-    });
-    for await (const event of loop.stream(request, new AbortController().signal))
-        assert.ok(event);
+            async *streamAssistant(request: AssistantAgentRequest, signal: AbortSignal) {
+                assert.ok(request.instructions.some((instruction) => instruction === "Target translation language: German"));
+                const tool = request.tools.find((candidate) => candidate.capability === "translate");
+                assert.ok(tool);
+                await tool.execute({ targetLanguage: "Spanish" }, signal);
+                yield { type: EDITORIAL_ENGINE_EVENT.COMPLETED, responseId: "assistant", text: "Done" } as const;
+            },
+        };
+        const request: PreparedAssistantRequest = {
+            kind: "new",
+            requestId: "request",
+            articleId: "article",
+            authorMessage: "",
+            targetLanguage: "German",
+            scope: { kind: "article", baseRevisionId: "revision" },
+            article: { content: "Source", title: "Title" },
+            resolvedSkillId: BUILT_IN_SKILL.TRANSLATION,
+            execution: { agent: engine, usesCapabilityLoop: true, capabilityActivities: [], pendingActions: [], authorizedActions: [] },
+        };
+        const loop = new AssistantCapabilityLoop(
+            {
+                assistant: { setExecution: () => undefined, resolveRequest: () => undefined },
+                engines: {},
+                capabilities: {
+                    generateAlternatives: async () => {
+                        throw new Error("Unexpected alternatives generation");
+                    },
+                    getDefinitions: () => editorialCapabilityDefinitions.filter((definition) => definition.id === "translate"),
+                    discover: () => [],
+                    read: () => undefined,
+                    executeAction: () => ({ items: [], rules: "", status: "empty" }),
+                    stream: async function* (context) {
+                        languages.push(context.article.targetLanguage);
+                        yield {
+                            type: EDITORIAL_ENGINE_EVENT.COMPLETED,
+                            responseId: "translation",
+                            text: "Übersetzung",
+                            translation: {
+                                targetLanguage: "German",
+                                protectedSpans: []
+                            }
+                        } as const;
+                    },
+                },
+                skills: new AssistantSkillCatalog([builtInSkillSource]),
+                conversationHistory: () => [],
+            }
+        );
+        for await (const event of loop.stream(request, new AbortController().signal))
+            assert.ok(event);
 
-    assert.deepEqual(languages, ["German"]);
-});
+        assert.deepEqual(languages, ["German"]);
+    }
+);

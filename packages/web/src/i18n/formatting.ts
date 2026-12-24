@@ -40,16 +40,21 @@ export function resolveTimeZone(timeZone: TimeZonePreference = "system"): string
 
 function getDateParts(value: string | Date, timeZone: TimeZonePreference): Record<"year" | "month" | "day", string> {
     const resolvedTimeZone = resolveTimeZone(timeZone);
-    const parts = new Intl.DateTimeFormat("en", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        ...(resolvedTimeZone ? { timeZone: resolvedTimeZone } : {}),
-    }).formatToParts(new Date(value));
+    const parts = new Intl.DateTimeFormat(
+        "en",
+        {
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            ...(resolvedTimeZone ? { timeZone: resolvedTimeZone } : {}),
+        }
+    ).formatToParts(new Date(value));
 
-    return Object.fromEntries(parts
-        .filter((part): part is Intl.DateTimeFormatPart & { type: "year" | "month" | "day" } => part.type === "year" || part.type === "month" || part.type === "day")
-        .map((part) => [part.type, part.value])) as Record<"year" | "month" | "day", string>;
+    return Object.fromEntries(
+        parts
+            .filter((part): part is Intl.DateTimeFormatPart & { type: "year" | "month" | "day" } => part.type === "year" || part.type === "month" || part.type === "day")
+            .map((part) => [part.type, part.value])
+    ) as Record<"year" | "month" | "day", string>;
 }
 
 
@@ -62,12 +67,15 @@ function formatSystemDate(value: string | Date, timeZone: TimeZonePreference): s
     const pattern = configuredSystemDateTimeFormat?.datePattern;
     const resolvedTimeZone = resolveTimeZone(timeZone);
     if (!pattern)
-        return new Intl.DateTimeFormat(getSystemLocale(), {
-            year: "numeric",
-            month: "numeric",
-            day: "numeric",
-            ...(resolvedTimeZone ? { timeZone: resolvedTimeZone } : {}),
-        }).format(new Date(value));
+        return new Intl.DateTimeFormat(
+            getSystemLocale(),
+            {
+                year: "numeric",
+                month: "numeric",
+                day: "numeric",
+                ...(resolvedTimeZone ? { timeZone: resolvedTimeZone } : {}),
+            }
+        ).format(new Date(value));
 
     const { year, month, day } = getNumericDateParts(value, timeZone);
     const fourDigitYearPattern = /yyyy/g;
@@ -106,13 +114,16 @@ export function formatDate(value: string | Date, dateFormat: DateFormatPreferenc
 
 
 function getCustomTimeParts(value: string | Date, resolvedTimeZone: string | undefined): Record<string, string> {
-    const parts = new Intl.DateTimeFormat("en", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hourCycle: "h23",
-        ...(resolvedTimeZone ? { timeZone: resolvedTimeZone } : {}),
-    }).formatToParts(new Date(value));
+    const parts = new Intl.DateTimeFormat(
+        "en",
+        {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hourCycle: "h23",
+            ...(resolvedTimeZone ? { timeZone: resolvedTimeZone } : {}),
+        }
+    ).formatToParts(new Date(value));
     return Object.fromEntries(parts.map((part) => [part.type, part.value]));
 }
 
@@ -151,10 +162,13 @@ function formatSystemTime(value: string | Date, timeZone: TimeZonePreference): s
     const pattern = configuredSystemDateTimeFormat?.timePattern;
     const resolvedTimeZone = resolveTimeZone(timeZone);
     if (!pattern)
-        return new Intl.DateTimeFormat(getSystemLocale(), {
-            ...getTimeFormatOptions("system"),
-            ...(resolvedTimeZone ? { timeZone: resolvedTimeZone } : {}),
-        }).format(new Date(value));
+        return new Intl.DateTimeFormat(
+            getSystemLocale(),
+            {
+                ...getTimeFormatOptions("system"),
+                ...(resolvedTimeZone ? { timeZone: resolvedTimeZone } : {}),
+            }
+        ).format(new Date(value));
 
     return applySystemTimePattern(pattern, getCustomTimeParts(value, resolvedTimeZone));
 }
@@ -165,18 +179,24 @@ export function formatTime(value: string | Date, locale: string, timeFormat: Tim
     if (timeFormat === "system")
         return formatSystemTime(value, timeZone);
 
-    return new Intl.DateTimeFormat(locale, {
-        ...getTimeFormatOptions(timeFormat),
-        ...(resolvedTimeZone ? { timeZone: resolvedTimeZone } : {}),
-    }).format(new Date(value));
+    return new Intl.DateTimeFormat(
+        locale,
+        {
+            ...getTimeFormatOptions(timeFormat),
+            ...(resolvedTimeZone ? { timeZone: resolvedTimeZone } : {}),
+        }
+    ).format(new Date(value));
 }
 
 
 function getTimeZoneOffset(timeZone: string, date: Date): string {
-    const name = new Intl.DateTimeFormat("en", {
-        timeZone,
-        timeZoneName: "longOffset",
-    }).formatToParts(date).find((part) => part.type === "timeZoneName")?.value;
+    const name = new Intl.DateTimeFormat(
+        "en",
+        {
+            timeZone,
+            timeZoneName: "longOffset",
+        }
+    ).formatToParts(date).find((part) => part.type === "timeZoneName")?.value;
     const gmtSignHoursPattern = /^GMT(?:(?<sign>[+-])(?<hours>\d{1,2})(?::(?<minutes>\d{2}))?)?$/;
     const match = gmtSignHoursPattern.exec(name ?? "");
 
@@ -212,10 +232,12 @@ export function getTimeZoneOptions(selectedTimeZone: TimeZonePreference = "syste
         .filter((value): value is string => Boolean(value) && isTimeZonePreference(value));
 
     return [...new Set([...required, ...supported])]
-        .map((value) => ({
-            value,
-            label: formatTimeZoneLabel(value, date),
-        }))
+        .map(
+            (value) => ({
+                value,
+                label: formatTimeZoneLabel(value, date),
+            })
+        )
         .sort((left, right) => left.label.localeCompare(right.label));
 }
 

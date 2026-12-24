@@ -30,9 +30,11 @@ class FailingStreamIpc implements ElectronIpcMain {
 
 
     stream(request: ElectronStreamRequest): Promise<ElectronStreamEvent> {
-        return new Promise((resolve) => {
-            this.streamListener!({ sender: { send: (_channel, value) => resolve(value) } }, request);
-        });
+        return new Promise(
+            (resolve) => {
+                this.streamListener!({ sender: { send: (_channel, value) => resolve(value) } }, request);
+            }
+        );
     }
 }
 
@@ -53,35 +55,40 @@ async function runFailingIpcStream(error: unknown): Promise<ElectronStreamEvent>
     } as unknown as ApplicationServices;
     registerElectronStreamAdapters(ipc, services, editorial, new Map());
 
-    return ipc.stream({
-        kind: "editorial",
-        streamId: "test-stream",
-        articleId: "test-article",
-        input: { requestId: "test-request", operation: EDITORIAL_OPERATION.FLOW_REVISION },
-    });
+    return ipc.stream(
+        {
+            kind: "editorial",
+            streamId: "test-stream",
+            articleId: "test-article",
+            input: { requestId: "test-request", operation: EDITORIAL_OPERATION.FLOW_REVISION },
+        }
+    );
 }
 
 
 // Product scenario: editorial-workflows.assistant-stream-failure-safe
-test("Electron IPC uses the shared HTTP editorial failure mapping", async () => {
-    const codes = [
-        MODEL_EXECUTION_ERROR.INVALID_OUTPUT,
-        MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM,
-        MODEL_EXECUTION_ERROR.NETWORK,
-        MODEL_EXECUTION_ERROR.PROVIDER,
-        MODEL_EXECUTION_ERROR.SESSION_EXPIRED,
-    ] as const;
+test(
+    "Electron IPC uses the shared HTTP editorial failure mapping",
+    async () => {
+        const codes = [
+            MODEL_EXECUTION_ERROR.INVALID_OUTPUT,
+            MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM,
+            MODEL_EXECUTION_ERROR.NETWORK,
+            MODEL_EXECUTION_ERROR.PROVIDER,
+            MODEL_EXECUTION_ERROR.SESSION_EXPIRED,
+        ] as const;
 
-    for (const code of codes) {
-        const failure = new ModelExecutionError(code, "private provider sentinel");
-        const result = await runFailingIpcStream(failure);
-        assert.equal(result.kind, "editorial");
-        assert.equal(result.event.type, "error");
-        if (result.kind === "editorial" && result.event.type === "error") {
-            const expected = mapEditorialFailure(failure);
-            assert.equal(result.event.code, expected.code);
-            assert.equal(result.event.errorCode, expected.errorCode);
-            assert.doesNotMatch(JSON.stringify(result), privateIpcErrorPattern);
+        for (const code of codes) {
+            const failure = new ModelExecutionError(code, "private provider sentinel");
+            const result = await runFailingIpcStream(failure);
+            assert.equal(result.kind, "editorial");
+            assert.equal(result.event.type, "error");
+            if (result.kind === "editorial" && result.event.type === "error") {
+                const expected = mapEditorialFailure(failure);
+                assert.equal(result.event.code, expected.code);
+                assert.equal(result.event.errorCode, expected.errorCode);
+                assert.doesNotMatch(JSON.stringify(result), privateIpcErrorPattern);
+            }
         }
     }
-});
+);

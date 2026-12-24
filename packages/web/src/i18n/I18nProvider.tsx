@@ -9,17 +9,25 @@ import { InterfaceLocaleContext } from "./interface-locale-context.js";
 export function I18nProvider({ client, children }: { client: ApplicationSettingsClient; children: ReactNode }) {
     const [locale, setLocale] = useState<InterfaceLocale>(defaultInterfaceLocale);
 
-    useEffect(() => {
-        void client.getApplicationSettings().then((settings) => {
-            if (catalogByLocale.has(settings.general.interfaceLocale))
-                setLocale(settings.general.interfaceLocale);
-        }).catch(() => undefined);
-    }, [client]);
+    useEffect(
+        () => {
+            void client.getApplicationSettings().then(
+                (settings) => {
+                    if (catalogByLocale.has(settings.general.interfaceLocale))
+                        setLocale(settings.general.interfaceLocale);
+                }
+            ).catch(() => undefined);
+        },
+        [client]
+    );
 
     const catalog = catalogByLocale.get(locale)?.messages ?? messages;
-    useEffect(() => {
-        document.documentElement.lang = locale;
-    }, [locale]);
+    useEffect(
+        () => {
+            document.documentElement.lang = locale;
+        },
+        [locale]
+    );
 
     return <InterfaceLocaleContext.Provider value={setLocale}>
         <IntlProvider

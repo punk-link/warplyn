@@ -26,39 +26,45 @@ export function setup(response: number, backupChecked = false, backupFails = fal
     let closed = false;
     let quit = false;
     const telemetry: TelemetryEvent[] = [];
-    registerDesktopSettingsAdapter({
-        ipcMain: { handle: (_channel: string, listener: (event: unknown, request: unknown) => Promise<unknown>) => {
-            handler = listener;
-        } } as never,
-        shell: { openPath: async () => "" },
-        dialog: { showMessageBox: async (options: { checkboxLabel?: string; checkboxChecked?: boolean }) => {
-            checkboxLabel = options.checkboxLabel;
-            checkboxInitiallyChecked = options.checkboxChecked;
-            return { response, checkboxChecked: backupChecked };
-        } } as never,
-        userDataPath,
-        dataDirectory: configuredDataDirectory ?? dataDirectory,
-        createSnapshot: async (path) => {
-            if (backupFails)
-                throw new Error("backup failed");
+    registerDesktopSettingsAdapter(
+        {
+            ipcMain: {
+                handle: (_channel: string, listener: (event: unknown, request: unknown) => Promise<unknown>) => {
+                    handler = listener;
+                }
+            } as never,
+            shell: { openPath: async () => "" },
+            dialog: {
+                showMessageBox: async (options: { checkboxLabel?: string; checkboxChecked?: boolean }) => {
+                    checkboxLabel = options.checkboxLabel;
+                    checkboxInitiallyChecked = options.checkboxChecked;
+                    return { response, checkboxChecked: backupChecked };
+                }
+            } as never,
+            userDataPath,
+            dataDirectory: configuredDataDirectory ?? dataDirectory,
+            createSnapshot: async (path) => {
+                if (backupFails)
+                    throw new Error("backup failed");
 
-            const snapshot = openDatabase(path);
-            snapshot.close();
-        },
-        telemetry: { beginCapture: () => (event) => telemetry.push(event) },
-        services: {} as never,
-        messages: getElectronMessagesFor("en"),
-        chooseDirectory: async () => chooseDirectory?.({ root, dataDirectory }),
-        chooseBackupSnapshot: async () => undefined,
-        requestCheckpoint: async () => true,
-        closeApplication: () => {
-            assert.equal(existsSync(dataDirectory), true);
-            closed = true;
-        },
-        restart: () => {
-            quit = true;
-        },
-    });
+                const snapshot = openDatabase(path);
+                snapshot.close();
+            },
+            telemetry: { beginCapture: () => (event) => telemetry.push(event) },
+            services: {} as never,
+            messages: getElectronMessagesFor("en"),
+            chooseDirectory: async () => chooseDirectory?.({ root, dataDirectory }),
+            chooseBackupSnapshot: async () => undefined,
+            requestCheckpoint: async () => true,
+            closeApplication: () => {
+                assert.equal(existsSync(dataDirectory), true);
+                closed = true;
+            },
+            restart: () => {
+                quit = true;
+            },
+        }
+    );
 
     return {
         root,

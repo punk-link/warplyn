@@ -125,10 +125,12 @@ function proposalChangeRanges(removed: string[], added: string[]): { base: { sta
         baseParagraphs.length === proposalParagraphs.length;
 
     if (sameParagraphStructure)
-        return baseParagraphs.map((base, index) => ({
-            base: { start: base.start, end: baseParagraphs[index + 1]?.start ?? removed.length },
-            proposal: { start: proposalParagraphs[index]!.start, end: proposalParagraphs[index + 1]?.start ?? added.length },
-        }));
+        return baseParagraphs.map(
+            (base, index) => ({
+                base: { start: base.start, end: baseParagraphs[index + 1]?.start ?? removed.length },
+                proposal: { start: proposalParagraphs[index]!.start, end: proposalParagraphs[index + 1]?.start ?? added.length },
+            })
+        );
 
     return [{ base: { start: 0, end: removed.length }, proposal: { start: 0, end: added.length } }];
 }
@@ -142,13 +144,15 @@ function appendProposalChanges(changes: ProposalChange[], changeBaseStart: numbe
         return changeBaseStart + edges.start;
 
     for (const range of proposalChangeRanges(trimmedRemoved, trimmedAdded)) {
-        changes.push({
-            id: `change-${changes.length + 1}`,
-            baseStart: changeBaseStart + edges.start + range.base.start,
-            baseEnd: changeBaseStart + edges.start + range.base.end,
-            baseLines: trimmedRemoved.slice(range.base.start, range.base.end),
-            proposalLines: trimmedAdded.slice(range.proposal.start, range.proposal.end),
-        });
+        changes.push(
+            {
+                id: `change-${changes.length + 1}`,
+                baseStart: changeBaseStart + edges.start + range.base.start,
+                baseEnd: changeBaseStart + edges.start + range.base.end,
+                baseLines: trimmedRemoved.slice(range.base.start, range.base.end),
+                proposalLines: trimmedAdded.slice(range.proposal.start, range.proposal.end),
+            }
+        );
     }
 
     return changeBaseStart + edges.start;

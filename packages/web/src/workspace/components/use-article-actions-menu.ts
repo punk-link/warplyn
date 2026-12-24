@@ -7,59 +7,67 @@ export function useArticleActionsMenu() {
     const [moreActionsOpen, setMoreActionsOpen] = useState(false);
     const [moreActionsPosition, setMoreActionsPosition] = useState<{ top: number; left: number }>();
 
-    useLayoutEffect(() => {
-        if (!moreActionsOpen || !moreActions.current || !moreActionsMenu.current)
-            return;
-
-        const updatePosition = () => {
-            const anchor = moreActions.current;
-            const menu = moreActionsMenu.current;
-            if (!anchor || !menu)
+    useLayoutEffect(
+        () => {
+            if (!moreActionsOpen || !moreActions.current || !moreActionsMenu.current)
                 return;
 
-            const rect = anchor.getBoundingClientRect();
-            setMoreActionsPosition({
-                top: Math.max(0, Math.min(rect.bottom + 4, window.innerHeight - menu.offsetHeight)),
-                left: Math.max(0, Math.min(rect.right - menu.offsetWidth, window.innerWidth - menu.offsetWidth)),
-            });
-        };
+            const updatePosition = () => {
+                const anchor = moreActions.current;
+                const menu = moreActionsMenu.current;
+                if (!anchor || !menu)
+                    return;
 
-        updatePosition();
-        moreActionsMenu.current.querySelector<HTMLButtonElement>("[role=menuitem]:not(:disabled)")?.focus();
-        window.addEventListener("resize", updatePosition);
-        window.addEventListener("scroll", updatePosition, true);
+                const rect = anchor.getBoundingClientRect();
+                setMoreActionsPosition(
+                    {
+                        top: Math.max(0, Math.min(rect.bottom + 4, window.innerHeight - menu.offsetHeight)),
+                        left: Math.max(0, Math.min(rect.right - menu.offsetWidth, window.innerWidth - menu.offsetWidth)),
+                    }
+                );
+            };
 
-        return () => {
-            window.removeEventListener("resize", updatePosition);
-            window.removeEventListener("scroll", updatePosition, true);
-        };
-    }, [moreActionsOpen]);
+            updatePosition();
+            moreActionsMenu.current.querySelector<HTMLButtonElement>("[role=menuitem]:not(:disabled)")?.focus();
+            window.addEventListener("resize", updatePosition);
+            window.addEventListener("scroll", updatePosition, true);
 
-    useEffect(() => {
-        if (!moreActionsOpen)
-            return;
+            return () => {
+                window.removeEventListener("resize", updatePosition);
+                window.removeEventListener("scroll", updatePosition, true);
+            };
+        },
+        [moreActionsOpen]
+    );
 
-        const dismiss = (event: PointerEvent) => {
-            if (event.target instanceof Node && !moreActions.current?.contains(event.target) && !moreActionsMenu.current?.contains(event.target))
+    useEffect(
+        () => {
+            if (!moreActionsOpen)
+                return;
+
+            const dismiss = (event: PointerEvent) => {
+                if (event.target instanceof Node && !moreActions.current?.contains(event.target) && !moreActionsMenu.current?.contains(event.target))
+                    setMoreActionsOpen(false);
+            };
+            const escape = (event: globalThis.KeyboardEvent) => {
+                if (event.key !== "Escape")
+                    return;
+
+                event.preventDefault();
                 setMoreActionsOpen(false);
-        };
-        const escape = (event: globalThis.KeyboardEvent) => {
-            if (event.key !== "Escape")
-                return;
+                moreActions.current?.focus();
+            };
 
-            event.preventDefault();
-            setMoreActionsOpen(false);
-            moreActions.current?.focus();
-        };
+            document.addEventListener("pointerdown", dismiss);
+            document.addEventListener("keydown", escape);
 
-        document.addEventListener("pointerdown", dismiss);
-        document.addEventListener("keydown", escape);
-
-        return () => {
-            document.removeEventListener("pointerdown", dismiss);
-            document.removeEventListener("keydown", escape);
-        };
-    }, [moreActionsOpen]);
+            return () => {
+                document.removeEventListener("pointerdown", dismiss);
+                document.removeEventListener("keydown", escape);
+            };
+        },
+        [moreActionsOpen]
+    );
 
 
     function closeMoreActions(restoreFocus = true) {

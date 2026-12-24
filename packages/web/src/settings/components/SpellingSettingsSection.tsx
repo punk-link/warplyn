@@ -8,7 +8,11 @@ import type { MessageId } from "../../i18n/messages.js";
 import { getDisplayLanguageName } from "../../i18n/display-language-name.js";
 
 const stateMessages: Record<DictionaryState, MessageId> = {
-    unverified: "spelling.unverified", preparing: "spelling.preparing", ready: "spelling.ready", failed: "spelling.failed", unloaded: "spelling.unloaded",
+    unverified: "spelling.unverified",
+    preparing: "spelling.preparing",
+    ready: "spelling.ready",
+    failed: "spelling.failed",
+    unloaded: "spelling.unloaded",
 };
 
 
@@ -23,11 +27,13 @@ export function SpellingSettingsSection() {
 
     const query = languageSearch.trim().toLocaleLowerCase(intl.locale);
     const languages = (snapshot?.dictionaries.supported ?? [])
-        .map((code) => ({
-            code,
-            label: intl.formatMessage({ id: "spelling.languageVariant" }, { language: getDisplayLanguageName(code, intl.locale), code }),
-            downloaded: snapshot?.dictionaries.states[code] === "ready",
-        }))
+        .map(
+            (code) => ({
+                code,
+                label: intl.formatMessage({ id: "spelling.languageVariant" }, { language: getDisplayLanguageName(code, intl.locale), code }),
+                downloaded: snapshot?.dictionaries.states[code] === "ready",
+            })
+        )
         .filter((language) => language.label.toLocaleLowerCase(intl.locale).includes(query))
         .sort((left, right) => Number(right.downloaded) - Number(left.downloaded) || left.label.localeCompare(right.label, intl.locale));
     const words = snapshot?.personal.words.filter((word) => word.toLocaleLowerCase(intl.locale).includes(spelling.search.toLocaleLowerCase(intl.locale))) ?? [];
@@ -55,39 +61,41 @@ export function SpellingSettingsSection() {
                                 className="mt-2 w-full" />
                         </label>
                         <fieldset disabled={busy} className="max-h-64 divide-y divide-border overflow-y-auto border-b border-border" aria-label={intl.formatMessage({ id: "spelling.dictionaries" })}>
-                            {languages.map(({ code: language, label, downloaded }) => (
-                                <div key={language} className="flex min-h-9 items-center gap-2 py-2.5 text-sm">
-                                    {downloaded ? <span className="min-w-0 flex-1">{label}</span>
-                                        : (
-                                            <label className="flex min-w-0 flex-1 items-center gap-2">
-                                                <input
-                                                    type="checkbox"
-                                                    className="size-4 accent-brand"
-                                                    disabled={snapshot?.dictionaries.states[language] === "preparing"}
-                                                    checked={spelling.selected.includes(language)}
-                                                    onChange={(event) => spelling.setSelected(
-                                                        (current) => event.target.checked
-                                                            ? [...current, language]
-                                                            : current.filter((item) => item !== language)
-                                                    )} />
-                                                <span>{label}</span>
-                                            </label>
+                            {languages.map(
+                                ({ code: language, label, downloaded }) => (
+                                    <div key={language} className="flex min-h-9 items-center gap-2 py-2.5 text-sm">
+                                        {downloaded ? <span className="min-w-0 flex-1">{label}</span>
+                                            : (
+                                                <label className="flex min-w-0 flex-1 items-center gap-2">
+                                                    <input
+                                                        type="checkbox"
+                                                        className="size-4 accent-brand"
+                                                        disabled={snapshot?.dictionaries.states[language] === "preparing"}
+                                                        checked={spelling.selected.includes(language)}
+                                                        onChange={(event) => spelling.setSelected(
+                                                            (current) => event.target.checked
+                                                                ? [...current, language]
+                                                                : current.filter((item) => item !== language)
+                                                        )} />
+                                                    <span>{label}</span>
+                                                </label>
+                                            )}
+                                        <span className="shrink-0 text-xs text-muted" role={spelling.selected.includes(language) ? "status" : undefined}>
+                                            {snapshot?.dictionaries.states[language] === "preparing" && (
+                                                <ActivityIndicator className="mr-2 inline-block align-middle" />
+                                            )}{intl.formatMessage({ id: stateMessages[snapshot?.dictionaries.states[language] ?? "unverified"] })}
+                                        </span>
+                                        {downloaded && (
+                                            <Button
+                                                variant="quiet"
+                                                disabled={busy}
+                                                aria-label={intl.formatMessage({ id: "spelling.unloadLanguage" }, { language: label })}
+                                                onClick={() => void spelling.unload(language)}>{intl.formatMessage({ id: "spelling.unload" })}
+                                            </Button>
                                         )}
-                                    <span className="shrink-0 text-xs text-muted" role={spelling.selected.includes(language) ? "status" : undefined}>
-                                        {snapshot?.dictionaries.states[language] === "preparing" && (
-                                            <ActivityIndicator className="mr-2 inline-block align-middle" />
-                                        )}{intl.formatMessage({ id: stateMessages[snapshot?.dictionaries.states[language] ?? "unverified"] })}
-                                    </span>
-                                    {downloaded && (
-                                        <Button
-                                            variant="quiet"
-                                            disabled={busy}
-                                            aria-label={intl.formatMessage({ id: "spelling.unloadLanguage" }, { language: label })}
-                                            onClick={() => void spelling.unload(language)}>{intl.formatMessage({ id: "spelling.unload" })}
-                                        </Button>
-                                    )}
-                                </div>
-                            ))}
+                                    </div>
+                                )
+                            )}
                         </fieldset>
                         {snapshot && !languages.length && <p className="mt-2 text-sm text-muted">{intl.formatMessage({ id: "spelling.noLanguages" })}</p>}
                     </div>
@@ -132,17 +140,19 @@ export function SpellingSettingsSection() {
                         className="w-full" />
                 </SettingRow>
                 <ul className="max-h-64 divide-y divide-border overflow-y-auto border-b border-border" aria-label={intl.formatMessage({ id: "spelling.savedWords" })}>
-                    {words.map((word) => (
-                        <li key={word} className="flex min-h-9 items-center justify-between gap-3 py-2.5 text-sm">
-                            <span className="min-w-0 break-words">{word}</span>
-                            <Button
-                                variant="quiet"
-                                disabled={busy}
-                                aria-label={intl.formatMessage({ id: "spelling.removeWord" }, { word })}
-                                onClick={() => void spelling.removeWord(word)}>{intl.formatMessage({ id: "spelling.remove" })}
-                            </Button>
-                        </li>
-                    ))}
+                    {words.map(
+                        (word) => (
+                            <li key={word} className="flex min-h-9 items-center justify-between gap-3 py-2.5 text-sm">
+                                <span className="min-w-0 break-words">{word}</span>
+                                <Button
+                                    variant="quiet"
+                                    disabled={busy}
+                                    aria-label={intl.formatMessage({ id: "spelling.removeWord" }, { word })}
+                                    onClick={() => void spelling.removeWord(word)}>{intl.formatMessage({ id: "spelling.remove" })}
+                                </Button>
+                            </li>
+                        )
+                    )}
                 </ul>
                 {!words.length && <p className="mt-2 text-sm text-muted">{intl.formatMessage({ id: "spelling.noWords" })}</p>}
             </div>

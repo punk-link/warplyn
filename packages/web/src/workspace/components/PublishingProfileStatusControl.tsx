@@ -53,31 +53,36 @@ export function PublishingProfileStatusControl({ length, profile, customProfiles
                 className="absolute bottom-6 right-0 z-10 w-56 rounded-control border border-border bg-surface-raised p-1 shadow-raised"
                 role="menu"
                 aria-label={intl.formatMessage({ id: "status.characterLimitPresets" })}
-                onKeyDown={(event) => handleStatusMenuKeyDown(event, () => {
-                    onClose();
-                    trigger.current?.focus();
-                })}>
-                {profileOptions.map((preset) => (
-                    <button
-                        key={preset.id}
-                        className={("flex min-h-9 w-full items-center justify-between rounded-control px-2 py-1 text-left text-xs " +
+                onKeyDown={(event) => handleStatusMenuKeyDown(
+                    event,
+                    () => {
+                        onClose();
+                        trigger.current?.focus();
+                    }
+                )}>
+                {profileOptions.map(
+                    (preset) => (
+                        <button
+                            key={preset.id}
+                            className={("flex min-h-9 w-full items-center justify-between rounded-control px-2 py-1 text-left text-xs " +
                             "text-ink hover:bg-brand-soft focus:outline-none")}
-                        type="button"
-                        role="menuitemradio"
-                        aria-checked={preset.id === profile.id}
-                        onClick={() => void selectProfile(preset.id)}>
-                        <span>
-                            {"name" in
+                            type="button"
+                            role="menuitemradio"
+                            aria-checked={preset.id === profile.id}
+                            onClick={() => void selectProfile(preset.id)}>
+                            <span>
+                                {"name" in
                                 preset
-                                ? preset.name
-                                : preset.id ===
+                                    ? preset.name
+                                    : preset.id ===
                                 PUBLISH_LIMIT_PROFILE.NO_RESTRICTIONS
-                                    ? intl.formatMessage({ id: "publishing.noRestrictions" })
-                                    : intl.formatMessage({ id: publishingProfileMessageId(preset.id) })}
-                        </span>
-                        {preset.characterLimit !== undefined && <span className="text-muted">{intl.formatNumber(preset.characterLimit)}</span>}
-                    </button>
-                ))}
+                                        ? intl.formatMessage({ id: "publishing.noRestrictions" })
+                                        : intl.formatMessage({ id: publishingProfileMessageId(preset.id) })}
+                            </span>
+                            {preset.characterLimit !== undefined && <span className="text-muted">{intl.formatNumber(preset.characterLimit)}</span>}
+                        </button>
+                    )
+                )}
             </div>
         )}
     </div>;

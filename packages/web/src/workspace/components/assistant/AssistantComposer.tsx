@@ -85,12 +85,14 @@ function AssistantEditModeControl({ mode, disabled, setMode }: { mode?: Assistan
 }
 
 
-export function AssistantComposer({ state, picker, actions, editorNotes = [] }: {
-    state: AssistantComposerState;
-    picker: Parameters<typeof AssistantQuickActions>[0]["picker"];
-    actions: AssistantComposerActions;
-    editorNotes?: readonly import("@skladno/shared").EditorNote[];
-}) {
+export function AssistantComposer(
+    { state, picker, actions, editorNotes = [] }: {
+        state: AssistantComposerState;
+        picker: Parameters<typeof AssistantQuickActions>[0]["picker"];
+        actions: AssistantComposerActions;
+        editorNotes?: readonly import("@skladno/shared").EditorNote[];
+    }
+) {
     const { state: requestState, canSend, guidance, selectedSkill, skillOffset, caretOffset, selection, clearSelection, incompatibleSelectionSkill, editMode } = state;
     const { quickActionsOpen, availableSkills, activeSkillIndex, setQuickActionsOpen, selectSkill, focusQuickAction } = picker;
     const { send, onCancel, onChange, onKeyDown, shortcutOverrides, setEditMode } = actions;

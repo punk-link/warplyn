@@ -33,15 +33,17 @@ export function createAiSdkTotalTimeout(policy: ModelExecutionPolicy) {
 }
 
 
-export function createAiSdkGenerationOptions({
-    model, signal, providerOptions, stage = "editorial_generation", telemetry, hadPreviousResponseId,
-    executionPolicy = defaultModelExecutionPolicy, streaming = true,
-}: {
-    model: LanguageModel; signal: AbortSignal; providerOptions?: SupportingTextProviderOptions;
-    stage?: Parameters<typeof getAiStageDiagnostics>[0]; telemetry?: TelemetryCaptureSource; hadPreviousResponseId?: boolean;
-    executionPolicy?: ModelExecutionPolicy;
-    streaming?: boolean;
-}) {
+export function createAiSdkGenerationOptions(
+    {
+        model, signal, providerOptions, stage = "editorial_generation", telemetry, hadPreviousResponseId,
+        executionPolicy = defaultModelExecutionPolicy, streaming = true,
+    }: {
+        model: LanguageModel; signal: AbortSignal; providerOptions?: SupportingTextProviderOptions;
+        stage?: Parameters<typeof getAiStageDiagnostics>[0]; telemetry?: TelemetryCaptureSource; hadPreviousResponseId?: boolean;
+        executionPolicy?: ModelExecutionPolicy;
+        streaming?: boolean;
+    }
+) {
     return {
         model: budgetLanguageModel(model),
         maxRetries: 0,
@@ -59,23 +61,27 @@ export function getSupportingTextProviderOptions(provider: AiProvider, reasoning
 }
 
 
-export function getEditorialProviderOptions({ provider,
-    storeResponses,
-    previousResponseId,
-    reasoningEffort }: { provider: AiProvider;
-    storeResponses: boolean;
-    previousResponseId
-    ?: string;
-    reasoningEffort
-    ?: ReasoningEffort }): SupportingTextProviderOptions {
+export function getEditorialProviderOptions(
+    { provider,
+        storeResponses,
+        previousResponseId,
+        reasoningEffort }: { provider: AiProvider;
+        storeResponses: boolean;
+        previousResponseId
+        ?: string;
+        reasoningEffort
+        ?: ReasoningEffort }
+): SupportingTextProviderOptions {
     return createResponseProviderOptions({ provider, storeResponses, previousResponseId, reasoningEffort });
 }
 
 
-export function getContinuationToken({ provider,
-    storeResponses,
-    metadata }: { provider: AiProvider;
-    storeResponses: boolean;
-    metadata: unknown }): string | undefined {
+export function getContinuationToken(
+    { provider,
+        storeResponses,
+        metadata }: { provider: AiProvider;
+        storeResponses: boolean;
+        metadata: unknown }
+): string | undefined {
     return readResponseContinuation({ provider, storeResponses }, metadata);
 }

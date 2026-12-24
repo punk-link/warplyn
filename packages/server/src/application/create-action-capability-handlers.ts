@@ -7,12 +7,14 @@ import type { StyleCorpusManager } from "./assistant/capabilities/style-corpus-m
 import type { AssistantStore } from "./assistant/assistant-store.js";
 
 
-export function createActionCapabilityHandlers(operations: {
-    articles: Pick<ArticleCatalog, "updateArticle">;
-    publishing: PublishingSettingsReader;
-    styleCorpus: Pick<StyleCorpusManager, "setArticleRules" | "includeArticleRevision" | "rebuild">;
-    assistant: Pick<AssistantStore, "rejectTranslation">;
-}): ActionCapabilityHandlers {
+export function createActionCapabilityHandlers(
+    operations: {
+        articles: Pick<ArticleCatalog, "updateArticle">;
+        publishing: PublishingSettingsReader;
+        styleCorpus: Pick<StyleCorpusManager, "setArticleRules" | "includeArticleRevision" | "rebuild">;
+        assistant: Pick<AssistantStore, "rejectTranslation">;
+    }
+): ActionCapabilityHandlers {
     return {
         rename_article: (article, input) => success(operations.articles.updateArticle(article.id, { title: input.title!.trim() })),
         change_article_language: (article, input) => success(operations.articles.updateArticle(article.id, { language: input.language! })),

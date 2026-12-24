@@ -57,12 +57,14 @@ async function inventory(root: string): Promise<BackupBundleManifest["files"]> {
     const files: BackupBundleManifest["files"] = [];
     for (const directory of skillDirectories) {
         const absolute = join(root, directory);
-        const stat = await lstat(absolute).catch((error: unknown) => {
-            if (error && typeof error === "object" && "code" in error && error.code === "ENOENT")
-                return undefined;
+        const stat = await lstat(absolute).catch(
+            (error: unknown) => {
+                if (error && typeof error === "object" && "code" in error && error.code === "ENOENT")
+                    return undefined;
 
-            throw error;
-        });
+                throw error;
+            }
+        );
         if (!stat)
             continue;
 

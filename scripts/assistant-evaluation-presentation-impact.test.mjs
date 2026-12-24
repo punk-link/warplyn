@@ -24,27 +24,39 @@ function classify(path, before, after) {
 }
 
 
-test("the diff-stripe preference is presentation-only in its contract, default, validation and normalization", () => {
-    assert.equal(classify(sharedPath, beforeShared, afterShared), true);
-    assert.equal(classify(serverPath, beforeServer, afterServer), true);
-    assert.equal(classify(serverPath, beforeServer, afterServer.replaceAll(" || ", "\n ||\n ")), true);
-    const impact = classifyAssistantImpact([sharedPath, serverPath], [], true, [sharedPath, serverPath]);
-    assert.equal(impact.live, false);
-    assert.equal(impact.uncertain, false);
-    assert.equal(impact.checks.browser, true);
-    assert.equal(impact.checks.desktop, true);
-});
+test(
+    "the diff-stripe preference is presentation-only in its contract, default, validation and normalization",
+    () => {
+        assert.equal(classify(sharedPath, beforeShared, afterShared), true);
+        assert.equal(classify(serverPath, beforeServer, afterServer), true);
+        assert.equal(classify(serverPath, beforeServer, afterServer.replaceAll(" || ", "\n ||\n ")), true);
+        const impact = classifyAssistantImpact([sharedPath, serverPath], [], true, [sharedPath, serverPath]);
+        assert.equal(impact.live, false);
+        assert.equal(impact.uncertain, false);
+        assert.equal(impact.checks.browser, true);
+        assert.equal(impact.checks.desktop, true);
+    }
+);
 
 
-test("mixed Assistant settings changes, executable initializers and unfamiliar Settings edits remain uncertain", () => {
-    assert.equal(classify(sharedPath, beforeShared, afterShared.replace('"enter"', '"mod-enter"')), false);
-    assert.equal(classify(sharedPath, beforeShared.replace('"enter"', "`prefix${1} tail value`"),
-        afterShared.replace('"enter"', "`prefix${1} tail  value`")), false);
-    assert.equal(classify(serverPath, beforeServer, afterServer.replace("other: true", "other: false")), false);
-    assert.equal(classify(serverPath, beforeServer, afterServer.replace(": false };", ": changeAssistantPolicy() };")), false);
-    assert.equal(classify(sharedPath, beforeShared, afterShared.replace("showProposalDiffStripes: false", "showProposalDiffStripes: callModel()")), false);
-    assert.equal(classify("packages/shared/src/other.ts", beforeShared, afterShared), false);
-    assert.equal(classify(serverPath, beforeServer, afterServer.replaceAll("prepareGeneralSettings", "prepareAssistantContext")), false);
-    assert.equal(classify(sharedPath, beforeShared, "invalid source {"), false);
-    assert.equal(classifyAssistantImpact([sharedPath]).uncertain, true);
-});
+test(
+    "mixed Assistant settings changes, executable initializers and unfamiliar Settings edits remain uncertain",
+    () => {
+        assert.equal(classify(sharedPath, beforeShared, afterShared.replace('"enter"', '"mod-enter"')), false);
+        assert.equal(
+            classify(
+                sharedPath,
+                beforeShared.replace('"enter"', "`prefix${1} tail value`"),
+                afterShared.replace('"enter"', "`prefix${1} tail  value`")
+            ),
+            false
+        );
+        assert.equal(classify(serverPath, beforeServer, afterServer.replace("other: true", "other: false")), false);
+        assert.equal(classify(serverPath, beforeServer, afterServer.replace(": false };", ": changeAssistantPolicy() };")), false);
+        assert.equal(classify(sharedPath, beforeShared, afterShared.replace("showProposalDiffStripes: false", "showProposalDiffStripes: callModel()")), false);
+        assert.equal(classify("packages/shared/src/other.ts", beforeShared, afterShared), false);
+        assert.equal(classify(serverPath, beforeServer, afterServer.replaceAll("prepareGeneralSettings", "prepareAssistantContext")), false);
+        assert.equal(classify(sharedPath, beforeShared, "invalid source {"), false);
+        assert.equal(classifyAssistantImpact([sharedPath]).uncertain, true);
+    }
+);

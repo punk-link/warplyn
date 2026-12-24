@@ -31,10 +31,13 @@ export default {
         };
 
         syncColorScheme();
-        new MutationObserver(syncColorScheme).observe(root, {
-            attributes: true,
-            attributeFilter: ["class"],
-        });
+        new MutationObserver(syncColorScheme).observe(
+            root,
+            {
+                attributes: true,
+                attributeFilter: ["class"],
+            }
+        );
 
         const titleResizeObserver = new ResizeObserver(syncNavTitleLayout);
         const observeNavTitle = () => {
@@ -47,10 +50,12 @@ export default {
 
             return true;
         };
-        const titleMutationObserver = new MutationObserver(() => {
-            if (observeNavTitle())
-                titleMutationObserver.disconnect();
-        });
+        const titleMutationObserver = new MutationObserver(
+            () => {
+                if (observeNavTitle())
+                    titleMutationObserver.disconnect();
+            }
+        );
 
         titleMutationObserver.observe(root, { childList: true, subtree: true });
         if (observeNavTitle())

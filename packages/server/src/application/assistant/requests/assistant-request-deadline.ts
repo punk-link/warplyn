@@ -23,10 +23,12 @@ export async function* streamWithAssistantDeadline(
         ? undefined
         : setTimeout(() => deadline.abort(new ApplicationServiceError(APPLICATION_ERROR.ASSISTANT_REQUEST_TIMED_OUT, HTTP_STATUS.BAD_REQUEST)), timeoutMs);
     let onAbort: () => void = () => undefined;
-    const aborted = new Promise<never>((_resolve, reject) => {
-        onAbort = () => reject(combined.reason);
-        combined.addEventListener("abort", onAbort, { once: true });
-    });
+    const aborted = new Promise<never>(
+        (_resolve, reject) => {
+            onAbort = () => reject(combined.reason);
+            combined.addEventListener("abort", onAbort, { once: true });
+        }
+    );
     const iterator = stream(combined)[Symbol.asyncIterator]();
 
     try {

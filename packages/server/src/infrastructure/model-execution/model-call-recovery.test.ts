@@ -15,13 +15,15 @@ const syntheticDeadlineElapsedPattern = /Synthetic deadline elapsed/;
 
 
 function apiFailure(statusCode: number, retryAfter?: string, message = "Synthetic provider failure"): APICallError {
-    return new APICallError({
-        message,
-        url: "https://provider.invalid/v1/responses",
-        requestBodyValues: {},
-        statusCode,
-        ...(retryAfter ? { responseHeaders: { "Retry-After": retryAfter } } : {}),
-    });
+    return new APICallError(
+        {
+            message,
+            url: "https://provider.invalid/v1/responses",
+            requestBodyValues: {},
+            statusCode,
+            ...(retryAfter ? { responseHeaders: { "Retry-After": retryAfter } } : {}),
+        }
+    );
 }
 
 
@@ -42,218 +44,328 @@ function createFakeRuntime(random = 0.5) {
 }
 
 
-test("a replay-safe throttled call honors Retry-After and makes exactly one retry", async () => {
-    const { runtime, sleeps } = createFakeRuntime();
-    let attempts = 0;
-    const result = await runWithModelRecovery(async () => {
-        attempts += 1;
-        if (attempts === 1)
-            throw apiFailure(429, "2");
-
-        return "completed";
-    }, { signal: new AbortController().signal, replaySafe: true, runtime });
-
-    assert.equal(result, "completed");
-    assert.equal(attempts, 2);
-    assert.deepEqual(sleeps, [2000]);
-});
-
-
-test("an excessive Retry-After stops without another provider attempt", async () => {
-    const { runtime, sleeps } = createFakeRuntime();
-    let attempts = 0;
-    const failure = apiFailure(429, "6");
-
-    await assert.rejects(runWithModelRecovery(async () => {
-        attempts += 1;
-        throw failure;
-    }, { signal: new AbortController().signal, replaySafe: true, runtime }), (error) => error === failure);
-
-    assert.equal(attempts, 1);
-    assert.deepEqual(sleeps, []);
-});
-
-
-test("a connection failure uses bounded jitter and the explicit two-attempt limit", async () => {
-    const { runtime, sleeps } = createFakeRuntime(0.5);
-    let attempts = 0;
-    const result = await runWithModelRecovery(async () => {
-        attempts += 1;
-        if (attempts === 1)
-            throw Object.assign(new Error("Synthetic connection failure"), { code: "ECONNRESET" });
-
-        return "completed";
-    }, { signal: new AbortController().signal, replaySafe: true, runtime });
-
-    assert.equal(result, "completed");
-    assert.equal(attempts, 2);
-    assert.deepEqual(sleeps, [125]);
-});
-
-
-test("zero retries makes exactly one provider attempt", async () => {
-    const { runtime, sleeps } = createFakeRuntime();
-    const failure = apiFailure(503);
-    let attempts = 0;
-
-    await assert.rejects(runWithModelRecovery(async () => {
-        attempts += 1;
-        throw failure;
-    }, { signal: new AbortController().signal, replaySafe: true,
-        policy: { ...defaultModelExecutionPolicy, maxRetries: 0 }, runtime }), (error) => error === failure);
-
-    assert.equal(attempts, 1);
-    assert.deepEqual(sleeps, []);
-});
-
-
-test("the configured retry count means extra attempts after the original", async () => {
-    const { runtime, sleeps } = createFakeRuntime();
-    let attempts = 0;
-    const result = await runWithModelRecovery(async () => {
-        attempts += 1;
-        if (attempts <= 2)
-            throw apiFailure(503);
-
-        return "completed";
-    }, { signal: new AbortController().signal, replaySafe: true,
-        policy: { ...defaultModelExecutionPolicy, maxRetries: 2 }, runtime });
-
-    assert.equal(result, "completed");
-    assert.equal(attempts, 3);
-    assert.deepEqual(sleeps, [125, 250]);
-});
-
-
-test("a connection retry-after cap prevents a delay that exceeds the selected policy", async () => {
-    const { runtime, sleeps } = createFakeRuntime();
-    const failure = apiFailure(429, "2");
-    let attempts = 0;
-
-    await assert.rejects(runWithModelRecovery(async () => {
-        attempts += 1;
-        throw failure;
-    }, { signal: new AbortController().signal, replaySafe: true,
-        policy: { ...defaultModelExecutionPolicy, maxRetryAfterMs: 1000 }, runtime }), (error) => error === failure);
-
-    assert.equal(attempts, 1);
-    assert.deepEqual(sleeps, []);
-});
-
-
-test("only known temporary HTTP statuses make exactly one retry", async () => {
-    for (const statusCode of [408, 425, 429, 500, 502, 503, 504]) {
+test(
+    "a replay-safe throttled call honors Retry-After and makes exactly one retry",
+    async () => {
         const { runtime, sleeps } = createFakeRuntime();
         let attempts = 0;
-        const result = await runWithModelRecovery(async () => {
-            attempts += 1;
-            if (attempts === 1)
-                throw apiFailure(statusCode);
+        const result = await runWithModelRecovery(
+            async () => {
+                attempts += 1;
+                if (attempts === 1)
+                    throw apiFailure(429, "2");
 
-            return "completed";
-        }, { signal: new AbortController().signal, replaySafe: true, runtime });
+                return "completed";
+            },
+            { signal: new AbortController().signal, replaySafe: true, runtime }
+        );
 
-        assert.equal(result, "completed", `status ${statusCode}`);
-        assert.equal(attempts, 2, `status ${statusCode}`);
-        assert.deepEqual(sleeps, [125], `status ${statusCode}`);
+        assert.equal(result, "completed");
+        assert.equal(attempts, 2);
+        assert.deepEqual(sleeps, [2000]);
     }
-});
+);
 
 
-test("permanent and unknown HTTP statuses veto retry despite broad network diagnostics", async () => {
-    for (const statusCode of [501, 505, 599, 400, 401]) {
+test(
+    "an excessive Retry-After stops without another provider attempt",
+    async () => {
         const { runtime, sleeps } = createFakeRuntime();
-        const message = statusCode === 400 || statusCode === 401
-            ? "Synthetic network error while contacting provider"
-            : "Synthetic provider failure";
-        const failure = apiFailure(statusCode, undefined, message);
         let attempts = 0;
+        const failure = apiFailure(429, "6");
 
-        await assert.rejects(runWithModelRecovery(async () => {
-            attempts += 1;
-            throw failure;
-        }, { signal: new AbortController().signal, replaySafe: true, runtime }), (error) => error === failure);
+        await assert.rejects(
+            runWithModelRecovery(
+                async () => {
+                    attempts += 1;
+                    throw failure;
+                },
+                { signal: new AbortController().signal, replaySafe: true, runtime }
+            ),
+            (error) => error === failure
+        );
 
-        assert.equal(attempts, 1, `status ${statusCode}`);
-        assert.deepEqual(sleeps, [], `status ${statusCode}`);
-        assert.deepEqual(classifyModelFailure(failure), statusCode >= 500
-            ? { category: "network", status: statusCode }
-            : { category: "provider", status: statusCode });
+        assert.equal(attempts, 1);
+        assert.deepEqual(sleeps, []);
     }
-});
+);
 
 
-test("non-replay-safe calls stop after one failed attempt", async () => {
-    const { runtime, sleeps } = createFakeRuntime();
-    const failure = apiFailure(503);
-    let attempts = 0;
-
-    await assert.rejects(runWithModelRecovery(async () => {
-        attempts += 1;
-        throw failure;
-    }, { signal: new AbortController().signal, replaySafe: false, runtime }), (error) => error === failure);
-
-    assert.equal(attempts, 1);
-    assert.deepEqual(sleeps, []);
-});
-
-
-test("unknown and incomplete outcomes stop without replay", async () => {
-    const { runtime, sleeps } = createFakeRuntime();
-    const failures = [new Error("Synthetic ambiguous outcome"),
-        new ModelExecutionError(MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM, MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM)];
-
-    for (const failure of failures) {
+test(
+    "a connection failure uses bounded jitter and the explicit two-attempt limit",
+    async () => {
+        const { runtime, sleeps } = createFakeRuntime(0.5);
         let attempts = 0;
-        await assert.rejects(runWithModelRecovery(async () => {
-            attempts += 1;
-            throw failure;
-        }, { signal: new AbortController().signal, replaySafe: true, runtime }), (error) => error === failure);
+        const result = await runWithModelRecovery(
+            async () => {
+                attempts += 1;
+                if (attempts === 1)
+                    throw Object.assign(new Error("Synthetic connection failure"), { code: "ECONNRESET" });
+
+                return "completed";
+            },
+            { signal: new AbortController().signal, replaySafe: true, runtime }
+        );
+
+        assert.equal(result, "completed");
+        assert.equal(attempts, 2);
+        assert.deepEqual(sleeps, [125]);
+    }
+);
+
+
+test(
+    "zero retries makes exactly one provider attempt",
+    async () => {
+        const { runtime, sleeps } = createFakeRuntime();
+        const failure = apiFailure(503);
+        let attempts = 0;
+
+        await assert.rejects(
+            runWithModelRecovery(
+                async () => {
+                    attempts += 1;
+                    throw failure;
+                },
+                {
+                    signal: new AbortController().signal,
+                    replaySafe: true,
+                    policy: { ...defaultModelExecutionPolicy, maxRetries: 0 },
+                    runtime
+                }
+            ),
+            (error) => error === failure
+        );
+
+        assert.equal(attempts, 1);
+        assert.deepEqual(sleeps, []);
+    }
+);
+
+
+test(
+    "the configured retry count means extra attempts after the original",
+    async () => {
+        const { runtime, sleeps } = createFakeRuntime();
+        let attempts = 0;
+        const result = await runWithModelRecovery(
+            async () => {
+                attempts += 1;
+                if (attempts <= 2)
+                    throw apiFailure(503);
+
+                return "completed";
+            },
+            {
+                signal: new AbortController().signal,
+                replaySafe: true,
+                policy: { ...defaultModelExecutionPolicy, maxRetries: 2 },
+                runtime
+            }
+        );
+
+        assert.equal(result, "completed");
+        assert.equal(attempts, 3);
+        assert.deepEqual(sleeps, [125, 250]);
+    }
+);
+
+
+test(
+    "a connection retry-after cap prevents a delay that exceeds the selected policy",
+    async () => {
+        const { runtime, sleeps } = createFakeRuntime();
+        const failure = apiFailure(429, "2");
+        let attempts = 0;
+
+        await assert.rejects(
+            runWithModelRecovery(
+                async () => {
+                    attempts += 1;
+                    throw failure;
+                },
+                {
+                    signal: new AbortController().signal,
+                    replaySafe: true,
+                    policy: { ...defaultModelExecutionPolicy, maxRetryAfterMs: 1000 },
+                    runtime
+                }
+            ),
+            (error) => error === failure
+        );
+
+        assert.equal(attempts, 1);
+        assert.deepEqual(sleeps, []);
+    }
+);
+
+
+test(
+    "only known temporary HTTP statuses make exactly one retry",
+    async () => {
+        for (const statusCode of [408, 425, 429, 500, 502, 503, 504]) {
+            const { runtime, sleeps } = createFakeRuntime();
+            let attempts = 0;
+            const result = await runWithModelRecovery(
+                async () => {
+                    attempts += 1;
+                    if (attempts === 1)
+                        throw apiFailure(statusCode);
+
+                    return "completed";
+                },
+                { signal: new AbortController().signal, replaySafe: true, runtime }
+            );
+
+            assert.equal(result, "completed", `status ${statusCode}`);
+            assert.equal(attempts, 2, `status ${statusCode}`);
+            assert.deepEqual(sleeps, [125], `status ${statusCode}`);
+        }
+    }
+);
+
+
+test(
+    "permanent and unknown HTTP statuses veto retry despite broad network diagnostics",
+    async () => {
+        for (const statusCode of [501, 505, 599, 400, 401]) {
+            const { runtime, sleeps } = createFakeRuntime();
+            const message = statusCode === 400 || statusCode === 401
+                ? "Synthetic network error while contacting provider"
+                : "Synthetic provider failure";
+            const failure = apiFailure(statusCode, undefined, message);
+            let attempts = 0;
+
+            await assert.rejects(
+                runWithModelRecovery(
+                    async () => {
+                        attempts += 1;
+                        throw failure;
+                    },
+                    { signal: new AbortController().signal, replaySafe: true, runtime }
+                ),
+                (error) => error === failure
+            );
+
+            assert.equal(attempts, 1, `status ${statusCode}`);
+            assert.deepEqual(sleeps, [], `status ${statusCode}`);
+            assert.deepEqual(
+                classifyModelFailure(failure),
+                statusCode >= 500
+                    ? { category: "network", status: statusCode }
+                    : { category: "provider", status: statusCode }
+            );
+        }
+    }
+);
+
+
+test(
+    "non-replay-safe calls stop after one failed attempt",
+    async () => {
+        const { runtime, sleeps } = createFakeRuntime();
+        const failure = apiFailure(503);
+        let attempts = 0;
+
+        await assert.rejects(
+            runWithModelRecovery(
+                async () => {
+                    attempts += 1;
+                    throw failure;
+                },
+                { signal: new AbortController().signal, replaySafe: false, runtime }
+            ),
+            (error) => error === failure
+        );
+
+        assert.equal(attempts, 1);
+        assert.deepEqual(sleeps, []);
+    }
+);
+
+
+test(
+    "unknown and incomplete outcomes stop without replay",
+    async () => {
+        const { runtime, sleeps } = createFakeRuntime();
+        const failures = [new Error("Synthetic ambiguous outcome"),
+            new ModelExecutionError(MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM, MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM)];
+
+        for (const failure of failures) {
+            let attempts = 0;
+            await assert.rejects(
+                runWithModelRecovery(
+                    async () => {
+                        attempts += 1;
+                        throw failure;
+                    },
+                    { signal: new AbortController().signal, replaySafe: true, runtime }
+                ),
+                (error) => error === failure
+            );
+            assert.equal(attempts, 1);
+        }
+
+        assert.deepEqual(sleeps, []);
+    }
+);
+
+
+test(
+    "cancellation during backoff prevents the next attempt",
+    async () => {
+        const controller = new AbortController();
+        const sleeps: number[] = [];
+        let attempts = 0;
+        const runtime: ModelCallRecoveryRuntime = {
+            now: () => 0,
+            random: () => 0.5,
+            sleep: async (milliseconds, signal) => {
+                sleeps.push(milliseconds);
+                controller.abort(new Error("Synthetic deadline elapsed"));
+                signal.throwIfAborted();
+            },
+        };
+
+        await assert.rejects(
+            runWithModelRecovery(
+                async () => {
+                    attempts += 1;
+                    throw apiFailure(503);
+                },
+                { signal: controller.signal, replaySafe: true, runtime }
+            ),
+            syntheticDeadlineElapsedPattern
+        );
+
+        assert.equal(attempts, 1);
+        assert.deepEqual(sleeps, [125]);
+    }
+);
+
+
+test(
+    "a deadline aborts an in-flight model call and rejects a late result",
+    async () => {
+        const controller = new AbortController();
+        let finish: ((value: string) => void) | undefined;
+        let attempts = 0;
+        const pending = runWithModelRecovery(
+            () => {
+                attempts += 1;
+                return new Promise<string>(
+                    (resolve) => {
+                        finish = resolve;
+                    }
+                );
+            },
+            { signal: controller.signal, replaySafe: true }
+        );
+
+        controller.abort(new Error("Synthetic deadline elapsed"));
+        await assert.rejects(pending, syntheticDeadlineElapsedPattern);
+        finish?.("late output");
+
         assert.equal(attempts, 1);
     }
-
-    assert.deepEqual(sleeps, []);
-});
-
-
-test("cancellation during backoff prevents the next attempt", async () => {
-    const controller = new AbortController();
-    const sleeps: number[] = [];
-    let attempts = 0;
-    const runtime: ModelCallRecoveryRuntime = {
-        now: () => 0,
-        random: () => 0.5,
-        sleep: async (milliseconds, signal) => {
-            sleeps.push(milliseconds);
-            controller.abort(new Error("Synthetic deadline elapsed"));
-            signal.throwIfAborted();
-        },
-    };
-
-    await assert.rejects(runWithModelRecovery(async () => {
-        attempts += 1;
-        throw apiFailure(503);
-    }, { signal: controller.signal, replaySafe: true, runtime }), syntheticDeadlineElapsedPattern);
-
-    assert.equal(attempts, 1);
-    assert.deepEqual(sleeps, [125]);
-});
-
-
-test("a deadline aborts an in-flight model call and rejects a late result", async () => {
-    const controller = new AbortController();
-    let finish: ((value: string) => void) | undefined;
-    let attempts = 0;
-    const pending = runWithModelRecovery(() => {
-        attempts += 1;
-        return new Promise<string>((resolve) => {
-            finish = resolve;
-        });
-    }, { signal: controller.signal, replaySafe: true });
-
-    controller.abort(new Error("Synthetic deadline elapsed"));
-    await assert.rejects(pending, syntheticDeadlineElapsedPattern);
-    finish?.("late output");
-
-    assert.equal(attempts, 1);
-});
+);

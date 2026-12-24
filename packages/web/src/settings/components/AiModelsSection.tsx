@@ -1,4 +1,4 @@
- 
+
 import { AI_PROVIDER, type AssistantSkillSummary, type AiProvider, type AppModelPreference, type AvailableAiModel, type ModelPreferences } from "@skladno/shared";
 import { getSkillPresentation } from "../../i18n/skill-presentation.js";
 import { useRef, useState } from "react";
@@ -64,27 +64,29 @@ export function AiModelsSection({ data, actions }: { data: AiModelsData; actions
                 id="specific-model-overrides"
                 expanded={specificModelsOpen}
                 overflowVisibleWhenExpanded>
-                <div className="pt-2">{editorialSkills.map((skill) => (
-                    <SettingRow
-                        key={skill.id}
-                        headingLevel={3}
-                        label={skill.name}
-                        hint={skill.description}>
-                        <ModelAndReasoning
-                            model={modelProps(
-                                preferences.skillOverrides[skill.id] ?? "",
-                                skill.name,
-                                (model) => void savePreferences({ ...preferences, skillOverrides: { ...preferences.skillOverrides, [skill.id]: model } }),
-                                true
-                            )}
-                            effort={preferences.skillReasoningEfforts?.[skill.id]}
-                            onEffortChange={selectedProvider(preferences.skillOverrides[skill.id] ?? "") === AI_PROVIDER.OPENAI
-                                ? (reasoningEffort) => void savePreferences(
-                                    { ...preferences, skillReasoningEfforts: { ...preferences.skillReasoningEfforts, [skill.id]: reasoningEffort } }
-                                )
-                                : undefined} />
-                    </SettingRow>
-                ))}
+                <div className="pt-2">{editorialSkills.map(
+                    (skill) => (
+                        <SettingRow
+                            key={skill.id}
+                            headingLevel={3}
+                            label={skill.name}
+                            hint={skill.description}>
+                            <ModelAndReasoning
+                                model={modelProps(
+                                    preferences.skillOverrides[skill.id] ?? "",
+                                    skill.name,
+                                    (model) => void savePreferences({ ...preferences, skillOverrides: { ...preferences.skillOverrides, [skill.id]: model } }),
+                                    true
+                                )}
+                                effort={preferences.skillReasoningEfforts?.[skill.id]}
+                                onEffortChange={selectedProvider(preferences.skillOverrides[skill.id] ?? "") === AI_PROVIDER.OPENAI
+                                    ? (reasoningEffort) => void savePreferences(
+                                        { ...preferences, skillReasoningEfforts: { ...preferences.skillReasoningEfforts, [skill.id]: reasoningEffort } }
+                                    )
+                                    : undefined} />
+                        </SettingRow>
+                    )
+                )}
                 </div>
             </DisclosureRegion>
         </div>

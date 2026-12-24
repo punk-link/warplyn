@@ -5,12 +5,14 @@ import { ChevronDownIcon } from "../../ui/icons.js";
 import { handleStatusMenuKeyDown, openStatusMenu } from "../components/ArticleStatusBarMenu.js";
 
 
-export function ProposalDecisionMenu({ disabled, markAllAccepted, rejectAll, resetAllDecisions }: {
-    disabled: boolean;
-    markAllAccepted: () => void;
-    rejectAll: () => void;
-    resetAllDecisions: () => void;
-}) {
+export function ProposalDecisionMenu(
+    { disabled, markAllAccepted, rejectAll, resetAllDecisions }: {
+        disabled: boolean;
+        markAllAccepted: () => void;
+        rejectAll: () => void;
+        resetAllDecisions: () => void;
+    }
+) {
     const intl = useIntl();
     const [open, setOpen] = useState(false);
     const root = useRef<HTMLDivElement>(null);
@@ -20,16 +22,19 @@ export function ProposalDecisionMenu({ disabled, markAllAccepted, rejectAll, res
     if (disabled && open)
         setOpen(false);
 
-    useEffect(() => {
-        function closeOnOutsideMouseDown(event: MouseEvent) {
-            if (event.target instanceof Node && !root.current?.contains(event.target))
-                setOpen(false);
-        }
+    useEffect(
+        () => {
+            function closeOnOutsideMouseDown(event: MouseEvent) {
+                if (event.target instanceof Node && !root.current?.contains(event.target))
+                    setOpen(false);
+            }
 
 
-        document.addEventListener("mousedown", closeOnOutsideMouseDown);
-        return () => document.removeEventListener("mousedown", closeOnOutsideMouseDown);
-    }, []);
+            document.addEventListener("mousedown", closeOnOutsideMouseDown);
+            return () => document.removeEventListener("mousedown", closeOnOutsideMouseDown);
+        },
+        []
+    );
 
 
     function closeMenu() {

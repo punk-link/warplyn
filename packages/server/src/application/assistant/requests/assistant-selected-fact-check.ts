@@ -6,7 +6,8 @@ import type { PreparedAssistantRequest } from "./prepared-assistant-request.js";
 
 
 export function selectFactCheckFindings<Check extends { findings: FactCheckFinding[] }>(
-    factCheck: Check | undefined, skip: PreparedAssistantRequest["execution"]["skipFactCheckClaim"],
+    factCheck: Check | undefined,
+    skip: PreparedAssistantRequest["execution"]["skipFactCheckClaim"],
 ): Check | undefined {
     if (!factCheck || !skip)
         return factCheck;
@@ -16,14 +17,16 @@ export function selectFactCheckFindings<Check extends { findings: FactCheckFindi
 
 
 export function selectCompletedFactCheck(
-    event: Extract<AssistantAgentEvent, { type: "completed" }>, skip: PreparedAssistantRequest["execution"]["skipFactCheckClaim"],
+    event: Extract<AssistantAgentEvent, { type: "completed" }>,
+    skip: PreparedAssistantRequest["execution"]["skipFactCheckClaim"],
 ): typeof event {
     return unwrapApplicationResult(filterCompletedFactCheck(event, skip));
 }
 
 
 export function filterCompletedFactCheck(
-    event: Extract<AssistantAgentEvent, { type: "completed" }>, skip: PreparedAssistantRequest["execution"]["skipFactCheckClaim"],
+    event: Extract<AssistantAgentEvent, { type: "completed" }>,
+    skip: PreparedAssistantRequest["execution"]["skipFactCheckClaim"],
 ): ApplicationResult<typeof event> {
     if (!event.factCheck || !skip)
         return success(event);

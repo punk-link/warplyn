@@ -63,20 +63,23 @@ export function FactCheckView({ data, actions }: { data: FactCheckData; actions:
         </div>;
 
     const isStale = (finding: FactCheckFinding) => stale || historical || finding.stale === true;
-    const eligible = factCheck.findings.filter((finding) => !isStale(finding) &&
+    const eligible = factCheck.findings.filter(
+        (finding) => !isStale(finding) &&
         !finding.resolution &&
         (finding.status === FACT_CHECK_STATUS.DISPUTED || finding.status === FACT_CHECK_STATUS.UNVERIFIABLE) &&
         finding.occurrenceId
     );
-    const toggle = (id: string) => setSelected((current) => {
-        const next = new Set(current);
-        if (next.has(id))
-            next.delete(id);
-        else
-            next.add(id);
+    const toggle = (id: string) => setSelected(
+        (current) => {
+            const next = new Set(current);
+            if (next.has(id))
+                next.delete(id);
+            else
+                next.add(id);
 
-        return next;
-    });
+            return next;
+        }
+    );
     const selectedFindings = eligible.filter((finding) => selected.has(finding.occurrenceId!));
     const selectFinding = (finding: FactCheckFinding, toggleSelection = true) => {
         const id = finding.occurrenceId ?? finding.claim;
@@ -121,90 +124,96 @@ export function FactCheckView({ data, actions }: { data: FactCheckData; actions:
         <RunningFactCheckNotice count={checkingClaimCount} previous />
         <FactCheckWarnings factCheck={factCheck} stale={stale} historical={historical} />
         <div className="mt-4 grid min-h-0 flex-1 gap-3 lg:grid-cols-[minmax(15rem,0.7fr)_minmax(0,1.3fr)]">
-            <aside aria-label={intl.formatMessage({ id: "views.factCheckFindings" })} className={`divide-y divide-border overflow-y-auto rounded-panel border border-border ${quietScrollbar}`}>{factCheck.findings.map((finding) => {
-                const id = finding.occurrenceId ?? finding.claim;
-                const active = activeFindingId === id;
-                return <button
-                    type="button"
-                    key={id}
-                    className={`block w-full p-3 text-left text-sm hover:bg-brand-soft ${active ? "bg-brand-soft" : ""}`}
-                    aria-current={active || undefined}
-                    onClick={() => selectFinding(finding)}>
-                    <span className={`block font-semibold ${finding.resolution ? "text-muted" : ""}`}>{finding.claim}</span>
-                    <Badge className="mt-2 !rounded-control border" tone={tone[finding.status]}>{intl.formatMessage({ id: `views.factStatus.${finding.status}` })}</Badge>
-                </button>;
-            })}
+            <aside aria-label={intl.formatMessage({ id: "views.factCheckFindings" })} className={`divide-y divide-border overflow-y-auto rounded-panel border border-border ${quietScrollbar}`}>{factCheck.findings.map(
+                (finding) => {
+                    const id = finding.occurrenceId ?? finding.claim;
+                    const active = activeFindingId === id;
+                    return <button
+                        type="button"
+                        key={id}
+                        className={`block w-full p-3 text-left text-sm hover:bg-brand-soft ${active ? "bg-brand-soft" : ""}`}
+                        aria-current={active || undefined}
+                        onClick={() => selectFinding(finding)}>
+                        <span className={`block font-semibold ${finding.resolution ? "text-muted" : ""}`}>{finding.claim}</span>
+                        <Badge className="mt-2 !rounded-control border" tone={tone[finding.status]}>{intl.formatMessage({ id: `views.factStatus.${finding.status}` })}</Badge>
+                    </button>;
+                }
+            )}
             </aside>
-            <div ref={findingDetails} className={`space-y-3 overflow-y-auto pr-1 ${quietScrollbar}`}>{factCheck.findings.map((finding, index) => {
-                const id = finding.occurrenceId ?? finding.claim;
-                return <article
-                    className="scroll-mt-4 rounded-panel border border-border bg-surface-raised p-3"
-                    key={id}
-                    tabIndex={-1}
-                    ref={(element) => {
-                        findingElements.current[id] = element;
-                        findingNavigation.current[index] = element;
-                    }}>
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                        <Status compact label={intl.formatMessage({ id: `views.factStatus.${finding.status}` })} tone={tone[finding.status]}>
-                            {finding.importance && <span className="ml-2">{intl.formatMessage({ id: "views.factImportance" }, { importance: finding.importance })}</span>}
-                            {finding.resolution && <span className="ml-2">{getResolutionMessage(finding.resolution)}</span>}
-                        </Status>
-                        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-                            {factCheck.findings.length > 1 && (
-                                <nav className="flex gap-1" aria-label={intl.formatMessage({ id: "views.findingNavigation" })}>
-                                    <IconButton
-                                        variant="quiet"
-                                        label={intl.formatMessage({ id: "views.previousFinding" })}
-                                        title={intl.formatMessage({ id: "views.previousFinding" })}
-                                        onClick={() => moveFinding(-1, index)}><ChevronRightIcon className="size-4 rotate-180" />
-                                    </IconButton>
-                                    <IconButton
-                                        variant="quiet"
-                                        label={intl.formatMessage({ id: "views.nextFinding" })}
-                                        title={intl.formatMessage({ id: "views.nextFinding" })}
-                                        onClick={() => moveFinding(1, index)}><ChevronRightIcon className="size-4" />
-                                    </IconButton>
-                                </nav>
-                            )}
-                            {!finding.resolution &&
+            <div ref={findingDetails} className={`space-y-3 overflow-y-auto pr-1 ${quietScrollbar}`}>{factCheck.findings.map(
+                (finding, index) => {
+                    const id = finding.occurrenceId ?? finding.claim;
+                    return <article
+                        className="scroll-mt-4 rounded-panel border border-border bg-surface-raised p-3"
+                        key={id}
+                        tabIndex={-1}
+                        ref={(element) => {
+                            findingElements.current[id] = element;
+                            findingNavigation.current[index] = element;
+                        }}>
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                            <Status compact label={intl.formatMessage({ id: `views.factStatus.${finding.status}` })} tone={tone[finding.status]}>
+                                {finding.importance && <span className="ml-2">{intl.formatMessage({ id: "views.factImportance" }, { importance: finding.importance })}</span>}
+                                {finding.resolution && <span className="ml-2">{getResolutionMessage(finding.resolution)}</span>}
+                            </Status>
+                            <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+                                {factCheck.findings.length > 1 && (
+                                    <nav className="flex gap-1" aria-label={intl.formatMessage({ id: "views.findingNavigation" })}>
+                                        <IconButton
+                                            variant="quiet"
+                                            label={intl.formatMessage({ id: "views.previousFinding" })}
+                                            title={intl.formatMessage({ id: "views.previousFinding" })}
+                                            onClick={() => moveFinding(-1, index)}><ChevronRightIcon className="size-4 rotate-180" />
+                                        </IconButton>
+                                        <IconButton
+                                            variant="quiet"
+                                            label={intl.formatMessage({ id: "views.nextFinding" })}
+                                            title={intl.formatMessage({ id: "views.nextFinding" })}
+                                            onClick={() => moveFinding(1, index)}><ChevronRightIcon className="size-4" />
+                                        </IconButton>
+                                    </nav>
+                                )}
+                                {!finding.resolution &&
                             !isStale(finding) &&
                             finding.occurrenceId && (
-                                <div className="flex flex-wrap gap-2">
-                                    {(finding.status === FACT_CHECK_STATUS.DISPUTED || finding.status === FACT_CHECK_STATUS.UNVERIFIABLE) &&
+                                    <div className="flex flex-wrap gap-2">
+                                        {(finding.status === FACT_CHECK_STATUS.DISPUTED || finding.status === FACT_CHECK_STATUS.UNVERIFIABLE) &&
                                     <Button onClick={() => proposeCorrections([finding])}>{intl.formatMessage({ id: "views.proposeFactCorrection" })}</Button>}
-                                    <Button variant="secondary" onClick={() => void resolve(finding.occurrenceId!, "accepted_as_written")}>
-                                        {intl.formatMessage({ id: "views.acceptFactAsWritten" })}
-                                    </Button>
-                                    <Button variant="secondary" onClick={() => void resolve(finding.occurrenceId!, "evidence_accepted")}>
-                                        {intl.formatMessage({ id: "views.acceptFactEvidence" })}
-                                    </Button>
-                                </div>
-                            )
-                            }
+                                        <Button variant="secondary" onClick={() => void resolve(finding.occurrenceId!, "accepted_as_written")}>
+                                            {intl.formatMessage({ id: "views.acceptFactAsWritten" })}
+                                        </Button>
+                                        <Button variant="secondary" onClick={() => void resolve(finding.occurrenceId!, "evidence_accepted")}>
+                                            {intl.formatMessage({ id: "views.acceptFactEvidence" })}
+                                        </Button>
+                                    </div>
+                                )
+                                }
+                            </div>
                         </div>
-                    </div>
-                    {finding.reusedFromRevisionId && <p className="mt-2 text-sm text-muted">{intl.formatMessage({ id: "views.factEvidenceReused" }, { revision: revisionLabel(finding.reusedFromRevisionId) })}</p>}
-                    {finding.checkedAt && <p className="mt-2 text-sm text-muted">{intl.formatMessage({ id: "views.factCheckedAt" }, { dateTime: formatCheckedAt(finding.checkedAt) })}</p>}
-                    <h3 className="mt-4 font-editor text-lg">{finding.claim}</h3>
-                    <p className="mt-3">{finding.rationale}</p>
-                    <p className="mt-2 text-sm text-muted">{intl.formatMessage({ id: "views.uncertainty" }, { value: finding.uncertainty })}</p>
-                    <div className="mt-4 space-y-2">
-                        {finding.sources.map((source) => (
-                            <a
-                                className="block px-3 py-1.5 text-sm text-brand underline"
-                                key={source.url}
-                                href={source.url}
-                                title={source.url}
-                                target="_blank"
-                                rel="noreferrer">
-                                <strong>{source.title}</strong>
-                                <span className="ml-2 text-muted">{source.quality}{source.publishedAt ? ` · ${source.publishedAt}` : ""}</span>
-                            </a>
-                        ))}
-                    </div>
-                </article>;
-            })}
+                        {finding.reusedFromRevisionId && <p className="mt-2 text-sm text-muted">{intl.formatMessage({ id: "views.factEvidenceReused" }, { revision: revisionLabel(finding.reusedFromRevisionId) })}</p>}
+                        {finding.checkedAt && <p className="mt-2 text-sm text-muted">{intl.formatMessage({ id: "views.factCheckedAt" }, { dateTime: formatCheckedAt(finding.checkedAt) })}</p>}
+                        <h3 className="mt-4 font-editor text-lg">{finding.claim}</h3>
+                        <p className="mt-3">{finding.rationale}</p>
+                        <p className="mt-2 text-sm text-muted">{intl.formatMessage({ id: "views.uncertainty" }, { value: finding.uncertainty })}</p>
+                        <div className="mt-4 space-y-2">
+                            {finding.sources.map(
+                                (source) => (
+                                    <a
+                                        className="block px-3 py-1.5 text-sm text-brand underline"
+                                        key={source.url}
+                                        href={source.url}
+                                        title={source.url}
+                                        target="_blank"
+                                        rel="noreferrer">
+                                        <strong>{source.title}</strong>
+                                        <span className="ml-2 text-muted">{source.quality}{source.publishedAt ? ` · ${source.publishedAt}` : ""}</span>
+                                    </a>
+                                )
+                            )}
+                        </div>
+                    </article>;
+                }
+            )}
             </div>
         </div>
     </div>;
@@ -244,10 +253,12 @@ function FactCheckRunSelector({ data, selectRun }: { data: FactCheckData; select
         setHistoryOpen(false);
         historyTrigger.current?.focus();
     };
-    const focusHistoryOption = (last: boolean) => requestAnimationFrame(() => {
-        const items = document.getElementById(historyMenuId)?.querySelectorAll<HTMLButtonElement>("[role^=menuitem]");
-        items?.[last ? items.length - 1 : 0]?.focus();
-    });
+    const focusHistoryOption = (last: boolean) => requestAnimationFrame(
+        () => {
+            const items = document.getElementById(historyMenuId)?.querySelectorAll<HTMLButtonElement>("[role^=menuitem]");
+            items?.[last ? items.length - 1 : 0]?.focus();
+        }
+    );
     if (!runs.length || !selectRun)
         return null;
 
@@ -286,10 +297,13 @@ function FactCheckRunSelector({ data, selectRun }: { data: FactCheckData; select
                 "bg-surface-raised p-1 shadow-raised")}
                 role="menu"
                 aria-label={intl.formatMessage({ id: "views.factCheckHistory" })}
-                onKeyDown={(event) => handleStatusMenuKeyDown(event, () => {
-                    setHistoryOpen(false);
-                    historyTrigger.current?.focus();
-                })}>
+                onKeyDown={(event) => handleStatusMenuKeyDown(
+                    event,
+                    () => {
+                        setHistoryOpen(false);
+                        historyTrigger.current?.focus();
+                    }
+                )}>
                 <button
                     className={(("flex min-h-9 w-full items-center gap-2 rounded-control px-2 py-1 text-left text-xs text-ink " +
                         "hover:bg-brand-soft focus:outline-none ") +
@@ -304,25 +318,27 @@ function FactCheckRunSelector({ data, selectRun }: { data: FactCheckData; select
                     <span className="min-w-0 flex-1 truncate" title={currentRevisionLabel}>{currentRevisionLabel}</span>
                     <span className="text-micro font-semibold text-muted">{intl.formatMessage({ id: "revisions.current" })}</span>
                 </button>
-                {runs.map((run, index) => (
-                    index !== currentRunIndex && (
-                        <button
-                            key={index}
-                            className={(("flex min-h-9 w-full items-center gap-2 rounded-control px-2 py-1 text-left text-xs text-ink " +
+                {runs.map(
+                    (run, index) => (
+                        index !== currentRunIndex && (
+                            <button
+                                key={index}
+                                className={(("flex min-h-9 w-full items-center gap-2 rounded-control px-2 py-1 text-left text-xs text-ink " +
                                 "hover:bg-brand-soft focus:outline-none ") +
                     "focus-visible:ring-2 focus-visible:ring-brand")}
-                            type="button"
-                            role="menuitemradio"
-                            aria-checked={selectedRun === index}
-                            onClick={() => selectRunOption(index)}>
-                            <span className="grid size-5 shrink-0 place-items-center rounded-full border border-border bg-surface-raised text-brand">
-                                <UpdateIcon className="size-3" />
-                            </span>
-                            <span className="font-semibold">{revisionLabel(run.reviewedRevisionId ?? "")}</span>
-                            <span className="min-w-0 flex-1 truncate" title={runOptionLabel(run)}>{run.createdAt ? formatCheckedAt(run.createdAt) : "—"}</span>
-                        </button>
+                                type="button"
+                                role="menuitemradio"
+                                aria-checked={selectedRun === index}
+                                onClick={() => selectRunOption(index)}>
+                                <span className="grid size-5 shrink-0 place-items-center rounded-full border border-border bg-surface-raised text-brand">
+                                    <UpdateIcon className="size-3" />
+                                </span>
+                                <span className="font-semibold">{revisionLabel(run.reviewedRevisionId ?? "")}</span>
+                                <span className="min-w-0 flex-1 truncate" title={runOptionLabel(run)}>{run.createdAt ? formatCheckedAt(run.createdAt) : "—"}</span>
+                            </button>
+                        )
                     )
-                ))}
+                )}
             </div>
         )}
     </div>;

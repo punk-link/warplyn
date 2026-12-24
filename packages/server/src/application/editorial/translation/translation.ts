@@ -6,12 +6,15 @@ const protectedSpanPattern = /```[\s\S]*?```|`[^`\n]+`|https?:\/\/[^\s)\]}>]+|\b
 
 export function protectArticleSpans(article: string): ProtectedArticle {
     const protectedSpans: string[] = [];
-    const protectedText = article.replace(protectedSpanPattern, (span) => {
-        const token = `[[SKLADNO_PROTECTED_${protectedSpans.length}]]`;
-        protectedSpans.push(span);
+    const protectedText = article.replace(
+        protectedSpanPattern,
+        (span) => {
+            const token = `[[SKLADNO_PROTECTED_${protectedSpans.length}]]`;
+            protectedSpans.push(span);
 
-        return token;
-    });
+            return token;
+        }
+    );
 
     return { protectedSpans, protectedText };
 }

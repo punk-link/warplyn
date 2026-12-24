@@ -138,10 +138,12 @@ function getRetryAfterMs(nodes: Record<string, unknown>[], now: number): number 
 
 
 function hasMissingContinuationMessage(nodes: Record<string, unknown>[]): boolean {
-    return nodes.some((node) => {
-        const message = readProperty(node, "message");
-        return typeof message === "string" && missingContinuationPattern.test(message);
-    });
+    return nodes.some(
+        (node) => {
+            const message = readProperty(node, "message");
+            return typeof message === "string" && missingContinuationPattern.test(message);
+        }
+    );
 }
 
 

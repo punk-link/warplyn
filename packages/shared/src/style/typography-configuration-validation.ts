@@ -38,8 +38,9 @@ export function isTypographyConfiguration(value: unknown): value is TypographyCo
         return false;
 
     const entries = Object.entries(value.languages);
-    return entries.length <= 50 && entries.every(([language, preferences]) =>
-        normalizeTypographyLanguage(language) === language && isTypographyPreferences(preferences, language) &&
+    return entries.length <= 50 && entries.every(
+        ([language, preferences]) =>
+            normalizeTypographyLanguage(language) === language && isTypographyPreferences(preferences, language) &&
         isTypographyRules(resolveTypography(language, { version: 1, languages: { [language]: preferences } }).rules),
     );
 }

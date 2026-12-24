@@ -12,18 +12,21 @@ export function useTranslationResultSelection(translations: readonly Translation
     const seen = useRef<Set<string>>();
     const [completedLanguage, setCompletedLanguage] = useState<string>();
 
-    useEffect(() => {
-        const ids = new Set(translations.map(translationResultId));
-        const newest = translations.filter((result) => !seen.current?.has(translationResultId(result))).at(-1);
-        if (seen.current && newest) {
-            setSelectedIds((current) => ({ ...current, [newest.metadata.targetLanguage]: translationResultId(newest) }));
-            setCompletedLanguage(newest.metadata.targetLanguage);
-            selectLanguage?.(newest.metadata.targetLanguage);
-        }
+    useEffect(
+        () => {
+            const ids = new Set(translations.map(translationResultId));
+            const newest = translations.filter((result) => !seen.current?.has(translationResultId(result))).at(-1);
+            if (seen.current && newest) {
+                setSelectedIds((current) => ({ ...current, [newest.metadata.targetLanguage]: translationResultId(newest) }));
+                setCompletedLanguage(newest.metadata.targetLanguage);
+                selectLanguage?.(newest.metadata.targetLanguage);
+            }
 
-        if (seen.current || ids.size)
-            seen.current = ids;
-    }, [translations, selectLanguage]);
+            if (seen.current || ids.size)
+                seen.current = ids;
+        },
+        [translations, selectLanguage]
+    );
 
     const language = [preferredLanguage, completedLanguage, translations.at(-1)?.metadata.targetLanguage, languages.at(-1)].find((candidate) => candidate !== undefined && languages.includes(candidate));
     const results = translations.filter((result) => result.metadata.targetLanguage === language);

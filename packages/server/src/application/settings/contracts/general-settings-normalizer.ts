@@ -44,8 +44,12 @@ function normalizeTranslationLanguages(candidate: Partial<GeneralSettings>): str
     if (!Array.isArray(candidate.defaultTranslationLanguages))
         return [];
 
-    return [...new Set(candidate.defaultTranslationLanguages.filter((language): language is string => typeof language === "string" &&
-        language !== candidate.defaultArticleLanguage))];
+    return [...new Set(
+        candidate.defaultTranslationLanguages.filter(
+            (language): language is string => typeof language === "string" &&
+        language !== candidate.defaultArticleLanguage
+        )
+    )];
 }
 
 
@@ -76,13 +80,15 @@ export function prepareGeneralSettings(value: unknown, rejectInvalidPreferences 
     if (rejectInvalidPreferences && hasInvalidGeneralPreferences(candidate))
         return failure(APPLICATION_ERROR.INVALID_REQUEST);
 
-    return success({
-        ...defaultGeneralSettings,
-        ...candidate,
-        ...normalizeGeneralPreferences(candidate),
-        animationsEnabled: typeof candidate.animationsEnabled === "boolean" ? candidate.animationsEnabled : true,
-        showExecutionProgress: typeof candidate.showExecutionProgress === "boolean" ? candidate.showExecutionProgress : true,
-        showProposalDiffStripes: typeof candidate.showProposalDiffStripes === "boolean" ? candidate.showProposalDiffStripes : false,
-        defaultTranslationLanguages: normalizeTranslationLanguages(candidate),
-    });
+    return success(
+        {
+            ...defaultGeneralSettings,
+            ...candidate,
+            ...normalizeGeneralPreferences(candidate),
+            animationsEnabled: typeof candidate.animationsEnabled === "boolean" ? candidate.animationsEnabled : true,
+            showExecutionProgress: typeof candidate.showExecutionProgress === "boolean" ? candidate.showExecutionProgress : true,
+            showProposalDiffStripes: typeof candidate.showProposalDiffStripes === "boolean" ? candidate.showProposalDiffStripes : false,
+            defaultTranslationLanguages: normalizeTranslationLanguages(candidate),
+        }
+    );
 }

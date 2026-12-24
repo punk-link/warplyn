@@ -28,20 +28,22 @@ function composerValue(): AssistantComposerValue {
     let selectedSkill: AssistantComposerSkill | undefined;
     let skillOffset = 0;
 
-    blocks.forEach((block, index) => {
-        const children = $isElementNode(block) ? block.getChildren() : [block];
-        for (const child of children) {
-            if ($isAssistantSkillTagNode(child)) {
-                selectedSkill = child.getSkill();
-                skillOffset = guidance.length;
-            } else {
-                guidance += child.getTextContent();
+    blocks.forEach(
+        (block, index) => {
+            const children = $isElementNode(block) ? block.getChildren() : [block];
+            for (const child of children) {
+                if ($isAssistantSkillTagNode(child)) {
+                    selectedSkill = child.getSkill();
+                    skillOffset = guidance.length;
+                } else {
+                    guidance += child.getTextContent();
+                }
             }
-        }
 
-        if (index < blocks.length - 1)
-            guidance += "\n";
-    });
+            if (index < blocks.length - 1)
+                guidance += "\n";
+        }
+    );
 
     return { guidance, selectedSkill, skillOffset, caretOffset: composerCaretOffset(guidance.length) };
 }
@@ -129,37 +131,50 @@ export function ComposerBridge({ value, onChange }: { value: AssistantComposerVa
     const latestValue = useRef(value);
     latestValue.current = value;
 
-    useLayoutEffect(() => {
-        let insertedTag = false;
-        editor.update(() => {
-            const current = composerValue();
-            if (current.guidance === guidance && current.selectedSkill === selectedSkill && current.skillOffset === skillOffset) {
-                if (!$getSelection())
-                    $getRoot().selectEnd();
+    useLayoutEffect(
+        () => {
+            let insertedTag = false;
+            editor.update(
+                () => {
+                    const current = composerValue();
+                    if (current.guidance === guidance && current.selectedSkill === selectedSkill && current.skillOffset === skillOffset) {
+                        if (!$getSelection())
+                            $getRoot().selectEnd();
 
-                return;
+                        return;
+                    }
+
+                    const tag = setComposerValue({ guidance, selectedSkill, skillOffset, caretOffset });
+                    tag?.selectNext();
+                    insertedTag = tag !== undefined;
+                },
+                { tag: selectedSkill === undefined ? ["assistant-composer-external", SKIP_DOM_SELECTION_TAG] : "assistant-composer-external" }
+            );
+
+            if (insertedTag)
+                editor.focus();
+        },
+        [caretOffset, editor, guidance, selectedSkill, skillOffset]
+    );
+
+    useEffect(
+        () => editor.registerUpdateListener(
+            ({ editorState, tags }) => {
+                if (tags.has("assistant-composer-external"))
+                    return;
+
+                editorState.read(
+                    () => {
+                        const next = composerValue();
+                        const current = latestValue.current;
+                        if (next.guidance !== current.guidance || next.selectedSkill !== current.selectedSkill || next.skillOffset !== current.skillOffset || next.caretOffset !== current.caretOffset)
+                            onChange(next);
+                    }
+                );
             }
-
-            const tag = setComposerValue({ guidance, selectedSkill, skillOffset, caretOffset });
-            tag?.selectNext();
-            insertedTag = tag !== undefined;
-        }, { tag: selectedSkill === undefined ? ["assistant-composer-external", SKIP_DOM_SELECTION_TAG] : "assistant-composer-external" });
-
-        if (insertedTag)
-            editor.focus();
-    }, [caretOffset, editor, guidance, selectedSkill, skillOffset]);
-
-    useEffect(() => editor.registerUpdateListener(({ editorState, tags }) => {
-        if (tags.has("assistant-composer-external"))
-            return;
-
-        editorState.read(() => {
-            const next = composerValue();
-            const current = latestValue.current;
-            if (next.guidance !== current.guidance || next.selectedSkill !== current.selectedSkill || next.skillOffset !== current.skillOffset || next.caretOffset !== current.caretOffset)
-                onChange(next);
-        });
-    }), [editor, onChange]);
+        ),
+        [editor, onChange]
+    );
 
     return null;
 }
@@ -167,17 +182,24 @@ export function ComposerBridge({ value, onChange }: { value: AssistantComposerVa
 
 export function PlainTextPaste() {
     const [editor] = useLexicalComposerContext();
-    useEffect(() => editor.registerCommand(PASTE_COMMAND, (event: ClipboardEvent) => {
-        const text = event.clipboardData?.getData("text/plain");
-        const selection = $getSelection();
-        if (text === undefined || !$isRangeSelection(selection))
-            return false;
+    useEffect(
+        () => editor.registerCommand(
+            PASTE_COMMAND,
+            (event: ClipboardEvent) => {
+                const text = event.clipboardData?.getData("text/plain");
+                const selection = $getSelection();
+                if (text === undefined || !$isRangeSelection(selection))
+                    return false;
 
-        event.preventDefault();
-        selection.insertText(text);
+                event.preventDefault();
+                selection.insertText(text);
 
-        return true;
-    }, COMMAND_PRIORITY_HIGH), [editor]);
+                return true;
+            },
+            COMMAND_PRIORITY_HIGH
+        ),
+        [editor]
+    );
 
     return null;
 }
@@ -185,35 +207,56 @@ export function PlainTextPaste() {
 
 export function PickerKeyboard({ quickActionsOpen, availableSkills, activeSkillIndex, setQuickActionsOpen, selectSkill, focusQuickAction }: AssistantSkillPickerControls) {
     const [editor] = useLexicalComposerContext();
-    useEffect(() => editor.registerCommand(KEY_ARROW_DOWN_COMMAND, (event) => {
-        if (!quickActionsOpen)
-            return false;
+    useEffect(
+        () => editor.registerCommand(
+            KEY_ARROW_DOWN_COMMAND,
+            (event) => {
+                if (!quickActionsOpen)
+                    return false;
 
-        event.preventDefault();
-        focusQuickAction(activeSkillIndex + 1);
+                event.preventDefault();
+                focusQuickAction(activeSkillIndex + 1);
 
-        return true;
-    }, COMMAND_PRIORITY_HIGH), [activeSkillIndex, editor, focusQuickAction, quickActionsOpen]);
-    useEffect(() => editor.registerCommand(KEY_ARROW_UP_COMMAND, (event) => {
-        if (!quickActionsOpen)
-            return false;
+                return true;
+            },
+            COMMAND_PRIORITY_HIGH
+        ),
+        [activeSkillIndex, editor, focusQuickAction, quickActionsOpen]
+    );
+    useEffect(
+        () => editor.registerCommand(
+            KEY_ARROW_UP_COMMAND,
+            (event) => {
+                if (!quickActionsOpen)
+                    return false;
 
-        event.preventDefault();
-        focusQuickAction(activeSkillIndex - 1);
+                event.preventDefault();
+                focusQuickAction(activeSkillIndex - 1);
 
-        return true;
-    }, COMMAND_PRIORITY_HIGH), [activeSkillIndex, editor, focusQuickAction, quickActionsOpen]);
+                return true;
+            },
+            COMMAND_PRIORITY_HIGH
+        ),
+        [activeSkillIndex, editor, focusQuickAction, quickActionsOpen]
+    );
     useEffect(() => editor.registerCommand(KEY_ENTER_COMMAND, (event) => selectActiveSkill({ event, quickActionsOpen, availableSkills, activeSkillIndex, selectSkill }), COMMAND_PRIORITY_HIGH), [activeSkillIndex, availableSkills, editor, quickActionsOpen, selectSkill]);
     useEffect(() => editor.registerCommand(KEY_TAB_COMMAND, (event) => selectActiveSkill({ event, quickActionsOpen, availableSkills, activeSkillIndex, selectSkill }), COMMAND_PRIORITY_HIGH), [activeSkillIndex, availableSkills, editor, quickActionsOpen, selectSkill]);
-    useEffect(() => editor.registerCommand(KEY_ESCAPE_COMMAND, (event) => {
-        if (!quickActionsOpen)
-            return false;
+    useEffect(
+        () => editor.registerCommand(
+            KEY_ESCAPE_COMMAND,
+            (event) => {
+                if (!quickActionsOpen)
+                    return false;
 
-        event.preventDefault();
-        setQuickActionsOpen(false);
+                event.preventDefault();
+                setQuickActionsOpen(false);
 
-        return true;
-    }, COMMAND_PRIORITY_HIGH), [editor, quickActionsOpen, setQuickActionsOpen]);
+                return true;
+            },
+            COMMAND_PRIORITY_HIGH
+        ),
+        [editor, quickActionsOpen, setQuickActionsOpen]
+    );
 
     return null;
 }

@@ -40,7 +40,11 @@ export async function beginBackupImportRoute(request: IncomingMessage, response:
 
 
 export async function writeBackupImportRoute(
-    request: IncomingMessage, response: ServerResponse, transfers: BackupBundleTransfers, id: string, index: string,
+    request: IncomingMessage,
+    response: ServerResponse,
+    transfers: BackupBundleTransfers,
+    id: string,
+    index: string,
 ): Promise<void> {
     await transfers.writeImport(id, requestedIndex(index), await readBinary(request));
     response.writeHead(HTTP_STATUS.NO_CONTENT);

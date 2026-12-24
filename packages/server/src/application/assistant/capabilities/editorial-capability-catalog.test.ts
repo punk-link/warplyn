@@ -26,8 +26,19 @@ function withCatalog(run: (catalog: EditorialCapabilityCatalog, article: import(
         const publishing = new PublishingService(persistence.settings);
         const styleCorpus = new StyleCorpusService(persistence.styleCorpus, engines, persistence.articles);
         const actions = createActionCapabilityHandlers({ articles: persistence.articleService, publishing, styleCorpus, assistant: persistence.assistant });
-        run(new EditorialCapabilityCatalog(persistence.articleService, persistence.editorialArtifacts, publishing, editorial, styleCorpus,
-            { listFactChecks: () => [] }, actions), article, persistence);
+        run(
+            new EditorialCapabilityCatalog(
+                persistence.articleService,
+                persistence.editorialArtifacts,
+                publishing,
+                editorial,
+                styleCorpus,
+                { listFactChecks: () => [] },
+                actions
+            ),
+            article,
+            persistence
+        );
     } finally {
         database.close();
         rmSync(directory, { recursive: true, force: true });
@@ -35,106 +46,159 @@ function withCatalog(run: (catalog: EditorialCapabilityCatalog, article: import(
 }
 
 
-test("the editorial capability catalog declares only bounded existing application paths", () => withCatalog((catalog, article) => {
-    assert.deepEqual(catalog.getDefinitions(), editorialCapabilityDefinitions);
-    assert.equal(new Set(editorialCapabilityDefinitions.map((capability) => capability.id)).size, editorialCapabilityDefinitions.length);
-    assert.ok(editorialCapabilityDefinitions.every((capability) => capability.allowedContext === "article" && capability.activity && capability.result && capability.retry));
+test(
+    "the editorial capability catalog declares only bounded existing application paths",
+    () => withCatalog(
+        (catalog, article) => {
+            assert.deepEqual(catalog.getDefinitions(), editorialCapabilityDefinitions);
+            assert.equal(new Set(editorialCapabilityDefinitions.map((capability) => capability.id)).size, editorialCapabilityDefinitions.length);
+            assert.ok(editorialCapabilityDefinitions.every((capability) => capability.allowedContext === "article" && capability.activity && capability.result && capability.retry));
 
-    const context = { articleId: article.id, baseRevisionId: article.currentRevisionId };
-    const artifact = catalog.read({ capability: EDITORIAL_CAPABILITY.INSPECT_ARTIFACTS, context });
-    assert.deepEqual(artifact, []);
-    const articleResult = catalog.read({ capability: EDITORIAL_CAPABILITY.INSPECT_ARTICLE, context });
-    assert.ok(articleResult && typeof articleResult === "object" && "currentRevision" in articleResult);
-    assert.equal((articleResult as import("@skladno/shared").Article).currentRevision.content, "Private Article body");
-    assert.throws(() => catalog.read({ capability: EDITORIAL_CAPABILITY.INSPECT_REVISIONS, context: { ...context, baseRevisionId: "stale" } }), { name: "ApplicationServiceError" });
-}));
-
-
-test("alternatives validate their type and cannot widen selection scope", () => withCatalog((catalog) => {
-    for (const type of ["title", "opening", "discussion"])
-        assert.equal(isValidatedEditorialCapabilityCall("generate_alternatives", { type }), true);
-
-    assert.equal(isValidatedEditorialCapabilityCall("generate_alternatives", { type: "article" }), false);
-    assert.equal(isValidatedEditorialCapabilityCall("generate_alternatives", { type: "title", title: "Injected" }), false);
-    assert.equal(catalog.discover("alternative titles opening paragraphs discussion prompts", "selection")
-        .some((entry) => entry.capability === "generate_alternatives"), false);
-}));
+            const context = { articleId: article.id, baseRevisionId: article.currentRevisionId };
+            const artifact = catalog.read({ capability: EDITORIAL_CAPABILITY.INSPECT_ARTIFACTS, context });
+            assert.deepEqual(artifact, []);
+            const articleResult = catalog.read({ capability: EDITORIAL_CAPABILITY.INSPECT_ARTICLE, context });
+            assert.ok(articleResult && typeof articleResult === "object" && "currentRevision" in articleResult);
+            assert.equal((articleResult as import("@skladno/shared").Article).currentRevision.content, "Private Article body");
+            assert.throws(() => catalog.read({ capability: EDITORIAL_CAPABILITY.INSPECT_REVISIONS, context: { ...context, baseRevisionId: "stale" } }), { name: "ApplicationServiceError" });
+        }
+    )
+);
 
 
-test("the catalog rejects a proposal without an approved operation before provider execution", () => withCatalog((catalog, article) => {
-    const context = { articleId: article.id, baseRevisionId: article.currentRevisionId };
-    assert.throws(() => catalog.stream({
-        capability: EDITORIAL_CAPABILITY.GENERATE_PROPOSAL,
-        context,
-        requestId: "catalog-request",
-        editorial: { authorContext: "" },
-        article: {},
-    }, new AbortController().signal), { name: "ApplicationServiceError" });
-}));
+test(
+    "alternatives validate their type and cannot widen selection scope",
+    () => withCatalog(
+        (catalog) => {
+            for (const type of ["title", "opening", "discussion"])
+                assert.equal(isValidatedEditorialCapabilityCall("generate_alternatives", { type }), true);
+
+            assert.equal(isValidatedEditorialCapabilityCall("generate_alternatives", { type: "article" }), false);
+            assert.equal(isValidatedEditorialCapabilityCall("generate_alternatives", { type: "title", title: "Injected" }), false);
+            assert.equal(
+                catalog.discover("alternative titles opening paragraphs discussion prompts", "selection")
+                    .some((entry) => entry.capability === "generate_alternatives"),
+                false
+            );
+        }
+    )
+);
 
 
-test("the catalog owns capability-specific tool input validation", () => {
-    assert.ok(isValidatedEditorialCapabilityCall(EDITORIAL_CAPABILITY.INSPECT_ARTICLE, {}));
-    assert.ok(isValidatedEditorialCapabilityCall(EDITORIAL_CAPABILITY.GENERATE_PROPOSAL, { operation: "flow_revision" }));
-    assert.ok(isValidatedEditorialCapabilityCall(EDITORIAL_CAPABILITY.TRANSLATE, { targetLanguage: "Spanish" }));
-    assert.ok(isValidatedEditorialCapabilityCall(EDITORIAL_CAPABILITY.REJECT_TRANSLATION, { artifactId: "translation-artifact" }));
-    assert.equal(isValidatedEditorialCapabilityCall(EDITORIAL_CAPABILITY.FACT_CHECK, { url: "https://example.com" }), false);
-    assert.equal(isValidatedEditorialCapabilityCall(EDITORIAL_CAPABILITY.GENERATE_PROPOSAL, { operation: "anything" }), false);
-});
+test(
+    "the catalog rejects a proposal without an approved operation before provider execution",
+    () => withCatalog(
+        (catalog, article) => {
+            const context = { articleId: article.id, baseRevisionId: article.currentRevisionId };
+            assert.throws(
+                () => catalog.stream(
+                    {
+                        capability: EDITORIAL_CAPABILITY.GENERATE_PROPOSAL,
+                        context,
+                        requestId: "catalog-request",
+                        editorial: { authorContext: "" },
+                        article: {},
+                    },
+                    new AbortController().signal
+                ),
+                { name: "ApplicationServiceError" }
+            );
+        }
+    )
+);
 
 
-test("the catalog rejects only the selected prepared translation", () => withCatalog((catalog, article, stores) => {
-    const artifact = stores.editorialArtifacts.createEditorialArtifact({
-        articleId: article.id,
-        revisionId: article.currentRevisionId,
-        kind: "assistant-proposal",
-        content: JSON.stringify({ translation: { targetLanguage: "Polish" } }),
-    });
-    stores.assistant.createRequest({ id: "translation-request", articleId: article.id, scope: { kind: "article", baseRevisionId: article.currentRevisionId } });
-    stores.assistant.completeRequest({ requestId: "translation-request", articleId: article.id, responseKind: "translation_proposal_prepared", content: "", editorialArtifactId: artifact.id });
-
-    const result = catalog.executeAction(EDITORIAL_CAPABILITY.REJECT_TRANSLATION, {
-        articleId: article.id,
-        baseRevisionId: article.currentRevisionId,
-        authorizedActions: [EDITORIAL_CAPABILITY.REJECT_TRANSLATION]
-    }, { artifactId: artifact.id });
-
-    assert.deepEqual(result, { rejected: true });
-    assert.equal(stores.assistant.listMessages(article.id).find((message) => message.editorialArtifactId === artifact.id)?.status, "rejected");
-}));
+test(
+    "the catalog owns capability-specific tool input validation",
+    () => {
+        assert.ok(isValidatedEditorialCapabilityCall(EDITORIAL_CAPABILITY.INSPECT_ARTICLE, {}));
+        assert.ok(isValidatedEditorialCapabilityCall(EDITORIAL_CAPABILITY.GENERATE_PROPOSAL, { operation: "flow_revision" }));
+        assert.ok(isValidatedEditorialCapabilityCall(EDITORIAL_CAPABILITY.TRANSLATE, { targetLanguage: "Spanish" }));
+        assert.ok(isValidatedEditorialCapabilityCall(EDITORIAL_CAPABILITY.REJECT_TRANSLATION, { artifactId: "translation-artifact" }));
+        assert.equal(isValidatedEditorialCapabilityCall(EDITORIAL_CAPABILITY.FACT_CHECK, { url: "https://example.com" }), false);
+        assert.equal(isValidatedEditorialCapabilityCall(EDITORIAL_CAPABILITY.GENERATE_PROPOSAL, { operation: "anything" }), false);
+    }
+);
 
 
-test("classified discovery is bounded and selection scope cannot expose Article reads", () => withCatalog((catalog) => {
-    validateEditorialCapabilityCoverage();
+test(
+    "the catalog rejects only the selected prepared translation",
+    () => withCatalog(
+        (catalog, article, stores) => {
+            const artifact = stores.editorialArtifacts.createEditorialArtifact(
+                {
+                    articleId: article.id,
+                    revisionId: article.currentRevisionId,
+                    kind: "assistant-proposal",
+                    content: JSON.stringify({ translation: { targetLanguage: "Polish" } }),
+                }
+            );
+            stores.assistant.createRequest({ id: "translation-request", articleId: article.id, scope: { kind: "article", baseRevisionId: article.currentRevisionId } });
+            stores.assistant.completeRequest({ requestId: "translation-request", articleId: article.id, responseKind: "translation_proposal_prepared", content: "", editorialArtifactId: artifact.id });
 
-    const results = catalog.discover("inspect and change Article language or prepare a translation", "article");
-    assert.ok(results.length <= 10);
-    assert.ok(results.some((result) => result.capability === EDITORIAL_CAPABILITY.CHANGE_ARTICLE_LANGUAGE));
-    assert.ok(results.some((result) => result.capability === EDITORIAL_CAPABILITY.TRANSLATE));
+            const result = catalog.executeAction(
+                EDITORIAL_CAPABILITY.REJECT_TRANSLATION,
+                {
+                    articleId: article.id,
+                    baseRevisionId: article.currentRevisionId,
+                    authorizedActions: [EDITORIAL_CAPABILITY.REJECT_TRANSLATION]
+                },
+                { artifactId: artifact.id }
+            );
 
-    const rejection = catalog.discover("reject the Polish translation", "article");
-    assert.ok(rejection.some((result) => result.capability === EDITORIAL_CAPABILITY.REJECT_TRANSLATION));
-
-    const selectionResults = catalog.discover("inspect Article metadata and improve clarity", "selection");
-    assert.equal(selectionResults.some((result) => result.capability === EDITORIAL_CAPABILITY.INSPECT_ARTICLE), false);
-}));
-
-
-test("catalog metadata actions change only the named current-Article field", () => withCatalog((catalog, article) => {
-    const context = { articleId: article.id, baseRevisionId: article.currentRevisionId, authorizedActions: [EDITORIAL_CAPABILITY.RENAME_ARTICLE] as const };
-    const renamed = catalog.executeAction(EDITORIAL_CAPABILITY.RENAME_ARTICLE, context, { title: "Renamed Catalog" });
-
-    assert.ok("title" in renamed && "currentRevisionId" in renamed);
-    assert.equal(renamed.title, "Renamed Catalog");
-    assert.equal(renamed.currentRevisionId, article.currentRevisionId);
-    assert.throws(() => catalog.executeAction(EDITORIAL_CAPABILITY.RENAME_ARTICLE, context, { title: "" }), { name: "ApplicationServiceError" });
-}));
+            assert.deepEqual(result, { rejected: true });
+            assert.equal(stores.assistant.listMessages(article.id).find((message) => message.editorialArtifactId === artifact.id)?.status, "rejected");
+        }
+    )
+);
 
 
-test("the catalog adds only the current immutable Revision to the Style Corpus", () => withCatalog((catalog, article) => {
-    const context = { articleId: article.id, baseRevisionId: article.currentRevisionId };
-    assert.throws(() => catalog.executeAction(EDITORIAL_CAPABILITY.ADD_REVISION_TO_STYLE_CORPUS, context), { name: "ApplicationServiceError" });
-    const corpus = catalog.executeAction(EDITORIAL_CAPABILITY.ADD_REVISION_TO_STYLE_CORPUS, { ...context, authorizedActions: [EDITORIAL_CAPABILITY.ADD_REVISION_TO_STYLE_CORPUS] });
-    assert.equal(corpus.items[0]?.revisionId, article.currentRevisionId);
-    assert.throws(() => catalog.executeAction(EDITORIAL_CAPABILITY.ADD_REVISION_TO_STYLE_CORPUS, { ...context, authorizedActions: [EDITORIAL_CAPABILITY.ADD_REVISION_TO_STYLE_CORPUS] }), { name: "ApplicationServiceError" });
-}));
+test(
+    "classified discovery is bounded and selection scope cannot expose Article reads",
+    () => withCatalog(
+        (catalog) => {
+            validateEditorialCapabilityCoverage();
+
+            const results = catalog.discover("inspect and change Article language or prepare a translation", "article");
+            assert.ok(results.length <= 10);
+            assert.ok(results.some((result) => result.capability === EDITORIAL_CAPABILITY.CHANGE_ARTICLE_LANGUAGE));
+            assert.ok(results.some((result) => result.capability === EDITORIAL_CAPABILITY.TRANSLATE));
+
+            const rejection = catalog.discover("reject the Polish translation", "article");
+            assert.ok(rejection.some((result) => result.capability === EDITORIAL_CAPABILITY.REJECT_TRANSLATION));
+
+            const selectionResults = catalog.discover("inspect Article metadata and improve clarity", "selection");
+            assert.equal(selectionResults.some((result) => result.capability === EDITORIAL_CAPABILITY.INSPECT_ARTICLE), false);
+        }
+    )
+);
+
+
+test(
+    "catalog metadata actions change only the named current-Article field",
+    () => withCatalog(
+        (catalog, article) => {
+            const context = { articleId: article.id, baseRevisionId: article.currentRevisionId, authorizedActions: [EDITORIAL_CAPABILITY.RENAME_ARTICLE] as const };
+            const renamed = catalog.executeAction(EDITORIAL_CAPABILITY.RENAME_ARTICLE, context, { title: "Renamed Catalog" });
+
+            assert.ok("title" in renamed && "currentRevisionId" in renamed);
+            assert.equal(renamed.title, "Renamed Catalog");
+            assert.equal(renamed.currentRevisionId, article.currentRevisionId);
+            assert.throws(() => catalog.executeAction(EDITORIAL_CAPABILITY.RENAME_ARTICLE, context, { title: "" }), { name: "ApplicationServiceError" });
+        }
+    )
+);
+
+
+test(
+    "the catalog adds only the current immutable Revision to the Style Corpus",
+    () => withCatalog(
+        (catalog, article) => {
+            const context = { articleId: article.id, baseRevisionId: article.currentRevisionId };
+            assert.throws(() => catalog.executeAction(EDITORIAL_CAPABILITY.ADD_REVISION_TO_STYLE_CORPUS, context), { name: "ApplicationServiceError" });
+            const corpus = catalog.executeAction(EDITORIAL_CAPABILITY.ADD_REVISION_TO_STYLE_CORPUS, { ...context, authorizedActions: [EDITORIAL_CAPABILITY.ADD_REVISION_TO_STYLE_CORPUS] });
+            assert.equal(corpus.items[0]?.revisionId, article.currentRevisionId);
+            assert.throws(() => catalog.executeAction(EDITORIAL_CAPABILITY.ADD_REVISION_TO_STYLE_CORPUS, { ...context, authorizedActions: [EDITORIAL_CAPABILITY.ADD_REVISION_TO_STYLE_CORPUS] }), { name: "ApplicationServiceError" });
+        }
+    )
+);

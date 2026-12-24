@@ -127,7 +127,10 @@ function resolveFactCheckFinding(args: readonly unknown[], services: Application
 
 
 async function invokeApplicationMethod(
-    method: ElectronApplicationMethod, args: readonly unknown[], services: ApplicationServices, now: () => string,
+    method: ElectronApplicationMethod,
+    args: readonly unknown[],
+    services: ApplicationServices,
+    now: () => string,
     onInterfaceLocaleChanged?: (locale: InterfaceLocale) => void,
 ): Promise<unknown> {
     switch (method) {
@@ -268,7 +271,9 @@ function restoreAssistantCheckpoint(args: readonly unknown[], services: Applicat
 
 
 export async function invokeElectronApplication(
-    request: unknown, services: ApplicationServices, now: () => string,
+    request: unknown,
+    services: ApplicationServices,
+    now: () => string,
     onInterfaceLocaleChanged?: (locale: InterfaceLocale) => void,
 ): Promise<ElectronInvokeResult> {
     if (!isValidInvokeRequest(request))

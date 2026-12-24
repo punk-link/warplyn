@@ -16,14 +16,17 @@ for (const [label, name, content] of [
         JSON.stringify({ requestId: "request", skillId: "author-review", previousFiles: { "SKILL.md": "not a valid Skill" } })],
     ["oversized data", "oversized.json", "x".repeat(2 * 1024 * 1024 + 1)],
 ]) {
-    test(`journal reads preserve ${label} as unreadable evidence`, (context) => {
-        const root = mkdtempSync(join(tmpdir(), "warplyn-skill-journal-"));
-        assert.equal(dirname(resolve(root)), resolve(tmpdir()));
-        context.after(() => rmSync(root, { recursive: true, force: true }));
-        mkdirSync(join(root, "skill-staging"));
-        const path = join(root, "skill-staging", name!);
-        writeFileSync(path, content!);
-        assert.deepEqual(new SkillChangeJournal(root).list(), [{ kind: "unreadable" }]);
-        assert.equal(readFileSync(path, "utf8"), content);
-    });
+    test(
+        `journal reads preserve ${label} as unreadable evidence`,
+        (context) => {
+            const root = mkdtempSync(join(tmpdir(), "warplyn-skill-journal-"));
+            assert.equal(dirname(resolve(root)), resolve(tmpdir()));
+            context.after(() => rmSync(root, { recursive: true, force: true }));
+            mkdirSync(join(root, "skill-staging"));
+            const path = join(root, "skill-staging", name!);
+            writeFileSync(path, content!);
+            assert.deepEqual(new SkillChangeJournal(root).list(), [{ kind: "unreadable" }]);
+            assert.equal(readFileSync(path, "utf8"), content);
+        }
+    );
 }

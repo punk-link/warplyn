@@ -61,66 +61,80 @@ export class EvaluationBudget {
         if (typeof model === "string")
             throw new Error("Evaluation requires an explicit provider model.");
 
-        return wrapLanguageModel({ model, middleware: {
-            transformParams: async ({ params }) => ({ ...params, maxOutputTokens: this.limits.maxOutputTokens }),
-            wrapGenerate: async ({ doGenerate, params }) => {
-                const reservation = this.reserve(Buffer.byteLength(JSON.stringify(params)));
-                try {
-                    const result = await doGenerate();
-                    this.settle(reservation, result.usage.inputTokens.total, result.usage.outputTokens.total);
-                    return result;
-                } catch {
-                    this.settle(reservation);
-                    throw new Error("Evaluation model call failed. Check provider access and local configuration.");
-                }
-            },
-            wrapStream: async ({ doStream, params }) => {
-                const reservation = this.reserve(Buffer.byteLength(JSON.stringify(params)));
-                let settled = false;
-                const settle = (input?: number, output?: number) => {
-                    if (!settled)
-                        this.settle(reservation, input, output);
+        return wrapLanguageModel(
+            {
+                model,
+                middleware: {
+                    transformParams: async ({ params }) => ({ ...params, maxOutputTokens: this.limits.maxOutputTokens }),
+                    wrapGenerate: async ({ doGenerate, params }) => {
+                        const reservation = this.reserve(Buffer.byteLength(JSON.stringify(params)));
+                        try {
+                            const result = await doGenerate();
+                            this.settle(reservation, result.usage.inputTokens.total, result.usage.outputTokens.total);
+                            return result;
+                        } catch {
+                            this.settle(reservation);
+                            throw new Error("Evaluation model call failed. Check provider access and local configuration.");
+                        }
+                    },
+                    wrapStream: async ({ doStream, params }) => {
+                        const reservation = this.reserve(Buffer.byteLength(JSON.stringify(params)));
+                        let settled = false;
+                        const settle = (input?: number, output?: number) => {
+                            if (!settled)
+                                this.settle(reservation, input, output);
 
-                    settled = true;
-                };
-                try {
-                    const result = await doStream();
-                    return { ...result, stream: observeEvaluationStream(result.stream, (part) => {
-                        if (part.type === "finish")
-                            settle(part.usage.inputTokens.total, part.usage.outputTokens.total);
-                    }, settle) };
-                } catch {
-                    settle();
-                    throw new Error("Evaluation stream failed. Check provider access and local configuration.");
+                            settled = true;
+                        };
+                        try {
+                            const result = await doStream();
+                            return {
+                                ...result,
+                                stream: observeEvaluationStream(
+                                    result.stream,
+                                    (part) => {
+                                        if (part.type === "finish")
+                                            settle(part.usage.inputTokens.total, part.usage.outputTokens.total);
+                                    },
+                                    settle
+                                )
+                            };
+                        } catch {
+                            settle();
+                            throw new Error("Evaluation stream failed. Check provider access and local configuration.");
+                        }
+                    },
                 }
-            },
-        } });
+            }
+        );
     }
 }
 
 
 function observeEvaluationStream<T>(stream: ReadableStream<T>, observe: (part: T) => void, finish: () => void): ReadableStream<T> {
     const reader = stream.getReader();
-    return new ReadableStream<T>({
-        pull: async (controller) => {
-            try {
-                const next = await reader.read();
-                if (next.done) {
-                    finish();
-                    controller.close();
-                    return;
-                }
+    return new ReadableStream<T>(
+        {
+            pull: async (controller) => {
+                try {
+                    const next = await reader.read();
+                    if (next.done) {
+                        finish();
+                        controller.close();
+                        return;
+                    }
 
-                observe(next.value);
-                controller.enqueue(next.value);
-            } catch {
+                    observe(next.value);
+                    controller.enqueue(next.value);
+                } catch {
+                    finish();
+                    controller.error(new Error("Evaluation stream interrupted. Check provider access and retry explicitly."));
+                }
+            },
+            cancel: async () => {
                 finish();
-                controller.error(new Error("Evaluation stream interrupted. Check provider access and retry explicitly."));
-            }
-        },
-        cancel: async () => {
-            finish();
-            await reader.cancel();
-        },
-    });
+                await reader.cancel();
+            },
+        }
+    );
 }

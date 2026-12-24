@@ -157,13 +157,15 @@ function readSkillMetadata(
 
 
 /** Parses skill content; the source owns safe reference loading. */
-export function parseSkillPackage(input: {
-    text: string;
-    source: string;
-    reservedIds?: readonly string[];
-    reservedNames?: readonly string[];
-    readReferences: (references: readonly string[]) => string[] | SkillPackageParseResult;
-}): SkillPackageParseResult {
+export function parseSkillPackage(
+    input: {
+        text: string;
+        source: string;
+        reservedIds?: readonly string[];
+        reservedNames?: readonly string[];
+        readReferences: (references: readonly string[]) => string[] | SkillPackageParseResult;
+    }
+): SkillPackageParseResult {
     const instructions = readInstructions(input.text);
     if ("ok" in instructions)
         return instructions;
@@ -178,13 +180,15 @@ export function parseSkillPackage(input: {
 
     return {
         ok: true,
-        skillPackage: createSkillPackage({
-            reference: { source: input.source, id: metadata.id, version: metadata.version },
-            name: metadata.name,
-            description: metadata.description,
-            ...metadata.behavior,
-            instructions: metadata.instructions,
-            references: loadedReferences,
-        }),
+        skillPackage: createSkillPackage(
+            {
+                reference: { source: input.source, id: metadata.id, version: metadata.version },
+                name: metadata.name,
+                description: metadata.description,
+                ...metadata.behavior,
+                instructions: metadata.instructions,
+                references: loadedReferences,
+            }
+        ),
     };
 }

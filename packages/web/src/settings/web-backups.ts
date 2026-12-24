@@ -59,12 +59,14 @@ function getBackupFolderPicker(): (() => Promise<BackupDirectoryHandle>) | undef
 
 
 function openStore(mode: IDBTransactionMode): Promise<IDBObjectStore> {
-    return new Promise((resolve, reject) => {
-        const request = indexedDB.open(databaseName, 1);
-        request.onupgradeneeded = () => request.result.createObjectStore(storeName);
-        request.onerror = () => reject(request.error);
-        request.onsuccess = () => resolve(request.result.transaction(storeName, mode).objectStore(storeName));
-    });
+    return new Promise(
+        (resolve, reject) => {
+            const request = indexedDB.open(databaseName, 1);
+            request.onupgradeneeded = () => request.result.createObjectStore(storeName);
+            request.onerror = () => reject(request.error);
+            request.onsuccess = () => resolve(request.result.transaction(storeName, mode).objectStore(storeName));
+        }
+    );
 }
 
 
@@ -73,21 +75,25 @@ async function readFolder(): Promise<BackupDirectoryHandle | undefined> {
         return selectedFolder;
 
     const store = await openStore("readonly");
-    return new Promise((resolve, reject) => {
-        const request = store.get(folderKey);
-        request.onerror = () => reject(request.error);
-        request.onsuccess = () => resolve(request.result as BackupDirectoryHandle | undefined);
-    });
+    return new Promise(
+        (resolve, reject) => {
+            const request = store.get(folderKey);
+            request.onerror = () => reject(request.error);
+            request.onsuccess = () => resolve(request.result as BackupDirectoryHandle | undefined);
+        }
+    );
 }
 
 
 async function saveFolder(folder: BackupDirectoryHandle): Promise<void> {
     const store = await openStore("readwrite");
-    await new Promise<void>((resolve, reject) => {
-        const request = store.put(folder, folderKey);
-        request.onerror = () => reject(request.error);
-        request.onsuccess = () => resolve();
-    });
+    await new Promise<void>(
+        (resolve, reject) => {
+            const request = store.put(folder, folderKey);
+            request.onerror = () => reject(request.error);
+            request.onsuccess = () => resolve();
+        }
+    );
 }
 
 
@@ -203,7 +209,10 @@ export async function saveWebBackup(client: BackupClient, kind: BackupKind, poli
 
 
 async function writeWebBackup(
-    client: BackupClient, kind: BackupKind, policy: BackupPolicy, requestPermission: boolean,
+    client: BackupClient,
+    kind: BackupKind,
+    policy: BackupPolicy,
+    requestPermission: boolean,
 ): Promise<WebBackupResult<string>> {
     if (!client.createBackupExport && !client.createBackup)
         return failure({ code: WEB_BACKUP_ERROR.BACKUP_UNAVAILABLE });

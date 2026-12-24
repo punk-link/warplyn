@@ -20,24 +20,28 @@ export function createTelemetryQueueStore(path: string) {
         const current = generation;
         const contents = JSON.stringify({ installationId, entries });
 
-        pending = pending.then(async () => {
-            if (current !== generation)
-                return;
+        pending = pending.then(
+            async () => {
+                if (current !== generation)
+                    return;
 
-            await mkdir(dirname(path), { recursive: true, mode: 0o700 });
-            await writeFile(`${path}.tmp`, contents, { mode: 0o600 });
+                await mkdir(dirname(path), { recursive: true, mode: 0o700 });
+                await writeFile(`${path}.tmp`, contents, { mode: 0o600 });
 
-            if (current === generation)
-                await rename(`${path}.tmp`, path);
-        }).catch(() => undefined);
+                if (current === generation)
+                    await rename(`${path}.tmp`, path);
+            }
+        ).catch(() => undefined);
     }
 
 
     function clear(): void {
         generation += 1;
-        pending = pending.then(async () => {
-            await Promise.all([rm(path, { force: true }), rm(`${path}.tmp`, { force: true })]);
-        }).catch(() => undefined);
+        pending = pending.then(
+            async () => {
+                await Promise.all([rm(path, { force: true }), rm(`${path}.tmp`, { force: true })]);
+            }
+        ).catch(() => undefined);
     }
 
 
@@ -54,12 +58,16 @@ export function createTelemetryQueueStore(path: string) {
             const versionPattern = /^[0-9A-Za-z.+-]{1,64}$/;
             const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
-            return value.entries.filter((entry: unknown): entry is StoredTelemetryEvent =>
-                Boolean(entry && typeof entry === "object" && "event" in entry && isTelemetryEvent(entry.event) &&
+            return value.entries.filter(
+                (entry: unknown): entry is StoredTelemetryEvent =>
+                    Boolean(
+                        entry && typeof entry === "object" && "event" in entry && isTelemetryEvent(entry.event) &&
                     "queuedAt" in entry && typeof entry.queuedAt === "number" && Number.isFinite(entry.queuedAt) &&
                     entry.queuedAt <= now && now - entry.queuedAt <= expiryMs &&
                     (!("appVersion" in entry) || typeof entry.appVersion === "string" && versionPattern.test(entry.appVersion)) &&
-                    (!("uuid" in entry) || typeof entry.uuid === "string" && uuidPattern.test(entry.uuid))));
+                    (!("uuid" in entry) || typeof entry.uuid === "string" && uuidPattern.test(entry.uuid))
+                    )
+            );
         } catch {
             return [];
         }

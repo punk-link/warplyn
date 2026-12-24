@@ -5,13 +5,15 @@ import { captureIntentCalls, captureSupportingCalls } from "./effective-model-ca
 
 
 export async function captureEffectiveModelCallFixtures() {
-    const [assistant, editorial, factCheck, intent, supporting] = await Promise.all([
-        captureAssistantCalls(),
-        captureEditorialCalls(),
-        captureFactCheckCalls(),
-        captureIntentCalls(),
-        captureSupportingCalls(),
-    ]);
+    const [assistant, editorial, factCheck, intent, supporting] = await Promise.all(
+        [
+            captureAssistantCalls(),
+            captureEditorialCalls(),
+            captureFactCheckCalls(),
+            captureIntentCalls(),
+            captureSupportingCalls(),
+        ]
+    );
 
     return { ...assistant, editorial, factCheck, intent, supporting };
 }

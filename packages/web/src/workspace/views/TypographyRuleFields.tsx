@@ -91,10 +91,12 @@ export function TypographyRuleFields({ definition, change }: { definition: Typog
                         <Select
                             value={definition.space}
                             onChange={(event) =>
-                                change({
-                                    ...definition,
-                                    space: event.target.value === NARROW_NO_BREAK_SPACE ? NARROW_NO_BREAK_SPACE : NO_BREAK_SPACE,
-                                })
+                                change(
+                                    {
+                                        ...definition,
+                                        space: event.target.value === NARROW_NO_BREAK_SPACE ? NARROW_NO_BREAK_SPACE : NO_BREAK_SPACE,
+                                    }
+                                )
                             }
                         >
                             <option value={NO_BREAK_SPACE}>{intl.formatMessage({ id: "typography.nbsp" })}</option>

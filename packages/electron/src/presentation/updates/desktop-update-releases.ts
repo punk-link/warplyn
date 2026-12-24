@@ -72,7 +72,11 @@ export function updatePreferences(settings: RuntimeSettings, currentVersion: str
 
 
 export function getNewestCompatibleRelease(
-    payload: unknown, currentVersion: string, settings: RuntimeSettings, platform: "linux" | "win32", appImage = false,
+    payload: unknown,
+    currentVersion: string,
+    settings: RuntimeSettings,
+    platform: "linux" | "win32",
+    appImage = false,
 ): Release | undefined {
     if (!Array.isArray(payload))
         return undefined;
@@ -80,7 +84,8 @@ export function getNewestCompatibleRelease(
     const warplynAmdDebPattern = /^warplyn_.+_amd64\.deb$/i;
     const comWarplynDesktopPattern = /^com\.warplyn\.desktop-.+-full\.nupkg$/i;
     const candidates = payload.filter(supportedRelease)
-        .filter((item) => !item.draft &&
+        .filter(
+            (item) => !item.draft &&
             hasSupportedVersion(item) &&
             (!item.prerelease || updatePreferences(settings, currentVersion).includePrereleases) &&
             (platform === "linux"

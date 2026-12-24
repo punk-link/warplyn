@@ -65,11 +65,13 @@ export default {
 
         function checkString(node) {
             if (hasLongLine(node.raw.slice(1, -1)))
-                context.report({
-                    node,
-                    messageId: "multilineLongString",
-                    fix: (fixer) => createStringFix(fixer, node, node.value, context.sourceCode),
-                });
+                context.report(
+                    {
+                        node,
+                        messageId: "multilineLongString",
+                        fix: (fixer) => createStringFix(fixer, node, node.value, context.sourceCode),
+                    }
+                );
         }
 
 
@@ -81,17 +83,19 @@ export default {
             const isStringRaw = taggedTemplate && context.sourceCode.getText(node.parent.tag) === "String.raw";
             const canFix = node.expressions.length === 0 && (!taggedTemplate || isStringRaw);
 
-            context.report({
-                node,
-                messageId: "multilineLongString",
-                fix: canFix
-                    ? (fixer) => {
-                        const value = isStringRaw ? node.quasis[0].value.raw : node.quasis[0].value.cooked ?? node.quasis[0].value.raw;
-                        const fixes = createStringFix(fixer, node, value, context.sourceCode);
-                        return isStringRaw ? fixer.replaceText(node.parent, fixes.text) : fixes;
-                    }
-                    : undefined,
-            });
+            context.report(
+                {
+                    node,
+                    messageId: "multilineLongString",
+                    fix: canFix
+                        ? (fixer) => {
+                            const value = isStringRaw ? node.quasis[0].value.raw : node.quasis[0].value.cooked ?? node.quasis[0].value.raw;
+                            const fixes = createStringFix(fixer, node, value, context.sourceCode);
+                            return isStringRaw ? fixer.replaceText(node.parent, fixes.text) : fixes;
+                        }
+                        : undefined,
+                }
+            );
         }
 
 

@@ -41,13 +41,15 @@ export function createAssistantInstructions(
     instructionSource = new AssistantInstructionSource(),
 ): string {
     const availableSkills = request.skills.map((skill) => `${skill.id}: ${skill.name}. ${skill.description}`).join("\n");
-    return instructionSource.renderComposition({
-        name: "routing",
-        interfaceLocale: request.interfaceLocale ?? "en",
-        availableSkills,
-        resolvedSkillInstructions: request.instructions,
-        scope: request.scope,
-    }).text;
+    return instructionSource.renderComposition(
+        {
+            name: "routing",
+            interfaceLocale: request.interfaceLocale ?? "en",
+            availableSkills,
+            resolvedSkillInstructions: request.instructions,
+            scope: request.scope,
+        }
+    ).text;
 }
 
 
@@ -62,8 +64,10 @@ export class AiSdkAssistantExecutor {
 
     async *stream(request: AssistantAgentRequest, signal: AbortSignal): AsyncIterable<AssistantAgentEvent> {
         const captureValidationFailure = beginAiStageFailureCapture(this.options.telemetry, "output_validation");
-        const state: AssistantExecutionState = { skillCapabilities: request.initialActiveCapabilities ?? [],
-            activeCapabilities: request.initialActiveCapabilities };
+        const state: AssistantExecutionState = {
+            skillCapabilities: request.initialActiveCapabilities ?? [],
+            activeCapabilities: request.initialActiveCapabilities
+        };
         const execute = (capability: string, input: Readonly<Record<string, string>>) => this.executeCapability(request, signal, state, capability, input);
         const loadSkill = (capabilities: readonly string[]) => {
             state.skillCapabilities = [...new Set([...state.skillCapabilities, ...capabilities])];
@@ -83,15 +87,21 @@ export class AiSdkAssistantExecutor {
             throw error;
         }
 
-        const token = getContinuationToken({ provider: this.options.provider,
-            storeResponses: this.options.storeResponses,
-            metadata: finalStep.providerMetadata });
+        const token = getContinuationToken(
+            {
+                provider: this.options.provider,
+                storeResponses: this.options.storeResponses,
+                metadata: finalStep.providerMetadata
+            }
+        );
         yield { type: ASSISTANT_AGENT_EVENT.COMPLETED, responseId: randomUUID(), ...(token ? { continuationToken: token } : {}), text };
     }
 
 
-    private async *consumeModelStream(stream: AsyncIterable<TextStreamPart<ToolSet>>,
-        state: AssistantExecutionState): AsyncGenerator<AssistantAgentEvent,
+    private async *consumeModelStream(
+        stream: AsyncIterable<TextStreamPart<ToolSet>>,
+        state: AssistantExecutionState
+    ): AsyncGenerator<AssistantAgentEvent,
         string> {
         let text = "";
         for await (const part of stream) {
@@ -114,12 +124,14 @@ export class AiSdkAssistantExecutor {
     }
 
 
-    private async executeCapability(request: AssistantAgentRequest,
+    private async executeCapability(
+        request: AssistantAgentRequest,
         signal: AbortSignal,
         state: AssistantExecutionState,
         capability: string,
         input: Readonly<Record<string,
-            string>>): Promise<unknown> {
+            string>>
+    ): Promise<unknown> {
         const captureFailure = beginAiStageFailureCapture(this.options.telemetry, "tool_execution");
         if (state.failure)
             throw state.failure.error;
@@ -140,11 +152,13 @@ export class AiSdkAssistantExecutor {
         }
 
         if (capability === "find_capabilities" && Array.isArray(result)) {
-            const discovered = result.flatMap((item) => item &&
+            const discovered = result.flatMap(
+                (item) => item &&
                 typeof item === "object" &&
                 "capability" in item &&
                 typeof item.capability === "string"
-                ? [item.capability] : []);
+                    ? [item.capability] : []
+            );
 
             state.activeCapabilities = [...new Set([...state.skillCapabilities, ...discovered])];
         }
@@ -167,21 +181,29 @@ export class AiSdkAssistantExecutor {
 
         const providerOptions = getEditorialProviderOptions(this.options);
 
-        return new ToolLoopAgent<never, ToolSet>({
-            ...createAiSdkGenerationOptions({
-                model: this.options.languageModel, signal, providerOptions, stage: "assistant_step", telemetry: this.options.telemetry,
-                executionPolicy: this.options.executionPolicy,
-            }),
-            instructions: createAssistantInstructions(request, this.instructionSource),
-            tools,
-            activeTools: getActiveTools(),
-            prepareStep: ({ stepNumber }) => {
-                if (stepNumber === 0 && request.instructions.length === 0)
-                    return { activeTools: getActiveTools() };
+        return new ToolLoopAgent<never, ToolSet>(
+            {
+                ...createAiSdkGenerationOptions(
+                    {
+                        model: this.options.languageModel,
+                        signal,
+                        providerOptions,
+                        stage: "assistant_step",
+                        telemetry: this.options.telemetry,
+                        executionPolicy: this.options.executionPolicy,
+                    }
+                ),
+                instructions: createAssistantInstructions(request, this.instructionSource),
+                tools,
+                activeTools: getActiveTools(),
+                prepareStep: ({ stepNumber }) => {
+                    if (stepNumber === 0 && request.instructions.length === 0)
+                        return { activeTools: getActiveTools() };
 
-                return getAssistantStepOptions(stepNumber, state.activeCapabilities, request.tools.some((tool) => tool.capability === "read_selection"));
-            },
-            stopWhen: [isStepCount(6), () => Boolean(state.failure || state.completedArtifact)],
-        });
+                    return getAssistantStepOptions(stepNumber, state.activeCapabilities, request.tools.some((tool) => tool.capability === "read_selection"));
+                },
+                stopWhen: [isStepCount(6), () => Boolean(state.failure || state.completedArtifact)],
+            }
+        );
     }
 }

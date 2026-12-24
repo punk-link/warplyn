@@ -4,38 +4,43 @@ import { Button, Dialog, IconButton } from "./ui/primitives.js";
 import { CloseIcon } from "./ui/icons.js";
 
 
-export function QuickStartDialog({ close, openModelSettings, startWriting }: {
-    close: () => void;
-    openModelSettings: () => void;
-    startWriting: () => void;
-}) {
+export function QuickStartDialog(
+    { close, openModelSettings, startWriting }: {
+        close: () => void;
+        openModelSettings: () => void;
+        startWriting: () => void;
+    }
+) {
     const intl = useIntl();
     const dialog = useRef<HTMLDialogElement>(null);
     const primaryAction = useRef<HTMLButtonElement>(null);
 
-    useLayoutEffect(() => {
-        const element = dialog.current;
-        const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
-        if (!element)
-            return;
+    useLayoutEffect(
+        () => {
+            const element = dialog.current;
+            const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
+            if (!element)
+                return;
 
-        if (typeof element.showModal === "function")
-            element.showModal();
-        else
-            element.setAttribute("open", "");
-
-        primaryAction.current?.focus();
-
-        return () => {
-            if (element.open && typeof element.close === "function")
-                element.close();
+            if (typeof element.showModal === "function")
+                element.showModal();
             else
-                element.removeAttribute("open");
+                element.setAttribute("open", "");
 
-            if (previousFocus?.isConnected)
-                previousFocus.focus({ preventScroll: true });
-        };
-    }, []);
+            primaryAction.current?.focus();
+
+            return () => {
+                if (element.open && typeof element.close === "function")
+                    element.close();
+                else
+                    element.removeAttribute("open");
+
+                if (previousFocus?.isConnected)
+                    previousFocus.focus({ preventScroll: true });
+            };
+        },
+        []
+    );
 
     const addModelKey = () => {
         close();

@@ -54,17 +54,23 @@ export class AiSdkAssistantAgent implements AssistantAgent {
             const messages: ModelMessage[] = [{ role: "system", content: conversationInstructions }];
 
             if (request.article)
-                messages.push({
-                    role: request.scope === "selection" ? "user" : "system",
-                    content: `${request.scope === "selection" ? "Selected Article context" : "Current Article context"}:\n` +
+                messages.push(
+                    {
+                        role: request.scope === "selection" ? "user" : "system",
+                        content: `${request.scope === "selection" ? "Selected Article context" : "Current Article context"}:\n` +
                         getBoundedArticleContext(request.article) +
                         formatSelectionContext(request.selectionContext)
-                });
+                    }
+                );
 
-            messages.push(...request.history.slice(-12).map((turn): ModelMessage => ({
-                role: turn.role === "author" ? "user" : "assistant",
-                content: turn.content,
-            })));
+            messages.push(
+                ...request.history.slice(-12).map(
+                    (turn): ModelMessage => ({
+                        role: turn.role === "author" ? "user" : "assistant",
+                        content: turn.content,
+                    })
+                )
+            );
             messages.push({ role: "user", content: request.message });
 
             yield* this.streamProposal(messages, signal);
@@ -95,9 +101,11 @@ export class AiSdkAssistantAgent implements AssistantAgent {
 
 
     private async *streamProposal(messages: ModelMessage[], signal: AbortSignal, previousResponseId?: string): AsyncIterable<AssistantAgentEvent> {
-        const executor = new AiSdkModelStreamExecutor(this.createGenerationOptions({ messages, signal, previousResponseId }),
+        const executor = new AiSdkModelStreamExecutor(
+            this.createGenerationOptions({ messages, signal, previousResponseId }),
             (metadata) => getContinuationToken({ provider: this.options.provider, storeResponses: this.options.storeResponses, metadata }),
-            { replaySafe: !previousResponseId, policy: this.options.executionPolicy });
+            { replaySafe: !previousResponseId, policy: this.options.executionPolicy }
+        );
         let text = "";
         let finished = false;
         let token: string | undefined;

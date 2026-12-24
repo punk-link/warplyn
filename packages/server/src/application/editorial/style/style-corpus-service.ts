@@ -108,9 +108,13 @@ export class StyleCorpusService {
     private updateTypographyRules(input: unknown): ApplicationResult<StyleCorpus> {
         if (!isTypographyRules(input)) {
             const issue = typographyIssues(input)[0];
-            return failure(APPLICATION_ERROR.TYPOGRAPHY_RULES_INVALID, "invalid", {
-                rule: (issue?.index ?? 0) + 1,
-            });
+            return failure(
+                APPLICATION_ERROR.TYPOGRAPHY_RULES_INVALID,
+                "invalid",
+                {
+                    rule: (issue?.index ?? 0) + 1,
+                }
+            );
         }
 
         return success(this.store.setTypographyRules(input));
@@ -143,13 +147,17 @@ export class StyleCorpusService {
 
         const revisionNumber = this.articles!.listRevisions(articleId).findIndex((item) => item.id === revisionId) + 1;
 
-        return success(this.store.addStyleCorpusItem({
-            name: `${article.title} — Revision ${revisionNumber}`,
-            content: revision.content,
-            origin: "article-revision",
-            articleId,
-            revisionId,
-        }));
+        return success(
+            this.store.addStyleCorpusItem(
+                {
+                    name: `${article.title} — Revision ${revisionNumber}`,
+                    content: revision.content,
+                    origin: "article-revision",
+                    articleId,
+                    revisionId,
+                }
+            )
+        );
     }
 
 

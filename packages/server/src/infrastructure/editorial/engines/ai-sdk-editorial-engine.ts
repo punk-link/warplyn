@@ -83,34 +83,40 @@ export class AiSdkEditorialEngine implements EditorialEngine {
         if (!provider)
             throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
-        yield* streamFactCheck({
-            request: {
-                article: getBoundedArticleContext(request.article),
-                instructions: request.skill?.instructions ?? getBuiltInSkillInstructions(BUILT_IN_SKILL.FACT_CHECKING),
-                reusableFactFindings: request.reusableFactFindings,
-                skipFactCheckClaim: request.skipFactCheckClaim,
-            },
-            signal,
-            provider,
-        });
+        yield* streamFactCheck(
+            {
+                request: {
+                    article: getBoundedArticleContext(request.article),
+                    instructions: request.skill?.instructions ?? getBuiltInSkillInstructions(BUILT_IN_SKILL.FACT_CHECKING),
+                    reusableFactFindings: request.reusableFactFindings,
+                    skipFactCheckClaim: request.skipFactCheckClaim,
+                },
+                signal,
+                provider,
+            }
+        );
     }
 
 
     private async *streamProposalRequest(request: EditorialEngineRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
-        const modelMessage = createEditorialMessages({
-            operation: request.operation,
-            article: request.article,
-            articleTitle: request.articleTitle,
-            authorContext: request.authorContext,
-            skillId: request.skillId,
-            skill: request.skill,
-            surroundingArticleCharacterCount: request.surroundingArticleCharacterCount,
-            selectionContext: request.selectionContext,
-            targetArticleCharacterLimit: request.targetArticleCharacterLimit,
-            ...(request.articleSelection
-                ? { articleSelection: true, selectionContextPolicy: this.getSelectionContextPolicy() }
-                : { articleSelection: false }),
-        }, undefined, this.instructionSource);
+        const modelMessage = createEditorialMessages(
+            {
+                operation: request.operation,
+                article: request.article,
+                articleTitle: request.articleTitle,
+                authorContext: request.authorContext,
+                skillId: request.skillId,
+                skill: request.skill,
+                surroundingArticleCharacterCount: request.surroundingArticleCharacterCount,
+                selectionContext: request.selectionContext,
+                targetArticleCharacterLimit: request.targetArticleCharacterLimit,
+                ...(request.articleSelection
+                    ? { articleSelection: true, selectionContextPolicy: this.getSelectionContextPolicy() }
+                    : { articleSelection: false }),
+            },
+            undefined,
+            this.instructionSource
+        );
 
         yield* this.streamProposal(modelMessage, signal, request.previousResponseId);
     }
@@ -122,9 +128,11 @@ export class AiSdkEditorialEngine implements EditorialEngine {
 
 
     private async *streamProposal(messages: ModelMessage[], signal: AbortSignal, previousResponseId?: string): AsyncIterable<EditorialEngineEvent> {
-        const executor = new AiSdkModelStreamExecutor(this.createGenerationOptions({ messages, signal, previousResponseId }),
+        const executor = new AiSdkModelStreamExecutor(
+            this.createGenerationOptions({ messages, signal, previousResponseId }),
             (metadata) => getContinuationToken({ provider: this.options.provider, storeResponses: this.options.storeResponses, metadata }),
-            { replaySafe: !previousResponseId, policy: this.options.executionPolicy });
+            { replaySafe: !previousResponseId, policy: this.options.executionPolicy }
+        );
         let text = "";
         let finished = false;
         let token: string | undefined;
@@ -157,26 +165,36 @@ export class AiSdkEditorialEngine implements EditorialEngine {
         if (!request.styleProfile)
             throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
-        const result = await new AiSdkStructuredRequestExecutor({
-            ...this.createGenerationOptions({
-                messages: createEditorialMessages({
-                    operation: request.operation,
-                    article: getBoundedArticleContext(request.article),
-                    articleTitle: request.articleTitle,
-                    selectionContext: request.selectionContext,
-                    authorContext: request.authorContext,
-                    skill: request.skill,
-                    styleProfile: request.styleProfile,
-                    articleStyleRules: request.articleStyleRules,
-                    ...(request.articleSelection
-                        ? { articleSelection: true, selectionContextPolicy: this.getSelectionContextPolicy() }
-                        : { articleSelection: false }),
-                }, undefined, this.instructionSource),
-                signal,
-                previousResponseId: request.previousResponseId,
-            }),
-        }, (metadata) => getContinuationToken({ provider: this.options.provider, storeResponses: this.options.storeResponses, metadata }),
-        !request.previousResponseId, this.options.executionPolicy).generate(styleReviewSchema);
+        const result = await new AiSdkStructuredRequestExecutor(
+            {
+                ...this.createGenerationOptions(
+                    {
+                        messages: createEditorialMessages(
+                            {
+                                operation: request.operation,
+                                article: getBoundedArticleContext(request.article),
+                                articleTitle: request.articleTitle,
+                                selectionContext: request.selectionContext,
+                                authorContext: request.authorContext,
+                                skill: request.skill,
+                                styleProfile: request.styleProfile,
+                                articleStyleRules: request.articleStyleRules,
+                                ...(request.articleSelection
+                                    ? { articleSelection: true, selectionContextPolicy: this.getSelectionContextPolicy() }
+                                    : { articleSelection: false }),
+                            },
+                            undefined,
+                            this.instructionSource
+                        ),
+                        signal,
+                        previousResponseId: request.previousResponseId,
+                    }
+                ),
+            },
+            (metadata) => getContinuationToken({ provider: this.options.provider, storeResponses: this.options.storeResponses, metadata }),
+            !request.previousResponseId,
+            this.options.executionPolicy
+        ).generate(styleReviewSchema);
 
         if (!result.output || !isAcceptedFinish(result.finishReason))
             throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
@@ -199,22 +217,32 @@ export class AiSdkEditorialEngine implements EditorialEngine {
 
         const protectedArticle = protectArticleSpans(getBoundedArticleContext(request.article));
         const protectedTitle = protectArticleSpans(request.articleTitle ?? "");
-        const editorialMessage = createEditorialMessages({
-            operation: request.operation,
-            article: protectedArticle.protectedText,
-            articleTitle: protectedTitle.protectedText,
-            authorContext: request.authorContext,
-            styleProfile: request.styleProfile,
-            skill: request.skill,
-            targetLanguage
-        }, undefined, this.instructionSource);
-        const result = await new AiSdkStructuredRequestExecutor({
-            ...this.createGenerationOptions({
-                messages: editorialMessage,
-                signal,
-            }),
-        }, (metadata) => getContinuationToken({ provider: this.options.provider, storeResponses: this.options.storeResponses, metadata }), true,
-        this.options.executionPolicy)
+        const editorialMessage = createEditorialMessages(
+            {
+                operation: request.operation,
+                article: protectedArticle.protectedText,
+                articleTitle: protectedTitle.protectedText,
+                authorContext: request.authorContext,
+                styleProfile: request.styleProfile,
+                skill: request.skill,
+                targetLanguage
+            },
+            undefined,
+            this.instructionSource
+        );
+        const result = await new AiSdkStructuredRequestExecutor(
+            {
+                ...this.createGenerationOptions(
+                    {
+                        messages: editorialMessage,
+                        signal,
+                    }
+                ),
+            },
+            (metadata) => getContinuationToken({ provider: this.options.provider, storeResponses: this.options.storeResponses, metadata }),
+            true,
+            this.options.executionPolicy
+        )
             .generate(translationSchema(targetLanguage));
 
         if (!result.output || !isAcceptedFinish(result.finishReason) || result.output.targetLanguage.trim() !== targetLanguage)

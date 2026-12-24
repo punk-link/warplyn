@@ -18,10 +18,16 @@ export function beginAiStageFailureCapture(source: TelemetryCaptureSource | unde
 
     return (error) => {
         try {
-            capture({
-                kind: "ai_stage_finished", stage, outcome: "failed", elapsedMs: Math.round(performance.now() - startedAt),
-                failure: getAiFailureCategory(error), ...(operationId ? { operationId } : {})
-            });
+            capture(
+                {
+                    kind: "ai_stage_finished",
+                    stage,
+                    outcome: "failed",
+                    elapsedMs: Math.round(performance.now() - startedAt),
+                    failure: getAiFailureCategory(error),
+                    ...(operationId ? { operationId } : {})
+                }
+            );
         } catch {
             return;
         }
@@ -29,8 +35,12 @@ export function beginAiStageFailureCapture(source: TelemetryCaptureSource | unde
 }
 
 
-export async function* withAiFailureStage<T>(source: TelemetryCaptureSource | undefined, stage: TelemetryAiStage,
-    signal: AbortSignal, iterable: AsyncIterable<T>): AsyncIterable<T> {
+export async function* withAiFailureStage<T>(
+    source: TelemetryCaptureSource | undefined,
+    stage: TelemetryAiStage,
+    signal: AbortSignal,
+    iterable: AsyncIterable<T>
+): AsyncIterable<T> {
     const capture = beginAiStageFailureCapture(source, stage);
     try {
         yield* iterable;
@@ -54,24 +64,42 @@ export function runAiFailureStage<T>(source: TelemetryCaptureSource | undefined,
 }
 
 
-export function captureAssistantOutcome(observed: TimedTelemetryCapture, outcome: "completed" | "cancelled" | "failed",
-    failure?: "cancelled" | TelemetryAiFailure): void {
-    observed.capture({
-        kind: "ai_operation_finished", operation: "assistant", outcome, elapsedMs: observed.elapsedMs(),
-        ...(failure ? { failure } : {})
-    });
+export function captureAssistantOutcome(
+    observed: TimedTelemetryCapture,
+    outcome: "completed" | "cancelled" | "failed",
+    failure?: "cancelled" | TelemetryAiFailure
+): void {
+    observed.capture(
+        {
+            kind: "ai_operation_finished",
+            operation: "assistant",
+            outcome,
+            elapsedMs: observed.elapsedMs(),
+            ...(failure ? { failure } : {})
+        }
+    );
 }
 
 
-export function captureOperationOutcome(observed: TimedTelemetryCapture, operation: EditorialOperation,
-    aborted: boolean, failed = false, error?: unknown): void {
+export function captureOperationOutcome(
+    observed: TimedTelemetryCapture,
+    operation: EditorialOperation,
+    aborted: boolean,
+    failed = false,
+    error?: unknown
+): void {
     if (aborted) {
         observed.capture({ kind: "ai_operation_finished", operation, outcome: "cancelled", elapsedMs: observed.elapsedMs(), failure: "cancelled" });
         return;
     }
 
-    observed.capture({
-        kind: "ai_operation_finished", operation, outcome: failed ? "failed" : "completed",
-        elapsedMs: observed.elapsedMs(), ...(failed ? { failure: getAiFailureCategory(error) } : {})
-    });
+    observed.capture(
+        {
+            kind: "ai_operation_finished",
+            operation,
+            outcome: failed ? "failed" : "completed",
+            elapsedMs: observed.elapsedMs(),
+            ...(failed ? { failure: getAiFailureCategory(error) } : {})
+        }
+    );
 }

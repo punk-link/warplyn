@@ -9,14 +9,16 @@ import { TypographyScopeEditor } from "./TypographyScopeEditor.js";
 import { getDisplayLanguageName } from "../../i18n/display-language-name.js";
 
 
-export function ScopedTypographyPanel({ data, actions }: {
-    data: { corpus?: StyleCorpus; articleId?: string; language?: string; findings?: StyleReview; busy?: boolean };
-    actions: {
-        save: (input: TypographyConfigurationUpdate) => Promise<void>;
-        getArticle: (articleId: string) => Promise<ArticleTypography | undefined>;
-        check: () => Promise<void>;
-    };
-}) {
+export function ScopedTypographyPanel(
+    { data, actions }: {
+        data: { corpus?: StyleCorpus; articleId?: string; language?: string; findings?: StyleReview; busy?: boolean };
+        actions: {
+            save: (input: TypographyConfigurationUpdate) => Promise<void>;
+            getArticle: (articleId: string) => Promise<ArticleTypography | undefined>;
+            check: () => Promise<void>;
+        };
+    }
+) {
     const intl = useIntl();
     const languageHelpId = useId();
     const articleLanguage = normalizeTypographyLanguage(data.language);
@@ -29,34 +31,42 @@ export function ScopedTypographyPanel({ data, actions }: {
     const [loadAttempt, setLoadAttempt] = useState(0);
     const [saving, setSaving] = useState(false);
     const savingRef = useRef(false);
-    const languages = [...new Set([
-        ...articleLanguages,
-        ...Object.keys(data.corpus?.typographyConfiguration?.languages ?? {}), ...(articleLanguage ? [articleLanguage] : []),
-    ])];
+    const languages = [...new Set(
+        [
+            ...articleLanguages,
+            ...Object.keys(data.corpus?.typographyConfiguration?.languages ?? {}), ...(articleLanguage ? [articleLanguage] : []),
+        ]
+    )];
     const getArticle = actions.getArticle;
-    useEffect(() => {
-        let active = true;
-        setLoaded(false);
-        setLoadFailed(false);
-        if (!data.articleId) {
-            setLoaded(true);
-            return;
-        }
-
-        void getArticle(data.articleId).then((next) => {
-            if (active) {
-                setArticle(next);
+    useEffect(
+        () => {
+            let active = true;
+            setLoaded(false);
+            setLoadFailed(false);
+            if (!data.articleId) {
                 setLoaded(true);
+                return;
             }
-        }, () => {
-            if (active)
-                setLoadFailed(true);
-        });
 
-        return () => {
-            active = false;
-        };
-    }, [data.articleId, getArticle, loadAttempt]);
+            void getArticle(data.articleId).then(
+                (next) => {
+                    if (active) {
+                        setArticle(next);
+                        setLoaded(true);
+                    }
+                },
+                () => {
+                    if (active)
+                        setLoadFailed(true);
+                }
+            );
+
+            return () => {
+                active = false;
+            };
+        },
+        [data.articleId, getArticle, loadAttempt]
+    );
     const activate = (nextScope: string, nextLanguage: string) => {
         setScope(nextScope);
         setLanguage(nextLanguage);
@@ -110,20 +120,26 @@ export function ScopedTypographyPanel({ data, actions }: {
                 </Button>
             </Banner>
         )}
-        {visited.map((key) => {
-            const [editorScope, editorLanguage] = key.split(":");
-            if (!editorLanguage)
-                return null;
+        {visited.map(
+            (key) => {
+                const [editorScope, editorLanguage] = key.split(":");
+                if (!editorLanguage)
+                    return null;
 
-            return <div key={key} hidden={key !== `${scope}:${language}`}>
-                <TypographyScopeEditor data={{
-                    language: editorLanguage, articleLanguage, articleId: editorScope === "article" ? data.articleId : undefined,
-                    configuration: data.corpus?.typographyConfiguration, article, legacy: data.corpus?.typographyRules,
-                    busy: data.busy || !loaded || saving,
-                    checkAvailable: Boolean(data.articleId) && current.rules.some((rule) => rule.definition.kind !== "contextual"),
-                }} actions={{ save, check: actions.check }} />
-            </div>;
-        })}
+                return <div key={key} hidden={key !== `${scope}:${language}`}>
+                    <TypographyScopeEditor data={{
+                        language: editorLanguage,
+                        articleLanguage,
+                        articleId: editorScope === "article" ? data.articleId : undefined,
+                        configuration: data.corpus?.typographyConfiguration,
+                        article,
+                        legacy: data.corpus?.typographyRules,
+                        busy: data.busy || !loaded || saving,
+                        checkAvailable: Boolean(data.articleId) && current.rules.some((rule) => rule.definition.kind !== "contextual"),
+                    }} actions={{ save, check: actions.check }} />
+                </div>;
+            }
+        )}
         {data.findings?.typography && !previous && <p className="text-xs text-muted">{intl.formatMessage({ id: "typography.legacyReview" })}</p>}
         {loaded && previous && previous.fingerprint !== current.fingerprint && (
             <Banner tone="warning">

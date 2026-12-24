@@ -195,12 +195,15 @@ export abstract class HttpArticleClient extends HttpSettingsClient {
 
 
     async streamAssistantRequest(articleId: string, input: StartAssistantRequest, onEvent: (event: AssistantEvent) => void, signal?: AbortSignal): Promise<void> {
-        const response = await fetch(`${this.serviceUrl}${createAssistantRequestsPath(articleId)}`, {
-            method: HTTP_METHOD.POST,
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify(input),
-            signal,
-        });
+        const response = await fetch(
+            `${this.serviceUrl}${createAssistantRequestsPath(articleId)}`,
+            {
+                method: HTTP_METHOD.POST,
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify(input),
+                signal,
+            }
+        );
         if (!response.ok || !response.body) {
             const body: unknown = await response.json().catch(() => undefined);
             const payload = body && typeof body === "object" && "error" in body
@@ -210,12 +213,16 @@ export abstract class HttpArticleClient extends HttpSettingsClient {
             throw createApplicationClientError(payload, response.status);
         }
 
-        await streamEvents(response.body, parseAssistantEvent, (event) => {
-            if (event.type === "error")
-                throw new ApplicationClientError(event.errorCode, undefined, response.status);
+        await streamEvents(
+            response.body,
+            parseAssistantEvent,
+            (event) => {
+                if (event.type === "error")
+                    throw new ApplicationClientError(event.errorCode, undefined, response.status);
 
-            onEvent(event);
-        });
+                onEvent(event);
+            }
+        );
     }
 
 
@@ -235,12 +242,15 @@ export abstract class HttpArticleClient extends HttpSettingsClient {
 
 
     async streamEditorial(articleId: string, input: StartEditorialRequest, onEvent: (event: EditorialEvent) => void, signal?: AbortSignal): Promise<void> {
-        const response = await fetch(`${this.serviceUrl}${createEditorialPath(articleId)}`, {
-            method: HTTP_METHOD.POST,
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify(input),
-            signal,
-        });
+        const response = await fetch(
+            `${this.serviceUrl}${createEditorialPath(articleId)}`,
+            {
+                method: HTTP_METHOD.POST,
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify(input),
+                signal,
+            }
+        );
 
         if (!response.ok || !response.body)
             throw new ApplicationClientError("editorial_request_failed", { status: response.status }, response.status);

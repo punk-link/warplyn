@@ -7,11 +7,13 @@ export type ControlState = "default" | "loading" | "success" | "warning" | "erro
 export type Tone = "info" | "success" | "warning" | "error";
 
 
-export function ActivityIndicator({ className = "", size = "default", tone = "default" }: {
-    className?: string;
-    size?: "small" | "default";
-    tone?: "default" | "warning";
-}) {
+export function ActivityIndicator(
+    { className = "", size = "default", tone = "default" }: {
+        className?: string;
+        size?: "small" | "default";
+        tone?: "default" | "warning";
+    }
+) {
     const sizeClass = size === "small" ? "size-1.5" : "size-2";
     const toneClass = tone === "warning" ? "bg-warning" : "bg-brand shadow-status-glow";
     return <span
@@ -75,25 +77,33 @@ const buttonVariantClasses = {
 } as const;
 
 
-export const Button = forwardRef<HTMLButtonElement, PropsWithChildren<ButtonHTMLAttributes<HTMLButtonElement> & { variant?: keyof typeof buttonVariantClasses; compact?: boolean; state?: ControlState; loadingLabel?: string }>>(function Button(props, ref) {
-    const { children, className, variant = "primary", compact = true, state = "default", loadingLabel, disabled, ...buttonProps } = props;
-    const intl = useIntl();
-    const loading = state === "loading";
+export const Button = forwardRef<HTMLButtonElement, PropsWithChildren<ButtonHTMLAttributes<HTMLButtonElement> & { variant?: keyof typeof buttonVariantClasses; compact?: boolean; state?: ControlState; loadingLabel?: string }>>(
+    function Button(props, ref) {
+        const { children, className, variant = "primary", compact = true, state = "default", loadingLabel, disabled, ...buttonProps } = props;
+        const intl = useIntl();
+        const loading = state === "loading";
 
-    return <button
-        ref={ref}
-        {...buttonProps}
-        disabled={disabled || loading}
-        className={joinClassNames(("self-center inline-flex min-h-9 items-center justify-center rounded-control border py-1.5 text-xs font-semibold leading-5 transition-colors " +
-        "active:translate-y-px focus:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-55"), compact ? "px-2" : "px-3", buttonVariantClasses[variant], controlStateClasses[state], className)}
-        aria-busy={loading || buttonProps["aria-busy"]}>
-        {loading ? <>
-            <span className="invisible" aria-hidden="true">{children}</span>
-            <ActivityIndicator className="absolute inset-0 m-auto" />
-            <span className="sr-only" role="status">{loadingLabel ?? intl.formatMessage({ id: "ui.loading" })}</span>
-        </> : children}
-    </button>;
-});
+        return <button
+            ref={ref}
+            {...buttonProps}
+            disabled={disabled || loading}
+            className={joinClassNames((
+                "self-center inline-flex min-h-9 items-center justify-center rounded-control border py-1.5 text-xs font-semibold leading-5 transition-colors " +
+        "active:translate-y-px focus:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-55"),
+            compact ? "px-2" : "px-3",
+            buttonVariantClasses[variant],
+            controlStateClasses[state],
+            className
+            )}
+            aria-busy={loading || buttonProps["aria-busy"]}>
+            {loading ? <>
+                <span className="invisible" aria-hidden="true">{children}</span>
+                <ActivityIndicator className="absolute inset-0 m-auto" />
+                <span className="sr-only" role="status">{loadingLabel ?? intl.formatMessage({ id: "ui.loading" })}</span>
+            </> : children}
+        </button>;
+    }
+);
 
 
 const iconButtonVariantClasses = {
@@ -111,40 +121,46 @@ export const IconButton = forwardRef<HTMLButtonElement, PropsWithChildren<Button
     label: string;
     variant?: keyof typeof iconButtonVariantClasses;
     round?: boolean;
-}>>(function IconButton({ label, children, className, variant = "default", round = false, ...props }, ref) {
-    return <button
-        ref={ref}
-        {...props}
-        className={joinClassNames(
-            "inline-grid size-9 place-items-center border p-0 transition-colors active:translate-y-px focus:outline-none " +
+}>>(
+    function IconButton({ label, children, className, variant = "default", round = false, ...props }, ref) {
+        return <button
+            ref={ref}
+            {...props}
+            className={joinClassNames(
+                "inline-grid size-9 place-items-center border p-0 transition-colors active:translate-y-px focus:outline-none " +
                 "focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-55",
-            round ? "rounded-full" : "rounded-control",
-            iconButtonVariantClasses[variant],
-            className,
-        )}
-        aria-label={label}>
-        {children}
-    </button>;
-});
+                round ? "rounded-full" : "rounded-control",
+                iconButtonVariantClasses[variant],
+                className,
+            )}
+            aria-label={label}>
+            {children}
+        </button>;
+    }
+);
 
 
-export const Field = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { state?: ControlState }>(function Field({ className, state = "default", ...props }, ref) {
-    return <input
-        ref={ref}
-        {...props}
-        className={joinClassNames(
-            "min-h-10 w-full rounded-control border border-border bg-surface-raised px-3 py-2 text-sm font-normal " +
+export const Field = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { state?: ControlState }>(
+    function Field({ className, state = "default", ...props }, ref) {
+        return <input
+            ref={ref}
+            {...props}
+            className={joinClassNames(
+                "min-h-10 w-full rounded-control border border-border bg-surface-raised px-3 py-2 text-sm font-normal " +
                 "leading-5 text-ink placeholder:text-muted",
-            controlStateClasses[state],
-            className,
-        )} />;
-});
+                controlStateClasses[state],
+                className,
+            )} />;
+    }
+);
 
 
-export function TextareaField({ className, state = "default", variant = "default", ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & {
-    state?: ControlState;
-    variant?: "default" | "inline";
-}) {
+export function TextareaField(
+    { className, state = "default", variant = "default", ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & {
+        state?: ControlState;
+        variant?: "default" | "inline";
+    }
+) {
     return <textarea
         {...props}
         className={joinClassNames(
@@ -259,20 +275,22 @@ export const DisclosureRegion = forwardRef<HTMLDivElement, PropsWithChildren<HTM
     duration?: "150" | "200";
     inertWhenCollapsed?: boolean;
     overflowVisibleWhenExpanded?: boolean;
-}>>(function DisclosureRegion({ expanded, children, className = "", duration = "200", inertWhenCollapsed = true, overflowVisibleWhenExpanded = false, ...props }, ref) {
-    return <div
-        ref={ref}
-        {...props}
-        aria-hidden={!expanded}
-        {...(!expanded && inertWhenCollapsed ? { inert: true } : {}) as Record<string, boolean>}
-        className={joinClassNames(
-            `grid transition-[grid-template-rows,opacity] ${duration === "150" ? "duration-150" : "duration-200"} ${duration === "200" ? "ease-out" : ""} motion-reduce:transition-none`,
-            expanded ? "grid-rows-[1fr] opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0",
-            className,
-        )}>
-        <div className={`min-h-0 ${overflowVisibleWhenExpanded && expanded ? "overflow-visible" : "overflow-hidden"}`}>{children}</div>
-    </div>;
-});
+}>>(
+    function DisclosureRegion({ expanded, children, className = "", duration = "200", inertWhenCollapsed = true, overflowVisibleWhenExpanded = false, ...props }, ref) {
+        return <div
+            ref={ref}
+            {...props}
+            aria-hidden={!expanded}
+            {...(!expanded && inertWhenCollapsed ? { inert: true } : {}) as Record<string, boolean>}
+            className={joinClassNames(
+                `grid transition-[grid-template-rows,opacity] ${duration === "150" ? "duration-150" : "duration-200"} ${duration === "200" ? "ease-out" : ""} motion-reduce:transition-none`,
+                expanded ? "grid-rows-[1fr] opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0",
+                className,
+            )}>
+            <div className={`min-h-0 ${overflowVisibleWhenExpanded && expanded ? "overflow-visible" : "overflow-hidden"}`}>{children}</div>
+        </div>;
+    }
+);
 
 
 export function Tooltip({ children, content }: { children: ReactNode; content: string }) {
@@ -284,13 +302,15 @@ export function Tooltip({ children, content }: { children: ReactNode; content: s
 }
 
 
-export function Diff({ removed, added, layout = "stacked", state = "pending", stripes = false }: {
-    removed?: ReactNode;
-    added?: ReactNode;
-    layout?: "stacked" | "columns";
-    state?: "pending" | "accepted" | "rejected";
-    stripes?: boolean;
-}) {
+export function Diff(
+    { removed, added, layout = "stacked", state = "pending", stripes = false }: {
+        removed?: ReactNode;
+        added?: ReactNode;
+        layout?: "stacked" | "columns";
+        state?: "pending" | "accepted" | "rejected";
+        stripes?: boolean;
+    }
+) {
     const intl = useIntl();
     const removedContent = removed ?? <span className="italic text-muted">{intl.formatMessage({ id: "ui.noOriginal" })}</span>;
     const addedContent = added ?? <span className="italic text-muted">{intl.formatMessage({ id: "ui.noProposed" })}</span>;
@@ -303,7 +323,8 @@ export function Diff({ removed, added, layout = "stacked", state = "pending", st
                 `block min-w-0 whitespace-pre-wrap border border-border text-ink ${stripes
                     ? "bg-[repeating-linear-gradient(-45deg,var(--color-diff-removed)_0_6px,var(--color-diff-removed-stripe)_6px_12px)]"
                     : "bg-diff-removed"} p-3 no-underline`,
-                state === "accepted" ? "opacity-55" : undefined)}>
+                state === "accepted" ? "opacity-55" : undefined
+            )}>
                 <strong className="mb-3 block font-ui text-micro uppercase tracking-overline text-danger">{intl.formatMessage({ id: "ui.original" })}</strong>
                 {removedContent}
             </del>
@@ -311,7 +332,8 @@ export function Diff({ removed, added, layout = "stacked", state = "pending", st
                 `block min-w-0 whitespace-pre-wrap border border-border text-ink ${stripes
                     ? "bg-[repeating-linear-gradient(-45deg,var(--color-diff-added)_0_6px,var(--color-diff-added-stripe)_6px_12px)]"
                     : "bg-diff-added"} p-3 no-underline`,
-                state === "rejected" ? "opacity-55" : undefined)}>
+                state === "rejected" ? "opacity-55" : undefined
+            )}>
                 <strong className="mb-3 block font-ui text-micro uppercase tracking-overline text-success">{intl.formatMessage({ id: "ui.proposed" })}</strong>
                 {addedContent}
             </ins>
@@ -320,9 +342,11 @@ export function Diff({ removed, added, layout = "stacked", state = "pending", st
 }
 
 
-export const Dialog = forwardRef<HTMLDialogElement, PropsWithChildren<DialogHTMLAttributes<HTMLDialogElement>>>(function Dialog({ children, ...props }, ref) {
-    return <dialog ref={ref} {...props} className={joinClassNames("fixed inset-0 z-50 m-auto w-fit max-h-[calc(100dvh-2rem)] overflow-auto rounded-panel border border-border bg-surface-raised p-4 text-ink shadow-dialog", props.className)}>{children}</dialog>;
-});
+export const Dialog = forwardRef<HTMLDialogElement, PropsWithChildren<DialogHTMLAttributes<HTMLDialogElement>>>(
+    function Dialog({ children, ...props }, ref) {
+        return <dialog ref={ref} {...props} className={joinClassNames("fixed inset-0 z-50 m-auto w-fit max-h-[calc(100dvh-2rem)] overflow-auto rounded-panel border border-border bg-surface-raised p-4 text-ink shadow-dialog", props.className)}>{children}</dialog>;
+    }
+);
 
 
 export function Drawer({ children, ...props }: PropsWithChildren<HTMLAttributes<HTMLElement>>) {

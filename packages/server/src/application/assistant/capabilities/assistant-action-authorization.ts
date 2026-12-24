@@ -8,8 +8,11 @@ import type { ConversationHistory } from "../requests/conversation-history.js";
 
 export async function authorizeAssistantAction(
     engines: Pick<AssistantAgentResolver, "resolveAssistantActionIntentVerifier">,
-    request: PreparedAssistantRequest, action: AssistantAuthorizedAction,
-    input: Readonly<Record<string, string>>, signal: AbortSignal, history: ConversationHistory = [],
+    request: PreparedAssistantRequest,
+    action: AssistantAuthorizedAction,
+    input: Readonly<Record<string, string>>,
+    signal: AbortSignal,
+    history: ConversationHistory = [],
 ): Promise<ApplicationResult<void>> {
     const verifier = engines.resolveAssistantActionIntentVerifier?.();
     if (!verifier || !await verifier.verify(request.authorMessage, action, input, signal, history))
@@ -22,7 +25,9 @@ export async function authorizeAssistantAction(
 
 
 export function validateArtifactCapability(
-    request: PreparedAssistantRequest, definition: EditorialCapabilityDefinition, input: Readonly<Record<string, string>>,
+    request: PreparedAssistantRequest,
+    definition: EditorialCapabilityDefinition,
+    input: Readonly<Record<string, string>>,
 ): ApplicationResult<void> {
     const execution = request.resolvedSkill?.execution ?? defaultSkillExecution;
     if (request.resolvedSkill && (execution.capability !== definition.id ||

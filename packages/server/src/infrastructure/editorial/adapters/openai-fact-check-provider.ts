@@ -32,13 +32,35 @@ export function createOpenAIFactCheckProvider(
     return {
         researchStage: "openai_web_research",
         extractClaims: (article, instructions, signal, previousFindings) => extractClaims(
-            article, instructions, signal, previousFindings ?? [], client, model, providerOptions, instructionSource, executionPolicy,
+            article,
+            instructions,
+            signal,
+            previousFindings ?? [],
+            client,
+            model,
+            providerOptions,
+            instructionSource,
+            executionPolicy,
         ),
         researchClaims: (claims, instructions, signal) => researchClaims(
-            claims, instructions, signal, client, model, providerOptions, instructionSource, executionPolicy,
+            claims,
+            instructions,
+            signal,
+            client,
+            model,
+            providerOptions,
+            instructionSource,
+            executionPolicy,
         ),
         evaluateClaims: (research, instructions, signal) => evaluateClaims(
-            research, instructions, signal, client, model, providerOptions, instructionSource, executionPolicy,
+            research,
+            instructions,
+            signal,
+            client,
+            model,
+            providerOptions,
+            instructionSource,
+            executionPolicy,
         ),
     };
 }
@@ -56,12 +78,14 @@ async function extractClaims(
     executionPolicy: ModelExecutionPolicy = defaultModelExecutionPolicy,
 ): Promise<{ responseId: string; claims: { claim: string }[] }> {
     const executor = new AiSdkStructuredModelExecutor(client.responses(model), providerOptions(), undefined, executionPolicy);
-    const result = await executor.generate({
-        signal,
-        system: instructions,
-        prompt: createFactCheckClaimPrompt(article, previousFindings, instructionSource),
-        schema: z.object({ claims: z.array(claimSchema).max(12 + previousFindings.length) }),
-    });
+    const result = await executor.generate(
+        {
+            signal,
+            system: instructions,
+            prompt: createFactCheckClaimPrompt(article, previousFindings, instructionSource),
+            schema: z.object({ claims: z.array(claimSchema).max(12 + previousFindings.length) }),
+        }
+    );
     if (!result.output || !isAcceptedFinish(result.finishReason))
         throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
@@ -81,15 +105,22 @@ async function researchClaims(
 ): Promise<FactCheckResearch[]> {
     const research: FactCheckResearch[] = [];
     for (const { claim } of claims) {
-        const executor = new AiSdkTextModelExecutor(client.responses(model), providerOptions(), {
-            tools: { web_search: client.tools.webSearch({ externalWebAccess: true, searchContextSize: "high" }) },
-            toolChoice: { type: "tool", toolName: "web_search" },
-        }, executionPolicy);
-        const result = await executor.generate({
-            signal,
-            system: instructions,
-            prompt: instructionSource.render("fact-check.openai-research-user", { claim }).text,
-        });
+        const executor = new AiSdkTextModelExecutor(
+            client.responses(model),
+            providerOptions(),
+            {
+                tools: { web_search: client.tools.webSearch({ externalWebAccess: true, searchContextSize: "high" }) },
+                toolChoice: { type: "tool", toolName: "web_search" },
+            },
+            executionPolicy
+        );
+        const result = await executor.generate(
+            {
+                signal,
+                system: instructions,
+                prompt: instructionSource.render("fact-check.openai-research-user", { claim }).text,
+            }
+        );
 
         if (!isAcceptedFinish(result.finishReason))
             throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
@@ -112,14 +143,19 @@ async function evaluateClaims(
     executionPolicy: ModelExecutionPolicy = defaultModelExecutionPolicy,
 ): Promise<{ responseId: string; findings: FactCheckFindingDraft[] }> {
     const executor = new AiSdkStructuredModelExecutor(client.responses(model), providerOptions(), undefined, executionPolicy);
-    const result = await executor.generate({
-        signal,
-        system: instructions,
-        prompt: instructionSource.render("fact-check.openai-evidence-user", {
-            researchEvidence: JSON.stringify(research),
-        }).text,
-        schema: z.object({ findings: z.array(findingSchema) }),
-    });
+    const result = await executor.generate(
+        {
+            signal,
+            system: instructions,
+            prompt: instructionSource.render(
+                "fact-check.openai-evidence-user",
+                {
+                    researchEvidence: JSON.stringify(research),
+                }
+            ).text,
+            schema: z.object({ findings: z.array(findingSchema) }),
+        }
+    );
     if (!result.output || !isAcceptedFinish(result.finishReason))
         throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 

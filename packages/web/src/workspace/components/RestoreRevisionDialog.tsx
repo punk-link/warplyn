@@ -4,12 +4,14 @@ import { Button, Dialog } from "../../ui/primitives.js";
 import { useIntl } from "react-intl";
 
 
-export function RestoreRevisionDialog({ candidate, hasUncommittedChanges, close, restore }: {
-    candidate: Omit<ArticleRevision, "content"> | undefined;
-    hasUncommittedChanges: boolean;
-    close: () => void;
-    restore: (mode: "keep" | "save" | "discard") => Promise<void>
-}) {
+export function RestoreRevisionDialog(
+    { candidate, hasUncommittedChanges, close, restore }: {
+        candidate: Omit<ArticleRevision, "content"> | undefined;
+        hasUncommittedChanges: boolean;
+        close: () => void;
+        restore: (mode: "keep" | "save" | "discard") => Promise<void>
+    }
+) {
     const intl = useIntl();
     const [pendingMode, setPendingMode] = useState<"keep" | "save" | "discard">();
     const startRestore = (mode: "keep" | "save" | "discard") => {

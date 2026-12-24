@@ -6,12 +6,14 @@ import { TranslationLanguageInput } from "./TranslationLanguageInput.js";
 import { getDisplayLanguageName } from "../i18n/display-language-name.js";
 
 
-export function TranslationLanguagePicker({ selected, sourceLanguage, change, existing = [] }: {
-    selected: readonly string[];
-    sourceLanguage: string;
-    change: (languages: string[]) => void;
-    existing?: readonly string[];
-}) {
+export function TranslationLanguagePicker(
+    { selected, sourceLanguage, change, existing = [] }: {
+        selected: readonly string[];
+        sourceLanguage: string;
+        change: (languages: string[]) => void;
+        existing?: readonly string[];
+    }
+) {
     const intl = useIntl();
     const hintId = useId();
     const input = useRef<HTMLInputElement>(null);
@@ -56,24 +58,26 @@ export function TranslationLanguagePicker({ selected, sourceLanguage, change, ex
             <ul className={"mt-4 max-h-64 divide-y divide-border overflow-y-auto border-b border-border " +
                 "[scrollbar-color:var(--color-border-strong)_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-2 " +
                 "[&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border-strong"}>
-                {selected.map((language) => (
-                    <li key={language} className="flex min-h-9 items-center justify-between gap-3 py-2.5 text-sm">
-                        <span className="min-w-0 break-words text-sm text-ink">{label(language)}
-                            {existing.includes(language) && (
-                                <span className="block text-xs text-muted">
-                                    {intl.formatMessage({ id: "translationLanguages.existing" })}
-                                </span>
-                            )}
-                        </span>
-                        <Button variant="quiet" aria-label={intl.formatMessage({ id: "translationLanguages.remove" }, { language: label(language) })}
-                            onClick={() => {
-                                change(selected.filter((item) => item !== language));
-                                input.current?.focus();
-                            }}>
-                            {intl.formatMessage({ id: "settings.remove" })}
-                        </Button>
-                    </li>
-                ))}
+                {selected.map(
+                    (language) => (
+                        <li key={language} className="flex min-h-9 items-center justify-between gap-3 py-2.5 text-sm">
+                            <span className="min-w-0 break-words text-sm text-ink">{label(language)}
+                                {existing.includes(language) && (
+                                    <span className="block text-xs text-muted">
+                                        {intl.formatMessage({ id: "translationLanguages.existing" })}
+                                    </span>
+                                )}
+                            </span>
+                            <Button variant="quiet" aria-label={intl.formatMessage({ id: "translationLanguages.remove" }, { language: label(language) })}
+                                onClick={() => {
+                                    change(selected.filter((item) => item !== language));
+                                    input.current?.focus();
+                                }}>
+                                {intl.formatMessage({ id: "settings.remove" })}
+                            </Button>
+                        </li>
+                    )
+                )}
             </ul>
         )}
     </div>;

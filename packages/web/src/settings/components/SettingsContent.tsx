@@ -4,18 +4,23 @@ import { useIntl } from "react-intl";
 import { settingsSections, type SettingsSection } from "../settings-sections.js";
 
 
-export function SettingsContent({ section, settings, children }: {
-    section: SettingsSection;
-    settings: ApplicationSettingsSnapshot | undefined;
-    children: ReactNode;
-}) {
+export function SettingsContent(
+    { section, settings, children }: {
+        section: SettingsSection;
+        settings: ApplicationSettingsSnapshot | undefined;
+        children: ReactNode;
+    }
+) {
     const intl = useIntl();
     const content = useRef<HTMLElement>(null);
 
-    useLayoutEffect(() => {
-        if (content.current)
-            content.current.scrollTop = 0;
-    }, [section]);
+    useLayoutEffect(
+        () => {
+            if (content.current)
+                content.current.scrollTop = 0;
+        },
+        [section]
+    );
 
     return <section
         ref={content}

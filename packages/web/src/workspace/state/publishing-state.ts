@@ -10,11 +10,14 @@ export function usePublishing(client: EditorialWorkspaceClient, article: Article
     const { notify } = useNotifications();
     const [settings, setSettings] = useState<PublishingSettings>(defaultPublishingSettings);
 
-    useEffect(() => {
-        client.getPublishingSettings()
-            .then(setSettings)
-            .catch(() => notify({ tone: "info", title: intl.formatMessage({ id: "publishing.defaultProfile" }) }));
-    }, [client, intl, notify]);
+    useEffect(
+        () => {
+            client.getPublishingSettings()
+                .then(setSettings)
+                .catch(() => notify({ tone: "info", title: intl.formatMessage({ id: "publishing.defaultProfile" }) }));
+        },
+        [client, intl, notify]
+    );
 
     const text = preparePlainTextForPublishing(content);
     const profileId = isPublishLimitProfileId(article?.publishingProfileId) ? article.publishingProfileId : settings.defaultProfileId;

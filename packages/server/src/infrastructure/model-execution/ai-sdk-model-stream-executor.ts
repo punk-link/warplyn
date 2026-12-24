@@ -10,9 +10,11 @@ import type { ModelCallRecoveryRuntime } from "./model-call-recovery-runtime.js"
 
 /** Compatibility adapter: prepared SDK requests stay inside infrastructure. */
 export class AiSdkModelStreamExecutor implements ModelStreamExecutor {
-    constructor(private readonly options: PreparedModelRequest,
+    constructor(
+        private readonly options: PreparedModelRequest,
         private readonly continuation: (metadata: unknown) => string | undefined,
-        private readonly recovery: { replaySafe: boolean; policy?: ModelExecutionPolicy; runtime?: ModelCallRecoveryRuntime }) { }
+        private readonly recovery: { replaySafe: boolean; policy?: ModelExecutionPolicy; runtime?: ModelCallRecoveryRuntime }
+    ) { }
 
 
     async *stream(signal: AbortSignal): AsyncIterable<ModelStreamEvent> {
@@ -20,8 +22,14 @@ export class AiSdkModelStreamExecutor implements ModelStreamExecutor {
         while (!signal.aborted) {
             attempt += 1;
             const policy = this.recovery.policy ?? defaultModelExecutionPolicy;
-            const result = streamText({ ...this.options, maxRetries: 0, timeout: this.options.timeout ?? createAiSdkTimeout(policy),
-                abortSignal: signal });
+            const result = streamText(
+                {
+                    ...this.options,
+                    maxRetries: 0,
+                    timeout: this.options.timeout ?? createAiSdkTimeout(policy),
+                    abortSignal: signal
+                }
+            );
             const failure = yield* this.streamAttempt(result, signal);
             if (!failure)
                 return;
@@ -91,9 +99,16 @@ export class AiSdkModelStreamExecutor implements ModelStreamExecutor {
         try {
             const finalStep = await result.finalStep;
             const usage = await result.totalUsage;
-            yield { type: "finished", finishReason: state.finishReason, continuation: this.continuation(finalStep.providerMetadata), usage: {
-                inputTokens: usage.inputTokens, outputTokens: usage.outputTokens, totalTokens: usage.totalTokens,
-            } };
+            yield {
+                type: "finished",
+                finishReason: state.finishReason,
+                continuation: this.continuation(finalStep.providerMetadata),
+                usage: {
+                    inputTokens: usage.inputTokens,
+                    outputTokens: usage.outputTokens,
+                    totalTokens: usage.totalTokens,
+                }
+            };
         } catch (error) {
             yield { type: "failed", error };
         }
@@ -102,10 +117,16 @@ export class AiSdkModelStreamExecutor implements ModelStreamExecutor {
 
     private async getRetryDecision(error: unknown, attempt: number, signal: AbortSignal): Promise<"retry" | "stop" | "aborted"> {
         try {
-            const retry = await waitForModelRetry(error, attempt, { signal,
-                replaySafe: this.recovery.replaySafe,
-                policy: this.recovery.policy,
-                ...(this.recovery.runtime ? { runtime: this.recovery.runtime } : {}) });
+            const retry = await waitForModelRetry(
+                error,
+                attempt,
+                {
+                    signal,
+                    replaySafe: this.recovery.replaySafe,
+                    policy: this.recovery.policy,
+                    ...(this.recovery.runtime ? { runtime: this.recovery.runtime } : {})
+                }
+            );
             if (retry)
                 return "retry";
 

@@ -29,10 +29,13 @@ export async function handleCreateBackupRoute(response: ServerResponse, settings
     let backup: Awaited<ReturnType<ApplicationSettingsService["createBackup"]>> | undefined;
     try {
         backup = await settings.createBackup();
-        response.writeHead(HTTP_STATUS.CREATED, {
-            "content-type": "application/vnd.sqlite3",
-            "content-disposition": `attachment; filename="skladno-backup-${backup.createdAt.replaceAll(backupTimestampPattern, "-")}.sqlite"`,
-        });
+        response.writeHead(
+            HTTP_STATUS.CREATED,
+            {
+                "content-type": "application/vnd.sqlite3",
+                "content-disposition": `attachment; filename="skladno-backup-${backup.createdAt.replaceAll(backupTimestampPattern, "-")}.sqlite"`,
+            }
+        );
         response.end(await readFile(backup.path));
     } catch (error) {
         diagnostics?.write("backup.failed", { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }, error);

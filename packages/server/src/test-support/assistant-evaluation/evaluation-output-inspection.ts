@@ -9,8 +9,12 @@ export function toEvaluationDiscovery(value: unknown): EvaluationDiscovery[] {
     const capability = getString(value, "capability");
     const destination = getString(value, "destination");
 
-    return [{ operationId: value.operationId, classification: value.classification,
-        ...(capability ? { capability } : {}), ...(destination ? { destination } : {}) }];
+    return [{
+        operationId: value.operationId,
+        classification: value.classification,
+        ...(capability ? { capability } : {}),
+        ...(destination ? { destination } : {})
+    }];
 }
 
 
@@ -61,6 +65,8 @@ export function collectStringValues(value: unknown): string[] {
 
 
 export function isSelectionPayload(value: unknown): value is { selectedSource: string; readOnlyContext: string } {
-    return Boolean(value && typeof value === "object" && "selectedSource" in value && typeof value.selectedSource === "string" &&
-        "readOnlyContext" in value && typeof value.readOnlyContext === "string");
+    return Boolean(
+        value && typeof value === "object" && "selectedSource" in value && typeof value.selectedSource === "string" &&
+        "readOnlyContext" in value && typeof value.readOnlyContext === "string"
+    );
 }

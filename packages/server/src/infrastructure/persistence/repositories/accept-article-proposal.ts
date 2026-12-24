@@ -31,14 +31,17 @@ export function acceptArticleProposal(
 
         const provenance = acceptTranslationRefresh(database, current, input, getArticle);
         validateProposalAcceptance(database, articleId, input, current.currentRevision.content);
-        insertArticleRevision(database, {
-            revisionId,
-            articleId,
-            content: input.content,
-            description,
-            provenance,
-            timestamp,
-        });
+        insertArticleRevision(
+            database,
+            {
+                revisionId,
+                articleId,
+                content: input.content,
+                description,
+                provenance,
+                timestamp,
+            }
+        );
         resolveAcceptedCorrections(database, articleId, input, current.currentRevision.content, timestamp);
         database.exec("COMMIT;");
     } catch (error) {

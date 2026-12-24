@@ -65,11 +65,13 @@ export default {
                 if (!needsLineBreaks(node))
                     return;
 
-                context.report({
-                    node,
-                    messageId: "multilineAttributes",
-                    fix: (fixer) => addLineBreaks(fixer, node),
-                });
+                context.report(
+                    {
+                        node,
+                        messageId: "multilineAttributes",
+                        fix: (fixer) => addLineBreaks(fixer, node),
+                    }
+                );
             },
         };
     },

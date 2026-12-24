@@ -4,19 +4,24 @@ import type { useSkillRecovery } from "../use-skill-recovery.js";
 import { Banner, Button } from "../../ui/primitives.js";
 
 
-export function SkillRecoverySettings({ recovery, openBackups }: {
-    recovery: ReturnType<typeof useSkillRecovery>;
-    openBackups: () => void;
-}) {
+export function SkillRecoverySettings(
+    { recovery, openBackups }: {
+        recovery: ReturnType<typeof useSkillRecovery>;
+        openBackups: () => void;
+    }
+) {
     const intl = useIntl();
     const ready = useRef<HTMLParagraphElement>(null);
     const wasBlocked = useRef(false);
-    useEffect(() => {
-        if (wasBlocked.current && recovery.status?.kind === "ready")
-            ready.current?.focus();
+    useEffect(
+        () => {
+            if (wasBlocked.current && recovery.status?.kind === "ready")
+                ready.current?.focus();
 
-        wasBlocked.current = recovery.status?.kind === "blocked";
-    }, [recovery.status]);
+            wasBlocked.current = recovery.status?.kind === "blocked";
+        },
+        [recovery.status]
+    );
 
     if (!recovery.status)
         return null;

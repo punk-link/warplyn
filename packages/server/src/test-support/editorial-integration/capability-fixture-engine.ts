@@ -7,10 +7,12 @@ import { FixtureEngine } from "./fixture-engine.js";
 
 
 export class CapabilityFixtureEngine extends FixtureEngine {
-    constructor(events: EditorialEngineEvent[],
+    constructor(
+        events: EditorialEngineEvent[],
         private readonly capability = "generate_proposal",
         private readonly input?: Readonly<Record<string, string>>,
-        private readonly requiredActiveCapability?: string) {
+        private readonly requiredActiveCapability?: string
+    ) {
         super(events);
     }
 
@@ -21,8 +23,10 @@ export class CapabilityFixtureEngine extends FixtureEngine {
 
         const selected = request.tools.find((tool) => tool.capability === this.capability);
         assert.ok(selected);
-        await selected.execute(this.input ?? (this.capability === "generate_proposal" ? { operation: EDITORIAL_OPERATION.FLOW_REVISION } : {}),
-            new AbortController().signal);
+        await selected.execute(
+            this.input ?? (this.capability === "generate_proposal" ? { operation: EDITORIAL_OPERATION.FLOW_REVISION } : {}),
+            new AbortController().signal
+        );
         yield { type: EDITORIAL_ENGINE_EVENT.COMPLETED, responseId: "assistant-tool-loop", text: "Proposal prepared." };
     }
 }

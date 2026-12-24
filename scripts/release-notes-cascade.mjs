@@ -30,8 +30,14 @@ function boundedGroups(items, metadata, key) {
 async function reviewGroups(groups, run, options) {
     const results = [];
     for (let index = 0; index < groups.length; index += 3) {
-        const completed = await Promise.allSettled(groups.slice(index, index + 3).map((group) => reviewReleaseGroup(group,
-            { run, commits: options.commits, print: options.print })));
+        const completed = await Promise.allSettled(
+            groups.slice(index, index + 3).map(
+                (group) => reviewReleaseGroup(
+                    group,
+                    { run, commits: options.commits, print: options.print }
+                )
+            )
+        );
         for (const result of completed) {
             if (result.status === "rejected")
                 throw result.reason;
@@ -52,8 +58,10 @@ async function consolidate(findings, metadata, run, options) {
         if (JSON.stringify({ ...metadata, findings: merged }).length <= contextLimit)
             return merged;
 
-        assert(JSON.stringify(merged).length < JSON.stringify(current).length,
-            "Release findings could not be compacted further. Completed reviews were saved; retry preparation.");
+        assert(
+            JSON.stringify(merged).length < JSON.stringify(current).length,
+            "Release findings could not be compacted further. Completed reviews were saved; retry preparation."
+        );
         current = merged;
     }
 
@@ -62,20 +70,25 @@ async function consolidate(findings, metadata, run, options) {
 
 
 function synthesisContract(draftContract) {
-    return { name: "release_synthesis", instructions: `${draftContract.instructions}\n` +
+    return {
+        name: "release_synthesis",
+        instructions: `${draftContract.instructions}\n` +
         "Use reviewed findings to draft notes. Cite exact supporting source evidence IDs for each entry, separately from commit IDs. " +
         "Do not promote unresolved uncertainty into a claim. Include every supported security fix. " +
         "When requiredSecurityEvidenceIds is nonempty, retain security=true and cover those IDs in securityEvidenceIds; " +
         "the vulnerability claim will be verified against original source. Correct every issue in claimFeedback. " +
         "Do not cite internal findings as benefits.",
-    schema: {
-        type: "object", additionalProperties: false, required: ["draft", "entryEvidence", "securityEvidenceIds"],
-        properties: {
-            draft: draftContract.schema,
-            entryEvidence: { type: "array", items: { type: "array", minItems: 1, items: { type: "string" } } },
-            securityEvidenceIds: { type: "array", items: { type: "string" } },
-        },
-    } };
+        schema: {
+            type: "object",
+            additionalProperties: false,
+            required: ["draft", "entryEvidence", "securityEvidenceIds"],
+            properties: {
+                draft: draftContract.schema,
+                entryEvidence: { type: "array", items: { type: "array", minItems: 1, items: { type: "string" } } },
+                securityEvidenceIds: { type: "array", items: { type: "string" } },
+            },
+        }
+    };
 }
 
 
@@ -100,8 +113,10 @@ async function synthesizeVerifiedDraft(material, { run, draftContract, options }
     let claimFeedback = "";
     for (let attempt = 0; attempt < 2; attempt++) {
         try {
-            const synthesis = await run({ ...metadata, stage: "synthesize", findings, requiredSecurityEvidenceIds, claimFeedback },
-                synthesisContract(draftContract), (result) => {
+            const synthesis = await run(
+                { ...metadata, stage: "synthesize", findings, requiredSecurityEvidenceIds, claimFeedback },
+                synthesisContract(draftContract),
+                (result) => {
                     validateSynthesisDraft(result.draft, options.validateDraft);
                     assert(result.entryEvidence.length === result.draft.entries.length, "Release synthesis omitted entry evidence.");
                     const ids = [...result.entryEvidence.flat(), ...result.securityEvidenceIds];
@@ -110,7 +125,8 @@ async function synthesizeVerifiedDraft(material, { run, draftContract, options }
                     assert(!visible || !result.draft.maintenanceOnly, "Release synthesis discarded visible findings as maintenance-only.");
                     if (requiredSecurityFindings.length)
                         assert(result.draft.security, "Release synthesis dropped security findings.");
-                });
+                }
+            );
             await verifyReleaseClaims(synthesis, { ...material, run });
             return synthesis.draft;
         } catch (error) {

@@ -8,16 +8,18 @@ import { TypographyRuleRow } from "./TypographyRuleRow.js";
 const emptyRules: TypographyRule[] = [];
 
 
-export function TypographyRulesBlock({ rules = emptyRules, save, check, busy = false, checkDisabled = false, sources, savedMessage, saveHint }: {
-    rules?: TypographyRule[];
-    save: (rules: TypographyRule[]) => Promise<void>;
-    check: () => Promise<void>;
-    busy?: boolean;
-    checkDisabled?: boolean;
-    sources?: import("@skladno/shared").TypographyCapture["sources"];
-    savedMessage?: import("../../i18n/messages.js").MessageId;
-    saveHint?: import("../../i18n/messages.js").MessageId;
-}) {
+export function TypographyRulesBlock(
+    { rules = emptyRules, save, check, busy = false, checkDisabled = false, sources, savedMessage, saveHint }: {
+        rules?: TypographyRule[];
+        save: (rules: TypographyRule[]) => Promise<void>;
+        check: () => Promise<void>;
+        busy?: boolean;
+        checkDisabled?: boolean;
+        sources?: import("@skladno/shared").TypographyCapture["sources"];
+        savedMessage?: import("../../i18n/messages.js").MessageId;
+        saveHint?: import("../../i18n/messages.js").MessageId;
+    }
+) {
     const intl = useIntl();
     const headingId = useId();
     const helpId = useId();
@@ -31,22 +33,31 @@ export function TypographyRulesBlock({ rules = emptyRules, save, check, busy = f
     const savedRules = useRef(JSON.stringify(rules));
     const issues = typographyIssues(draft);
     const dirty = JSON.stringify(draft) !== JSON.stringify(rules);
-    useEffect(() => {
-        const previous = savedRules.current;
-        setDraft((current) => JSON.stringify(current) === previous ? rules : current);
-        savedRules.current = JSON.stringify(rules);
-    }, [rules]);
-    useEffect(() => {
-        if (state === "saved" || state === "error")
-            saveButton.current?.focus();
-    }, [state]);
-    useEffect(() => {
-        if (focusAdded.current) {
-            const addedControl = container.current?.querySelectorAll<HTMLSelectElement>("[data-typography-kind]");
-            addedControl?.[addedControl.length - 1]?.focus();
-            focusAdded.current = false;
-        }
-    }, [draft.length]);
+    useEffect(
+        () => {
+            const previous = savedRules.current;
+            setDraft((current) => JSON.stringify(current) === previous ? rules : current);
+            savedRules.current = JSON.stringify(rules);
+        },
+        [rules]
+    );
+    useEffect(
+        () => {
+            if (state === "saved" || state === "error")
+                saveButton.current?.focus();
+        },
+        [state]
+    );
+    useEffect(
+        () => {
+            if (focusAdded.current) {
+                const addedControl = container.current?.querySelectorAll<HTMLSelectElement>("[data-typography-kind]");
+                addedControl?.[addedControl.length - 1]?.focus();
+                focusAdded.current = false;
+            }
+        },
+        [draft.length]
+    );
     const change = (id: string, definition: TypographyDefinition) => {
         setDraft((items) => items.map((item) => item.id === id ? { ...item, definition } : item));
         setState("idle");
@@ -80,28 +91,30 @@ export function TypographyRulesBlock({ rules = emptyRules, save, check, busy = f
                 {!draft.length && <p className="mb-3 text-sm text-muted">{intl.formatMessage({ id: "typography.empty" })}</p>}
                 {draft.length > 0 && (
                     <ul className="divide-y divide-border border-y border-border">
-                        {draft.map((rule, index) => (
-                            <TypographyRuleRow
-                                key={rule.id}
-                                rule={rule}
-                                source={sources?.[rule.id]}
-                                number={index + 1}
-                                editing={editingId === rule.id}
-                                pending={pending}
-                                unsaved={JSON.stringify(rule) !== JSON.stringify(rules.find((saved) => saved.id === rule.id))}
-                                issue={issues.find((issue) => issue.index === index)?.reason}
-                                change={(definition) => change(rule.id, definition)}
-                                toggle={() => setEditingId((current) => (current === rule.id ? undefined : rule.id))}
-                                remove={() => {
-                                    setDraft((items) => items.filter((item) => item.id !== rule.id));
-                                    if (editingId === rule.id)
-                                        setEditingId(undefined);
+                        {draft.map(
+                            (rule, index) => (
+                                <TypographyRuleRow
+                                    key={rule.id}
+                                    rule={rule}
+                                    source={sources?.[rule.id]}
+                                    number={index + 1}
+                                    editing={editingId === rule.id}
+                                    pending={pending}
+                                    unsaved={JSON.stringify(rule) !== JSON.stringify(rules.find((saved) => saved.id === rule.id))}
+                                    issue={issues.find((issue) => issue.index === index)?.reason}
+                                    change={(definition) => change(rule.id, definition)}
+                                    toggle={() => setEditingId((current) => (current === rule.id ? undefined : rule.id))}
+                                    remove={() => {
+                                        setDraft((items) => items.filter((item) => item.id !== rule.id));
+                                        if (editingId === rule.id)
+                                            setEditingId(undefined);
 
-                                    setState("idle");
-                                    addButton.current?.focus();
-                                }}
-                            />
-                        ))}
+                                        setState("idle");
+                                        addButton.current?.focus();
+                                    }}
+                                />
+                            )
+                        )}
                     </ul>
                 )}
                 <div className="mt-6 flex flex-wrap gap-2">

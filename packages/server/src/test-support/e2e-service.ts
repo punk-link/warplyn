@@ -72,9 +72,11 @@ class E2eFixtureEngine implements EditorialEngine {
     }
 
 
-    private async executeCapability(request: AssistantAgentRequest,
+    private async executeCapability(
+        request: AssistantAgentRequest,
         capability: "fact_check" | "translate" | "generate_proposal" | undefined,
-        signal: AbortSignal): Promise<void> {
+        signal: AbortSignal
+    ): Promise<void> {
         if (!capability)
             return;
 
@@ -122,8 +124,11 @@ class E2eFixtureEngine implements EditorialEngine {
                 await new Promise<void>((resolve) => signal.addEventListener("abort", () => resolve(), { once: true }));
                 return;
             case "edit":
-                yield completedFixture("e2e-edit", request.article === "Original fixture Article."
-                    ? "Improved fixture Article." : "Original fixture Article. Improved.");
+                yield completedFixture(
+                    "e2e-edit",
+                    request.article === "Original fixture Article."
+                        ? "Improved fixture Article." : "Original fixture Article. Improved."
+                );
                 return;
             case "concise":
                 yield completedFixture("e2e-concise", "Retries need limits.");
@@ -144,7 +149,8 @@ class E2eFixtureEngine implements EditorialEngine {
     private async *streamFactCheck(request: EditorialEngineRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
         yield {
             type: EDITORIAL_ENGINE_EVENT.TOOL_STATUS,
-            tool: "claim_extraction", status: "started"
+            tool: "claim_extraction",
+            status: "started"
         };
         if (request.authorContext === "inspect pending claims" || request.authorContext === "restore pending claims") {
             yield* streamSelectableFixtureClaims(request, signal);
@@ -208,7 +214,9 @@ const editVerifier: AssistantActionIntentVerifier = {
 };
 const fixtureEngine = new E2eFixtureEngine();
 const engines: ApplicationModelResolver = {
-    resolve: () => fixtureEngine, resolveAssistant: () => fixtureEngine, resolveAssistantActionIntentVerifier: () => editVerifier,
+    resolve: () => fixtureEngine,
+    resolveAssistant: () => fixtureEngine,
+    resolveAssistantActionIntentVerifier: () => editVerifier,
     resolveArticleTitleGenerator: () => ({
         alternatives: async () => ["A grounded alternative", "Another opening", "An invitation to discuss"],
         generate: async (content) => {
@@ -228,27 +236,31 @@ const editorial = new EditorialService(
     { articles, sessions, styleCorpus, artifacts, factChecks },
     { engines, sessionContinuationEnabled: false },
 );
-const services = createApplicationServices({
-    skills: { catalog: new AssistantSkillCatalog([builtInSkillSource]) },
-    stores: { articles, styleCorpus, assistant, artifacts, engines, factChecks },
-    settings: {
-        settings,
-        dateTimeFormat: { read: async () => ({ locale: "en" }) },
-        models: { list: async () => [] },
-        createConnectionId: randomUUID,
-    },
-    integration: { editorial },
-});
+const services = createApplicationServices(
+    {
+        skills: { catalog: new AssistantSkillCatalog([builtInSkillSource]) },
+        stores: { articles, styleCorpus, assistant, artifacts, engines, factChecks },
+        settings: {
+            settings,
+            dateTimeFormat: { read: async () => ({ locale: "en" }) },
+            models: { list: async () => [] },
+            createConnectionId: randomUUID,
+        },
+        integration: { editorial },
+    }
+);
 const service = createLocalService(config, editorial, services);
 
 void listenForLocalService(service, config.port, config.host);
 
 
 function shutdown(): void {
-    service.close(() => {
-        database.close();
-        rmSync(isolatedE2eDataDirectory, { recursive: true, force: true });
-    });
+    service.close(
+        () => {
+            database.close();
+            rmSync(isolatedE2eDataDirectory, { recursive: true, force: true });
+        }
+    );
 }
 
 

@@ -31,9 +31,12 @@ export function ArticleAlternatives({ workspace }: { workspace: ArticleWorkspace
     const latest = useRef(workspace);
     latest.current = workspace;
     const article = workspace.selectedArticle;
-    useEffect(() => () => {
-        request.current++;
-    }, []);
+    useEffect(
+        () => () => {
+            request.current++;
+        },
+        []
+    );
     if (!article)
         return null;
 
@@ -62,8 +65,15 @@ export function ArticleAlternatives({ workspace }: { workspace: ArticleWorkspace
         try {
             const suggestions = await workspace.generateAlternatives({ kind, baseRevisionId: snapshot.revision, content: snapshot.content });
             if (token === request.current)
-                setReviews((current) => ({ ...current, [kind]: { ...snapshot,
-                    suggestions: reviewSuggestions({ kind, title: snapshot.title, suggestions }) } }));
+                setReviews(
+                    (current) => ({
+                        ...current,
+                        [kind]: {
+                            ...snapshot,
+                            suggestions: reviewSuggestions({ kind, title: snapshot.title, suggestions })
+                        }
+                    })
+                );
         } catch {
             if (token === request.current)
                 setError(true);
@@ -120,20 +130,22 @@ export function ArticleAlternatives({ workspace }: { workspace: ArticleWorkspace
                 }}>
                 <h2 id="alternatives-title" className="text-lg font-semibold">{label}</h2>
                 <div className="my-4 flex flex-wrap gap-1 rounded-control bg-surface p-1" role="group" aria-label={label}>
-                    {(["title", "opening", "discussion"] as const).map((value) => (
-                        <Button
-                            key={value}
-                            autoFocus={value === "title"}
-                            variant={kind === value ? "secondary" : "quiet"}
-                            aria-pressed={kind === value}
-                            disabled={pending}
-                            className="flex-1"
-                            onClick={() => {
-                                setKind(value);
-                                setError(false);
-                            }}>{intl.formatMessage({ id: `alternatives.${value}` })}
-                        </Button>
-                    ))}
+                    {(["title", "opening", "discussion"] as const).map(
+                        (value) => (
+                            <Button
+                                key={value}
+                                autoFocus={value === "title"}
+                                variant={kind === value ? "secondary" : "quiet"}
+                                aria-pressed={kind === value}
+                                disabled={pending}
+                                className="flex-1"
+                                onClick={() => {
+                                    setKind(value);
+                                    setError(false);
+                                }}>{intl.formatMessage({ id: `alternatives.${value}` })}
+                            </Button>
+                        )
+                    )}
                 </div>
                 <div className="min-h-0 flex-1 overflow-y-auto">
                     <p className="min-h-10 text-xs text-muted">{intl.formatMessage({ id: `alternatives.placement.${kind}` })}</p>
@@ -154,22 +166,24 @@ export function ArticleAlternatives({ workspace }: { workspace: ArticleWorkspace
                             {intl.formatMessage({ id: "alternatives.empty" })}
                         </p>
                     )}
-                    <ul className="my-4 space-y-2">{result?.suggestions.map((suggestion) => (
-                        <li key={suggestion}>
-                            <label className={"flex cursor-pointer items-start gap-3 rounded-control border border-border p-3 text-sm " +
+                    <ul className="my-4 space-y-2">{result?.suggestions.map(
+                        (suggestion) => (
+                            <li key={suggestion}>
+                                <label className={"flex cursor-pointer items-start gap-3 rounded-control border border-border p-3 text-sm " +
                             "focus-within:ring-2 focus-within:ring-inset focus-within:ring-brand"}>
-                                <input
-                                    type="radio"
-                                    name="article-alternative"
-                                    value={suggestion}
-                                    checked={selected === suggestion}
-                                    disabled={pending || Boolean(stale)}
-                                    onChange={() => setReviews((current) => ({ ...current, [kind]: { ...result, selected: suggestion } }))}
-                                    className="mt-1 shrink-0 accent-brand" />
-                                <span className="whitespace-pre-wrap">{suggestion}</span>
-                            </label>
-                        </li>
-                    ))}
+                                    <input
+                                        type="radio"
+                                        name="article-alternative"
+                                        value={suggestion}
+                                        checked={selected === suggestion}
+                                        disabled={pending || Boolean(stale)}
+                                        onChange={() => setReviews((current) => ({ ...current, [kind]: { ...result, selected: suggestion } }))}
+                                        className="mt-1 shrink-0 accent-brand" />
+                                    <span className="whitespace-pre-wrap">{suggestion}</span>
+                                </label>
+                            </li>
+                        )
+                    )}
                     </ul>
                 </div>
                 <div className="mt-3 flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border pt-3">

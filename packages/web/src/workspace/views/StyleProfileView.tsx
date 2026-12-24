@@ -63,9 +63,14 @@ export function StyleProfileView({ data, actions }: { data: StyleProfileViewData
     const activeCount = corpus?.items.filter((item) => item.included).length ?? 0;
     const selectableRevisions = revisions.map((revision, index) => ({ revision, number: index + 1 })).sort((left, right) => right.revision.createdAt.localeCompare(left.revision.createdAt));
     const summary = corpus?.profile
-        ? intl.formatMessage({ id: "styleProfile.summary" }, {
-            version: corpus.profile.version, confidence: corpus.profile.confidence, separator: " · ",
-        })
+        ? intl.formatMessage(
+            { id: "styleProfile.summary" },
+            {
+                version: corpus.profile.version,
+                confidence: corpus.profile.confidence,
+                separator: " · ",
+            }
+        )
         : intl.formatMessage({ id: "styleProfile.none" });
     const run = (action: string, operation: () => Promise<unknown>, onSuccess?: () => void) => {
         setPendingAction(action);
@@ -77,12 +82,16 @@ export function StyleProfileView({ data, actions }: { data: StyleProfileViewData
             return;
         }
 
-        run("add", () => add(name, content, origin), () => {
-            setValidationFailed(false);
-            setName("");
-            setContent("");
-            setAdding(false);
-        });
+        run(
+            "add",
+            () => add(name, content, origin),
+            () => {
+                setValidationFailed(false);
+                setName("");
+                setContent("");
+                setAdding(false);
+            }
+        );
     };
     const importFile = (event: ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
@@ -96,30 +105,42 @@ export function StyleProfileView({ data, actions }: { data: StyleProfileViewData
             return;
         }
 
-        void file.text().then((text) => {
-            setUploadFailed(false);
-            const txtPattern = /\.(txt|md)$/i;
-            setName(file.name.replace(txtPattern, ""));
-            setContent(text);
-        }, () => setUploadFailed(true));
+        void file.text().then(
+            (text) => {
+                setUploadFailed(false);
+                const txtPattern = /\.(txt|md)$/i;
+                setName(file.name.replace(txtPattern, ""));
+                setContent(text);
+            },
+            () => setUploadFailed(true)
+        );
         event.target.value = "";
     };
 
-    useEffect(() => {
-        if (!articleId)
-            return;
+    useEffect(
+        () => {
+            if (!articleId)
+                return;
 
-        void getArticleRules(articleId).then((nextRules) => {
-            setArticleRulesDraft(nextRules);
-            setSavedArticleRules(nextRules);
-        }, () => undefined);
-    }, [articleId, getArticleRules]);
+            void getArticleRules(articleId).then(
+                (nextRules) => {
+                    setArticleRulesDraft(nextRules);
+                    setSavedArticleRules(nextRules);
+                },
+                () => undefined
+            );
+        },
+        [articleId, getArticleRules]
+    );
 
-    useEffect(() => {
-        const nextRules = corpus?.rules ?? "";
-        setRulesDraft(nextRules);
-        setSavedRules(nextRules);
-    }, [corpus?.rules]);
+    useEffect(
+        () => {
+            const nextRules = corpus?.rules ?? "";
+            setRulesDraft(nextRules);
+            setSavedRules(nextRules);
+        },
+        [corpus?.rules]
+    );
 
     const getRuleStatus = (draft: string, saved: string): MessageId => {
         if (!draft.trim())
@@ -279,11 +300,14 @@ function TypographyReviewStatus({ findings, currentVersion }: { findings: StyleR
     return (
         <div className="mb-4 space-y-2 text-xs text-muted" role="status">
             {typography.capture && (
-                <p>{intl.formatMessage({ id: "typography.reviewLanguage" }, {
-                    language: typography.capture.language
-                        ? getDisplayLanguageName(typography.capture.language, intl.locale)
-                        : intl.formatMessage({ id: "typography.unknownLanguage" }),
-                })}
+                <p>{intl.formatMessage(
+                    { id: "typography.reviewLanguage" },
+                    {
+                        language: typography.capture.language
+                            ? getDisplayLanguageName(typography.capture.language, intl.locale)
+                            : intl.formatMessage({ id: "typography.unknownLanguage" }),
+                    }
+                )}
                 </p>
             )}
             {findings.profileVersion !== currentVersion && (
@@ -292,10 +316,12 @@ function TypographyReviewStatus({ findings, currentVersion }: { findings: StyleR
                 </Banner>
             )}
             {!typography.occurrences.length && (
-                <p>{intl.formatMessage({
-                    id: typography.capture?.coverage === "unconfigured" || typography.capture?.coverage === "missing-language"
-                        ? "typography.noConvention" : "typography.noViolations",
-                })}
+                <p>{intl.formatMessage(
+                    {
+                        id: typography.capture?.coverage === "unconfigured" || typography.capture?.coverage === "missing-language"
+                            ? "typography.noConvention" : "typography.noViolations",
+                    }
+                )}
                 </p>
             )}
             {typography.skipped > 0 && <p>{intl.formatMessage({ id: "typography.skipped" }, { count: typography.skipped })}</p>}

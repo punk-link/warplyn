@@ -18,11 +18,17 @@ export function createEvaluationTelemetry(): EvaluationTelemetry {
 
 
 export function allowlistedStageDiagnostics(events: readonly TelemetryEvent[], startIndex = 0): EvaluationStageDiagnostic[] {
-    return events.slice(startIndex).flatMap((event) => {
-        if (event.kind !== "ai_stage_finished")
-            return [];
+    return events.slice(startIndex).flatMap(
+        (event) => {
+            if (event.kind !== "ai_stage_finished")
+                return [];
 
-        return [{ stage: event.stage, outcome: event.outcome, elapsedMs: event.elapsedMs,
-            ...(event.failure ? { failure: event.failure } : {}) }];
-    });
+            return [{
+                stage: event.stage,
+                outcome: event.outcome,
+                elapsedMs: event.elapsedMs,
+                ...(event.failure ? { failure: event.failure } : {})
+            }];
+        }
+    );
 }

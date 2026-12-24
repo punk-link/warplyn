@@ -17,8 +17,17 @@ export async function prepareReleaseNotes({ version, releases, previousTag, cwd 
 
     const sourceCommit = resolveCommit("HEAD", cwd);
     const baseline = selectBaseline({ releases, version, sourceCommit, previousTag, cwd });
-    const record = { version, ...baseline, sourceCommit, reviewed: false, maintenanceOnly: false, entries: [],
-        security: false, securityReason: "", securityCommits: [] };
+    const record = {
+        version,
+        ...baseline,
+        sourceCommit,
+        reviewed: false,
+        maintenanceOnly: false,
+        entries: [],
+        security: false,
+        securityReason: "",
+        securityCommits: []
+    };
     const material = reviewMaterial(record, cwd);
     const destination = join(cwd, "release-notes", `${version}.json`);
     const original = replace ? readFileSync(destination, "utf8") : undefined;

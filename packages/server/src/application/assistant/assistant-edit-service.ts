@@ -70,7 +70,10 @@ export class AssistantEditService {
 
 
     private async restorePreparedCheckpoint(
-        articleId: string, messageId: string, tailToken: string, draftMode?: AssistantCheckpointDraftMode,
+        articleId: string,
+        messageId: string,
+        tailToken: string,
+        draftMode?: AssistantCheckpointDraftMode,
     ): Promise<ApplicationResult<RestoreAssistantCheckpointResult>> {
         const previousRevisionId = this.articles.getArticle(articleId)?.currentRevisionId;
         const restored = this.runCheckpointOperation(() => this.assistant.restoreCheckpoint(articleId, messageId, tailToken, draftMode));

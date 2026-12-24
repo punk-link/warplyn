@@ -41,8 +41,10 @@ export function mapArticleFromRow(row: Row): Article {
 
 export function mapArticleSummaryFromRow(row: Row): ArticleSummary {
     const draft = row.draft_article_id ? {
-        articleId: String(row.draft_article_id), baseRevisionId: String(row.draft_base_revision_id),
-        version: Number(row.draft_version), updatedAt: String(row.draft_updated_at),
+        articleId: String(row.draft_article_id),
+        baseRevisionId: String(row.draft_base_revision_id),
+        version: Number(row.draft_version),
+        updatedAt: String(row.draft_updated_at),
     } : undefined;
 
     const review = Boolean(row.attention_review);

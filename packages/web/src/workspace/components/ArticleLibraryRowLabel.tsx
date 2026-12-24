@@ -5,9 +5,11 @@ import { ArticleAttentionIndicator } from "./ArticleAttentionIndicator.js";
 import type { ArticleAttention } from "../state/article-attention.js";
 
 
-export function ArticleLibraryRowLabel({ article, child, childCount, expanded, attention }: {
-    article: ArticleSummary; child: boolean; childCount: number; expanded: boolean; attention?: ArticleAttention;
-}) {
+export function ArticleLibraryRowLabel(
+    { article, child, childCount, expanded, attention }: {
+        article: ArticleSummary; child: boolean; childCount: number; expanded: boolean; attention?: ArticleAttention;
+    }
+) {
     const intl = useIntl();
     const title = article.title.trim() || intl.formatMessage({ id: "article.defaultTitle" });
     const chevronClass = expanded ? "rotate-90" : "";

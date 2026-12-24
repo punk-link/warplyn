@@ -15,15 +15,17 @@ function parseProposalChanges(value: unknown): ApplicationResult<ProposalChange[
     if (!Array.isArray(value) || value.length > 50)
         return failure(APPLICATION_ERROR.INVALID_REQUEST);
 
-    const result = value.filter((change: unknown): change is ProposalChange => {
-        if (!change || typeof change !== "object" || !("id" in change) || typeof change.id !== "string" ||
+    const result = value.filter(
+        (change: unknown): change is ProposalChange => {
+            if (!change || typeof change !== "object" || !("id" in change) || typeof change.id !== "string" ||
             !("baseLines" in change) || !Array.isArray(change.baseLines) ||
             !("proposalLines" in change) || !Array.isArray(change.proposalLines))
-            return false;
+                return false;
 
-        return change.baseLines.every((line: unknown) => typeof line === "string") &&
+            return change.baseLines.every((line: unknown) => typeof line === "string") &&
             change.proposalLines.every((line: unknown) => typeof line === "string");
-    });
+        }
+    );
 
     if (result.length !== value.length)
         return failure(APPLICATION_ERROR.INVALID_REQUEST);
@@ -67,11 +69,17 @@ export class ProposalSummaryService {
             return failure(APPLICATION_ERROR.EDITORIAL_CONFIGURATION_MISSING);
 
         const summaries = await generator.summarize(requestedChanges.value, input.interfaceLocale, signal);
-        this.artifacts.updateEditorialArtifactContent(input.editorialArtifactId, articleId, JSON.stringify({
-            ...content,
-            proposalSummaries: summaries,
-            proposalSummaryLocale: input.interfaceLocale,
-        }));
+        this.artifacts.updateEditorialArtifactContent(
+            input.editorialArtifactId,
+            articleId,
+            JSON.stringify(
+                {
+                    ...content,
+                    proposalSummaries: summaries,
+                    proposalSummaryLocale: input.interfaceLocale,
+                }
+            )
+        );
 
         return success(summaries);
     }

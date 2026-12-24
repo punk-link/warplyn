@@ -1,7 +1,10 @@
 import type { TypographyPreset } from "../typography-configuration.js";
 
 export const ruRuTypographyV1: TypographyPreset = {
-    id: "ru-RU", version: 1, language: "ru-RU", preview: "«Цитата „внутри“ цитаты»",
+    id: "ru-RU",
+    version: 1,
+    language: "ru-RU",
+    preview: "«Цитата „внутри“ цитаты»",
     review: { status: "pending" },
     sources: ["https://www.w3.org/TR/typography/", "https://gramota.ru/biblioteka/spravochniki/pravila-russkoy-orfografii-i-punktuatsii"],
     omissions: ["Dialogue and syntactic dash placement require contextual review."],

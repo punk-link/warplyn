@@ -20,15 +20,17 @@ function isSafeDataDirectory(path: string): boolean {
 }
 
 
-export function createLocalDataDeletion({ dataDirectory, backupDirectory, createSnapshot, readPersonalWords, closeApplication, restart, telemetry }: {
-    dataDirectory: string;
-    backupDirectory?: string;
-    createSnapshot(path: string): Promise<unknown>;
-    readPersonalWords?(): Promise<string[]>;
-    closeApplication(): void | Promise<void>;
-    restart(): void;
-    telemetry?: TelemetryCaptureSource;
-}) {
+export function createLocalDataDeletion(
+    { dataDirectory, backupDirectory, createSnapshot, readPersonalWords, closeApplication, restart, telemetry }: {
+        dataDirectory: string;
+        backupDirectory?: string;
+        createSnapshot(path: string): Promise<unknown>;
+        readPersonalWords?(): Promise<string[]>;
+        closeApplication(): void | Promise<void>;
+        restart(): void;
+        telemetry?: TelemetryCaptureSource;
+    }
+) {
     const backupAvailable = Boolean(backupDirectory && !areSettingsKeysOverlapping(backupDirectory, dataDirectory) && !areSettingsKeysOverlapping(dataDirectory, backupDirectory));
     return {
         backupAvailable,
@@ -51,18 +53,20 @@ export function createLocalDataDeletion({ dataDirectory, backupDirectory, create
 }
 
 
-export function createNativeBackupRestoration({ runtimePath, dataDirectory, backupDirectory, createSnapshot, readPersonalWords, chooseBackupSnapshot, requestCheckpoint, closeApplication, restart, telemetry }: {
-    runtimePath: string;
-    dataDirectory: string;
-    backupDirectory?: string;
-    createSnapshot(path: string): Promise<unknown>;
-    readPersonalWords?(): Promise<string[]>;
-    chooseBackupSnapshot(directory: string): Promise<string | undefined>;
-    requestCheckpoint(): Promise<boolean>;
-    closeApplication(): void | Promise<void>;
-    restart(): void;
-    telemetry?: TelemetryCaptureSource;
-}) {
+export function createNativeBackupRestoration(
+    { runtimePath, dataDirectory, backupDirectory, createSnapshot, readPersonalWords, chooseBackupSnapshot, requestCheckpoint, closeApplication, restart, telemetry }: {
+        runtimePath: string;
+        dataDirectory: string;
+        backupDirectory?: string;
+        createSnapshot(path: string): Promise<unknown>;
+        readPersonalWords?(): Promise<string[]>;
+        chooseBackupSnapshot(directory: string): Promise<string | undefined>;
+        requestCheckpoint(): Promise<boolean>;
+        closeApplication(): void | Promise<void>;
+        restart(): void;
+        telemetry?: TelemetryCaptureSource;
+    }
+) {
     return {
         available: Boolean(backupDirectory),
         async select() {

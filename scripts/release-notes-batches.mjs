@@ -38,9 +38,17 @@ function evidenceChunks(change, limit) {
             const patch = remaining.slice(0, length);
             const part = chunks.length + 1;
             const fingerprint = createHash("sha256").update(JSON.stringify([change.path, section, part, patch])).digest("hex");
-            chunks.push({ fingerprint, path: change.path, sourcePaths: change.sourcePaths,
-                workingTree: Boolean(change.uncommittedPatch || change.workingTree),
-                section, part, patch });
+            chunks.push(
+                {
+                    fingerprint,
+                    path: change.path,
+                    sourcePaths: change.sourcePaths,
+                    workingTree: Boolean(change.uncommittedPatch || change.workingTree),
+                    section,
+                    part,
+                    patch
+                }
+            );
             remaining = remaining.slice(length);
         } while (remaining.length);
     }

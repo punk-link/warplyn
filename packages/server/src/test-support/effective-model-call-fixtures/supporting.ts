@@ -11,14 +11,21 @@ import { generated, projectCall } from "../effective-model-call-fixture-utils.js
 
 
 export async function captureIntentCalls() {
-    const model = new MockLanguageModelV3({
-        doGenerate: [generated('{"authorized":true}'), generated('{"authorized":true}')],
-    });
+    const model = new MockLanguageModelV3(
+        {
+            doGenerate: [generated('{"authorized":true}'), generated('{"authorized":true}')],
+        }
+    );
     const providerOptions = getSupportingTextProviderOptions(AI_PROVIDER.OPENAI, "medium");
     const verifier = new AiSdkAssistantActionIntentVerifier(model, providerOptions);
     const signal = new AbortController().signal;
-    await verifier.verify("Apply that edit to the selection.", "apply_article_edit", { target: "selection" }, signal,
-        [{ role: "assistant", content: "I can simplify the selected sentence." }]);
+    await verifier.verify(
+        "Apply that edit to the selection.",
+        "apply_article_edit",
+        { target: "selection" },
+        signal,
+        [{ role: "assistant", content: "I can simplify the selected sentence." }]
+    );
     await verifier.verifyReplacement("Apply that edit.", "Synthetic original sentence.", "Synthetic replacement sentence.", "selection", signal);
 
     return model.doGenerateCalls.map(projectCall);
@@ -28,14 +35,16 @@ export async function captureIntentCalls() {
 export async function captureSupportingCalls() {
     const providerOptions = getSupportingTextProviderOptions(AI_PROVIDER.OPENAI, "medium");
     const signal = new AbortController().signal;
-    const titleModel = new MockLanguageModelV3({
-        doGenerate: [
-            generated('{"suggestions":["Huertos cercanos","Cultivar en comunidad","Un jardín compartido"]}'),
-            generated('{"suggestions":["Un huerto para el barrio","La primera cosecha","Sembrar en comunidad"]}'),
-            generated('{"suggestions":["¿Quién cuida el huerto?","¿Qué sembraríamos juntos?","¿Cómo compartir la cosecha?"]}'),
-            generated('{"title":"Huertos comunitarios","confident":true}'),
-        ],
-    });
+    const titleModel = new MockLanguageModelV3(
+        {
+            doGenerate: [
+                generated('{"suggestions":["Huertos cercanos","Cultivar en comunidad","Un jardín compartido"]}'),
+                generated('{"suggestions":["Un huerto para el barrio","La primera cosecha","Sembrar en comunidad"]}'),
+                generated('{"suggestions":["¿Quién cuida el huerto?","¿Qué sembraríamos juntos?","¿Cómo compartir la cosecha?"]}'),
+                generated('{"title":"Huertos comunitarios","confident":true}'),
+            ],
+        }
+    );
 
     const titleGenerator = new ArticleTitleGenerator(new AiSdkStructuredModelExecutor(titleModel, providerOptions));
     const alternativesInput = {
@@ -59,15 +68,25 @@ export async function captureSupportingCalls() {
 
     const revisionModel = new MockLanguageModelV3({ doGenerate: generated("Ajusta el término principal.") });
     await new AiSdkRevisionDescriptionGeneratorAdapter(revisionModel, providerOptions).generate(
-        "Introducción sintética. El huerto abrió pronto.", "Introducción sintética. El jardín abrió pronto.", "es", signal);
+        "Introducción sintética. El huerto abrió pronto.",
+        "Introducción sintética. El jardín abrió pronto.",
+        "es",
+        signal
+    );
 
-    const summaryModel = new MockLanguageModelV3({
-        doGenerate: generated('{"summaries":[{"changeId":"change-synthetic","summary":"Aclara la afirmación principal."}]}'),
-    });
+    const summaryModel = new MockLanguageModelV3(
+        {
+            doGenerate: generated('{"summaries":[{"changeId":"change-synthetic","summary":"Aclara la afirmación principal."}]}'),
+        }
+    );
 
-    await new AiSdkProposalSummaryGeneratorAdapter(summaryModel, providerOptions).summarize([
-        { id: "change-synthetic", baseStart: 0, baseEnd: 1, baseLines: ["Synthetic original."], proposalLines: ["Synthetic revision."] },
-    ], "es", signal);
+    await new AiSdkProposalSummaryGeneratorAdapter(summaryModel, providerOptions).summarize(
+        [
+            { id: "change-synthetic", baseStart: 0, baseEnd: 1, baseLines: ["Synthetic original."], proposalLines: ["Synthetic revision."] },
+        ],
+        "es",
+        signal
+    );
 
     return {
         alternatives: titleModel.doGenerateCalls.slice(0, 3).map(projectCall),

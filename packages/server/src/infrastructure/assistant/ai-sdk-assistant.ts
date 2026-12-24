@@ -21,69 +21,97 @@ function createAssistantTool(candidate: AssistantTool, execute: AssistantToolExe
             "Use for explicit requests for alternatives. Chat presents choices for explicit Author approval; never apply or rename automatically."
             : candidate.description;
 
-        return tool({
-            description,
-            inputSchema,
-            execute: (input) => execute(candidate.capability, input),
-        });
+        return tool(
+            {
+                description,
+                inputSchema,
+                execute: (input) => execute(candidate.capability, input),
+            }
+        );
     }
 
     switch (candidate.input) {
         case "capability-query":
-            return tool({
-                description: candidate.description,
-                inputSchema: z.object({ query: z.string().min(1) }),
-                execute: ({ query }) => execute(candidate.capability, { query })
-            });
+            return tool(
+                {
+                    description: candidate.description,
+                    inputSchema: z.object({ query: z.string().min(1) }),
+                    execute: ({ query }) => execute(candidate.capability, { query })
+                }
+            );
         case "author-skill":
-            return tool({
-                description: candidate.description,
-                inputSchema: z.object({ skillId: z.string().min(3).max(64), skillMarkdown: z.string().min(1).max(96 * 1024) }),
-                execute: ({ skillId, skillMarkdown }) => execute(candidate.capability, { skillId, skillMarkdown })
-            });
+            return tool(
+                {
+                    description: candidate.description,
+                    inputSchema: z.object({ skillId: z.string().min(3).max(64), skillMarkdown: z.string().min(1).max(96 * 1024) }),
+                    execute: ({ skillId, skillMarkdown }) => execute(candidate.capability, { skillId, skillMarkdown })
+                }
+            );
         case "author-skill-id":
-            return tool({
-                description: candidate.description,
-                inputSchema: z.object({ skillId: z.string().min(3).max(64) }),
-                execute: ({ skillId }) => execute(candidate.capability, { skillId })
-            });
+            return tool(
+                {
+                    description: candidate.description,
+                    inputSchema: z.object({ skillId: z.string().min(3).max(64) }),
+                    execute: ({ skillId }) => execute(candidate.capability, { skillId })
+                }
+            );
         case "author-skill-write":
-            return tool({
-                description: candidate.description,
-                inputSchema: z.object({ skillId: z.string().min(3).max(64),
-                    expectedHash: z.string().length(64),
-                    skillMarkdown: z.string().min(1).max(96 * 1024) }),
+            return tool(
+                {
+                    description: candidate.description,
+                    inputSchema: z.object(
+                        {
+                            skillId: z.string().min(3).max(64),
+                            expectedHash: z.string().length(64),
+                            skillMarkdown: z.string().min(1).max(96 * 1024)
+                        }
+                    ),
 
-                execute: ({ skillId, expectedHash, skillMarkdown }) => execute(candidate.capability, { skillId, expectedHash, skillMarkdown })
-            });
+                    execute: ({ skillId, expectedHash, skillMarkdown }) => execute(candidate.capability, { skillId, expectedHash, skillMarkdown })
+                }
+            );
         case "author-skill-restore":
-            return tool({
-                description: candidate.description,
-                inputSchema: z.object({ skillId: z.string().min(3).max(64),
-                    revisionId: z.uuid(),
-                    expectedHash: z.union([z.string().length(64),
-                        z.literal("")]) }),
+            return tool(
+                {
+                    description: candidate.description,
+                    inputSchema: z.object(
+                        {
+                            skillId: z.string().min(3).max(64),
+                            revisionId: z.uuid(),
+                            expectedHash: z.union(
+                                [z.string().length(64),
+                                    z.literal("")]
+                            )
+                        }
+                    ),
 
-                execute: ({ skillId, revisionId, expectedHash }) => execute(candidate.capability, { skillId, revisionId, expectedHash })
-            });
+                    execute: ({ skillId, revisionId, expectedHash }) => execute(candidate.capability, { skillId, revisionId, expectedHash })
+                }
+            );
         case "author-skill-delete":
-            return tool({
-                description: candidate.description,
-                inputSchema: z.object({ skillId: z.string().min(3).max(64), expectedHash: z.string().length(64) }),
-                execute: ({ skillId, expectedHash }) => execute(candidate.capability, { skillId, expectedHash })
-            });
+            return tool(
+                {
+                    description: candidate.description,
+                    inputSchema: z.object({ skillId: z.string().min(3).max(64), expectedHash: z.string().length(64) }),
+                    execute: ({ skillId, expectedHash }) => execute(candidate.capability, { skillId, expectedHash })
+                }
+            );
         case "author-skill-revision":
-            return tool({
-                description: candidate.description,
-                inputSchema: z.object({ skillId: z.string().min(3).max(64), revisionId: z.uuid() }),
-                execute: ({ skillId, revisionId }) => execute(candidate.capability, { skillId, revisionId })
-            });
+            return tool(
+                {
+                    description: candidate.description,
+                    inputSchema: z.object({ skillId: z.string().min(3).max(64), revisionId: z.uuid() }),
+                    execute: ({ skillId, revisionId }) => execute(candidate.capability, { skillId, revisionId })
+                }
+            );
         case "none":
-            return tool({
-                description: candidate.description,
-                inputSchema: z.object({}),
-                execute: () => execute(candidate.capability, {})
-            });
+            return tool(
+                {
+                    description: candidate.description,
+                    inputSchema: z.object({}),
+                    execute: () => execute(candidate.capability, {})
+                }
+            );
         default: {
             throw new Error("Unregistered Assistant tool input.");
         }
@@ -91,31 +119,37 @@ function createAssistantTool(candidate: AssistantTool, execute: AssistantToolExe
 }
 
 
-export function createAssistantTools(request: AssistantAgentRequest,
+export function createAssistantTools(
+    request: AssistantAgentRequest,
     execute: AssistantToolExecutor,
-    onSkillLoaded?: (capabilities: readonly string[]) => void): ToolSet {
+    onSkillLoaded?: (capabilities: readonly string[]) => void
+): ToolSet {
     return {
         ...Object.fromEntries(request.tools.map((candidate) => [candidate.capability, createAssistantTool(candidate, execute)])),
-        load_skill: tool({
-            description: "Load the full instructions for one relevant Warplyn Skill.",
-            inputSchema: z.object({ id: z.string().min(1) }),
-            execute: ({ id }) => {
-                const skill = request.skills.find((candidate) => candidate.id === id);
-                if (!skill)
-                    return "Unknown Skill.";
+        load_skill: tool(
+            {
+                description: "Load the full instructions for one relevant Warplyn Skill.",
+                inputSchema: z.object({ id: z.string().min(1) }),
+                execute: ({ id }) => {
+                    const skill = request.skills.find((candidate) => candidate.id === id);
+                    if (!skill)
+                        return "Unknown Skill.";
 
-                onSkillLoaded?.(skill.capabilities ?? []);
-                request.onSkillLoaded?.(id);
+                    onSkillLoaded?.(skill.capabilities ?? []);
+                    request.onSkillLoaded?.(id);
 
-                return skill.instructions;
-            },
-        }),
+                    return skill.instructions;
+                },
+            }
+        ),
     };
 }
 
 
 export function getAssistantStepOptions(
-    stepNumber: number, activeCapabilities?: readonly string[], hasSelection = false,
+    stepNumber: number,
+    activeCapabilities?: readonly string[],
+    hasSelection = false,
 ): { activeTools: string[]; toolChoice?: { type: "tool"; toolName: string } } {
     const activeTools = createAssistantActiveTools(activeCapabilities, hasSelection);
     if (activeCapabilities?.includes("create_author_skill"))

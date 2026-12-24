@@ -6,13 +6,15 @@ export interface StyleCorpusStore {
     getArticleTypography(articleId: string): import("@skladno/shared").ArticleTypography | undefined;
     getStyleCorpus(): StyleCorpus;
     hasStyleCorpusContent(content: string): boolean;
-    addStyleCorpusItem(input: CreateStyleCorpusItemInput & { name: string;
-        origin
-        ?: "manual" | "import" | "article-revision";
-        articleId
-        ?: string;
-        revisionId
-        ?: string }): StyleCorpus;
+    addStyleCorpusItem(
+        input: CreateStyleCorpusItemInput & { name: string;
+            origin
+            ?: "manual" | "import" | "article-revision";
+            articleId
+            ?: string;
+            revisionId
+            ?: string }
+    ): StyleCorpus;
 
     setStyleCorpusItemIncluded(id: string, included: boolean): StyleCorpus;
     setStyleCorpusRules(rules: string): StyleCorpus;

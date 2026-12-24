@@ -1,7 +1,10 @@
 import type { TypographyPreset } from "../typography-configuration.js";
 
 export const enUsTypographyV1: TypographyPreset = {
-    id: "en-US", version: 1, language: "en-US", preview: "“A quotation ‘within’ a quotation.”",
+    id: "en-US",
+    version: 1,
+    language: "en-US",
+    preview: "“A quotation ‘within’ a quotation.”",
     review: { status: "pending" },
     sources: ["https://www.w3.org/Style/2013/quote-marks"],
     omissions: ["Punctuation relocation and dialogue require contextual review."],

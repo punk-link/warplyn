@@ -2,13 +2,15 @@ const paragraphBoundaryPattern = /\n\s*\n|(?=^\s*(?:#{1,6}\s|[-*+]\s+|\d+\.\s))/
 
 
 function insideProtectedValue(content: string, position: number, protectedSpans: readonly string[]): boolean {
-    return protectedSpans.some((value) => {
-        if (!value)
-            return false;
+    return protectedSpans.some(
+        (value) => {
+            if (!value)
+                return false;
 
-        const start = content.lastIndexOf(value, position);
-        return start >= 0 && start < position && start + value.length > position;
-    });
+            const start = content.lastIndexOf(value, position);
+            return start >= 0 && start < position && start + value.length > position;
+        }
+    );
 }
 
 

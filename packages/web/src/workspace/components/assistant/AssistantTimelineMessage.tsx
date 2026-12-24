@@ -155,15 +155,17 @@ function AssistantMessageContent({ message, visible, content, handoffOwnsContent
 }
 
 
-function AssistantMessageMetadata({ message, dateTime, skillId, skillNames, intl, onCheckpoint, compact }: {
-    message: AssistantMessage;
-    dateTime: string;
-    skillId: string | undefined;
-    skillNames: ReadonlyMap<string, string>;
-    intl: Intl;
-    onCheckpoint?: (messageId: string) => void;
-    compact?: boolean;
-}) {
+function AssistantMessageMetadata(
+    { message, dateTime, skillId, skillNames, intl, onCheckpoint, compact }: {
+        message: AssistantMessage;
+        dateTime: string;
+        skillId: string | undefined;
+        skillNames: ReadonlyMap<string, string>;
+        intl: Intl;
+        onCheckpoint?: (messageId: string) => void;
+        compact?: boolean;
+    }
+) {
     if (message.role === "author")
         return <div className={("pointer-events-none mt-2 flex flex-col items-end gap-1 opacity-0 transition-opacity group-hover:pointer-events-auto " +
             "group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100")}>
@@ -219,34 +221,36 @@ function getMessagePresentation(message: AssistantMessage, generalSettings: Gene
 }
 
 
-export function AssistantTimelineMessage({ message,
-    earlierSuggestion,
-    factCheckClaims,
-    openView,
-    openSkillFolder,
-    onRetry,
-    onCheckpoint,
-    applyEdit,
-    generalSettings,
-    skillByRequest,
-    skillNames = new Map(),
-    trackRead = false,
-    children
-}: {
-    message: AssistantMessage;
-    earlierSuggestion?: boolean;
-    factCheckClaims?: FactCheckClaimPreview[];
-    openView?: AssistantViewHandler;
-    openSkillFolder?: (requestId: string) => void;
-    onRetry?: (requestId: string) => void;
-    onCheckpoint?: (messageId: string) => void;
-    applyEdit?: (messageId: string) => Promise<void>;
-    generalSettings: GeneralSettings;
-    skillByRequest: ReadonlyMap<string, string>;
-    skillNames?: ReadonlyMap<string, string>;
-    trackRead?: boolean;
-    children?: ReactNode;
-}) {
+export function AssistantTimelineMessage(
+    { message,
+        earlierSuggestion,
+        factCheckClaims,
+        openView,
+        openSkillFolder,
+        onRetry,
+        onCheckpoint,
+        applyEdit,
+        generalSettings,
+        skillByRequest,
+        skillNames = new Map(),
+        trackRead = false,
+        children
+    }: {
+        message: AssistantMessage;
+        earlierSuggestion?: boolean;
+        factCheckClaims?: FactCheckClaimPreview[];
+        openView?: AssistantViewHandler;
+        openSkillFolder?: (requestId: string) => void;
+        onRetry?: (requestId: string) => void;
+        onCheckpoint?: (messageId: string) => void;
+        applyEdit?: (messageId: string) => Promise<void>;
+        generalSettings: GeneralSettings;
+        skillByRequest: ReadonlyMap<string, string>;
+        skillNames?: ReadonlyMap<string, string>;
+        trackRead?: boolean;
+        children?: ReactNode;
+    }
+) {
     const intl = useIntl();
     const { authorMessage, skillId, label, messageContent, skillOffset, selectionText, view, handoffOwnsContent, dateTime } = getMessagePresentation(message, generalSettings, skillByRequest, skillNames, intl);
 

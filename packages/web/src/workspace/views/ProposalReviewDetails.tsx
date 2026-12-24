@@ -6,9 +6,11 @@ import { presentProposalReview } from "./proposal-review-presentation.js";
 import { ProposalChangeDiff } from "./ProposalChangeDiff.js";
 
 
-export function ProposalFallbackDiff({ review, reliable, stale, displayMode, highlight, stripes }: {
-    review: TextProposal; reliable: boolean; stale: boolean; displayMode: "side-by-side" | "stacked"; highlight: boolean; stripes: boolean;
-}) {
+export function ProposalFallbackDiff(
+    { review, reliable, stale, displayMode, highlight, stripes }: {
+        review: TextProposal; reliable: boolean; stale: boolean; displayMode: "side-by-side" | "stacked"; highlight: boolean; stripes: boolean;
+    }
+) {
     const intl = useIntl();
     if (reliable && !stale)
         return null;
@@ -25,9 +27,11 @@ export function ProposalFallbackDiff({ review, reliable, stale, displayMode, hig
 }
 
 
-export function ProposalWarnings({ warnings, dismissed, dismiss }: {
-    warnings: ReturnType<typeof presentProposalReview>["warnings"]; dismissed: boolean; dismiss: () => void;
-}) {
+export function ProposalWarnings(
+    { warnings, dismissed, dismiss }: {
+        warnings: ReturnType<typeof presentProposalReview>["warnings"]; dismissed: boolean; dismiss: () => void;
+    }
+) {
     const intl = useIntl();
     if (!warnings.length || dismissed)
         return null;

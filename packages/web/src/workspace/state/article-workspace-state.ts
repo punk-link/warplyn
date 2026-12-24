@@ -56,97 +56,114 @@ export function useArticleWorkspace(client: EditorialWorkspaceClient, preferredS
     usePendingArticleTitles(client, articles, loadedArticles, replaceArticles);
 
 
-    const loadArticle = useCallback(async (articleId: string): Promise<Article> => {
-        const cached = loadedArticles.current.get(articleId);
-        if (cached) {
+    const loadArticle = useCallback(
+        async (articleId: string): Promise<Article> => {
+            const cached = loadedArticles.current.get(articleId);
+            if (cached) {
+                if (!draftLifecycle.sessionsRef.current[articleId])
+                    replaceDraftLifecycle({ ...draftLifecycle.sessionsRef.current, [articleId]: hydrateDraftLifecycle(cached) });
+
+                return cached;
+            }
+
+            let pending = loadingArticles.current.get(articleId);
+            if (!pending) {
+                pending = client.getArticle(articleId);
+                loadingArticles.current.set(articleId, pending);
+            }
+
+            let article: Article;
+            try {
+                article = await pending;
+            } finally {
+                loadingArticles.current.delete(articleId);
+            }
+
+            loadedArticles.current.set(articleId, article);
             if (!draftLifecycle.sessionsRef.current[articleId])
-                replaceDraftLifecycle({ ...draftLifecycle.sessionsRef.current, [articleId]: hydrateDraftLifecycle(cached) });
+                replaceDraftLifecycle({ ...draftLifecycle.sessionsRef.current, [articleId]: hydrateDraftLifecycle(article) });
 
-            return cached;
-        }
+            const next = articlesRef.current.map((item) => item.id === articleId ? summarizeArticle(article) : item);
+            articlesRef.current = next;
+            setArticles(next);
 
-        let pending = loadingArticles.current.get(articleId);
-        if (!pending) {
-            pending = client.getArticle(articleId);
-            loadingArticles.current.set(articleId, pending);
-        }
-
-        let article: Article;
-        try {
-            article = await pending;
-        } finally {
-            loadingArticles.current.delete(articleId);
-        }
-
-        loadedArticles.current.set(articleId, article);
-        if (!draftLifecycle.sessionsRef.current[articleId])
-            replaceDraftLifecycle({ ...draftLifecycle.sessionsRef.current, [articleId]: hydrateDraftLifecycle(article) });
-
-        const next = articlesRef.current.map((item) => item.id === articleId ? summarizeArticle(article) : item);
-        articlesRef.current = next;
-        setArticles(next);
-
-        return article;
-    }, [client, replaceDraftLifecycle, draftLifecycle.sessionsRef]);
+            return article;
+        },
+        [client, replaceDraftLifecycle, draftLifecycle.sessionsRef]
+    );
 
 
-    useEffect(() => {
-        let cancelled = false;
-        client.listArticleSummaries().then(async (loaded) => {
-            if (cancelled)
+    useEffect(
+        () => {
+            let cancelled = false;
+            client.listArticleSummaries().then(
+                async (loaded) => {
+                    if (cancelled)
+                        return;
+
+                    const sorted = sortArticlesByActivity(loaded.map(summarizeArticle));
+                    const preferred = preferredSelectedArticleIdRef.current;
+                    const selected = sorted.some((article) => article.id === preferred) ? preferred : sorted[0]?.id;
+                    articlesRef.current = sorted;
+                    setArticles(sorted);
+                    if (selected)
+                        await loadArticle(selected);
+
+                    const sourceId = sorted.find((article) => article.id === selected)?.sourceArticleId;
+                    if (sourceId)
+                        await loadArticle(sourceId);
+
+                    if (cancelled)
+                        return;
+
+                    setSelectedArticleId(selected);
+                    setPersistedSelectedArticleIdRef.current(selected);
+                    setState("ready");
+                }
+            ).catch(
+                () => {
+                    if (cancelled)
+                        return;
+
+                    setState("error");
+                    setMessage(intl.formatMessage({ id: "workspace.serviceUnavailable" }));
+                }
+            );
+            return () => {
+                cancelled = true;
+            };
+        },
+        [client, intl, loadArticle]
+    );
+
+    useEffect(
+        () => {
+            if (!selectedArticleId || !articlesRef.current.some((article) => article.id === selectedArticleId))
                 return;
 
-            const sorted = sortArticlesByActivity(loaded.map(summarizeArticle));
-            const preferred = preferredSelectedArticleIdRef.current;
-            const selected = sorted.some((article) => article.id === preferred) ? preferred : sorted[0]?.id;
-            articlesRef.current = sorted;
-            setArticles(sorted);
-            if (selected)
-                await loadArticle(selected);
+            let cancelled = false;
+            void loadArticle(selectedArticleId).then(
+                async (article) => {
+                    if (article.sourceArticleId)
+                        await loadArticle(article.sourceArticleId);
+                }
+            ).catch(
+                (error) => {
+                    if (cancelled)
+                        return;
 
-            const sourceId = sorted.find((article) => article.id === selected)?.sourceArticleId;
-            if (sourceId)
-                await loadArticle(sourceId);
+                    setState("error");
+                    setMessage(intl.formatMessage({ id: "workspace.serviceUnavailable" }));
+                    notifyError(error, { fallbackMessage: intl.formatMessage({ id: "workspace.serviceUnavailable" }) });
+                }
+            );
 
-            if (cancelled)
-                return;
-
-            setSelectedArticleId(selected);
-            setPersistedSelectedArticleIdRef.current(selected);
-            setState("ready");
-        }).catch(() => {
-            if (cancelled)
-                return;
-
-            setState("error");
-            setMessage(intl.formatMessage({ id: "workspace.serviceUnavailable" }));
-        });
-        return () => {
-            cancelled = true;
-        };
-    }, [client, intl, loadArticle]);
-
-    useEffect(() => {
-        if (!selectedArticleId || !articlesRef.current.some((article) => article.id === selectedArticleId))
-            return;
-
-        let cancelled = false;
-        void loadArticle(selectedArticleId).then(async (article) => {
-            if (article.sourceArticleId)
-                await loadArticle(article.sourceArticleId);
-        }).catch((error) => {
-            if (cancelled)
-                return;
-
-            setState("error");
-            setMessage(intl.formatMessage({ id: "workspace.serviceUnavailable" }));
-            notifyError(error, { fallbackMessage: intl.formatMessage({ id: "workspace.serviceUnavailable" }) });
-        });
-
-        return () => {
-            cancelled = true;
-        };
-    }, [selectedArticleId, loadArticle, intl, notifyError]);
+            return () => {
+                cancelled = true;
+            };
+        },
+        [selectedArticleId, loadArticle, intl, notifyError]
+    );
 
 
     function recordConflict(articleId: string, error: ArticleDraftConflictError | ArticleRevisionConflictError, localContent: string) {
@@ -163,44 +180,53 @@ export function useArticleWorkspace(client: EditorialWorkspaceClient, preferredS
 
         const generation = session.generation;
         const preceding = queues.current.get(articleId) ?? Promise.resolve();
-        const task = preceding.then(async () => {
-            const current = loadedArticles.current.get(articleId);
-            const latest = draftLifecycle.sessionsRef.current[articleId];
-            if (!current || !latest)
-                return;
+        const task = preceding.then(
+            async () => {
+                const current = loadedArticles.current.get(articleId);
+                const latest = draftLifecycle.sessionsRef.current[articleId];
+                if (!current || !latest)
+                    return;
 
-            draftLifecycle.send({ articleId, event: { type: "checkpoint-started", generation } });
-            const expectedDraftVersion = latest.draftVersion;
-            if (content === current.currentRevision.content) {
-                if (expectedDraftVersion !== undefined) {
-                    await checkpointTelemetry.current.persist(() => client.discardArticleDraft(articleId, expectedDraftVersion));
-                    replaceArticles((items) => items.map((article) => article.id === articleId ? withoutDraft(article) : article));
+                draftLifecycle.send({ articleId, event: { type: "checkpoint-started", generation } });
+                const expectedDraftVersion = latest.draftVersion;
+                if (content === current.currentRevision.content) {
+                    if (expectedDraftVersion !== undefined) {
+                        await checkpointTelemetry.current.persist(() => client.discardArticleDraft(articleId, expectedDraftVersion));
+                        replaceArticles((items) => items.map((article) => article.id === articleId ? withoutDraft(article) : article));
+                    }
+
+                    draftLifecycle.send({ articleId, event: { type: "checkpoint-discarded", generation } });
+                    return;
                 }
 
-                draftLifecycle.send({ articleId, event: { type: "checkpoint-discarded", generation } });
-                return;
+                if (current.draft && current.draft.content === content && current.draft.baseRevisionId === latest.baseRevisionId) {
+                    draftLifecycle.send({ articleId, event: { type: "checkpointed", generation, draftVersion: current.draft.version } });
+                    return;
+                }
+
+                const savedDraft = await checkpointTelemetry.current.persist(
+                    () => client.saveArticleDraft(
+                        articleId,
+                        {
+                            content,
+                            baseRevisionId: latest.baseRevisionId,
+                            ...(expectedDraftVersion === undefined ? {} : { expectedDraftVersion }),
+                        }
+                    )
+                );
+                replaceArticles((items) => items.map((article) => article.id === articleId ? { ...article, draft: savedDraft } : article));
+                draftLifecycle.send({ articleId, event: { type: "checkpointed", generation, draftVersion: savedDraft.version } });
             }
+        ).catch(
+            (error: unknown) => {
+                if (error instanceof ArticleDraftConflictError || error instanceof ArticleRevisionConflictError)
+                    recordConflict(articleId, error, draftLifecycle.sessionsRef.current[articleId]?.content ?? content);
+                else
+                    draftLifecycle.send({ articleId, event: { type: "failed", operation: "checkpoint", generation } });
 
-            if (current.draft && current.draft.content === content && current.draft.baseRevisionId === latest.baseRevisionId) {
-                draftLifecycle.send({ articleId, event: { type: "checkpointed", generation, draftVersion: current.draft.version } });
-                return;
+                throw error;
             }
-
-            const savedDraft = await checkpointTelemetry.current.persist(() => client.saveArticleDraft(articleId, {
-                content,
-                baseRevisionId: latest.baseRevisionId,
-                ...(expectedDraftVersion === undefined ? {} : { expectedDraftVersion }),
-            }));
-            replaceArticles((items) => items.map((article) => article.id === articleId ? { ...article, draft: savedDraft } : article));
-            draftLifecycle.send({ articleId, event: { type: "checkpointed", generation, draftVersion: savedDraft.version } });
-        }).catch((error: unknown) => {
-            if (error instanceof ArticleDraftConflictError || error instanceof ArticleRevisionConflictError)
-                recordConflict(articleId, error, draftLifecycle.sessionsRef.current[articleId]?.content ?? content);
-            else
-                draftLifecycle.send({ articleId, event: { type: "failed", operation: "checkpoint", generation } });
-
-            throw error;
-        });
+        );
 
         queues.current.set(articleId, task.then(() => undefined, () => undefined));
 
@@ -215,26 +241,36 @@ export function useArticleWorkspace(client: EditorialWorkspaceClient, preferredS
 
 
     checkpointRef.current = checkpoint;
-    useEffect(() => {
-        function saveWhenHidden() {
-            if (document.visibilityState === "hidden" && selectedArticleId)
-                void checkpointRef.current(selectedArticleId).catch(() => undefined);
-        }
+    useEffect(
+        () => {
+            function saveWhenHidden() {
+                if (document.visibilityState === "hidden" && selectedArticleId)
+                    void checkpointRef.current(selectedArticleId).catch(() => undefined);
+            }
 
 
-        document.addEventListener("visibilitychange", saveWhenHidden);
-        return () => document.removeEventListener("visibilitychange", saveWhenHidden);
-    }, [selectedArticleId]);
-    useEffect(() => () => {
-        timers.current.forEach(clearTimeout);
-        checkpointTelemetry.current.dispose();
-    }, []);
+            document.addEventListener("visibilitychange", saveWhenHidden);
+            return () => document.removeEventListener("visibilitychange", saveWhenHidden);
+        },
+        [selectedArticleId]
+    );
+    useEffect(
+        () => () => {
+            timers.current.forEach(clearTimeout);
+            checkpointTelemetry.current.dispose();
+        },
+        []
+    );
 
 
     function updateRevision(articleId: string, revision: ArticleRevision) {
         draftLifecycle.send({ articleId, event: { type: "promoted", revisionId: revision.id, content: revision.content } });
-        replaceArticles((items) => items.map((article) => article.id === articleId
-            ? withPromotedRevision(loadedArticles.current.get(articleId) ?? article, revision) : article));
+        replaceArticles(
+            (items) => items.map(
+                (article) => article.id === articleId
+                    ? withPromotedRevision(loadedArticles.current.get(articleId) ?? article, revision) : article
+            )
+        );
         notifyTitleGeneration(revision.titleGeneration, intl, notify);
     }
 
@@ -245,11 +281,24 @@ export function useArticleWorkspace(client: EditorialWorkspaceClient, preferredS
     }
 
 
-    const actions = createArticleWorkspaceActions({
-        client, articlesRef, draftLifecycle, timers, checkpoint, replaceArticles, selectedArticleId,
-        setSelectedArticleId, setPersistedSelectedArticleId, comparisonArticleId, setComparisonArticleId,
-        recordConflict, notifyError, saveFailedMessage: intl.formatMessage({ id: "workspace.saveFailed" }),
-    });
+    const actions = createArticleWorkspaceActions(
+        {
+            client,
+            articlesRef,
+            draftLifecycle,
+            timers,
+            checkpoint,
+            replaceArticles,
+            selectedArticleId,
+            setSelectedArticleId,
+            setPersistedSelectedArticleId,
+            comparisonArticleId,
+            setComparisonArticleId,
+            recordConflict,
+            notifyError,
+            saveFailedMessage: intl.formatMessage({ id: "workspace.saveFailed" }),
+        }
+    );
 
 
     async function save(articleId = selectedArticleId): Promise<ArticleRevision | undefined> {
@@ -339,11 +388,18 @@ export function useArticleWorkspace(client: EditorialWorkspaceClient, preferredS
         state: state === "ready" && selectedArticleId && !selectedArticle ? "loading" : state,
         message,
         saveState: selectedDraft ? getDraftPresentationState(selectedDraft) : "saved" as DraftPresentationState,
-        save, retry: () => selectedArticleId ? checkpoint(selectedArticleId) : Promise.resolve(), flushSelected: () => selectedArticleId ? checkpoint(selectedArticleId) : Promise.resolve(), discardDraft,
+        save,
+        retry: () => selectedArticleId ? checkpoint(selectedArticleId) : Promise.resolve(),
+        flushSelected: () => selectedArticleId ? checkpoint(selectedArticleId) : Promise.resolve(),
+        discardDraft,
         hasUncommittedChanges: Boolean(selectedArticle && selectedDraft && hasUncommittedDraftChanges(selectedDraft, selectedArticle.currentRevision.content)),
-        conflict: selectedDraft?.conflict, comparisonArticleId,
-        openComparison: () => selectedArticleId && setComparisonArticleId(selectedArticleId), closeComparison: () => setComparisonArticleId(undefined),
-        ...actions, updateRevision, applyPersistedArticle,
+        conflict: selectedDraft?.conflict,
+        comparisonArticleId,
+        openComparison: () => selectedArticleId && setComparisonArticleId(selectedArticleId),
+        closeComparison: () => setComparisonArticleId(undefined),
+        ...actions,
+        updateRevision,
+        applyPersistedArticle,
     };
 }
 

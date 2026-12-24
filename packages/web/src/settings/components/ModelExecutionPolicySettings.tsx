@@ -98,8 +98,13 @@ function createPolicyOptions(
     if (field === "maxRetries")
         return [
             ...inheritOption,
-            ...Array.from({ length: 6 }, (_unused, count) => option(
-                String(count), intl.formatMessage({ id: "settings.modelExecutionPolicy.retryCount" }, { count }))),
+            ...Array.from(
+                { length: 6 },
+                (_unused, count) => option(
+                    String(count),
+                    intl.formatMessage({ id: "settings.modelExecutionPolicy.retryCount" }, { count })
+                )
+            ),
         ];
 
     return [
@@ -139,13 +144,15 @@ function changePolicySelection(
 }
 
 
-function ModelExecutionPolicyField(props: {
-    field: EditablePolicyField;
-    value: PolicyValue;
-    allowInherit?: boolean;
-    inherited?: boolean;
-    onChange: (value: PolicyValue | "inherit") => void;
-}) {
+function ModelExecutionPolicyField(
+    props: {
+        field: EditablePolicyField;
+        value: PolicyValue;
+        allowInherit?: boolean;
+        inherited?: boolean;
+        onChange: (value: PolicyValue | "inherit") => void;
+    }
+) {
     const intl = useIntl();
     const label = intl.formatMessage({ id: fieldMessageIds[props.field].label });
     const formatSeconds = (count: number) => intl.formatMessage({ id: "settings.modelExecutionPolicy.seconds" }, { count });
@@ -170,11 +177,13 @@ function ModelExecutionPolicyField(props: {
 }
 
 
-export function ModelExecutionPolicySettings({ settings, connections, save }: {
-    settings: PolicySettings;
-    connections: AiConnection[];
-    save: (next: PolicySettings) => Promise<void>;
-}) {
+export function ModelExecutionPolicySettings(
+    { settings, connections, save }: {
+        settings: PolicySettings;
+        connections: AiConnection[];
+        save: (next: PolicySettings) => Promise<void>;
+    }
+) {
     const intl = useIntl();
     const fields: EditablePolicyField[] = ["firstTokenTimeoutMs", "streamInactivityTimeoutMs", "maxRetries", "maxRetryAfterMs"];
 
@@ -184,14 +193,16 @@ export function ModelExecutionPolicySettings({ settings, connections, save }: {
                 {intl.formatMessage({ id: "settings.modelExecutionPolicy.description" })}
             </p>
             <div className="mt-3 grid gap-3 md:grid-cols-2">
-                {fields.map((field) => (
-                    <ModelExecutionPolicyField
-                        key={field}
-                        field={field}
-                        value={settings.defaults[field]}
-                        onChange={(value) => void save(updateDefaultPolicy(settings, field, value as PolicyValue))}
-                    />
-                ))}
+                {fields.map(
+                    (field) => (
+                        <ModelExecutionPolicyField
+                            key={field}
+                            field={field}
+                            value={settings.defaults[field]}
+                            onChange={(value) => void save(updateDefaultPolicy(settings, field, value as PolicyValue))}
+                        />
+                    )
+                )}
             </div>
             {connections.length > 0 && (
                 <div className="mt-6">
@@ -202,26 +213,30 @@ export function ModelExecutionPolicySettings({ settings, connections, save }: {
                         {intl.formatMessage({ id: "settings.modelExecutionPolicy.connectionsHint" })}
                     </p>
                     <div className="mt-3 divide-y divide-border border-y border-border">
-                        {connections.map((connection) => {
-                            const override = settings.connectionOverrides[connection.id] ?? {};
-                            return (
-                                <section className="py-4" key={connection.id}>
-                                    <h4 className="text-sm font-medium">{connection.label}</h4>
-                                    <div className="mt-3 grid gap-3 md:grid-cols-2">
-                                        {fields.map((field) => (
-                                            <ModelExecutionPolicyField
-                                                key={field}
-                                                field={field}
-                                                value={override[field] === undefined ? settings.defaults[field] : override[field]}
-                                                allowInherit
-                                                inherited={override[field] === undefined}
-                                                onChange={(value) => void save(updateConnectionOverride(settings, connection.id, field, value))}
-                                            />
-                                        ))}
-                                    </div>
-                                </section>
-                            );
-                        })}
+                        {connections.map(
+                            (connection) => {
+                                const override = settings.connectionOverrides[connection.id] ?? {};
+                                return (
+                                    <section className="py-4" key={connection.id}>
+                                        <h4 className="text-sm font-medium">{connection.label}</h4>
+                                        <div className="mt-3 grid gap-3 md:grid-cols-2">
+                                            {fields.map(
+                                                (field) => (
+                                                    <ModelExecutionPolicyField
+                                                        key={field}
+                                                        field={field}
+                                                        value={override[field] === undefined ? settings.defaults[field] : override[field]}
+                                                        allowInherit
+                                                        inherited={override[field] === undefined}
+                                                        onChange={(value) => void save(updateConnectionOverride(settings, connection.id, field, value))}
+                                                    />
+                                                )
+                                            )}
+                                        </div>
+                                    </section>
+                                );
+                            }
+                        )}
                     </div>
                 </div>
             )}

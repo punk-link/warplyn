@@ -58,9 +58,11 @@ function verifyPullRequest() {
     const head = git("rev-parse", "HEAD");
     const dirty = Boolean(git("status", "--porcelain"));
     console.log(`Verifying ${pr.url}\nCandidate HEAD: ${head}\nComparison: ${comparison.description}`);
-    console.log(dirty
-        ? "Working-tree verification includes uncommitted changes. Rerun after the final commit before pushing."
-        : "Clean committed candidate. Push this commit after verification; rerun if it changes.");
+    console.log(
+        dirty
+            ? "Working-tree verification includes uncommitted changes. Rerun after the final commit before pushing."
+            : "Clean committed candidate. Push this commit after verification; rerun if it changes."
+    );
 
     for (const step of getPullRequestVerificationSteps(desktop)) {
         if (!runVerificationCheck(step, env))

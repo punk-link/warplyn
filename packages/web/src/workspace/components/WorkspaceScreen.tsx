@@ -66,12 +66,14 @@ interface WorkspaceScreenSelection {
 }
 
 
-export function WorkspaceScreen({ content, actions, environment, selection }: {
-    content: WorkspaceScreenContent;
-    actions: WorkspaceScreenActions;
-    environment: WorkspaceScreenEnvironment;
-    selection: WorkspaceScreenSelection;
-}) {
+export function WorkspaceScreen(
+    { content, actions, environment, selection }: {
+        content: WorkspaceScreenContent;
+        actions: WorkspaceScreenActions;
+        environment: WorkspaceScreenEnvironment;
+        selection: WorkspaceScreenSelection;
+    }
+) {
     const { layout, workspace, assistant, editorial, revisions, publishing, articleFiles, generalSettings, authorSkills } = content;
     const { createBlank, runFactCheck, runTranslation, rejectTranslation, openSettings, openStyleProfile, openModelSettings } = actions;
     const { dispatcher, shortcutOverrides, hasUsableAiConnection, loadAuthorSkills, overlays } = environment;
@@ -82,9 +84,12 @@ export function WorkspaceScreen({ content, actions, environment, selection }: {
     const [prepared, setPrepared] = useState<{ articleId: string | undefined; skill: AssistantSkillSummary; immediate: boolean }>();
 
     return <EditorSkillContext.Provider value={{
-        skills: authorSkills, refresh: loadAuthorSkills, consume: () => setPrepared(undefined),
+        skills: authorSkills,
+        refresh: loadAuthorSkills,
+        consume: () => setPrepared(undefined),
         immediate: prepared?.immediate,
-        prepared: prepared?.articleId === workspace.selectedArticleId ? prepared?.skill : undefined, prepare: (skill, immediate = false) => {
+        prepared: prepared?.articleId === workspace.selectedArticleId ? prepared?.skill : undefined,
+        prepare: (skill, immediate = false) => {
             setPrepared({ articleId: workspace.selectedArticleId, skill: { ...skill }, immediate });
             layout.setAssistantCollapsed(false);
         }
@@ -106,12 +111,19 @@ export function WorkspaceScreen({ content, actions, environment, selection }: {
                     files={articleFiles}
                     data={{
                         attention: content.attention,
-                        articles: workspace.articles, selectedArticleId: workspace.selectedArticleId,
-                        collapsed: layout.libraryCollapsed, language: workspace.selectedArticle?.language
+                        articles: workspace.articles,
+                        selectedArticleId: workspace.selectedArticleId,
+                        collapsed: layout.libraryCollapsed,
+                        language: workspace.selectedArticle?.language
                     }}
                     navigation={{
-                        selectArticle: workspace.selectArticle, setCollapsed: layout.setLibraryCollapsed,
-                        createBlank, openStyleProfile, openSettings, dispatcher, shortcutOverrides
+                        selectArticle: workspace.selectArticle,
+                        setCollapsed: layout.setLibraryCollapsed,
+                        createBlank,
+                        openStyleProfile,
+                        openSettings,
+                        dispatcher,
+                        shortcutOverrides
                     }}
                     mutations={{
                         regenerateTitle: async (articleId) => {
@@ -119,13 +131,19 @@ export function WorkspaceScreen({ content, actions, environment, selection }: {
                             notifyTitleGeneration(article.titleGeneration, intl, notify);
                         },
                         clearNotification: actions.clearNotification,
-                        remove: workspace.remove, setArchived: workspace.setArchived, setPinned: workspace.setPinned,
-                        reorderPinned: workspace.reorderPinned, notifyError
+                        remove: workspace.remove,
+                        setArchived: workspace.setArchived,
+                        setPinned: workspace.setPinned,
+                        reorderPinned: workspace.reorderPinned,
+                        notifyError
                     }} />,
                 assistant: <EditorialAssistantPanel
                     key={workspace.selectedArticle?.id}
-                    editorNotes={getRelevantEditorNotes(workspace.selectedArticle?.editorNotes ?? [], workspace.content,
-                        assistantSelection ? { kind: "selection", ...assistantSelection } : { kind: "article" })}
+                    editorNotes={getRelevantEditorNotes(
+                        workspace.selectedArticle?.editorNotes ?? [],
+                        workspace.content,
+                        assistantSelection ? { kind: "selection", ...assistantSelection } : { kind: "article" }
+                    )}
                     data={{
                         articleId: workspace.selectedArticle?.id,
                         currentRevisionId: workspace.selectedArticle?.currentRevisionId,
@@ -177,19 +195,35 @@ export function WorkspaceScreen({ content, actions, environment, selection }: {
                 children: <>
                     <TelemetryInvitation />
                     <ArticleWorkspace state={{
-                        workspace, layout, editorial, revisions, publishing, articleFiles, generalSettings,
+                        workspace,
+                        layout,
+                        editorial,
+                        revisions,
+                        publishing,
+                        articleFiles,
+                        generalSettings,
                         requestActive: assistant.state === "streaming",
                         translationGeneration: assistant.translatingLanguages && { languages: assistant.translatingLanguages },
                         checkingClaimCount: assistant.state === "streaming" ? assistant.factCheckClaims?.length : undefined,
                     }} actions={{
-                        createBlank, runFactCheck, runTranslation, rejectTranslation, shortcutOverrides,
-                        onSelectionChange, assistantSelection: assistantSelection?.preview,
+                        createBlank,
+                        runFactCheck,
+                        runTranslation,
+                        rejectTranslation,
+                        shortcutOverrides,
+                        onSelectionChange,
+                        assistantSelection: assistantSelection?.preview,
                         updateSuggestion: () => {
                             if (editorial.base?.typography?.local)
                                 void editorial.checkTypography();
                             else
-                                void assistant.request(intl.formatMessage({ id: "views.updateSuggestionPrompt" }),
-                                    undefined, undefined, undefined, true);
+                                void assistant.request(
+                                    intl.formatMessage({ id: "views.updateSuggestionPrompt" }),
+                                    undefined,
+                                    undefined,
+                                    undefined,
+                                    true
+                                );
                         },
                     }} />
                     {overlays}

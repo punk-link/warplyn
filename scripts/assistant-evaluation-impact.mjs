@@ -33,9 +33,11 @@ function isInstructionPath(path) {
 
 export function changedAiDependencies(before, after) {
     const paths = new Set([...Object.keys(before.packages ?? {}), ...Object.keys(after.packages ?? {})]);
-    return [...paths].filter((path) => aiDependency.test(path) &&
+    return [...paths].filter(
+        (path) => aiDependency.test(path) &&
         (isRuntimeDependency(before.packages?.[path]) || isRuntimeDependency(after.packages?.[path])) &&
-        JSON.stringify(before.packages?.[path]) !== JSON.stringify(after.packages?.[path]));
+        JSON.stringify(before.packages?.[path]) !== JSON.stringify(after.packages?.[path])
+    );
 }
 
 
@@ -153,12 +155,18 @@ export function classifyAssistantImpact(paths, dependencies = [], baselineKnown 
     const live = ["decisions", "execution", "dependencies", "evaluation"].some((category) => categories.has(category));
     const selectedSuites = [...new Set(matches.flatMap((match) => match.suites))];
 
-    return { matches, relevant: matches.length > 0, uncertain: categories.has("uncertain"), live,
-        suiteMapVersion: evaluationSuiteMapVersion, suites: selectedSuites,
+    return {
+        matches,
+        relevant: matches.length > 0,
+        uncertain: categories.has("uncertain"),
+        live,
+        suiteMapVersion: evaluationSuiteMapVersion,
+        suites: selectedSuites,
         checks: { core: matches.length > 0, browser: categories.has("presentation"), desktop: categories.has("presentation") },
         scenarios: live ? ["discover-article", "prepared-translations", "no-tool", "clarify-language", "unavailable-publish", "typography-handoff",
             "transient-read", "artifact-failure", "selection-context", "explicit-skill", "format-list",
             "permanent-read", "malformed-completion", "cancelled-generation", "stale-revision", "paraphrased-read",
             "ambiguous-improvement", "spanish-response", "russian-response", "format-numbered", "history-reference",
-            "selection-proposal", "conflicting-skill"] : [] };
+            "selection-proposal", "conflicting-skill"] : []
+    };
 }

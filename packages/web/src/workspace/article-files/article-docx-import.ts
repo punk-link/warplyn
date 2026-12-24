@@ -37,48 +37,50 @@ function boundedDocx(bytes: Uint8Array): Record<string, Uint8Array> {
     let total = 0;
     let completed = 0;
 
-    const unzip = new Unzip((file) => {
-        if (names.size >= 1000 || names.has(file.name) || file.name.includes("..") || file.name.startsWith("/") || file.name.includes("\\"))
-            throw new Error("Invalid archive entries");
+    const unzip = new Unzip(
+        (file) => {
+            if (names.size >= 1000 || names.has(file.name) || file.name.includes("..") || file.name.startsWith("/") || file.name.includes("\\"))
+                throw new Error("Invalid archive entries");
 
-        names.add(file.name);
-        let size = 0;
-        const chunks: Uint8Array[] = [];
+            names.add(file.name);
+            let size = 0;
+            const chunks: Uint8Array[] = [];
 
-        file.ondata = (error, chunk, final) => {
-            if (error)
-                throw error;
+            file.ondata = (error, chunk, final) => {
+                if (error)
+                    throw error;
 
-            size += chunk.length;
-            total += chunk.length;
-            if (size > articleMarkdownByteLimit || total > 4 * articleMarkdownByteLimit)
-                throw new ApplicationClientError("article_file_too_large", undefined, 413);
+                size += chunk.length;
+                total += chunk.length;
+                if (size > articleMarkdownByteLimit || total > 4 * articleMarkdownByteLimit)
+                    throw new ApplicationClientError("article_file_too_large", undefined, 413);
 
-            const xmlRelsPattern = /\.(xml|rels)$/i;
-            if (xmlRelsPattern.test(file.name))
-                chunks.push(chunk);
+                const xmlRelsPattern = /\.(xml|rels)$/i;
+                if (xmlRelsPattern.test(file.name))
+                    chunks.push(chunk);
 
-            if (final) {
-                completed++;
-                if (chunks.length) {
-                    const part = new Uint8Array(size);
-                    let offset = 0;
-                    for (const chunk of chunks) {
-                        part.set(chunk, offset);
-                        offset += chunk.length;
+                if (final) {
+                    completed++;
+                    if (chunks.length) {
+                        const part = new Uint8Array(size);
+                        let offset = 0;
+                        for (const chunk of chunks) {
+                            part.set(chunk, offset);
+                            offset += chunk.length;
+                        }
+
+                        const doctypeEntityPattern = /<!DOCTYPE|<!ENTITY/i;
+                        if (doctypeEntityPattern.test(new TextDecoder().decode(part)))
+                            throw new Error("Unsupported XML");
+
+                        parts[file.name] = part;
                     }
-
-                    const doctypeEntityPattern = /<!DOCTYPE|<!ENTITY/i;
-                    if (doctypeEntityPattern.test(new TextDecoder().decode(part)))
-                        throw new Error("Unsupported XML");
-
-                    parts[file.name] = part;
                 }
-            }
-        };
+            };
 
-        file.start();
-    });
+            file.start();
+        }
+    );
 
     unzip.register(UnzipInflate);
     for (let offset = 0; offset < bytes.length; offset += 1024)
@@ -95,12 +97,17 @@ export async function importArticleDocx(bytes: Uint8Array): Promise<string> {
     const parts = boundedDocx(bytes);
     const bounded = new Uint8Array(zipSync(parts, { level: 0 }));
     const lists = createDocxListStyles(parts);
-    const result = await mammoth.convertToHtml({ arrayBuffer: bounded.buffer }, {
-        externalFileAccess: false, includeEmbeddedStyleMap: false, ignoreEmptyParagraphs: false,
-        convertImage: mammoth.images.imgElement(async () => ({ src: "" })),
-        transformDocument: lists.transform,
-        styleMap: lists.styleMap.concat(["p[style-name='Quote'] => blockquote:fresh", "p[style-name='Code'] => pre:fresh", "r[style-name='InlineCode'] => code"]),
-    });
+    const result = await mammoth.convertToHtml(
+        { arrayBuffer: bounded.buffer },
+        {
+            externalFileAccess: false,
+            includeEmbeddedStyleMap: false,
+            ignoreEmptyParagraphs: false,
+            convertImage: mammoth.images.imgElement(async () => ({ src: "" })),
+            transformDocument: lists.transform,
+            styleMap: lists.styleMap.concat(["p[style-name='Quote'] => blockquote:fresh", "p[style-name='Code'] => pre:fresh", "r[style-name='InlineCode'] => code"]),
+        }
+    );
 
     if (result.value.length > articleMarkdownByteLimit)
         throw new ApplicationClientError("article_file_too_large", undefined, 413);

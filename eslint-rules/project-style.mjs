@@ -1,4 +1,6 @@
 import blankLineBeforeReturn from "./blank-line-before-return.mjs";
+import multilineListLayout from "./multiline-list-layout.mjs";
+import noInlineReturnedConstructor from "./no-inline-returned-constructor.mjs";
 import maxInterfaceMethods from "./max-interface-methods.mjs";
 import consistentBranchObjectLayout from "./consistent-branch-object-layout.mjs";
 import multilineManyJsxAttributes from "./multiline-many-jsx-attributes.mjs";
@@ -37,14 +39,16 @@ const conditionalBraces = {
 
     create(context) {
         const sourceCode = context.sourceCode;
-        const unsafeWithoutBlock = new Set([
-            "BlockStatement",
-            "ClassDeclaration",
-            "FunctionDeclaration",
-            "IfStatement",
-            "LexicalDeclaration",
-            "VariableDeclaration",
-        ]);
+        const unsafeWithoutBlock = new Set(
+            [
+                "BlockStatement",
+                "ClassDeclaration",
+                "FunctionDeclaration",
+                "IfStatement",
+                "LexicalDeclaration",
+                "VariableDeclaration",
+            ]
+        );
 
 
         function branchesFor(node) {
@@ -109,13 +113,15 @@ const conditionalBraces = {
                     if (!requiresBraces && branch.type !== "BlockStatement")
                         continue;
 
-                    context.report({
-                        node: branch,
-                        messageId: requiresBraces ? "requireBraces" : "omitBraces",
-                        fix: requiresBraces
-                            ? undefined
-                            : (fixer) => removeBraces(fixer, branch),
-                    });
+                    context.report(
+                        {
+                            node: branch,
+                            messageId: requiresBraces ? "requireBraces" : "omitBraces",
+                            fix: requiresBraces
+                                ? undefined
+                                : (fixer) => removeBraces(fixer, branch),
+                        }
+                    );
                 }
             },
         };
@@ -215,26 +221,28 @@ const namedRegex = {
             if (parent.type === "VariableDeclarator" && parent.init === node && parent.id.type === "Identifier")
                 return;
 
-            context.report({
-                node,
-                messageId: "unnamedRegex",
-                fix(fixer) {
-                    if (!canSafelyExtract(node))
-                        return null;
+            context.report(
+                {
+                    node,
+                    messageId: "unnamedRegex",
+                    fix(fixer) {
+                        if (!canSafelyExtract(node))
+                            return null;
 
-                    const extraction = extractionStatement(node);
-                    if (!extraction)
-                        return null;
+                        const extraction = extractionStatement(node);
+                        if (!extraction)
+                            return null;
 
-                    const name = uniqueName(suggestedName(node), node);
-                    const declaration = `${extraction.indentation}const ${name} = ${sourceCode.getText(node)};\n`;
+                        const name = uniqueName(suggestedName(node), node);
+                        const declaration = `${extraction.indentation}const ${name} = ${sourceCode.getText(node)};\n`;
 
-                    return [
-                        fixer.insertTextBeforeRange([extraction.lineStart, extraction.lineStart], declaration),
-                        fixer.replaceText(node, name),
-                    ];
-                },
-            });
+                        return [
+                            fixer.insertTextBeforeRange([extraction.lineStart, extraction.lineStart], declaration),
+                            fixer.replaceText(node, name),
+                        ];
+                    },
+                }
+            );
         }
 
 
@@ -379,16 +387,18 @@ const noUntranslatedUiCopy = {
 
     create(context) {
         const allowedLiterals = new Set(context.options[0]?.allowedLiterals ?? []);
-        const visibleAttributes = new Set([
-            "alt",
-            "aria-label",
-            "description",
-            "hint",
-            "label",
-            "message",
-            "placeholder",
-            "title",
-        ]);
+        const visibleAttributes = new Set(
+            [
+                "alt",
+                "aria-label",
+                "description",
+                "hint",
+                "label",
+                "message",
+                "placeholder",
+                "title",
+            ]
+        );
 
 
         function isApplicationCopy(value) {
@@ -400,10 +410,12 @@ const noUntranslatedUiCopy = {
 
         function reportIfApplicationCopy(node, value) {
             if (isApplicationCopy(value))
-                context.report({
-                    node,
-                    messageId: "untranslatedCopy",
-                });
+                context.report(
+                    {
+                        node,
+                        messageId: "untranslatedCopy",
+                    }
+                );
         }
 
 
@@ -464,10 +476,12 @@ const noProductionIntlProvider = {
         return {
             JSXOpeningElement(node) {
                 if (node.name.type === "JSXIdentifier" && node.name.name === "IntlProvider")
-                    context.report({
-                        node,
-                        messageId: "nestedProvider",
-                    });
+                    context.report(
+                        {
+                            node,
+                            messageId: "nestedProvider",
+                        }
+                    );
             },
         };
     },
@@ -487,12 +501,14 @@ const noAccessibleLabelSelector = {
     },
 
     create(context) {
-        const selectorMethods = new Set([
-            "closest",
-            "matches",
-            "querySelector",
-            "querySelectorAll",
-        ]);
+        const selectorMethods = new Set(
+            [
+                "closest",
+                "matches",
+                "querySelector",
+                "querySelectorAll",
+            ]
+        );
 
         return {
             CallExpression(node) {
@@ -502,10 +518,12 @@ const noAccessibleLabelSelector = {
                 const selector = literalString(node.arguments[0]);
 
                 if (selector?.includes("aria-label"))
-                    context.report({
-                        node: node.arguments[0],
-                        messageId: "localizedSelector",
-                    });
+                    context.report(
+                        {
+                            node: node.arguments[0],
+                            messageId: "localizedSelector",
+                        }
+                    );
             },
         };
     },
@@ -541,21 +559,23 @@ const switchCaseBodyNewline = {
                 const comments = sourceCode.getTokensBetween(colon, statement, { includeComments: true })
                     .filter((token) => token.type === "Line" || token.type === "Block");
 
-                context.report({
-                    node: statement,
-                    messageId: "bodyNewline",
-                    fix(fixer) {
-                        const lastComment = comments.at(-1);
-                        const bodyStart = lastComment?.range[1] ?? colon.range[1];
-                        const caseIndent = indentationPattern.exec(sourceCode.lines[colon.loc.start.line - 1])?.[0] ?? "";
-                        const newline = sourceCode.text.includes("\r\n") ? "\r\n" : "\n";
+                context.report(
+                    {
+                        node: statement,
+                        messageId: "bodyNewline",
+                        fix(fixer) {
+                            const lastComment = comments.at(-1);
+                            const bodyStart = lastComment?.range[1] ?? colon.range[1];
+                            const caseIndent = indentationPattern.exec(sourceCode.lines[colon.loc.start.line - 1])?.[0] ?? "";
+                            const newline = sourceCode.text.includes("\r\n") ? "\r\n" : "\n";
 
-                        return fixer.replaceTextRange(
-                            [bodyStart, statement.range[0]],
-                            `${newline}${caseIndent}    `,
-                        );
-                    },
-                });
+                            return fixer.replaceTextRange(
+                                [bodyStart, statement.range[0]],
+                                `${newline}${caseIndent}    `,
+                            );
+                        },
+                    }
+                );
             },
         };
     },
@@ -577,18 +597,22 @@ const twoBlankLinesBetweenDeclarations = {
 
     create(context) {
         const sourceCode = context.sourceCode;
-        const declarationTypes = new Set([
-            "ClassDeclaration",
-            "FunctionDeclaration",
-            "TSDeclareFunction",
-            "TSInterfaceDeclaration",
-        ]);
-        const memberTypes = new Set([
-            "MethodDefinition",
-            "PropertyDefinition",
-            "TSAbstractMethodDefinition",
-            "TSAbstractPropertyDefinition",
-        ]);
+        const declarationTypes = new Set(
+            [
+                "ClassDeclaration",
+                "FunctionDeclaration",
+                "TSDeclareFunction",
+                "TSInterfaceDeclaration",
+            ]
+        );
+        const memberTypes = new Set(
+            [
+                "MethodDefinition",
+                "PropertyDefinition",
+                "TSAbstractMethodDefinition",
+                "TSAbstractPropertyDefinition",
+            ]
+        );
 
 
         function unwrap(node) {
@@ -626,23 +650,25 @@ const twoBlankLinesBetweenDeclarations = {
                 if (blankLines === 2)
                     continue;
 
-                context.report({
-                    node: next,
-                    messageId: "twoBlankLines",
-                    fix(fixer) {
-                        if (boundaryToken === nextToken && comments.length > 0)
-                            return null;
+                context.report(
+                    {
+                        node: next,
+                        messageId: "twoBlankLines",
+                        fix(fixer) {
+                            if (boundaryToken === nextToken && comments.length > 0)
+                                return null;
 
-                        const lineStart = sourceCode.text.lastIndexOf("\n", boundaryToken.range[0] - 1) + 1;
-                        const indentation = indentationPattern.exec(sourceCode.text.slice(lineStart, boundaryToken.range[0]))?.[0] ?? "";
-                        const newline = sourceCode.text.includes("\r\n") ? "\r\n" : "\n";
+                            const lineStart = sourceCode.text.lastIndexOf("\n", boundaryToken.range[0] - 1) + 1;
+                            const indentation = indentationPattern.exec(sourceCode.text.slice(lineStart, boundaryToken.range[0]))?.[0] ?? "";
+                            const newline = sourceCode.text.includes("\r\n") ? "\r\n" : "\n";
 
-                        return fixer.replaceTextRange(
-                            [previousToken.range[1], boundaryToken.range[0]],
-                            `${newline}${newline}${newline}${indentation}`,
-                        );
-                    },
-                });
+                            return fixer.replaceTextRange(
+                                [previousToken.range[1], boundaryToken.range[0]],
+                                `${newline}${newline}${newline}${indentation}`,
+                            );
+                        },
+                    }
+                );
             }
         }
 
@@ -666,6 +692,8 @@ const twoBlankLinesBetweenDeclarations = {
 
 export default {
     rules: {
+        "multiline-list-layout": multilineListLayout,
+        "no-inline-returned-constructor": noInlineReturnedConstructor,
         "max-interface-methods": maxInterfaceMethods,
         "blank-line-before-return": blankLineBeforeReturn,
         "consistent-branch-object-layout": consistentBranchObjectLayout,

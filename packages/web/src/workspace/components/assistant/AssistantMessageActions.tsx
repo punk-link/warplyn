@@ -34,39 +34,48 @@ function AssistantApplyButton({ message, applyEdit, intl }: { message: Assistant
 }
 
 
-function getAvailableMessageActions(message: AssistantMessage, skillId: string | undefined, view: AssistantView | undefined,
-    openSkillFolder: ((requestId: string) => void) | undefined, onRetry: ((requestId: string) => void) | undefined,
-    applyEdit: ((messageId: string) => Promise<void>) | undefined) {
+function getAvailableMessageActions(
+    message: AssistantMessage,
+    skillId: string | undefined,
+    view: AssistantView | undefined,
+    openSkillFolder: ((requestId: string) => void) | undefined,
+    onRetry: ((requestId: string) => void) | undefined,
+    applyEdit: ((messageId: string) => Promise<void>) | undefined
+) {
     return {
         review: Boolean(view && message.status !== "rejected"),
-        folder: Boolean(message.role !== "author" && skillId === BUILT_IN_SKILL.SKILL_CREATOR &&
-            message.status === "completed" && message.requestId && openSkillFolder),
+        folder: Boolean(
+            message.role !== "author" && skillId === BUILT_IN_SKILL.SKILL_CREATOR &&
+            message.status === "completed" && message.requestId && openSkillFolder
+        ),
         retry: Boolean((message.status === "failed" || message.status === "cancelled") && message.requestId && onRetry),
         apply: Boolean(!view && message.status === "completed" && message.editCandidate && !message.appliedEdit && applyEdit),
     };
 }
 
 
-export function AssistantMessageActions({ message,
-    skillId,
-    earlierSuggestion,
-    view,
-    openView,
-    openSkillFolder,
-    onRetry,
-    applyEdit,
-    intl
-}: {
-    message: AssistantMessage;
-    skillId: string | undefined;
-    earlierSuggestion?: boolean;
-    view: AssistantView | undefined;
-    openView?: AssistantViewHandler;
-    openSkillFolder?: (requestId: string) => void;
-    onRetry?: (requestId: string) => void;
-    applyEdit?: (messageId: string) => Promise<void>;
-    intl: Intl
-}) {
+export function AssistantMessageActions(
+    { message,
+        skillId,
+        earlierSuggestion,
+        view,
+        openView,
+        openSkillFolder,
+        onRetry,
+        applyEdit,
+        intl
+    }: {
+        message: AssistantMessage;
+        skillId: string | undefined;
+        earlierSuggestion?: boolean;
+        view: AssistantView | undefined;
+        openView?: AssistantViewHandler;
+        openSkillFolder?: (requestId: string) => void;
+        onRetry?: (requestId: string) => void;
+        applyEdit?: (messageId: string) => Promise<void>;
+        intl: Intl
+    }
+) {
     const available = getAvailableMessageActions(message, skillId, view, openSkillFolder, onRetry, applyEdit);
     if (!Object.values(available).some(Boolean) && !message.appliedEdit)
         return null;

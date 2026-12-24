@@ -16,20 +16,25 @@ function LinkDialog({ editor, close }: { editor: LexicalEditor; close: () => voi
     const [editing, setEditing] = useState(false);
     const [error, setError] = useState("");
 
-    useEffect(() => editor.getEditorState().read(() => {
-        const selection = $getSelection();
-        if (!$isRangeSelection(selection))
-            return;
+    useEffect(
+        () => editor.getEditorState().read(
+            () => {
+                const selection = $getSelection();
+                if (!$isRangeSelection(selection))
+                    return;
 
-        const link = selection.anchor.getNode().getParents().find($isLinkNode);
-        if (link) {
-            setEditing(true);
-            setText(link.getTextContent());
-            setUrl(link.getURL());
-        } else {
-            setText(selection.getTextContent());
-        }
-    }), [editor]);
+                const link = selection.anchor.getNode().getParents().find($isLinkNode);
+                if (link) {
+                    setEditing(true);
+                    setText(link.getTextContent());
+                    setUrl(link.getURL());
+                } else {
+                    setText(selection.getTextContent());
+                }
+            }
+        ),
+        [editor]
+    );
 
 
     function apply() {
@@ -38,16 +43,18 @@ function LinkDialog({ editor, close }: { editor: LexicalEditor; close: () => voi
             return;
         }
 
-        editor.update(() => {
-            const selection = $getSelection();
-            if (!$isRangeSelection(selection))
-                return;
+        editor.update(
+            () => {
+                const selection = $getSelection();
+                if (!$isRangeSelection(selection))
+                    return;
 
-            if (selection.isCollapsed())
-                selection.insertText(text || url.trim());
+                if (selection.isCollapsed())
+                    selection.insertText(text || url.trim());
 
-            editor.dispatchCommand(TOGGLE_LINK_COMMAND, url.trim());
-        });
+                editor.dispatchCommand(TOGGLE_LINK_COMMAND, url.trim());
+            }
+        );
 
         close();
         editor.focus();
@@ -85,61 +92,75 @@ function LinkDialog({ editor, close }: { editor: LexicalEditor; close: () => voi
 
 export function ArticleEditorLinkControl({ editor }: { editor: LexicalEditor }) {
     const [open, setOpen] = useState(false);
-    const openLink = useCallback(async () => {
-        let selected = false;
-        let editing = false;
-        editor.getEditorState().read(() => {
-            const selection = $getSelection();
-            if (!$isRangeSelection(selection))
+    const openLink = useCallback(
+        async () => {
+            let selected = false;
+            let editing = false;
+            editor.getEditorState().read(
+                () => {
+                    const selection = $getSelection();
+                    if (!$isRangeSelection(selection))
+                        return;
+
+                    selected = !selection.isCollapsed();
+                    const node = selection.anchor.getNode();
+                    editing = $isLinkNode(node) || node.getParents().some($isLinkNode);
+                }
+            );
+
+            if (editing) {
+                setOpen(true);
                 return;
+            }
 
-            selected = !selection.isCollapsed();
-            const node = selection.anchor.getNode();
-            editing = $isLinkNode(node) || node.getParents().some($isLinkNode);
-        });
+            let clipboard = "";
 
-        if (editing) {
-            setOpen(true);
-            return;
-        }
-
-        let clipboard = "";
-
-        try {
-            clipboard = await navigator.clipboard.readText();
-        } catch {
-            setOpen(true);
-            return;
-        }
-
-        if (!isSupportedArticleLink(clipboard)) {
-            setOpen(true);
-            return;
-        }
-
-        editor.update(() => {
-            const selection = $getSelection();
-            if (!$isRangeSelection(selection))
+            try {
+                clipboard = await navigator.clipboard.readText();
+            } catch {
+                setOpen(true);
                 return;
+            }
 
-            if (!selected)
-                selection.insertText(clipboard.trim());
+            if (!isSupportedArticleLink(clipboard)) {
+                setOpen(true);
+                return;
+            }
 
-            editor.dispatchCommand(TOGGLE_LINK_COMMAND, clipboard.trim());
-        });
+            editor.update(
+                () => {
+                    const selection = $getSelection();
+                    if (!$isRangeSelection(selection))
+                        return;
 
-        editor.focus();
-    }, [editor]);
+                    if (!selected)
+                        selection.insertText(clipboard.trim());
 
-    useEffect(() => editor.registerCommand(KEY_DOWN_COMMAND, (event) => {
-        if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || event.key.toLowerCase() !== "k")
-            return false;
+                    editor.dispatchCommand(TOGGLE_LINK_COMMAND, clipboard.trim());
+                }
+            );
 
-        event.preventDefault();
-        void openLink();
+            editor.focus();
+        },
+        [editor]
+    );
 
-        return true;
-    }, COMMAND_PRIORITY_HIGH), [editor, openLink]);
+    useEffect(
+        () => editor.registerCommand(
+            KEY_DOWN_COMMAND,
+            (event) => {
+                if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || event.key.toLowerCase() !== "k")
+                    return false;
+
+                event.preventDefault();
+                void openLink();
+
+                return true;
+            },
+            COMMAND_PRIORITY_HIGH
+        ),
+        [editor, openLink]
+    );
 
     return <>{open && <LinkDialog editor={editor} close={() => setOpen(false)} />}
         <ArticleEditorToolbar editor={editor} openLink={openLink}>

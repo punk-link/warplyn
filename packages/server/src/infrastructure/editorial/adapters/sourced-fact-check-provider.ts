@@ -24,12 +24,14 @@ export function createSourcedFactCheckProvider(
     return {
         researchStage: "web_research",
         async extractClaims(article, instructions, signal, previousFindings = []) {
-            const result = await executor.generate({
-                signal,
-                system: instructions,
-                prompt: createFactCheckClaimPrompt(article, previousFindings, instructionSource),
-                schema: z.object({ claims: z.array(claimSchema).max(12 + previousFindings.length) }),
-            });
+            const result = await executor.generate(
+                {
+                    signal,
+                    system: instructions,
+                    prompt: createFactCheckClaimPrompt(article, previousFindings, instructionSource),
+                    schema: z.object({ claims: z.array(claimSchema).max(12 + previousFindings.length) }),
+                }
+            );
             if (!result.output || !isAcceptedFinish(result.finishReason))
                 throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
@@ -37,14 +39,19 @@ export function createSourcedFactCheckProvider(
         },
         researchClaims: research,
         async evaluateClaims(findings: FactCheckResearch[], instructions, signal) {
-            const result = await executor.generate({
-                signal,
-                system: instructions,
-                prompt: instructionSource.render("fact-check.sourced-evidence-user", {
-                    researchEvidence: JSON.stringify(findings),
-                }).text,
-                schema: z.object({ findings: z.array(findingSchema) }),
-            });
+            const result = await executor.generate(
+                {
+                    signal,
+                    system: instructions,
+                    prompt: instructionSource.render(
+                        "fact-check.sourced-evidence-user",
+                        {
+                            researchEvidence: JSON.stringify(findings),
+                        }
+                    ).text,
+                    schema: z.object({ findings: z.array(findingSchema) }),
+                }
+            );
             if (!result.output || !isAcceptedFinish(result.finishReason))
                 throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 

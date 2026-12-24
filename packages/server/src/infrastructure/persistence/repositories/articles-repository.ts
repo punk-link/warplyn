@@ -81,8 +81,10 @@ export class ArticlesRepository {
 
     private insertArticleRows(input: CreateArticleInput, { articleId, revisionId, sourceArticleId, language, timestamp }: { articleId: string; revisionId: string; sourceArticleId: string | undefined; language: CreateArticleInput["language"]; timestamp: string }): void {
         const archived = sourceArticleId ? Number(this.database.prepare("SELECT archived FROM articles WHERE id = ?").get(sourceArticleId)?.archived ?? 0) : 0;
-        this.database.prepare((`INSERT INTO articles (id, title, language, audience, publishing_profile_id, source_article_id, source_revision_id, archived, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`))
+        this.database.prepare((
+            `INSERT INTO articles (id, title, language, audience, publishing_profile_id, source_article_id, source_revision_id, archived, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        )
             .run(articleId, input.title.trim(), language ?? null, input.audience ?? null, input.publishingProfileId ?? null, sourceArticleId ?? null, input.sourceRevisionId ?? null, archived, timestamp, timestamp);
         this.database.prepare("INSERT INTO article_revisions (id, article_id, content, provenance_json, created_at) VALUES (?, ?, ?, ?, ?)")
             .run(revisionId, articleId, input.content, JSON.stringify({ ...(input.provenance ?? { kind: REVISION_PROVENANCE_KIND.INITIAL }), ...(input.sourceRevisionId ? { sourceRevisionId: input.sourceRevisionId } : {}) }), timestamp);
@@ -195,8 +197,14 @@ export class ArticlesRepository {
 
 
     acceptProposal(articleId: string, input: AcceptProposalInput, description?: string): ArticleRevision {
-        return acceptArticleProposal(this.database, articleId, input, description,
-            (id) => this.getArticle(id), (id, revisionId) => this.getRevision(id, revisionId));
+        return acceptArticleProposal(
+            this.database,
+            articleId,
+            input,
+            description,
+            (id) => this.getArticle(id),
+            (id, revisionId) => this.getRevision(id, revisionId)
+        );
     }
 
 
@@ -247,14 +255,17 @@ export class ArticlesRepository {
             if (!historical)
                 throwRevisionNotFound();
 
-            insertArticleRevision(this.database, {
-                revisionId,
-                articleId,
-                content: historical.content,
-                provenance: { kind: REVISION_PROVENANCE_KIND.RESTORE, restoredFromRevisionId: historicalRevisionId },
-                restoredFromRevisionId: historicalRevisionId,
-                timestamp,
-            });
+            insertArticleRevision(
+                this.database,
+                {
+                    revisionId,
+                    articleId,
+                    content: historical.content,
+                    provenance: { kind: REVISION_PROVENANCE_KIND.RESTORE, restoredFromRevisionId: historicalRevisionId },
+                    restoredFromRevisionId: historicalRevisionId,
+                    timestamp,
+                }
+            );
             this.database.exec("COMMIT;");
         } catch (error) {
             this.database.exec("ROLLBACK;");

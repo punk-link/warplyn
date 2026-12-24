@@ -5,10 +5,13 @@ export function useScrollbarActivity() {
     const timeout = useRef<ReturnType<typeof setTimeout>>(undefined);
     const target = useRef<HTMLElement>(undefined);
 
-    useEffect(() => () => {
-        clearTimeout(timeout.current);
-        target.current?.removeAttribute("data-scrolling");
-    }, []);
+    useEffect(
+        () => () => {
+            clearTimeout(timeout.current);
+            target.current?.removeAttribute("data-scrolling");
+        },
+        []
+    );
 
     return (event: UIEvent<HTMLElement>) => {
         const element = event.currentTarget;

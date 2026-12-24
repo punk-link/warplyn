@@ -21,8 +21,12 @@ type EditorialContinuationScope = NonNullable<EditorialEngine["continuationScope
 
 
 export function prepareEditorialStream(
-    articles: EditorialArticleStore, sessions: EditorialSessionStore, styleCorpus: EditorialStyleCorpusStore,
-    factChecks: FactChecksStore, engines: EditorialEngineResolver, sessionContinuationEnabled: boolean,
+    articles: EditorialArticleStore,
+    sessions: EditorialSessionStore,
+    styleCorpus: EditorialStyleCorpusStore,
+    factChecks: FactChecksStore,
+    engines: EditorialEngineResolver,
+    sessionContinuationEnabled: boolean,
     request: EditorialServiceRequest,
 ): ApplicationResult<EditorialStreamContext> {
     const article = articles.getArticle(request.articleContext.articleId);
@@ -46,14 +50,16 @@ export function prepareEditorialStream(
     const prepared = preparedEngine.value;
     const continuation = createContinuationContext(prepared.continuationScope, prepared.previousResponseId);
 
-    return success({
-        article,
-        engine: prepared.engine,
-        operation: { factCheck, translation },
-        ...correction.value,
-        ...(style.value ? { style: style.value } : {}),
-        ...(continuation ? { continuation } : {}),
-    });
+    return success(
+        {
+            article,
+            engine: prepared.engine,
+            operation: { factCheck, translation },
+            ...correction.value,
+            ...(style.value ? { style: style.value } : {}),
+            ...(continuation ? { continuation } : {}),
+        }
+    );
 }
 
 
@@ -81,8 +87,13 @@ function prepareEditorialEngine(
     const continuationScope = engine.continuationScope;
     const previousResponseId = request.editorial.reviewMode
         ? undefined
-        : prepareContinuation(sessions, request.articleContext.articleId, !factCheck && !translation,
-            sessionContinuationEnabled, continuationScope);
+        : prepareContinuation(
+            sessions,
+            request.articleContext.articleId,
+            !factCheck && !translation,
+            sessionContinuationEnabled,
+            continuationScope
+        );
 
     return success({ engine, continuationScope, previousResponseId });
 }
@@ -119,7 +130,9 @@ function prepareContinuation(
 
 
 function getVerifiedCorrection(
-    request: EditorialServiceRequest, article: Article, factChecks: FactChecksStore,
+    request: EditorialServiceRequest,
+    article: Article,
+    factChecks: FactChecksStore,
 ): ApplicationResult<Pick<EditorialStreamContext, "correction">> {
     const selection = request.factChecking?.correctionSelection;
     if (!selection)
@@ -129,7 +142,9 @@ function getVerifiedCorrection(
         return failure(APPLICATION_ERROR.FACT_CORRECTION_SELECTION_INVALID, "conflict");
 
     const findings = prepareCorrectionSelection(
-        factChecks.listFactChecks(request.articleContext.articleId), article.currentRevisionId, selection.occurrenceIds,
+        factChecks.listFactChecks(request.articleContext.articleId),
+        article.currentRevisionId,
+        selection.occurrenceIds,
     );
 
     return findings.ok ? success({ correction: { selection, context: correctionContext(findings.value) } }) : findings;

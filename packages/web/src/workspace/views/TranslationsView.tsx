@@ -45,25 +45,34 @@ export function TranslationsView({ data, actions }: { data: TranslationsData; ac
             return;
 
         setCreating(true);
-        void create(translationResultId(translation)).then(() => {
-            setCreating(false);
-            edit?.();
-        }, () => setCreating(false));
+        void create(translationResultId(translation)).then(
+            () => {
+                setCreating(false);
+                edit?.();
+            },
+            () => setCreating(false)
+        );
     };
     const confirmRejection = () => {
         if (!rejectionId || !reject || !translations.some((result) => translationResultId(result) === rejectionId))
             return;
 
         setRejecting(true);
-        void reject(rejectionId).then(() => {
-            setRejecting(false);
-            setRejectionComplete(true);
-            window.setTimeout(() => {
-                setRejectConfirmationOpen(false);
-                setRejectionComplete(false);
-                setRejectionLanguage(undefined);
-            }, 300);
-        }, () => setRejecting(false));
+        void reject(rejectionId).then(
+            () => {
+                setRejecting(false);
+                setRejectionComplete(true);
+                window.setTimeout(
+                    () => {
+                        setRejectConfirmationOpen(false);
+                        setRejectionComplete(false);
+                        setRejectionLanguage(undefined);
+                    },
+                    300
+                );
+            },
+            () => setRejecting(false)
+        );
     };
     const source = sourceArticle ?? article;
     const translatedContent = translation?.content ?? (sourceArticle ? article.currentRevision.content : undefined);

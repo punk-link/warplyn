@@ -5,9 +5,11 @@ import { ChevronRightIcon, StatusIcon } from "../../../ui/icons.js";
 import { ActivityIndicator } from "../../../ui/primitives.js";
 
 
-export function AssistantActivityTrail({ activity, running, onToggle }: {
-    activity: AssistantActivity; running: boolean; onToggle: () => void;
-}) {
+export function AssistantActivityTrail(
+    { activity, running, onToggle }: {
+        activity: AssistantActivity; running: boolean; onToggle: () => void;
+    }
+) {
     const intl = useIntl();
     const steps = activity.steps ?? [];
     const currentIndex = activity.status === "started"
@@ -31,15 +33,17 @@ export function AssistantActivityTrail({ activity, running, onToggle }: {
             </span>
         </summary>
         <ol className="ml-1.5 space-y-1 border-l border-border py-1 pl-3">
-            {earlier.map((step, index) => (
-                <li key={index} className="flex items-start gap-2">
-                    {step.status === "completed" && <StatusIcon tone="success" className="mt-1 size-3 shrink-0" aria-hidden="true" />}
-                    <span>
-                        {step.status === "completed" && <span className="sr-only">{intl.formatMessage({ id: "assistant.status.completed" })} </span>}
-                        {formatAssistantActivity(step.id, intl)}
-                    </span>
-                </li>
-            ))}
+            {earlier.map(
+                (step, index) => (
+                    <li key={index} className="flex items-start gap-2">
+                        {step.status === "completed" && <StatusIcon tone="success" className="mt-1 size-3 shrink-0" aria-hidden="true" />}
+                        <span>
+                            {step.status === "completed" && <span className="sr-only">{intl.formatMessage({ id: "assistant.status.completed" })} </span>}
+                            {formatAssistantActivity(step.id, intl)}
+                        </span>
+                    </li>
+                )
+            )}
         </ol>
         {interrupted && (
             <p className="ml-5 mt-1">

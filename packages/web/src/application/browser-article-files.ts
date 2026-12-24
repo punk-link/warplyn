@@ -21,33 +21,43 @@ export function createBrowserArticleFilesClient(): ArticleFilesClient {
     const targets = new Map<string, { target: ArticleSaveTarget; fileName: string }>();
     return {
         runtime: "browser",
-        loadFile: () => new Promise((resolve, reject) => {
-            const input = document.createElement("input");
-            input.type = "file";
-            input.accept = ".md,.html,.htm,.docx,.rtf";
-            input.hidden = true;
-            document.body.append(input);
-            input.addEventListener("cancel", () => {
-                input.remove();
-                resolve(null);
-            }, { once: true });
-            input.addEventListener("change", () => {
-                const file = input.files?.[0];
-                input.remove();
-                if (!file) {
-                    resolve(null);
-                    return;
-                }
+        loadFile: () => new Promise(
+            (resolve, reject) => {
+                const input = document.createElement("input");
+                input.type = "file";
+                input.accept = ".md,.html,.htm,.docx,.rtf";
+                input.hidden = true;
+                document.body.append(input);
+                input.addEventListener(
+                    "cancel",
+                    () => {
+                        input.remove();
+                        resolve(null);
+                    },
+                    { once: true }
+                );
+                input.addEventListener(
+                    "change",
+                    () => {
+                        const file = input.files?.[0];
+                        input.remove();
+                        if (!file) {
+                            resolve(null);
+                            return;
+                        }
 
-                void readBrowserFile(file).then(resolve, reject);
-            }, { once: true });
-            try {
-                input.click();
-            } catch {
-                input.remove();
-                reject(new ApplicationClientError("article_file_load_failed", undefined, 500));
+                        void readBrowserFile(file).then(resolve, reject);
+                    },
+                    { once: true }
+                );
+                try {
+                    input.click();
+                } catch {
+                    input.remove();
+                    reject(new ApplicationClientError("article_file_load_failed", undefined, 500));
+                }
             }
-        }),
+        ),
         async chooseSaveTarget(fileName, format = "markdown") {
             const target = { ticket: crypto.randomUUID(), format };
             targets.clear();

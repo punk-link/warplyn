@@ -17,29 +17,41 @@ const candidate: ArticleRevision = {
 };
 
 
-describe("RestoreRevisionDialog", () => {
-    it("shows loading while restoring and disables alternate actions", async () => {
-        const user = userEvent.setup();
-        let resolveRestore: (() => void) | undefined;
-        const restore = vi.fn(() => new Promise<void>((resolve) => {
-            resolveRestore = resolve;
-        }));
-        render(<IntlProvider locale="en" messages={messages}><RestoreRevisionDialog
-            candidate={candidate}
-            hasUncommittedChanges
-            close={vi.fn()}
-            restore={restore} />
-        </IntlProvider>);
+describe(
+    "RestoreRevisionDialog",
+    () => {
+        it(
+            "shows loading while restoring and disables alternate actions",
+            async () => {
+                const user = userEvent.setup();
+                let resolveRestore: (() => void) | undefined;
+                const restore = vi.fn(
+                    () => new Promise<void>(
+                        (resolve) => {
+                            resolveRestore = resolve;
+                        }
+                    )
+                );
+                render(
+                    <IntlProvider locale="en" messages={messages}><RestoreRevisionDialog
+                        candidate={candidate}
+                        hasUncommittedChanges
+                        close={vi.fn()}
+                        restore={restore} />
+                    </IntlProvider>
+                );
 
-        expect(screen.getByRole("dialog").className).toContain("sm:max-w-3xl");
-        const button = screen.getByRole("button", { name: getMessage("views.saveAndRestore") });
-        await user.click(button);
+                expect(screen.getByRole("dialog").className).toContain("sm:max-w-3xl");
+                const button = screen.getByRole("button", { name: getMessage("views.saveAndRestore") });
+                await user.click(button);
 
-        expect(button.getAttribute("aria-busy")).toBe("true");
-        expect((button as HTMLButtonElement).disabled).toBe(true);
-        expect((screen.getByRole("button", { name: getMessage("draftConflict.cancel") }) as HTMLButtonElement).disabled).toBe(true);
-        expect((screen.getByRole("button", { name: getMessage("views.discardDraftAndRestore") }) as HTMLButtonElement).disabled).toBe(true);
-        resolveRestore?.();
-        await waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
-    });
-});
+                expect(button.getAttribute("aria-busy")).toBe("true");
+                expect((button as HTMLButtonElement).disabled).toBe(true);
+                expect((screen.getByRole("button", { name: getMessage("draftConflict.cancel") }) as HTMLButtonElement).disabled).toBe(true);
+                expect((screen.getByRole("button", { name: getMessage("views.discardDraftAndRestore") }) as HTMLButtonElement).disabled).toBe(true);
+                resolveRestore?.();
+                await waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
+            }
+        );
+    }
+);

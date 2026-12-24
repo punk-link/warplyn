@@ -22,8 +22,11 @@ export function getCompletedContent(request: PreparedAssistantRequest, text: str
 }
 
 
-export function getEditCandidate(request: PreparedAssistantRequest, event: CompletionEvent,
-    policy: Pick<AssistantArtifactPolicy, "preservesProtectedContent">): AssistantEditCandidate | undefined {
+export function getEditCandidate(
+    request: PreparedAssistantRequest,
+    event: CompletionEvent,
+    policy: Pick<AssistantArtifactPolicy, "preservesProtectedContent">
+): AssistantEditCandidate | undefined {
     if (!request.editCandidateAuthorized || request.execution.completedCapability !== EDITORIAL_CAPABILITY.GENERATE_PROPOSAL || !event.text.trim())
         return undefined;
 
@@ -58,14 +61,17 @@ export function getResponseKind(capability?: string): AssistantResponseKind {
 
 
 export class AssistantCompletionService {
-    constructor(private readonly dependencies: {
-        articles: Pick<ArticleStore, "getArticle">;
-        assistant: AssistantStore;
-        styleCorpus: StyleCorpusStore;
-        artifacts: AssistantArtifactStore;
-        factChecks: FactChecksStore;
-        capabilities?: EditorialCapabilityCatalog;
-    }, readonly policy: AssistantArtifactPolicy) { }
+    constructor(
+        private readonly dependencies: {
+            articles: Pick<ArticleStore, "getArticle">;
+            assistant: AssistantStore;
+            styleCorpus: StyleCorpusStore;
+            artifacts: AssistantArtifactStore;
+            factChecks: FactChecksStore;
+            capabilities?: EditorialCapabilityCatalog;
+        },
+        readonly policy: AssistantArtifactPolicy
+    ) { }
 
 
     persist(request: PreparedAssistantRequest, event: CompletionEvent): Omit<Extract<AssistantEvent, { type: typeof ASSISTANT_EVENT.COMPLETED }>, "type" | "requestId"> {
@@ -74,34 +80,40 @@ export class AssistantCompletionService {
 
 
     persistPartialFactCheck(request: PreparedAssistantRequest, completedFindings: FactCheck): Omit<Extract<AssistantEvent, { type: typeof ASSISTANT_EVENT.COMPLETED }>, "type" | "requestId"> {
-        return this.dependencies.assistant.completeRun(() => {
-            const article = this.dependencies.articles.getArticle(request.articleId);
-            if (!article || article.currentRevisionId !== request.scope.baseRevisionId)
-                throw new ApplicationServiceError(APPLICATION_ERROR.REVISION_CONFLICT, HTTP_STATUS.CONFLICT);
+        return this.dependencies.assistant.completeRun(
+            () => {
+                const article = this.dependencies.articles.getArticle(request.articleId);
+                if (!article || article.currentRevisionId !== request.scope.baseRevisionId)
+                    throw new ApplicationServiceError(APPLICATION_ERROR.REVISION_CONFLICT, HTTP_STATUS.CONFLICT);
 
-            const incomplete = request.execution.completedCapability !== EDITORIAL_CAPABILITY.FACT_CHECK || Boolean(completedFindings.incomplete);
-            const responseKind = incomplete ? "findings_partial" : "findings_prepared";
-            const factCheck = { ...completedFindings, ...(incomplete ? { incomplete: true } : {}) };
-            const persisted = this.policy.persistFactCheck({
-                articleId: request.articleId,
-                revisionId: request.scope.baseRevisionId,
-                metadata: { requestId: request.requestId, partial: incomplete },
-                factCheck,
-            });
-            const message = this.dependencies.assistant.completeRequest({
-                requestId: request.requestId,
-                articleId: request.articleId,
-                ...(request.resolvedSkillId ? { skillId: request.resolvedSkillId } : {}),
-                responseKind,
-                content: "",
-                editorialArtifactId: persisted.artifactId,
-            });
+                const incomplete = request.execution.completedCapability !== EDITORIAL_CAPABILITY.FACT_CHECK || Boolean(completedFindings.incomplete);
+                const responseKind = incomplete ? "findings_partial" : "findings_prepared";
+                const factCheck = { ...completedFindings, ...(incomplete ? { incomplete: true } : {}) };
+                const persisted = this.policy.persistFactCheck(
+                    {
+                        articleId: request.articleId,
+                        revisionId: request.scope.baseRevisionId,
+                        metadata: { requestId: request.requestId, partial: incomplete },
+                        factCheck,
+                    }
+                );
+                const message = this.dependencies.assistant.completeRequest(
+                    {
+                        requestId: request.requestId,
+                        articleId: request.articleId,
+                        ...(request.resolvedSkillId ? { skillId: request.resolvedSkillId } : {}),
+                        responseKind,
+                        content: "",
+                        editorialArtifactId: persisted.artifactId,
+                    }
+                );
 
-            if (request.execution.usesCapabilityLoop && incomplete)
-                this.dependencies.assistant.setExecution(request.requestId, EDITORIAL_CAPABILITY.FACT_CHECK, "failed");
+                if (request.execution.usesCapabilityLoop && incomplete)
+                    this.dependencies.assistant.setExecution(request.requestId, EDITORIAL_CAPABILITY.FACT_CHECK, "failed");
 
-            return { responseKind, messageId: message.id, editorialArtifactId: persisted.artifactId, result: { factCheck: persisted.factCheck } };
-        });
+                return { responseKind, messageId: message.id, editorialArtifactId: persisted.artifactId, result: { factCheck: persisted.factCheck } };
+            }
+        );
     }
 
 
@@ -150,11 +162,15 @@ export class AssistantCompletionService {
         let metadataChanged = false;
         for (const action of request.execution.pendingActions) {
             this.dependencies.capabilities!
-                .executeAction(action.capability, {
-                    articleId: request.articleId,
-                    baseRevisionId: request.scope.baseRevisionId,
-                    authorizedActions: request.execution.authorizedActions
-                }, action.input);
+                .executeAction(
+                    action.capability,
+                    {
+                        articleId: request.articleId,
+                        baseRevisionId: request.scope.baseRevisionId,
+                        authorizedActions: request.execution.authorizedActions
+                    },
+                    action.input
+                );
 
             metadataChanged ||=
                 action.capability === EDITORIAL_CAPABILITY.RENAME_ARTICLE ||
@@ -201,12 +217,14 @@ export class AssistantCompletionService {
         }
 
         return {
-            id: this.dependencies.artifacts.createEditorialArtifact({
-                articleId: request.articleId,
-                revisionId: request.scope.baseRevisionId,
-                kind: "assistant-proposal",
-                content: JSON.stringify({ ...metadata, findings: event.styleReview }),
-            }).id,
+            id: this.dependencies.artifacts.createEditorialArtifact(
+                {
+                    articleId: request.articleId,
+                    revisionId: request.scope.baseRevisionId,
+                    kind: "assistant-proposal",
+                    content: JSON.stringify({ ...metadata, findings: event.styleReview }),
+                }
+            ).id,
         };
     }
 

@@ -10,12 +10,17 @@ const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = path.resolve(scriptDirectory, "..");
 const inventoryPath = path.join(repositoryRoot, "docs", "development", "guides", "model-call-inventory.md");
 const fixtureSnapshotPath = path.join(repositoryRoot, "packages", "server", "src", "test-support", "effective-model-call-instruction-fixtures.json");
-const modelCallNames = new Set(["embed", "embedMany", "generateImage", "generateObject", "generateSpeech", "generateText",
-    "generateVideo", "rerank", "speak", "streamObject", "streamText", "transcribe", "transcribeMany"]);
-const trustedModelAdapterPath = new RegExp([
-    "^packages/server/src/infrastructure/(?:editorial/(?:adapters|engines)/|",
-    "assistant/ai-sdk-assistant(?:-agent|-executor|-action-intent-verifier)?\\.ts$|model-execution/)",
-].join(""), "u");
+const modelCallNames = new Set(
+    ["embed", "embedMany", "generateImage", "generateObject", "generateSpeech", "generateText",
+        "generateVideo", "rerank", "speak", "streamObject", "streamText", "transcribe", "transcribeMany"]
+);
+const trustedModelAdapterPath = new RegExp(
+    [
+        "^packages/server/src/infrastructure/(?:editorial/(?:adapters|engines)/|",
+        "assistant/ai-sdk-assistant(?:-agent|-executor|-action-intent-verifier)?\\.ts$|model-execution/)",
+    ].join(""),
+    "u"
+);
 const safeExternalPackages = new Set(["@napi-rs/keyring", "@skladno/shared", "yaml", "zod"]);
 const nodeProtocolPrefixPattern = /^node:/u;
 const testSourceFilenamePattern = /\.test(?:-utils)?\.ts$/u;
@@ -506,8 +511,10 @@ function main() {
         return;
     }
 
-    process.stdout.write(`Checked ${findModelCallSites(sourcePaths).length} model invocation sites and ` +
-        `${findModelAdapterPackages(sourcePaths).length} provider packages against the reviewed inventory.\n`);
+    process.stdout.write(
+        `Checked ${findModelCallSites(sourcePaths).length} model invocation sites and ` +
+        `${findModelAdapterPackages(sourcePaths).length} provider packages against the reviewed inventory.\n`
+    );
 }
 
 

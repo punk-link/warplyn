@@ -15,10 +15,13 @@ export const typographyKindMessages: Record<TypographyDefinition["kind"], Messag
 
 
 export function formatTypographyRule(rule: TypographyRule, intl: IntlShape): string {
-    return intl.formatMessage({ id: "typography.ruleDescription" }, {
-        kind: intl.formatMessage({ id: typographyKindMessages[rule.definition.kind] }),
-        value: typographyRuleLabel(rule),
-    });
+    return intl.formatMessage(
+        { id: "typography.ruleDescription" },
+        {
+            kind: intl.formatMessage({ id: typographyKindMessages[rule.definition.kind] }),
+            value: typographyRuleLabel(rule),
+        }
+    );
 }
 
 

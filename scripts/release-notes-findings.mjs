@@ -24,18 +24,33 @@ const reviewInstructions = [
 
 
 export function findingsRequest() {
-    return { name: "release_findings", instructions: reviewInstructions, schema: {
-        type: "object", additionalProperties: false, required: ["complete", "findings"],
-        properties: { complete: { type: "boolean" }, findings: { type: "array", items: {
-            type: "object", additionalProperties: false, required: ["kind", "text", "commits", "evidenceIds", "uncertainty"],
+    return {
+        name: "release_findings",
+        instructions: reviewInstructions,
+        schema: {
+            type: "object",
+            additionalProperties: false,
+            required: ["complete", "findings"],
             properties: {
-                kind: { type: "string", enum: ["change", "bugFix", "security", "internal", "uncertain"] },
-                text: { type: "string", minLength: 1, maxLength: 1600 },
-                commits: stringList, evidenceIds: { ...stringList, minItems: 1 },
-                uncertainty: { type: "string", maxLength: 1000 },
+                complete: { type: "boolean" },
+                findings: {
+                    type: "array",
+                    items: {
+                        type: "object",
+                        additionalProperties: false,
+                        required: ["kind", "text", "commits", "evidenceIds", "uncertainty"],
+                        properties: {
+                            kind: { type: "string", enum: ["change", "bugFix", "security", "internal", "uncertain"] },
+                            text: { type: "string", minLength: 1, maxLength: 1600 },
+                            commits: stringList,
+                            evidenceIds: { ...stringList, minItems: 1 },
+                            uncertainty: { type: "string", maxLength: 1000 },
+                        },
+                    }
+                }
             },
-        } } },
-    } };
+        }
+    };
 }
 
 

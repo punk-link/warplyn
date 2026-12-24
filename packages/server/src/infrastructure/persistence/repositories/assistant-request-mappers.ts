@@ -44,14 +44,16 @@ function readAssistantAuthorMessage(database: SqliteDatabase, requestId: string)
 
 function readAssistantCapabilityExecutions(database: SqliteDatabase, requestId: string): AssistantCapabilityExecution[] {
     return (database.prepare("SELECT capability_name, status, base_revision_id, started_at, completed_at FROM assistant_capability_executions WHERE request_id = ? ORDER BY id").all(requestId) as Row[])
-        .map((execution): AssistantCapabilityExecution => ({
-            capability: String(execution.capability_name),
-            status: String(execution.status) as AssistantCapabilityExecution["status"],
-            requestId,
-            baseRevisionId: String(execution.base_revision_id),
-            startedAt: String(execution.started_at),
-            ...(execution.completed_at === null ? {} : { completedAt: String(execution.completed_at) }),
-        }));
+        .map(
+            (execution): AssistantCapabilityExecution => ({
+                capability: String(execution.capability_name),
+                status: String(execution.status) as AssistantCapabilityExecution["status"],
+                requestId,
+                baseRevisionId: String(execution.base_revision_id),
+                startedAt: String(execution.started_at),
+                ...(execution.completed_at === null ? {} : { completedAt: String(execution.completed_at) }),
+            })
+        );
 }
 
 
@@ -78,12 +80,16 @@ function getAssistantRequestDetails(row: Row, authorMessage: Row, executions: As
 
 function mapAssistantRequest(row: Row, requestId: string, scope: AssistantRequestScope, status: AssistantRequestStatus, skills: ReturnType<typeof readAssistantRequestSkills>, authorMessage: Row, executions: AssistantCapabilityExecution[]): AssistantRequest {
     return {
-        id: String(row.id), articleId: String(row.article_id), baseRevisionId: String(row.base_revision_id), scope,
+        id: String(row.id),
+        articleId: String(row.article_id),
+        baseRevisionId: String(row.base_revision_id),
+        scope,
         ...skills,
         status,
         authorMessage: String(authorMessage.content),
         ...getAssistantRequestDetails(row, authorMessage, executions, status),
-        createdAt: String(row.created_at), updatedAt: String(row.updated_at)
+        createdAt: String(row.created_at),
+        updatedAt: String(row.updated_at)
     };
 }
 

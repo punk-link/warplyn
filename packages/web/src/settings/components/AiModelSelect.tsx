@@ -1,4 +1,4 @@
- 
+
 import { AI_PROVIDER, type AiProvider, type AvailableAiModel, type ModelPreferences } from "@skladno/shared";
 import { useEffect, useRef, useState } from "react";
 import { useIntl } from "react-intl";
@@ -6,7 +6,12 @@ import { Field, IconButton, Select } from "../../ui/primitives.js";
 import { AnthropicIcon, ChevronDownIcon, CloseIcon, DeepSeekIcon, GoogleIcon, OpenAiIcon, OpenCodeIcon, SearchIcon, StarIcon, XaiIcon } from "../../ui/icons.js";
 
 const providerMessages: Record<AiProvider, "settings.provider.openai" | "settings.provider.opencode" | "settings.provider.anthropic" | "settings.provider.google" | "settings.provider.xai" | "settings.provider.deepseek"> = {
-    [AI_PROVIDER.OPENAI]: "settings.provider.openai", [AI_PROVIDER.OPENCODE]: "settings.provider.opencode", [AI_PROVIDER.ANTHROPIC]: "settings.provider.anthropic", [AI_PROVIDER.GOOGLE]: "settings.provider.google", [AI_PROVIDER.XAI]: "settings.provider.xai", [AI_PROVIDER.DEEPSEEK]: "settings.provider.deepseek",
+    [AI_PROVIDER.OPENAI]: "settings.provider.openai",
+    [AI_PROVIDER.OPENCODE]: "settings.provider.opencode",
+    [AI_PROVIDER.ANTHROPIC]: "settings.provider.anthropic",
+    [AI_PROVIDER.GOOGLE]: "settings.provider.google",
+    [AI_PROVIDER.XAI]: "settings.provider.xai",
+    [AI_PROVIDER.DEEPSEEK]: "settings.provider.deepseek",
 };
 
 type ModelVendor = Exclude<AiProvider, "opencode"> | "other";
@@ -112,20 +117,28 @@ function ModelSelect({ value, models, favorites, placeholder, allowEmpty = false
     const [query, setQuery] = useState(""); const [vendor, setVendor] = useState<ModelVendor | "favorites">(AI_PROVIDER.OPENAI); const [open, setOpen] = useState(false); const [opensUpward, setOpensUpward] = useState(false);
     const select = useRef<HTMLDetailsElement>(null); const search = useRef<HTMLInputElement>(null); const selectedModel = models.find((model) => model.id === value || model.model === value); const selectedLabel = getSelectedModelLabel(selectedModel, placeholder);
     const vendorTabs: ModelVendor[] = [AI_PROVIDER.OPENAI, AI_PROVIDER.ANTHROPIC, AI_PROVIDER.GOOGLE, AI_PROVIDER.XAI, AI_PROVIDER.DEEPSEEK, "other"]; const availableVendors = vendorTabs.filter((item) => models.some((model) => getModelVendor(model.provider) === item)); const sourceVendor = selectedModel ? getModelVendor(selectedModel.provider) : availableVendors[0] ?? AI_PROVIDER.OPENAI; const tabs: (ModelVendor | "favorites")[] = ["favorites", ...availableVendors]; const normalizedQuery = query.toLocaleLowerCase();
-    const visibleModels = models.filter((model) => {
-        const matchesVendor = vendor === "favorites" ? favorites.includes(model.id) || favorites.includes(model.model) : getModelVendor(model.provider) === vendor; return getModelLabel(model.model).toLocaleLowerCase().includes(normalizedQuery) && (normalizedQuery.length > 0 || (vendor === AI_PROVIDER.OPENAI && !selectedModel) || matchesVendor);
-    });
+    const visibleModels = models.filter(
+        (model) => {
+            const matchesVendor = vendor === "favorites" ? favorites.includes(model.id) || favorites.includes(model.model) : getModelVendor(model.provider) === vendor; return getModelLabel(model.model).toLocaleLowerCase().includes(normalizedQuery) && (normalizedQuery.length > 0 || (vendor === AI_PROVIDER.OPENAI && !selectedModel) || matchesVendor);
+        }
+    );
     const getVendorLabel = (item: ModelVendor | "favorites") => intl.formatMessage({ id: item === "favorites" ? "settings.favoriteModels" : item === "other" ? "settings.modelVendor.other" : providerMessages[item] });
     const close = () => setOpen(false);
-    useEffect(() => {
-        const closeOnOutsideMouseDown = (event: MouseEvent) => {
-            const popup = select.current; if (popup?.open && !event.composedPath().includes(popup))
-                setOpen(false);
-        }; document.addEventListener("mousedown", closeOnOutsideMouseDown); return () => document.removeEventListener("mousedown", closeOnOutsideMouseDown);
-    }, []);
-    useEffect(() => {
-        setVendor((current) => current === "favorites" ? current : sourceVendor);
-    }, [sourceVendor]);
+    useEffect(
+        () => {
+            const closeOnOutsideMouseDown = (event: MouseEvent) => {
+                const popup = select.current; if (popup?.open && !event.composedPath().includes(popup))
+                    setOpen(false);
+            }; document.addEventListener("mousedown", closeOnOutsideMouseDown); return () => document.removeEventListener("mousedown", closeOnOutsideMouseDown);
+        },
+        []
+    );
+    useEffect(
+        () => {
+            setVendor((current) => current === "favorites" ? current : sourceVendor);
+        },
+        [sourceVendor]
+    );
     if (disabled)
         return <div
             aria-label={label}
@@ -197,26 +210,28 @@ function ModelSelect({ value, models, favorites, placeholder, allowEmpty = false
                     role="tablist"
                     aria-label={intl.formatMessage({ id: "settings.modelVendorFilters" })}
                     aria-orientation="vertical">
-                    {tabs.map((item) => (
-                        <button
-                            key={item}
-                            type="button"
-                            role="tab"
-                            title={getVendorLabel(item)}
-                            aria-label={getVendorLabel(item)}
-                            aria-selected={vendor === item}
-                            className={"flex size-9 shrink-0 items-center justify-center rounded-control focus:outline-none " +
+                    {tabs.map(
+                        (item) => (
+                            <button
+                                key={item}
+                                type="button"
+                                role="tab"
+                                title={getVendorLabel(item)}
+                                aria-label={getVendorLabel(item)}
+                                aria-selected={vendor === item}
+                                className={"flex size-9 shrink-0 items-center justify-center rounded-control focus:outline-none " +
                                 "focus-visible:ring-2 focus-visible:ring-brand " + (vendor === item
-                                ? "bg-brand-soft text-brand"
-                                : "text-muted hover:bg-brand-soft hover:text-brand")}
-                            onClick={() => setVendor(item)}>
-                            {item === "favorites" ? <StarIcon className="size-4" />
-                                : (
-                                    <ProviderMark provider={item === "other"
-                                        ? AI_PROVIDER.OPENCODE : item} className={item === AI_PROVIDER.OPENAI ? "size-6" : "size-4"} />
-                                )}
-                        </button>
-                    ))}
+                                    ? "bg-brand-soft text-brand"
+                                    : "text-muted hover:bg-brand-soft hover:text-brand")}
+                                onClick={() => setVendor(item)}>
+                                {item === "favorites" ? <StarIcon className="size-4" />
+                                    : (
+                                        <ProviderMark provider={item === "other"
+                                            ? AI_PROVIDER.OPENCODE : item} className={item === AI_PROVIDER.OPENAI ? "size-6" : "size-4"} />
+                                    )}
+                            </button>
+                        )
+                    )}
                 </div>
                 <div className={("min-h-0 overflow-y-auto pl-1 [scrollbar-color:var(--color-border-strong)_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-2 " +
                     "[&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border-strong")} role="listbox" aria-label={label}>
@@ -233,41 +248,43 @@ function ModelSelect({ value, models, favorites, placeholder, allowEmpty = false
                             }}>{placeholder}
                         </button>
                     )}
-                    {visibleModels.map((model) => (
-                        <div key={model.id} className="flex items-center gap-1">
-                            <button
-                                type="button"
-                                role="option"
-                                aria-selected={model.id === value || model.model === value}
-                                className={(("flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-control px-2 text-left text-sm " +
+                    {visibleModels.map(
+                        (model) => (
+                            <div key={model.id} className="flex items-center gap-1">
+                                <button
+                                    type="button"
+                                    role="option"
+                                    aria-selected={model.id === value || model.model === value}
+                                    className={(("flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-control px-2 text-left text-sm " +
                                     "hover:bg-brand-soft focus:outline-none ") +
                                     "focus-visible:ring-2 focus-visible:ring-brand")}
-                                onClick={() => {
-                                    onChange(model.id); close();
-                                }}>
-                                <ProviderIcon provider={getModelProvider(model.model, model.provider)} viaProvider={model.provider} />
-                                <span className="truncate">{getModelLabel(model.model)}</span>
-                            </button>
-                            <IconButton
-                                label={intl.formatMessage(
-                                    {
-                                        id: (favorites.includes(model.id) || favorites.includes(model.model))
-                                            ? "settings.removeFavoriteModel"
-                                            : "settings.addFavoriteModel"
-                                    },
-                                    { model: getModelLabel(model.model) }
-                                )}
-                                aria-pressed={favorites.includes(model.id) || favorites.includes(model.model)}
-                                className={favorites.includes(model.id) || favorites.includes(model.model) ? "text-brand" : undefined}
-                                onClick={() => onFavoritesChange(
-                                    (favorites.includes(model.id) || favorites.includes(model.model))
-                                        ? favorites.filter((favorite) => favorite !== model.id && favorite !== model.model)
-                                        : [...favorites, model.id]
-                                )}>
-                                <StarIcon className={favorites.includes(model.id) || favorites.includes(model.model) ? "size-4 fill-current" : "size-4"} />
-                            </IconButton>
-                        </div>
-                    ))}
+                                    onClick={() => {
+                                        onChange(model.id); close();
+                                    }}>
+                                    <ProviderIcon provider={getModelProvider(model.model, model.provider)} viaProvider={model.provider} />
+                                    <span className="truncate">{getModelLabel(model.model)}</span>
+                                </button>
+                                <IconButton
+                                    label={intl.formatMessage(
+                                        {
+                                            id: (favorites.includes(model.id) || favorites.includes(model.model))
+                                                ? "settings.removeFavoriteModel"
+                                                : "settings.addFavoriteModel"
+                                        },
+                                        { model: getModelLabel(model.model) }
+                                    )}
+                                    aria-pressed={favorites.includes(model.id) || favorites.includes(model.model)}
+                                    className={favorites.includes(model.id) || favorites.includes(model.model) ? "text-brand" : undefined}
+                                    onClick={() => onFavoritesChange(
+                                        (favorites.includes(model.id) || favorites.includes(model.model))
+                                            ? favorites.filter((favorite) => favorite !== model.id && favorite !== model.model)
+                                            : [...favorites, model.id]
+                                    )}>
+                                    <StarIcon className={favorites.includes(model.id) || favorites.includes(model.model) ? "size-4 fill-current" : "size-4"} />
+                                </IconButton>
+                            </div>
+                        )
+                    )}
                     {visibleModels.length === 0 && <p className="px-2 py-3 text-sm text-muted" role="status">{intl.formatMessage({ id: "settings.noMatchingModels" })}</p>}
                 </div>
             </div>

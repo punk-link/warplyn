@@ -86,15 +86,22 @@ export function createReleaseReviewRunner(options, history) {
     const { commits, cwd, print = console.log, maxRequests = 100 } = options;
     assert(Number.isSafeInteger(maxRequests) && maxRequests > 0, "Release review request budget must be a positive integer.");
     let requests = 0;
-    const session = { commits, print, checkpoint: releaseReviewCheckpoint(cwd, options.model), historyIndex: releaseHistoryIndex(history),
+    const session = {
+        commits,
+        print,
+        checkpoint: releaseReviewCheckpoint(cwd, options.model),
+        historyIndex: releaseHistoryIndex(history),
         execute: async (request) => {
-            assert(requests < maxRequests,
-                "Release review request budget reached. Completed reviews were saved; rerun the same command to continue automatically.");
+            assert(
+                requests < maxRequests,
+                "Release review request budget reached. Completed reviews were saved; rerun the same command to continue automatically."
+            );
             requests++;
             print(`Release review: ${request.input.stage} (${requests}/${maxRequests} requests this run).`);
 
             return requestReleaseReview(request.input, request.contract, options);
-        } };
+        }
+    };
 
     return (input, contract, validate = () => undefined, policy = {}) => runReviewRequest(input, contract, validate, policy, session);
 }

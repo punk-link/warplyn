@@ -48,65 +48,74 @@ export function useProposalSummaries(
     const [proposalSummaryState, setProposalSummaryState] = useState<"idle" | "loading" | "unavailable">("idle");
     const [proposalSummaryLocale, setProposalSummaryLocale] = useState<string>();
 
-    useEffect(() => {
-        if (
-            skipModelSummaries ||
+    useEffect(
+        () => {
+            if (
+                skipModelSummaries ||
             state !== "idle" ||
             stale ||
             !review ||
             !selectedArticleId ||
             !editorialArtifactId ||
             review.changes.length === 0
-        ) {
-            setProposalSummaries({});
-            setProposalSummaryState("idle");
-            return;
-        }
+            ) {
+                setProposalSummaries({});
+                setProposalSummaryState("idle");
+                return;
+            }
 
-        if (proposalSummaryLocale === intl.locale)
-            return;
+            if (proposalSummaryLocale === intl.locale)
+                return;
 
-        const controller = new AbortController();
-        setProposalSummaryState("loading");
-        void client
-            .summarizeProposal(selectedArticleId, { editorialArtifactId, interfaceLocale: intl.locale, changes: review.changes })
-            .then((summaries: ProposalChangeSummary[]) => {
-                if (controller.signal.aborted)
-                    return;
+            const controller = new AbortController();
+            setProposalSummaryState("loading");
+            void client
+                .summarizeProposal(selectedArticleId, { editorialArtifactId, interfaceLocale: intl.locale, changes: review.changes })
+                .then(
+                    (summaries: ProposalChangeSummary[]) => {
+                        if (controller.signal.aborted)
+                            return;
 
-                setProposalSummaries(Object.fromEntries(summaries.map((summary) => [summary.changeId, summary.summary])));
-                setProposalSummaryLocale(intl.locale);
-                setProposalSummaryState(summaries.length > 0 ? "idle" : "unavailable");
-            })
-            .catch(() => {
-                if (!controller.signal.aborted)
-                    setProposalSummaryState("unavailable");
-            });
+                        setProposalSummaries(Object.fromEntries(summaries.map((summary) => [summary.changeId, summary.summary])));
+                        setProposalSummaryLocale(intl.locale);
+                        setProposalSummaryState(summaries.length > 0 ? "idle" : "unavailable");
+                    }
+                )
+                .catch(
+                    () => {
+                        if (!controller.signal.aborted)
+                            setProposalSummaryState("unavailable");
+                    }
+                );
 
-        return () => controller.abort();
-    }, [client, editorialArtifactId, intl.locale, proposalSummaryLocale, review, selectedArticleId, stale, state, skipModelSummaries]);
+            return () => controller.abort();
+        },
+        [client, editorialArtifactId, intl.locale, proposalSummaryLocale, review, selectedArticleId, stale, state, skipModelSummaries]
+    );
 
     return { proposalSummaries, proposalSummaryState, setProposalSummaries, setProposalSummaryLocale };
 }
 
 
-export function handleEditorialEvent({ event, articleId, content, revisionId, operation, correctedFindingIds, setProposal, setBase, setState, setMessage, setFactCheck, loadFactChecks, setStyleReview, retainTranslation, intl }: {
-    event: EditorialEvent;
-    articleId: string;
-    content: string;
-    revisionId: string;
-    operation: EditorialOperation;
-    correctedFindingIds: string[] | undefined;
-    setProposal: Dispatch<SetStateAction<string>>;
-    setBase: Dispatch<SetStateAction<ProposalBase | undefined>>;
-    setState: Dispatch<SetStateAction<ProposalState>>;
-    setMessage: Dispatch<SetStateAction<string>>;
-    setFactCheck: (articleId: string, baseRevisionId: string, value: FactCheck) => void;
-    loadFactChecks: () => Promise<void>;
-    setStyleReview: (articleId: string, baseRevisionId: string, value: StyleReview) => void;
-    retainTranslation: (result: { articleId: string; baseRevisionId: string; value: { metadata: TranslationMetadata; content: string; editorialArtifactId?: string } }) => void;
-    intl: IntlShape;
-}) {
+export function handleEditorialEvent(
+    { event, articleId, content, revisionId, operation, correctedFindingIds, setProposal, setBase, setState, setMessage, setFactCheck, loadFactChecks, setStyleReview, retainTranslation, intl }: {
+        event: EditorialEvent;
+        articleId: string;
+        content: string;
+        revisionId: string;
+        operation: EditorialOperation;
+        correctedFindingIds: string[] | undefined;
+        setProposal: Dispatch<SetStateAction<string>>;
+        setBase: Dispatch<SetStateAction<ProposalBase | undefined>>;
+        setState: Dispatch<SetStateAction<ProposalState>>;
+        setMessage: Dispatch<SetStateAction<string>>;
+        setFactCheck: (articleId: string, baseRevisionId: string, value: FactCheck) => void;
+        loadFactChecks: () => Promise<void>;
+        setStyleReview: (articleId: string, baseRevisionId: string, value: StyleReview) => void;
+        retainTranslation: (result: { articleId: string; baseRevisionId: string; value: { metadata: TranslationMetadata; content: string; editorialArtifactId?: string } }) => void;
+        intl: IntlShape;
+    }
+) {
     if (event.type === "text_delta")
         appendProposal(event, operation, setProposal);
     else if (event.type === "completed")
@@ -122,32 +131,37 @@ function appendProposal(event: Extract<EditorialEvent, { type: "text_delta" }>, 
 }
 
 
-function handleEditorialCompletion(event: Extract<EditorialEvent, { type: "completed" }>, context: {
-    articleId: string;
-    content: string;
-    revisionId: string;
-    operation: EditorialOperation;
-    correctedFindingIds: string[] | undefined;
-    setProposal: Dispatch<SetStateAction<string>>;
-    setBase: Dispatch<SetStateAction<ProposalBase | undefined>>;
-    setState: Dispatch<SetStateAction<ProposalState>>;
-    setFactCheck: (articleId: string, baseRevisionId: string, value: FactCheck) => void;
-    loadFactChecks: () => Promise<void>;
-    setStyleReview: (articleId: string, baseRevisionId: string, value: StyleReview) => void;
-    retainTranslation: (result: { articleId: string; baseRevisionId: string; value: { metadata: TranslationMetadata; content: string; editorialArtifactId?: string } }) => void;
-}) {
+function handleEditorialCompletion(
+    event: Extract<EditorialEvent, { type: "completed" }>,
+    context: {
+        articleId: string;
+        content: string;
+        revisionId: string;
+        operation: EditorialOperation;
+        correctedFindingIds: string[] | undefined;
+        setProposal: Dispatch<SetStateAction<string>>;
+        setBase: Dispatch<SetStateAction<ProposalBase | undefined>>;
+        setState: Dispatch<SetStateAction<ProposalState>>;
+        setFactCheck: (articleId: string, baseRevisionId: string, value: FactCheck) => void;
+        loadFactChecks: () => Promise<void>;
+        setStyleReview: (articleId: string, baseRevisionId: string, value: StyleReview) => void;
+        retainTranslation: (result: { articleId: string; baseRevisionId: string; value: { metadata: TranslationMetadata; content: string; editorialArtifactId?: string } }) => void;
+    }
+) {
     if (isProposalOperation(context.operation)) {
         context.setProposal(event.text);
 
         if (event.editorialArtifactId)
-            context.setBase({
-                articleId: context.articleId,
-                content: context.content,
-                revisionId: context.revisionId,
-                editorialArtifactId: event.editorialArtifactId,
-                typography: event.styleReview?.typography,
-                ...(context.correctedFindingIds?.length ? { correctedFindingIds: context.correctedFindingIds } : {}),
-            });
+            context.setBase(
+                {
+                    articleId: context.articleId,
+                    content: context.content,
+                    revisionId: context.revisionId,
+                    editorialArtifactId: event.editorialArtifactId,
+                    typography: event.styleReview?.typography,
+                    ...(context.correctedFindingIds?.length ? { correctedFindingIds: context.correctedFindingIds } : {}),
+                }
+            );
     }
 
     if (event.factCheck) {

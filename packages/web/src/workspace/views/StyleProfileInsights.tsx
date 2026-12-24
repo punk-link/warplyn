@@ -63,19 +63,21 @@ export function StyleProfileInsights({ corpus, generalSettings }: { corpus: Styl
                     </div>
                 )}
                 <div className="space-y-4">
-                    {corpus?.profile?.traits.map((trait) => (
-                        <div key={trait.id}>
-                            <h4 className="text-sm font-medium">
-                                {traitTitles[trait.id] ? intl.formatMessage({ id: traitTitles[trait.id] }) : trait.id}
-                            </h4>
-                            <p className="mt-1 text-sm text-muted">
-                                {intl.formatMessage(
-                                    { id: traitDescriptions[trait.label] ?? "styleProfile.trait.unknown" },
-                                    { label: trait.label, evidence: trait.evidence },
-                                )}
-                            </p>
-                        </div>
-                    ))}
+                    {corpus?.profile?.traits.map(
+                        (trait) => (
+                            <div key={trait.id}>
+                                <h4 className="text-sm font-medium">
+                                    {traitTitles[trait.id] ? intl.formatMessage({ id: traitTitles[trait.id] }) : trait.id}
+                                </h4>
+                                <p className="mt-1 text-sm text-muted">
+                                    {intl.formatMessage(
+                                        { id: traitDescriptions[trait.label] ?? "styleProfile.trait.unknown" },
+                                        { label: trait.label, evidence: trait.evidence },
+                                    )}
+                                </p>
+                            </div>
+                        )
+                    )}
                 </div>
                 {corpus?.profile?.phrasesToAvoid.length ? (
                     <>
@@ -83,14 +85,16 @@ export function StyleProfileInsights({ corpus, generalSettings }: { corpus: Styl
                             {intl.formatMessage({ id: "styleProfile.phrasesToAvoid" })}
                         </h3>
                         <div className="flex flex-wrap gap-2">
-                            {corpus.profile.phrasesToAvoid.map((phrase) => (
-                                <span
-                                    className="rounded-control border border-danger/30 bg-danger-soft px-2 py-1 text-sm text-danger"
-                                    key={phrase}
-                                >
-                                    {phrase}
-                                </span>
-                            ))}
+                            {corpus.profile.phrasesToAvoid.map(
+                                (phrase) => (
+                                    <span
+                                        className="rounded-control border border-danger/30 bg-danger-soft px-2 py-1 text-sm text-danger"
+                                        key={phrase}
+                                    >
+                                        {phrase}
+                                    </span>
+                                )
+                            )}
                         </div>
                     </>
                 ) : null}

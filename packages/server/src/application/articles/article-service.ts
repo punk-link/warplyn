@@ -38,8 +38,12 @@ export class ArticleService {
     }
 
 
-    async generateAlternatives(articleId: string, input: unknown, signal = new AbortController().signal,
-        authorInstructions?: string): Promise<string[]> {
+    async generateAlternatives(
+        articleId: string,
+        input: unknown,
+        signal = new AbortController().signal,
+        authorInstructions?: string
+    ): Promise<string[]> {
         if (!isArticleAlternativesInput(input))
             throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.BAD_REQUEST);
 
@@ -65,9 +69,12 @@ export class ArticleService {
 
 
     listArticleSummaries() {
-        return this.store.listArticleSummaries().map((article) => ({
-            ...article, titleGeneration: this.titles.getGeneration(article.id, article.currentRevisionId),
-        }));
+        return this.store.listArticleSummaries().map(
+            (article) => ({
+                ...article,
+                titleGeneration: this.titles.getGeneration(article.id, article.currentRevisionId),
+            })
+        );
     }
 
 
@@ -151,7 +158,9 @@ export class ArticleService {
 
 
     private async promoteSavedRevision(
-        articleId: string, input: SaveArticleRevisionInput, signal: AbortSignal,
+        articleId: string,
+        input: SaveArticleRevisionInput,
+        signal: AbortSignal,
     ): Promise<ArticleOperationResult<ArticleRevision>> {
         const previousContent = this.store.getArticle(articleId)?.currentRevision.content ?? "";
         const revision = runArticleOperation(() => this.store.saveRevision(articleId, input));
@@ -185,7 +194,9 @@ export class ArticleService {
 
 
     private async promoteAcceptedProposal(
-        articleId: string, input: AcceptProposalInput, signal: AbortSignal,
+        articleId: string,
+        input: AcceptProposalInput,
+        signal: AbortSignal,
     ): Promise<ArticleOperationResult<ArticleRevision>> {
         const previousContent = this.store.getArticle(articleId)?.currentRevision.content ?? "";
         const revision = runArticleOperation(() => this.store.acceptProposal(articleId, input));

@@ -24,32 +24,36 @@ export interface AssistantStore {
     previewEdit(articleId: string, messageId: string): { previousContent: string; content: string } | undefined;
     applyEdit(articleId: string, messageId: string, description?: string): ArticleRevision;
     getRequest(requestId: string): AssistantRequest | undefined;
-    createRequest(input: {
-        id: string;
-        articleId: string;
-        authorMessage?: string;
-        scope: AssistantRequestScope;
-        explicitSkillId?: string;
-        skillOffset?: number;
-        targetLanguage?: string;
-        retryOfRequestId?: string;
-    }): AssistantRequest;
+    createRequest(
+        input: {
+            id: string;
+            articleId: string;
+            authorMessage?: string;
+            scope: AssistantRequestScope;
+            explicitSkillId?: string;
+            skillOffset?: number;
+            targetLanguage?: string;
+            retryOfRequestId?: string;
+        }
+    ): AssistantRequest;
     setAuthorMessage(requestId: string, content: string): void;
     resolveRequest(requestId: string, skillId: string | undefined, source: AssistantSkillSource | undefined): void;
     setExecution(requestId: string, capability: string, status?: "started" | "completed" | "failed" | "cancelled"): void;
     completeRun<T>(run: () => T): T;
-    completeRequest(input: {
-        requestId: string;
-        articleId: string;
-        skillId?: string;
-        responseKind: AssistantResponseKind;
-        content: string;
-        proposalContent?: string;
-        editorialArtifactId?: string;
-        editCandidate?: AssistantEditCandidate;
-        directEdit?: boolean;
-        editDescription?: string;
-    }): AssistantMessage;
+    completeRequest(
+        input: {
+            requestId: string;
+            articleId: string;
+            skillId?: string;
+            responseKind: AssistantResponseKind;
+            content: string;
+            proposalContent?: string;
+            editorialArtifactId?: string;
+            editCandidate?: AssistantEditCandidate;
+            directEdit?: boolean;
+            editDescription?: string;
+        }
+    ): AssistantMessage;
     rejectTranslation(articleId: string, editorialArtifactId: string): boolean;
     failRequest(requestId: string, status: "failed" | "cancelled", errorCode: string): void;
     previewCheckpoint(articleId: string, messageId: string): AssistantCheckpointPreview;

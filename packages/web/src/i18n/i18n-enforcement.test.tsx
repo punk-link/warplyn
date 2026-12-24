@@ -68,14 +68,20 @@ function PseudoLocaleFixture() {
 }
 
 
-describe("i18n enforcement", () => {
-    afterEach(cleanup);
+describe(
+    "i18n enforcement",
+    () => {
+        afterEach(cleanup);
 
-    it("keeps workspace components on the application locale provider", () => {
-        render(<PseudoLocaleFixture />);
+        it(
+            "keeps workspace components on the application locale provider",
+            () => {
+                render(<PseudoLocaleFixture />);
 
-        expect(screen.getByRole("button", { name: "⟦Rename article: Author title⟧" })).toBeTruthy();
-        expect(screen.getByRole("contentinfo", { name: "⟦Article status⟧" })).toBeTruthy();
-        expect(screen.getByRole("heading", { name: "⟦Editorial Assistant⟧" })).toBeTruthy();
-    });
-});
+                expect(screen.getByRole("button", { name: "⟦Rename article: Author title⟧" })).toBeTruthy();
+                expect(screen.getByRole("contentinfo", { name: "⟦Article status⟧" })).toBeTruthy();
+                expect(screen.getByRole("heading", { name: "⟦Editorial Assistant⟧" })).toBeTruthy();
+            }
+        );
+    }
+);

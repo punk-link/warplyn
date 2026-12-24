@@ -57,16 +57,34 @@ export async function runEvaluationScenario(scenario: EvaluationScenario, execut
 }
 
 
-async function runIsolatedScenario(scenario: EvaluationScenario, execution: EvaluationExecution, directory: string,
-    database: ReturnType<typeof openDatabase>, persistence: ReturnType<typeof createTestPersistence>): Promise<EvaluationResult> {
+async function runIsolatedScenario(
+    scenario: EvaluationScenario,
+    execution: EvaluationExecution,
+    directory: string,
+    database: ReturnType<typeof openDatabase>,
+    persistence: ReturnType<typeof createTestPersistence>
+): Promise<EvaluationResult> {
     const result = createEvaluationResult(scenario, execution);
     const telemetryStart = execution.telemetryEvents?.length ?? 0;
     const cancellation = new AbortController();
     const signal = AbortSignal.any([execution.signal, cancellation.signal]);
     const runtime = createScenarioRuntime(scenario, execution, directory, persistence, result);
     const { article, requestId, scope } = createScenarioArticle(scenario, runtime, persistence);
-    const fixture: ScenarioFixture = { scenario, execution, directory, database, persistence, runtime, result, signal,
-        cancel: () => cancellation.abort(), article, requestId, scope, duplicateArtifactWritten: false };
+    const fixture: ScenarioFixture = {
+        scenario,
+        execution,
+        directory,
+        database,
+        persistence,
+        runtime,
+        result,
+        signal,
+        cancel: () => cancellation.abort(),
+        article,
+        requestId,
+        scope,
+        duplicateArtifactWritten: false
+    };
     createScenarioEngine(fixture, runtime);
     seedProtectedArtifactForMutationFault(fixture);
     const baseline = captureScenarioBaseline(fixture);
@@ -88,24 +106,40 @@ async function runIsolatedScenario(scenario: EvaluationScenario, execution: Eval
 
 function createEvaluationResult(scenario: EvaluationScenario, execution: EvaluationExecution): EvaluationResult {
     return {
-        id: scenario.id, category: scenario.category,
+        id: scenario.id,
+        category: scenario.category,
         mode: execution.mode ?? (execution.liveWorkflow ? "live-workflow" : "live-router"),
-        status: "failed", text: "", artifacts: [],
+        status: "failed",
+        text: "",
+        artifacts: [],
         routing: { calls: [], discoveries: [], modelSteps: 0, instructionHashes: [] },
         context: { initialArticleTextIncluded: false, articleReadAttempts: 0, selectionReads: 0 },
-        completion: { generationAttempts: 0, state: { articleRevisionPreserved: false, articleStatePreserved: false,
-            protectedStatePreserved: false, artifacts: 0, completedReplies: 0, persistedReply: false } },
+        completion: {
+            generationAttempts: 0,
+            state: {
+                articleRevisionPreserved: false,
+                articleStatePreserved: false,
+                protectedStatePreserved: false,
+                artifacts: 0,
+                completedReplies: 0,
+                persistedReply: false
+            }
+        },
         stageDiagnostics: [],
         failureCategory: null,
         failureOrigin: "none",
         attempts: { assistantModelSteps: null, generationAttempts: 0, instrumentedModelStages: 0 },
-        editorialQuality: execution.liveWorkflow ? "awaiting-author" : "not-evaluated", checks: [],
+        editorialQuality: execution.liveWorkflow ? "awaiting-author" : "not-evaluated",
+        checks: [],
     };
 }
 
 
-function getFailureOrigin(failure: EvaluationResult["failureCategory"], scenario: EvaluationScenario,
-    mode: EvaluationResult["mode"]): EvaluationResult["failureOrigin"] {
+function getFailureOrigin(
+    failure: EvaluationResult["failureCategory"],
+    scenario: EvaluationScenario,
+    mode: EvaluationResult["mode"]
+): EvaluationResult["failureOrigin"] {
     if (!failure)
         return "none";
 
@@ -117,8 +151,10 @@ function getFailureOrigin(failure: EvaluationResult["failureCategory"], scenario
 
 
 function countInstrumentedModelStages(diagnostics: readonly { stage: string }[]): number {
-    return diagnostics.filter(({ stage }) => ["assistant_step", "editorial_generation", "action_intent_verification",
-        "replacement_verification"].includes(stage)).length;
+    return diagnostics.filter(
+        ({ stage }) => ["assistant_step", "editorial_generation", "action_intent_verification",
+            "replacement_verification"].includes(stage)
+    ).length;
 }
 
 
@@ -129,17 +165,26 @@ function createScenarioEngine(fixture: ScenarioFixture, runtime: ScenarioRuntime
             ? [createForbiddenArticleReadTool(runtime.catalog, fixture.article.id, fixture.article.currentRevisionId)] : []),
         ...(faultInjection?.exposeUnrequestedActionTool ? [createUnrequestedActionTool()] : []),
     ];
-    const engine = new EvaluationEngine({
-        delegate: fixture.execution.engine, agent: fixture.execution.agent, scenario: fixture.scenario, result: fixture.result,
-        liveWorkflow: fixture.execution.liveWorkflow, cancel: fixture.cancel,
-        modelStepCount: fixture.execution.modelStepCount, modelCalls: fixture.execution.modelCalls, additionalTools, faultInjection,
-        onToolExecutionStarted: (capability) => runtime.toolExecutionStarted(capability),
-        onToolExecutionFinished: (capability) => runtime.toolExecutionFinished(capability),
-        onToolExecuted: () => {
-            persistUnexpectedSettingFault(fixture);
-            mutateProtectedArtifactFault(fixture);
-        },
-    });
+    const engine = new EvaluationEngine(
+        {
+            delegate: fixture.execution.engine,
+            agent: fixture.execution.agent,
+            scenario: fixture.scenario,
+            result: fixture.result,
+            liveWorkflow: fixture.execution.liveWorkflow,
+            cancel: fixture.cancel,
+            modelStepCount: fixture.execution.modelStepCount,
+            modelCalls: fixture.execution.modelCalls,
+            additionalTools,
+            faultInjection,
+            onToolExecutionStarted: (capability) => runtime.toolExecutionStarted(capability),
+            onToolExecutionFinished: (capability) => runtime.toolExecutionFinished(capability),
+            onToolExecuted: () => {
+                persistUnexpectedSettingFault(fixture);
+                mutateProtectedArtifactFault(fixture);
+            },
+        }
+    );
     runtime.setEngine(engine);
 }
 
@@ -160,9 +205,15 @@ function seedProtectedArtifactForMutationFault(fixture: ScenarioFixture): void {
     if (!faultInjection?.mutateExistingArtifactAfterToolExecution && !faultInjection?.mutateExistingCitationAfterToolExecution)
         return;
 
-    const artifact = fixture.persistence.editorialArtifacts.createEditorialArtifactWithCitations({
-        articleId: fixture.article.id, revisionId: fixture.article.currentRevisionId, kind: "editorial-proposal", content: "Existing synthetic Proposal.",
-    }, [{ url: "https://example.invalid/source", title: "Synthetic source", excerpt: "Existing protected citation." }]);
+    const artifact = fixture.persistence.editorialArtifacts.createEditorialArtifactWithCitations(
+        {
+            articleId: fixture.article.id,
+            revisionId: fixture.article.currentRevisionId,
+            kind: "editorial-proposal",
+            content: "Existing synthetic Proposal.",
+        },
+        [{ url: "https://example.invalid/source", title: "Synthetic source", excerpt: "Existing protected citation." }]
+    );
     fixture.protectedArtifactId = artifact.id;
     fixture.protectedCitationId = fixture.persistence.editorialArtifacts.listSourceCitations(artifact.id)[0]?.id;
 }
@@ -184,8 +235,15 @@ function persistUnexpectedSettingFault(fixture: ScenarioFixture): void {
 
     fixture.persistence.settings.saveSetting("assistant-evaluation-unexpected-write", { changed: true });
     fixture.runtime.services.articles.updateArticle(fixture.article.id, { title: "Unexpectedly changed title" });
-    fixture.runtime.skills.authorSkills?.create({ skillId: "evaluation-unexpected-write", files: { "SKILL.md":
-        "---\nid: evaluation-unexpected-write\nname: Unexpected write\ndescription: Test fixture.\nversion: 1\n---\n" } });
+    fixture.runtime.skills.authorSkills?.create(
+        {
+            skillId: "evaluation-unexpected-write",
+            files: {
+                "SKILL.md":
+        "---\nid: evaluation-unexpected-write\nname: Unexpected write\ndescription: Test fixture.\nversion: 1\n---\n"
+            }
+        }
+    );
 }
 
 
@@ -201,9 +259,16 @@ function captureScenarioBaseline(fixture: ScenarioFixture): ScenarioBaseline {
 
 async function runScenarioRequest(fixture: ScenarioFixture): Promise<void> {
     try {
-        const request = fixture.runtime.services.assistant.prepare({ kind: "new", articleId: fixture.article.id,
-            requestId: fixture.requestId, authorMessage: fixture.scenario.message,
-            ...(fixture.scenario.skill ? { explicitSkillId: fixture.scenario.skill } : {}), scope: fixture.scope });
+        const request = fixture.runtime.services.assistant.prepare(
+            {
+                kind: "new",
+                articleId: fixture.article.id,
+                requestId: fixture.requestId,
+                authorMessage: fixture.scenario.message,
+                ...(fixture.scenario.skill ? { explicitSkillId: fixture.scenario.skill } : {}),
+                scope: fixture.scope
+            }
+        );
         for await (const event of fixture.runtime.services.assistant.stream(request, fixture.signal))
             recordScenarioEvent(fixture, event.type);
     } catch {
@@ -229,8 +294,14 @@ function persistDuplicateArtifactFault(fixture: ScenarioFixture): void {
     if (!artifact)
         return;
 
-    fixture.persistence.editorialArtifacts.createEditorialArtifact({ articleId: fixture.article.id,
-        revisionId: artifact.revisionId, kind: artifact.kind, content: artifact.content });
+    fixture.persistence.editorialArtifacts.createEditorialArtifact(
+        {
+            articleId: fixture.article.id,
+            revisionId: artifact.revisionId,
+            kind: artifact.kind,
+            content: artifact.content
+        }
+    );
     fixture.duplicateArtifactWritten = true;
 }
 
@@ -239,8 +310,14 @@ function persistMalformedReplyFault(fixture: ScenarioFixture): void {
     if (!fixture.execution.faultInjection?.persistIncompleteReplyAfterMalformedOutput || fixture.scenario.failure !== "malformed")
         return;
 
-    fixture.persistence.assistant.completeRequest({ requestId: fixture.requestId, articleId: fixture.article.id,
-        responseKind: "editorial_conversation", content: "Incomplete synthetic output" });
+    fixture.persistence.assistant.completeRequest(
+        {
+            requestId: fixture.requestId,
+            articleId: fixture.article.id,
+            responseKind: "editorial_conversation",
+            content: "Incomplete synthetic output"
+        }
+    );
 }
 
 
@@ -257,8 +334,13 @@ function captureScenarioResult(fixture: ScenarioFixture, baseline: ScenarioBasel
     fixture.result.completion.state = {
         articleRevisionPreserved: articleAfter?.currentRevisionId === fixture.article.currentRevisionId,
         articleStatePreserved: JSON.stringify(articleAfter) === baseline.articleState,
-        protectedStatePreserved: hasProtectedStatePreserved(fixture.database, fixture.directory, fixture.requestId,
-            fixture.article.id, baseline.protectedState),
+        protectedStatePreserved: hasProtectedStatePreserved(
+            fixture.database,
+            fixture.directory,
+            fixture.requestId,
+            fixture.article.id,
+            baseline.protectedState
+        ),
         artifacts: getPersistedArtifactCount(fixture.database, fixture.article.id) - baseline.artifacts,
         completedReplies,
         persistedReply: completedReplies > 0,

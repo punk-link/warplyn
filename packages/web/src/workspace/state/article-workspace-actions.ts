@@ -123,10 +123,12 @@ export function createArticleWorkspaceActions(options: ArticleWorkspaceActionsOp
         const nextSelectedArticleId = selectedArticleId && removedIds.has(selectedArticleId)
             ? sortArticlesByActivity(articlesRef.current.filter((item) => !removedIds.has(item.id) && !item.archived))[0]?.id
             : selectedArticleId;
-        removedIds.forEach((id) => {
-            clearTimeout(timers.current.get(id));
-            delete draftLifecycle.sessionsRef.current[id];
-        });
+        removedIds.forEach(
+            (id) => {
+                clearTimeout(timers.current.get(id));
+                delete draftLifecycle.sessionsRef.current[id];
+            }
+        );
         replaceArticles((items) => items.filter((item) => !removedIds.has(item.id)));
 
         if (selectedArticleId && removedIds.has(selectedArticleId)) {
@@ -167,7 +169,13 @@ export function createArticleWorkspaceActions(options: ArticleWorkspaceActionsOp
 
 
     return {
-        resolveConflict, create, refreshArticle, remove, setArchived, setPinned, reorderPinned,
+        resolveConflict,
+        create,
+        refreshArticle,
+        remove,
+        setArchived,
+        setPinned,
+        reorderPinned,
         updateArticle: async (articleId: string, input: UpdateArticleInput) => {
             await persistArticleUpdate(articleId, input);
         },

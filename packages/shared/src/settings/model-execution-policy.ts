@@ -53,15 +53,23 @@ export function normalizeModelExecutionPolicySettings(value: unknown): ModelExec
 
     const defaults = normalizePolicy(value.defaults, defaultModelExecutionPolicy);
     const rawOverrides = isRecord(value.connectionOverrides) ? value.connectionOverrides : {};
-    const connectionOverrides = Object.fromEntries(Object.entries(rawOverrides).flatMap(([connectionId, rawPolicy]) => {
-        if (!connectionId || connectionId.length > 200 || !isRecord(rawPolicy))
-            return [];
+    const connectionOverrides = Object.fromEntries(
+        Object.entries(rawOverrides).flatMap(
+            ([connectionId, rawPolicy]) => {
+                if (!connectionId || connectionId.length > 200 || !isRecord(rawPolicy))
+                    return [];
 
-        const override = Object.fromEntries(policyFields.flatMap((field) => isPolicyFieldValue(field, rawPolicy[field])
-            ? [[field, rawPolicy[field]]]
-            : [])) as Partial<ModelExecutionPolicy>;
-        return Object.keys(override).length > 0 ? [[connectionId, override]] : [];
-    }));
+                const override = Object.fromEntries(
+                    policyFields.flatMap(
+                        (field) => isPolicyFieldValue(field, rawPolicy[field])
+                            ? [[field, rawPolicy[field]]]
+                            : []
+                    )
+                ) as Partial<ModelExecutionPolicy>;
+                return Object.keys(override).length > 0 ? [[connectionId, override]] : [];
+            }
+        )
+    );
 
     return { defaults, connectionOverrides };
 }

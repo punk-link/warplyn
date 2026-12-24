@@ -42,12 +42,18 @@ export function gradeEditorialWriting(scenario: EditorialWritingScenario, eviden
     add(checks, "runs the Editorial model directly without Assistant calls", evidence.assistantModelCalls === 0 && evidence.editorialModelCalls === 1);
     add(checks, "captured model input contains the declared source", evidence.sourceIncluded);
     add(checks, "captured model input uses the expected whole-Article or selection scope", evidence.selectedScope === scenario.selection);
-    add(checks, "captured selection includes bounded read-only context",
-        !scenario.selection || evidence.selectionPolicyIncluded && evidence.selectionContextIncluded);
+    add(
+        checks,
+        "captured selection includes bounded read-only context",
+        !scenario.selection || evidence.selectionPolicyIncluded && evidence.selectionContextIncluded
+    );
     add(checks, "captured model input contains the fixed Skill guidance and hash", hasExpectedSkillGuidance(scenario, evidence));
     add(checks, "preserves source numbers", sameValues(findNumbers(scenario.selectedSource), findNumbers(evidence.text)));
-    add(checks, "preserves each number's source meaning",
-        (scenario.numberedSourceFacts ?? []).every((fact) => includesNumberedFact(evidence.text, fact)));
+    add(
+        checks,
+        "preserves each number's source meaning",
+        (scenario.numberedSourceFacts ?? []).every((fact) => includesNumberedFact(evidence.text, fact))
+    );
     add(checks, "preserves Markdown links and URLs", sameValues(findMarkdownLinks(scenario.selectedSource), findMarkdownLinks(evidence.text)));
     add(checks, "preserves source anchors", scenario.requiredSourceAnchors.every((anchor) => evidence.text.includes(anchor)));
     add(checks, "keeps requested Markdown structure", sameMarkdownStructure(scenario.selectedSource, evidence.text));
@@ -125,10 +131,19 @@ function sameMarkdownStructure(source: string, output: string): boolean {
 
 
 function readMarkdownStructure(value: string): MarkdownStructure {
-    const state: MarkdownStructureParserState = { structure: {
-        headingLevels: [], lists: [], codeFenceLanguages: [], inlineCode: [], strongEmphasisCount: 0, emphasisCount: 0,
-        strikethroughCount: 0, tables: [], hasUnclosedCodeFence: false,
-    } };
+    const state: MarkdownStructureParserState = {
+        structure: {
+            headingLevels: [],
+            lists: [],
+            codeFenceLanguages: [],
+            inlineCode: [],
+            strongEmphasisCount: 0,
+            emphasisCount: 0,
+            strikethroughCount: 0,
+            tables: [],
+            hasUnclosedCodeFence: false,
+        }
+    };
     for (const line of value.replace(markdownLineBreakPattern, "\n").split("\n"))
         addMarkdownStructureLine(state, line);
 

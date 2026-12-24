@@ -7,7 +7,10 @@ export type SkillExecution = {
 } | { capability: "fact_check" | "style_review" | "translate" | "manage_skills" };
 
 export const defaultSkillExecution: SkillExecution = {
-    capability: "generate_proposal", operation: "flow_revision", source: "article", resultPolicy: "verified_edit",
+    capability: "generate_proposal",
+    operation: "flow_revision",
+    source: "article",
+    resultPolicy: "verified_edit",
 };
 
 

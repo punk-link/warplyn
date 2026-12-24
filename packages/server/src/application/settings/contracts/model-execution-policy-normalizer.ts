@@ -54,17 +54,27 @@ export function prepareModelExecutionPolicySettings(value: unknown): Application
         return failure(APPLICATION_ERROR.INVALID_REQUEST);
 
     const entries = Object.entries(value.connectionOverrides);
-    if (entries.length > 100 || entries.some(([connectionId, override]) =>
-        !connectionId || connectionId.length > 200 || hasInvalidPolicy(override, true)))
+    if (entries.length > 100 || entries.some(
+        ([connectionId, override]) =>
+            !connectionId || connectionId.length > 200 || hasInvalidPolicy(override, true)
+    ))
         return failure(APPLICATION_ERROR.INVALID_REQUEST);
 
-    const connectionOverrides = Object.fromEntries(entries.map(([connectionId, override]) => [
-        connectionId,
-        Object.fromEntries(policyFields.flatMap((field) => {
-            const candidate = (override as Record<string, unknown>)[field];
-            return candidate === undefined ? [] : [[field, candidate]];
-        })),
-    ])) as ModelExecutionPolicySettings["connectionOverrides"];
+    const connectionOverrides = Object.fromEntries(
+        entries.map(
+            ([connectionId, override]) => [
+                connectionId,
+                Object.fromEntries(
+                    policyFields.flatMap(
+                        (field) => {
+                            const candidate = (override as Record<string, unknown>)[field];
+                            return candidate === undefined ? [] : [[field, candidate]];
+                        }
+                    )
+                ),
+            ]
+        )
+    ) as ModelExecutionPolicySettings["connectionOverrides"];
 
     return success({ defaults: value.defaults as ModelExecutionPolicy, connectionOverrides });
 }

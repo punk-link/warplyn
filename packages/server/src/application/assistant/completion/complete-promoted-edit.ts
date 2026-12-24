@@ -4,7 +4,8 @@ import type { PreparedAssistantRequest } from "../requests/prepared-assistant-re
 
 
 export function completePromotedEdit(
-    event: AssistantEvent, request: PreparedAssistantRequest,
+    event: AssistantEvent,
+    request: PreparedAssistantRequest,
     articles: Pick<ArticleService, "getArticle" | "completeRevisionPromotion" | "describeRevision">,
 ): AssistantEvent {
     if (event.type !== ASSISTANT_EVENT.COMPLETED || !event.result?.articleChanged)

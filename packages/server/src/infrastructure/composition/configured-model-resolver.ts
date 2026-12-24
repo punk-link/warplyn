@@ -40,9 +40,11 @@ interface ResolvedConnection {
 }
 
 
-export function resolveAppModelConfiguration(appModel: AppModelPreference | undefined,
+export function resolveAppModelConfiguration(
+    appModel: AppModelPreference | undefined,
     preferences: Partial<ModelPreferences> | undefined,
-    fallback: string): { model: string; reasoningEffort?: ReasoningEffort } {
+    fallback: string
+): { model: string; reasoningEffort?: ReasoningEffort } {
     return {
         model: appModel?.model || preferences?.defaultModel || fallback,
         ...(appModel?.reasoningEffort ? { reasoningEffort: appModel.reasoningEffort } : {}),
@@ -76,18 +78,20 @@ export class ConfiguredModelResolver implements ApplicationModelResolver {
 
         const matchConfiguration = operation === EDITORIAL_OPERATION.FACT_CHECK ? this.resolveAppModelConnection() : undefined;
 
-        return createEditorialEngine({
-            ...connection,
-            telemetry: this.telemetry,
-            model,
-            storeResponses: this.config.aiSessionContinuationEnabled,
-            sourcedResearch: this.modelCapabilities.getCapabilities(connection.provider, model).sourcedResearch,
-            ...(matchConfiguration ? {
-                matchModel: createProviderModel(matchConfiguration),
-                matchExecutionPolicy: matchConfiguration.executionPolicy,
-            } : {}),
-            ...(reasoningEffort ? { reasoningEffort } : {})
-        });
+        return createEditorialEngine(
+            {
+                ...connection,
+                telemetry: this.telemetry,
+                model,
+                storeResponses: this.config.aiSessionContinuationEnabled,
+                sourcedResearch: this.modelCapabilities.getCapabilities(connection.provider, model).sourcedResearch,
+                ...(matchConfiguration ? {
+                    matchModel: createProviderModel(matchConfiguration),
+                    matchExecutionPolicy: matchConfiguration.executionPolicy,
+                } : {}),
+                ...(reasoningEffort ? { reasoningEffort } : {})
+            }
+        );
     }
 
 
@@ -96,15 +100,19 @@ export class ConfiguredModelResolver implements ApplicationModelResolver {
         if (!configuration)
             return undefined;
 
-        return new AiSdkAssistantAgent({
-            ...configuration,
-            languageModel: createProviderModel(configuration),
-            telemetry: this.telemetry,
-            storeResponses: this.config.aiSessionContinuationEnabled,
-            continuationScope: {
-                connectionId: configuration.connectionId, provider: configuration.provider, model: configuration.model,
-            },
-        });
+        return new AiSdkAssistantAgent(
+            {
+                ...configuration,
+                languageModel: createProviderModel(configuration),
+                telemetry: this.telemetry,
+                storeResponses: this.config.aiSessionContinuationEnabled,
+                continuationScope: {
+                    connectionId: configuration.connectionId,
+                    provider: configuration.provider,
+                    model: configuration.model,
+                },
+            }
+        );
     }
 
 
@@ -113,9 +121,16 @@ export class ConfiguredModelResolver implements ApplicationModelResolver {
         if (!configuration)
             return undefined;
 
-        return new AiSdkProposalSummaryGeneratorAdapter(createProviderModel(configuration),
-            getSupportingTextProviderOptions(configuration.provider,
-                configuration.reasoningEffort), undefined, undefined, configuration.executionPolicy);
+        return new AiSdkProposalSummaryGeneratorAdapter(
+            createProviderModel(configuration),
+            getSupportingTextProviderOptions(
+                configuration.provider,
+                configuration.reasoningEffort
+            ),
+            undefined,
+            undefined,
+            configuration.executionPolicy
+        );
     }
 
 
@@ -153,18 +168,29 @@ export class ConfiguredModelResolver implements ApplicationModelResolver {
         if (!configuration)
             return undefined;
 
-        return new AiSdkRevisionDescriptionGeneratorAdapter(createProviderModel(configuration),
-            getSupportingTextProviderOptions(configuration.provider,
-                configuration.reasoningEffort), undefined, undefined, configuration.executionPolicy);
+        return new AiSdkRevisionDescriptionGeneratorAdapter(
+            createProviderModel(configuration),
+            getSupportingTextProviderOptions(
+                configuration.provider,
+                configuration.reasoningEffort
+            ),
+            undefined,
+            undefined,
+            configuration.executionPolicy
+        );
     }
 
 
     resolveAssistantActionIntentVerifier() {
         const configuration = this.resolveAppModelConnection();
         return configuration
-            ? new AiSdkAssistantActionIntentVerifier(createProviderModel(configuration),
-                getSupportingTextProviderOptions(configuration.provider, configuration.reasoningEffort), this.telemetry,
-                undefined, configuration.executionPolicy)
+            ? new AiSdkAssistantActionIntentVerifier(
+                createProviderModel(configuration),
+                getSupportingTextProviderOptions(configuration.provider, configuration.reasoningEffort),
+                this.telemetry,
+                undefined,
+                configuration.executionPolicy
+            )
             : undefined;
     }
 
@@ -223,8 +249,10 @@ export class ConfiguredModelResolver implements ApplicationModelResolver {
     }
 
 
-    private resolveLegacyModel(preference: string,
-        saved: { connections?: AiConnection[]; activeConnectionId?: string } | undefined): (ResolvedConnection & { model: string }) | undefined {
+    private resolveLegacyModel(
+        preference: string,
+        saved: { connections?: AiConnection[]; activeConnectionId?: string } | undefined
+    ): (ResolvedConnection & { model: string }) | undefined {
         const connection = saved?.connections?.find((item) => item.id === saved.activeConnectionId && item.active !== false);
         const apiKey = connection ? this.connectionApiKey(connection) : this.config.aiApiKey;
         if (!apiKey)

@@ -43,12 +43,14 @@ interface ApplicationScreenUpdates {
 }
 
 
-export function ApplicationScreens({ context, navigation, bindings, updates }: {
-    context: ApplicationScreenContext;
-    navigation: ApplicationScreenNavigation;
-    bindings: ApplicationScreenBindings;
-    updates: ApplicationScreenUpdates;
-}) {
+export function ApplicationScreens(
+    { context, navigation, bindings, updates }: {
+        context: ApplicationScreenContext;
+        navigation: ApplicationScreenNavigation;
+        bindings: ApplicationScreenBindings;
+        updates: ApplicationScreenUpdates;
+    }
+) {
     const { client, screen, settingsSection } = context;
     const model = useEditorialWorkspace({ client, active: screen === "editorial-workspace", navigation, bindings });
     const skillRecovery = useSkillRecovery(client, navigation.openSkillRecovery, model.environment.loadAuthorSkills);
@@ -82,11 +84,13 @@ export function ApplicationScreens({ context, navigation, bindings, updates }: {
 }
 
 
-function WorkspaceAvailability({ state, message, openSettings }: {
-    state: "loading" | "error";
-    message: string;
-    openSettings: () => void;
-}) {
+function WorkspaceAvailability(
+    { state, message, openSettings }: {
+        state: "loading" | "error";
+        message: string;
+        openSettings: () => void;
+    }
+) {
     const intl = useIntl();
     return <main className="grid min-h-screen place-items-center">
         <div className="flex max-w-xl flex-col items-center gap-4 p-6">

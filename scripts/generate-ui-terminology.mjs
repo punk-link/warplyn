@@ -6,10 +6,12 @@ const guidePath = "docs/development/i18n/ui-terminology.md";
 const guide = (await readFile(guidePath, "utf8")).replaceAll("\r\n", "\n");
 const terminologyRowPattern = /^\| `([^`]+)` \|/gm;
 const messageIds = [...guide.matchAll(terminologyRowPattern)].map((match) => match[1]);
-const catalogs = installedLocaleCatalogs.map((catalog) => ({
-    ...catalog,
-    messages: Object.fromEntries(messageIds.map((id) => [id, catalog.messages[id]])),
-}));
+const catalogs = installedLocaleCatalogs.map(
+    (catalog) => ({
+        ...catalog,
+        messages: Object.fromEntries(messageIds.map((id) => [id, catalog.messages[id]])),
+    })
+);
 const table = formatUiTerminologyTable(catalogs);
 const start = guide.indexOf("| Message ID |");
 const end = guide.indexOf("\n## Variable labels", start);

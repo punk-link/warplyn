@@ -124,8 +124,11 @@ const BACKUP_IMPORT_RESTORE_PATH = createRoutePattern(`${backupImportsPath}/${RO
 
 
 export function createPresentationRouter(
-    editorial: EditorialService, services: ApplicationServices, diagnostics?: DiagnosticsWriter,
-    restoreBackup?: (snapshot: Uint8Array) => Promise<void>, backupTransfers?: BackupBundleTransfers,
+    editorial: EditorialService,
+    services: ApplicationServices,
+    diagnostics?: DiagnosticsWriter,
+    restoreBackup?: (snapshot: Uint8Array) => Promise<void>,
+    backupTransfers?: BackupBundleTransfers,
 ): HttpRouter {
     const { articles, assistant, factChecks, proposalSummaries, publishing, settings, skills, styleCorpus } = services;
     const router = new HttpRouter();
@@ -133,12 +136,20 @@ export function createPresentationRouter(
 
     router.register(HTTP_METHOD.GET, healthPath, (_request, response) => handleHealthRoute(response));
     router.register(HTTP_METHOD.GET, assistantSkillsPath, (_request, response) => listAssistantSkillsRoute(response, skills));
-    router.register(HTTP_METHOD.GET, assistantSkillRecoveryPath, (_request, response) => {
-        writeJson(response, HTTP_STATUS.OK, services.skillRecovery.status());
-    });
-    router.register(HTTP_METHOD.POST, assistantSkillRecoveryPath, (_request, response) => {
-        writeJson(response, HTTP_STATUS.OK, services.skillRecovery.retry());
-    });
+    router.register(
+        HTTP_METHOD.GET,
+        assistantSkillRecoveryPath,
+        (_request, response) => {
+            writeJson(response, HTTP_STATUS.OK, services.skillRecovery.status());
+        }
+    );
+    router.register(
+        HTTP_METHOD.POST,
+        assistantSkillRecoveryPath,
+        (_request, response) => {
+            writeJson(response, HTTP_STATUS.OK, services.skillRecovery.retry());
+        }
+    );
     router.register(HTTP_METHOD.GET, ASSISTANT_MESSAGES_PATH, (_request, response, parameters) => listAssistantMessagesRoute(response, parameters[0]!, assistant));
     router.register(HTTP_METHOD.GET, ASSISTANT_EDIT_MODE_PATH, (_request, response, parameters) => getAssistantEditModeRoute(response, parameters[0]!, assistant));
     router.register(HTTP_METHOD.PUT, ASSISTANT_EDIT_MODE_PATH, (request, response, parameters) => setAssistantEditModeRoute(request, response, parameters[0]!, assistant));
@@ -165,13 +176,21 @@ export function createPresentationRouter(
     router.register(HTTP_METHOD.POST, styleCorpusPath, (request, response) => createStyleCorpusItemRoute(request, response, styleCorpus));
     router.register(HTTP_METHOD.PUT, styleCorpusRulesPath, (request, response) => updateStyleCorpusRulesRoute(request, response, styleCorpus));
     router.register(HTTP_METHOD.PUT, styleCorpusTypographyPath, (request, response) => updateTypographyRulesRoute(request, response, styleCorpus));
-    router.register(HTTP_METHOD.PUT, `${styleCorpusPath}/typography-configuration`, async (request, response) => {
-        writeJson(response, HTTP_STATUS.OK, styleCorpus.setTypographyConfiguration(await readJson(request)));
-    });
+    router.register(
+        HTTP_METHOD.PUT,
+        `${styleCorpusPath}/typography-configuration`,
+        async (request, response) => {
+            writeJson(response, HTTP_STATUS.OK, styleCorpus.setTypographyConfiguration(await readJson(request)));
+        }
+    );
     const articleTypographyPath = /^\/api\/articles\/([^/]+)\/typography$/;
-    router.register(HTTP_METHOD.GET, articleTypographyPath, (_request, response, parameters) => {
-        writeJson(response, HTTP_STATUS.OK, styleCorpus.getArticleTypography(parameters[0]!) ?? null);
-    });
+    router.register(
+        HTTP_METHOD.GET,
+        articleTypographyPath,
+        (_request, response, parameters) => {
+            writeJson(response, HTTP_STATUS.OK, styleCorpus.getArticleTypography(parameters[0]!) ?? null);
+        }
+    );
     router.register(HTTP_METHOD.POST, styleCorpusRebuildPath, (_request, response) => rebuildStyleCorpusRoute(response, styleCorpus));
     router.register(HTTP_METHOD.PUT, STYLE_CORPUS_ITEM_PATH, (request, response, parameters) => updateStyleCorpusItemRoute(request, response, parameters[0]!, styleCorpus));
     router.register(HTTP_METHOD.DELETE, STYLE_CORPUS_ITEM_PATH, (_request, response, parameters) => deleteStyleCorpusItemRoute(response, parameters[0]!, styleCorpus));
@@ -212,8 +231,11 @@ export function createPresentationRouter(
     router.register(HTTP_METHOD.PUT, ARTICLE_ARCHIVE_PATH, (request, response, parameters) => setArticleArchivedRoute(request, response, parameters[0]!, articles));
     router.register(HTTP_METHOD.PUT, ARTICLE_PIN_PATH, (request, response, parameters) => setArticlePinnedRoute(request, response, parameters[0]!, articles));
     router.register(HTTP_METHOD.PATCH, ARTICLE_PATH, (request, response, parameters) => updateArticleRoute(request, response, parameters[0]!, articles));
-    router.register(HTTP_METHOD.POST, createRoutePattern(`${articlesPath}/${ROUTE_PARAMETER}/alternatives`),
-        (request, response, parameters) => articleAlternativesRoute(request, response, parameters[0]!, articles));
+    router.register(
+        HTTP_METHOD.POST,
+        createRoutePattern(`${articlesPath}/${ROUTE_PARAMETER}/alternatives`),
+        (request, response, parameters) => articleAlternativesRoute(request, response, parameters[0]!, articles)
+    );
     router.register(HTTP_METHOD.DELETE, ARTICLE_PATH, (_request, response, parameters) => deleteArticleRoute(response, parameters[0]!, articles));
     router.register(HTTP_METHOD.PUT, ARTICLE_DRAFT_PATH, (request, response, parameters) => saveDraftRoute(request, response, parameters[0]!, articles));
     router.register(HTTP_METHOD.DELETE, ARTICLE_DRAFT_PATH, (request, response, parameters) => discardDraftRoute(request, response, parameters[0]!, articles));

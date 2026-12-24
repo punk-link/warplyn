@@ -30,14 +30,19 @@ export class AiSdkRevisionDescriptionGeneratorAdapter implements RevisionDescrip
         if (!changedContext.removed && !changedContext.added)
             throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
-        const result = await this.executor.generate({
-            signal,
-            prompt: this.instructionSource.render("supporting.revision-description", {
-                interfaceLocale,
-                removed: changedContext.removed,
-                added: changedContext.added,
-            }).text,
-        });
+        const result = await this.executor.generate(
+            {
+                signal,
+                prompt: this.instructionSource.render(
+                    "supporting.revision-description",
+                    {
+                        interfaceLocale,
+                        removed: changedContext.removed,
+                        added: changedContext.added,
+                    }
+                ).text,
+            }
+        );
         const punctuationPattern = /^['"“”]+|['"“”]+$/g;
         const whitespacePattern = /\s+/g;
         const description = result.text.trim().replace(punctuationPattern, "").replace(whitespacePattern, " ").slice(0, 120);

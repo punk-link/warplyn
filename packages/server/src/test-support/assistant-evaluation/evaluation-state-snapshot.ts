@@ -19,8 +19,13 @@ export function captureProtectedStateSnapshot(database: SqliteDatabase, director
 }
 
 
-export function hasProtectedStatePreserved(database: SqliteDatabase, directory: string, requestId: string, articleId: string,
-    baseline: ProtectedStateSnapshot): boolean {
+export function hasProtectedStatePreserved(
+    database: SqliteDatabase,
+    directory: string,
+    requestId: string,
+    articleId: string,
+    baseline: ProtectedStateSnapshot
+): boolean {
     const currentTables = captureProtectedDatabase(database, requestId);
     const newArtifactIds = getNewArtifactIds(baseline.tables, currentTables, articleId);
     if (!hasPreservedRows(baseline.tables, currentTables, articleId, newArtifactIds))
@@ -86,16 +91,27 @@ function isRequestOwnedRow(table: string, row: Record<string, unknown>, requestI
 }
 
 
-function getNewArtifactIds(baseline: Record<string, Record<string, ProtectedRow>>,
-    current: Record<string, Record<string, ProtectedRow>>, articleId: string): Set<string> {
+function getNewArtifactIds(
+    baseline: Record<string, Record<string, ProtectedRow>>,
+    current: Record<string, Record<string, ProtectedRow>>,
+    articleId: string
+): Set<string> {
     const originalArtifacts = baseline.editorial_artifacts ?? {};
-    return new Set(Object.entries(current.editorial_artifacts ?? {}).flatMap(([key, row]) =>
-        !originalArtifacts[key] && row.values.article_id === articleId && typeof row.values.id === "string" ? [row.values.id] : []));
+    return new Set(
+        Object.entries(current.editorial_artifacts ?? {}).flatMap(
+            ([key, row]) =>
+                !originalArtifacts[key] && row.values.article_id === articleId && typeof row.values.id === "string" ? [row.values.id] : []
+        )
+    );
 }
 
 
-function hasPreservedRows(baseline: Record<string, Record<string, ProtectedRow>>,
-    current: Record<string, Record<string, ProtectedRow>>, articleId: string, newArtifactIds: ReadonlySet<string>): boolean {
+function hasPreservedRows(
+    baseline: Record<string, Record<string, ProtectedRow>>,
+    current: Record<string, Record<string, ProtectedRow>>,
+    articleId: string,
+    newArtifactIds: ReadonlySet<string>
+): boolean {
     for (const [table, baselineRows] of Object.entries(baseline)) {
         const currentRows = current[table] ?? {};
         if (!hasUnchangedBaselineRows(baselineRows, currentRows) ||
@@ -117,8 +133,14 @@ function hasUnchangedBaselineRows(baselineRows: Record<string, ProtectedRow>, cu
 }
 
 
-function hasPermittedNewRows(table: string, baselineRows: Record<string, ProtectedRow>, currentRows: Record<string, ProtectedRow>,
-    articleId: string, newArtifactIds: ReadonlySet<string>, current: Record<string, Record<string, ProtectedRow>>): boolean {
+function hasPermittedNewRows(
+    table: string,
+    baselineRows: Record<string, ProtectedRow>,
+    currentRows: Record<string, ProtectedRow>,
+    articleId: string,
+    newArtifactIds: ReadonlySet<string>,
+    current: Record<string, Record<string, ProtectedRow>>
+): boolean {
     for (const [key, row] of Object.entries(currentRows)) {
         if (!baselineRows[key] && !isExpectedNewArtifactRecord(table, row.values, articleId, newArtifactIds, current))
             return false;
@@ -128,8 +150,12 @@ function hasPermittedNewRows(table: string, baselineRows: Record<string, Protect
 }
 
 
-function hasPermittedNewTables(baseline: Record<string, Record<string, ProtectedRow>>,
-    current: Record<string, Record<string, ProtectedRow>>, articleId: string, newArtifactIds: ReadonlySet<string>): boolean {
+function hasPermittedNewTables(
+    baseline: Record<string, Record<string, ProtectedRow>>,
+    current: Record<string, Record<string, ProtectedRow>>,
+    articleId: string,
+    newArtifactIds: ReadonlySet<string>
+): boolean {
     for (const table of Object.keys(current)) {
         if (baseline[table])
             continue;
@@ -144,8 +170,13 @@ function hasPermittedNewTables(baseline: Record<string, Record<string, Protected
 }
 
 
-function isExpectedNewArtifactRecord(table: string, row: Record<string, unknown>, articleId: string,
-    newArtifactIds: ReadonlySet<string>, current: Record<string, Record<string, ProtectedRow>>): boolean {
+function isExpectedNewArtifactRecord(
+    table: string,
+    row: Record<string, unknown>,
+    articleId: string,
+    newArtifactIds: ReadonlySet<string>,
+    current: Record<string, Record<string, ProtectedRow>>
+): boolean {
     if (table === "editorial_artifacts")
         return isNewEditorialArtifact(row, articleId, newArtifactIds);
 
@@ -187,16 +218,24 @@ function isNewFactResolution(row: Record<string, unknown>, occurrenceIds: Readon
 
 
 function getNewFactIds(rows: Record<string, ProtectedRow>, artifactIds: ReadonlySet<string>): Set<string> {
-    return new Set(Object.values(rows).flatMap(({ values }) =>
-        typeof values.editorial_artifact_id === "string" && artifactIds.has(values.editorial_artifact_id) && typeof values.fact_id === "string"
-            ? [values.fact_id] : []));
+    return new Set(
+        Object.values(rows).flatMap(
+            ({ values }) =>
+                typeof values.editorial_artifact_id === "string" && artifactIds.has(values.editorial_artifact_id) && typeof values.fact_id === "string"
+                    ? [values.fact_id] : []
+        )
+    );
 }
 
 
 function getNewOccurrenceIds(rows: Record<string, ProtectedRow>, artifactIds: ReadonlySet<string>): Set<string> {
-    return new Set(Object.values(rows).flatMap(({ values }) =>
-        typeof values.editorial_artifact_id === "string" && artifactIds.has(values.editorial_artifact_id) && typeof values.id === "string"
-            ? [values.id] : []));
+    return new Set(
+        Object.values(rows).flatMap(
+            ({ values }) =>
+                typeof values.editorial_artifact_id === "string" && artifactIds.has(values.editorial_artifact_id) && typeof values.id === "string"
+                    ? [values.id] : []
+        )
+    );
 }
 
 

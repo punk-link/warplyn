@@ -21,7 +21,8 @@ export class EditorialArtifactsRepository {
         this.database.prepare("INSERT INTO editorial_artifacts (id, article_id, revision_id, kind, content, created_at) VALUES (?, ?, ?, ?, ?, ?)")
             .run(id, input.articleId, input.revisionId, input.kind, input.content, createdAt);
 
-        return { id,
+        return {
+            id,
             articleId: input.articleId,
             revisionId: input.revisionId,
             kind: input.kind,
@@ -47,14 +48,16 @@ export class EditorialArtifactsRepository {
 
     listEditorialArtifacts(articleId: string): EditorialArtifact[] {
         return (this.database.prepare("SELECT * FROM editorial_artifacts WHERE article_id = ? AND rejected_at IS NULL ORDER BY created_at ASC, id ASC").all(articleId) as Row[])
-            .map((row) => ({
-                id: String(row.id),
-                articleId: String(row.article_id),
-                revisionId: String(row.revision_id),
-                kind: String(row.kind),
-                content: String(row.content),
-                createdAt: String(row.created_at)
-            }));
+            .map(
+                (row) => ({
+                    id: String(row.id),
+                    articleId: String(row.article_id),
+                    revisionId: String(row.revision_id),
+                    kind: String(row.kind),
+                    content: String(row.content),
+                    createdAt: String(row.created_at)
+                })
+            );
     }
 
 
@@ -64,12 +67,14 @@ export class EditorialArtifactsRepository {
 
 
     getLatestTypographyArtifact(articleId: string): EditorialArtifact | undefined {
-        const row = this.database.prepare(`SELECT *
+        const row = this.database.prepare(
+            `SELECT *
             FROM editorial_artifacts
             WHERE article_id = ? AND rejected_at IS NULL AND CASE WHEN json_valid(content) THEN json_extract(content,
                 '$.styleReview.typography') END IS NOT NULL
             ORDER BY created_at DESC, rowid DESC
-            LIMIT 1`).get(articleId) as Row | undefined;
+            LIMIT 1`
+        ).get(articleId) as Row | undefined;
         if (!row)
             return undefined;
 
@@ -112,26 +117,30 @@ export class EditorialArtifactsRepository {
 
 
     createEditorialArtifactWithCitations(input: CreateEditorialArtifactInput, citations: Omit<CreateSourceCitationInput, "editorialArtifactId">[]): EditorialArtifact {
-        return this.runWithinTransaction(() => {
-            const artifact = this.createEditorialArtifact(input);
-            for (const citation of citations)
-                this.createSourceCitation({ ...citation, editorialArtifactId: artifact.id });
+        return this.runWithinTransaction(
+            () => {
+                const artifact = this.createEditorialArtifact(input);
+                for (const citation of citations)
+                    this.createSourceCitation({ ...citation, editorialArtifactId: artifact.id });
 
-            return artifact;
-        });
+                return artifact;
+            }
+        );
     }
 
 
     listSourceCitations(editorialArtifactId: string): SourceCitation[] {
         return (this.database.prepare("SELECT * FROM source_citations WHERE editorial_artifact_id = ? ORDER BY created_at ASC, id ASC").all(editorialArtifactId) as Row[])
-            .map((row) => ({
-                id: String(row.id),
-                editorialArtifactId: String(row.editorial_artifact_id),
-                url: String(row.url),
-                ...(row.title ? { title: String(row.title) } : {}),
-                ...(row.excerpt ? { excerpt: String(row.excerpt) } : {}),
-                ...(row.uncertainty ? { uncertainty: String(row.uncertainty) } : {}),
-                createdAt: String(row.created_at)
-            }));
+            .map(
+                (row) => ({
+                    id: String(row.id),
+                    editorialArtifactId: String(row.editorial_artifact_id),
+                    url: String(row.url),
+                    ...(row.title ? { title: String(row.title) } : {}),
+                    ...(row.excerpt ? { excerpt: String(row.excerpt) } : {}),
+                    ...(row.uncertainty ? { uncertainty: String(row.uncertainty) } : {}),
+                    createdAt: String(row.created_at)
+                })
+            );
     }
 }

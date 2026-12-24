@@ -166,11 +166,18 @@ export async function saveDraftRoute(request: IncomingMessage, response: ServerR
 
     const body = parseObject(await readJson(request));
     const expectedDraftVersion = body.expectedDraftVersion;
-    writeJson(response, HTTP_STATUS.OK, articles.saveDraft(articleId, {
-        content: parseString(body.content, "content"),
-        baseRevisionId: parseString(body.baseRevisionId, "baseRevisionId"),
-        ...(expectedDraftVersion === undefined ? {} : { expectedDraftVersion: getDraftVersion(expectedDraftVersion) }),
-    }));
+    writeJson(
+        response,
+        HTTP_STATUS.OK,
+        articles.saveDraft(
+            articleId,
+            {
+                content: parseString(body.content, "content"),
+                baseRevisionId: parseString(body.baseRevisionId, "baseRevisionId"),
+                ...(expectedDraftVersion === undefined ? {} : { expectedDraftVersion: getDraftVersion(expectedDraftVersion) }),
+            }
+        )
+    );
 }
 
 
@@ -221,9 +228,11 @@ export async function acceptProposalRoute(request: IncomingMessage, response: Se
         content: parseString(body.content, "content"),
         ...(body.interfaceLocale === undefined ? {} : { interfaceLocale: parseString(body.interfaceLocale, "interfaceLocale") }),
         provenance: provenance as Record<string, unknown>,
-        ...(body.translationRefresh === undefined ? {} : { translationRefresh: {
-            editorialArtifactId: parseString(parseObject(body.translationRefresh).editorialArtifactId, "editorialArtifactId"),
-        } }),
+        ...(body.translationRefresh === undefined ? {} : {
+            translationRefresh: {
+                editorialArtifactId: parseString(parseObject(body.translationRefresh).editorialArtifactId, "editorialArtifactId"),
+            }
+        }),
     };
 
     writeJson(response, HTTP_STATUS.CREATED, await articles.acceptProposalWithDescription(articleId, input, new AbortController().signal));

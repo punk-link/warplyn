@@ -113,8 +113,13 @@ function rejectMissingTargetLanguage(response: ServerResponse, request: Editoria
 }
 
 
-async function streamEditorialEvents(response: ServerResponse, editorial: EditorialService, request: EditorialServiceRequest,
-    controller: AbortController, timeoutMs: number | undefined): Promise<void> {
+async function streamEditorialEvents(
+    response: ServerResponse,
+    editorial: EditorialService,
+    request: EditorialServiceRequest,
+    controller: AbortController,
+    timeoutMs: number | undefined
+): Promise<void> {
     try {
         const editorialStream = streamWithRequestDeadline((signal) => editorial.stream(request, signal), controller.signal, timeoutMs);
         const completed = await writeEditorialStream(response, editorialStream, request);
@@ -132,9 +137,11 @@ async function streamEditorialEvents(response: ServerResponse, editorial: Editor
 }
 
 
-async function writeEditorialStream(response: ServerResponse,
+async function writeEditorialStream(
+    response: ServerResponse,
     stream: AsyncIterable<Exclude<EditorialEngineEvent, { type: typeof EDITORIAL_ENGINE_EVENT.FACT_CHECK_PROGRESS }>>,
-    request: EditorialServiceRequest): Promise<boolean> {
+    request: EditorialServiceRequest
+): Promise<boolean> {
     let completed = false;
     for await (const event of stream) {
         if (event.type === EDITORIAL_ENGINE_EVENT.COMPLETED)
@@ -149,8 +156,13 @@ async function writeEditorialStream(response: ServerResponse,
 }
 
 
-export async function handleEditorialRoute(request: IncomingMessage, response: ServerResponse, articleId: string, editorial: EditorialService,
-    settings: ApplicationSettingsService): Promise<void> {
+export async function handleEditorialRoute(
+    request: IncomingMessage,
+    response: ServerResponse,
+    articleId: string,
+    editorial: EditorialService,
+    settings: ApplicationSettingsService
+): Promise<void> {
     const editorialRequest = await readEditorialRequest(request, articleId);
     const timeoutMs = getRequestTimeoutMs((await settings.getSnapshot()).general.assistantRequestTimeoutMinutes);
 

@@ -7,19 +7,21 @@ import { getRevisionCharacterCount, type RevisionHistoryEntry, getProvenanceMess
 import type { ArticleFilesState } from "../state/article-files-state.js";
 
 
-export function RevisionHistoryDetails({ revisions, bypassedRevisionIds, selected, preview, failed, retry, currentRevisionId, select, onSelect, generalSettings, files }: {
-    revisions: RevisionHistoryEntry[];
-    bypassedRevisionIds: ReadonlySet<string>;
-    selected: RevisionHistoryEntry;
-    preview?: ArticleRevision;
-    failed: boolean;
-    retry: () => void;
-    currentRevisionId: string;
-    select: (revision: RevisionHistoryEntry) => void;
-    onSelect: (revisionId: string) => void;
-    generalSettings: GeneralSettings;
-    files?: Pick<ArticleFilesState, "pending" | "saveRevision">;
-}) {
+export function RevisionHistoryDetails(
+    { revisions, bypassedRevisionIds, selected, preview, failed, retry, currentRevisionId, select, onSelect, generalSettings, files }: {
+        revisions: RevisionHistoryEntry[];
+        bypassedRevisionIds: ReadonlySet<string>;
+        selected: RevisionHistoryEntry;
+        preview?: ArticleRevision;
+        failed: boolean;
+        retry: () => void;
+        currentRevisionId: string;
+        select: (revision: RevisionHistoryEntry) => void;
+        onSelect: (revisionId: string) => void;
+        generalSettings: GeneralSettings;
+        files?: Pick<ArticleFilesState, "pending" | "saveRevision">;
+    }
+) {
     const intl = useIntl();
     const newestFirst = [...revisions].reverse();
     const selectedIsCurrent = selected.id === currentRevisionId;
@@ -33,11 +35,13 @@ export function RevisionHistoryDetails({ revisions, bypassedRevisionIds, selecte
             <label className="block md:hidden">
                 <span className="text-xs font-semibold text-ink">{intl.formatMessage({ id: "revisions.select" })}</span>
                 <Select className="mt-1" value={selected.id} onChange={(event) => onSelect(event.target.value)}>
-                    {newestFirst.map((revision) => {
-                        const target = getRestoredRevisionTarget(revisions, revision);
-                        const title = target ? intl.formatMessage({ id: target.description ? "revisions.restoredTargetDescribed" : "revisions.restoredTarget" }, target) : getRevisionTitle(revision, intl.formatMessage({ id: getProvenanceMessageId(revision, revisions) }));
-                        return <option key={revision.id} value={revision.id}>{title} — {formatRevisionDate(revision.createdAt)}{bypassedRevisionIds.has(revision.id) && ` · ${intl.formatMessage({ id: "revisions.inactive" })}`}</option>;
-                    })}
+                    {newestFirst.map(
+                        (revision) => {
+                            const target = getRestoredRevisionTarget(revisions, revision);
+                            const title = target ? intl.formatMessage({ id: target.description ? "revisions.restoredTargetDescribed" : "revisions.restoredTarget" }, target) : getRevisionTitle(revision, intl.formatMessage({ id: getProvenanceMessageId(revision, revisions) }));
+                            return <option key={revision.id} value={revision.id}>{title} — {formatRevisionDate(revision.createdAt)}{bypassedRevisionIds.has(revision.id) && ` · ${intl.formatMessage({ id: "revisions.inactive" })}`}</option>;
+                        }
+                    )}
                 </Select>
             </label>
             <div className="mt-3 flex flex-wrap items-start gap-3 md:mt-0">

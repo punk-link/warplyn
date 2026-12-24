@@ -30,9 +30,11 @@ export function visitLandingCopy(node, transform) {
             attribute.value = transform(attribute.value);
 
         if (node.tagName === "meta" && attribute.name === "content" &&
-            node.attrs.some((entry) => [
-                "description", "og:title", "og:description", "og:image:alt", "twitter:title", "twitter:description",
-            ].includes(entry.value)))
+            node.attrs.some(
+                (entry) => [
+                    "description", "og:title", "og:description", "og:image:alt", "twitter:title", "twitter:description",
+                ].includes(entry.value)
+            ))
             attribute.value = transform(attribute.value);
     }
 
@@ -43,12 +45,15 @@ export function visitLandingCopy(node, transform) {
 
 export function localizeLanding(html, locale, catalog) {
     const tree = parse(html);
-    visitLandingCopy(tree, (source) => {
-        if (!Object.hasOwn(catalog, source))
-            throw new Error(`Missing ${locale} landing translation: ${source}`);
+    visitLandingCopy(
+        tree,
+        (source) => {
+            if (!Object.hasOwn(catalog, source))
+                throw new Error(`Missing ${locale} landing translation: ${source}`);
 
-        return catalog[source];
-    });
+            return catalog[source];
+        }
+    );
     return serialize(tree).replace('<html lang="en"', `<html lang="${locale}"`)
         .replaceAll('href="/"', `href="/${locale}/"`)
         .replaceAll('https://warplyn.com/"', `https://warplyn.com/${locale}/"`)
@@ -58,18 +63,22 @@ export function localizeLanding(html, locale, catalog) {
 
 export function languageNavigation(locale) {
     const locales = ["en", ...landingLocales];
-    const links = locales.map((code, index) => {
-        const href = code === "en" ? "/" : `/${code}/`;
-        const current = code === locale ? ' aria-current="page"' : "";
-        return `<a href="${href}" lang="${code}" hreflang="${code}"${current}>${languageNames[index]}</a>`;
-    });
+    const links = locales.map(
+        (code, index) => {
+            const href = code === "en" ? "/" : `/${code}/`;
+            const current = code === locale ? ' aria-current="page"' : "";
+            return `<a href="${href}" lang="${code}" hreflang="${code}"${current}>${languageNames[index]}</a>`;
+        }
+    );
     return `<nav class="language-navigation" aria-label="${languageLabels[locales.indexOf(locale)]}">${links.join(" · ")}</nav>`;
 }
 
 
 export function alternateLanguageLinks() {
-    return ["en", ...landingLocales].map((locale) => {
-        const path = locale === "en" ? "" : `${locale}/`;
-        return `<link rel="alternate" hreflang="${locale}" href="https://warplyn.com/${path}">`;
-    }).join("");
+    return ["en", ...landingLocales].map(
+        (locale) => {
+            const path = locale === "en" ? "" : `${locale}/`;
+            return `<link rel="alternate" hreflang="${locale}" href="https://warplyn.com/${path}">`;
+        }
+    ).join("");
 }

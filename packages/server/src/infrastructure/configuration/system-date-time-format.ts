@@ -26,11 +26,13 @@ export async function readSystemDateTimeFormat(): Promise<SystemDateTimeFormat> 
         return { locale: Intl.DateTimeFormat().resolvedOptions().locale };
 
     try {
-        const [locale, datePattern, timePattern] = await Promise.all([
-            getWindowsInternationalValue("LocaleName"),
-            getWindowsInternationalValue("sShortDate"),
-            getWindowsInternationalValue("sTimeFormat"),
-        ]);
+        const [locale, datePattern, timePattern] = await Promise.all(
+            [
+                getWindowsInternationalValue("LocaleName"),
+                getWindowsInternationalValue("sShortDate"),
+                getWindowsInternationalValue("sTimeFormat"),
+            ]
+        );
 
         return {
             locale,

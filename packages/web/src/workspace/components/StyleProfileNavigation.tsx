@@ -5,19 +5,24 @@ import { Button, Select } from "../../ui/primitives.js";
 import { styleProfileSections, type StyleProfileSection } from "../style-profile-sections.js";
 
 
-export function StyleProfileNavigation({ section, setSection, back }: {
-    section: StyleProfileSection;
-    setSection: (section: StyleProfileSection) => void;
-    back: () => void;
-}) {
+export function StyleProfileNavigation(
+    { section, setSection, back }: {
+        section: StyleProfileSection;
+        setSection: (section: StyleProfileSection) => void;
+        back: () => void;
+    }
+) {
     const intl = useIntl();
     const desktopBack = useRef<HTMLButtonElement>(null);
     const mobileBack = useRef<HTMLButtonElement>(null);
-    useEffect(() => {
-        const sidebar = desktopBack.current?.closest("aside");
-        const target = sidebar && getComputedStyle(sidebar).display !== "none" ? desktopBack.current : mobileBack.current;
-        target?.focus();
-    }, []);
+    useEffect(
+        () => {
+            const sidebar = desktopBack.current?.closest("aside");
+            const target = sidebar && getComputedStyle(sidebar).display !== "none" ? desktopBack.current : mobileBack.current;
+            target?.focus();
+        },
+        []
+    );
 
 
     function handleNavigationKeyDown(event: KeyboardEvent<HTMLElement>) {
@@ -32,7 +37,8 @@ export function StyleProfileNavigation({ section, setSection, back }: {
         const positions: Record<string, number> = {
             ArrowUp: (index + controls.length - 1) % controls.length,
             ArrowDown: (index + 1) % controls.length,
-            Home: 0, End: controls.length - 1,
+            Home: 0,
+            End: controls.length - 1,
         };
         event.preventDefault();
         controls[positions[event.key]!]?.focus();
@@ -74,15 +80,17 @@ export function StyleProfileNavigation({ section, setSection, back }: {
                 </Button>
             </header>
             <nav className="p-2">
-                {styleProfileSections.map((item) => (
-                    <button
-                        key={item.id}
-                        aria-current={section === item.id ? "page" : undefined}
-                        className={"min-h-10 w-full rounded-control px-3 py-2 text-left text-sm " +
+                {styleProfileSections.map(
+                    (item) => (
+                        <button
+                            key={item.id}
+                            aria-current={section === item.id ? "page" : undefined}
+                            className={"min-h-10 w-full rounded-control px-3 py-2 text-left text-sm " +
                         (section === item.id ? "bg-brand-soft font-semibold text-brand" : "text-muted hover:bg-surface")}
-                        onClick={() => setSection(item.id)}>{intl.formatMessage({ id: item.label })}
-                    </button>
-                ))}
+                            onClick={() => setSection(item.id)}>{intl.formatMessage({ id: item.label })}
+                        </button>
+                    )
+                )}
             </nav>
         </aside>
     </>;

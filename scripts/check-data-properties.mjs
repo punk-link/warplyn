@@ -106,25 +106,29 @@ function declarationWasChanged(changed, message) {
 
 
 async function findChangedViolations() {
-    const paths = allMode ? [sourcePattern] : [...changedLines.keys()].filter((path) =>
-        sourcePathPattern.test(path.replaceAll(sep, "/")) && existsSync(resolve(root, path)));
+    const paths = allMode ? [sourcePattern] : [...changedLines.keys()].filter(
+        (path) =>
+            sourcePathPattern.test(path.replaceAll(sep, "/")) && existsSync(resolve(root, path))
+    );
     if (paths.length === 0)
         return [];
 
-    const eslint = new ESLint({
-        overrideConfig: [{
-            files: [sourcePattern],
-            languageOptions: {
-                parser: tseslint.parser,
-                parserOptions: {
-                    projectService: true,
-                    tsconfigRootDir: root,
+    const eslint = new ESLint(
+        {
+            overrideConfig: [{
+                files: [sourcePattern],
+                languageOptions: {
+                    parser: tseslint.parser,
+                    parserOptions: {
+                        projectService: true,
+                        tsconfigRootDir: root,
+                    },
                 },
-            },
-            plugins: { "project-style": projectStyle },
-            rules: { "project-style/max-data-properties": "error" },
-        }],
-    });
+                plugins: { "project-style": projectStyle },
+                rules: { "project-style/max-data-properties": "error" },
+            }],
+        }
+    );
     const results = await eslint.lintFiles(paths);
     const violations = [];
 

@@ -36,71 +36,97 @@ export function useEditorialProposal(client: EditorialWorkspaceClient, workspace
     const activeArticle = useRef(workspace.selectedArticle);
     activeArticle.current = workspace.selectedArticle;
 
-    useEffect(() => {
-        let active = true;
-        if (!articleId || !client.getTypographyReview)
-            return;
-
-        setRecoveringTypography(true);
-
-        void client.getTypographyReview(articleId).then((result) => {
-            if (!active || !result)
+    useEffect(
+        () => {
+            let active = true;
+            if (!articleId || !client.getTypographyReview)
                 return;
 
-            const current = activeBase.current;
-            if (current?.editorialArtifactId === result.editorialArtifactId) {
-                setBase({ ...current, typography: result.styleReview.typography });
-                setStyleReview(articleId, result.baseRevisionId, result.styleReview);
-                return;
-            }
+            setRecoveringTypography(true);
 
-            if (!canRecoverProposal(articleId, result.createdAt, current, recovery))
-                return;
+            void client.getTypographyReview(articleId).then(
+                (result) => {
+                    if (!active || !result)
+                        return;
 
-            restoredArticleIds.current.add(articleId);
-            recoveredDates.current.set(articleId, result.createdAt);
+                    const current = activeBase.current;
+                    if (current?.editorialArtifactId === result.editorialArtifactId) {
+                        setBase({ ...current, typography: result.styleReview.typography });
+                        setStyleReview(articleId, result.baseRevisionId, result.styleReview);
+                        return;
+                    }
 
-            const article = activeArticle.current;
-            const acceptance = article && restoredRevisionAcceptance(article, result, createTextProposal(result.baseContent, result.proposal));
-            setBase({
-                articleId,
-                content: result.baseContent,
-                revisionId: result.baseRevisionId,
-                editorialArtifactId: result.editorialArtifactId,
-                typography: result.styleReview.typography,
-                recoveredAt: result.createdAt,
-                ...(acceptance ? {
-                    accepted: true,
-                    acceptedReplacements: parseProposalReplacements(article.currentRevision.provenance.proposalReplacements)
-                } : {}),
-            });
+                    if (!canRecoverProposal(articleId, result.createdAt, current, recovery))
+                        return;
 
-            setDecisions(acceptance ?? loadProposalDecisions({ articleId, content: result.baseContent,
-                revisionId: result.baseRevisionId, editorialArtifactId: result.editorialArtifactId, recoveredAt: result.createdAt }));
-            setProposal(result.proposal);
-            setStyleReview(articleId, result.baseRevisionId, result.styleReview);
-        }).catch(() => {
-            if (active)
-                setMessage(intl.formatMessage({ id: "typography.checkFailed" }));
-        }).finally(() => {
-            if (active)
-                setRecoveringTypography(false);
-        });
+                    restoredArticleIds.current.add(articleId);
+                    recoveredDates.current.set(articleId, result.createdAt);
 
-        return () => {
-            active = false;
-        };
-    }, [articleId, client, setStyleReview, intl, recovery]);
+                    const article = activeArticle.current;
+                    const acceptance = article && restoredRevisionAcceptance(article, result, createTextProposal(result.baseContent, result.proposal));
+                    setBase(
+                        {
+                            articleId,
+                            content: result.baseContent,
+                            revisionId: result.baseRevisionId,
+                            editorialArtifactId: result.editorialArtifactId,
+                            typography: result.styleReview.typography,
+                            recoveredAt: result.createdAt,
+                            ...(acceptance ? {
+                                accepted: true,
+                                acceptedReplacements: parseProposalReplacements(article.currentRevision.provenance.proposalReplacements)
+                            } : {}),
+                        }
+                    );
+
+                    setDecisions(
+                        acceptance ?? loadProposalDecisions(
+                            {
+                                articleId,
+                                content: result.baseContent,
+                                revisionId: result.baseRevisionId,
+                                editorialArtifactId: result.editorialArtifactId,
+                                recoveredAt: result.createdAt
+                            }
+                        )
+                    );
+                    setProposal(result.proposal);
+                    setStyleReview(articleId, result.baseRevisionId, result.styleReview);
+                }
+            ).catch(
+                () => {
+                    if (active)
+                        setMessage(intl.formatMessage({ id: "typography.checkFailed" }));
+                }
+            ).finally(
+                () => {
+                    if (active)
+                        setRecoveringTypography(false);
+                }
+            );
+
+            return () => {
+                active = false;
+            };
+        },
+        [articleId, client, setStyleReview, intl, recovery]
+    );
 
     const proposalArticleId = base?.articleId;
     const baseContent = base?.content;
-    const review = useMemo(() => baseContent !== undefined && proposalArticleId === articleId ? createTextProposal(baseContent, proposal) : undefined,
-        [proposalArticleId, baseContent, proposal, articleId]);
+    const review = useMemo(
+        () => baseContent !== undefined && proposalArticleId === articleId ? createTextProposal(baseContent, proposal) : undefined,
+        [proposalArticleId, baseContent, proposal, articleId]
+    );
     const accepted = base?.accepted === true;
     const stale = Boolean(workspace.selectedArticle && base?.articleId === workspace.selectedArticle.id && base.revisionId !== workspace.selectedArticle.currentRevisionId && !accepted);
     const recoveredReplacements = useMemo(() => base?.acceptedReplacements ?? (base ? loadProposalReplacements(base) : {}), [base]);
-    const edits = useProposalEdits(review, accepted || stale || state === "streaming", recoveredReplacements,
-        base?.editorialArtifactId ?? base?.recoveredAt, (replacements) => {
+    const edits = useProposalEdits(
+        review,
+        accepted || stale || state === "streaming",
+        recoveredReplacements,
+        base?.editorialArtifactId ?? base?.recoveredAt,
+        (replacements) => {
             try {
                 if (base)
                     saveProposalReplacements(base, replacements);
@@ -110,29 +136,37 @@ export function useEditorialProposal(client: EditorialWorkspaceClient, workspace
                 notifyError(error, { fallbackMessage: intl.formatMessage({ id: "workspace.saveProposalReviewFailed" }) });
                 return false;
             }
-        });
+        }
+    );
 
-    const summaries = useProposalSummaries(client, intl, {
-        state,
-        stale,
-        review,
-        selectedArticleId: workspace.selectedArticle?.id,
-        editorialArtifactId: base?.editorialArtifactId,
-        skipModelSummaries: recoveringTypography || base?.typography?.local,
-    });
-
-    const actions = useProposalActions({
+    const summaries = useProposalSummaries(
         client,
-        workspace,
-        openWrite,
         intl,
-        proposal: { base, review, accepted, stale, decisions },
-        summaries: { setProposalSummaries: summaries.setProposalSummaries, setProposalSummaryLocale: summaries.setProposalSummaryLocale },
-        results,
-        recovery,
-        controller,
-        edits,
-    }, { setProposal, setBase, setDecisions, setState, setMessage });
+        {
+            state,
+            stale,
+            review,
+            selectedArticleId: workspace.selectedArticle?.id,
+            editorialArtifactId: base?.editorialArtifactId,
+            skipModelSummaries: recoveringTypography || base?.typography?.local,
+        }
+    );
+
+    const actions = useProposalActions(
+        {
+            client,
+            workspace,
+            openWrite,
+            intl,
+            proposal: { base, review, accepted, stale, decisions },
+            summaries: { setProposalSummaries: summaries.setProposalSummaries, setProposalSummaryLocale: summaries.setProposalSummaryLocale },
+            results,
+            recovery,
+            controller,
+            edits,
+        },
+        { setProposal, setBase, setDecisions, setState, setMessage }
+    );
 
     return {
         proposal,

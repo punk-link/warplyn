@@ -11,37 +11,50 @@ import { TypographyPresetPicker } from "./TypographyPresetPicker.js";
 const emptyPreferences: TypographyPreferences = { rules: [], disabled: [] };
 
 
-export function TypographyScopeEditor({ data, actions }: {
-    data: {
-        language: string; articleId?: string; articleLanguage?: string; configuration?: TypographyConfiguration;
-        article?: ArticleTypography; legacy?: TypographyRule[]; busy?: boolean; checkAvailable?: boolean;
-    };
-    actions: { save: (input: TypographyConfigurationUpdate) => Promise<void>; check: () => Promise<void> };
-}) {
+export function TypographyScopeEditor(
+    { data, actions }: {
+        data: {
+            language: string; articleId?: string; articleLanguage?: string; configuration?: TypographyConfiguration;
+            article?: ArticleTypography; legacy?: TypographyRule[]; busy?: boolean; checkAvailable?: boolean;
+        };
+        actions: { save: (input: TypographyConfigurationUpdate) => Promise<void>; check: () => Promise<void> };
+    }
+) {
     const intl = useIntl();
     const [resetVersion, setResetVersion] = useState(0);
     let preferences = data.configuration?.languages[data.language] ?? emptyPreferences;
     if (data.articleId)
         preferences = data.article?.language === data.language ? data.article.preferences : emptyPreferences;
 
-    const capture = useMemo(() => resolveTypography(data.language, data.configuration, data.articleId ? data.article : undefined),
-        [data.language, data.configuration, data.articleId, data.article]);
+    const capture = useMemo(
+        () => resolveTypography(data.language, data.configuration, data.articleId ? data.article : undefined),
+        [data.language, data.configuration, data.articleId, data.article]
+    );
     const save = async (rules: TypographyRule[]) => {
         let base: TypographyRule[] = [];
         if (data.articleId)
-            base = resolveTypography(data.language, data.configuration, {
-                language: data.language, preferences: { ...preferences, rules: [], disabled: [] },
-            }).rules;
+            base = resolveTypography(
+                data.language,
+                data.configuration,
+                {
+                    language: data.language,
+                    preferences: { ...preferences, rules: [], disabled: [] },
+                }
+            ).rules;
         else if (preferences.preset)
             base = findTypographyPreset(preferences.preset)?.rules ?? [];
 
-        await actions.save({
-            language: data.language, articleId: data.articleId, preferences: {
-                ...preferences,
-                rules: rules.filter((rule) => JSON.stringify(rule) !== JSON.stringify(base.find((item) => item.id === rule.id))),
-                disabled: base.filter((rule) => !rules.some((item) => item.id === rule.id)).map((rule) => rule.id),
+        await actions.save(
+            {
+                language: data.language,
+                articleId: data.articleId,
+                preferences: {
+                    ...preferences,
+                    rules: rules.filter((rule) => JSON.stringify(rule) !== JSON.stringify(base.find((item) => item.id === rule.id))),
+                    disabled: base.filter((rule) => !rules.some((item) => item.id === rule.id)).map((rule) => rule.id),
+                }
             }
-        });
+        );
     };
 
     const [error, setError] = useState(false);
@@ -60,9 +73,15 @@ export function TypographyScopeEditor({ data, actions }: {
             language={data.language}
             saved={preferences.preset}
             disabled={data.busy}
-            apply={(preset) => perform(() => actions.save({
-                language: data.language, articleId: data.articleId, preferences: { preset, rules: [], disabled: [] },
-            }))} />
+            apply={(preset) => perform(
+                () => actions.save(
+                    {
+                        language: data.language,
+                        articleId: data.articleId,
+                        preferences: { preset, rules: [], disabled: [] },
+                    }
+                )
+            )} />
         <p className="my-2 text-xs text-muted">{intl.formatMessage({ id: "typography.inheritanceHint" })}</p>
         <div className="my-3">
             {Boolean(data.legacy?.length) && (
@@ -74,10 +93,15 @@ export function TypographyScopeEditor({ data, actions }: {
                         {intl.formatMessage({ id: "typography.copyLegacy" })}
                     </Button>
                 )}
-                <Button variant="quiet" disabled={data.busy} onClick={() => void perform(() => actions.save({
-                    language: data.language, articleId: data.articleId,
-                    preferences: { ...(!data.articleId && preferences.preset ? { preset: preferences.preset } : {}), rules: [], disabled: [] },
-                }))}>{intl.formatMessage({ id: "typography.resetInheritance" })}
+                <Button variant="quiet" disabled={data.busy} onClick={() => void perform(
+                    () => actions.save(
+                        {
+                            language: data.language,
+                            articleId: data.articleId,
+                            preferences: { ...(!data.articleId && preferences.preset ? { preset: preferences.preset } : {}), rules: [], disabled: [] },
+                        }
+                    )
+                )}>{intl.formatMessage({ id: "typography.resetInheritance" })}
                 </Button>
             </div>
         </div>

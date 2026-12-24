@@ -10,10 +10,13 @@ export function getReusableFactFindings(factChecks: FactCheckHistory, articleId:
             if (!finding.factId || latest.has(finding.factId))
                 continue;
 
-            latest.set(finding.factId, {
-                ...finding,
-                reusedFromRevisionId: finding.reusedFromRevisionId ?? check.reviewedRevisionId,
-            });
+            latest.set(
+                finding.factId,
+                {
+                    ...finding,
+                    reusedFromRevisionId: finding.reusedFromRevisionId ?? check.reviewedRevisionId,
+                }
+            );
         }
     }
 

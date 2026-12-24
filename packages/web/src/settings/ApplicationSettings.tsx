@@ -36,17 +36,19 @@ import { useAiSettingsController } from "./use-ai-settings-controller.js";
 import { settingsFocusAreas, useFocusAreaNavigation } from "../ui/focus-area-navigation.js";
 
 
-export function ApplicationSettings(props: {
-    client: EditorialWorkspaceClient;
-    back: () => void;
-    initialSection?: SettingsSection;
-    onKeyBindingsUpdated?: (overrides: KeyBindingOverrides) => void;
-    onThemeApplied?: (theme: GeneralSettings["theme"]) => void;
-    focusUpdates?: boolean;
-    onUpdatesFocused?: () => void;
-    openQuickStart?: () => void;
-    skillRecovery?: ReturnType<typeof useSkillRecovery>;
-}) {
+export function ApplicationSettings(
+    props: {
+        client: EditorialWorkspaceClient;
+        back: () => void;
+        initialSection?: SettingsSection;
+        onKeyBindingsUpdated?: (overrides: KeyBindingOverrides) => void;
+        onThemeApplied?: (theme: GeneralSettings["theme"]) => void;
+        focusUpdates?: boolean;
+        onUpdatesFocused?: () => void;
+        openQuickStart?: () => void;
+        skillRecovery?: ReturnType<typeof useSkillRecovery>;
+    }
+) {
     const setInterfaceLocale = useContext(InterfaceLocaleContext);
     const { client, back, initialSection = "general", onKeyBindingsUpdated, onThemeApplied, focusUpdates = false, onUpdatesFocused, openQuickStart } = props;
     const intl = useIntl();
@@ -67,39 +69,54 @@ export function ApplicationSettings(props: {
 
     useEffect(() => setSection(initialSection), [initialSection]);
 
-    useEffect(() => {
-        void client.getApplicationSettings().then((loaded) => {
-            setSettings(loaded);
-            setGeneral(loaded.general);
-            document.documentElement.dataset.animations = loaded.general.animationsEnabled === false ? "off" : "on";
-            setPreferences(loaded.modelPreferences);
-            setAppModel(loaded.appModel);
-            setBackupPolicy(loaded.backupPolicy);
-            setKeyBindingOverrides(loaded.keyBindingOverrides);
-            setStatus(intl.formatMessage({ id: "settings.saved" }));
-        }).catch((error) => {
-            setStatus(intl.formatMessage({ id: "settings.loadingFailed" }));
-            notifyError(error, { fallbackMessage: intl.formatMessage({ id: "settings.loadingFailed" }) });
-        });
-        void client.getPublishingSettings().then(setPublishingSettings).catch((error) => notifyError(error, { fallbackMessage: intl.formatMessage({ id: "settings.loadingFailed" }) }));
-    }, [client, intl, notifyError]);
+    useEffect(
+        () => {
+            void client.getApplicationSettings().then(
+                (loaded) => {
+                    setSettings(loaded);
+                    setGeneral(loaded.general);
+                    document.documentElement.dataset.animations = loaded.general.animationsEnabled === false ? "off" : "on";
+                    setPreferences(loaded.modelPreferences);
+                    setAppModel(loaded.appModel);
+                    setBackupPolicy(loaded.backupPolicy);
+                    setKeyBindingOverrides(loaded.keyBindingOverrides);
+                    setStatus(intl.formatMessage({ id: "settings.saved" }));
+                }
+            ).catch(
+                (error) => {
+                    setStatus(intl.formatMessage({ id: "settings.loadingFailed" }));
+                    notifyError(error, { fallbackMessage: intl.formatMessage({ id: "settings.loadingFailed" }) });
+                }
+            );
+            void client.getPublishingSettings().then(setPublishingSettings).catch((error) => notifyError(error, { fallbackMessage: intl.formatMessage({ id: "settings.loadingFailed" }) }));
+        },
+        [client, intl, notifyError]
+    );
 
-    useEffect(() => {
-        if (!focusUpdates)
-            return;
+    useEffect(
+        () => {
+            if (!focusUpdates)
+                return;
 
-        setSection("about");
-    }, [focusUpdates]);
+            setSection("about");
+        },
+        [focusUpdates]
+    );
 
-    useEffect(() => {
-        if (!focusUpdates || section !== "about" || !settings)
-            return;
+    useEffect(
+        () => {
+            if (!focusUpdates || section !== "about" || !settings)
+                return;
 
-        requestAnimationFrame(() => {
-            document.getElementById("settings-updates")?.focus();
-            onUpdatesFocused?.();
-        });
-    }, [focusUpdates, onUpdatesFocused, section, settings]);
+            requestAnimationFrame(
+                () => {
+                    document.getElementById("settings-updates")?.focus();
+                    onUpdatesFocused?.();
+                }
+            );
+        },
+        [focusUpdates, onUpdatesFocused, section, settings]
+    );
 
 
     async function saveGeneral(next: GeneralSettings) {

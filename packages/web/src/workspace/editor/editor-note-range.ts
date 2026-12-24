@@ -26,13 +26,15 @@ function textOffsetAtMarkdownBoundary(editor: LexicalEditor, node: { key: string
 
     while (low <= high) {
         const middle = Math.floor((low + high) / 2);
-        const selection = editor.getEditorState().read(() => {
-            const range = $createRangeSelection();
-            range.anchor.set(node.key, middle, "text");
-            range.focus.set(node.key, middle, "text");
+        const selection = editor.getEditorState().read(
+            () => {
+                const range = $createRangeSelection();
+                range.anchor.set(node.key, middle, "text");
+                range.focus.set(node.key, middle, "text");
 
-            return range;
-        });
+                return range;
+            }
+        );
 
         const snapshot = captureAssistantSelection(editor, selection);
         if (!snapshot)
@@ -52,9 +54,14 @@ function textOffsetAtMarkdownBoundary(editor: LexicalEditor, node: { key: string
 
 
 function markdownBoundary(editor: LexicalEditor, offset: number): { node: Text; offset: number } | undefined {
-    const nodes = editor.getEditorState().read(() => $getRoot().getAllTextNodes().map((node) => ({
-        key: node.getKey(), length: node.getTextContentSize(),
-    })));
+    const nodes = editor.getEditorState().read(
+        () => $getRoot().getAllTextNodes().map(
+            (node) => ({
+                key: node.getKey(),
+                length: node.getTextContentSize(),
+            })
+        )
+    );
 
     for (const node of nodes) {
         const textOffset = textOffsetAtMarkdownBoundary(editor, node, offset);
@@ -92,11 +99,15 @@ export function getEditorNoteRange(editor: LexicalEditor, content: string, ancho
     const startMarker = `notestart${nonce}`;
     const endMarker = `noteend${nonce}`;
     const marked = content.slice(0, resolved.startOffset) + startMarker + anchor.quote + endMarker + content.slice(resolved.endOffset);
-    const snapshot = createEditor({
-        namespace: "note-range", nodes: articleEditorNodes, onError: (error) => {
-            throw error;
+    const snapshot = createEditor(
+        {
+            namespace: "note-range",
+            nodes: articleEditorNodes,
+            onError: (error) => {
+                throw error;
+            }
         }
-    });
+    );
 
     snapshot.update(() => importArticleMarkdown(marked), { discrete: true });
     const flat = snapshot.getEditorState().read(() => $getRoot().getAllTextNodes().map((node) => node.getTextContent()).join(""));

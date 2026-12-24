@@ -10,8 +10,10 @@ export interface AlternativeStyleGuidance {
 }
 
 
-export function getAlternativeStyleGuidance(store: Pick<StyleCorpusStore, "getStyleCorpus" | "getArticleStyleRules">,
-    articleId: string): AlternativeStyleGuidance {
+export function getAlternativeStyleGuidance(
+    store: Pick<StyleCorpusStore, "getStyleCorpus" | "getArticleStyleRules">,
+    articleId: string
+): AlternativeStyleGuidance {
     const corpus = store.getStyleCorpus();
     return {
         globalRules: corpus.rules,

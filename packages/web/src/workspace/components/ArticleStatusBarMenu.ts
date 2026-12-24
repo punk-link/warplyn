@@ -7,10 +7,12 @@ export function openStatusMenu(event: KeyboardEvent<HTMLButtonElement>, open: ()
 
     event.preventDefault();
     open();
-    requestAnimationFrame(() => {
-        const items = document.getElementById(menuId)?.querySelectorAll<HTMLButtonElement>("[role^=menuitem]");
-        items?.[event.key === "ArrowDown" ? 0 : items.length - 1]?.focus();
-    });
+    requestAnimationFrame(
+        () => {
+            const items = document.getElementById(menuId)?.querySelectorAll<HTMLButtonElement>("[role^=menuitem]");
+            items?.[event.key === "ArrowDown" ? 0 : items.length - 1]?.focus();
+        }
+    );
 }
 
 

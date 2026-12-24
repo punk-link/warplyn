@@ -42,21 +42,23 @@ export function AssistantAlternativeChoices({ review, workspace }: { review: Art
                 {intl.formatMessage({ id: "alternatives.current" }, { title: workspace.selectedArticle?.title ?? "" })}
             </p>
         )}
-        <div className="space-y-2">{suggestions.map((suggestion) => (
-            <label
-                key={suggestion}
-                className={"flex cursor-pointer items-start gap-3 rounded-control border border-border p-3 text-sm " +
+        <div className="space-y-2">{suggestions.map(
+            (suggestion) => (
+                <label
+                    key={suggestion}
+                    className={"flex cursor-pointer items-start gap-3 rounded-control border border-border p-3 text-sm " +
                 "focus-within:ring-2 focus-within:ring-inset focus-within:ring-brand"}>
-                <input
-                    type="radio"
-                    name={`assistant-alternative-${review.requestId}`}
-                    checked={selected === suggestion}
-                    disabled={pending || stale || applied}
-                    onChange={() => setSelected(suggestion)}
-                    className="mt-1 shrink-0 accent-brand" />
-                <span className="whitespace-pre-wrap">{suggestion}</span>
-            </label>
-        ))}
+                    <input
+                        type="radio"
+                        name={`assistant-alternative-${review.requestId}`}
+                        checked={selected === suggestion}
+                        disabled={pending || stale || applied}
+                        onChange={() => setSelected(suggestion)}
+                        className="mt-1 shrink-0 accent-brand" />
+                    <span className="whitespace-pre-wrap">{suggestion}</span>
+                </label>
+            )
+        )}
         </div>
         {!suggestions.length && <p role="status" className="text-xs text-muted">{intl.formatMessage({ id: "alternatives.empty" })}</p>}
         {stale && !pending && !applied && <p role="status" className="text-xs text-muted">{intl.formatMessage({ id: "alternatives.stale" })}</p>}

@@ -10,9 +10,11 @@ import { useArticleRevisions } from "./article-revisions-state.js";
 
 function createDeferred<T>() {
     let resolve: (value: T) => void = () => undefined;
-    const promise = new Promise<T>((setResolve) => {
-        resolve = setResolve;
-    });
+    const promise = new Promise<T>(
+        (setResolve) => {
+            resolve = setResolve;
+        }
+    );
 
     return { promise, resolve };
 }
@@ -40,27 +42,33 @@ function renderRevisions(client: EditorialWorkspaceClient, selectedArticle: Arti
 }
 
 
-describe("useArticleRevisions", () => {
-    afterEach(cleanup);
+describe(
+    "useArticleRevisions",
+    () => {
+        afterEach(cleanup);
 
 
-    it("keeps the selected Article's history when responses resolve in reverse order", async () => {
-        const first = createDeferred<ArticleRevision[]>();
-        const second = createDeferred<ArticleRevision[]>();
-        const client = {
-            listArticleRevisionSummaries: vi.fn((articleId: string) => articleId === "article-a" ? first.promise : second.promise),
-        } as unknown as EditorialWorkspaceClient;
-        const view = renderRevisions(client, createArticle("article-a"));
+        it(
+            "keeps the selected Article's history when responses resolve in reverse order",
+            async () => {
+                const first = createDeferred<ArticleRevision[]>();
+                const second = createDeferred<ArticleRevision[]>();
+                const client = {
+                    listArticleRevisionSummaries: vi.fn((articleId: string) => articleId === "article-a" ? first.promise : second.promise),
+                } as unknown as EditorialWorkspaceClient;
+                const view = renderRevisions(client, createArticle("article-a"));
 
-        await waitFor(() => expect(client.listArticleRevisionSummaries).toHaveBeenCalledWith("article-a"));
-        view.rerender(<IntlProvider locale="en" messages={messages}><NotificationProvider><RevisionHarness client={client} selectedArticle={createArticle("article-b")} /></NotificationProvider></IntlProvider>);
-        await waitFor(() => expect(client.listArticleRevisionSummaries).toHaveBeenCalledWith("article-b"));
+                await waitFor(() => expect(client.listArticleRevisionSummaries).toHaveBeenCalledWith("article-a"));
+                view.rerender(<IntlProvider locale="en" messages={messages}><NotificationProvider><RevisionHarness client={client} selectedArticle={createArticle("article-b")} /></NotificationProvider></IntlProvider>);
+                await waitFor(() => expect(client.listArticleRevisionSummaries).toHaveBeenCalledWith("article-b"));
 
-        await act(async () => second.resolve([createArticleRevision("article-b")]));
-        expect(screen.getByText("article-b-revision")).toBeTruthy();
+                await act(async () => second.resolve([createArticleRevision("article-b")]));
+                expect(screen.getByText("article-b-revision")).toBeTruthy();
 
-        await act(async () => first.resolve([createArticleRevision("article-a")]));
-        expect(screen.getByText("article-b-revision")).toBeTruthy();
-        expect(screen.queryByText("article-a-revision")).toBeNull();
-    });
-});
+                await act(async () => first.resolve([createArticleRevision("article-a")]));
+                expect(screen.getByText("article-b-revision")).toBeTruthy();
+                expect(screen.queryByText("article-a-revision")).toBeNull();
+            }
+        );
+    }
+);

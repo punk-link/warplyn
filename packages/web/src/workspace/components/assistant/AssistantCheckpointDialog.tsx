@@ -5,12 +5,14 @@ import { Button, Dialog } from "../../../ui/primitives.js";
 import { getProvenanceMessageId } from "../../views/revision-history-presentation.js";
 
 
-export function AssistantCheckpointDialog({ preview, replacingComposer, close, restore }: {
-    preview: AssistantCheckpointPreview;
-    replacingComposer: boolean;
-    close: () => void;
-    restore: (mode?: AssistantCheckpointDraftMode) => Promise<unknown>;
-}) {
+export function AssistantCheckpointDialog(
+    { preview, replacingComposer, close, restore }: {
+        preview: AssistantCheckpointPreview;
+        replacingComposer: boolean;
+        close: () => void;
+        restore: (mode?: AssistantCheckpointDraftMode) => Promise<unknown>;
+    }
+) {
     const intl = useIntl();
     const dialog = useRef<HTMLDialogElement>(null);
     const [pending, setPending] = useState<AssistantCheckpointDraftMode | "restore">();
@@ -18,11 +20,14 @@ export function AssistantCheckpointDialog({ preview, replacingComposer, close, r
         setPending(mode ?? "restore");
         void restore(mode).then(() => setPending(undefined), () => setPending(undefined));
     };
-    useEffect(() => {
-        const element = dialog.current;
-        element?.showModal();
-        return () => element?.close();
-    }, []);
+    useEffect(
+        () => {
+            const element = dialog.current;
+            element?.showModal();
+            return () => element?.close();
+        },
+        []
+    );
     const rejectedWork = [
         ["assistant.checkpoint.proposals", preview.counts.proposals],
         ["assistant.checkpoint.findings", preview.counts.findings],
@@ -44,11 +49,13 @@ export function AssistantCheckpointDialog({ preview, replacingComposer, close, r
         {rejectedDescriptions.length > 0 && (
             <div className="mt-2 text-sm">
                 <p>{intl.formatMessage({ id: "assistant.checkpoint.work" })}</p>
-                <ul className="mt-1 list-disc pl-5">{rejectedDescriptions.map((item) => (
-                    <li key={item}>
-                        {item}
-                    </li>
-                ))}
+                <ul className="mt-1 list-disc pl-5">{rejectedDescriptions.map(
+                    (item) => (
+                        <li key={item}>
+                            {item}
+                        </li>
+                    )
+                )}
                 </ul>
             </div>
         )}

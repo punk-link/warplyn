@@ -31,19 +31,21 @@ function isCheckpointResult(value: unknown, requestId: string): value is Electro
 export function requestDraftCheckpoint(ipc: CheckpointIpc, sender: CheckpointSender, timeoutMs = 10_000): Promise<boolean> {
     const requestId = randomUUID();
 
-    return new Promise((resolve) => {
-        const finish = (ok: boolean) => {
-            clearTimeout(timeout);
-            ipc.removeListener(ELECTRON_LIFECYCLE_CHANNEL.checkpointResult, receive);
-            resolve(ok);
-        };
-        const receive = (event: CheckpointEvent, payload: unknown) => {
-            if (event.sender === sender && isCheckpointResult(payload, requestId))
-                finish(payload.ok);
-        };
-        const timeout = setTimeout(() => finish(false), timeoutMs);
+    return new Promise(
+        (resolve) => {
+            const finish = (ok: boolean) => {
+                clearTimeout(timeout);
+                ipc.removeListener(ELECTRON_LIFECYCLE_CHANNEL.checkpointResult, receive);
+                resolve(ok);
+            };
+            const receive = (event: CheckpointEvent, payload: unknown) => {
+                if (event.sender === sender && isCheckpointResult(payload, requestId))
+                    finish(payload.ok);
+            };
+            const timeout = setTimeout(() => finish(false), timeoutMs);
 
-        ipc.on(ELECTRON_LIFECYCLE_CHANNEL.checkpointResult, receive);
-        sender.send(ELECTRON_LIFECYCLE_CHANNEL.prepareClose, { requestId });
-    });
+            ipc.on(ELECTRON_LIFECYCLE_CHANNEL.checkpointResult, receive);
+            sender.send(ELECTRON_LIFECYCLE_CHANNEL.prepareClose, { requestId });
+        }
+    );
 }

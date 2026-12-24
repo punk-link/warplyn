@@ -18,27 +18,29 @@ function escape(value: string): string {
 
 
 function paragraphHtml(block: ArticleParagraph): string {
-    return block.runs.map((run) => {
-        const lineEndingPattern = /\n/g;
-        let text = escape(run.text).replace(lineEndingPattern, "<br>");
-        if (run.bold)
-            text = `<strong>${text}</strong>`;
+    return block.runs.map(
+        (run) => {
+            const lineEndingPattern = /\n/g;
+            let text = escape(run.text).replace(lineEndingPattern, "<br>");
+            if (run.bold)
+                text = `<strong>${text}</strong>`;
 
-        if (run.italic)
-            text = `<em>${text}</em>`;
+            if (run.italic)
+                text = `<em>${text}</em>`;
 
-        if (run.strike)
-            text = `<s>${text}</s>`;
+            if (run.strike)
+                text = `<s>${text}</s>`;
 
-        const courierMonospaceConsolasPattern = /courier|monospace|consolas/i;
-        if (courierMonospaceConsolasPattern.test(run.fontFamily ?? ""))
-            text = `<code>${text}</code>`;
+            const courierMonospaceConsolasPattern = /courier|monospace|consolas/i;
+            if (courierMonospaceConsolasPattern.test(run.fontFamily ?? ""))
+                text = `<code>${text}</code>`;
 
-        if (run.hyperlink)
-            text = `<a href="${escape(run.hyperlink)}">${text}</a>`;
+            if (run.hyperlink)
+                text = `<a href="${escape(run.hyperlink)}">${text}</a>`;
 
-        return text;
-    }).join("");
+            return text;
+        }
+    ).join("");
 }
 
 

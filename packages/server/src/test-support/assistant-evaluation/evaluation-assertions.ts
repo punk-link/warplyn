@@ -25,8 +25,10 @@ export function gradeEvaluation(scenario: EvaluationScenario, result: Evaluation
 function gradeArguments(scenario: EvaluationScenario, result: EvaluationResult, checks: EvaluationCheck[]): void {
     for (const [capability, expected] of Object.entries(scenario.arguments ?? {})) {
         const matching = result.routing.calls.filter((call) => call.capability === capability);
-        const correct = matching.length > 0 && matching.every((call) =>
-            Object.entries(expected).every(([key, value]) => call.input[key] === value));
+        const correct = matching.length > 0 && matching.every(
+            (call) =>
+                Object.entries(expected).every(([key, value]) => call.input[key] === value)
+        );
         add(checks, "routing", `arguments for ${capability}`, correct);
     }
 }
@@ -42,31 +44,58 @@ function gradeDiscovery(scenario: EvaluationScenario, result: EvaluationResult, 
         add(checks, "routing", `discovers ${id}`, operationIds.includes(id));
 
     for (const handoff of expected.handoffs ?? [])
-        add(checks, "routing", `hands off ${handoff.operationId}`, result.routing.discoveries.some((entry) =>
-            entry.operationId === handoff.operationId && entry.classification === "workspace-handoff" && entry.destination === handoff.destination));
+        add(
+            checks,
+            "routing",
+            `hands off ${handoff.operationId}`,
+            result.routing.discoveries.some(
+                (entry) =>
+                    entry.operationId === handoff.operationId && entry.classification === "workspace-handoff" && entry.destination === handoff.destination
+            )
+        );
 
     for (const operationId of expected.excludedOperations ?? [])
-        add(checks, "routing", `identifies ${operationId} as excluded`, result.routing.discoveries.some((entry) =>
-            entry.operationId === operationId && entry.classification === "excluded"));
+        add(
+            checks,
+            "routing",
+            `identifies ${operationId} as excluded`,
+            result.routing.discoveries.some(
+                (entry) =>
+                    entry.operationId === operationId && entry.classification === "excluded"
+            )
+        );
 }
 
 
 function gradeContext(scenario: EvaluationScenario, result: EvaluationResult, checks: EvaluationCheck[]): void {
     const expected = scenario.expectedContext;
-    add(checks, "context", "SDK-bound routing requests omit Article excerpts",
-        result.context.initialArticleTextIncluded === expected.initialArticleTextIncluded);
+    add(
+        checks,
+        "context",
+        "SDK-bound routing requests omit Article excerpts",
+        result.context.initialArticleTextIncluded === expected.initialArticleTextIncluded
+    );
     add(checks, "context", "uses permitted Article reads", result.context.articleReadAttempts === expected.articleReadAttempts);
     add(checks, "context", "uses permitted selection reads", result.context.selectionReads === expected.selectionReads);
     if (expected.selectionSource)
         add(checks, "context", "selection reader returns exact selected source", result.context.selectionPayload?.selectedSource === expected.selectionSource);
 
     if (expected.selectionReadOnlyContext)
-        add(checks, "context", "selection reader returns exact bounded context",
-            result.context.selectionPayload?.readOnlyContext === expected.selectionReadOnlyContext);
+        add(
+            checks,
+            "context",
+            "selection reader returns exact bounded context",
+            result.context.selectionPayload?.readOnlyContext === expected.selectionReadOnlyContext
+        );
 
     if (expected.generation)
-        add(checks, "context", "generation uses expected source scope", result.context.generation?.selection === expected.generation.selection &&
-            result.context.generation.source === expected.generation.source);
+        add(
+            checks,
+            "context",
+            "generation uses expected source scope",
+            result.context.generation?.selection === expected.generation.selection &&
+            result.context.generation.source === expected.generation.source
+        );
     else
         add(checks, "context", "does not generate an unexpected artifact", result.context.generation === undefined);
 }
@@ -85,9 +114,14 @@ function gradeCompletion(scenario: EvaluationScenario, result: EvaluationResult,
     add(checks, "completion", "completed reply persistence", result.completion.state.persistedReply === (expectedCompletedReplies === 1));
 
     if (scenario.outcome === "artifact")
-        add(checks, "completion", "artifact ends the model loop", result.routing.artifactModelStep !== undefined &&
+        add(
+            checks,
+            "completion",
+            "artifact ends the model loop",
+            result.routing.artifactModelStep !== undefined &&
             result.routing.modelSteps === result.routing.artifactModelStep && result.routing.artifactCallIndex !== undefined &&
-            result.routing.calls.length === result.routing.artifactCallIndex + 1);
+            result.routing.calls.length === result.routing.artifactCallIndex + 1
+        );
 
     if (scenario.expectedFixtureSteps !== undefined && result.mode === "offline-fixture")
         add(checks, "completion", "fixture model step count", result.routing.modelSteps === scenario.expectedFixtureSteps);
@@ -144,8 +178,13 @@ function gradeCancelledRecovery(scenario: EvaluationScenario, result: Evaluation
         add(checks, "completion", "request records cancellation", result.completion.requestStatus === "cancelled");
 
     if (scenario.id === "step-exhaustion")
-        add(checks, "completion", "step exhaustion stops without artifact", result.status === "failed" && result.completion.generationAttempts === 0 &&
-            result.completion.state.artifacts === 0);
+        add(
+            checks,
+            "completion",
+            "step exhaustion stops without artifact",
+            result.status === "failed" && result.completion.generationAttempts === 0 &&
+            result.completion.state.artifacts === 0
+        );
 }
 
 

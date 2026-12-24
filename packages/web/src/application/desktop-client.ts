@@ -32,26 +32,35 @@ export function createRendererApplicationClient(host: Pick<Window, "skladno"> = 
         const streamId = crypto.randomUUID();
         let errorCode: ApplicationErrorCode | undefined;
         let rejectAborted: (error: Error) => void = () => undefined;
-        const aborted = new Promise<void>((_resolve, reject) => {
-            rejectAborted = reject;
-        });
+        const aborted = new Promise<void>(
+            (_resolve, reject) => {
+                rejectAborted = reject;
+            }
+        );
         const abort = () => {
             bridge.cancelStream(streamId);
             rejectAborted(new DOMException("The Electron application request was aborted.", "AbortError"));
         };
         signal?.addEventListener("abort", abort, { once: true });
 
-        return Promise.race([start(streamId, (event) => {
-            if (event.type === "error")
-                errorCode = event.errorCode;
+        return Promise.race(
+            [start(
+                streamId,
+                (event) => {
+                    if (event.type === "error")
+                        errorCode = event.errorCode;
 
-            onEvent(event);
-        }), aborted]).catch((error: unknown) => {
-            if (errorCode && !signal?.aborted)
-                throw new ApplicationClientError(errorCode, undefined, 500);
+                    onEvent(event);
+                }
+            ), aborted]
+        ).catch(
+            (error: unknown) => {
+                if (errorCode && !signal?.aborted)
+                    throw new ApplicationClientError(errorCode, undefined, 500);
 
-            throw error;
-        }).finally(() => signal?.removeEventListener("abort", abort));
+                throw error;
+            }
+        ).finally(() => signal?.removeEventListener("abort", abort));
     };
 
     return {

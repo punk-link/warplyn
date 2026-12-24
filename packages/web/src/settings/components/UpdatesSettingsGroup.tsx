@@ -131,13 +131,16 @@ export function UpdatesSettingsGroup({ client, desktop }: { client: DesktopUpdat
     const [state, setState] = useState<DesktopUpdateState>();
     const [networkPermissionOpen, setNetworkPermissionOpen] = useState(false);
 
-    useEffect(() => {
-        if (!client)
-            return;
+    useEffect(
+        () => {
+            if (!client)
+                return;
 
-        void client.getState().then(setState).catch(() => undefined);
-        return client.subscribe(setState);
-    }, [client]);
+            void client.getState().then(setState).catch(() => undefined);
+            return client.subscribe(setState);
+        },
+        [client]
+    );
 
     if (!desktop || !client)
         return desktop ? <UnavailableUpdates intl={intl} /> : null;

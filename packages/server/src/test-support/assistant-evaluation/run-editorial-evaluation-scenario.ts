@@ -16,12 +16,19 @@ import { editorialEvaluationRubricVersion, type EditorialWritingScenario } from 
 
 
 type EvaluationModelRole = "assistant" | "editorial";
-type EvaluationModelCapture = (role: EvaluationModelRole, model: Exclude<LanguageModel, string>,
-    transform?: Parameters<typeof captureEvaluationModelCalls>[1]) => CapturedEvaluationModel["model"];
+type EvaluationModelCapture = (
+    role: EvaluationModelRole,
+    model: Exclude<LanguageModel, string>,
+    transform?: Parameters<typeof captureEvaluationModelCalls>[1]
+) => CapturedEvaluationModel["model"];
 
 
-export async function runEditorialEvaluationScenario(scenario: EditorialWritingScenario, responseText = scenario.fixtureOutput,
-    sample = 1, execution: EditorialEvaluationExecutionBoundary = runEditorialEvaluationThroughProductionEngine): Promise<EditorialWritingResult> {
+export async function runEditorialEvaluationScenario(
+    scenario: EditorialWritingScenario,
+    responseText = scenario.fixtureOutput,
+    sample = 1,
+    execution: EditorialEvaluationExecutionBoundary = runEditorialEvaluationThroughProductionEngine
+): Promise<EditorialWritingResult> {
     const request = { ...scenario.request };
     const skill = request.skill;
     if (!skill)
@@ -53,18 +60,21 @@ export async function runEditorialEvaluationScenario(scenario: EditorialWritingS
     const modelInputHash = createHash("sha256").update(JSON.stringify(editorialCalls.map(({ prompt }) => prompt))).digest("hex");
     const stageDiagnostics = allowlistedStageDiagnostics(telemetry.events);
     const selectedScope = systemInput.some(({ text }) => text.includes(selectionPolicy));
-    const checks = gradeEditorialWriting(scenario, {
-        completed: output.completed,
-        text: output.text,
-        assistantModelCalls,
-        editorialModelCalls,
-        sourceIncluded,
-        selectedScope,
-        selectionPolicyIncluded: selectedScope,
-        selectionContextIncluded,
-        skillInstructions,
-        skillHash,
-    });
+    const checks = gradeEditorialWriting(
+        scenario,
+        {
+            completed: output.completed,
+            text: output.text,
+            assistantModelCalls,
+            editorialModelCalls,
+            sourceIncluded,
+            selectedScope,
+            selectionPolicyIncluded: selectedScope,
+            selectionContextIncluded,
+            skillInstructions,
+            skillHash,
+        }
+    );
 
     return {
         scenario: { id: scenario.id, category: "editorial", sample },
@@ -113,8 +123,14 @@ async function captureEditorialOutput(
 
 export function runEditorialEvaluationThroughProductionEngine(input: Parameters<EditorialEvaluationExecutionBoundary>[0]): AsyncIterable<EditorialEngineEvent> {
     const model = input.captureModel("editorial", new MockLanguageModelV3({ doStream: createTextStream(input.responseText) }));
-    const engine = new AiSdkEditorialEngine({ languageModel: model, provider: AI_PROVIDER.OPENAI, storeResponses: false,
-        telemetry: input.telemetry });
+    const engine = new AiSdkEditorialEngine(
+        {
+            languageModel: model,
+            provider: AI_PROVIDER.OPENAI,
+            storeResponses: false,
+            telemetry: input.telemetry
+        }
+    );
     return engine.stream(input.request, input.signal);
 }
 
@@ -127,24 +143,29 @@ function countCapturedCalls(captures: readonly CapturedEvaluationModel[]): numbe
 function getExactSourceMessageIndex(messages: readonly { role: string | undefined; text: string }[], scenario: EditorialWritingScenario): number | undefined {
     const sourceLabel = scenario.selection ? "Article selection" : "Current article";
     const marker = `${sourceLabel}:\n`;
-    const sourceInputs = messages.flatMap((message, index) => {
-        const start = message.text.indexOf(marker);
-        if (start < 0)
-            return [];
+    const sourceInputs = messages.flatMap(
+        (message, index) => {
+            const start = message.text.indexOf(marker);
+            if (start < 0)
+                return [];
 
-        const contentStart = start + marker.length;
-        const end = message.text.indexOf("\n\nAuthor guidance:", contentStart);
+            const contentStart = start + marker.length;
+            const end = message.text.indexOf("\n\nAuthor guidance:", contentStart);
 
-        return [{ index, role: message.role, source: end < 0 ? undefined : message.text.slice(contentStart, end) }];
-    });
+            return [{ index, role: message.role, source: end < 0 ? undefined : message.text.slice(contentStart, end) }];
+        }
+    );
     const sourceInput = sourceInputs.length === 1 ? sourceInputs[0] : undefined;
 
     return sourceInput?.role === "user" && sourceInput.source === scenario.selectedSource ? sourceInput.index : undefined;
 }
 
 
-function hasSeparateSelectionContext(messages: readonly { role: string | undefined; text: string }[], scenario: EditorialWritingScenario,
-    sourceMessageIndex: number | undefined): boolean {
+function hasSeparateSelectionContext(
+    messages: readonly { role: string | undefined; text: string }[],
+    scenario: EditorialWritingScenario,
+    sourceMessageIndex: number | undefined
+): boolean {
     const selectionContext = scenario.request.selectionContext;
     if (!scenario.selection || !selectionContext)
         return true;
@@ -160,15 +181,17 @@ function readPromptMessages(prompt: unknown): { role: string | undefined; text: 
     if (!Array.isArray(prompt))
         return [];
 
-    return prompt.flatMap((message) => {
-        if (!message || typeof message !== "object" || Array.isArray(message))
-            return [];
+    return prompt.flatMap(
+        (message) => {
+            if (!message || typeof message !== "object" || Array.isArray(message))
+                return [];
 
-        const candidate = message as { role?: unknown; content?: unknown };
-        const text = collectInputStrings(candidate.content).join("\n");
+            const candidate = message as { role?: unknown; content?: unknown };
+            const text = collectInputStrings(candidate.content).join("\n");
 
-        return text ? [{ role: typeof candidate.role === "string" ? candidate.role : undefined, text }] : [];
-    });
+            return text ? [{ role: typeof candidate.role === "string" ? candidate.role : undefined, text }] : [];
+        }
+    );
 }
 
 
@@ -193,19 +216,25 @@ function collectInputStrings(value: unknown): string[] {
 
 function createTextStream(text: string) {
     return {
-        stream: new ReadableStream({
-            start(controller) {
-                controller.enqueue({ type: "text-start" as const, id: "editorial-evaluation" });
-                controller.enqueue({ type: "text-delta" as const, id: "editorial-evaluation", delta: text });
-                controller.enqueue({ type: "text-end" as const, id: "editorial-evaluation" });
-                controller.enqueue({
-                    type: "finish" as const, finishReason: { unified: "stop" as const, raw: undefined }, usage: {
-                        inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
-                        outputTokens: { total: 1, text: 1, reasoning: 0 },
-                    }
-                });
-                controller.close();
-            },
-        })
+        stream: new ReadableStream(
+            {
+                start(controller) {
+                    controller.enqueue({ type: "text-start" as const, id: "editorial-evaluation" });
+                    controller.enqueue({ type: "text-delta" as const, id: "editorial-evaluation", delta: text });
+                    controller.enqueue({ type: "text-end" as const, id: "editorial-evaluation" });
+                    controller.enqueue(
+                        {
+                            type: "finish" as const,
+                            finishReason: { unified: "stop" as const, raw: undefined },
+                            usage: {
+                                inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
+                                outputTokens: { total: 1, text: 1, reasoning: 0 },
+                            }
+                        }
+                    );
+                    controller.close();
+                },
+            }
+        )
     };
 }

@@ -3,7 +3,9 @@ import type { AuthorSkillRevisionStore } from "./author-skill-revision-store.js"
 
 
 export function withNextSkillVersion(
-    source: AuthorSkillSource, skillId: string, files: Readonly<Record<string, string>>,
+    source: AuthorSkillSource,
+    skillId: string,
+    files: Readonly<Record<string, string>>,
 ): Readonly<Record<string, string>> {
     const current = source.get(skillId);
     if (!current)
@@ -14,7 +16,9 @@ export function withNextSkillVersion(
 
 
 export function withSkillVersionAfterHistory(
-    revisions: AuthorSkillRevisionStore, skillId: string, files: Readonly<Record<string, string>>,
+    revisions: AuthorSkillRevisionStore,
+    skillId: string,
+    files: Readonly<Record<string, string>>,
 ): Readonly<Record<string, string>> {
     const latest = revisions.list(skillId).at(-1);
     const markdown = latest && revisions.readFiles({ skillId, revisionId: latest.id })?.["SKILL.md"];

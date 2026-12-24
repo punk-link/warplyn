@@ -58,19 +58,21 @@ export class AssistantInstructionSource implements EditorialInstructionRenderer 
         const context = getCompositionRenderContext(input);
         const composition = assistantInstructionCompositions[input.name];
         const separator = "separator" in composition ? composition.separator : "\n\n";
-        const sections = composition.sections.flatMap((section) => {
-            if ("when" in section && section.when && !context.conditions[section.when])
-                return [];
+        const sections = composition.sections.flatMap(
+            (section) => {
+                if ("when" in section && section.when && !context.conditions[section.when])
+                    return [];
 
-            if (section.kind === "runtime") {
-                const runtimeText = context.runtimeValues[section.id];
-                return runtimeText === undefined ? [] : [runtimeText];
+                if (section.kind === "runtime") {
+                    const runtimeText = context.runtimeValues[section.id];
+                    return runtimeText === undefined ? [] : [runtimeText];
+                }
+
+                const variables = context.assetVariables[section.id] ?? {};
+
+                return [this.render(section.id, variables as never).text];
             }
-
-            const variables = context.assetVariables[section.id] ?? {};
-
-            return [this.render(section.id, variables as never).text];
-        });
+        );
 
         return { text: sections.join(separator), versionHash: this.getCompositionVersionHash(input.name) };
     }
@@ -79,32 +81,42 @@ export class AssistantInstructionSource implements EditorialInstructionRenderer 
     getVersionHash(id: AssistantInstructionId): string {
         const definition = this.getDefinition(id);
         const content = this.readContent(id, definition.file);
-        return hash(JSON.stringify({
-            schemaVersion: currentAssetSchemaVersion,
-            id,
-            file: definition.file,
-            compositionVersion: definition.compositionVersion,
-            variables: definition.variables,
-            applicableTools: definition.applicableTools,
-            content,
-        }));
+        return hash(
+            JSON.stringify(
+                {
+                    schemaVersion: currentAssetSchemaVersion,
+                    id,
+                    file: definition.file,
+                    compositionVersion: definition.compositionVersion,
+                    variables: definition.variables,
+                    applicableTools: definition.applicableTools,
+                    content,
+                }
+            )
+        );
     }
 
 
     getCompositionVersionHash(name: AssistantInstructionCompositionName): string {
         const composition = assistantInstructionCompositions[name];
         const separator = "separator" in composition ? composition.separator : "\n\n";
-        const sections = composition.sections.map((section) => section.kind === "asset"
-            ? { ...section, versionHash: this.getVersionHash(section.id) }
-            : section);
+        const sections = composition.sections.map(
+            (section) => section.kind === "asset"
+                ? { ...section, versionHash: this.getVersionHash(section.id) }
+                : section
+        );
 
-        return hash(JSON.stringify({
-            schemaVersion: currentAssetSchemaVersion,
-            name,
-            version: composition.version,
-            separator,
-            sections,
-        }));
+        return hash(
+            JSON.stringify(
+                {
+                    schemaVersion: currentAssetSchemaVersion,
+                    name,
+                    version: composition.version,
+                    separator,
+                    sections,
+                }
+            )
+        );
     }
 
 
@@ -114,12 +126,14 @@ export class AssistantInstructionSource implements EditorialInstructionRenderer 
 
 
     validate(): string[] {
-        return validateAssistantInstructionAssets({
-            root: this.root,
-            readContent: (id, file) => this.readContent(id, file),
-            getVersionHash: (id) => this.getVersionHash(id),
-            getCompositionVersionHash: (name) => this.getCompositionVersionHash(name),
-        });
+        return validateAssistantInstructionAssets(
+            {
+                root: this.root,
+                readContent: (id, file) => this.readContent(id, file),
+                getVersionHash: (id) => this.getVersionHash(id),
+                getCompositionVersionHash: (name) => this.getCompositionVersionHash(name),
+            }
+        );
     }
 
 

@@ -5,85 +5,94 @@ import { expect, test } from "@playwright/test";
 import { launchPackaged, closePackaged } from "./electron-packaged-app.js";
 
 
-test("packaged Electron Assistant failure preserves the Article and its Revision after restart", async () => {
-    test.setTimeout(120_000);
-    const root = mkdtempSync(join(tmpdir(), "skladno-electron-assistant-"));
-    const resolvedRoot = realpathSync(root);
-    if (!resolvedRoot.startsWith(`${realpathSync(tmpdir())}${sep}`))
-        throw new Error("Unexpected Electron smoke data directory.");
+test(
+    "packaged Electron Assistant failure preserves the Article and its Revision after restart",
+    async () => {
+        test.setTimeout(120_000);
+        const root = mkdtempSync(join(tmpdir(), "skladno-electron-assistant-"));
+        const resolvedRoot = realpathSync(root);
+        if (!resolvedRoot.startsWith(`${realpathSync(tmpdir())}${sep}`))
+            throw new Error("Unexpected Electron smoke data directory.");
 
-    let app: Awaited<ReturnType<typeof launchPackaged>> | undefined;
+        let app: Awaited<ReturnType<typeof launchPackaged>> | undefined;
 
-    try {
-        app = await launchPackaged(root, ["--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost"]);
-        let page = app.page;
-        page.setDefaultTimeout(5_000);
-        await page.addInitScript(() => localStorage.setItem("skladno.update-permission.v1", "complete"));
-        await page.addInitScript(() => localStorage.setItem("skladno.quick-start.v1", "complete"));
-        await page.reload();
-        await expect(page.evaluate(() => "skladno" in window)).resolves.toBe(true);
-        await expect(page.evaluate(() => {
-            const files = window.skladnoArticleFiles;
-            return files?.saveFile({ ticket: "unissued-ticket", format: "markdown" }, new TextEncoder().encode("Article content")).catch((error: unknown) => {
-                if (error instanceof Error)
-                    return error.message;
+        try {
+            app = await launchPackaged(root, ["--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost"]);
+            let page = app.page;
+            page.setDefaultTimeout(5_000);
+            await page.addInitScript(() => localStorage.setItem("skladno.update-permission.v1", "complete"));
+            await page.addInitScript(() => localStorage.setItem("skladno.quick-start.v1", "complete"));
+            await page.reload();
+            await expect(page.evaluate(() => "skladno" in window)).resolves.toBe(true);
+            await expect(
+                page.evaluate(
+                    () => {
+                        const files = window.skladnoArticleFiles;
+                        return files?.saveFile({ ticket: "unissued-ticket", format: "markdown" }, new TextEncoder().encode("Article content")).catch(
+                            (error: unknown) => {
+                                if (error instanceof Error)
+                                    return error.message;
 
-                return undefined;
-            });
-        })).resolves.toBe("invalid_request");
-        await page.setViewportSize({ width: 1024, height: 768 });
+                                return undefined;
+                            }
+                        );
+                    }
+                )
+            ).resolves.toBe("invalid_request");
+            await page.setViewportSize({ width: 1024, height: 768 });
 
-        const create = page.getByRole("button", { name: "Create" });
-        if (await create.isVisible())
-            await create.click();
-        else
-            await page.getByRole("button", { name: "New article" }).click();
+            const create = page.getByRole("button", { name: "Create" });
+            if (await create.isVisible())
+                await create.click();
+            else
+                await page.getByRole("button", { name: "New article" }).click();
 
-        const editor = page.getByRole("textbox", { name: "Article draft" });
-        await editor.pressSequentially("Electron fixture Article.");
-        await page.getByRole("button", { name: "Save revision" }).click();
-        await expect(page.getByRole("status", { name: "Saved", exact: true })).toBeVisible();
-        await page.getByRole("button", { name: "Dismiss notification: Could not generate an Article title" }).click();
+            const editor = page.getByRole("textbox", { name: "Article draft" });
+            await editor.pressSequentially("Electron fixture Article.");
+            await page.getByRole("button", { name: "Save revision" }).click();
+            await expect(page.getByRole("status", { name: "Saved", exact: true })).toBeVisible();
+            await page.getByRole("button", { name: "Dismiss notification: Could not generate an Article title" }).click();
 
-        await page.getByRole("button", { name: "Expand Editorial Assistant Panel" }).click();
-        await page.getByRole("button", { name: "Quick actions" }).click();
-        await page.getByRole("button", { name: "Show all skills" }).click();
-        await page.getByRole("option", { name: "Translate text", exact: true }).click();
-        await expect(page.locator("[data-assistant-skill-chip]")).toContainText("Translate text");
-        await page.getByRole("button", { name: "Remove Translate text" }).click();
-        await editor.click();
-        await editor.press("ControlOrMeta+A");
-        const localMeaningVoiceNamePattern = /For local meaning and voice, selection requests/;
-        await expect(page.getByText(localMeaningVoiceNamePattern)).toHaveCount(0);
-        await page.getByRole("button", { name: "Quick actions" }).click();
-        await expect(page.getByRole("option", { name: "Shorten text" })).toBeVisible();
-        await page.getByRole("option", { name: "Shorten text" }).click();
-        await page.getByRole("combobox", { name: "Editorial guidance" }).fill("Improve flow");
-        await page.getByRole("button", { name: "Send editorial request" }).click();
-        await expect(page.getByRole("alert")).toBeVisible();
-        await expect(editor).toContainText("Electron fixture Article.");
+            await page.getByRole("button", { name: "Expand Editorial Assistant Panel" }).click();
+            await page.getByRole("button", { name: "Quick actions" }).click();
+            await page.getByRole("button", { name: "Show all skills" }).click();
+            await page.getByRole("option", { name: "Translate text", exact: true }).click();
+            await expect(page.locator("[data-assistant-skill-chip]")).toContainText("Translate text");
+            await page.getByRole("button", { name: "Remove Translate text" }).click();
+            await editor.click();
+            await editor.press("ControlOrMeta+A");
+            const localMeaningVoiceNamePattern = /For local meaning and voice, selection requests/;
+            await expect(page.getByText(localMeaningVoiceNamePattern)).toHaveCount(0);
+            await page.getByRole("button", { name: "Quick actions" }).click();
+            await expect(page.getByRole("option", { name: "Shorten text" })).toBeVisible();
+            await page.getByRole("option", { name: "Shorten text" }).click();
+            await page.getByRole("combobox", { name: "Editorial guidance" }).fill("Improve flow");
+            await page.getByRole("button", { name: "Send editorial request" }).click();
+            await expect(page.getByRole("alert")).toBeVisible();
+            await expect(editor).toContainText("Electron fixture Article.");
 
-        await page.getByRole("button", { name: "Settings", exact: true }).click();
-        await page.getByRole("button", { name: "AI assistant", exact: true }).click();
-        const progress = page.getByRole("switch", { name: "Show execution progress" });
-        await expect(progress).toHaveAttribute("aria-checked", "true");
-        await progress.click();
-        await expect(progress).toHaveAttribute("aria-checked", "false");
+            await page.getByRole("button", { name: "Settings", exact: true }).click();
+            await page.getByRole("button", { name: "AI assistant", exact: true }).click();
+            const progress = page.getByRole("switch", { name: "Show execution progress" });
+            await expect(progress).toHaveAttribute("aria-checked", "true");
+            await progress.click();
+            await expect(progress).toHaveAttribute("aria-checked", "false");
 
-        await closePackaged(app);
-        app = undefined;
-        app = await launchPackaged(root, ["--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost"]);
-        page = app.page;
-        await expect(page.getByRole("textbox", { name: "Article draft" })).toContainText("Electron fixture Article.");
-        await page.getByRole("tab", { name: "Revisions" }).click();
-        await expect(page.getByRole("navigation", { name: "Revision history" })).toContainText("Initial Revision");
-        await page.getByRole("button", { name: "Settings", exact: true }).click();
-        await page.getByRole("button", { name: "AI assistant", exact: true }).click();
-        await expect(page.getByRole("switch", { name: "Show execution progress" })).toHaveAttribute("aria-checked", "false");
-    } finally {
-        if (app)
             await closePackaged(app);
+            app = undefined;
+            app = await launchPackaged(root, ["--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost"]);
+            page = app.page;
+            await expect(page.getByRole("textbox", { name: "Article draft" })).toContainText("Electron fixture Article.");
+            await page.getByRole("tab", { name: "Revisions" }).click();
+            await expect(page.getByRole("navigation", { name: "Revision history" })).toContainText("Initial Revision");
+            await page.getByRole("button", { name: "Settings", exact: true }).click();
+            await page.getByRole("button", { name: "AI assistant", exact: true }).click();
+            await expect(page.getByRole("switch", { name: "Show execution progress" })).toHaveAttribute("aria-checked", "false");
+        } finally {
+            if (app)
+                await closePackaged(app);
 
-        rmSync(resolvedRoot, { recursive: true, force: true });
+            rmSync(resolvedRoot, { recursive: true, force: true });
+        }
     }
-});
+);

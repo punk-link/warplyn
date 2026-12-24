@@ -29,8 +29,10 @@ export class AssistantCapabilityLoop {
 
     constructor(private readonly dependencies: AssistantCapabilityExecutorDependencies) {
         if (dependencies.authorSkills)
-            this.authorSkillActions = new AuthorSkillChatActions(dependencies.authorSkills,
-                createAuthorSkillIntentAuthorizer(() => dependencies.engines.resolveAssistantActionIntentVerifier?.()));
+            this.authorSkillActions = new AuthorSkillChatActions(
+                dependencies.authorSkills,
+                createAuthorSkillIntentAuthorizer(() => dependencies.engines.resolveAssistantActionIntentVerifier?.())
+            );
 
         this.capabilityExecutor = new AssistantCapabilityExecutor(dependencies);
     }
@@ -88,13 +90,24 @@ export class AssistantCapabilityLoop {
         const authorContext = request.authorMessage;
         let primary: CompletionEvent | undefined;
         const progress = new AssistantToolProgressTracker();
-        const tools = createAssistantCapabilityTools(request, this.dependencies.capabilities,
+        const tools = createAssistantCapabilityTools(
+            request,
+            this.dependencies.capabilities,
             (definition, input, requestSignal) => this.capabilityExecutor.execute(
-                request, excerpt, authorContext, definition, input, requestSignal,
-                () => primary, (event) => {
+                request,
+                excerpt,
+                authorContext,
+                definition,
+                input,
+                requestSignal,
+                () => primary,
+                (event) => {
                     primary = event;
-                }, (event) => progress.push(event),
-            ), this.authorSkillActions?.tools(request) ?? []);
+                },
+                (event) => progress.push(event),
+            ),
+            this.authorSkillActions?.tools(request) ?? []
+        );
 
         const editorialRequest = {
             message: request.authorMessage,
@@ -107,13 +120,21 @@ export class AssistantCapabilityLoop {
                 ...getAssistantEditModeInstructions(request.editMode),
             ],
             history: this.dependencies.conversationHistory(request.articleId, 12),
-            skills: skills.filter((skill) => (skill.scopes ?? ["article",
-                "selection"]).includes(request.scope.kind)).map((skill) => ({ id: skill.reference.id,
-                name: skill.name,
-                description: skill.description,
-                instructions: getSkillOrchestrationInstructions(skill),
-                capabilities: getSkillCapabilities(skill,
-                    request.scope.kind) })),
+            skills: skills.filter(
+                (skill) => (skill.scopes ?? ["article",
+                    "selection"]).includes(request.scope.kind)
+            ).map(
+                (skill) => ({
+                    id: skill.reference.id,
+                    name: skill.name,
+                    description: skill.description,
+                    instructions: getSkillOrchestrationInstructions(skill),
+                    capabilities: getSkillCapabilities(
+                        skill,
+                        request.scope.kind
+                    )
+                })
+            ),
 
             onSkillLoaded: (id: string) => {
                 const skill = skills.find((candidate) => candidate.reference.id === id);

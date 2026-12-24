@@ -1,12 +1,14 @@
 const metadataCommentPattern = /^\s*(?:eslint(?:-|\s)|@vitest-environment\b|product(?::| scenarios?:)|ponytail:)/iu;
 
-const documentationTargets = new Set([
-    "FunctionDeclaration", "ClassDeclaration", "VariableDeclaration",
-    "ExportNamedDeclaration", "ExportDefaultDeclaration", "MethodDefinition",
-    "PropertyDefinition", "TSInterfaceDeclaration", "TSTypeAliasDeclaration",
-    "TSEnumDeclaration", "TSMethodSignature", "TSPropertySignature",
-    "TSDeclareFunction",
-]);
+const documentationTargets = new Set(
+    [
+        "FunctionDeclaration", "ClassDeclaration", "VariableDeclaration",
+        "ExportNamedDeclaration", "ExportDefaultDeclaration", "MethodDefinition",
+        "PropertyDefinition", "TSInterfaceDeclaration", "TSTypeAliasDeclaration",
+        "TSEnumDeclaration", "TSMethodSignature", "TSPropertySignature",
+        "TSDeclareFunction",
+    ]
+);
 
 
 function isDeclarationDocumentation(sourceCode, comment) {
@@ -48,10 +50,12 @@ export default {
                     if (isDeclarationDocumentation(context.sourceCode, comment) || metadataCommentPattern.test(comment.value))
                         continue;
 
-                    context.report({
-                        loc: comment.loc,
-                        messageId: "behaviorComment",
-                    });
+                    context.report(
+                        {
+                            loc: comment.loc,
+                            messageId: "behaviorComment",
+                        }
+                    );
                 }
             },
         };

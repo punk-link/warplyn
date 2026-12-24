@@ -77,8 +77,11 @@ function getRequestEditorNoteGuidance(request: EditorialServiceRequest, article:
     if (!selected || start < 0 || content.lastIndexOf(selected) !== start)
         return "";
 
-    return getEditorNoteGuidance(article.editorNotes ?? [], content,
-        { kind: "selection", startOffset: start, endOffset: start + selected.length });
+    return getEditorNoteGuidance(
+        article.editorNotes ?? [],
+        content,
+        { kind: "selection", startOffset: start, endOffset: start + selected.length }
+    );
 }
 
 
@@ -112,29 +115,38 @@ function createEditorialArtifactMetadata(request: EditorialServiceRequest, conte
 
 function persistCompletedEditorialOutput(sessions: EditorialSessionStore, artifacts: EditorialArtifactsStore, factChecks: FactChecksStore, request: EditorialServiceRequest, context: EditorialStreamContext, sessionContinuationEnabled: boolean, event: Extract<EditorialEngineEvent, { type: typeof EDITORIAL_ENGINE_EVENT.COMPLETED }>): string {
     if (!context.operation.factCheck) {
-        const artifact = artifacts.createEditorialArtifact({
-            articleId: request.articleContext.articleId,
-            revisionId: context.article.currentRevisionId,
-            kind: getEditorialArtifactKind(request.editorial.operation, context.operation.factCheck),
-            content: JSON.stringify(createEditorialArtifactMetadata(request, context, event)),
-        });
+        const artifact = artifacts.createEditorialArtifact(
+            {
+                articleId: request.articleContext.articleId,
+                revisionId: context.article.currentRevisionId,
+                kind: getEditorialArtifactKind(request.editorial.operation, context.operation.factCheck),
+                content: JSON.stringify(createEditorialArtifactMetadata(request, context, event)),
+            }
+        );
         saveCompletedContinuation(sessions, request, context, sessionContinuationEnabled, event);
         return artifact.id;
     }
 
-    return persistFactCheckArtifact({
-        artifacts,
-        factChecks,
-        articleId: request.articleContext.articleId,
-        revisionId: context.article.currentRevisionId,
-        metadata: createEditorialArtifactMetadata(request, context, event, false),
-        factCheck: event.factCheck!,
-    }).artifactId;
+    return persistFactCheckArtifact(
+        {
+            artifacts,
+            factChecks,
+            articleId: request.articleContext.articleId,
+            revisionId: context.article.currentRevisionId,
+            metadata: createEditorialArtifactMetadata(request, context, event, false),
+            factCheck: event.factCheck!,
+        }
+    ).artifactId;
 }
 
 
-function saveCompletedContinuation(sessions: EditorialSessionStore, request: EditorialServiceRequest, context: EditorialStreamContext,
-    enabled: boolean, event: Extract<EditorialEngineEvent, { type: typeof EDITORIAL_ENGINE_EVENT.COMPLETED }>): void {
+function saveCompletedContinuation(
+    sessions: EditorialSessionStore,
+    request: EditorialServiceRequest,
+    context: EditorialStreamContext,
+    enabled: boolean,
+    event: Extract<EditorialEngineEvent, { type: typeof EDITORIAL_ENGINE_EVENT.COMPLETED }>
+): void {
     if (context.operation.translation || !enabled || !event.continuationToken || !context.continuation?.scope)
         return;
 
@@ -197,15 +209,30 @@ export class EditorialService {
     }
 
 
-    private async *streamObserved(request: EditorialServiceRequest, signal: AbortSignal,
+    private async *streamObserved(
+        request: EditorialServiceRequest,
+        signal: AbortSignal,
         observed: ReturnType<typeof beginTimedTelemetryCapture>,
     ): AsyncIterable<Exclude<EditorialEngineEvent, { type: typeof EDITORIAL_ENGINE_EVENT.FACT_CHECK_PROGRESS }>> {
 
         let context: EditorialStreamContext | undefined;
         try {
-            const prepared = runAiFailureStage(this.telemetry, "request_preparation", () =>
-                unwrapApplicationResult(prepareEditorialStream(this.stores.articles, this.stores.sessions, this.stores.styleCorpus, this.stores.factChecks,
-                    this.runtime.engines, this.runtime.sessionContinuationEnabled, request)));
+            const prepared = runAiFailureStage(
+                this.telemetry,
+                "request_preparation",
+                () =>
+                    unwrapApplicationResult(
+                        prepareEditorialStream(
+                            this.stores.articles,
+                            this.stores.sessions,
+                            this.stores.styleCorpus,
+                            this.stores.factChecks,
+                            this.runtime.engines,
+                            this.runtime.sessionContinuationEnabled,
+                            request
+                        )
+                    )
+            );
             context = prepared;
             const events = streamEditorialOperation(
                 request,
@@ -217,8 +244,13 @@ export class EditorialService {
                         throw new ApplicationServiceError(APPLICATION_ERROR.REVISION_CONFLICT, HTTP_STATUS.CONFLICT);
 
                     return persistCompletedEditorialOutput(
-                        this.stores.sessions, this.stores.artifacts, this.stores.factChecks,
-                        request, prepared, this.runtime.sessionContinuationEnabled, event,
+                        this.stores.sessions,
+                        this.stores.artifacts,
+                        this.stores.factChecks,
+                        request,
+                        prepared,
+                        this.runtime.sessionContinuationEnabled,
+                        event,
                     );
                 },
             );
@@ -241,10 +273,17 @@ export class EditorialService {
 
 
     async *streamStaged(request: EditorialServiceRequest, signal: AbortSignal): AsyncIterable<EditorialEngineEvent> {
-        const context = unwrapApplicationResult(prepareEditorialStream(
-            this.stores.articles, this.stores.sessions, this.stores.styleCorpus, this.stores.factChecks,
-            this.runtime.engines, this.runtime.sessionContinuationEnabled, request,
-        ));
+        const context = unwrapApplicationResult(
+            prepareEditorialStream(
+                this.stores.articles,
+                this.stores.sessions,
+                this.stores.styleCorpus,
+                this.stores.factChecks,
+                this.runtime.engines,
+                this.runtime.sessionContinuationEnabled,
+                request,
+            )
+        );
 
         try {
             yield* streamEditorialOperation(request, context, this.stores.factChecks, signal, () => undefined);

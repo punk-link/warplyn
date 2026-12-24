@@ -28,18 +28,20 @@ function ArchivedArticleSection({ count, expanded, archiveOnly, toggle, children
 }
 
 
-export function ArticleLibraryNavigation({ pinnedRoots, recentRoots, archivedRoots, archivedOpen, setArchivedOpen, query, archivedContent, empty, renderRoots, archiveOnly = false }: {
-    pinnedRoots: ArticleSummary[];
-    recentRoots: ArticleSummary[];
-    archivedRoots: ArticleSummary[];
-    archivedOpen: boolean;
-    setArchivedOpen: (update: (current: boolean) => boolean) => void;
-    query: string;
-    archivedContent: ReactNode;
-    empty: boolean;
-    renderRoots: (items: ArticleSummary[]) => ReactNode;
-    archiveOnly?: boolean;
-}) {
+export function ArticleLibraryNavigation(
+    { pinnedRoots, recentRoots, archivedRoots, archivedOpen, setArchivedOpen, query, archivedContent, empty, renderRoots, archiveOnly = false }: {
+        pinnedRoots: ArticleSummary[];
+        recentRoots: ArticleSummary[];
+        archivedRoots: ArticleSummary[];
+        archivedOpen: boolean;
+        setArchivedOpen: (update: (current: boolean) => boolean) => void;
+        query: string;
+        archivedContent: ReactNode;
+        empty: boolean;
+        renderRoots: (items: ArticleSummary[]) => ReactNode;
+        archiveOnly?: boolean;
+    }
+) {
     const intl = useIntl();
     const archiveExpanded = archiveOnly || archivedOpen || Boolean(query);
 

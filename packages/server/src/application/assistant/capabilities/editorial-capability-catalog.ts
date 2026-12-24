@@ -54,8 +54,13 @@ export class EditorialCapabilityCatalog {
     }
 
 
-    async generateAlternatives(context: EditorialCapabilityContext, type: string, content: string,
-        signal: AbortSignal, authorInstructions?: string): Promise<import("@skladno/shared").ArticleAlternativeReview> {
+    async generateAlternatives(
+        context: EditorialCapabilityContext,
+        type: string,
+        content: string,
+        signal: AbortSignal,
+        authorInstructions?: string
+    ): Promise<import("@skladno/shared").ArticleAlternativeReview> {
         const article = unwrapApplicationResult(getCurrentArticle(this.articles, context));
         if (type !== "title" && type !== "opening" && type !== "discussion")
             return unwrapApplicationResult(failure(APPLICATION_ERROR.INVALID_REQUEST));
@@ -68,28 +73,32 @@ export class EditorialCapabilityCatalog {
 
 
     discover(query: string, scope: "article" | "selection"): readonly EditorialCapabilityDiscoveryResult[] {
-        return classifications.filter((entry) => {
-            if (!entry.capability)
-                return true;
+        return classifications.filter(
+            (entry) => {
+                if (!entry.capability)
+                    return true;
 
-            const definition = definitions.find((candidate) => candidate.id === entry.capability);
-            return scope === "article" || definition?.selectionCompatible === true;
-        }).map((entry) => ({ entry, score: calculateClassificationRank(query, entry) }))
+                const definition = definitions.find((candidate) => candidate.id === entry.capability);
+                return scope === "article" || definition?.selectionCompatible === true;
+            }
+        ).map((entry) => ({ entry, score: calculateClassificationRank(query, entry) }))
             .filter(({ score }) => score > 0)
             .sort((left, right) => right.score - left.score || left.entry.id.localeCompare(right.entry.id))
             .slice(0, 10)
-            .map(({ entry }) => {
-                const definition = entry.capability ? definitions.find((candidate) => candidate.id === entry.capability) : undefined;
-                return {
-                    operationId: entry.id,
-                    classification: entry.kind,
-                    outcome: entry.outcome,
-                    ...(definition && definition.input !== EDITORIAL_CAPABILITY_INPUT.NONE ? { requiredInput: definition.input } : {}),
-                    ...(entry.capability ? { capability: entry.capability } : {}),
-                    ...(entry.destination ? { destination: entry.destination } : {}),
-                    ...(entry.reason ? { reason: entry.reason } : {})
-                };
-            });
+            .map(
+                ({ entry }) => {
+                    const definition = entry.capability ? definitions.find((candidate) => candidate.id === entry.capability) : undefined;
+                    return {
+                        operationId: entry.id,
+                        classification: entry.kind,
+                        outcome: entry.outcome,
+                        ...(definition && definition.input !== EDITORIAL_CAPABILITY_INPUT.NONE ? { requiredInput: definition.input } : {}),
+                        ...(entry.capability ? { capability: entry.capability } : {}),
+                        ...(entry.destination ? { destination: entry.destination } : {}),
+                        ...(entry.reason ? { reason: entry.reason } : {})
+                    };
+                }
+            );
     }
 
 
@@ -99,11 +108,13 @@ export class EditorialCapabilityCatalog {
     read(capability: ReadCapability, context: EditorialCapabilityContext, input?: Readonly<Record<string, string>>): unknown;
 
 
-    read(capabilityOrInput: ReadCapability | { capability: ReadCapability; context: EditorialCapabilityContext; input?: Readonly<Record<string,
-        string>> },
-    suppliedContext?: EditorialCapabilityContext,
-    suppliedInput: Readonly<Record<string,
-        string>> = {}): unknown {
+    read(
+        capabilityOrInput: ReadCapability | { capability: ReadCapability; context: EditorialCapabilityContext; input?: Readonly<Record<string,
+            string>> },
+        suppliedContext?: EditorialCapabilityContext,
+        suppliedInput: Readonly<Record<string,
+            string>> = {}
+    ): unknown {
         const capability = typeof capabilityOrInput === "string" ? capabilityOrInput : capabilityOrInput.capability;
         const context = typeof capabilityOrInput === "string" ? suppliedContext : capabilityOrInput.context;
         const input = typeof capabilityOrInput === "string" ? suppliedInput : capabilityOrInput.input ?? {};
@@ -113,7 +124,9 @@ export class EditorialCapabilityCatalog {
 
 
     private readCapability(
-        capability: ReadCapability, context: EditorialCapabilityContext | undefined, input: Readonly<Record<string, string>>,
+        capability: ReadCapability,
+        context: EditorialCapabilityContext | undefined,
+        input: Readonly<Record<string, string>>,
     ): ApplicationResult<unknown> {
 
         if (!context || !isValidatedEditorialCapabilityCall(capability, input))
@@ -126,17 +139,19 @@ export class EditorialCapabilityCatalog {
         if (capability === EDITORIAL_CAPABILITY.INSPECT_PROPOSAL_SUMMARY)
             return readProposalSummary(this.artifacts, article.value.id, input.artifactId!);
 
-        return success(readEditorialCapability(
-            {
-                articles: this.articles,
-                artifacts: this.artifacts,
-                publishing: this.publishing,
-                styleCorpus: this.styleCorpus,
-                factChecks: this.factChecks,
-            },
-            capability,
-            article.value,
-        ));
+        return success(
+            readEditorialCapability(
+                {
+                    articles: this.articles,
+                    artifacts: this.artifacts,
+                    publishing: this.publishing,
+                    styleCorpus: this.styleCorpus,
+                    factChecks: this.factChecks,
+                },
+                capability,
+                article.value,
+            )
+        );
     }
 
 
@@ -151,16 +166,20 @@ export class EditorialCapabilityCatalog {
             string>>): Article | { rules: string } | StyleCorpus | { rejected: true };
 
 
-    executeAction(capability: ActionCapability,
+    executeAction(
+        capability: ActionCapability,
         context: EditorialCapabilityContext,
         input: Readonly<Record<string,
-            string>> = {}): Article | { rules: string } | StyleCorpus | { rejected: true } {
+            string>> = {}
+    ): Article | { rules: string } | StyleCorpus | { rejected: true } {
         return unwrapApplicationResult(this.performAction(capability, context, input));
     }
 
 
     private performAction(
-        capability: ActionCapability, context: EditorialCapabilityContext, input: Readonly<Record<string, string>>,
+        capability: ActionCapability,
+        context: EditorialCapabilityContext,
+        input: Readonly<Record<string, string>>,
     ): ApplicationResult<Article | { rules: string } | StyleCorpus | { rejected: true }> {
         if (!context.authorizedActions?.includes(capability) || !isValidatedEditorialCapabilityCall(capability, input))
             return failure(APPLICATION_ERROR.INVALID_REQUEST);
@@ -197,9 +216,13 @@ export class EditorialCapabilityCatalog {
 
         const request = createEditorialRequest(input, operation.value);
 
-        return success(mapCapabilityEvents(staged
-            ? this.editorial.streamStaged(request, signal)
-            : this.editorial.stream(request, signal)));
+        return success(
+            mapCapabilityEvents(
+                staged
+                    ? this.editorial.streamStaged(request, signal)
+                    : this.editorial.stream(request, signal)
+            )
+        );
     }
 
 

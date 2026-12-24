@@ -8,28 +8,46 @@ import { runWithModelRecovery } from "./model-call-recovery.js";
 
 
 export class AiSdkStructuredModelExecutor implements StructuredModelExecutor {
-    constructor(private readonly model: LanguageModel, private readonly providerOptions?: SupportingTextProviderOptions,
+    constructor(
+        private readonly model: LanguageModel,
+        private readonly providerOptions?: SupportingTextProviderOptions,
         private readonly diagnostics?: { stage: TelemetryAiStage; telemetry?: TelemetryCaptureSource },
-        private readonly executionPolicy: ModelExecutionPolicy = defaultModelExecutionPolicy) { }
+        private readonly executionPolicy: ModelExecutionPolicy = defaultModelExecutionPolicy
+    ) { }
 
 
     async generate<T>(request: { prompt: string; system?: string; schema: z.ZodType<T>; signal: AbortSignal }) {
-        const result = await runWithModelRecovery(() => generateText({
-            ...createAiSdkGenerationOptions({ model: this.model, signal: request.signal, providerOptions: this.providerOptions,
-                executionPolicy: this.executionPolicy, streaming: false, ...this.diagnostics }),
-            prompt: request.prompt,
-            system: request.system,
-            output: Output.object({ schema: request.schema }),
-        }), {
-            signal: request.signal,
-            replaySafe: true,
-            policy: this.executionPolicy,
-        });
+        const result = await runWithModelRecovery(
+            () => generateText(
+                {
+                    ...createAiSdkGenerationOptions(
+                        {
+                            model: this.model,
+                            signal: request.signal,
+                            providerOptions: this.providerOptions,
+                            executionPolicy: this.executionPolicy,
+                            streaming: false,
+                            ...this.diagnostics
+                        }
+                    ),
+                    prompt: request.prompt,
+                    system: request.system,
+                    output: Output.object({ schema: request.schema }),
+                }
+            ),
+            {
+                signal: request.signal,
+                replaySafe: true,
+                policy: this.executionPolicy,
+            }
+        );
 
         return {
             get output() {
                 return result.output;
-            }, finishReason: result.finishReason, usage: {
+            },
+            finishReason: result.finishReason,
+            usage: {
                 inputTokens: result.totalUsage.inputTokens,
                 outputTokens: result.totalUsage.outputTokens,
                 totalTokens: result.totalUsage.totalTokens,

@@ -8,8 +8,10 @@ import type { CompletionEvent } from "./completion-event.js";
 
 
 export function persistAssistantCompletion(
-    completion: AssistantCompletionService, capabilityLoop: AssistantCapabilityLoop,
-    request: PreparedAssistantRequest, event: CompletionEvent,
+    completion: AssistantCompletionService,
+    capabilityLoop: AssistantCapabilityLoop,
+    request: PreparedAssistantRequest,
+    event: CompletionEvent,
     createdSkill: ReturnType<AssistantCapabilityLoop["commitPendingSkill"]>,
 ): ReturnType<AssistantCompletionService["persist"]> {
     try {

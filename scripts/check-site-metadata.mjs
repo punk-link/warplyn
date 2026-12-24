@@ -80,12 +80,14 @@ console.log(`Verified metadata, sitemap, and social images for ${pagePaths.lengt
 
 
 function findGuidePages(directory, prefix = "") {
-    return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-        const relativePath = `${prefix}${entry.name}`;
+    return readdirSync(directory, { withFileTypes: true }).flatMap(
+        (entry) => {
+            const relativePath = `${prefix}${entry.name}`;
 
-        if (entry.isDirectory())
-            return findGuidePages(join(directory, entry.name), `${relativePath}/`);
+            if (entry.isDirectory())
+                return findGuidePages(join(directory, entry.name), `${relativePath}/`);
 
-        return entry.isFile() && relativePath.endsWith(".md") ? [relativePath] : [];
-    });
+            return entry.isFile() && relativePath.endsWith(".md") ? [relativePath] : [];
+        }
+    );
 }

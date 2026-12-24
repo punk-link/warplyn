@@ -11,20 +11,25 @@ export function FirstRunUpdatePermission({ ready }: { ready: boolean }) {
     const client = getDesktopUpdateClient();
     const [open, setOpen] = useState(false);
 
-    useEffect(() => {
-        if (!ready || !client || localStorage.getItem(completionKey) !== null)
-            return;
+    useEffect(
+        () => {
+            if (!ready || !client || localStorage.getItem(completionKey) !== null)
+                return;
 
-        let active = true;
-        void client.getState().then((state) => {
-            if (active && state.kind !== "unsupported" && !state.networkAccess)
-                setOpen(true);
-        }).catch(() => undefined);
+            let active = true;
+            void client.getState().then(
+                (state) => {
+                    if (active && state.kind !== "unsupported" && !state.networkAccess)
+                        setOpen(true);
+                }
+            ).catch(() => undefined);
 
-        return () => {
-            active = false;
-        };
-    }, [client, ready]);
+            return () => {
+                active = false;
+            };
+        },
+        [client, ready]
+    );
 
     if (!client || !ready)
         return null;

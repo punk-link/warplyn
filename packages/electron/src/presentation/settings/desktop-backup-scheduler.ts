@@ -24,15 +24,17 @@ async function retainAutomaticBackups(directory: string, policy: BackupPolicy): 
 }
 
 
-export function createDesktopBackupScheduler(options: {
-    runtimePath: string;
-    dataDirectory: string;
-    readPolicy(): Promise<BackupPolicy>;
-    createSnapshot(path: string): Promise<unknown>;
-    readPersonalWords?(): Promise<string[]>;
-    notifyFailure(): void;
-    telemetry?: TelemetryCaptureSource;
-}) {
+export function createDesktopBackupScheduler(
+    options: {
+        runtimePath: string;
+        dataDirectory: string;
+        readPolicy(): Promise<BackupPolicy>;
+        createSnapshot(path: string): Promise<unknown>;
+        readPersonalWords?(): Promise<string[]>;
+        notifyFailure(): void;
+        telemetry?: TelemetryCaptureSource;
+    }
+) {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let disposed = false;
 

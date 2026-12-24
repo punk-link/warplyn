@@ -99,14 +99,19 @@ async function streamAssistant(event: ElectronIpcMainEvent, request: Extract<Ele
             send(event, { streamId: request.streamId, kind: "assistant", event: item });
     } catch (error) {
         if (!controller.signal.aborted)
-            send(event, {
-                streamId: request.streamId,
-                kind: "assistant",
-                event: {
-                    type: "error", requestId: input.requestId,
-                    errorCode: getAssistantRequestErrorCode(error), retryable: true,
-                },
-            });
+            send(
+                event,
+                {
+                    streamId: request.streamId,
+                    kind: "assistant",
+                    event: {
+                        type: "error",
+                        requestId: input.requestId,
+                        errorCode: getAssistantRequestErrorCode(error),
+                        retryable: true,
+                    },
+                }
+            );
     }
 }
 
@@ -122,11 +127,14 @@ function rejectEditorialRequest(event: ElectronIpcMainEvent, request: Extract<El
     if (!errorCode)
         return false;
 
-    send(event, {
-        streamId: request.streamId,
-        kind: "editorial",
-        event: { type: "error", requestId: input.requestId, code: EDITORIAL_ERROR_CATEGORY.CONFIGURATION, errorCode, retryable: false },
-    });
+    send(
+        event,
+        {
+            streamId: request.streamId,
+            kind: "editorial",
+            event: { type: "error", requestId: input.requestId, code: EDITORIAL_ERROR_CATEGORY.CONFIGURATION, errorCode, retryable: false },
+        }
+    );
 
     return true;
 }
@@ -136,16 +144,20 @@ function reportIncompleteEditorialStream(event: ElectronIpcMainEvent, request: E
     if (completed || signal.aborted)
         return;
 
-    send(event, {
-        streamId: request.streamId,
-        kind: "editorial",
-        event: {
-            type: "error", requestId: request.input.requestId,
-            code: EDITORIAL_ERROR_CATEGORY.MALFORMED_STREAM,
-            errorCode: APPLICATION_ERROR.EDITORIAL_STREAM_INCOMPLETE,
-            retryable: true,
-        },
-    });
+    send(
+        event,
+        {
+            streamId: request.streamId,
+            kind: "editorial",
+            event: {
+                type: "error",
+                requestId: request.input.requestId,
+                code: EDITORIAL_ERROR_CATEGORY.MALFORMED_STREAM,
+                errorCode: APPLICATION_ERROR.EDITORIAL_STREAM_INCOMPLETE,
+                retryable: true,
+            },
+        }
+    );
 }
 
 
@@ -154,11 +166,14 @@ function reportEditorialStreamFailure(event: ElectronIpcMainEvent, request: Edit
         return;
 
     const failure = mapEditorialFailure(error);
-    send(event, {
-        streamId: request.streamId,
-        kind: "editorial",
-        event: { type: "error", requestId: request.input.requestId, code: failure.code, errorCode: failure.errorCode, retryable: true },
-    });
+    send(
+        event,
+        {
+            streamId: request.streamId,
+            kind: "editorial",
+            event: { type: "error", requestId: request.input.requestId, code: failure.code, errorCode: failure.errorCode, retryable: true },
+        }
+    );
 }
 
 
@@ -198,8 +213,12 @@ async function streamEditorial(
 }
 
 
-async function relayEditorialStream(event: ElectronIpcMainEvent, streamId: string, request: EditorialServiceRequest,
-    stream: AsyncIterable<Exclude<EditorialEngineEvent, { type: typeof EDITORIAL_ENGINE_EVENT.FACT_CHECK_PROGRESS }>>): Promise<boolean> {
+async function relayEditorialStream(
+    event: ElectronIpcMainEvent,
+    streamId: string,
+    request: EditorialServiceRequest,
+    stream: AsyncIterable<Exclude<EditorialEngineEvent, { type: typeof EDITORIAL_ENGINE_EVENT.FACT_CHECK_PROGRESS }>>
+): Promise<boolean> {
     let completed = false;
     for await (const item of stream) {
         if (item.type === EDITORIAL_ENGINE_EVENT.COMPLETED)
@@ -215,20 +234,26 @@ async function relayEditorialStream(event: ElectronIpcMainEvent, streamId: strin
 
 
 export function registerElectronStreamAdapters(ipcMain: ElectronIpcMain, services: ApplicationServices, editorial: EditorialService, controllers: Map<string, AbortController>): void {
-    ipcMain.on(ELECTRON_IPC_CHANNEL.cancel, (_event, payload) => {
-        if (isRecord(payload) && typeof payload.streamId === "string")
-            controllers.get(payload.streamId)?.abort();
-    });
-    ipcMain.on(ELECTRON_IPC_CHANNEL.stream, (event, payload) => {
-        if (!isValidStreamRequest(payload))
-            return;
+    ipcMain.on(
+        ELECTRON_IPC_CHANNEL.cancel,
+        (_event, payload) => {
+            if (isRecord(payload) && typeof payload.streamId === "string")
+                controllers.get(payload.streamId)?.abort();
+        }
+    );
+    ipcMain.on(
+        ELECTRON_IPC_CHANNEL.stream,
+        (event, payload) => {
+            if (!isValidStreamRequest(payload))
+                return;
 
-        const controller = new AbortController();
-        controllers.set(payload.streamId, controller);
-        const stream = payload.kind === "assistant"
-            ? streamAssistant(event, payload, services, controller)
-            : streamEditorial(event, payload, services, editorial, controller);
-        void stream
-            .finally(() => controllers.delete(payload.streamId));
-    });
+            const controller = new AbortController();
+            controllers.set(payload.streamId, controller);
+            const stream = payload.kind === "assistant"
+                ? streamAssistant(event, payload, services, controller)
+                : streamEditorial(event, payload, services, editorial, controller);
+            void stream
+                .finally(() => controllers.delete(payload.streamId));
+        }
+    );
 }

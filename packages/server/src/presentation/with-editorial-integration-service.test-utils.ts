@@ -20,19 +20,27 @@ import { createTestPersistence, type TestPersistence } from "../test-support/tes
 type EditorialEngine = GenerationEngine & AssistantAgent;
 
 
-export async function withService(engine: EditorialEngine | { editorial: GenerationEngine; assistant: AssistantAgent } | undefined,
+export async function withService(
+    engine: EditorialEngine | { editorial: GenerationEngine; assistant: AssistantAgent } | undefined,
     run: (baseUrl: string, persistence: TestPersistence, services: ApplicationServices) => Promise<void>,
-    storeResponses = true, actionVerifier?: AssistantActionIntentVerifier, telemetry?: TelemetryObserver,
+    storeResponses = true,
+    actionVerifier?: AssistantActionIntentVerifier,
+    telemetry?: TelemetryObserver,
     revisionDescriptions?: RevisionDescriptionGenerator,
-    articleTitles?: import("../application/editorial/article-title-generator.js").ArticleTitleGenerator): Promise<void> {
+    articleTitles?: import("../application/editorial/article-title-generator.js").ArticleTitleGenerator
+): Promise<void> {
     const directory = mkdtempSync(join(tmpdir(), "skladno-editorial-"));
     const database = openDatabase(join(directory, "skladno.sqlite"));
     const persistence = createTestPersistence(database);
     const generationEngine = engine && "editorial" in engine ? engine.editorial : engine;
     const assistant = engine && "assistant" in engine ? engine.assistant : engine;
-    const engines: ApplicationModelResolver = { resolve: () => generationEngine, resolveAssistant: () => assistant,
-        resolveAssistantActionIntentVerifier: () => actionVerifier, resolveRevisionDescriptionGenerator: () => revisionDescriptions,
-        resolveArticleTitleGenerator: () => articleTitles };
+    const engines: ApplicationModelResolver = {
+        resolve: () => generationEngine,
+        resolveAssistant: () => assistant,
+        resolveAssistantActionIntentVerifier: () => actionVerifier,
+        resolveRevisionDescriptionGenerator: () => revisionDescriptions,
+        resolveArticleTitleGenerator: () => articleTitles
+    };
 
     const config = {
         host: "127.0.0.1",
@@ -56,23 +64,27 @@ export async function withService(engine: EditorialEngine | { editorial: Generat
         },
         telemetry,
     );
-    const services = createApplicationServices({
-        stores: { articles: persistence.articles,
-            styleCorpus: persistence.styleCorpus,
-            assistant: persistence.assistant,
-            artifacts: persistence.editorialArtifacts,
-            engines,
-            factChecks: persistence.factChecks },
+    const services = createApplicationServices(
+        {
+            stores: {
+                articles: persistence.articles,
+                styleCorpus: persistence.styleCorpus,
+                assistant: persistence.assistant,
+                artifacts: persistence.editorialArtifacts,
+                engines,
+                factChecks: persistence.factChecks
+            },
 
-        settings: {
-            settings: persistence.settings,
-            dateTimeFormat: { read: async () => ({ locale: "en" }) },
-            models: { list: async () => [] },
-            createConnectionId: () => "test-connection",
-        },
-        integration: { editorial, telemetry },
-        skills: createLocalSkills(directory),
-    });
+            settings: {
+                settings: persistence.settings,
+                dateTimeFormat: { read: async () => ({ locale: "en" }) },
+                models: { list: async () => [] },
+                createConnectionId: () => "test-connection",
+            },
+            integration: { editorial, telemetry },
+            skills: createLocalSkills(directory),
+        }
+    );
     const service = createLocalService(config, editorial, services);
     service.listen(0, "127.0.0.1");
     await once(service, "listening");

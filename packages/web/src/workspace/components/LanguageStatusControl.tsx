@@ -56,21 +56,26 @@ export function LanguageStatusControl({ language, setLanguage, open, onToggle, o
                 className="absolute bottom-6 left-0 z-10 w-40 rounded-control border border-border bg-surface-raised p-1 shadow-raised"
                 role="menu"
                 aria-label={intl.formatMessage({ id: "articleHeader.sourceLanguage" })}
-                onKeyDown={(event) => handleStatusMenuKeyDown(event, () => {
-                    onClose();
-                    trigger.current?.focus();
-                })}>
-                {articleLanguages.map((option) => (
-                    <button
-                        key={option}
-                        className="flex min-h-9 w-full items-center rounded-control px-2 text-left text-xs text-ink hover:bg-brand-soft focus:outline-none"
-                        type="button"
-                        role="menuitemradio"
-                        aria-checked={option === language}
-                        onClick={() => void selectLanguage(option)}>
-                        {formatLanguage(option)}
-                    </button>
-                ))}
+                onKeyDown={(event) => handleStatusMenuKeyDown(
+                    event,
+                    () => {
+                        onClose();
+                        trigger.current?.focus();
+                    }
+                )}>
+                {articleLanguages.map(
+                    (option) => (
+                        <button
+                            key={option}
+                            className="flex min-h-9 w-full items-center rounded-control px-2 text-left text-xs text-ink hover:bg-brand-soft focus:outline-none"
+                            type="button"
+                            role="menuitemradio"
+                            aria-checked={option === language}
+                            onClick={() => void selectLanguage(option)}>
+                            {formatLanguage(option)}
+                        </button>
+                    )
+                )}
                 <button
                     type="button"
                     role="menuitem"

@@ -134,29 +134,40 @@ function updateCompletedMessage(articleId: string, streamedId: string, buffers: 
         : [...buffer.blocks, ...(buffer.tail.trim() ? [buffer.tail] : [])];
     buffers[articleId] = { blocks, tail: "" };
 
-    update({
-        id: streamedId,
-        articleId,
-        blocks,
-        createdAt: new Date().toISOString(),
-        responseKind,
-        status: event.type === ASSISTANT_EVENT.COMPLETED ? "completed" : "pending"
-    });
+    update(
+        {
+            id: streamedId,
+            articleId,
+            blocks,
+            createdAt: new Date().toISOString(),
+            responseKind,
+            status: event.type === ASSISTANT_EVENT.COMPLETED ? "completed" : "pending"
+        }
+    );
 }
 
 
-export function updateStreamedMessage({ event, articleId, streamedId, buffers, update }: {
-    event: AssistantEvent;
-    articleId: string;
-    streamedId: string;
-    buffers: Record<string, StreamBuffer>;
-    update: (message: StreamedAssistantMessage) => void;
-}): boolean {
+export function updateStreamedMessage(
+    { event, articleId, streamedId, buffers, update }: {
+        event: AssistantEvent;
+        articleId: string;
+        streamedId: string;
+        buffers: Record<string, StreamBuffer>;
+        update: (message: StreamedAssistantMessage) => void;
+    }
+): boolean {
     if (event.type === ASSISTANT_EVENT.SKILL_RESOLVED) {
-        update({
-            id: streamedId, articleId, requestId: event.requestId, skillId: event.skillId,
-            blocks: [], createdAt: new Date().toISOString(), status: "pending",
-        });
+        update(
+            {
+                id: streamedId,
+                articleId,
+                requestId: event.requestId,
+                skillId: event.skillId,
+                blocks: [],
+                createdAt: new Date().toISOString(),
+                status: "pending",
+            }
+        );
 
         return true;
     }

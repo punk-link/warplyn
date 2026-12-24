@@ -2,13 +2,15 @@ import { applyProposalChanges, type TextProposal } from "./revisions.js";
 
 
 export function withProposalReplacements(review: TextProposal, replacements: Readonly<Record<string, string>>): TextProposal {
-    const changes = review.changes.map((change) => {
-        const replacement = replacements[change.id];
-        if (replacement === undefined)
-            return change;
+    const changes = review.changes.map(
+        (change) => {
+            const replacement = replacements[change.id];
+            if (replacement === undefined)
+                return change;
 
-        return { ...change, proposalLines: replacement === "" ? [] : replacement.split("\n") };
-    });
+            return { ...change, proposalLines: replacement === "" ? [] : replacement.split("\n") };
+        }
+    );
 
     const edited = { ...review, changes };
 

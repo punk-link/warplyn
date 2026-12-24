@@ -9,12 +9,19 @@ import type { CompletionEvent } from "./completion-event.js";
 
 
 export async function authorizeCompletedEdit(
-    request: PreparedAssistantRequest, event: CompletionEvent, signal: AbortSignal,
+    request: PreparedAssistantRequest,
+    event: CompletionEvent,
+    signal: AbortSignal,
     capabilities: Pick<AssistantCapabilityLoop, "qualifiesReplacement">,
     policy: AssistantArtifactPolicy,
 ): Promise<ApplicationResult<void>> {
-    policy.validateProposalResult(getAssistantArticleExcerpt(request), event.text, request.resolvedSkill?.execution, request.article.title,
-        request.execution.completedCapability);
+    policy.validateProposalResult(
+        getAssistantArticleExcerpt(request),
+        event.text,
+        request.resolvedSkill?.execution,
+        request.article.title,
+        request.execution.completedCapability
+    );
     if (request.execution.completedCapability !== "generate_proposal" || policy.requiresProposalReview(request.resolvedSkill?.execution))
         return success(undefined);
 

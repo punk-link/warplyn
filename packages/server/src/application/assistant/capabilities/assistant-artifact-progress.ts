@@ -5,11 +5,13 @@ import { EDITORIAL_CAPABILITY } from "./editorial-capability-id.js";
 import type { EditorialCapabilityDefinition } from "./editorial-capability-definition.js";
 
 
-export function captureArtifactProgress(request: PreparedAssistantRequest,
+export function captureArtifactProgress(
+    request: PreparedAssistantRequest,
     definition: EditorialCapabilityDefinition,
     event: Exclude<AssistantAgentEvent,
         { type: typeof ASSISTANT_AGENT_EVENT.COMPLETED }>,
-    onProgress: (event: AssistantAgentEvent) => void): void {
+    onProgress: (event: AssistantAgentEvent) => void
+): void {
     if (definition.id !== EDITORIAL_CAPABILITY.FACT_CHECK)
         return;
 

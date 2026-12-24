@@ -32,25 +32,31 @@ function referenceMatches(base: string[], proposal: string[], ignoreBlankLines: 
 }
 
 
-test("packed alignment retains legacy ties for repeated text and paragraph separators", () => {
-    const values: string[][] = [[]];
-    let level: string[][] = [[]];
-    for (let length = 1; length <= 3; length += 1) {
-        level = level.flatMap((prefix) => ["a", "b", "", " "].map((value) => [...prefix, value]));
-        values.push(...level);
-    }
+test(
+    "packed alignment retains legacy ties for repeated text and paragraph separators",
+    () => {
+        const values: string[][] = [[]];
+        let level: string[][] = [[]];
+        for (let length = 1; length <= 3; length += 1) {
+            level = level.flatMap((prefix) => ["a", "b", "", " "].map((value) => [...prefix, value]));
+            values.push(...level);
+        }
 
-    for (const base of values) {
-        for (const proposal of values) {
-            for (const ignoreBlankLines of [false, true])
-                assert.deepEqual(findSequenceMatches(base, proposal, ignoreBlankLines), referenceMatches(base, proposal, ignoreBlankLines), JSON.stringify({ base, proposal, ignoreBlankLines }));
+        for (const base of values) {
+            for (const proposal of values) {
+                for (const ignoreBlankLines of [false, true])
+                    assert.deepEqual(findSequenceMatches(base, proposal, ignoreBlankLines), referenceMatches(base, proposal, ignoreBlankLines), JSON.stringify({ base, proposal, ignoreBlankLines }));
+            }
         }
     }
-});
+);
 
 
-test("packed alignment handles token positions across machine-word boundaries", () => {
-    const base = Array.from({ length: 200 }, (_, index) => `line-${index % 17}`);
-    const proposal = [...base.slice(0, 7), "new", ...base.slice(9, 97), ...base.slice(95)];
-    assert.deepEqual(findSequenceMatches(base, proposal), referenceMatches(base, proposal, false));
-});
+test(
+    "packed alignment handles token positions across machine-word boundaries",
+    () => {
+        const base = Array.from({ length: 200 }, (_, index) => `line-${index % 17}`);
+        const proposal = [...base.slice(0, 7), "new", ...base.slice(9, 97), ...base.slice(95)];
+        assert.deepEqual(findSequenceMatches(base, proposal), referenceMatches(base, proposal, false));
+    }
+);

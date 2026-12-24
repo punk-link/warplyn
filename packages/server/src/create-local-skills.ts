@@ -10,10 +10,14 @@ import { SkillRevisionStore } from "./infrastructure/skills/skill-revision-store
 
 export function createLocalSkills(dataDirectory: string, builtInRoot?: string): ApplicationSkillServices {
     const builtIns = createBuiltInSkillSource(builtInRoot);
-    const authorSource = new FileAssistantSkillSource("author", join(dataDirectory, "skills"), () => {
-        const summaries = builtIns.summaries();
-        return { ids: summaries.map((skill) => skill.reference.id), names: summaries.map((skill) => skill.name) };
-    });
+    const authorSource = new FileAssistantSkillSource(
+        "author",
+        join(dataDirectory, "skills"),
+        () => {
+            const summaries = builtIns.summaries();
+            return { ids: summaries.map((skill) => skill.reference.id), names: summaries.map((skill) => skill.name) };
+        }
+    );
     const authorSkills = new AuthorSkillService(authorSource, new SkillRevisionStore(dataDirectory), new SkillChangeJournal(dataDirectory));
 
     return { catalog: new AssistantSkillCatalog([builtIns, authorSkills]), authorSkills };

@@ -35,11 +35,16 @@ export function selectEvaluationBaseline(report, { cwd = process.cwd(), baseline
     const baseline = archives.filter((archive) => compatibleEvaluationBaseline(report, archive))
         .sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt))[0];
     if (!baseline)
-        return { message: `Previous release ${release.tag}: no compatible clean-source evaluation archive is available. ` +
-            "No comparison was made. Use --baseline <report.json> to choose one explicitly; no paid evaluation runs automatically." };
+        return {
+            message: `Previous release ${release.tag}: no compatible clean-source evaluation archive is available. ` +
+            "No comparison was made. Use --baseline <report.json> to choose one explicitly; no paid evaluation runs automatically."
+        };
 
-    return { baseline, message: `Baseline release ${release.tag}, source ${baseline.source}, run ${baseline.createdAt}. ` +
-        "Configuration and rubric match. All repeats remain visible below." };
+    return {
+        baseline,
+        message: `Baseline release ${release.tag}, source ${baseline.source}, run ${baseline.createdAt}. ` +
+        "Configuration and rubric match. All repeats remain visible below."
+    };
 }
 
 
@@ -96,25 +101,31 @@ function readReleaseArchives(directory, release) {
     if (!existsSync(directory))
         return [];
 
-    return readdirSync(directory, { withFileTypes: true }).filter((entry) => entry.isFile() && entry.name.endsWith(".json") &&
-        entry.name !== "latest.json").flatMap((entry) => {
-        try {
-            const archive = JSON.parse(readFileSync(join(directory, entry.name), "utf8"));
-            const sourceMatches = archive.source === release.source || archive.source === release.commit;
-            if (!sourceMatches || archive.cleanSource !== true || typeof archive.createdAt !== "string" ||
+    return readdirSync(directory, { withFileTypes: true }).filter(
+        (entry) => entry.isFile() && entry.name.endsWith(".json") &&
+        entry.name !== "latest.json"
+    ).flatMap(
+        (entry) => {
+            try {
+                const archive = JSON.parse(readFileSync(join(directory, entry.name), "utf8"));
+                const sourceMatches = archive.source === release.source || archive.source === release.commit;
+                if (!sourceMatches || archive.cleanSource !== true || typeof archive.createdAt !== "string" ||
                 !Number.isFinite(Date.parse(archive.createdAt)) || !validResults(archive.results))
-                return [];
+                    return [];
 
-            return [archive];
-        } catch {
-            return [];
+                return [archive];
+            } catch {
+                return [];
+            }
         }
-    });
+    );
 }
 
 
 function validResults(results) {
-    return Array.isArray(results) && results.length > 0 && results.every((result) => result && typeof result.id === "string" &&
+    return Array.isArray(results) && results.length > 0 && results.every(
+        (result) => result && typeof result.id === "string" &&
         ["completed", "failed", "skipped"].includes(result.status) &&
-        Array.isArray(result.checks) && result.checks.every((check) => check && typeof check.pass === "boolean"));
+        Array.isArray(result.checks) && result.checks.every((check) => check && typeof check.pass === "boolean")
+    );
 }

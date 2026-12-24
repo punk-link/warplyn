@@ -45,20 +45,23 @@ function validatePendingFiles(files: unknown, skillId: string): void {
         throw new Error("invalid_skill_journal");
 
     const snapshot = files as Record<string, string>;
-    const result = parseSkillPackage({
-        text: snapshot["SKILL.md"]!, source: "author",
-        readReferences: (references) => {
-            const expected = new Set(["SKILL.md", ...references]);
-            const valid = Object.keys(snapshot).every((path) => expected.has(path)) &&
+    const result = parseSkillPackage(
+        {
+            text: snapshot["SKILL.md"]!,
+            source: "author",
+            readReferences: (references) => {
+                const expected = new Set(["SKILL.md", ...references]);
+                const valid = Object.keys(snapshot).every((path) => expected.has(path)) &&
                 references.every((path) => typeof snapshot[path] === "string" && Buffer.byteLength(snapshot[path]!, "utf8") <= 16 * 1024);
-            const contents = references.map((path) => snapshot[path]!);
-            const total = [snapshot["SKILL.md"]!, ...contents].reduce((sum, content) => sum + Buffer.byteLength(content ?? "", "utf8"), 0);
-            if (!valid || total > 96 * 1024)
-                return { ok: false, issues: [{ code: "unsafe_package", messageId: "skills.validation.unsafe_package" }] };
+                const contents = references.map((path) => snapshot[path]!);
+                const total = [snapshot["SKILL.md"]!, ...contents].reduce((sum, content) => sum + Buffer.byteLength(content ?? "", "utf8"), 0);
+                if (!valid || total > 96 * 1024)
+                    return { ok: false, issues: [{ code: "unsafe_package", messageId: "skills.validation.unsafe_package" }] };
 
-            return contents;
-        },
-    });
+                return contents;
+            },
+        }
+    );
     if (!result.ok || result.skillPackage.reference.id !== skillId)
         throw new Error("invalid_skill_journal");
 }

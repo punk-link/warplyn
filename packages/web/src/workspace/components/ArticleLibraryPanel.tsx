@@ -89,22 +89,25 @@ export function ArticleLibraryPanel({ data, navigation, mutations, files, respon
     const menuRef = useRef<HTMLDivElement>(null);
     const triggerRefs = useRef(new Map<string, HTMLButtonElement>());
     const childrenByArticle = useMemo(() => groupArticleChildren(articles), [articles]);
-    useEffect(() => {
-        if (!menuArticleId)
-            return;
+    useEffect(
+        () => {
+            if (!menuArticleId)
+                return;
 
-        menuRef.current?.querySelector<HTMLButtonElement>("[role=menuitem]:not(:disabled)")?.focus();
-        const dismiss = (event: MouseEvent) => {
-            if (!menuRef.current?.contains(event.target as Node)) {
-                setMenuArticleId(undefined);
-                requestAnimationFrame(() => triggerRefs.current.get(menuArticleId)?.focus());
-            }
-        };
+            menuRef.current?.querySelector<HTMLButtonElement>("[role=menuitem]:not(:disabled)")?.focus();
+            const dismiss = (event: MouseEvent) => {
+                if (!menuRef.current?.contains(event.target as Node)) {
+                    setMenuArticleId(undefined);
+                    requestAnimationFrame(() => triggerRefs.current.get(menuArticleId)?.focus());
+                }
+            };
 
-        window.addEventListener("mousedown", dismiss);
+            window.addEventListener("mousedown", dismiss);
 
-        return () => window.removeEventListener("mousedown", dismiss);
-    }, [menuArticleId]);
+            return () => window.removeEventListener("mousedown", dismiss);
+        },
+        [menuArticleId]
+    );
     const normalizedQuery = query.toLowerCase();
     const isArticleMatch = (article: ArticleSummary) => (article.title.trim() || intl.formatMessage({ id: "article.defaultTitle" })).toLowerCase().includes(normalizedQuery);
     const articleIds = new Set(articles.map((article) => article.id));
@@ -135,10 +138,12 @@ export function ArticleLibraryPanel({ data, navigation, mutations, files, respon
     function runFile(action: () => Promise<unknown>, importing = false) {
         const id = menuArticleId;
         setMenuArticleId(undefined);
-        void action().then((loaded) => {
-            if (id && (!importing || !loaded))
-                triggerRefs.current.get(id)?.focus();
-        });
+        void action().then(
+            (loaded) => {
+                if (id && (!importing || !loaded))
+                    triggerRefs.current.get(id)?.focus();
+            }
+        );
     }
 
 
@@ -216,8 +221,10 @@ export function ArticleLibraryPanel({ data, navigation, mutations, files, respon
                 aria-expanded={childCount > 0 ? expanded : undefined}
                 tabIndex={hidden ? -1 : undefined}>
                 <ArticleLibraryRowLabel
-                    attention={combineArticleAttention([data.attention?.[article.id],
-                        ...(!expanded ? getChildArticles(article.id).map((item) => data.attention?.[item.id]) : [])])}
+                    attention={combineArticleAttention(
+                        [data.attention?.[article.id],
+                            ...(!expanded ? getChildArticles(article.id).map((item) => data.attention?.[item.id]) : [])]
+                    )}
                     article={article}
                     child={child}
                     childCount={childCount}
@@ -247,20 +254,22 @@ export function ArticleLibraryPanel({ data, navigation, mutations, files, respon
     };
 
     const renderRoots = (items: ArticleSummary[], close: () => void) => (
-        items.filter((article) => !query || isArticleMatch(article) || getChildArticles(article.id).some(isArticleMatch)).map((article) => {
-            const nested = getChildArticles(article.id).filter((child) => !query || isArticleMatch(article) || isArticleMatch(child));
-            const expanded = Boolean(query) || article.id === expandedRootId;
-            return <div key={article.id}>
-                {renderArticleRow({ article, childCount: nested.length, expanded, close })}
-                {nested.length > 0 && (
-                    <DisclosureRegion expanded={expanded} duration="150" inertWhenCollapsed={false}>
-                        <div className="space-y-0.5">
-                            {nested.map((child) => renderArticleRow({ article: child, child: true, hidden: !expanded, close }))}
-                        </div>
-                    </DisclosureRegion>
-                )}
-            </div>;
-        })
+        items.filter((article) => !query || isArticleMatch(article) || getChildArticles(article.id).some(isArticleMatch)).map(
+            (article) => {
+                const nested = getChildArticles(article.id).filter((child) => !query || isArticleMatch(article) || isArticleMatch(child));
+                const expanded = Boolean(query) || article.id === expandedRootId;
+                return <div key={article.id}>
+                    {renderArticleRow({ article, childCount: nested.length, expanded, close })}
+                    {nested.length > 0 && (
+                        <DisclosureRegion expanded={expanded} duration="150" inertWhenCollapsed={false}>
+                            <div className="space-y-0.5">
+                                {nested.map((child) => renderArticleRow({ article: child, child: true, hidden: !expanded, close }))}
+                            </div>
+                        </DisclosureRegion>
+                    )}
+                </div>;
+            }
+        )
     );
 
     const groupCount = deleteTarget && !deleteTarget.sourceArticleId ? getChildArticles(deleteTarget.id).length + 1 : 1;
@@ -268,10 +277,21 @@ export function ArticleLibraryPanel({ data, navigation, mutations, files, respon
 
     return <>
         <ArticleLibraryFrame
-            data={{ collapsed, language, pinnedArticles: pinnedRoots, selectedArticleId,
-                attention: Object.fromEntries(roots.map((article) => [article.id, combineArticleAttention([
-                    data.attention?.[article.id], ...getChildArticles(article.id).map((item) => data.attention?.[item.id]),
-                ])])) }}
+            data={{
+                collapsed,
+                language,
+                pinnedArticles: pinnedRoots,
+                selectedArticleId,
+                attention: Object.fromEntries(
+                    roots.map(
+                        (article) => [article.id, combineArticleAttention(
+                            [
+                                data.attention?.[article.id], ...getChildArticles(article.id).map((item) => data.attention?.[item.id]),
+                            ]
+                        )]
+                    )
+                )
+            }}
             navigation={navigation}
             search={{ query, setQuery }}
             overlay={{ menuRef, modalOpen: Boolean(deleteTarget), dismissMenu: () => setMenuArticleId(undefined) }}>
@@ -317,10 +337,12 @@ export function ArticleLibraryPanel({ data, navigation, mutations, files, respon
                 <div className="mt-5 flex justify-end gap-2">
                     <Button variant="secondary" autoFocus onClick={() => setDeleteTarget(undefined)}>{intl.formatMessage({ id: "editor.cancel" })}</Button>
                     <Button variant="danger"
-                        onClick={() => run(async () => {
-                            await (remove?.(deleteTarget.id) ?? Promise.resolve());
-                            setDeleteTarget(undefined);
-                        })}
+                        onClick={() => run(
+                            async () => {
+                                await (remove?.(deleteTarget.id) ?? Promise.resolve());
+                                setDeleteTarget(undefined);
+                            }
+                        )}
                     >
                         {intl.formatMessage({ id: "articleHeader.confirmDeleteArticle" })}
                     </Button>

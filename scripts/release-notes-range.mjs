@@ -101,8 +101,10 @@ export function releaseCommits(previousCommit, sourceCommit, cwd) {
 
 export function reviewMaterial(record, cwd) {
     const commits = releaseCommits(record.previousCommit, record.sourceCommit, cwd);
-    return commits.map((commit) => {
-        const description = releaseGitEvidence(["show", "--format=fuller", "--stat", "--no-renames", commit], cwd);
-        return `${description}\nInspect: git show ${commit}\n`;
-    }).join("\n");
+    return commits.map(
+        (commit) => {
+            const description = releaseGitEvidence(["show", "--format=fuller", "--stat", "--no-renames", commit], cwd);
+            return `${description}\nInspect: git show ${commit}\n`;
+        }
+    ).join("\n");
 }

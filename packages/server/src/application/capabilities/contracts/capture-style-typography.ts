@@ -9,14 +9,18 @@ export function captureStyleTypography(profile: StyleProfile, language: string |
 
 
 export function prepareStyleTypography(
-    profile: StyleProfile, language: string | undefined, article?: ArticleTypography,
+    profile: StyleProfile,
+    language: string | undefined,
+    article?: ArticleTypography,
 ): ApplicationResult<StyleProfile> {
     const capture = resolveTypography(language, profile.rules.typographyConfiguration, article);
     if (!isTypographyRules(capture.rules))
         return failure(APPLICATION_ERROR.TYPOGRAPHY_RULES_INVALID);
 
-    return success({
-        ...profile,
-        rules: { manual: profile.rules.manual, typography: capture.rules, typographyCapture: capture },
-    });
+    return success(
+        {
+            ...profile,
+            rules: { manual: profile.rules.manual, typography: capture.rules, typographyCapture: capture },
+        }
+    );
 }

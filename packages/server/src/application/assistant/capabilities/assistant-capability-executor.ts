@@ -38,7 +38,8 @@ export class AssistantCapabilityExecutor {
     constructor(private readonly dependencies: AssistantCapabilityExecutorDependencies) { }
 
 
-    async execute(request: PreparedAssistantRequest,
+    async execute(
+        request: PreparedAssistantRequest,
         excerpt: string,
         authorContext: string,
         definition: EditorialCapabilityDefinition,
@@ -46,7 +47,8 @@ export class AssistantCapabilityExecutor {
         signal: AbortSignal,
         primary: () => CompletionEvent | undefined,
         setPrimary: (event: CompletionEvent) => void,
-        onProgress: (event: AssistantAgentEvent) => void): Promise<unknown> {
+        onProgress: (event: AssistantAgentEvent) => void
+    ): Promise<unknown> {
         signal.throwIfAborted();
         if (!isValidatedEditorialCapabilityCall(definition.id, input))
             throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
@@ -69,19 +71,23 @@ export class AssistantCapabilityExecutor {
     }
 
 
-    private executeReadCapability(request: PreparedAssistantRequest,
+    private executeReadCapability(
+        request: PreparedAssistantRequest,
         definition: EditorialCapabilityDefinition,
-        input: Readonly<Record<string, string>>): unknown {
+        input: Readonly<Record<string, string>>
+    ): unknown {
         const result = readAssistantCapability(this.dependencies.capabilities!, request, definition, input);
         this.completeCapability(request, definition);
         return addAssistantAuthorGuidance(request, definition, result);
     }
 
 
-    private async stageAction(request: PreparedAssistantRequest,
+    private async stageAction(
+        request: PreparedAssistantRequest,
         definition: EditorialCapabilityDefinition,
         input: Readonly<Record<string, string>>,
-        signal: AbortSignal): Promise<{ status: "staged" }> {
+        signal: AbortSignal
+    ): Promise<{ status: "staged" }> {
         const action = definition.id as ActionCapability;
         const history = this.dependencies.conversationHistory(request.articleId, 12);
         unwrapApplicationResult(await authorizeAssistantAction(this.dependencies.engines, request, action, input, signal, history));
@@ -93,7 +99,8 @@ export class AssistantCapabilityExecutor {
     }
 
 
-    private async streamArtifactCapability(request: PreparedAssistantRequest,
+    private async streamArtifactCapability(
+        request: PreparedAssistantRequest,
         excerpt: string,
         authorContext: string,
         definition: EditorialCapabilityDefinition,
@@ -101,7 +108,8 @@ export class AssistantCapabilityExecutor {
         signal: AbortSignal,
         primary: () => CompletionEvent | undefined,
         setPrimary: (event: CompletionEvent) => void,
-        onProgress: (event: AssistantAgentEvent) => void): Promise<{ status: "prepared" }> {
+        onProgress: (event: AssistantAgentEvent) => void
+    ): Promise<{ status: "prepared" }> {
         unwrapApplicationResult(validateArtifactCapability(request, definition, input));
 
         if (definition.id === EDITORIAL_CAPABILITY.GENERATE_ALTERNATIVES) {

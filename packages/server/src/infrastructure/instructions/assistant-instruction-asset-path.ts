@@ -6,7 +6,9 @@ export function isSafeAssistantInstructionAssetName(value: string): boolean {
         return false;
 
     const segments = value.split("/");
-    return segments.every((segment, index) => segment.length > 0 &&
+    return segments.every(
+        (segment, index) => segment.length > 0 &&
         segment !== "." && segment !== ".." &&
-        (index < segments.length - 1 || segment.endsWith(".md")));
+        (index < segments.length - 1 || segment.endsWith(".md"))
+    );
 }

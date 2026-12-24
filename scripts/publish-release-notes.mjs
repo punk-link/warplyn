@@ -14,8 +14,10 @@ export function github(args) {
 
 
 export function getRelease(tag, run = github) {
-    const result = run(["api", "repos/punk-link/warplyn/releases", "--paginate", "--jq",
-        `.[] | select(.tag_name == ${JSON.stringify(tag)})`]);
+    const result = run(
+        ["api", "repos/punk-link/warplyn/releases", "--paginate", "--jq",
+            `.[] | select(.tag_name == ${JSON.stringify(tag)})`]
+    );
     if (!result.trim())
         return undefined;
 
@@ -48,13 +50,18 @@ export function publishReleaseNotes({ tag, body, targetCommit, run = github }) {
         }
 
         assert(release, `Release ${tag} was not found, including drafts.`);
-        assert(release.tag_name === tag && release.draft === true && release.prerelease === prerelease,
-            "Release identity or channel differs. Inspect the release before retrying publication.");
+        assert(
+            release.tag_name === tag && release.draft === true && release.prerelease === prerelease,
+            "Release identity or channel differs. Inspect the release before retrying publication."
+        );
         if (security)
             assert.equal(release.name, title, "Security release title differs. Mark the release as a security release before retrying.");
 
-        assert.equal(release.body?.replaceAll("\r\n", "\n").trim(), body,
-            "Existing release summary differs from the tagged notes. Resolve the mismatch before uploading assets.");
+        assert.equal(
+            release.body?.replaceAll("\r\n", "\n").trim(),
+            body,
+            "Existing release summary differs from the tagged notes. Resolve the mismatch before uploading assets."
+        );
     } finally {
         rmSync(directory, { recursive: true, force: true });
     }

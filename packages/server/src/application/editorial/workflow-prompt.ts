@@ -77,11 +77,14 @@ function createTalkingPointsPrompt(input: EditorialPromptInput, instructions: Ed
         },
         {
             role: "user",
-            content: instructions.render("editorial.talking-points-user", {
-                sourceLabel,
-                source: source || "No source content was provided.",
-                authorGuidance,
-            }).text,
+            content: instructions.render(
+                "editorial.talking-points-user",
+                {
+                    sourceLabel,
+                    source: source || "No source content was provided.",
+                    authorGuidance,
+                }
+            ).text,
         },
     ];
 }
@@ -102,15 +105,21 @@ function createNarrativeDraftPrompt(input: EditorialPromptInput, instructions: E
         ? `\n\n${instructions.render("editorial.narrative-author-direction", { authorMessage }).text}`
         : "";
     const selectionHint = input.articleSelection
-        ? instructions.render("editorial.narrative-selection-size-guidance", {
-            surroundingCharacterCount: String(input.surroundingArticleCharacterCount ?? 0),
-        }).text
+        ? instructions.render(
+            "editorial.narrative-selection-size-guidance",
+            {
+                surroundingCharacterCount: String(input.surroundingArticleCharacterCount ?? 0),
+            }
+        ).text
         : "";
     const lengthHint = input.targetArticleCharacterLimit
-        ? `\n\n${instructions.render("editorial.narrative-size-guidance", {
-            targetCharacterLimit: String(input.targetArticleCharacterLimit),
-            selectionHint,
-        }).text}`
+        ? `\n\n${instructions.render(
+            "editorial.narrative-size-guidance",
+            {
+                targetCharacterLimit: String(input.targetArticleCharacterLimit),
+                selectionHint,
+            }
+        ).text}`
         : "";
     const outputFormat = input.articleSelection
         ? instructions.render("editorial.output-selected-passage", {}).text
@@ -124,14 +133,17 @@ function createNarrativeDraftPrompt(input: EditorialPromptInput, instructions: E
         },
         {
             role: "user",
-            content: instructions.render("editorial.narrative-draft-user", {
-                outputFormat,
-                titleContext,
-                sourceLabel,
-                article: input.article.trim() || "No Article content was provided.",
-                authorDirection,
-                lengthHint,
-            }).text,
+            content: instructions.render(
+                "editorial.narrative-draft-user",
+                {
+                    outputFormat,
+                    titleContext,
+                    sourceLabel,
+                    article: input.article.trim() || "No Article content was provided.",
+                    authorDirection,
+                    lengthHint,
+                }
+            ).text,
         },
     ];
 }
@@ -142,18 +154,24 @@ function createFlowRevisionPrompt(input: EditorialPromptInput, instructions: Edi
     return [
         {
             role: "system",
-            content: instructions.render("editorial.flow-revision-system", {
-                skillInstructions: getSkillInstructions(input),
-            }).text,
+            content: instructions.render(
+                "editorial.flow-revision-system",
+                {
+                    skillInstructions: getSkillInstructions(input),
+                }
+            ).text,
         },
         {
             role: "user",
-            content: instructions.render("editorial.flow-revision-user", {
-                articleTitleContext: createArticleTitleContext(input, instructions),
-                sourceLabel,
-                article: input.article,
-                authorGuidance: createAuthorGuidance(input.authorContext),
-            }).text,
+            content: instructions.render(
+                "editorial.flow-revision-user",
+                {
+                    articleTitleContext: createArticleTitleContext(input, instructions),
+                    sourceLabel,
+                    article: input.article,
+                    authorGuidance: createAuthorGuidance(input.authorContext),
+                }
+            ).text,
         },
     ];
 }
@@ -168,13 +186,16 @@ function createReplacementPrompt(input: EditorialPromptInput, instructions: Edit
         { role: "system", content: getSkillInstructions(input) },
         {
             role: "user",
-            content: instructions.render("editorial.replacement-user", {
-                outputFormat,
-                articleTitleContext: createArticleTitleContext(input, instructions),
-                sourceLabel,
-                article: input.article,
-                authorGuidance: createAuthorGuidance(input.authorContext),
-            }).text,
+            content: instructions.render(
+                "editorial.replacement-user",
+                {
+                    outputFormat,
+                    articleTitleContext: createArticleTitleContext(input, instructions),
+                    sourceLabel,
+                    article: input.article,
+                    authorGuidance: createAuthorGuidance(input.authorContext),
+                }
+            ).text,
         },
     ];
 }
@@ -195,18 +216,22 @@ export function createEditorialMessages(input: EditorialPromptInput, instruction
 
     const messages = unwrapApplicationResult(createSourceMessages(input, instructions));
     if (input.operation !== EDITORIAL_OPERATION.TRANSLATION && input.operation !== EDITORIAL_OPERATION.FACT_CHECK)
-        messages.push({
-            role: "system",
-            content: instructions.render("editorial.output-contract", {}).text,
-        });
+        messages.push(
+            {
+                role: "system",
+                content: instructions.render("editorial.output-contract", {}).text,
+            }
+        );
 
     if (input.articleSelection && input.selectionContext)
         messages.push({ role: "user", content: formatSelectionContext(input.selectionContext) });
 
     if (input.articleSelection)
-        return messages.map((message) => message.role === "system"
-            ? { ...message, content: `${message.content}\n\n${input.selectionContextPolicy}` }
-            : message);
+        return messages.map(
+            (message) => message.role === "system"
+                ? { ...message, content: `${message.content}\n\n${input.selectionContextPolicy}` }
+                : message
+        );
 
     return messages;
 }

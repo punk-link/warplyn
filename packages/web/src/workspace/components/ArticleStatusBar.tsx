@@ -44,16 +44,19 @@ function LocalizedArticleStatusBar({ revisionNumber, revisionSelector, language,
     const [openMenu, setOpenMenu] = useState<StatusMenu | null>(null);
     const statusBar = useRef<HTMLElement>(null);
 
-    useEffect(() => {
-        function closeOnOutsideMouseDown(event: MouseEvent) {
-            if (event.target instanceof Node && !statusBar.current?.contains(event.target))
-                setOpenMenu(null);
-        }
+    useEffect(
+        () => {
+            function closeOnOutsideMouseDown(event: MouseEvent) {
+                if (event.target instanceof Node && !statusBar.current?.contains(event.target))
+                    setOpenMenu(null);
+            }
 
 
-        document.addEventListener("mousedown", closeOnOutsideMouseDown);
-        return () => document.removeEventListener("mousedown", closeOnOutsideMouseDown);
-    }, []);
+            document.addEventListener("mousedown", closeOnOutsideMouseDown);
+            return () => document.removeEventListener("mousedown", closeOnOutsideMouseDown);
+        },
+        []
+    );
 
 
     function handleStatusKeyDown(event: KeyboardEvent<HTMLElement>) {

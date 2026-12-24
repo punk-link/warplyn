@@ -51,10 +51,14 @@ function getRequestErrorStatus(error: unknown): number {
 
 
 function writeRequestError(error: unknown, request: IncomingMessage, response: ServerResponse, diagnostics?: DiagnosticsWriter): void {
-    diagnostics?.write("request.failed", {
-        method: request.method ?? "unknown",
-        status: getRequestErrorStatus(error),
-    }, error);
+    diagnostics?.write(
+        "request.failed",
+        {
+            method: request.method ?? "unknown",
+            status: getRequestErrorStatus(error),
+        },
+        error
+    );
 
     if (error instanceof ArticleRevisionConflictError) {
         writeJson(response, HTTP_STATUS.CONFLICT, { error: { code: APPLICATION_ERROR.REVISION_CONFLICT }, article: error.article });
@@ -62,11 +66,15 @@ function writeRequestError(error: unknown, request: IncomingMessage, response: S
     }
 
     if (error instanceof ArticleDraftConflictError) {
-        writeJson(response, HTTP_STATUS.CONFLICT, {
-            error: { code: APPLICATION_ERROR.DRAFT_CONFLICT },
-            article: error.article,
-            ...(error.draft ? { draft: error.draft } : {}),
-        });
+        writeJson(
+            response,
+            HTTP_STATUS.CONFLICT,
+            {
+                error: { code: APPLICATION_ERROR.DRAFT_CONFLICT },
+                article: error.article,
+                ...(error.draft ? { draft: error.draft } : {}),
+            }
+        );
         return;
     }
 
@@ -80,31 +88,37 @@ function writeRequestError(error: unknown, request: IncomingMessage, response: S
 
 
 export function createLocalService(
-    config: ServerConfig, editorial: EditorialService, services: ApplicationServices, diagnostics?: DiagnosticsWriter,
-    current = () => ({ editorial, services }), restoreBackup?: (snapshot: Uint8Array) => Promise<void>,
+    config: ServerConfig,
+    editorial: EditorialService,
+    services: ApplicationServices,
+    diagnostics?: DiagnosticsWriter,
+    current = () => ({ editorial, services }),
+    restoreBackup?: (snapshot: Uint8Array) => Promise<void>,
     backupTransfers?: BackupBundleTransfers,
 ) {
-    return createServer(async (request, response) => {
-        if (!isPermittedOrigin(request, config)) {
-            writeJson(response, HTTP_STATUS.FORBIDDEN, { error: { code: APPLICATION_ERROR.ORIGIN_NOT_PERMITTED } });
-            return;
-        }
-
-        addCorsHeaders(request, response, config);
-        if (handleOptionsRequest(request, response))
-            return;
-
-        const pathname = new URL(request.url ?? "/", "http://localhost").pathname;
-        try {
-            const application = current();
-            const router = createPresentationRouter(application.editorial, application.services, diagnostics, restoreBackup, backupTransfers);
-            if (await router.handle(request, response, pathname))
+    return createServer(
+        async (request, response) => {
+            if (!isPermittedOrigin(request, config)) {
+                writeJson(response, HTTP_STATUS.FORBIDDEN, { error: { code: APPLICATION_ERROR.ORIGIN_NOT_PERMITTED } });
                 return;
-        } catch (error) {
-            writeRequestError(error, request, response, diagnostics);
-            return;
-        }
+            }
 
-        writeJson(response, HTTP_STATUS.NOT_FOUND, { error: { code: APPLICATION_ERROR.RESOURCE_NOT_FOUND } });
-    });
+            addCorsHeaders(request, response, config);
+            if (handleOptionsRequest(request, response))
+                return;
+
+            const pathname = new URL(request.url ?? "/", "http://localhost").pathname;
+            try {
+                const application = current();
+                const router = createPresentationRouter(application.editorial, application.services, diagnostics, restoreBackup, backupTransfers);
+                if (await router.handle(request, response, pathname))
+                    return;
+            } catch (error) {
+                writeRequestError(error, request, response, diagnostics);
+                return;
+            }
+
+            writeJson(response, HTTP_STATUS.NOT_FOUND, { error: { code: APPLICATION_ERROR.RESOURCE_NOT_FOUND } });
+        }
+    );
 }

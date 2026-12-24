@@ -6,14 +6,16 @@ import { getBypassedRevisionIds, type RevisionHistoryEntry } from "./revision-hi
 import type { ArticleFilesState } from "../state/article-files-state.js";
 
 
-export function RevisionHistoryView({ revisions, currentRevisionId, loadRevision, select, generalSettings = defaultGeneralSettings, files }: {
-    revisions: RevisionHistoryEntry[];
-    loadRevision: (revisionId: string) => Promise<ArticleRevision>;
-    currentRevisionId: string;
-    select: (item: RevisionHistoryEntry) => void;
-    generalSettings?: GeneralSettings;
-    files?: Pick<ArticleFilesState, "pending" | "saveRevision">;
-}) {
+export function RevisionHistoryView(
+    { revisions, currentRevisionId, loadRevision, select, generalSettings = defaultGeneralSettings, files }: {
+        revisions: RevisionHistoryEntry[];
+        loadRevision: (revisionId: string) => Promise<ArticleRevision>;
+        currentRevisionId: string;
+        select: (item: RevisionHistoryEntry) => void;
+        generalSettings?: GeneralSettings;
+        files?: Pick<ArticleFilesState, "pending" | "saveRevision">;
+    }
+) {
     const [selectedRevisionId, setSelectedRevisionId] = useState(currentRevisionId);
     const [failed, setFailed] = useState(false);
     const [attempt, setAttempt] = useState(0);
@@ -21,27 +23,37 @@ export function RevisionHistoryView({ revisions, currentRevisionId, loadRevision
     const selected = revisions.find((revision) => revision.id === selectedRevisionId) ?? revisions.find((revision) => revision.id === currentRevisionId);
     const bypassedRevisionIds = getBypassedRevisionIds(revisions, currentRevisionId);
 
-    useEffect(() => {
-        setSelectedRevisionId(currentRevisionId);
-    }, [currentRevisionId]);
+    useEffect(
+        () => {
+            setSelectedRevisionId(currentRevisionId);
+        },
+        [currentRevisionId]
+    );
 
-    useEffect(() => {
-        let cancelled = false;
-        setPreview(undefined);
-        setFailed(false);
-        if (selected && !("content" in selected))
-            void loadRevision(selected.id).then((revision) => {
-                if (!cancelled)
-                    setPreview(revision);
-            }).catch(() => {
-                if (!cancelled)
-                    setFailed(true);
-            });
+    useEffect(
+        () => {
+            let cancelled = false;
+            setPreview(undefined);
+            setFailed(false);
+            if (selected && !("content" in selected))
+                void loadRevision(selected.id).then(
+                    (revision) => {
+                        if (!cancelled)
+                            setPreview(revision);
+                    }
+                ).catch(
+                    () => {
+                        if (!cancelled)
+                            setFailed(true);
+                    }
+                );
 
-        return () => {
-            cancelled = true;
-        };
-    }, [selected, loadRevision, attempt]);
+            return () => {
+                cancelled = true;
+            };
+        },
+        [selected, loadRevision, attempt]
+    );
 
     const fullRevision = selected && "content" in selected ? selected : preview;
     if (!selected)

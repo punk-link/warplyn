@@ -22,31 +22,53 @@ export class AiSdkAssistantActionIntentVerifier implements AssistantActionIntent
     ) { }
 
 
-    async verify(message: string, capability: AssistantAuthorizedAction, input: Readonly<Record<string, string>>, signal: AbortSignal,
-        history: readonly { role: "author" | "assistant"; content: string }[] = []): Promise<boolean> {
-        return this.generateAuthorization({
-            stage: "action_intent_verification", signal,
-            system: this.instructionSource.renderComposition({ name: "actionIntentVerification" }).text,
-            prompt: JSON.stringify({ currentAuthorMessage: message, conversationHistory: history, proposedAction: capability, proposedArguments: input }),
-        });
+    async verify(
+        message: string,
+        capability: AssistantAuthorizedAction,
+        input: Readonly<Record<string, string>>,
+        signal: AbortSignal,
+        history: readonly { role: "author" | "assistant"; content: string }[] = []
+    ): Promise<boolean> {
+        return this.generateAuthorization(
+            {
+                stage: "action_intent_verification",
+                signal,
+                system: this.instructionSource.renderComposition({ name: "actionIntentVerification" }).text,
+                prompt: JSON.stringify({ currentAuthorMessage: message, conversationHistory: history, proposedAction: capability, proposedArguments: input }),
+            }
+        );
     }
 
 
     async verifyReplacement(message: string, source: string, replacement: string, target: "selection" | "article", signal: AbortSignal): Promise<boolean> {
-        return this.generateAuthorization({
-            stage: "replacement_verification", signal,
-            system: this.instructionSource.renderComposition({ name: "replacementVerification" }).text,
-            prompt: JSON.stringify({ authorMessage: message, source, replacement, target }),
-        });
+        return this.generateAuthorization(
+            {
+                stage: "replacement_verification",
+                signal,
+                system: this.instructionSource.renderComposition({ name: "replacementVerification" }).text,
+                prompt: JSON.stringify({ authorMessage: message, source, replacement, target }),
+            }
+        );
     }
 
 
-    private async generateAuthorization({ stage,
-        signal,
-        system,
-        prompt }: { stage: "action_intent_verification" | "replacement_verification"; signal: AbortSignal; system: string; prompt: string }): Promise<boolean> {
-        const options = createAiSdkGenerationOptions({ model: this.model, signal, providerOptions: this.providerOptions, stage,
-            telemetry: this.telemetry, executionPolicy: this.executionPolicy, streaming: false });
+    private async generateAuthorization(
+        { stage,
+            signal,
+            system,
+            prompt }: { stage: "action_intent_verification" | "replacement_verification"; signal: AbortSignal; system: string; prompt: string }
+    ): Promise<boolean> {
+        const options = createAiSdkGenerationOptions(
+            {
+                model: this.model,
+                signal,
+                providerOptions: this.providerOptions,
+                stage,
+                telemetry: this.telemetry,
+                executionPolicy: this.executionPolicy,
+                streaming: false
+            }
+        );
         try {
             const executor = new AiSdkStructuredModelExecutor(this.model, this.providerOptions, { stage, telemetry: this.telemetry }, this.executionPolicy);
             const result = await executor.generate({ signal, system, prompt, schema: resultSchema });

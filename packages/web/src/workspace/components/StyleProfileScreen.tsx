@@ -21,21 +21,26 @@ interface StyleProfileScreenContent {
 }
 
 
-export function StyleProfileScreen({ content, back, openProposal }: {
-    content: StyleProfileScreenContent;
-    back: () => void;
-    openProposal: () => void;
-}) {
+export function StyleProfileScreen(
+    { content, back, openProposal }: {
+        content: StyleProfileScreenContent;
+        back: () => void;
+        openProposal: () => void;
+    }
+) {
     const { workspace, editorial, revisions, corpus, generalSettings, requestActive } = content;
     const article = workspace.selectedArticle;
     const intl = useIntl();
     const focusAreas = useFocusAreaNavigation(settingsFocusAreas);
     const [section, setSection] = useState<StyleProfileSection>("profile");
     const sectionContent = useRef<HTMLElement>(null);
-    useLayoutEffect(() => {
-        if (sectionContent.current)
-            sectionContent.current.scrollTop = 0;
-    }, [section]);
+    useLayoutEffect(
+        () => {
+            if (sectionContent.current)
+                sectionContent.current.scrollTop = 0;
+        },
+        [section]
+    );
 
     return <main
         ref={focusAreas.ref}

@@ -28,35 +28,41 @@ function commit(cwd, message) {
 }
 
 
-test("large lockfiles are excluded from committed and working-tree evidence rather than compacted", (t) => {
-    const cwd = repository(t);
-    const path = join(cwd, "package-lock.json");
-    const lock = { name: "warplyn", lockfileVersion: 3, packages: { a: { version: "1", integrity: "x".repeat(17 * 1024 * 1024) } } };
-    writeFileSync(path, JSON.stringify(lock));
-    const previousCommit = commit(cwd, "Dependency baseline");
-    lock.packages.a.version = "2";
-    writeFileSync(path, JSON.stringify(lock));
-    const sourceCommit = commit(cwd, "Dependency update");
-    lock.packages.a.version = "3";
-    writeFileSync(path, JSON.stringify(lock));
-    const { context } = collectReleaseContext({ previousCommit, sourceCommit, previousTag: "v1.0.0", version: "1.0.1" }, { cwd, workingTree: true });
-    assert.deepEqual(context.changes, []);
-    assert.equal(context.history, "");
-});
+test(
+    "large lockfiles are excluded from committed and working-tree evidence rather than compacted",
+    (t) => {
+        const cwd = repository(t);
+        const path = join(cwd, "package-lock.json");
+        const lock = { name: "warplyn", lockfileVersion: 3, packages: { a: { version: "1", integrity: "x".repeat(17 * 1024 * 1024) } } };
+        writeFileSync(path, JSON.stringify(lock));
+        const previousCommit = commit(cwd, "Dependency baseline");
+        lock.packages.a.version = "2";
+        writeFileSync(path, JSON.stringify(lock));
+        const sourceCommit = commit(cwd, "Dependency update");
+        lock.packages.a.version = "3";
+        writeFileSync(path, JSON.stringify(lock));
+        const { context } = collectReleaseContext({ previousCommit, sourceCommit, previousTag: "v1.0.0", version: "1.0.1" }, { cwd, workingTree: true });
+        assert.deepEqual(context.changes, []);
+        assert.equal(context.history, "");
+    }
+);
 
 
-test("public source evidence beyond two million characters remains available for cascade review", (t) => {
-    const cwd = repository(t);
-    const directory = join(cwd, "packages/web/src");
-    mkdirSync(directory, { recursive: true });
-    const path = join(directory, "feature.ts");
-    writeFileSync(path, "export const enabled = false;\n");
-    const previousCommit = commit(cwd, "Baseline");
-    const content = "export const enabled = true;\n" + "// public source\n".repeat(140_000);
-    writeFileSync(path, content);
-    const sourceCommit = commit(cwd, "Large public source change");
-    assert.equal(releaseGitEvidence(["show", `${sourceCommit}:packages/web/src/feature.ts`], cwd), content.trim());
-    const { context } = collectReleaseContext({ previousCommit, sourceCommit, previousTag: "v1.0.0", version: "1.0.1" }, { cwd });
-    assert(JSON.stringify(context).length > 2_000_000);
-    assert(context.changes[0].patch.includes("export const enabled = true"));
-});
+test(
+    "public source evidence beyond two million characters remains available for cascade review",
+    (t) => {
+        const cwd = repository(t);
+        const directory = join(cwd, "packages/web/src");
+        mkdirSync(directory, { recursive: true });
+        const path = join(directory, "feature.ts");
+        writeFileSync(path, "export const enabled = false;\n");
+        const previousCommit = commit(cwd, "Baseline");
+        const content = "export const enabled = true;\n" + "// public source\n".repeat(140_000);
+        writeFileSync(path, content);
+        const sourceCommit = commit(cwd, "Large public source change");
+        assert.equal(releaseGitEvidence(["show", `${sourceCommit}:packages/web/src/feature.ts`], cwd), content.trim());
+        const { context } = collectReleaseContext({ previousCommit, sourceCommit, previousTag: "v1.0.0", version: "1.0.1" }, { cwd });
+        assert(JSON.stringify(context).length > 2_000_000);
+        assert(context.changes[0].patch.includes("export const enabled = true"));
+    }
+);
