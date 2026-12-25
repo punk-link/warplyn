@@ -1,18 +1,18 @@
 import { ASSISTANT_EVENT, type AssistantEvent, type AssistantMessage, type TimedTelemetryCapture } from "@skladno/shared";
 
-import { AssistantCapabilityLoop } from "./capabilities/assistant-capability-loop.js";
+import { AssistantCapabilityLoop } from "./capabilities/execution/assistant-capability-loop.js";
 import { AssistantCompletionService } from "./completion/assistant-completion-service.js";
 import { AssistantCompletionEventStreamer } from "./assistant-completion-event-streamer.js";
-import { AssistantRequestPreparer } from "./requests/assistant-request-preparer.js";
-import { assistantPreparationError } from "./requests/assistant-preparation-error.js";
-import { capturePreparationFailure } from "./requests/capture-preparation-failure.js";
+import { AssistantRequestPreparer } from "./requests/preparation/assistant-request-preparer.js";
+import { assistantPreparationError } from "./requests/preparation/assistant-preparation-error.js";
+import { capturePreparationFailure } from "./requests/preparation/capture-preparation-failure.js";
 import type { FactChecksStore } from "./fact-checks-store.js";
-import type { PreparedAssistantRequest } from "./requests/prepared-assistant-request.js";
+import type { PreparedAssistantRequest } from "./requests/preparation/prepared-assistant-request.js";
 import type { AssistantServiceRequest } from "./requests/assistant-service-request.js";
 import type { AssistantStore } from "./assistant-store.js";
 import { ASSISTANT_AGENT_EVENT } from "./agent/assistant-agent-events.js";
-import { MODEL_EXECUTION_ERROR } from "../model-execution/model-execution-errors.js";
-import { ModelExecutionError } from "../model-execution/model-execution-error.js";
+import { MODEL_EXECUTION_ERROR } from "../model-execution/errors/model-execution-errors.js";
+import { ModelExecutionError } from "../model-execution/errors/model-execution-error.js";
 import type { AssistantAgentEvent } from "./agent/assistant-agent-event.js";
 import type { StyleCorpusStore } from "../capabilities/contracts/style-corpus-store.js";
 import type { TelemetryObserver } from "../telemetry/telemetry-observer.js";
@@ -20,14 +20,14 @@ import { captureAssistantOutcome, getAiFailureCategory, withAiFailureStage } fro
 import { beginAiOperation, withAiOperation } from "../telemetry/contracts/ai-operation-context.js";
 import { captureModelUsage } from "../telemetry/model-usage.js";
 import { getAssistantRequestTimeoutMs, streamWithAssistantDeadline } from "./requests/assistant-request-deadline.js";
-import { persistInterruptedFactCheck } from "./requests/interrupted-fact-check.js";
-import { selectFactCheckFindings } from "./requests/assistant-selected-fact-check.js";
-import { getAssistantRequestErrorCode } from "./requests/assistant-request-error-code.js";
+import { persistInterruptedFactCheck } from "./requests/preparation/interrupted-fact-check.js";
+import { selectFactCheckFindings } from "./requests/preparation/assistant-selected-fact-check.js";
+import { getAssistantRequestErrorCode } from "./requests/preparation/assistant-request-error-code.js";
 import type { SettingsStore } from "../settings/settings-store.js";
 import { normalizeGeneralSettings } from "../settings/contracts/application-settings-normalizers.js";
 import { streamAssistantEngineEvents } from "./assistant-engine-request.js";
-import { AssistantClaimSelector } from "./requests/assistant-claim-selector.js";
-import { getAssistantInitialEvents } from "./requests/assistant-initial-events.js";
+import { AssistantClaimSelector } from "./requests/preparation/assistant-claim-selector.js";
+import { getAssistantInitialEvents } from "./requests/preparation/assistant-initial-events.js";
 import { AssistantEditService } from "./assistant-edit-service.js";
 import { completePromotedEdit } from "./completion/complete-promoted-edit.js";
 

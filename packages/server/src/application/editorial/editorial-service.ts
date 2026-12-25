@@ -1,6 +1,6 @@
 import type { EditorialServiceStores } from "./editorial-service-stores.js";
-import { clearExpiredEditorialSession } from "./clear-expired-editorial-session.js";
-import { completionGatedEvents } from "./completion-gated-events.js";
+import { clearExpiredEditorialSession } from "./streaming/clear-expired-editorial-session.js";
+import { completionGatedEvents } from "./streaming/completion-gated-events.js";
 import {
     APPLICATION_ERROR,
     beginTimedTelemetryCapture,
@@ -11,23 +11,23 @@ import {
 } from "@skladno/shared";
 import { validateProposalResult } from "./proposals/proposal-result-policy.js";
 import { ApplicationServiceError } from "../errors/application-service-error.js";
-import { prepareEditorialStream } from "./prepare-editorial-stream.js";
-import type { EditorialStreamContext } from "./editorial-stream-context.js";
+import { prepareEditorialStream } from "./streaming/prepare-editorial-stream.js";
+import type { EditorialStreamContext } from "./streaming/editorial-stream-context.js";
 import { unwrapApplicationResult } from "../errors/unwrap-application-result.js";
 import type { EditorialEngineEvent } from "./engine/editorial-engine-event.js";
-import { MODEL_EXECUTION_ERROR } from "../model-execution/model-execution-errors.js";
+import { MODEL_EXECUTION_ERROR } from "../model-execution/errors/model-execution-errors.js";
 import { EDITORIAL_ENGINE_EVENT } from "./engine/editorial-engine-events.js";
-import { ModelExecutionError } from "../model-execution/model-execution-error.js";
+import { ModelExecutionError } from "../model-execution/errors/model-execution-error.js";
 import type { EditorialEngineResolver } from "./engine/editorial-engine-resolver.js";
 import type { EditorialServiceRequest } from "./editorial-service-request.js";
-import { selectionContext } from "./editorial-selection-input.js";
+import { selectionContext } from "./streaming/editorial-selection-input.js";
 import { getReusableFactFindings } from "./fact-checking/reusable-fact-findings.js";
 import { persistFactCheckArtifact } from "./fact-checking/persist-fact-check-artifact.js";
 import type { TelemetryObserver } from "../telemetry/telemetry-observer.js";
 import { captureOperationOutcome, runAiFailureStage } from "../telemetry/contracts/ai-failure-category.js";
 import { beginAiOperation, withAiOperation } from "../telemetry/contracts/ai-operation-context.js";
 import { captureModelUsage } from "../telemetry/model-usage.js";
-import { reviewTypography } from "./style/typography-review.js";
+import { reviewTypography } from "./style/typography/typography-review.js";
 import { getEditorNoteGuidance } from "../capabilities/contracts/editor-note-guidance.js";
 
 

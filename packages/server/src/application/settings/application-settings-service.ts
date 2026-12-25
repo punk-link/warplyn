@@ -8,12 +8,12 @@ import {
 
 import { failure, success, type ApplicationResult } from "../errors/application-result.js";
 import { unwrapApplicationResult } from "../errors/unwrap-application-result.js";
-import type { AvailableModelsProvider } from "./available-models-provider.js";
+import type { AvailableModelsProvider } from "./connections/available-models-provider.js";
 import type { BackupSnapshotCreator } from "./backup-snapshot-creator.js";
 import type { SettingsStore } from "./settings-store.js";
 import type { SystemDateTimeFormatProvider } from "./system-date-time-format-provider.js";
-import { AiConnectionService } from "./ai-connection-service.js";
-import type { CredentialStore } from "./credential-store.js";
+import { AiConnectionService } from "./connections/ai-connection-service.js";
+import type { CredentialStore } from "./connections/credential-store.js";
 import {
     prepareGeneralSettings, prepareKeyBindingOverrides, normalizeAiConnections,
     normalizeAppModel, normalizeBackupPolicy, normalizeGeneralSettings, normalizeModelPreferences, normalizeStoredKeyBindingOverrides,

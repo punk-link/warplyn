@@ -3,12 +3,12 @@ import { unwrapApplicationResult } from "../errors/unwrap-application-result.js"
 
 import type { StyleCorpusStore } from "../capabilities/contracts/style-corpus-store.js";
 import type { AssistantAgentEvent } from "./agent/assistant-agent-event.js";
-import { MODEL_EXECUTION_ERROR } from "../model-execution/model-execution-errors.js";
-import { ModelExecutionError } from "../model-execution/model-execution-error.js";
+import { MODEL_EXECUTION_ERROR } from "../model-execution/errors/model-execution-errors.js";
+import { ModelExecutionError } from "../model-execution/errors/model-execution-error.js";
 import type { FactChecksStore } from "./fact-checks-store.js";
 import type { AssistantStore } from "./assistant-store.js";
 import { getConversationHistory } from "./requests/conversation-history.js";
-import type { PreparedAssistantRequest } from "./requests/prepared-assistant-request.js";
+import type { PreparedAssistantRequest } from "./requests/preparation/prepared-assistant-request.js";
 import { getSelectionContext } from "../capabilities/contracts/selection-context.js";
 import { getEditorNoteGuidance } from "../capabilities/contracts/editor-note-guidance.js";
 

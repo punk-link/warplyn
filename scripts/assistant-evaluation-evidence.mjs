@@ -1,10 +1,11 @@
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { evaluationSuiteMapVersion } from "./assistant-evaluation-impact.mjs";
 
-const evaluationSourcePaths = ["packages/server/src", "packages/shared/src", "scripts", "package.json", "package-lock.json", ".gitignore"];
+const evaluationSourcePaths = ["packages/server", "packages/ai-evaluation", "packages/shared/src", "scripts",
+    "tsconfig.json", "package.json", "package-lock.json", ".gitignore"];
 
 
 export function evaluationGit(cwd, ...args) {
@@ -61,10 +62,11 @@ export function evaluationFingerprint(cwd, config) {
         ...evaluationSourcePaths
     )
         .split(String.fromCharCode(0)).filter(Boolean);
-    const fixtures = join(cwd, "packages/server/src/test-support/assistant-evaluation");
+    const fixtures = join(cwd, "packages/ai-evaluation/src");
     if (existsSync(fixtures))
-        for (const name of readdirSync(fixtures))
-            files.push(`packages/server/src/test-support/assistant-evaluation/${name}`);
+        for (const entry of readdirSync(fixtures, { recursive: true, withFileTypes: true }))
+            if (entry.isFile())
+                files.push(relative(cwd, join(entry.parentPath, entry.name)).replaceAll("\\", "/"));
 
     for (const path of [...new Set(files)].sort()) {
         hash.update(path);
@@ -78,9 +80,9 @@ export function evaluationFingerprint(cwd, config) {
 export function evaluationRubric(cwd, config) {
     const hash = createHash("sha256");
     hash.update(JSON.stringify(config));
-    for (const name of ["evaluation-scenarios.ts", "evaluation-assertions.ts", "editorial-evaluation-scenarios.ts",
-        "editorial-evaluation-grading.ts"]) {
-        hash.update(readFileSync(join(cwd, "packages/server/src/test-support/assistant-evaluation", name)));
+    for (const name of ["assistant/evaluation-scenarios.ts", "assistant/evaluation-assertions.ts", "editorial/editorial-evaluation-scenarios.ts",
+        "editorial/editorial-evaluation-grading.ts"]) {
+        hash.update(readFileSync(join(cwd, "packages/ai-evaluation/src", name)));
     }
 
     return hash.digest("hex");

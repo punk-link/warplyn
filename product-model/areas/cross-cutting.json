@@ -140,7 +140,7 @@
       "area": "Database lifecycle",
       "title": "SQLite persistence and Article schema migrations",
       "status": "implemented",
-      "owners": ["packages/server/src/infrastructure/persistence/database.ts"],
+      "owners": ["packages/server/src/infrastructure/persistence/database/database.ts"],
       "contract": "Startup applies forward-only Article schema migrations without deleting the database; persistence composition uses focused repositories directly. Pre-Article prototype databases are unsupported and are no longer detected or automatically deleted.",
       "persistence": "SQLite remains the durable local data store after migration."
     },
@@ -150,7 +150,7 @@
       "title": "Local Article conversation records",
       "status": "implemented",
       "owners": [
-        "packages/server/src/infrastructure/persistence/repositories/assistant-repository.ts",
+        "packages/server/src/infrastructure/persistence/repositories/assistant/assistant-repository.ts",
         "packages/server/src/application/assistant/assistant-service.ts",
         "packages/server/src/application/assistant/assistant-store.ts",
         "packages/server/src/presentation/routes/assistant-route.ts"
@@ -294,7 +294,7 @@
       "event": "The configuration parser resolves privacy settings.",
       "expected": ["Provider response storage is disabled by default."],
       "forbidden": ["An ambiguous storage value enables provider response storage."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/configuration/config.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/infrastructure/configuration/config.test.ts" }
     },
     {
       "id": "cross-cutting.private-diagnostics",
@@ -307,7 +307,7 @@
         "Diagnostics containing API keys, environment-variable values, full Article or model bodies, raw error messages, or stacks.",
         "A diagnostics write failure interrupts the local service."
       ],
-      "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/diagnostics/local-diagnostics.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/infrastructure/diagnostics/local-diagnostics.test.ts" }
     },
     {
       "id": "cross-cutting.database-reopens",
@@ -317,7 +317,7 @@
       "event": "The database is closed and reopened.",
       "expected": ["Persisted Article data remains available after startup."],
       "forbidden": ["Startup deletes the Article database."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.storage-and-style.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/infrastructure/persistence/repositories/style/repositories.storage-and-style.test.ts" }
     },
     {
       "id": "cross-cutting.assistant-records-local",
@@ -327,7 +327,7 @@
       "event": "The repository persists assistant records.",
       "expected": ["Greeting templates and resolved author skill metadata remain available for the Article."],
       "forbidden": ["Conversation state crossing Article boundaries."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.assistant-records.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/infrastructure/persistence/repositories/assistant/repositories.assistant-records.test.ts" }
     },
     {
       "id": "cross-cutting.data-protection-activity-center-deferred",

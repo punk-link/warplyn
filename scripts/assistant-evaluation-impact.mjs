@@ -5,14 +5,19 @@ const sharedPaths = /packages\/(?:shared|server)\//u;
 const testPaths = /(?:\.(?:test|spec)\.[cm]?[jt]sx?$|\/test-support\/)/u;
 const aiDependency = /(?:^|\/node_modules\/|^node_modules\/)(?:ai|zod|yaml|@ai-sdk\/[^/]+)$/u;
 const evaluationRuntimePaths = /^(?:scripts\/assistant-evaluation(?:-grading)?\.mjs|assistant-evaluation\.example\.json)$/u;
-const evaluationFixturePaths = /^packages\/server\/src\/test-support\/assistant-evaluation\/[^/]+\.ts$/u;
+const evaluationWorkspacePaths = /^packages\/ai-evaluation\/(?:src\/.+\.ts|(?:package|tsconfig)\.json)$/u;
+const evaluationFixturePaths =
+    /^packages\/server\/(?:src\/test-support\/assistant-evaluation\/|test-support\/evaluation-api\/).+\.ts$/u;
+const evaluationPersistencePaths =
+    /^packages\/server\/test-support\/(?:create-test-persistence|test-persistence|model-call-fixture-normalization)\.ts$/u;
 export const evaluationSuiteMapVersion = "1.0.0";
 
 const suites = ["assistant", "editorial", "reliability", "integrated"];
 
 const instructionInfrastructurePath = /packages\/server\/src\/infrastructure\/instructions\//u;
 const instructionApplicationPath = /packages\/server\/src\/application\/(?:assistant|skills)\/.*(?:instruction|prompt)/u;
-const instructionSkillCatalogPath = /packages\/server\/src\/application\/skills\/(?:assistant-skill-catalog|skill-package-parser)/u;
+const instructionSkillCatalogPath =
+    /packages\/server\/src\/application\/skills\/(?:(?:catalog\/)?assistant-skill-catalog|(?:packages\/)?skill-package-parser)/u;
 const instructionPaths = [
     instructionInfrastructurePath,
     instructionApplicationPath,
@@ -47,7 +52,8 @@ function isRuntimeDependency(entry) {
 
 
 function pathCategory(path, presentationOnly) {
-    if (evaluationRuntimePaths.test(path) || evaluationFixturePaths.test(path) && !testFilePath.test(path))
+    const evaluationSource = evaluationWorkspacePaths.test(path) || evaluationFixturePaths.test(path) || evaluationPersistencePaths.test(path);
+    if (evaluationRuntimePaths.test(path) || evaluationSource && !testFilePath.test(path))
         return "evaluation";
 
     if (testPaths.test(path))

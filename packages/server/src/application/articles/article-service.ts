@@ -1,5 +1,5 @@
 import { success, isArticleAlternativesInput, APPLICATION_ERROR, HTTP_STATUS } from "@skladno/shared";
-import { createModelRequestBudget, runWithModelRequestBudget } from "../model-execution/model-request-context.js";
+import { createModelRequestBudget, runWithModelRequestBudget } from "../model-execution/budgets/model-request-context.js";
 import { ApplicationServiceError } from "../errors/application-service-error.js";
 import { beginTelemetryCapture, defaultInterfaceLocale, type AcceptedChange, type AcceptProposalInput, Article, ArticleDraft, ArticleRevision, CreateArticleInput, SaveArticleDraftInput, SaveArticleRevisionInput, UpdateArticleInput } from "@skladno/shared";
 
@@ -9,8 +9,8 @@ import type { ArticleRevisionStore } from "./contracts/article-revision-store.js
 import type { ArticleGeneratedMetadataStore } from "./article-generated-metadata-store.js";
 import type { AssistantGreetingStore } from "./assistant-greeting-store.js";
 import type { TelemetryObserver } from "../telemetry/telemetry-observer.js";
-import type { RevisionDescriptionGenerator } from "../editorial/revision-description-generator.js";
-import type { ArticleTitleGenerator } from "../editorial/article-title-generator.js";
+import type { RevisionDescriptionGenerator } from "../editorial/metadata/revision-description-generator.js";
+import type { ArticleTitleGenerator } from "../editorial/metadata/article-title-generator.js";
 import { ArticleTitleService } from "./article-title-service.js";
 import { getAlternativeStyleGuidance } from "../editorial/contracts/alternative-style-guidance.js";
 import { runArticleOperation, unwrapArticleOperation, type ArticleOperationResult } from "./article-operation-result.js";

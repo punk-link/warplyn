@@ -12,6 +12,12 @@
         },
         {
             "path": "./packages/electron"
+        },
+        {
+            "path": "./packages/ai-evaluation"
+        },
+        {
+            "path": "./packages/server/tsconfig.test.json"
         }
     ]
 }

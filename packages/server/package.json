@@ -4,12 +4,53 @@
     "private": true,
     "type": "module",
     "exports": {
-        "./electron": "./dist/electron.js"
+        "./electron": "./dist/electron.js",
+        "./testing/application": {
+            "types": "./test-support/evaluation-api/application.ts",
+            "development": "./test-support/evaluation-api/application.ts",
+            "default": "./dist-test-support/test-support/evaluation-api/application.js"
+        },
+        "./testing/models": {
+            "types": "./test-support/evaluation-api/models.ts",
+            "development": "./test-support/evaluation-api/models.ts",
+            "default": "./dist-test-support/test-support/evaluation-api/models.js"
+        },
+        "./testing/model-contracts": {
+            "types": "./test-support/evaluation-api/model-contracts.ts",
+            "development": "./test-support/evaluation-api/model-contracts.ts",
+            "default": "./dist-test-support/test-support/evaluation-api/model-contracts.js"
+        },
+        "./testing/instructions": {
+            "types": "./test-support/evaluation-api/instructions.ts",
+            "development": "./test-support/evaluation-api/instructions.ts",
+            "default": "./dist-test-support/test-support/evaluation-api/instructions.js"
+        },
+        "./testing/persistence": {
+            "types": "./test-support/evaluation-api/persistence.ts",
+            "development": "./test-support/evaluation-api/persistence.ts",
+            "default": "./dist-test-support/test-support/evaluation-api/persistence.js"
+        },
+        "./testing/state": {
+            "types": "./test-support/evaluation-api/state.ts",
+            "development": "./test-support/evaluation-api/state.ts",
+            "default": "./dist-test-support/test-support/evaluation-api/state.js"
+        },
+        "./testing/recovery": {
+            "types": "./test-support/evaluation-api/recovery.ts",
+            "development": "./test-support/evaluation-api/recovery.ts",
+            "default": "./dist-test-support/test-support/evaluation-api/recovery.js"
+        },
+        "./testing/normalization": {
+            "types": "./test-support/evaluation-api/normalization.ts",
+            "development": "./test-support/evaluation-api/normalization.ts",
+            "default": "./dist-test-support/test-support/evaluation-api/normalization.js"
+        }
     },
     "scripts": {
         "dev": "tsx watch src/index.ts",
-        "build": "tsc -b && node ../../scripts/copy-skill-assets.mjs src/application/skills/built-in dist/application/skills/built-in && node ../../scripts/copy-skill-assets.mjs src/application/assistant/instructions dist/application/assistant/instructions",
-        "test": "tsx --test src/**/*.test.ts"
+        "build": "node ../../scripts/build-server.mjs",
+        "test": "tsx --conditions=development --test tests/**/*.test.ts",
+        "build:test-support": "tsc -b tsconfig.fixtures.json"
     },
     "dependencies": {
         "@ai-sdk/anthropic": "^4.0.49",
@@ -26,5 +67,12 @@
     },
     "devDependencies": {
         "tsx": "^4.19.2"
+    },
+    "imports": {
+        "#server/*": {
+            "types": "./src/*.ts",
+            "development": "./src/*.ts",
+            "default": "./dist/*.js"
+        }
     }
 }

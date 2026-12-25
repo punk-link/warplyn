@@ -17,6 +17,8 @@ export default defineConfig(
         ignores: [
             "**/coverage/**",
             "**/dist/**",
+            "**/dist-tests/**",
+            "**/dist-test-support/**",
             "**/node_modules/**",
             "site/user-docs/.vitepress/cache/**",
             "site/public/docs/**",
@@ -89,7 +91,8 @@ export default defineConfig(
         },
     },
     {
-        files: ["packages/server/**/*.{ts,tsx}", "packages/electron/**/*.{js,ts}", "packages/web/vite.config.ts", "scripts/**/*.{js,mjs,cjs}"],
+        files: ["packages/server/**/*.{ts,tsx}", "packages/ai-evaluation/**/*.{ts,tsx}",
+            "packages/electron/**/*.{js,ts}", "packages/web/vite.config.ts", "scripts/**/*.{js,mjs,cjs}"],
         languageOptions: {
             globals: globals.node,
         },

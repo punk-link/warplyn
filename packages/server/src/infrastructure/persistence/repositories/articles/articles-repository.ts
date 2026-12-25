@@ -1,0 +1,341 @@
+import {
+    REVISION_PROVENANCE_KIND, normalizeArticleLanguage, isPublishLimitProfileId, type AcceptedChange, type AcceptProposalInput,
+    type CreateArticleInput, type UpdateArticleInput, type Article, type ArticleDraft, type ArticleRevision,
+    type SaveArticleDraftInput, type SaveArticleRevisionInput,
+} from "@skladno/shared";
+
+import type { SqliteDatabase } from "../../database/database.js";
+import { ArticleDraftConflictError } from "../../../../application/articles/article-draft-conflict-error.js";
+import { ArticleRevisionConflictError } from "../../../../application/articles/article-revision-conflict-error.js";
+import { deleteArticle, reorderPinnedArticles, setArticleArchived, setArticlePinned } from "./article-library-operations.js";
+import { throwArticleNotFound, throwInvalidArticleRequest, throwRevisionNotFound, throwUnsupportedPublishingProfile } from "./article-repository-errors.js";
+import { mapArticleFromRow, articleSelect } from "./article-record-mappers.js";
+import { getArticleRevision, insertArticleRevision, listArticleRevisions, setGeneratedRevisionDescription } from "./article-revision-queries.js";
+import { validateTranslationArtifact } from "./translation-refresh-acceptance.js";
+import { createId, getCurrentTimestamp, type Row } from "../repository-utils.js";
+import { acceptArticleProposal } from "./accept-article-proposal.js";
+import { listArticleSummaries, listRevisionSummaries } from "./article-summary-queries.js";
+import { setGeneratedArticleTitle } from "./article-title-query.js";
+import { discardArticleDraft, saveArticleDraft } from "./article-draft-operations.js";
+import { changeEditorNote, listEditorNotes } from "./editor-note-queries.js";
+import { createArticleUpdateAssignments, getUpdatedArticleLanguage, validateArticlePublishingProfile } from "./article-update-operations.js";
+
+
+export class ArticlesRepository {
+    constructor(private readonly database: SqliteDatabase) { }
+
+
+    createArticle(input: CreateArticleInput): Article {
+        const language = normalizeArticleLanguage(input.language);
+        if (input.language !== undefined && !language)
+            throwInvalidArticleRequest();
+
+        if (input.publishingProfileId !== undefined && !isPublishLimitProfileId(input.publishingProfileId))
+            throwUnsupportedPublishingProfile();
+
+        const timestamp = getCurrentTimestamp();
+        const articleId = input.id ?? createId();
+        const revisionId = createId();
+        const sourceArticleId = input.sourceArticleId;
+        this.insertInitialArticle(input, { articleId, revisionId, sourceArticleId, language, timestamp });
+
+        return this.getArticle(articleId)!;
+    }
+
+
+    private validateSourceRevision(sourceRevisionId: string | undefined, sourceArticleId: string | undefined): void {
+        if (sourceRevisionId && (!sourceArticleId || !this.database.prepare("SELECT 1 FROM article_revisions WHERE id = ? AND article_id = ?")
+            .get(sourceRevisionId, sourceArticleId)))
+            throwInvalidArticleRequest();
+
+        const source = sourceArticleId && this.getArticle(sourceArticleId);
+        if (sourceRevisionId && source && source.currentRevisionId !== sourceRevisionId)
+            throw new ArticleRevisionConflictError(source);
+    }
+
+
+    private insertInitialArticle(
+        input: CreateArticleInput,
+        values: { articleId: string; revisionId: string; sourceArticleId: string | undefined;
+            language: CreateArticleInput["language"]; timestamp: string }
+    ): void {
+        this.database.exec("BEGIN IMMEDIATE;");
+        try {
+            this.validateSourceRevision(input.sourceRevisionId, values.sourceArticleId);
+            this.validateAcceptedTranslation(input);
+            this.insertArticleRows(input, values);
+            this.database.exec("COMMIT;");
+        } catch (error) {
+            this.database.exec("ROLLBACK;");
+            throw error;
+        }
+    }
+
+
+    private validateAcceptedTranslation(input: CreateArticleInput): void {
+        if (input.provenance?.kind !== "accepted-translation" || input.provenance.editorialArtifactId === undefined)
+            return;
+
+        const source = input.sourceArticleId && this.getArticle(input.sourceArticleId);
+        if (!source || input.sourceRevisionId !== source.currentRevisionId)
+            throwInvalidArticleRequest();
+
+        validateTranslationArtifact(this.database, source, input.provenance.editorialArtifactId, input.content, input.language);
+    }
+
+
+    private insertArticleRows(
+        input: CreateArticleInput,
+        { articleId, revisionId, sourceArticleId, language, timestamp }: { articleId: string;
+            revisionId: string; sourceArticleId: string | undefined; language: CreateArticleInput["language"]; timestamp: string }
+    ): void {
+        const archived = sourceArticleId ? Number(this.database.prepare("SELECT archived FROM articles WHERE id = ?").get(sourceArticleId)?.archived ?? 0) : 0;
+        this.database.prepare((
+            `INSERT INTO articles (id, title, language, audience, publishing_profile_id,
+            source_article_id, source_revision_id, archived, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        )
+            .run(
+                articleId,
+                input.title.trim(),
+                language ?? null,
+                input.audience ?? null,
+                input.publishingProfileId ?? null,
+                sourceArticleId ?? null,
+                input.sourceRevisionId ?? null,
+                archived,
+                timestamp,
+                timestamp
+            );
+        this.database.prepare("INSERT INTO article_revisions (id, article_id, content, provenance_json, created_at) VALUES (?, ?, ?, ?, ?)")
+            .run(
+                revisionId,
+                articleId,
+                input.content,
+                JSON.stringify(
+                    {
+                        ...(input.provenance ?? { kind: REVISION_PROVENANCE_KIND.INITIAL }),
+                        ...(
+                            input.sourceRevisionId ? { sourceRevisionId: input.sourceRevisionId } : {})
+                    }
+                ),
+                timestamp
+            );
+        this.database.prepare("UPDATE articles SET current_revision_id = ? WHERE id = ?").run(revisionId, articleId);
+    }
+
+
+    listArticles(): Article[] {
+        return (this.database.prepare(
+            `${articleSelect} ORDER BY CASE
+            WHEN d.updated_at IS NOT NULL AND d.updated_at > a.updated_at THEN d.updated_at ELSE a.updated_at END DESC, a.id ASC`
+        ).all() as Row[]).map(mapArticleFromRow);
+    }
+
+
+    listArticleSummaries() {
+        return listArticleSummaries(this.database);
+    }
+
+
+    listRevisionSummaries(articleId: string) {
+        return listRevisionSummaries(this.database, articleId);
+    }
+
+
+    getArticle(articleId: string): Article | undefined {
+        const row = this.database.prepare(`${articleSelect} WHERE a.id = ?`).get(articleId) as Row | undefined;
+        return row && { ...mapArticleFromRow(row), editorNotes: listEditorNotes(this.database, articleId) };
+    }
+
+
+    updateArticle(articleId: string, input: UpdateArticleInput): Article {
+        if (!this.getArticle(articleId))
+            throwArticleNotFound();
+
+        const language = getUpdatedArticleLanguage(input);
+        validateArticlePublishingProfile(input);
+
+        if (input.editorNoteChange !== undefined)
+            return this.changeArticleEditorNote(articleId, input);
+
+        const { assignments, values } = createArticleUpdateAssignments(input, language);
+        assignments.push("updated_at = ?");
+        values.push(getCurrentTimestamp(), articleId);
+        this.database.prepare(`UPDATE articles SET ${assignments.join(", ")} WHERE id = ?`).run(...values);
+
+        return this.getArticle(articleId)!;
+    }
+
+
+    private changeArticleEditorNote(articleId: string, input: UpdateArticleInput): Article {
+        if (Object.keys(input).length !== 1)
+            throwInvalidArticleRequest();
+
+        changeEditorNote(this.database, articleId, input.editorNoteChange!);
+        return this.getArticle(articleId)!;
+    }
+
+
+    setGeneratedTitle(articleId: string, revisionId: string, title: string, expectedTitle?: string): boolean {
+        return setGeneratedArticleTitle(this.database, articleId, revisionId, title, expectedTitle);
+    }
+
+
+    setGeneratedRevisionDescription(articleId: string, revisionId: string, description: string): void {
+        setGeneratedRevisionDescription(this.database, articleId, revisionId, description);
+    }
+
+
+    deleteArticle(articleId: string): void {
+        deleteArticle(this.database, articleId, (id) => this.getArticle(id));
+    }
+
+
+    setArticleArchived(articleId: string, archived: boolean): Article[] {
+        return setArticleArchived(this.database, articleId, archived, (id) => this.getArticle(id), () => this.listArticles());
+    }
+
+
+    setArticlePinned(articleId: string, pinned: boolean): Article {
+        return setArticlePinned(this.database, articleId, pinned, (id) => this.getArticle(id));
+    }
+
+
+    reorderPinnedArticles(articleIds: string[]): Article[] {
+        return reorderPinnedArticles(this.database, articleIds, () => this.listArticles());
+    }
+
+
+    listRevisions(articleId: string): ArticleRevision[] {
+        return listArticleRevisions(this.database, articleId);
+    }
+
+
+    getRevision(articleId: string, revisionId: string): ArticleRevision | undefined {
+        return getArticleRevision(this.database, articleId, revisionId);
+    }
+
+
+    saveDraft(articleId: string, input: SaveArticleDraftInput): ArticleDraft {
+        return saveArticleDraft(this.database, articleId, input, (id) => this.getArticle(id));
+    }
+
+
+    discardDraft(articleId: string, expectedDraftVersion: number): void {
+        discardArticleDraft(this.database, articleId, expectedDraftVersion, (id) => this.getArticle(id));
+    }
+
+
+    acceptChange(articleId: string, change: AcceptedChange): ArticleRevision {
+        return this.appendArticleRevision(articleId, change.content, change.provenance);
+    }
+
+
+    acceptProposal(articleId: string, input: AcceptProposalInput, description?: string): ArticleRevision {
+        return acceptArticleProposal(
+            this.database,
+            articleId,
+            input,
+            description,
+            (id) => this.getArticle(id),
+            (id, revisionId) => this.getRevision(id, revisionId)
+        );
+    }
+
+
+    saveRevision(articleId: string, input: SaveArticleRevisionInput, description?: string): ArticleRevision {
+        const revisionId = createId();
+        const timestamp = getCurrentTimestamp();
+        this.database.exec("BEGIN IMMEDIATE;");
+        try {
+            const current = this.getArticle(articleId);
+            if (!current)
+                throwArticleNotFound();
+
+            if (current.currentRevisionId !== input.baseRevisionId)
+                throw new ArticleRevisionConflictError(current);
+
+            if (current.draft?.version !== input.expectedDraftVersion)
+                throw new ArticleDraftConflictError(current, current.draft);
+
+            if (current.draft && current.draft.content !== input.content)
+                throw new ArticleDraftConflictError(current, current.draft);
+
+            const provenance = {
+                kind: REVISION_PROVENANCE_KIND.AUTHOR_DRAFT,
+                baseRevisionId: input.baseRevisionId,
+                ...(current.sourceRevisionId
+                    ? { sourceRevisionId: current.sourceRevisionId } : {})
+            };
+            this.database.prepare("INSERT INTO article_revisions (id, article_id, content, description, provenance_json, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+                .run(revisionId, articleId, input.content, description ?? null, JSON.stringify(provenance), timestamp);
+            this.database.prepare("UPDATE articles SET current_revision_id = ?, updated_at = ? WHERE id = ?")
+                .run(revisionId, timestamp, articleId);
+
+            if (current.draft)
+                this.database.prepare("DELETE FROM article_drafts WHERE article_id = ? AND version = ?")
+                    .run(articleId, current.draft.version);
+
+            this.database.exec("COMMIT;");
+        } catch (error) {
+            this.database.exec("ROLLBACK;");
+            throw error;
+        }
+
+        return this.getRevision(articleId, revisionId)!;
+    }
+
+
+    restoreRevision(articleId: string, historicalRevisionId: string): ArticleRevision {
+        const revisionId = createId();
+        const timestamp = getCurrentTimestamp();
+        this.database.exec("BEGIN IMMEDIATE;");
+        try {
+            const historical = this.getRevision(articleId, historicalRevisionId);
+            if (!historical)
+                throwRevisionNotFound();
+
+            insertArticleRevision(
+                this.database,
+                {
+                    revisionId,
+                    articleId,
+                    content: historical.content,
+                    provenance: { kind: REVISION_PROVENANCE_KIND.RESTORE, restoredFromRevisionId: historicalRevisionId },
+                    restoredFromRevisionId: historicalRevisionId,
+                    timestamp,
+                }
+            );
+            this.database.exec("COMMIT;");
+        } catch (error) {
+            this.database.exec("ROLLBACK;");
+            throw error;
+        }
+
+        return this.getRevision(articleId, revisionId)!;
+    }
+
+
+    appendArticleRevision(articleId: string, content: string, provenance: Record<string, unknown>, restoredFromRevisionId?: string): ArticleRevision {
+        if (!this.getArticle(articleId))
+            throwArticleNotFound();
+
+        const revisionId = createId();
+        const timestamp = getCurrentTimestamp();
+
+        this.database.exec("BEGIN IMMEDIATE;");
+
+        try {
+            insertArticleRevision(this.database, { revisionId, articleId, content, provenance, restoredFromRevisionId, timestamp });
+
+            this.database.exec("COMMIT;");
+        } catch (error) {
+            this.database.exec("ROLLBACK;");
+            throw error;
+        }
+
+        return this.getRevision(articleId, revisionId)!;
+    }
+
+}

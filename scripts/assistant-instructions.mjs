@@ -3,7 +3,7 @@ import { cpSync, existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-import { assistantInstructionCompositions } from "../packages/server/src/application/assistant/instructions/assistant-instruction-compositions.ts";
+import { assistantInstructionCompositions } from "../packages/server/src/application/assistant/instructions/composition/assistant-instruction-compositions.ts";
 import { AssistantInstructionSource } from "../packages/server/src/infrastructure/instructions/assistant-instruction-source.ts";
 import { createAssistantConversationPrompt } from "../packages/server/src/infrastructure/assistant/ai-sdk-assistant.ts";
 import { createAssistantInstructions } from "../packages/server/src/infrastructure/assistant/ai-sdk-assistant-executor.ts";

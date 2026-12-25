@@ -7,7 +7,7 @@ const assistant = "^packages/server/src/(?:application/assistant/|infrastructure
 const assistantSkills = "^packages/server/src/application/assistant/skills/";
 const editorial = "^packages/server/src/(?:application/editorial/|infrastructure/editorial/)";
 const publicSkills = "^packages/server/src/application/skills/";
-const testSupport = "^packages/server/src/test-support/";
+const testSupport = "^packages/(?:server/(?:tests|test-support)/|ai-evaluation/)";
 const trustedAiAdapters = [
     "^packages/server/src/infrastructure/(?:editorial/(?:adapters|engines)/|",
     "assistant/ai-sdk-assistant(?:-agent|-executor|-action-intent-verifier)?\\.ts$|model-execution/)",

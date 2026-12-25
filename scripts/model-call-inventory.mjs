@@ -9,7 +9,7 @@ import ts from "typescript";
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = path.resolve(scriptDirectory, "..");
 const inventoryPath = path.join(repositoryRoot, "docs", "development", "guides", "model-call-inventory.md");
-const fixtureSnapshotPath = path.join(repositoryRoot, "packages", "server", "src", "test-support", "effective-model-call-instruction-fixtures.json");
+const fixtureSnapshotPath = path.join(repositoryRoot, "packages", "server", "test-support", "effective-model-call-instruction-fixtures.json");
 const modelCallNames = new Set(
     ["embed", "embedMany", "generateImage", "generateObject", "generateSpeech", "generateText",
         "generateVideo", "rerank", "speak", "streamObject", "streamText", "transcribe", "transcribeMany"]

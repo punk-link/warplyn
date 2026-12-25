@@ -26,6 +26,7 @@ because evaluation order and scope need review. Warnings still fail commands usi
 - `npm run complexity:check` fails at cognitive complexity 16 or higher and reports scores 10–15 for review.
 - `npm run server:architecture:check` checks production server layer and feature imports, provider package access, cycles, unresolved imports, and exception records.
 - `npm run typecheck` checks the TypeScript project references.
+- `npm run function-size:check` reviews functions at 40 body lines or 20 statements and limits new functions to 60 body lines and 25 statements. Existing oversized functions remain reported; added statements and crossing the line ceiling fail against the Git comparison. Blank/comment lines and nested bodies do not count toward the enclosing function. Test helpers are included; direct test registration callbacks are excluded. `complexity:check` includes this gate, and core runs it independently.
 - `npm run product:impact -- <affected paths>` matches files, directories and their nested owners. Add `--full` after the separator for complete records.
 - `npm run product:lookup -- <IDs>` returns exact capability and scenario records for space-separated IDs. Shared IDs return both kinds. Unknown IDs fail the command.
 - `npm run docs:check` validates local Markdown links, named skills, source paths and npm scripts in agent instructions, skills and development docs.
@@ -69,6 +70,16 @@ Pure renderer logic tests opt into Node with `// @vitest-environment node`. Test
 
 Before shared tests, run `npm run typecheck` from the root to refresh `dist`; these tests execute compiled JavaScript. Select existing test paths and check the workspace's `package.json` if its runner changes.
 
+Server tests live in `packages/server/tests`, mirroring the layer and feature paths under `src`; test-local helpers stay
+beside those tests, and reusable fixtures live in `test-support`. Tests may import private server implementation modules.
+Server production compilation excludes tests and fixture helpers. `packages/server/tsconfig.fixtures.json` builds reusable
+development ports into `dist-test-support`; `tsconfig.test.json` typechecks server tests and white-box fixtures into `dist-tests`.
+`packages/ai-evaluation` is a separate development workspace. Root typecheck covers every project.
+Server and evaluation workspace test scripts select the `development` condition with tsx so testing ports use the same
+source modules as white-box tests. For direct fixture-dependent tests use `npx tsx --conditions=development --test <file>`.
+`npm run evaluation:boundaries:check` enforces the tooling dependency direction. Server builds clean their output and reject
+emitted test, fixture or evaluation artifacts.
+
 ### Electron verification
 
 Electron E2E keeps the desktop window hidden by default, with renderer background throttling disabled so automation can run without taking desktop focus. On Windows, run `npm run package:electron` before `npm run verify:desktop`; packaging builds both the web renderer and Electron. On Linux, run `npm run make:electron:linux`, install the resulting Debian package, then run `WARPLYN_ELECTRON_EXECUTABLE=/usr/lib/warplyn/Warplyn xvfb-run --auto-servernum npm run verify:desktop`, as CI does. Run the desktop gate again after rebuilding any changed production code.
@@ -91,7 +102,7 @@ For opt-in live-model quality checks, cost controls, and local reports, see [Ass
 
 Provider tests use injected models, fetch implementations, or the deterministic E2E service. They require no API key or network call. Add fixtures at the narrowest existing provider or application boundary. Test stable domain events and safety behavior rather than SDK wording.
 
-Browser Assistant E2E uses the deterministic engine in `packages/server/src/test-support/e2e-service.ts`. Keep `resolveAssistant`, the Editorial integration, capability execution, completion, and persistence in that fixture so browser tests exercise the production Assistant path. Assert the Author-visible result and the persisted Article or Revision after reload. The Windows pull-request workflow also runs `playwright.electron.config.ts` against the packaged app to check the preload and IPC path, request failure, and restart recovery without a provider credential.
+Browser Assistant E2E uses the deterministic engine in `packages/server/test-support/e2e-service.ts`. Keep `resolveAssistant`, the Editorial integration, capability execution, completion, and persistence in that fixture so browser tests exercise the production Assistant path. Assert the Author-visible result and the persisted Article or Revision after reload. The Windows pull-request workflow also runs `playwright.electron.config.ts` against the packaged app to check the preload and IPC path, request failure, and restart recovery without a provider credential.
 
 For an escaped Assistant regression, add a test that fails on the broken behavior and check one nearby variant, such as selection versus whole Article or tagged versus untagged input. Explain in the change why the previous checks passed.
 

@@ -1,9 +1,9 @@
 import { APPLICATION_ERROR } from "@skladno/shared";
 import { failure, success } from "./errors/application-result.js";
-import type { ActionCapabilityHandlers } from "./assistant/capabilities/action-capability-handlers.js";
-import type { ArticleCatalog } from "./assistant/capabilities/article-catalog.js";
-import type { PublishingSettingsReader } from "./assistant/capabilities/publishing-settings-reader.js";
-import type { StyleCorpusManager } from "./assistant/capabilities/style-corpus-manager.js";
+import type { ActionCapabilityHandlers } from "./assistant/capabilities/catalog/action-capability-handlers.js";
+import type { ArticleCatalog } from "./assistant/capabilities/catalog/article-catalog.js";
+import type { PublishingSettingsReader } from "./assistant/capabilities/catalog/publishing-settings-reader.js";
+import type { StyleCorpusManager } from "./assistant/capabilities/catalog/style-corpus-manager.js";
 import type { AssistantStore } from "./assistant/assistant-store.js";
 
 

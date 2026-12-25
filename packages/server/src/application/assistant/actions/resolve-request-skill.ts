@@ -1,4 +1,4 @@
-import type { PreparedAssistantRequest } from "../requests/prepared-assistant-request.js";
+import type { PreparedAssistantRequest } from "../requests/preparation/prepared-assistant-request.js";
 import type { AssistantStore } from "../assistant-store.js";
 import type { AssistantSkillPackage } from "../../skills/contracts/index.js";
 import { resolveSkillExecution } from "../../skills/contracts/index.js";

@@ -5,8 +5,8 @@ import { EditorialService } from "../../application/editorial/editorial-service.
 import type { EditorialServiceRequest } from "../../application/editorial/editorial-service-request.js";
 import { ApplicationServiceError } from "../../application/errors/application-service-error.js";
 import { EDITORIAL_ENGINE_EVENT } from "../../application/editorial/engine/editorial-engine-events.js";
-import { mapEditorialFailure } from "../../application/editorial/editorial-failure-mapping.js";
-import { isEditorialOperation } from "../../application/editorial/workflow-prompt.js";
+import { mapEditorialFailure } from "../../application/editorial/streaming/editorial-failure-mapping.js";
+import { isEditorialOperation } from "../../application/editorial/prompts/workflow-prompt.js";
 import { parseObject, readJson, parseString } from "../transport/json.js";
 import type { ApplicationSettingsService } from "../../application/settings/application-settings-service.js";
 import type { EditorialEngineEvent } from "../../application/editorial/engine/editorial-engine-event.js";

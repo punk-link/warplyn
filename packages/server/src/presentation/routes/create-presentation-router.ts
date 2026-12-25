@@ -51,7 +51,7 @@ import { updateTypographyRulesRoute } from "./style-corpus-route.js";
 import type { EditorialService } from "../../application/editorial/editorial-service.js";
 import type { BackupBundleTransfers } from "../../contracts/backup-bundle-transfers.js";
 import type { DiagnosticsWriter } from "../../contracts/diagnostics-writer.js";
-import { HttpRouter } from "../http-router.js";
+import { HttpRouter } from "../http/http-router.js";
 import { acceptProposalRoute, createArticleRoute, deleteArticleRoute, discardDraftRoute, listArticlesRoute, listRevisionsRoute, reorderPinnedArticlesRoute, restoreRevisionRoute, saveDraftRoute, saveRevisionRoute, setArticleArchivedRoute, setArticlePinnedRoute, updateArticleRoute } from "./articles-route.js";
 import { articleAlternativesRoute } from "./articles-route.js";
 import { applyAssistantEditRoute, createAssistantRequestRoute, getAssistantEditModeRoute, listAssistantMessagesRoute, listAssistantSkillsRoute, previewAssistantCheckpointRoute, rejectAssistantTranslationRoute, restoreAssistantCheckpointRoute, setAssistantEditModeRoute, setAssistantClaimSelectedRoute } from "./assistant-route.js";

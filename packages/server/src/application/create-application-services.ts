@@ -8,16 +8,16 @@ import { StyleCorpusService } from "./editorial/style/style-corpus-service.js";
 import { ApplicationSettingsService } from "./settings/application-settings-service.js";
 import { ProposalSummaryService } from "./editorial/proposals/proposal-summary-service.js";
 import { FactCheckService } from "./editorial/fact-checking/fact-check-service.js";
-import { EditorialCapabilityCatalog } from "./assistant/capabilities/editorial-capability-catalog.js";
-import { AssistantCapabilityLoop } from "./assistant/capabilities/assistant-capability-loop.js";
+import { EditorialCapabilityCatalog } from "./assistant/capabilities/catalog/editorial-capability-catalog.js";
+import { AssistantCapabilityLoop } from "./assistant/capabilities/execution/assistant-capability-loop.js";
 import { AssistantCompletionService } from "./assistant/completion/assistant-completion-service.js";
 import { persistFactCheckArtifact } from "./editorial/fact-checking/persist-fact-check-artifact.js";
 import { preservesProtectedContent, requiresProposalReview, validateProposalResult } from "./editorial/proposals/proposal-result-policy.js";
-import { scopeTypographyReview } from "./editorial/style/typography-review-scope.js";
-import { AssistantRequestPreparer } from "./assistant/requests/assistant-request-preparer.js";
+import { scopeTypographyReview } from "./editorial/style/typography/typography-review-scope.js";
+import { AssistantRequestPreparer } from "./assistant/requests/preparation/assistant-request-preparer.js";
 import { getConversationHistory } from "./assistant/requests/conversation-history.js";
 import type { CreateApplicationServicesOptions } from "./create-application-services-options.js";
-import { AssistantSkillRecoveryService } from "./skills/assistant-skill-recovery-service.js";
+import { AssistantSkillRecoveryService } from "./skills/recovery/assistant-skill-recovery-service.js";
 
 
 export function createApplicationServices(

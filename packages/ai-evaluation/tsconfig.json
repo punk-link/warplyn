@@ -1,0 +1,30 @@
+{
+    "compilerOptions": {
+        "composite": true,
+        "declaration": true,
+        "outDir": "dist",
+        "rootDir": "src",
+        "target": "ES2022",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "strict": true,
+        "skipLibCheck": true,
+        "customConditions": [
+            "development"
+        ]
+    },
+    "references": [
+        {
+            "path": "../shared"
+        },
+        {
+            "path": "../server"
+        },
+        {
+            "path": "../server/tsconfig.fixtures.json"
+        }
+    ],
+    "include": [
+        "src"
+    ]
+}

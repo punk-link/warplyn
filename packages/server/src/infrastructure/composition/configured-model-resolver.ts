@@ -19,15 +19,15 @@ import type { EditorialEngine } from "../../application/editorial/engine/editori
 import type { SettingsStore } from "../../application/settings/settings-store.js";
 import type { ServerConfig } from "../../contracts/server-config.js";
 import { createEditorialEngine } from "../editorial/engines/create-editorial-engine.js";
-import { AiSdkProposalSummaryGeneratorAdapter } from "../editorial/adapters/ai-sdk-proposal-summary-generator-adapter.js";
-import { ArticleTitleGenerator } from "../editorial/adapters/article-title-generator.js";
-import { AiSdkStructuredModelExecutor } from "../model-execution/ai-sdk-structured-model-executor.js";
-import { AiSdkRevisionDescriptionGeneratorAdapter } from "../editorial/adapters/ai-sdk-revision-description-generator-adapter.js";
+import { AiSdkProposalSummaryGeneratorAdapter } from "../editorial/adapters/metadata/ai-sdk-proposal-summary-generator-adapter.js";
+import { ArticleTitleGenerator } from "../editorial/adapters/metadata/article-title-generator.js";
+import { AiSdkStructuredModelExecutor } from "../model-execution/invocation/ai-sdk-structured-model-executor.js";
+import { AiSdkRevisionDescriptionGeneratorAdapter } from "../editorial/adapters/metadata/ai-sdk-revision-description-generator-adapter.js";
 import { AiSdkAssistantActionIntentVerifier } from "../assistant/ai-sdk-assistant-action-intent-verifier.js";
-import type { CredentialStore } from "../../application/settings/credential-store.js";
-import { createProviderModel } from "../editorial/adapters/provider-model.js";
+import type { CredentialStore } from "../../application/settings/connections/credential-store.js";
+import { createProviderModel } from "../editorial/adapters/providers/provider-model.js";
 import { EditorialModelCapabilityPolicy } from "../editorial/policies/editorial-model-capability-policy.js";
-import { getSupportingTextProviderOptions } from "../model-execution/ai-sdk-provider.js";
+import { getSupportingTextProviderOptions } from "../model-execution/providers/ai-sdk-provider.js";
 import type { TelemetryCaptureSource } from "@skladno/shared";
 
 

@@ -50,7 +50,7 @@
         "packages/server/src/application/settings/settings-store.ts",
         "packages/server/src/application/settings/system-date-time-format-provider.ts",
         "packages/server/src/presentation/routes/settings-route.ts",
-        "packages/server/src/infrastructure/persistence/repositories/settings-repository.ts"
+        "packages/server/src/infrastructure/persistence/repositories/settings/settings-repository.ts"
       ],
       "contract": "General Settings persists an Animations preference, enabled by default, that disables interface dimming, CSS animations, and transitions when off while respecting device reduced motion. It also persists a proposal diff stripes preference, off by default; Original and Proposed text retain semantic labels and precise word highlights in either style. General Settings persists a System, Light, or Dark appearance preference; the shared resolver maps System to the current device appearance for visual application. It also supports the Interface locale, device-local or explicit IANA time zones, device-local date and time formatting, and explicit date and time formats. Revision History honors saved formatting while generated supporting UI text uses the Interface locale independently of Article language.",
       "persistence": "app_settings.application-general"
@@ -90,7 +90,7 @@
         "packages/server/src/application/assistant/assistant-service.ts",
         "packages/server/src/application/editorial/editorial-service.ts",
         "packages/server/src/application/telemetry/contracts/ai-operation-context.ts",
-        "packages/server/src/infrastructure/model-execution/ai-stage-diagnostics.ts"
+        "packages/server/src/infrastructure/model-execution/diagnostics/ai-stage-diagnostics.ts"
       ],
       "contract": "Only packaged Electron transmits. Default off with a localized keyboard-accessible switch. When supported but disabled, offer workspace details and confirmed opt-in. Remember dismissal in renderer local storage. Copy Telemetry ID only while enabled. Server emits one bounded terminal event per Assistant or direct Editorial operation after persisted completion, failure or cancellation. Never double-count stages. V5 model_used requires successful explicit completion and exact validated provider/model IDs. Main caps distinct operation/provider/model triples at 32 per consent generation across assistant and text_generation under existing queue bounds. V3 AI failure fields use allowlisted categories, validated HTTP status, random operation correlation ID and preparation, orchestration, tool, validation or completion stage. Apply consent and delivery bounds to stages. Stage events exclude Article/request IDs, model names, token usage, prompts, output and SDK tracing. Capture consent before persisting Proposal acceptance and emit only on successful Revision persistence. Aggregate Draft save/discard attempts begun with consent in memory for 30 seconds excluding no-ops. Emit one terminal event per manual, deletion-protective, restore-recovery or update-recovery SQLite snapshot. Bound startup, renderer and child failures while main survives. Main validates IPC/events, preserves failure categories, adds analyticsSource=desktop and only trusted platform, architecture and OS version. Disable without delivery config. Clear identity, consent and queue on opt-out. Deliver 100/minute maximum, retain 100, expire after 24 hours on check. Retry transient errors without redirects or blocking editing.",
       "persistence": "Electron userData/runtime-settings.json holds identity and consent. Consent-bound userData/telemetry-queue.json preserves timestamps and random deduplication UUIDs through retries and restarts, assigning UUIDs to legacy entries on load. Exclude both from Article SQLite, backups and restore staging. V4 connection_verification_finished records only completed/failed for explicit tests and managed creation. Capture consent before verification and record success only after persistence. Exclude connection and provider metadata.",
@@ -124,7 +124,7 @@
       "owners": [
         "packages/web/src/settings/components/AiSettingsSection.tsx",
         "packages/server/src/application/settings/application-settings-service.ts",
-        "packages/server/src/infrastructure/persistence/repositories/settings-repository.ts"
+        "packages/server/src/infrastructure/persistence/repositories/settings/settings-repository.ts"
       ],
       "contract": "Configured connections use horizontal row dividers. Authors choose OpenAI, OpenCode Zen, Anthropic, Google Gemini API, xAI Grok, or DeepSeek before adding an environment-variable connection. In Electron, they first choose an environment variable or managed API key, which Warplyn verifies then stores in Windows Credential Manager or Linux Secret Service. If Secret Service is unavailable or locked, managed credentials report unavailable without a plaintext fallback; environment-variable connections remain usable. Connections are active by default; authors can activate or deactivate each one independently, rename them, test them, or confirm deletion without exposing secret values.",
       "persistence": "app_settings.application-ai-connections"
@@ -167,7 +167,7 @@
         "packages/web/src/settings/ApplicationSettings.tsx",
         "packages/web/src/settings/components/AiSettingsSection.tsx",
         "packages/server/src/application/settings/application-settings-service.ts",
-        "packages/server/src/application/settings/available-models-provider.ts",
+        "packages/server/src/application/settings/connections/available-models-provider.ts",
         "packages/server/src/infrastructure/editorial/services/ai-connection-model-discovery-service.ts",
         "packages/server/src/presentation/routes/settings-route.ts"
       ],
@@ -185,7 +185,7 @@
         "packages/web/src/settings/settings-sections.ts",
         "packages/server/src/presentation/routes/publish-settings-route.ts",
         "packages/server/src/application/publishing",
-        "packages/server/src/infrastructure/persistence/repositories/settings-repository.ts"
+        "packages/server/src/infrastructure/persistence/repositories/settings/settings-repository.ts"
       ],
       "contract": "Default, No restrictions, LinkedIn Post, LinkedIn Article and named non-negative custom limits provide guidance. Apply the selected default to new Articles. Authors can change each independently. Give custom rows stable IDs and horizontal dividers before add controls. Confirm removal and reset removed defaults to Default. Separate Publishing profiles and Language defaults in sidebar and compact navigation. Persist one Article language and distinct translation defaults excluding it. New translation… prefers viewed language then defaults. Confirm targets before generation. Align translation defaults without inset border. Follow heading and hint with one compact input and full-width removable rows spaced like Saved words. Support keyboard-accessible app suggestions, custom names, regional preferences and explicit Add.",
       "persistence": "app_settings.publish-limit-profile",
@@ -206,9 +206,9 @@
         "packages/server/src/application/settings/backup-snapshot-creator.ts",
         "packages/server/src/presentation/routes/settings-route.ts",
         "packages/server/src/presentation/routes/backup-bundle-route.ts",
-        "packages/server/src/infrastructure/persistence/sqlite-backup-snapshot-creator.ts",
-        "packages/server/src/infrastructure/persistence/backup-bundle-transfer-service.ts",
-        "packages/server/src/infrastructure/persistence/repositories/settings-repository.ts",
+        "packages/server/src/infrastructure/persistence/backups/sqlite-backup-snapshot-creator.ts",
+        "packages/server/src/infrastructure/persistence/backups/backup-bundle-transfer-service.ts",
+        "packages/server/src/infrastructure/persistence/repositories/settings/settings-repository.ts",
         "packages/electron/src/presentation/main.ts",
         "packages/electron/src/presentation/settings/desktop-backup-scheduler.ts",
         "packages/electron/src/presentation/settings/desktop-native-backup.ts"
@@ -243,13 +243,13 @@
         "packages/server/src/index.ts",
         "packages/server/src/presentation/routes/settings-route.ts",
         "packages/server/src/presentation/routes/backup-bundle-route.ts",
-        "packages/server/src/infrastructure/persistence/backup-bundle-transfer-service.ts",
-        "packages/server/src/infrastructure/persistence/browser-restore-recovery.ts",
+        "packages/server/src/infrastructure/persistence/backups/backup-bundle-transfer-service.ts",
+        "packages/server/src/infrastructure/persistence/recovery/browser-restore-recovery.ts",
         "packages/electron/src/presentation/settings/desktop-settings.ts",
         "packages/electron/src/infrastructure/recovery/pending-restore.ts",
         "packages/electron/src/infrastructure/recovery/author-skill-backup-manifest.ts",
         "packages/electron/src/presentation/main.ts",
-        "packages/server/src/infrastructure/persistence/database.ts"
+        "packages/server/src/infrastructure/persistence/database/database.ts"
       ],
       "contract": "An author chooses a backup from the configured folder and explicitly confirms replacement. Browser restore uploads the selected manifest-bearing bundle through bounded local transfer sessions; the loopback service verifies file hashes and SQLite compatibility before replacing the database and exact saved Skill set, then reopens the application before browser reload. An interrupted browser switch rolls back from a startup recovery marker. Electron uses a staged native restart and verifies its Skill companion manifest before activation. Legacy Skladno backup names and manifest format 1 remain accepted. Validation opens a private copy to avoid writing SQLite sidecars beside the source. Older database-only snapshots leave existing Skills unchanged. The renderer cannot provide an active-data path. Warplyn retains a recovery copy of the database and Skill files and rolls back when restored data cannot open.",
       "persistence": "A bundle replaces the active SQLite database, Author Skills and Skill Revision history. A legacy database-only snapshot replaces only SQLite. Native and browser restore preserve existing destination connections and model selections. A destination without connections imports only environment-variable references, marks them unchecked, and requires model selection. Backup and recovery snapshots rebuild allowed connection metadata and erase discarded bytes, excluding API keys, tokens, and environment-variable values. Other Settings are restored. Source backups and OS credentials remain unchanged. A private recovery copy of the previous database and Skill files remains available for rollback."
@@ -391,7 +391,7 @@
         "Opt-out clears installation identity and queued events."
       ],
       "forbidden": ["Copying consent or the Telemetry ID through Article backup or restore."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.telemetry.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/presentation/editorial-integration/writing/editorial-integration.telemetry.test.ts" }
     },
     {
       "id": "settings.theme-appearance",
@@ -470,7 +470,7 @@
       "event": "The service saves and reloads the profile default.",
       "expected": ["The selected publishing profile, custom configuration, and language defaults are returned for new Articles and translation requests."],
       "forbidden": ["Accepting an unknown profile."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/server.article-and-publishing.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/presentation/articles/server.article-and-publishing.test.ts" }
     },
     {
       "id": "settings.backup-policy-human-reviewed",
@@ -565,7 +565,7 @@
       "event": "The parent model attempt allowance is exhausted.",
       "expected": ["Nested calls stop before contacting the provider.", "Separate request scopes retain independent allowances.", "Aborted late results cannot refund reservations or become completed output."],
       "forbidden": ["Nested calls reset the parent attempt allowance."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/model-execution/budgeted-language-model.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/infrastructure/model-execution/budgets/budgeted-language-model.test.ts" }
     }
   ]
 }

@@ -1,0 +1,23 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "rootDir": ".",
+        "outDir": "dist-test-support",
+        "tsBuildInfoFile": "dist-test-support/tsconfig.tsbuildinfo"
+    },
+    "references": [
+        {
+            "path": "./tsconfig.json"
+        },
+        {
+            "path": "../shared"
+        }
+    ],
+    "include": [
+        "test-support/evaluation-api/**/*.ts",
+        "test-support/create-test-persistence.ts",
+        "test-support/test-persistence.ts",
+        "test-support/model-call-fixture-normalization.ts"
+    ],
+    "exclude": []
+}

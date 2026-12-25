@@ -36,7 +36,7 @@ test(
     () => {
         assert.equal(classifyAssistantImpact(["site/index.html", "docs/example.md"]).relevant, false);
         assert.equal(classifyAssistantImpact(["packages/server/src/application/assistant/requests/example.ts"]).live, true);
-        assert.equal(classifyAssistantImpact(["packages/server/src/application/skills/assistant-skill-catalog.ts"]).live, true);
+        assert.equal(classifyAssistantImpact(["packages/server/src/application/skills/catalog/assistant-skill-catalog.ts"]).live, true);
         assert.equal(classifyAssistantImpact(["packages/server/src/application/editorial/example.ts"]).live, true);
         const ui = classifyAssistantImpact(["packages/web/src/workspace/components/AssistantPanel.tsx"]);
         assert.equal(ui.live, false);
@@ -52,12 +52,23 @@ test(
     () => {
         const instruction = classifyAssistantImpact(["packages/server/src/infrastructure/instructions/assistant/selection.md"]).matches[0];
         const tool = classifyAssistantImpact(["packages/server/src/application/assistant/capabilities/read-article.ts"]).matches[0];
-        const runtime = classifyAssistantImpact(["packages/server/src/infrastructure/model-execution/model-call-recovery.ts"]).matches[0];
+        const runtime = classifyAssistantImpact(["packages/server/src/infrastructure/model-execution/recovery/model-call-recovery.ts"]).matches[0];
         const assistantRuntime = classifyAssistantImpact(["packages/server/src/infrastructure/assistant/ai-sdk-assistant-agent.ts"]).matches[0];
-        const editorial = classifyAssistantImpact(["packages/server/src/application/editorial/prepare-editorial-stream.ts"]).matches[0];
-        const recovery = classifyAssistantImpact(["packages/server/src/application/skills/assistant-skill-recovery-service.ts"]).matches[0];
+        const editorial = classifyAssistantImpact(["packages/server/src/application/editorial/streaming/prepare-editorial-stream.ts"]).matches[0];
+        const recovery = classifyAssistantImpact(["packages/server/src/application/skills/recovery/assistant-skill-recovery-service.ts"]).matches[0];
 
         assert.equal(instruction.changeType, "instruction");
+        for (const path of [
+            "packages/server/src/application/skills/assistant-skill-catalog.ts",
+            "packages/server/src/application/skills/catalog/assistant-skill-catalog.ts",
+            "packages/server/src/application/skills/skill-package-parser.ts",
+            "packages/server/src/application/skills/packages/skill-package-parser.ts",
+        ]) {
+            const change = classifyAssistantImpact([path]).matches[0];
+            assert.equal(change.changeType, "instruction");
+            assert.deepEqual(change.suites, ["assistant", "editorial", "integrated"]);
+        }
+
         assert.deepEqual(instruction.suites, ["assistant", "editorial", "integrated"]);
         assert.equal(tool.changeType, "tool");
         assert.deepEqual(tool.suites, ["assistant", "integrated"]);
@@ -97,14 +108,23 @@ test(
         const impact = classifyAssistantImpact(
             ["docs/development/guides/assistant-evaluation.md", "scripts/assistant-evaluation-impact.mjs",
                 "scripts/assistant-evaluation-release.mjs", "scripts/assistant-evaluation-dashboard.mjs", "scripts/assistant-evaluation-dashboard.css",
-                "e2e/assistant-evaluation-dashboard.spec.mjs", "packages/server/src/test-support/assistant-evaluation/assistant-evaluation.test.ts"]
+                "e2e/assistant-evaluation-dashboard.spec.mjs", "packages/ai-evaluation/src/assistant-evaluation.test.ts"]
         );
         assert.equal(impact.live, false);
         assert.equal(impact.uncertain, false);
         assert.deepEqual(impact.matches, []);
-        assert.equal(classifyAssistantImpact(["packages/server/src/test-support/assistant-evaluation/evaluation-scenarios.ts"]).live, true);
+        assert.equal(classifyAssistantImpact(["packages/ai-evaluation/src/assistant/evaluation-scenarios.ts"]).live, true);
+        const nestedTest = "packages/ai-evaluation/src/execution/evaluation-budget.test.ts";
+        assert.equal(classifyAssistantImpact([nestedTest]).live, false);
         assert.equal(classifyAssistantImpact(["scripts/assistant-evaluation-grading.mjs"]).live, true);
         assert.equal(classifyAssistantImpact(["assistant-evaluation.example.json"]).live, true);
+        for (const path of [
+            "packages/ai-evaluation/package.json",
+            "packages/ai-evaluation/tsconfig.json",
+            "packages/server/test-support/evaluation-api/application.ts",
+            "packages/server/test-support/create-test-persistence.ts",
+        ])
+            assert.equal(classifyAssistantImpact([path]).live, true);
     }
 );
 

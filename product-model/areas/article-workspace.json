@@ -9,7 +9,7 @@
       "status": "implemented",
       "owners": [
         "packages/shared/src/articles/notes/editor-notes.ts",
-        "packages/server/src/infrastructure/persistence/repositories/editor-note-queries.ts",
+        "packages/server/src/infrastructure/persistence/repositories/articles/editor-note-queries.ts",
         "packages/server/src/application/capabilities/contracts/editor-note-guidance.ts",
         "packages/web/src/workspace/editor/EditorNotesProvider.tsx",
         "packages/web/src/workspace/editor/EditorNotesDialog.tsx",
@@ -28,7 +28,7 @@
       "owners": [
         "packages/web/src/workspace/state/use-article-attention.ts",
         "packages/web/src/workspace/components/ArticleAttentionIndicator.tsx",
-        "packages/server/src/infrastructure/persistence/repositories/article-attention-columns.ts"
+        "packages/server/src/infrastructure/persistence/repositories/articles/article-attention-columns.ts"
       ],
       "contract": "Article rows show a dimmed pulsing dot for running Assistant requests, an accent dot for unseen responses or current review work, and a warning icon for failed requests. Localized tooltips and accessible labels explain all applicable reasons. Pending Proposals, unapplied translations, and unresolved Findings retain attention after viewing. Clear notification is available only when the Article or its translations have dismissible attention. It dismisses current attention for the targeted Article and its translations without changing the underlying work. Running requests stay visible and changed attention reappears. Collapsed source groups and pinned Rail shortcuts include hidden translations. Library reads return attention metadata without generated content bodies; metadata refreshes after request state changes, on window focus, and every five seconds.",
       "persistence": "Review state derives from existing SQLite artifacts, messages, resolutions, and Revision provenance. A device-local browser storage map records the latest visibly displayed completed Assistant response per Article; Article selection alone does not mark it read. A separate device-local map stores dismissed attention metadata and Revision identifiers across reloads. No Article text is stored in either map."
@@ -56,7 +56,7 @@
         "packages/server/src/application/capabilities/contracts/selection-context.ts",
         "packages/server/src/application/assistant/instructions/selection-context-policy.md",
         "packages/server/src/application/assistant/assistant-engine-request.ts",
-        "packages/server/src/application/assistant/capabilities/assistant-capability-loop.ts",
+        "packages/server/src/application/assistant/capabilities/execution/assistant-capability-loop.ts",
         "packages/web/src/workspace/components/assistant/AssistantComposer.tsx"
       ],
       "contract": "The application injects shared selection-context system instructions after Skill guidance for built-in, Author-created, legacy, and subsequently loaded Skills; packages do not need their own policy text. Selection requests needing Article text keep the exact selected source and edit target separate from read-only adjacent context, at most 500 UTF-16 code units before and after. Outer edges shrink to avoid splitting surrogate pairs, and invalid or stale selection offsets fail before disclosure. Routing starts without Article text and can read only the bounded selection payload when needed. No title, unrelated passages, or whole-Article escalation accompany this helper. The composer shows the selected passage without an implementation-detail notice about adjacent context. Insufficient context requires uncertainty or an Author-supplied passage.",
@@ -143,7 +143,7 @@
         "packages/web/src/workspace/components/assistant/AssistantTimelineMessage.tsx",
         "packages/web/src/workspace/state/assistant-messages-state.ts",
         "packages/server/src/application/assistant/completion/assistant-completion-service.ts",
-        "packages/server/src/infrastructure/persistence/repositories/assistant-repository.ts"
+        "packages/server/src/infrastructure/persistence/repositories/assistant/assistant-repository.ts"
       ],
       "contract": "Each conversation offers Propose edits for review (default including existing chats) or Apply edits directly in a compact composer popover without persistent help. Apply one exact completed explicit replacement once from its reply. Untagged one-character substitutions preserve all other captured text. Direct mode skips separate intent checks and Proposals only for authorized validated replacements. Invalid replacements fail. Required reviews stay in Proposal Review. Hide generated capability summaries before final provenance handoff. Never expand selection scope. Stale Revisions or any Draft block application with recovery guidance. Applied replies identify the immutable Assistant Revision.",
       "persistence": "The per-Article mode, validated reply candidate, applied Revision identity, and Revision provenance persist locally in SQLite."
@@ -342,7 +342,7 @@
       "event": "Reopen local storage, edit the note, and remove it with optimistic version checks.",
       "expected": ["Guidance and anchor survive reopening. Conflicting updates fail. Notes stay outside Article prose and summaries, and deleting the Article removes its notes."],
       "forbidden": ["Rewriting immutable Revisions or silently overwriting a concurrent note change."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/editor-notes.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/infrastructure/persistence/repositories/articles/editor-notes.test.ts" }
     },
     {
       "id": "workspace.editor.notes-guidance",
@@ -352,7 +352,7 @@
       "event": "Request an Assistant revision of the selected passage.",
       "expected": ["Generation receives identified guidance only for the selected passage. The result remains a Proposal requiring Author acceptance."],
       "forbidden": ["Sending unrelated notes, treating notes as prose, or automatically applying generated content."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.editor-notes.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/presentation/editorial-integration/review/editorial-integration.editor-notes.test.ts" }
     },
     {
       "id": "workspace.assistant.bounded-selection-context",
@@ -365,7 +365,7 @@
         "The exact selection remains the sole replacement source and target."
       ],
       "forbidden": ["Whole-Article escalation, invalid offsets, helper text in generated output, or sending Article text for Skill management."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/application/editorial/selection-context.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/application/editorial/prompts/selection-context.test.ts" }
     },
     {
       "id": "workspace.proposal.edit-before-apply",
@@ -406,7 +406,7 @@
         "The reply identifies the applied Revision."
       ],
       "forbidden": ["A second acceptance step, duplicate Revision, or replacement of surrounding Article text."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.assistant.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/presentation/editorial-integration/assistant/editorial-integration.assistant.test.ts" }
     },
     {
       "id": "workspace.assistant.conversational-direct-edit",
@@ -419,7 +419,7 @@
         "Direct mode grants application permission for a validated replacement from the requested operation without a separate edit-intent check. Operations requiring Proposal review remain in review."
       ],
       "forbidden": ["An invalid replacement being applied or becoming a review Proposal, or interim generated text appearing before provenance."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.assistant.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/presentation/editorial-integration/assistant/editorial-integration.assistant.test.ts" }
     },
     {
       "id": "workspace.shell.responsive-collapse",
@@ -671,7 +671,7 @@
       "event": "Author reviews Fact Check or Style Profile output.",
       "expected": ["Findings retain per-Fact freshness, acceptance state, and source context across Revision updates"],
       "forbidden": ["Changing Article text from advisory output"],
-      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.findings.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/presentation/editorial-integration/review/editorial-integration.findings.test.ts" }
     },
     {
       "id": "workspace.findings.incomplete-timeout",

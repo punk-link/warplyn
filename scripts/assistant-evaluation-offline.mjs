@@ -6,6 +6,7 @@ import { evaluationFingerprint, evaluationGit, evaluationPackageVersions, evalua
 import { gradeEvaluationOutput } from "./assistant-evaluation-grading.mjs";
 import { summarizeEvaluationOutcomes } from "./assistant-evaluation-outcomes.mjs";
 import { evaluationSuiteMapVersion } from "./assistant-evaluation-impact.mjs";
+import { toEditorialReportSample } from "./assistant-evaluation-editorial-report-sample.mjs";
 
 
 const offlineRepeats = 2;
@@ -13,15 +14,16 @@ const offlineRepeats = 2;
 
 export async function runOfflineAssistantEvaluation(cwd = process.cwd()) {
     const { evaluationDatasetVersion, evaluationScenarios } =
-        await import("../packages/server/dist/test-support/assistant-evaluation/evaluation-scenarios.js");
+        await import("@skladno/ai-evaluation/assistant/evaluation-scenarios");
     const { offlineEvaluationFixtureVersion, createOfflineEvaluationExecution } =
-        await import("../packages/server/dist/test-support/assistant-evaluation/create-offline-evaluation-execution.js");
-    const { runEvaluationScenario } = await import("../packages/server/dist/test-support/assistant-evaluation/run-evaluation-scenario.js");
+        await import("@skladno/ai-evaluation/execution/create-offline-evaluation-execution");
+    const { runEvaluationScenario } = await import("@skladno/ai-evaluation/assistant/run-evaluation-scenario");
     const { editorialEvaluationDatasetVersion, editorialEvaluationRubricVersion, editorialEvaluationScenarios, editorialHumanRubrics } =
-        await import("../packages/server/dist/test-support/assistant-evaluation/editorial-evaluation-scenarios.js");
-    const { runEditorialEvaluationScenario } = await import("../packages/server/dist/test-support/assistant-evaluation/run-editorial-evaluation-scenario.js");
+        await import("@skladno/ai-evaluation/editorial/editorial-evaluation-scenarios");
+    const { runEditorialEvaluationScenario } =
+        await import("@skladno/ai-evaluation/editorial/run-editorial-evaluation-scenario");
     const { reliabilityEvaluationFixtureVersion, reliabilityEvaluationScenarios, runReliabilityEvaluationScenario } =
-        await import("../packages/server/dist/test-support/assistant-evaluation/reliability-evaluation.js");
+        await import("@skladno/ai-evaluation/reliability/reliability-evaluation");
     const integratedScenario = evaluationScenarios.find(({ id }) => id === "selection-proposal");
     assert(integratedScenario, "Offline integrated Editorial scenario missing.");
     const config = {
@@ -144,7 +146,7 @@ export async function runOfflineAssistantEvaluation(cwd = process.cwd()) {
     for (const scenario of editorialEvaluationScenarios) {
         for (let repeat = 0; repeat < offlineRepeats; repeat++) {
             const sample = await runEditorialEvaluationScenario(scenario, scenario.fixtureOutput, repeat + 1);
-            report.editorialResults.push(sample);
+            report.editorialResults.push(toEditorialReportSample(sample));
             save();
         }
     }

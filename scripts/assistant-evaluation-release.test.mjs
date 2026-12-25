@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import test from "node:test";
 import { reviewAssistantEvaluation } from "./assistant-evaluation-release.mjs";
 
@@ -81,8 +81,8 @@ test(
         git("config", "commit.gpgsign", "false");
         writeFileSync(join(cwd, ".gitignore"), ".assistant-evaluations/\n");
         writeFileSync(join(cwd, "package-lock.json"), '{"packages":{}}');
-        const owner = "packages/server/src/infrastructure/model-execution/model-call-recovery.ts";
-        mkdirSync(join(cwd, "packages/server/src/infrastructure/model-execution"), { recursive: true });
+        const owner = "packages/server/src/infrastructure/model-execution/recovery/model-call-recovery.ts";
+        mkdirSync(dirname(join(cwd, owner)), { recursive: true });
         writeFileSync(join(cwd, owner), "before");
         const previousCommit = commit("Baseline");
         writeFileSync(join(cwd, owner), "after");

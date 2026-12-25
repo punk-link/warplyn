@@ -55,6 +55,8 @@ yarn-error.log*
 next-env.d.ts
 node_modules/
 dist/
+dist-tests/
+dist-test-support/
 *.tsbuildinfo
 .env
 .env.local

@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { evaluationFingerprint, evaluationGit, evaluationSourceClean } from "./assistant-evaluation-evidence.mjs";
 
 
-const runtimePaths = ["packages/server", "packages/shared", "scripts/assistant-evaluation.mjs",
+const runtimePaths = ["packages/server", "packages/ai-evaluation", "packages/shared", "scripts/assistant-evaluation.mjs",
     "scripts/assistant-evaluation-grading.mjs", "assistant-evaluation.example.json", "tsconfig.json", "package.json", "package-lock.json", ".gitignore"];
 const commitPattern = /^[a-f0-9]{40,64}$/u;
 

@@ -1,0 +1,305 @@
+import { EDITORIAL_CAPABILITY } from "./editorial-capability-id.js";
+import type { EditorialCapabilityDefinition } from "./editorial-capability-definition.js";
+import type { EditorialOperationClassification } from "./editorial-operation-classification.js";
+import type { EditorialOperationClassificationKind } from "./editorial-operation-classification-kind.js";
+import type { WorkspaceDestination } from "./workspace-destination.js";
+
+
+const callable = (
+    id: string,
+    kind: Extract<EditorialOperationClassificationKind, "callable-read" | "callable-action" | "callable-artifact">,
+    capability: EditorialCapabilityClassificationId,
+    outcome: string,
+    aliases: readonly string[]
+): EditorialOperationClassification => ({
+    id,
+    kind,
+    capability,
+    outcome,
+    aliases
+});
+const handoff = (
+    id: string,
+    destination: WorkspaceDestination,
+    outcome: string,
+    reason: string,
+    aliases: readonly string[]
+): EditorialOperationClassification => ({ id, kind: "workspace-handoff", destination, outcome, reason, aliases });
+const excluded = (id: string, outcome: string, reason: string, aliases: readonly string[]): EditorialOperationClassification => ({
+    id,
+    kind: "excluded",
+    outcome,
+    reason,
+    aliases
+});
+type EditorialCapabilityClassificationId = EditorialCapabilityDefinition["id"];
+
+/** Author-facing Workspace inventory. It documents authority; it is not a transport API. */
+export const editorialOperationClassifications: readonly EditorialOperationClassification[] = [
+    callable(
+        "article.alternatives",
+        "callable-artifact",
+        EDITORIAL_CAPABILITY.GENERATE_ALTERNATIVES,
+        "Generate title, opening, or discussion alternatives for explicit Author review.",
+        ["alternative titles", "opening paragraphs", "discussion prompts"]
+    ),
+    handoff(
+        "typography.manage",
+        "style-profile",
+        "Configure typography rules and rebuild their profile snapshot.",
+        "Typography rule editing belongs to the Style Profile View.",
+        ["typography rules", "quotation marks", "spacing conventions"],
+    ),
+    handoff(
+        "typography.check",
+        "style-profile",
+        "Check mechanical typography locally without AI.",
+        "Use Check typography in the Style Profile View for the local-only operation.",
+        ["check typography", "local typography"],
+    ),
+    callable(
+        "article.inspect",
+        "callable-read",
+        EDITORIAL_CAPABILITY.INSPECT_ARTICLE,
+        "Inspect current Article metadata and saved Revision.",
+        ["article", "metadata", "current revision"]
+    ),
+    callable(
+        "article.linked.inspect",
+        "callable-read",
+        EDITORIAL_CAPABILITY.INSPECT_LINKED_ARTICLES,
+        "Inspect source and linked translation Articles.",
+        ["linked", "source", "translation article"]
+    ),
+    callable("article.rename", "callable-action", EDITORIAL_CAPABILITY.RENAME_ARTICLE, "Rename the current Article without a Revision.", ["rename", "title"]),
+    callable(
+        "article.language.change",
+        "callable-action",
+        EDITORIAL_CAPABILITY.CHANGE_ARTICLE_LANGUAGE,
+        "Change current Article language metadata; this does not translate content.",
+        ["language", "primary language", "metadata"]
+    ),
+    callable(
+        "article.publishing-profile.assign",
+        "callable-action",
+        EDITORIAL_CAPABILITY.ASSIGN_PUBLISHING_PROFILE,
+        "Assign an existing Publishing profile to the current Article.",
+        ["publishing profile", "profile", "guidance"]
+    ),
+    handoff(
+        "article.create",
+        "article-library",
+        "Create a blank Article.",
+        "Article creation needs library choices and selection.",
+        ["create article", "new article"]
+    ), handoff(
+        "article.delete",
+        "article-library",
+        "Delete the current Article.",
+        "Deletion requires the library confirmation and recovery warning.",
+        ["delete article", "remove article"]
+    ), excluded(
+        "library.search",
+        "Search the Article library.",
+        "Assistant authority is limited to the current Article.",
+        ["library", "search articles", "all articles"]
+    ),
+    callable(
+        "revisions.inspect",
+        "callable-read",
+        EDITORIAL_CAPABILITY.INSPECT_REVISIONS,
+        "Inspect Revision history.",
+        ["history", "revision",
+            "versions"]
+    ), callable(
+        "draft.inspect",
+        "callable-read",
+        EDITORIAL_CAPABILITY.INSPECT_DRAFT,
+        "Inspect Draft freshness metadata without Draft text.",
+        ["draft", "checkpoint", "unsaved"]
+    ), handoff(
+        "draft.mutate",
+        "write",
+        "Edit, discard, or promote a Draft.",
+        "Draft text and conflict recovery remain in the editor.",
+        ["discard draft", "save draft",
+            "promote draft"]
+    ), handoff(
+        "revision.restore",
+        "revisions",
+        "Restore a Revision.",
+        "Restoring creates a new Revision and requires confirmation.",
+        ["restore revision", "revert"]
+    ),
+    callable(
+        "artifacts.inspect",
+        "callable-read",
+        EDITORIAL_CAPABILITY.INSPECT_ARTIFACTS,
+        "Inspect saved editorial artifact summaries.",
+        ["artifact", "proposal", "editorial work"]
+    ), callable(
+        "proposal.summary",
+        "callable-read",
+        EDITORIAL_CAPABILITY
+            .INSPECT_PROPOSAL_SUMMARY,
+        "Inspect a saved Proposal summary.",
+        ["summarize proposal", "proposal changes"]
+    ), callable(
+        "proposal.generate",
+        "callable-artifact",
+        EDITORIAL_CAPABILITY.GENERATE_PROPOSAL,
+        "Prepare a Proposal or one explicitly requested exact edit candidate; direct mode may apply a validated candidate at completion.",
+        ["talking points", "narrative", "flow", "clarity", "rephrase", "rewrite"]
+    ), handoff(
+        "assistant.reply-apply",
+        "write",
+        "Apply one completed exact edit candidate from its reply.",
+        "The Author clicks Apply on the reply.",
+        ["apply reply", "use suggestion"]
+    ),
+    handoff(
+        "proposal.decide",
+        "proposal",
+        "Accept, reject, dismiss, or partially accept a Proposal.",
+        "Other Proposal decisions require visual diff review and explicit approval.",
+        ["accept proposal", "reject proposal", "dismiss proposal"]
+    ),
+    callable(
+        "fact-check.run",
+        "callable-artifact",
+        EDITORIAL_CAPABILITY.FACT_CHECK,
+        "Run an advisory Fact Check.",
+        ["fact check", "verify",
+            "citations"]
+    ), callable(
+        "fact-check.inspect",
+        "callable-read",
+        EDITORIAL_CAPABILITY.INSPECT_FACT_CHECKS,
+        "Inspect current Fact Check findings and freshness.",
+        ["findings", "claims", "fact status"]
+    ), callable(
+        "fact-check.corrections",
+        "callable-artifact",
+        EDITORIAL_CAPABILITY.GENERATE_FINDING_CORRECTIONS,
+        "Prepare a correction Proposal for explicitly selected Findings.",
+        ["correct findings", "propose corrections"]
+    ), handoff(
+        "fact-check.resolve",
+        "fact-check",
+        "Resolve a Finding.",
+        "Finding resolution is an Author judgment in Fact Check.",
+        ["resolve finding",
+            "accept evidence"]
+    ), excluded(
+        "fact-check.claim-selection",
+        "Change a claim's selection in the current Fact Check.",
+        "Only the Author controls the live claim selection.",
+        ["skip claim", "deselect claim", "restore claim"]
+    ),
+    callable(
+        "style-corpus.inspect",
+        "callable-read",
+        EDITORIAL_CAPABILITY.INSPECT_STYLE_CORPUS,
+        "Inspect Style Corpus readiness and compact rules.",
+        ["style corpus", "style profile"]
+    ), callable(
+        "style-rules.inspect",
+        "callable-read",
+        EDITORIAL_CAPABILITY.INSPECT_ARTICLE_STYLE_RULES,
+        "Inspect current Article-specific style rules.",
+        ["article style rules", "style rules"]
+    ), callable(
+        "style-rules.set",
+        "callable-action",
+        EDITORIAL_CAPABILITY.SET_ARTICLE_STYLE_RULES,
+        "Replace current Article-specific style rules.",
+        ["set style rules", "replace style rules"]
+    ), callable(
+        "style-corpus.add-revision",
+        "callable-action",
+        EDITORIAL_CAPABILITY.ADD_REVISION_TO_STYLE_CORPUS,
+        "Add the current immutable Revision to the Style Corpus.",
+        ["add revision to style corpus"]
+    ), callable(
+        "style-profile.rebuild",
+        "callable-action",
+        EDITORIAL_CAPABILITY.REBUILD_STYLE_PROFILE,
+        "Rebuild the local Style Profile.",
+        ["rebuild style profile"]
+    ), callable(
+        "style-review.run",
+        "callable-artifact",
+        EDITORIAL_CAPABILITY
+            .STYLE_REVIEW,
+        "Run a Style Review.",
+        ["style review", "voice", "tone"]
+    ), handoff(
+        "style-corpus.manage",
+        "style-profile",
+        "Manage Style Corpus samples or global rules.",
+        "Corpus management needs the Style Profile View.",
+        ["remove style sample",
+            "global rules", "include sample"]
+    ),
+    callable(
+        "translations.inspect",
+        "callable-read",
+        EDITORIAL_CAPABILITY.INSPECT_TRANSLATIONS,
+        "Inspect prepared translations and Article linkage.",
+        ["prepared translations", "translation status"]
+    ), callable(
+        "translation.prepare",
+        "callable-artifact",
+        EDITORIAL_CAPABILITY.TRANSLATE,
+        "Prepare a translation Proposal without changing Article language metadata.",
+        ["translate", "translation"]
+    ), callable(
+        "translation.reject",
+        "callable-action",
+        EDITORIAL_CAPABILITY.REJECT_TRANSLATION,
+        "Reject one prepared translation Proposal without changing Article history.",
+        ["reject translation", "discard translation"]
+    ), handoff(
+        "translation.create-linked",
+        "translations",
+        "Create or update a linked translation Article.",
+        "Translation Article creation stays explicitly recoverable in Translations.",
+        ["create translation article", "save translation"]
+    ),
+    callable(
+        "publishing.inspect",
+        "callable-read",
+        EDITORIAL_CAPABILITY.INSPECT_PUBLISHING_GUIDANCE,
+        "Inspect assigned Publishing guidance.",
+        ["publishing guidance", "character limit"]
+    ), handoff(
+        "publishing.copy",
+        "article-status",
+        "Copy Markdown or plain text for publication.",
+        "Copy remains an explicit local clipboard action.",
+        ["copy markdown",
+            "copy plain text"]
+    ), excluded(
+        "publishing.profiles.manage",
+        "Create, edit, or delete Publishing profile definitions.",
+        "Publishing profile definitions belong to Settings.",
+        ["edit publishing profile", "new publishing profile"]
+    ), excluded(
+        "publishing.external",
+        "Publish externally.",
+        "Warplyn never publishes directly.",
+        ["publish", "post externally"]
+    ), handoff(
+        "workspace.open-view",
+        "write",
+        "Open a Workspace View.",
+        "Workspace navigation remains a renderer-owned action.",
+        ["open view",
+            "go to"]
+    ), excluded(
+        "application.administration",
+        "Change Settings, credentials, backups, diagnostics, or updates.",
+        "These cross application and privileged boundaries.",
+        ["settings", "credentials", "backup", "diagnostics", "updates"]
+    ),
+];

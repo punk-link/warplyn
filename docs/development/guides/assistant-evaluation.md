@@ -81,6 +81,20 @@ The Proposal diff-stripe preference is classified as presentation-only when pars
 
 Detection spends nothing. It prints the run command and saves `release-assistant-evaluation.json` under Git metadata. Its `suiteEvidence` section reports offline and live coverage by selected suite, and `missing` lists gaps such as stale samples, incomplete repeats, or absent reliability evidence. It never starts paid runs. Decision, execution, relevant dependency and evaluation-runtime changes currently select all 23 live curated cases conservatively. Presentation changes select journey checks. Narrow selection only when suite evidence supports it. Existing core/browser/desktop requirements remain independent.
 
+## Source organization
+
+The development workspace `packages/ai-evaluation/src` groups Assistant scenarios, runtime and grading in `assistant/`;
+direct writing scenarios and grading in `editorial/`; live/offline setup and budgets in `execution/`;
+model-call capture and stage telemetry in `diagnostics/`; and recovery scenarios and state preservation in `reliability/`.
+Each group keeps its supporting contracts and tests beside its implementation. The common parent holds the cross-suite
+integration test and shared check contract. Test discovery, source fingerprints and release-impact matching include nested files.
+
+Server-specific white-box fixtures live in `packages/server/test-support`, outside production `src`.
+Evaluation uses declared `@skladno/server/testing/*` ports for model composition, application fixtures, persistence evidence,
+instructions and recovery. Those ports are built separately by `tsconfig.fixtures.json`; the production server never imports them.
+The server test project references evaluation, while the evaluation project references only production server and reusable fixture projects.
+This keeps the TypeScript graph acyclic. Development tests use `--conditions=development` with tsx; compiled CLI runs use built modules.
+
 ## Review and maintenance
 
 Review every failed sample and generated Proposal in the dashboard. Record whether the response follows the request, preserves meaning and voice, uses the requested language and format, and gives a useful next step after failure. Distinguish a product defect, a grading defect, and subjective prose preference. Retain the original archive for any correction and run fresh samples after source or rubric changes. No paid judge or aggregate accuracy threshold is required.

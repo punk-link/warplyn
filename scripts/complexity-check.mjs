@@ -5,7 +5,8 @@ import ts from "typescript";
 
 
 const root = process.cwd();
-const sourceRoots = ["packages/shared/src", "packages/server/src", "packages/web/src", "packages/electron/src"];
+const sourceRoots = ["packages/shared/src", "packages/server/src", "packages/server/tests", "packages/server/test-support",
+    "packages/ai-evaluation/src", "packages/web/src", "packages/electron/src"];
 const extensions = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"]);
 const reviewThreshold = 10;
 const failureThreshold = 16;

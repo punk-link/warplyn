@@ -39,7 +39,7 @@ export async function runAssistantEvaluation(args = process.argv.slice(2), cwd =
         "Live calls require --live --config <local-config.json> --budget <USD>. Use assistant:eval:check for offline checks."
     );
     const { createEvaluationExecution, parseEvaluationConfiguration } =
-        await import("../packages/server/dist/test-support/assistant-evaluation/create-evaluation-execution.js");
+        await import("@skladno/ai-evaluation/execution/create-evaluation-execution");
     const config = parseEvaluationConfiguration(JSON.parse(readFileSync(resolve(cwd, values.config), "utf8")));
     const estimatedMaximum = config.maxCalls *
         (config.maxInputBytes * config.inputPerMillion + config.maxOutputTokens * config.outputPerMillion) / 1_000_000;
@@ -50,8 +50,9 @@ export async function runAssistantEvaluation(args = process.argv.slice(2), cwd =
     if (values.estimate)
         return;
 
-    const { evaluationDatasetVersion, evaluationScenarios } = await import("../packages/server/dist/test-support/assistant-evaluation/evaluation-scenarios.js");
-    const { runEvaluationScenario } = await import("../packages/server/dist/test-support/assistant-evaluation/run-evaluation-scenario.js");
+    const { evaluationDatasetVersion, evaluationScenarios } =
+        await import("@skladno/ai-evaluation/assistant/evaluation-scenarios");
+    const { runEvaluationScenario } = await import("@skladno/ai-evaluation/assistant/run-evaluation-scenario");
     const execution = createEvaluationExecution(config, Number(values.budget), process.env.WARPLYN_EVAL_API_KEY);
     const selected = execution.config.scenarios.map(
         (id) => {

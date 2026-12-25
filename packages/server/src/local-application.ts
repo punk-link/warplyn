@@ -9,12 +9,12 @@ import type { ServerConfig } from "./contracts/server-config.js";
 import { readSystemDateTimeFormat } from "./infrastructure/configuration/system-date-time-format.js";
 import { AiConnectionModelDiscoveryService } from "./infrastructure/editorial/services/ai-connection-model-discovery-service.js";
 import { ConfiguredModelResolver } from "./infrastructure/composition/configured-model-resolver.js";
-import { SqliteBackupSnapshotCreator } from "./infrastructure/persistence/sqlite-backup-snapshot-creator.js";
-import { WindowsCredentialStore } from "./infrastructure/configuration/windows-credential-store.js";
-import { LinuxCredentialStore } from "./infrastructure/configuration/linux-credential-store.js";
+import { SqliteBackupSnapshotCreator } from "./infrastructure/persistence/backups/sqlite-backup-snapshot-creator.js";
+import { WindowsCredentialStore } from "./infrastructure/configuration/credentials/windows-credential-store.js";
+import { LinuxCredentialStore } from "./infrastructure/configuration/credentials/linux-credential-store.js";
 import { createLocalSkills } from "./create-local-skills.js";
 import { AssistantSkillRecoveryService } from "./application/skills/contracts/index.js";
-import type { CredentialStore } from "./application/settings/credential-store.js";
+import type { CredentialStore } from "./application/settings/connections/credential-store.js";
 import { ArticlesRepository, AssistantRepository, EditorialArtifactsRepository, EditorialSessionsRepository, FactChecksRepository, SettingsRepository, StyleCorpusRepository, openDatabase } from "./infrastructure/persistence/index.js";
 import type { TelemetryObserver } from "./application/telemetry/telemetry-observer.js";
 

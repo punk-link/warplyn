@@ -4,15 +4,15 @@ import type { AiProvider, ModelExecutionPolicy, ReasoningEffort, TelemetryCaptur
 
 import type { AssistantAgentRequest } from "../../application/assistant/agent/assistant-agent-request.js";
 import type { AssistantAgentEvent } from "../../application/assistant/agent/assistant-agent-event.js";
-import { MODEL_EXECUTION_ERROR } from "../../application/model-execution/model-execution-errors.js";
+import { MODEL_EXECUTION_ERROR } from "../../application/model-execution/errors/model-execution-errors.js";
 import { ASSISTANT_AGENT_EVENT } from "../../application/assistant/agent/assistant-agent-events.js";
-import { ModelExecutionError } from "../../application/model-execution/model-execution-error.js";
+import { ModelExecutionError } from "../../application/model-execution/errors/model-execution-error.js";
 import { createAssistantConversationPrompt, getAssistantStepOptions, createAssistantTools } from "./ai-sdk-assistant.js";
 import { createAiSdkGenerationOptions,
     getContinuationToken,
     getEditorialProviderOptions,
     isAcceptedFinish,
-    createProviderError } from "../model-execution/ai-sdk-provider.js";
+    createProviderError } from "../model-execution/providers/ai-sdk-provider.js";
 import { beginAiStageFailureCapture } from "../../application/telemetry/contracts/ai-failure-category.js";
 import { AssistantInstructionSource } from "../instructions/assistant-instruction-source.js";
 

@@ -37,13 +37,13 @@ const publicFeatureContracts = new Set(
     [
         "packages/server/src/application/articles/article-service.ts",
         "packages/server/src/application/articles/article-store.ts",
-        "packages/server/src/application/editorial/article-title-generator.ts",
-        "packages/server/src/application/editorial/revision-description-generator.ts",
+        "packages/server/src/application/editorial/metadata/article-title-generator.ts",
+        "packages/server/src/application/editorial/metadata/revision-description-generator.ts",
         "packages/server/src/application/editorial/engine/editorial-engine.ts",
         "packages/server/src/application/editorial/translation/translation.ts",
         "packages/server/src/application/publishing/publishing-service.ts",
         "packages/server/src/application/settings/settings-store.ts",
-        "packages/server/src/application/settings/credential-store.ts",
+        "packages/server/src/application/settings/connections/credential-store.ts",
         "packages/server/src/application/telemetry/model-usage.ts",
         "packages/server/src/application/telemetry/telemetry-observer.ts",
     ]

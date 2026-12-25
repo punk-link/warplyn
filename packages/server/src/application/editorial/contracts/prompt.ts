@@ -1,1 +1,1 @@
-export { createEditorialMessages } from "../workflow-prompt.js";
+export { createEditorialMessages } from "../prompts/workflow-prompt.js";

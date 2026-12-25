@@ -41,7 +41,7 @@ Use synthetic/public input and an already approved connection for live measureme
 
 1. Isolate one operation because stage records have no run identifier. Compare 1, 3, and 12 fresh claims, then repeated and edited runs. Record time to first finding and completion.
 2. Compare elapsed time with stage durations. Three claim workers overlap; generic `editorial_generation` records can overlap enclosing method timings. Neither set should be summed as elapsed time. Matching may be absent after exact reuse or material-anchor filtering; research and evaluation run per checked claim.
-3. Use [fact-claim-matching.test.ts](../../../packages/server/src/infrastructure/editorial/workflows/fact-claim-matching.test.ts) to check avoided matching calls and preserved claim indices. Run focused tests using the [testing guide](../guides/testing.md#focused-tests). Assert call counts and completed results rather than wall-clock thresholds.
+3. Use [fact-claim-matching.test.ts](../../../packages/server/tests/infrastructure/editorial/workflows/fact-claim-matching.test.ts) to check avoided matching calls and preserved claim indices. Run focused tests using the [testing guide](../guides/testing.md#focused-tests). Assert call counts and completed results rather than wall-clock thresholds.
 4. Optimize only after timings identify the cost. Preserve source quality, uncertainty, citation validation, cancellation, and partial findings. Record before/after evidence; synthetic timings alone do not establish live-provider speedups.
 
 ## Packaged desktop telemetry

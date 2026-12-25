@@ -11,9 +11,9 @@
         "packages/web/src/workspace/components/ArticleAlternatives.tsx",
         "packages/web/src/workspace/components/assistant/AssistantAlternativeChoices.tsx",
         "packages/web/src/workspace/state/article-alternative-application.ts",
-        "packages/server/src/application/assistant/capabilities/prepare-assistant-alternatives.ts",
+        "packages/server/src/application/assistant/capabilities/execution/prepare-assistant-alternatives.ts",
         "packages/server/src/application/articles/article-service.ts",
-        "packages/server/src/infrastructure/editorial/adapters/article-title-generator.ts"
+        "packages/server/src/infrastructure/editorial/adapters/metadata/article-title-generator.ts"
       ],
       "contract": "Whole-Article chat uses generate_alternatives with validated title, opening or discussion type. Exclude selections. Each completed reply keeps independent session-local cards and one Use selected action above activity, status and time. The secondary Article action with a distinct writing icon opens a separate compact dialog of stable viewport-bounded height with scrolling body, activity dot, type-specific placement guidance, type buttons, muted current title and selectable rows. Explicit generation sends current title and text to the App Model provider for three reviewable suggestions within 30 seconds without blocking navigation or editing. Omit duplicate and unchanged titles. Retain choices per type while open. Keep three footer nodes and widths stable without color transitions. Disable Use selected without a fresh choice. Make regeneration secondary after results. Dismissal changes nothing. Titles update metadata. Openings replace the first prose paragraph or precede structural openings. Append discussion prompts. Checkpoint prior writing before saving accepted body changes as another immutable Revision.",
       "persistence": "Both chat and dialog generations reuse saved Style Profile global and Article guidance, compact learned trait labels, confidence, and phrases to avoid, without sending corpus samples or evidence. The current chat request supplies additional Author instructions. Relevant Author instructions take precedence over Article rules, global rules, and learned traits in that order. Guidance can target titles, openings, or discussion prompts. No new style storage is introduced. Chat suggestions persist as ordinary completed conversation text; interactive choice snapshots remain session-local. Suggestions are transient and discarded on dialog dismissal or Article navigation. Accepted body changes use existing Draft and Revision persistence; title history is outside scope.",
@@ -52,7 +52,7 @@
         "packages/server/src/infrastructure/editorial/engines/ai-sdk-editorial-engine.ts",
         "packages/server/src/infrastructure/assistant/ai-sdk-assistant.ts",
         "packages/server/src/infrastructure/assistant/ai-sdk-assistant-executor.ts",
-        "packages/server/src/infrastructure/persistence/repositories/assistant-repository.ts",
+        "packages/server/src/infrastructure/persistence/repositories/assistant/assistant-repository.ts",
         "packages/shared/src/assistant/assistant.ts"
       ],
       "contract": "Keep one greeting and local built-in Skill chat per Article. Each saved Author message lets Authors reject its request and the active conversation tail atomically. Linked restore appends an immutable Revision. Preserve Drafts unless explicitly discarded. Quick Actions show five recent built-ins (fill in catalog order), a show-all control and localized hints including optional speed hints from Skill metadata. Refresh slash matches with Author Skill descriptions. Only Send starts requests and updates recency. Show resolved Skill while running. Retain selected/resolved Skill, messages, execution metadata and review artifacts by Revision. The catalog validates a six-step loop with Skill discovery, history, stale-Revision rejection and one primary artifact. Inspect Article, Revisions, artifacts, publishing guidance and Style Corpus. Reject one explicitly named prepared translation Proposal without rewriting history only after separate structured Text Generation Model intent verification in the Author’s language and server validation. Fail closed. Neither orchestration nor chat authorizes mutation. Route without Article text. Disclose selection exposure before sending. Read only as needed, edit only the selection and allow separate read-only context of up to 500 UTF-16 code units per side without splitting surrogate pairs. No silent expansion or whole-Article calls. Fact Check shows pending, checking and checked claims in Article order, including reused unchanged supported claims. Develop key points prioritizes selection, message, then Article. Turn ideas into a draft follows Author direction with advisory character limits and only the selected source when present. Complete necessary reads and authorized actions before generation. Share identical calls, reject conflicts before regeneration and stop on validated artifact without another reply. Failed replacement verification leaves a review Proposal and blocks automatic edits.",
@@ -81,11 +81,11 @@
       "title": "Model-selected Skills and Author-requested Skill creation",
       "status": "implemented",
       "owners": [
-        "packages/server/src/application/assistant/capabilities/assistant-capability-loop.ts",
-        "packages/server/src/application/skills/author-skill-service.ts",
+        "packages/server/src/application/assistant/capabilities/execution/assistant-capability-loop.ts",
+        "packages/server/src/application/skills/authoring/author-skill-service.ts",
         "packages/server/src/application/assistant/actions",
         "packages/server/src/infrastructure/assistant/ai-sdk-assistant.ts",
-        "packages/server/src/infrastructure/skills/skill-revision-store.ts"
+        "packages/server/src/infrastructure/skills/recovery/skill-revision-store.ts"
       ],
       "contract": "Untagged requests use the Assistant model and discoverable catalog without a default workflow. Load relevant Skills. Only explicit requests authorize bounded server management of validated local Markdown Skills. Revision, restore and deletion require exact action, target and current package hash. Skill Creator uses the Article only as chat host, excluding selection and leaving content, Draft, Proposal and Revision untouched. Send no Article body initially and only necessary context to later classified editorial capabilities. Clarify uncertainty conversationally. Valid creation takes effect immediately without preview, Install or Draft trial. Return specific corrections for invalid packages. Built-in and Author Skills share execution, scopes and Proposal policies. Chat restore never changes Skills. Capture guidance and identity for explicit and inferred runs. Complementary Skills cannot override the primary contract. Catalog drives picker names, scope and model settings including custom IDs. Slash search matches names only. Creator documents and generates execution metadata while supporting legacy packages. Quarantine unresolved startup changes without blocking Articles or built-ins. Disable only known conflicts or all Author Skills for unreadable or unidentified journals. Preserve files, history and journals. AI Assistant Settings reports recovery, offers isolated retry and Data & backups, then refreshes discovery.",
       "persistence": "Completed creation, revision, or restoration makes the local Skill immediately discoverable and records an immutable file-backed Skill Revision. Deletion removes the live package while retaining history; an explicit Skill Revision restoration can recover it. Incomplete or failed Assistant runs leave no new installed Skill or Skill Revision. Startup recovery reconciles interrupted Skill writes with the durable Assistant request status. Skill Revision history is separate from Article history."
@@ -126,7 +126,7 @@
       "owners": [
         "packages/shared/src/assistant/assistant-skills.ts",
         "packages/server/src/application/assistant",
-        "packages/server/src/application/editorial/workflow-prompt.ts",
+        "packages/server/src/application/editorial/prompts/workflow-prompt.ts",
         "packages/server/src/infrastructure/assistant/ai-sdk-assistant-executor.ts",
         "packages/web/src/workspace/components/assistant",
         "packages/web/src/settings/components/AiModelSelect.tsx"
@@ -156,7 +156,7 @@
       "owners": [
         "packages/server/src/application/editorial",
         "packages/server/src/index.ts",
-        "packages/server/src/infrastructure/persistence/repositories/style-corpus-repository.ts",
+        "packages/server/src/infrastructure/persistence/repositories/style/style-corpus-repository.ts",
         "packages/shared/src/style",
         "packages/server/src/application/editorial/style",
         "packages/server/src/application/assistant/assistant-engine-request.ts"
@@ -175,7 +175,7 @@
         "packages/server/src/presentation/routes/editorial-route.ts",
         "packages/web/src/workspace/state/assistant-request-state.ts",
         "packages/web/src/workspace/state/translation-request-batch.ts",
-        "packages/server/src/application/assistant/capabilities/assistant-capability-loop.ts"
+        "packages/server/src/application/assistant/capabilities/execution/assistant-capability-loop.ts"
       ],
       "contract": "Prioritize current instructions, Article rules, compact global Style Profile then learned traits. Treat low-confidence traits tentatively. Apply only target-language preferences and allow missing profiles. Translate title and body separately without overwriting source. Use one dialog heading, quiet list and dialog scrolling and quiet editing controls, removable targets, compact keyboard-accessible suggestions, explicit Add and primary whole-Article confirmation including custom names and regions. Save changed Draft once and retain unchanged Revision. Limit batches to three concurrent requests sharing one source Revision. Guard duplicate starts on the active Article. Give each confirmed target independent identity, completion, failure and recovery even on repeats. Retry keeps failed parameters. Show each target beside the Author’s Translation chip across reloads. Cancel active work and start no queued languages. Preserve earlier results and selection on failure or cancellation. Reject changed-source completions.",
       "persistence": "Translation review metadata is local and source linkage remains recoverable."
@@ -189,7 +189,7 @@
         "packages/shared/src/articles/revision/revisions.ts",
         "packages/web/src/workspace/views/ProposalDecisionMenu.tsx",
         "packages/web/src/workspace/views/proposal-review-presentation.ts",
-        "packages/server/src/infrastructure/persistence/repositories/articles-repository.ts"
+        "packages/server/src/infrastructure/persistence/repositories/articles/articles-repository.ts"
       ],
       "contract": "Keep Original read-only. Edit Proposed in columns or stacked layout with stable IDs, decisions and live exact-text highlighting. Hide generated summaries and typography support after edits. Interface-locale summaries are advisory and failure never blocks review. Decide each change locally. Use Set all decisions. Bulk accept, reject or reset to Pending preserves edits. Apply latest accepted wording in one Revision. All-rejected completion or dismissing any unaccepted Proposal leaves Article and history unchanged. Label zero changes Unchanged. Restore accepted replacements and decisions read-only. Preserve blank lines for unedited Fact corrections and Author-entered newlines otherwise. Stale warnings and recovery replace decision actions. Block editing and partial acceptance for stale or unreliable Proposals. Follow workspace.proposal.explicit-acceptance for controls, warnings, navigation and fallback count.",
       "persistence": "Completed Proposal content, summaries with their Interface locale, and the base Revision remain locally recoverable in the unchanged Proposal artifact. Review decisions and unapplied Author replacements survive application restart in local application-profile storage scoped to Article, base Revision, and artifact identity; this review metadata is separate from database backups and data relocation. Acceptance creates one immutable Revision whose provenance links the artifact and retains accepted replacement strings; rejection leaves Article history unchanged. Edited fact corrections use selected-change provenance and leave Findings unresolved; exact generated full corrections retain automatic resolution. The acceptance transaction validates edited protected content against the selected generated result, including intentional generated fact corrections, and rejects Revision conflicts without writing.",
@@ -207,7 +207,7 @@
         "packages/server/src/application/editorial",
         "packages/server/src/index.ts",
         "packages/server/src/presentation/routes/editorial-route.ts",
-        "packages/server/src/infrastructure/persistence/repositories/articles-repository.ts"
+        "packages/server/src/infrastructure/persistence/repositories/articles/articles-repository.ts"
       ],
       "contract": "AI operations require an Author request. Ordinary generated text remains separate until explicit acceptance. One eligible conversational reply can be applied by an Author click; opt-in direct mode applies only a separately verified exact edit instruction after valid completion. Stale Revision and Draft conflicts block both paths.",
       "persistence": "Only Author-clicked or explicitly requested direct edits create attributable immutable Revisions."
@@ -219,7 +219,7 @@
       "status": "implemented",
       "owners": [
         "packages/server/src/infrastructure/composition/configured-model-resolver.ts",
-        "packages/server/src/infrastructure/editorial/adapters/provider-model.ts",
+        "packages/server/src/infrastructure/editorial/adapters/providers/provider-model.ts",
         "packages/server/src/infrastructure/editorial/policies/editorial-model-capability-policy.ts"
       ],
       "contract": "A selected model resolves through its active OpenAI, OpenCode Zen, Anthropic, Google Gemini API, xAI Grok, or DeepSeek connection without exposing its credential. Basic text generation may use a configured manual model ID; Style review, Translation, and sourced Fact Check require a supported model capability. Unsupported work is rejected before Article content is sent with guidance to choose a capable model or connection.",
@@ -249,7 +249,7 @@
       "event": "The Assistant asks which language the Author wants before starting generation.",
       "expected": ["The clarification persists as a completed conversational reply without an artifact or an Article change."],
       "forbidden": ["Treating the clarification as invalid output, or relaxing artifact completion for explicit Skills or started operations."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/test-support/assistant-evaluation/assistant-evaluation.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/ai-evaluation/src/assistant-evaluation.test.ts" }
     },
     {
       "id": "editorial-workflows.assistant-alternatives",
@@ -266,7 +266,7 @@
         "Treating alternatives as an accepted edit or a full-body Proposal.",
         "Expanding a selection request to the whole Article."
       ],
-      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.alternatives.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/presentation/editorial-integration/writing/editorial-integration.alternatives.test.ts" }
     },
     {
       "id": "editorial-workflows.article-alternatives",
@@ -279,7 +279,7 @@
         "Current title and history remain unchanged until explicit use."
       ],
       "forbidden": ["Automatically replacing Article content with generated suggestions."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.article-alternatives.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/infrastructure/persistence/repositories/articles/repositories.article-alternatives.test.ts" }
     },
     {
       "id": "editorial-workflows.skill-recovery-isolation",
@@ -293,7 +293,7 @@
         "Retry recovers only quarantined changes and leaves unrelated active changes alone."
       ],
       "forbidden": ["Overwriting external edits, discarding damaged evidence, or aborting startup solely because Skill recovery failed."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/local-application.skill-recovery.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/local-application.skill-recovery.test.ts" }
     },
     {
       "id": "editorial-workflows.skill-recovery-controls",
@@ -317,7 +317,7 @@
       "event": "Direct Editorial or Assistant generation returns a new standalone copy of that title in the proposed body.",
       "expected": ["Completion rejects the invalid output before persisting a Proposal. The Article, title, and Revision history stay unchanged."],
       "forbidden": ["Persisting the copied title as a new body change or silently removing existing Author content."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.proposal-body.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/presentation/editorial-integration/writing/editorial-integration.proposal-body.test.ts" }
     },
     {
       "id": "editorial-workflows.technical-terminology-review",
@@ -327,7 +327,7 @@
       "event": "The review completes and the Author accepts a usage as written.",
       "expected": ["The captured terminology guidance reaches Fact Check; selection context excludes surrounding text. Sourced Findings and advisory resolution persist against the reviewed Revision without changing Article content or creating a Revision."],
       "forbidden": ["Automatic terminology, code, or identifier rewrites, expanded selection context, or new permissions."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.technical-terminology.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/presentation/editorial-integration/writing/editorial-integration.technical-terminology.test.ts" }
     },
     {
       "id": "editorial-workflows.skill-execution-contract",
@@ -345,7 +345,7 @@
         "Skill metadata granting new capabilities or acceptance authority.",
         "Invalid output persisting as an artifact or Revision."
       ],
-      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.skill-contract.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/presentation/editorial-integration/assistant/editorial-integration.skill-contract.test.ts" }
     },
     {
       "id": "editorial-workflows.concise-rewrite-contract",
@@ -355,7 +355,7 @@
       "event": "The engine constructs the prompt with optional Author guidance.",
       "expected": ["The prompt specifies safe deletion, protected content, prose output, complete body or selection replacement, and an exact no-op when shortening is unsafe."],
       "forbidden": ["Applying Flow's specific-change-only instruction, retrieving Article context beyond the bounded read-only helper, or adding facts and certainty."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/application/editorial/workflow-prompt.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/application/editorial/prompts/workflow-prompt.test.ts" }
     },
     {
       "id": "editorial-workflows.concise-rewrite-proposal",
@@ -365,7 +365,7 @@
       "event": "Generation completes, returns unchanged text, fails validation, or is cancelled and retried.",
       "expected": ["A valid shorter or exact unchanged Proposal remains bound to its source Revision. Selection replacement preserves surrounding Markdown. Acceptance appends one immutable Revision, and stale acceptance fails. Cancellation and invalid output retain no generated artifact."],
       "forbidden": ["Silent Article edits, persistence of unsafe output, or lost Skill identity during inferred concise routing."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.concise-rewrite.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/presentation/editorial-integration/writing/editorial-integration.concise-rewrite.test.ts" }
     },
     {
       "id": "editorial-workflows.assistant-request-timeout",
@@ -375,7 +375,7 @@
       "event": "The default or configured deadline expires.",
       "expected": ["The provider signal is aborted. Translation and other unfinished operations fail without an artifact. A Fact Check with completed claim findings returns only those findings in a durable run marked incomplete; a fully checked Fact Check remains complete if only the Assistant reply times out."],
       "forbidden": ["Late provider completion persists additional findings or changes the Article."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.timeout.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/presentation/editorial-integration/writing/editorial-integration.timeout.test.ts" }
     },
     {
       "id": "editorial-workflows.standalone-editorial-request-timeout",
@@ -389,7 +389,7 @@
         "Client cancellation and the existing whole-Assistant deadline keep their current behavior."
       ],
       "forbidden": ["Duplicate Proposal effects, late persistence after timeout, or an unbounded direct Editorial stream."],
-        "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/electron/electron-ipc-application-adapter.test.ts" }
+        "evidence": { "kind": "automated", "path": "packages/server/tests/infrastructure/electron/electron-ipc-application-adapter.test.ts" }
     },
     {
       "id": "editorial-workflows.narrative-draft-source",
@@ -402,7 +402,7 @@
         "The proposal develops supplied ideas simply unless the Author requests otherwise; the existing Article title remains separate from proposed body text."
       ],
       "forbidden": ["Inventing unsupported arguments, using unselected Article content, or treating the character hint as an output-token limit."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/application/editorial/workflow-prompt.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/application/editorial/prompts/workflow-prompt.test.ts" }
     },
     {
       "id": "editorial-workflows.skill-id-boundary",
@@ -412,7 +412,7 @@
       "event": "The Assistant validates the request.",
       "expected": ["The operation name is rejected as an unsupported Skill ID."],
       "forbidden": ["Translating an Editorial operation name into a Skill ID or persisting a new request."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.assistant.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/presentation/editorial-integration/assistant/editorial-integration.assistant.test.ts" }
     },
     {
       "id": "editorial-workflows.talking-points-source",
@@ -425,7 +425,7 @@
         "The default output is 3â€“5 theses, or focused clarifying questions when direction is ambiguous."
       ],
       "forbidden": ["Using unselected whole Article content when an Article selection is present."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/application/editorial/workflow-prompt.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/application/editorial/prompts/workflow-prompt.test.ts" }
     },
     {
       "id": "editorial-workflows.assistant-local-context-routing",
@@ -439,7 +439,7 @@
         "Initial routing still sends no Article body. Selection questions use the bounded selection reader, preserve read-only adjacent context and cannot expand to whole-Article reads."
       ],
       "forbidden": ["Eager Article reads for general advice, treating reply formatting as an Article edit, or claiming available unread context is absent."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/editorial/adapters/ai-sdk-assistant-conversation.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/infrastructure/editorial/adapters/assistant-integration/ai-sdk-assistant-conversation.test.ts" }
     },
     {
       "id": "editorial-workflows.assistant-request-proposal",
@@ -449,7 +449,7 @@
       "event": "The Assistant resolves an eligible skill and completes its request.",
       "expected": ["The request, messages, and revision-bound Proposal artifact are retained locally."],
       "forbidden": ["Silent changes to the source Article text."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.assistant.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/presentation/editorial-integration/assistant/editorial-integration.assistant.test.ts" }
     },
     {
       "id": "editorial-workflows.author-skill-creation",
@@ -462,7 +462,7 @@
         "The initial model request receives no Article body, and restoring an Assistant chat checkpoint never changes a Skill."
       ],
       "forbidden": ["A default Flow workflow, an Article or Draft change, or a Proposal created as part of Skill management."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.assistant-skills.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/presentation/editorial-integration/assistant/editorial-integration.assistant-skills.test.ts" }
     },
     {
       "id": "editorial-workflows.assistant-checkpoint-atomic",
@@ -475,7 +475,7 @@
         "A preserved Draft becomes an immutable Revision first; later displaced Revisions remain listed and restorable after restart."
       ],
       "forbidden": ["Partial restoration, hidden or deleted Revisions, stale late provider output, or fallback to conversation-only restoration for a mismatched Revision."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.assistant-records.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/infrastructure/persistence/repositories/assistant/repositories.assistant-records.test.ts" }
     },
     {
       "id": "editorial-workflows.assistant-streaming-block-handoff",
@@ -498,7 +498,7 @@
       "event": "The stream fails, is incomplete, or is cancelled.",
       "expected": ["A stable error can be shown and unfinished output is not persisted as valid work. Editorial completion waits for clean stream termination. Expired continuation clears only the matching token and connection/provider/model scope, without replaying a turn. Continuation advances only after artifact persistence; optional continuation failure preserves committed success."],
       "forbidden": ["Modifying the Article with incomplete output."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.requests.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/presentation/editorial-integration/writing/editorial-integration.requests.test.ts" }
     },
     {
       "id": "editorial-workflows.assistant-request-recovery",
@@ -515,7 +515,7 @@
         "Replaying tool calls, saved continuations, partial output, unknown failures, stale targets, or ambiguous effects.",
         "Duplicate Proposal writes or Article changes, or reversal of an already committed outcome."
       ],
-      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.assistant-stability.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/presentation/editorial-integration/assistant/editorial-integration.assistant-stability.test.ts" }
     },
     {
       "id": "editorial-workflows.proposal-operations-remain-separate",
@@ -525,7 +525,7 @@
       "event": "The server completes a composition or flow-revision operation.",
       "expected": ["A reviewable Proposal is produced with the source Article unchanged."],
       "forbidden": ["Applying generated text without author approval."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.assistant.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/presentation/editorial-integration/assistant/editorial-integration.assistant.test.ts" }
     },
     {
       "id": "editorial-workflows.fact-correction-proposal",
@@ -535,7 +535,7 @@
       "event": "The Author selects occurrences, reviews the correction Proposal, and accepts or dismisses it.",
       "expected": ["The server rejects missing, resolved, or stale selections before model invocation; one completed Proposal retains the selected occurrence IDs; accepting the whole Proposal appends a Revision and resolves only its selected occurrences in one transaction."],
       "forbidden": ["Generation from unverified findings, direct Article changes, resolution on dismissal, or resolution after a Revision conflict."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.corrections.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/presentation/editorial-integration/review/editorial-integration.corrections.test.ts" }
     },
     {
       "id": "editorial-workflows.finding-operations-preserve-article",
@@ -545,7 +545,7 @@
       "event": "The review operation completes.",
       "expected": ["Revision-tied advisory findings and citations are retained."],
       "forbidden": ["Review output overwriting Article text or sending raw style corpus text."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.findings.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/presentation/editorial-integration/review/editorial-integration.findings.test.ts" }
     },
     {
       "id": "editorial-workflows.translation-preserves-source",
@@ -555,7 +555,7 @@
       "event": "The translation operation completes and the author creates its linked Article.",
       "expected": ["The linked translation retains source metadata and protected spans. Completed translation bodies apply configured target-language typography locally, without inheriting source Article overrides or conventions from other languages."],
       "forbidden": ["Overwriting the source Article."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.style-translation.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/presentation/editorial-integration/writing/editorial-integration.style-translation.test.ts" }
     },
     {
       "id": "editorial-workflows.paragraph-change-alignment",
@@ -598,7 +598,7 @@
       "event": "The author adds, selects, or removes a connection.",
       "expected": ["Only environment-variable references and active connection metadata persist."],
       "forbidden": ["Storing or exposing secret values."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/server.ai-connections.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/presentation/settings/server.ai-connections.test.ts" }
     },
     {
       "id": "editorial-workflows.typography-local-review",
@@ -608,7 +608,7 @@
       "event": "The Author checks typography or runs full Style review.",
       "expected": ["The local path works without an engine, retains the source Article, produces a completed Proposal with supporting rule IDs, and recovers the result after reload without model summary generation. Full review combines contextual and mechanical changes in one artifact."],
       "forbidden": ["Sending local-check Article content to a provider, silent Article changes, or unsupported review modes."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/editorial-integration.typography.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/presentation/editorial-integration/review/editorial-integration.typography.test.ts" }
     },
     {
       "id": "editorial-workflows.ai-model-preferences",
@@ -618,7 +618,7 @@
       "event": "A new editorial request resolves its model.",
       "expected": ["The applicable editorial override, app-model preference, or default model is selected."],
       "forbidden": ["Treating a refreshed provider list as persisted preference data."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/presentation/server.ai-connections.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/presentation/settings/server.ai-connections.test.ts" }
     }
   ]
 }

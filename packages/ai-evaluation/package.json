@@ -1,0 +1,55 @@
+{
+    "name": "@skladno/ai-evaluation",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {
+        "./assistant/evaluation-scenarios": {
+            "types": "./src/assistant/evaluation-scenarios.ts",
+            "development": "./src/assistant/evaluation-scenarios.ts",
+            "default": "./dist/assistant/evaluation-scenarios.js"
+        },
+        "./assistant/run-evaluation-scenario": {
+            "types": "./src/assistant/run-evaluation-scenario.ts",
+            "development": "./src/assistant/run-evaluation-scenario.ts",
+            "default": "./dist/assistant/run-evaluation-scenario.js"
+        },
+        "./execution/create-offline-evaluation-execution": {
+            "types": "./src/execution/create-offline-evaluation-execution.ts",
+            "development": "./src/execution/create-offline-evaluation-execution.ts",
+            "default": "./dist/execution/create-offline-evaluation-execution.js"
+        },
+        "./execution/create-evaluation-execution": {
+            "types": "./src/execution/create-evaluation-execution.ts",
+            "development": "./src/execution/create-evaluation-execution.ts",
+            "default": "./dist/execution/create-evaluation-execution.js"
+        },
+        "./editorial/editorial-evaluation-scenarios": {
+            "types": "./src/editorial/editorial-evaluation-scenarios.ts",
+            "development": "./src/editorial/editorial-evaluation-scenarios.ts",
+            "default": "./dist/editorial/editorial-evaluation-scenarios.js"
+        },
+        "./editorial/run-editorial-evaluation-scenario": {
+            "types": "./src/editorial/run-editorial-evaluation-scenario.ts",
+            "development": "./src/editorial/run-editorial-evaluation-scenario.ts",
+            "default": "./dist/editorial/run-editorial-evaluation-scenario.js"
+        },
+        "./reliability/reliability-evaluation": {
+            "types": "./src/reliability/reliability-evaluation.ts",
+            "development": "./src/reliability/reliability-evaluation.ts",
+            "default": "./dist/reliability/reliability-evaluation.js"
+        }
+    },
+    "scripts": {
+        "build": "npm run build --workspace @skladno/server && npm run build:test-support --workspace @skladno/server && tsc -b",
+        "test": "tsx --conditions=development --test src/**/*.test.ts"
+    },
+    "devDependencies": {
+        "@skladno/server": "*",
+        "@skladno/shared": "*",
+        "@ai-sdk/provider": "^4.0.7",
+        "ai": "^7.0.58",
+        "zod": "^4.4.3",
+        "tsx": "^4.19.2"
+    }
+}

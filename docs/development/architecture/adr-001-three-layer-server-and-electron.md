@@ -24,6 +24,13 @@ Local composition constructs Skill sources, revision storage, and the change jou
 
 Keep services focused, group dependencies by responsibility, and name operations for their domain effect consistently across ports and callers. Additional abstractions require a demonstrated need.
 
+Production server builds include only runtime implementation and instruction assets. Mirrored `tests` and `test-support`
+use separate TypeScript projects and output directories. Server-specific fixtures stay in `packages/server/test-support`;
+the development workspace `packages/ai-evaluation` owns scenario execution, grading, budgets and diagnostics.
+It consumes declared server testing ports rather than implementation imports. Production cannot import either tooling area.
+The reusable fixture project depends on production server; evaluation depends on those projects; the server test project
+may depend on evaluation. This direction preserves an acyclic build graph without a production dependency on evaluation.
+
 Application decisions use typed results for expected validation, configuration, missing-resource, and conflict outcomes. Operation implementations compose these before dependent generation or persistence. Existing public service, client, and stream boundaries preserve safe error/status contracts and conflict recovery payloads. Unexpected faults remain exceptions. Transactions, streaming, cancellation, completion, rollback, and background work retain explicit orchestration. The [application result guide](../guides/application-results.md) records production owners, compatibility mappings, and the reviewed exceptions at trust, integrity, and lifecycle boundaries.
 
 Enforce the module boundaries in [ADR-014](adr-014-server-ai-boundaries.md) with executable import checks in CI. Composition binds feature ports in both runtimes. Any temporary dependency exception must identify its exact edge, owner, reason, and removal issue; CI rejects new and obsolete exceptions.

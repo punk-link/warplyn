@@ -18,7 +18,7 @@ test(
         const result = await checkFixture(
             {
                 "packages/server/src/infrastructure/assistant/ai-sdk-assistant-agent.ts": source,
-                "packages/server/src/infrastructure/model-execution/ai-sdk-text-model-executor.ts": source,
+                "packages/server/src/infrastructure/model-execution/invocation/ai-sdk-text-model-executor.ts": source,
                 "packages/server/src/infrastructure/assistant/unreviewed-helper.ts": source,
                 "node_modules/ai/package.json": JSON.stringify({ name: "ai", main: "index.js", types: "index.d.ts" }),
                 "node_modules/ai/index.js": "export {};",
@@ -218,7 +218,7 @@ test(
             noExceptions,
             makeReport(
                 [
-                    "packages/server/src/test-support/fixture.ts",
+                    "packages/server/test-support/fixture.ts",
                 ],
                 { totalCruised: 1 }
             )
@@ -255,13 +255,13 @@ test(
         const result = await checkFixture(
             {
                 "packages/server/src/application/production.ts": [
-                    'import type { Fixture } from "../test-support/fixture.js";',
+                    'import type { Fixture } from "../../test-support/fixture.js";',
                     "export type ProductionFixture = Fixture;",
                 ].join("\n"),
                 "packages/server/src/application/imports.test.ts": 'import type { Config } from "../infrastructure/configuration.js";\n',
                 "packages/server/src/application/imports.test-utils.ts": 'import type { Config } from "../infrastructure/configuration.js";\n',
-                "packages/server/src/test-support/imports.ts": 'import type { Config } from "../infrastructure/configuration.js";\n',
-                "packages/server/src/test-support/fixture.ts": "export interface Fixture {}\n",
+                "packages/server/test-support/imports.ts": 'import type { Config } from "../src/infrastructure/configuration.js";\n',
+                "packages/server/test-support/fixture.ts": "export interface Fixture {}\n",
                 "packages/server/src/infrastructure/configuration.ts": "export interface Config {}\n",
             }
         );
@@ -270,7 +270,7 @@ test(
             result,
             "server-production-no-test-support-imports",
             "packages/server/src/application/production.ts",
-            "packages/server/src/test-support/fixture.ts"
+            "packages/server/test-support/fixture.ts"
         );
         assert.equal(result.productionSourceCount, 2);
         assert.equal(result.violationCount, 1);

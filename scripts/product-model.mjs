@@ -56,11 +56,19 @@ async function testFiles() {
             async (entry) => {
                 const workspace = resolve(packagesDirectory, entry.name);
                 const packagePath = resolve(workspace, "package.json");
-                const sourcePath = resolve(workspace, "src");
-                if (!await exists(packagePath) || !await exists(sourcePath) || !(await readJson(packagePath)).scripts?.test)
+                if (!await exists(packagePath) || !(await readJson(packagePath)).scripts?.test)
                     return [];
 
-                return filesUnder(sourcePath);
+                const sources = await Promise.all(
+                    ["src", "tests"].map(
+                        async (directory) => {
+                            const sourcePath = resolve(workspace, directory);
+                            return await exists(sourcePath) ? filesUnder(sourcePath) : [];
+                        }
+                    )
+                );
+
+                return sources.flat();
             }
         )
     );

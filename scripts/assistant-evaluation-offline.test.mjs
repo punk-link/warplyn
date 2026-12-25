@@ -2,6 +2,70 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { addOfflineRepeatabilityChecks } from "./assistant-evaluation-offline.mjs";
 import { summarizeEvaluationOutcomes } from "./assistant-evaluation-outcomes.mjs";
+import { toEditorialReportSample } from "./assistant-evaluation-editorial-report-sample.mjs";
+
+
+test(
+    "Editorial report samples preserve grouped execution evidence and failed repeats for report consumers",
+    () => {
+        const result = {
+            scenario: { id: "selection-fidelity", category: "editorial", sample: 2 },
+            execution: {
+                mode: "offline-fixture",
+                status: "failed",
+                failureCategory: null,
+                failureOrigin: "none",
+                latencyMs: 12,
+                stageDiagnostics: [],
+                attempts: { assistantModelCalls: 0, editorialModelCalls: 1 },
+            },
+            response: {
+                text: "Changed source number: 42",
+                checks: [{ dimension: "writing", name: "preserves source numbers", pass: false }],
+                selectedScope: true,
+            },
+            models: { assistantCalls: 0, editorialCalls: 1, inputHash: "fixture-hash" },
+            skill: { version: "1", hash: "skill-hash" },
+            usage: { providerCalls: 0, inputTokens: null, outputTokens: null, costDollars: 0 },
+            humanReview: { rubricVersion: "1", meaning: "not-reviewed", voice: "not-reviewed" },
+        };
+        const sample = toEditorialReportSample(result);
+        const summary = summarizeEvaluationOutcomes({ writingSamples: [sample] }, { offline: true }).writing;
+
+        assert.equal(sample.id, result.scenario.id);
+        assert.equal(sample.sample, 2);
+        assert.equal(sample.status, "failed");
+        assert.equal(sample.text, result.response.text);
+        assert.equal(sample.latencyMs, 12);
+        for (const key of ["mode", "failureCategory", "failureOrigin", "stageDiagnostics", "attempts"])
+            assert.deepEqual(sample[key], result.execution[key]);
+
+        for (const key of ["models", "skill", "usage", "humanReview"])
+            assert.deepEqual(sample[key], result[key]);
+
+        assert.equal(summary.failedSamples, 1);
+        assert.equal(summary.qualityFailureSamples, 1);
+        assert.equal(summary.costDollars, 0);
+        assert.deepEqual(
+            summary.failedRepeats[0],
+            {
+                id: "selection-fidelity",
+                sample: 2,
+                passed: false,
+                failedChecks: [{ dimension: "writing", name: "preserves source numbers" }],
+                costDollars: 0,
+            }
+        );
+        const passing = toEditorialReportSample(
+            {
+                ...result,
+                execution: { ...result.execution, status: "passed" },
+                response: { ...result.response, checks: [{ dimension: "writing", name: "preserves source numbers", pass: true }] },
+            }
+        );
+        assert.equal(summarizeEvaluationOutcomes({ writingSamples: [passing] }, { offline: true }).writing.passedSamples, 1);
+    }
+);
 
 
 test(

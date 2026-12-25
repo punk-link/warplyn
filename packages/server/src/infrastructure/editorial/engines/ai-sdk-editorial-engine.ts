@@ -1,25 +1,25 @@
 import { type LanguageModel } from "ai";
 import type { ModelMessage } from "../../../application/model-execution/model-message.js";
-import { prepareModelRequest } from "../../model-execution/prepare-model-request.js";
-import { AiSdkStructuredRequestExecutor } from "../../model-execution/ai-sdk-structured-request-executor.js";
-import { AiSdkModelStreamExecutor } from "../../model-execution/ai-sdk-model-stream-executor.js";
+import { prepareModelRequest } from "../../model-execution/invocation/prepare-model-request.js";
+import { AiSdkStructuredRequestExecutor } from "../../model-execution/invocation/ai-sdk-structured-request-executor.js";
+import { AiSdkModelStreamExecutor } from "../../model-execution/invocation/ai-sdk-model-stream-executor.js";
 import { randomUUID } from "node:crypto";
 import { BUILT_IN_SKILL, EDITORIAL_OPERATION, type AiProvider, type ModelExecutionPolicy, type TelemetryCaptureSource } from "@skladno/shared";
 
 import type { EditorialEngine } from "../../../application/editorial/engine/editorial-engine.js";
 import type { EditorialEngineEvent } from "../../../application/editorial/engine/editorial-engine-event.js";
-import { MODEL_EXECUTION_ERROR } from "../../../application/model-execution/model-execution-errors.js";
+import { MODEL_EXECUTION_ERROR } from "../../../application/model-execution/errors/model-execution-errors.js";
 import { EDITORIAL_ENGINE_EVENT } from "../../../application/editorial/engine/editorial-engine-events.js";
-import { ModelExecutionError } from "../../../application/model-execution/model-execution-error.js";
+import { ModelExecutionError } from "../../../application/model-execution/errors/model-execution-error.js";
 import type { EditorialEngineRequest } from "../../../application/editorial/engine/editorial-engine-request.js";
 import { protectArticleSpans, restoreProtectedSpans } from "../../../application/editorial/translation/translation.js";
 import { createEditorialMessages } from "../../instructions/create-editorial-messages.js";
 import { getBuiltInSkillInstructions } from "../../instructions/built-in-skill-instructions.js";
 import { streamFactCheck } from "../workflows/fact-check-workflow.js";
-import type { FactCheckProvider } from "../models/fact-check-provider.js";
-import { getBoundedArticleContext } from "../../model-execution/bounded-model-context.js";
-import { getContinuationToken, isAcceptedFinish, createProviderError } from "../../model-execution/ai-sdk-provider.js";
-import { mapStyleReview, styleReviewSchema, translationSchema } from "../models/ai-sdk-editorial-output.js";
+import type { FactCheckProvider } from "../adapters/fact-checking/fact-check-provider.js";
+import { getBoundedArticleContext } from "../../model-execution/budgets/bounded-model-context.js";
+import { getContinuationToken, isAcceptedFinish, createProviderError } from "../../model-execution/providers/ai-sdk-provider.js";
+import { mapStyleReview, styleReviewSchema, translationSchema } from "./ai-sdk-editorial-output.js";
 import { AssistantInstructionSource } from "../../instructions/assistant-instruction-source.js";
 
 

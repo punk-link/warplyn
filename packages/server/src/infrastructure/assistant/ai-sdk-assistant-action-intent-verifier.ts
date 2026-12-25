@@ -3,10 +3,10 @@ import { z } from "zod";
 import { defaultModelExecutionPolicy, type AssistantAuthorizedAction, type ModelExecutionPolicy, type TelemetryCaptureSource } from "@skladno/shared";
 
 import type { AssistantActionIntentVerifier } from "../../application/assistant/agent/assistant-action-intent-verifier.js";
-import { createAiSdkGenerationOptions, createProviderError, isAcceptedFinish } from "../model-execution/ai-sdk-provider.js";
-import type { SupportingTextProviderOptions } from "../model-execution/ai-sdk-provider.js";
+import { createAiSdkGenerationOptions, createProviderError, isAcceptedFinish } from "../model-execution/providers/ai-sdk-provider.js";
+import type { SupportingTextProviderOptions } from "../model-execution/providers/ai-sdk-provider.js";
 import { AssistantInstructionSource } from "../instructions/assistant-instruction-source.js";
-import { AiSdkStructuredModelExecutor } from "../model-execution/ai-sdk-structured-model-executor.js";
+import { AiSdkStructuredModelExecutor } from "../model-execution/invocation/ai-sdk-structured-model-executor.js";
 
 
 const resultSchema = z.object({ authorized: z.boolean() });

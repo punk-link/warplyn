@@ -1,7 +1,7 @@
 import { editorialOperationSkillMap } from "@skladno/shared";
 import { createEditorialMessages as createMessages } from "../../application/editorial/contracts/prompt.js";
 import { createSkillGuidance, type AssistantSkillSource } from "../../application/skills/contracts/index.js";
-import { builtInSkillSource } from "../skills/built-in-skill-source.js";
+import { builtInSkillSource } from "../skills/built-in/built-in-skill-source.js";
 import { AssistantInstructionSource } from "./assistant-instruction-source.js";
 
 

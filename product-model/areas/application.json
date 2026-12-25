@@ -100,7 +100,10 @@
         "scripts/assistant-evaluation-dashboard.mjs",
         "scripts/assistant-evaluation-dashboard.css",
         "scripts/assistant-evaluation-baseline.mjs",
-        "packages/server/src/test-support/assistant-evaluation",
+        "packages/ai-evaluation/src",
+        "packages/server/test-support/evaluation-api",
+        "packages/server/test-support/create-test-persistence.ts",
+        "packages/server/test-support/model-call-fixture-normalization.ts",
         "assistant-evaluation.example.json"
       ],
       "contract": "Maintainers explicitly run synthetic Assistant scenarios through production orchestration with isolated persistence, bounded model calls, and a monetary allowance. Deterministic checks remain offline. Direct Editorial fixtures capture actual SDK-bound source, selection, Skill and instruction inputs, derive their hashes from captured prompts, and measure Assistant and Editorial calls separately. The local read-only dashboard preserves failures across repeats, unknown costs, stale evidence, and fixture versus live execution distinctions. It defaults to the previous eligible locally tagged release and a compatible clean-source evaluation archive, preserves an explicit baseline override, and explains unavailable evidence without paid calls or silent fallback to older releases. Release review classifies the exact source and baseline range without paid calls. Selected live checks require matching complete evidence; uncertain impact, stale or failed evidence, and skipped cases require correction or an explicit source-bound manual release reason. Existing release gates and approval remain required.",
@@ -308,7 +311,7 @@
       "event": "The SQLite database is closed and reopened.",
       "expected": ["The persisted local data can be read after reopening."],
       "forbidden": ["Requiring a remote application database."],
-      "evidence": { "kind": "automated", "path": "packages/server/src/infrastructure/persistence/repositories.storage-and-style.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/infrastructure/persistence/repositories/style/repositories.storage-and-style.test.ts" }
     },
     {
       "id": "application.electron-secured-window",

@@ -4,15 +4,15 @@ import {
 } from "@skladno/shared";
 
 import type { ApplicationServices } from "../../application/application-services.js";
-import { getAssistantRequestErrorCode } from "../../application/assistant/requests/assistant-request-error-code.js";
+import { getAssistantRequestErrorCode } from "../../application/assistant/requests/preparation/assistant-request-error-code.js";
 import { getRequestTimeoutMs } from "../../application/request-timeout.js";
 import { streamWithRequestDeadline } from "../../application/requests/stream-with-request-deadline.js";
 import type { EditorialService } from "../../application/editorial/editorial-service.js";
 import type { EditorialServiceRequest } from "../../application/editorial/editorial-service-request.js";
 import type { EditorialEngineEvent } from "../../application/editorial/engine/editorial-engine-event.js";
 import { EDITORIAL_ENGINE_EVENT } from "../../application/editorial/engine/editorial-engine-events.js";
-import { mapEditorialFailure } from "../../application/editorial/editorial-failure-mapping.js";
-import { isEditorialOperation } from "../../application/editorial/workflow-prompt.js";
+import { mapEditorialFailure } from "../../application/editorial/streaming/editorial-failure-mapping.js";
+import { isEditorialOperation } from "../../application/editorial/prompts/workflow-prompt.js";
 import type { ElectronIpcMain, ElectronIpcMainEvent } from "./electron-ipc-types.js";
 
 

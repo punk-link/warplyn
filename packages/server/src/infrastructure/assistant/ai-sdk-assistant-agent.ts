@@ -1,20 +1,20 @@
 import { type LanguageModel } from "ai";
 import type { AssistantAgent } from "../../application/assistant/agent/assistant-agent.js";
 import type { ModelMessage } from "../../application/model-execution/model-message.js";
-import { prepareModelRequest } from "../model-execution/prepare-model-request.js";
-import { AiSdkModelStreamExecutor } from "../model-execution/ai-sdk-model-stream-executor.js";
+import { prepareModelRequest } from "../model-execution/invocation/prepare-model-request.js";
+import { AiSdkModelStreamExecutor } from "../model-execution/invocation/ai-sdk-model-stream-executor.js";
 import { randomUUID } from "node:crypto";
 import { type AiProvider, type ModelExecutionPolicy, type TelemetryCaptureSource } from "@skladno/shared";
 
 import type { AssistantConversationRequest } from "../../application/assistant/agent/assistant-conversation-request.js";
 import type { AssistantAgentRequest } from "../../application/assistant/agent/assistant-agent-request.js";
 import type { AssistantAgentEvent } from "../../application/assistant/agent/assistant-agent-event.js";
-import { MODEL_EXECUTION_ERROR } from "../../application/model-execution/model-execution-errors.js";
+import { MODEL_EXECUTION_ERROR } from "../../application/model-execution/errors/model-execution-errors.js";
 import { ASSISTANT_AGENT_EVENT } from "../../application/assistant/agent/assistant-agent-events.js";
-import { ModelExecutionError } from "../../application/model-execution/model-execution-error.js";
-import { getBoundedArticleContext } from "../model-execution/bounded-model-context.js";
+import { ModelExecutionError } from "../../application/model-execution/errors/model-execution-error.js";
+import { getBoundedArticleContext } from "../model-execution/budgets/bounded-model-context.js";
 import { formatSelectionContext } from "../../application/capabilities/contracts/selection-context.js";
-import { getContinuationToken, isAcceptedFinish, createProviderError } from "../model-execution/ai-sdk-provider.js";
+import { getContinuationToken, isAcceptedFinish, createProviderError } from "../model-execution/providers/ai-sdk-provider.js";
 import { AiSdkAssistantExecutor } from "./ai-sdk-assistant-executor.js";
 import { AssistantInstructionSource } from "../instructions/assistant-instruction-source.js";
 

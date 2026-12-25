@@ -1,6 +1,6 @@
 import { FACT_CHECK_STATUS, type FactCheckFinding } from "@skladno/shared";
 
-import type { FactCheckProvider } from "../models/fact-check-provider.js";
+import type { FactCheckProvider } from "../adapters/fact-checking/fact-check-provider.js";
 
 
 interface Claim { claim: string }

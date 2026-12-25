@@ -17,7 +17,7 @@ export default defineConfig(
         },
         webServer: [
             {
-                command: "tsx packages/server/src/test-support/e2e-service.ts",
+                command: "tsx --conditions=development packages/server/test-support/e2e-service.ts",
                 url: "http://127.0.0.1:8787/api/health",
                 reuseExistingServer: false,
                 env: {

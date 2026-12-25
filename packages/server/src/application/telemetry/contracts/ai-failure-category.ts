@@ -2,7 +2,7 @@ import {
     beginTelemetryCapture, type EditorialOperation, type TelemetryAiFailure, type TelemetryAiStage,
     type TelemetryCaptureSource, type TimedTelemetryCapture
 } from "@skladno/shared";
-import { ModelExecutionError } from "../../model-execution/model-execution-error.js";
+import { ModelExecutionError } from "../../model-execution/errors/model-execution-error.js";
 import { getAiOperationId } from "./ai-operation-context.js";
 
 

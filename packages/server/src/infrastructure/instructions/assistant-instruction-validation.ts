@@ -1,14 +1,14 @@
 import { readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { EDITORIAL_CAPABILITY } from "../../application/assistant/capabilities/editorial-capability-id.js";
-import { assistantInstructionCompositions } from "../../application/assistant/instructions/assistant-instruction-compositions.js";
-import type { AssistantInstructionCompositionName } from "../../application/assistant/instructions/assistant-instruction-composition-name.js";
-import type { AssistantInstructionCondition } from "../../application/assistant/instructions/assistant-instruction-condition.js";
+import { EDITORIAL_CAPABILITY } from "../../application/assistant/capabilities/definitions/editorial-capability-id.js";
+import { assistantInstructionCompositions } from "../../application/assistant/instructions/composition/assistant-instruction-compositions.js";
+import type { AssistantInstructionCompositionName } from "../../application/assistant/instructions/composition/assistant-instruction-composition-name.js";
+import type { AssistantInstructionCondition } from "../../application/assistant/instructions/composition/assistant-instruction-condition.js";
 import {
     assistantInstructionRegistry,
-} from "../../application/assistant/instructions/assistant-instruction-registry.js";
-import type { AssistantInstructionId } from "../../application/assistant/instructions/assistant-instruction-id.js";
+} from "../../application/assistant/instructions/registry/assistant-instruction-registry.js";
+import type { AssistantInstructionId } from "../../application/assistant/instructions/registry/assistant-instruction-id.js";
 import { AssistantInstructionError } from "./assistant-instruction-error.js";
 import { isSafeAssistantInstructionAssetName } from "./assistant-instruction-asset-path.js";
 

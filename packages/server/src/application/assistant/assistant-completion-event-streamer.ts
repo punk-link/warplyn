@@ -1,16 +1,16 @@
 import { ASSISTANT_EVENT, type AssistantEvent } from "@skladno/shared";
 
 import { persistAssistantCompletion } from "./completion/persist-assistant-completion.js";
-import { AssistantCapabilityLoop } from "./capabilities/assistant-capability-loop.js";
+import { AssistantCapabilityLoop } from "./capabilities/execution/assistant-capability-loop.js";
 import { AssistantCompletionService, getEditCandidate, getResponseKind } from "./completion/assistant-completion-service.js";
 import { authorizeCompletedEdit } from "./completion/authorize-completed-edit.js";
 import { unwrapApplicationResult } from "../errors/unwrap-application-result.js";
-import type { PreparedAssistantRequest } from "./requests/prepared-assistant-request.js";
+import type { PreparedAssistantRequest } from "./requests/preparation/prepared-assistant-request.js";
 import { ASSISTANT_AGENT_EVENT } from "./agent/assistant-agent-events.js";
 import type { AssistantAgentEvent } from "./agent/assistant-agent-event.js";
-import { selectCompletedFactCheck } from "./requests/assistant-selected-fact-check.js";
-import { createEditorialActivityEvent } from "./requests/assistant-initial-events.js";
-import { AssistantClaimSelector } from "./requests/assistant-claim-selector.js";
+import { selectCompletedFactCheck } from "./requests/preparation/assistant-selected-fact-check.js";
+import { createEditorialActivityEvent } from "./requests/preparation/assistant-initial-events.js";
+import { AssistantClaimSelector } from "./requests/preparation/assistant-claim-selector.js";
 
 
 export class AssistantCompletionEventStreamer {

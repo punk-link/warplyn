@@ -1,11 +1,11 @@
 import { join } from "node:path";
 import type { ApplicationSkillServices } from "./application/application-skill-services.js";
-import { AssistantSkillCatalog } from "./application/skills/assistant-skill-catalog.js";
-import { AuthorSkillService } from "./application/skills/author-skill-service.js";
-import { createBuiltInSkillSource } from "./infrastructure/skills/create-built-in-skill-source.js";
-import { FileAssistantSkillSource } from "./infrastructure/skills/file-assistant-skill-source.js";
-import { SkillChangeJournal } from "./infrastructure/skills/skill-change-journal.js";
-import { SkillRevisionStore } from "./infrastructure/skills/skill-revision-store.js";
+import { AssistantSkillCatalog } from "./application/skills/catalog/assistant-skill-catalog.js";
+import { AuthorSkillService } from "./application/skills/authoring/author-skill-service.js";
+import { createBuiltInSkillSource } from "./infrastructure/skills/built-in/create-built-in-skill-source.js";
+import { FileAssistantSkillSource } from "./infrastructure/skills/packages/file-assistant-skill-source.js";
+import { SkillChangeJournal } from "./infrastructure/skills/recovery/skill-change-journal.js";
+import { SkillRevisionStore } from "./infrastructure/skills/recovery/skill-revision-store.js";
 
 
 export function createLocalSkills(dataDirectory: string, builtInRoot?: string): ApplicationSkillServices {

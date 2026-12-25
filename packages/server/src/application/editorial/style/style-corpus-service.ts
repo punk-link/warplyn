@@ -6,7 +6,7 @@ import type { EditorialEngineResolver } from "../engine/editorial-engine-resolve
 import type { StyleCorpusStore } from "../../capabilities/contracts/style-corpus-store.js";
 import type { ArticleStore } from "../../articles/article-store.js";
 import type { ArticleRevisionStore } from "../../articles/contracts/article-revision-store.js";
-import { typographyReviewResult } from "./typography-review-result.js";
+import { typographyReviewResult } from "./typography/typography-review-result.js";
 import { isTypographyConfigurationUpdate } from "@skladno/shared";
 
 

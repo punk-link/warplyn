@@ -1,7 +1,7 @@
 import { NULL_CHARACTER, type SkillExecution } from "@skladno/shared";
 import { protectArticleSpans } from "../translation/translation.js";
-import { ModelExecutionError } from "../../model-execution/model-execution-error.js";
-import { MODEL_EXECUTION_ERROR } from "../../model-execution/model-execution-errors.js";
+import { ModelExecutionError } from "../../model-execution/errors/model-execution-error.js";
+import { MODEL_EXECUTION_ERROR } from "../../model-execution/errors/model-execution-errors.js";
 
 
 export function requiresProposalReview(execution?: SkillExecution): boolean {

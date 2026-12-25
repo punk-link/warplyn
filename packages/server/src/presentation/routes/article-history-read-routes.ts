@@ -2,7 +2,7 @@ import { APPLICATION_ERROR, HTTP_METHOD, HTTP_STATUS, articleSummariesPath, arti
 import type { AssistantService } from "../../application/assistant/assistant-service.js";
 import type { ArticleService } from "../../application/articles/article-service.js";
 import { ApplicationServiceError } from "../errors/application-error.js";
-import type { HttpRouter } from "../http-router.js";
+import type { HttpRouter } from "../http/http-router.js";
 import { writeJson } from "../transport/json.js";
 
 

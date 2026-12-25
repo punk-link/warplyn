@@ -1,0 +1,35 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "rootDir": ".",
+        "outDir": "dist-tests",
+        "tsBuildInfoFile": "dist-tests/tsconfig.tsbuildinfo",
+        "customConditions": [
+            "development"
+        ]
+    },
+    "references": [
+        {
+            "path": "./tsconfig.json"
+        },
+        {
+            "path": "./tsconfig.fixtures.json"
+        },
+        {
+            "path": "../shared"
+        },
+        {
+            "path": "../ai-evaluation"
+        }
+    ],
+    "include": [
+        "tests/**/*.ts",
+        "test-support/**/*.ts"
+    ],
+    "exclude": [
+        "test-support/evaluation-api",
+        "test-support/create-test-persistence.ts",
+        "test-support/test-persistence.ts",
+        "test-support/model-call-fixture-normalization.ts"
+    ]
+}

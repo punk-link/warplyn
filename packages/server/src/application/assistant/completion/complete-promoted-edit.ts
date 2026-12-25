@@ -1,6 +1,6 @@
 import { ASSISTANT_EVENT, defaultInterfaceLocale, type AssistantEvent } from "@skladno/shared";
 import type { ArticleService } from "../../articles/article-service.js";
-import type { PreparedAssistantRequest } from "../requests/prepared-assistant-request.js";
+import type { PreparedAssistantRequest } from "../requests/preparation/prepared-assistant-request.js";
 
 
 export function completePromotedEdit(

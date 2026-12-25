@@ -1,9 +1,9 @@
 import type { ArticleRevision } from "@skladno/shared";
-import { createModelRequestBudget, runWithModelRequestBudget } from "../model-execution/model-request-context.js";
+import { createModelRequestBudget, runWithModelRequestBudget } from "../model-execution/budgets/model-request-context.js";
 
 import type { ArticleStore } from "./article-store.js";
 import type { ArticleGeneratedMetadataStore } from "./article-generated-metadata-store.js";
-import type { ArticleTitleGenerator } from "../editorial/article-title-generator.js";
+import type { ArticleTitleGenerator } from "../editorial/metadata/article-title-generator.js";
 import { protectArticleSpans } from "../editorial/translation/translation.js";
 
 

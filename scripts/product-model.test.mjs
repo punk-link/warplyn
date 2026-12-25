@@ -19,15 +19,16 @@ function impact(root, ...args) {
 }
 
 
-async function fixture(marker) {
+async function fixture(marker, testDirectory = "src") {
     const root = await mkdtemp(resolve(tmpdir(), "skladno-product-model-"));
     await mkdir(resolve(root, "product-model", "areas"), { recursive: true });
     await mkdir(resolve(root, "product-model", "schema"), { recursive: true });
     await mkdir(resolve(root, "docs", "development", "product"), { recursive: true });
     await mkdir(resolve(root, "packages", "example", "src"), { recursive: true });
+    await mkdir(resolve(root, "packages", "example", testDirectory), { recursive: true });
     await cp(schema, resolve(root, "product-model", "schema", "product-area.schema.json"));
     await writeFile(resolve(root, "packages", "example", "package.json"), JSON.stringify({ scripts: { test: "node --test src/**/*.test.mjs" } }));
-    await writeFile(resolve(root, "packages", "example", "src", "example.test.mjs"), `// product: ${marker}\n`);
+    await writeFile(resolve(root, "packages", "example", testDirectory, "example.test.mjs"), `// product: ${marker}\n`);
     await writeFile(
         resolve(root, "product-model", "areas", "example.json"),
         JSON.stringify(
@@ -51,7 +52,7 @@ async function fixture(marker) {
                     event: "The example runs.",
                     expected: ["The example succeeds."],
                     forbidden: ["The example disappears."],
-                    evidence: { kind: "automated", path: "packages/example/src/example.test.mjs" },
+                    evidence: { kind: "automated", path: `packages/example/${testDirectory}/example.test.mjs` },
                 }],
             }
         )
@@ -61,6 +62,17 @@ async function fixture(marker) {
 
     return root;
 }
+
+
+test(
+    "product checker discovers evidence in a separate workspace tests directory",
+    async (context) => {
+        const root = await fixture("example.scenario", "tests");
+        context.after(() => rm(root, { recursive: true, force: true }));
+        const result = spawnSync(process.execPath, [checker, "check"], { cwd: root, encoding: "utf8" });
+        assert.equal(result.status, 0, result.stderr);
+    }
+);
 
 
 test(
