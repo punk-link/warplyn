@@ -51,7 +51,7 @@ Build unpacked with `npm run package:electron` or Squirrel.Windows with `npm run
 
 ### Linux
 
-Run `npm run make:electron:linux` and `node scripts/validate-appimage.mjs`. Check AppImage and checksum alongside Debian. Use WSL only for automation.
+Run `npm run make:electron:linux` and `node scripts/desktop/validate-appimage.mjs`. Check AppImage and checksum alongside Debian. Use WSL only for automation.
 
 - Install the Debian package on Ubuntu 22.04 x64 GNOME. Check launcher, dialogs and GNOME Keyring or Secret Service. Locked or missing keyrings must allow editing and environment credentials. Verify manual package-manager upgrades and permitted About checks. Never invoke Squirrel or autoUpdater on Linux.
 - Test AppImage on Ubuntu 22.04.5, Ubuntu 24.04 and Fedora 43 x64 GNOME. Verify FUSE, dependencies, sandboxing, writable replacement folder and optional integration pointing to the stable image path. Record hashes, session, keyring, spelling, accessibility, dialogs and recovery before extending support.

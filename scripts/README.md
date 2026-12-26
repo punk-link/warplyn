@@ -1,0 +1,30 @@
+# Repository tooling
+
+Run commands from the repository root. Public entry points remain in the root `package.json`.
+
+| Directory | Responsibility |
+| --- | --- |
+| `build` | TypeScript outputs and runtime asset preparation |
+| `checks/architecture` | Dependency boundaries and model-call inventory |
+| `checks/documentation` | Agent instruction and development documentation validation |
+| `checks/source` | Source size, complexity, line length and property checks |
+| `checks/style` | ESLint rule tests |
+| `desktop` | Electron development startup and Linux packaging |
+| `evaluation` | Live and offline execution, reporting, release evidence and provenance |
+| `instructions` | Assistant instruction asset commands |
+| `localization` | Locale topology and generated UI terminology |
+| `product-model` | Product records, queries and generated inventories |
+| `release` | Release lifecycle and platform publication |
+| `release/notes` | Release notes, with generation, evidence and review workflows |
+| `site` | Public-site assets, validation and browser checks |
+| `verification` | Core and PR gates, checklists and Git comparisons |
+
+Keep private support beside its workflow owner. Import shared behavior from its owning directory;
+do not add a generic utility directory or a root compatibility wrapper for every moved command.
+Script tests stay beside their owners and `npm test` discovers `scripts/**/*.test.mjs` recursively.
+Use `node --test <specific-path>` for focused tests. Browser scripts are explicit opt-in commands.
+
+When moving a script, update npm commands, CI workflows, imports, module-relative assets,
+test discovery, source fingerprints, release-impact classifiers, product owners and documentation.
+Test release automation through its synthetic repositories and mocked commands; running the release
+entry point itself can publish changes.

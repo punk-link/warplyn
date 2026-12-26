@@ -21,7 +21,7 @@ export default defineConfig(
             screenshot: "only-on-failure",
         },
         webServer: {
-            command: "node scripts/start-electron-web.mjs",
+            command: "node scripts/desktop/start-electron-web.mjs",
             url: "http://127.0.0.1:5173",
             reuseExistingServer: false,
         },

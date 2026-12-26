@@ -18,7 +18,7 @@ Delegate only when requested by the user or applicable instructions and ownershi
 
 ## Renderer import boundaries
 
-Keep `packages/web/src/application/` for feature-independent clients and adapters. Keep UI outside it and imports from Workspace, Settings and shell components out. `scripts/web-import-boundaries.mjs` checks relative static imports, re-exports, import types and literal dynamic imports in production TypeScript. Review computed imports and aliases manually.
+Keep `packages/web/src/application/` for feature-independent clients and adapters. Keep UI outside it and imports from Workspace, Settings and shell components out. `scripts/checks/architecture/web-import-boundaries.mjs` checks relative static imports, re-exports, import types and literal dynamic imports in production TypeScript. Review computed imports and aliases manually.
 
 ## Server import boundaries
 

@@ -143,7 +143,7 @@ The hero's illustrative manuscript turns from -1° to 1° and lifts 8px over the
 | Concern | Owner |
 | --- | --- |
 | Page structure | [landing template](../../../site/index.html), [Plans template](../../../site/plans.html) |
-| Shared base styles and tokens | [site styles](../../../site/styles.css), [source tokens](../../../packages/web/src/design-tokens.css) copied by [asset build](../../../scripts/copy-site-assets.mjs) |
+| Shared base styles and tokens | [site styles](../../../site/styles.css), [source tokens](../../../packages/web/src/design-tokens.css) copied by [asset build](../../../scripts/site/copy-site-assets.mjs) |
 | Landing typography, hero details, caption, and editing dialogue | [editorial styles](../../../site/landing-editorial.css) |
 | Capability hierarchy and shared diff highlights | [capability styles](../../../site/landing-capabilities.css) |
 | Personal guidance and supporting sections | [supporting-section styles](../../../site/landing-sections.css) |
@@ -164,6 +164,6 @@ Scope page-specific styles to their page. Reuse shared interaction rules across 
 2. Update all installed catalogs for new visible or accessible copy. Do not ship untranslated English into a localized page. Translation completeness does not replace native-language review.
 3. Inspect desktop and mobile captures. Check all eleven locales for overflow, clipped text, logical ordering, and readable controls, including 320px widths and intermediate layouts.
 4. Exercise pointer and keyboard states, disclosure opening and closing, enlargement and focus restoration, reduced motion, and relevant unsupported-feature or no-script fallbacks. Verify animation visually and through measured intermediate states.
-5. Follow the [testing guide](../guides/testing.md) for applicable gates. Site checks include `npm run build:site`, `npm run check:site`, `node scripts/site-links.browser.mjs`, and the focused localization and screenshot tests under `scripts/`. The link check exercises source HTML and CSS at 1440, 768, 390, and 320px, including shared link styles, inline cost-link alignment, and disclosure inset and keyboard toggling. It does not establish a successful localized production build. Report applicable core, browser, and desktop results separately, including checks not run.
+5. Follow the [testing guide](../guides/testing.md) for applicable gates. Site checks include `npm run build:site`, `npm run check:site`, `node scripts/site/site-links.browser.mjs`, and the focused localization and screenshot tests under `scripts/`. The link check exercises source HTML and CSS at 1440, 768, 390, and 320px, including shared link styles, inline cost-link alignment, and disclosure inset and keyboard toggling. It does not establish a successful localized production build. Report applicable core, browser, and desktop results separately, including checks not run.
 
 Trend articles are inspiration, not requirements. Adopt an effect only when it helps the composition or makes the product easier to understand. Do not recreate a generic template by combining fashionable type, cards, badges, and animation.

@@ -41,7 +41,7 @@
         }
     },
     "scripts": {
-        "build": "npm run build --workspace @skladno/server && npm run build:test-support --workspace @skladno/server && node ../../scripts/build-typescript-workspace.mjs ai-evaluation",
+        "build": "npm run build --workspace @skladno/server && npm run build:test-support --workspace @skladno/server && node ../../scripts/build/build-typescript-workspace.mjs ai-evaluation",
         "test": "tsx --conditions=development --test tests/**/*.test.ts"
     },
     "devDependencies": {

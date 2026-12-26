@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { renderEvaluationDashboard } from "../scripts/assistant-evaluation-dashboard.mjs";
+import { renderEvaluationDashboard } from "../scripts/evaluation/reporting/assistant-evaluation-dashboard.mjs";
 
 test(
     "local evaluation dashboard shows evidence gaps and filters passing samples without network access",

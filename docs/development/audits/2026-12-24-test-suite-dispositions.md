@@ -2,7 +2,7 @@
 
 The [audit](2026-12-24-test-suite-audit.md) records verification and runner counts.
 The groups below cover the 366 remaining suites. Both cases from the removed
-the former landing-localization test source moved to `scripts/landing-languages.test.mjs`
+the former landing-localization test source moved to `scripts/site/landing-languages.test.mjs`
 to reuse localized pages.
 
 The subsequent [partial-overlap ledger](2026-12-24-partial-overlap-pairs.md)
@@ -133,92 +133,92 @@ Contract-specific dispositions are recorded above. Preserve schema branches, Uni
 
 RuleTester code/output/error fixtures exercise distinct AST node forms, callable versus data properties, threshold boundaries, comments, CRLF and safe autofix behavior. Equivalent error text across syntax forms is not equivalent parser/fixer protection.
 
-- [scripts/blank-line-before-return.test.mjs](../../../scripts/blank-line-before-return.test.mjs)
-- [scripts/conditional-braces.test.mjs](../../../scripts/conditional-braces.test.mjs)
-- [scripts/consistent-branch-object-layout.test.mjs](../../../scripts/consistent-branch-object-layout.test.mjs)
-- [scripts/max-data-properties.test.mjs](../../../scripts/max-data-properties.test.mjs)
-- [scripts/max-interface-methods.test.mjs](../../../scripts/max-interface-methods.test.mjs)
-- [scripts/multiline-list-layout.test.mjs](../../../scripts/multiline-list-layout.test.mjs)
-- [scripts/no-behavior-comments.test.mjs](../../../scripts/no-behavior-comments.test.mjs)
+- [scripts/checks/style/blank-line-before-return.test.mjs](../../../scripts/checks/style/blank-line-before-return.test.mjs)
+- [scripts/checks/style/conditional-braces.test.mjs](../../../scripts/checks/style/conditional-braces.test.mjs)
+- [scripts/checks/style/consistent-branch-object-layout.test.mjs](../../../scripts/checks/style/consistent-branch-object-layout.test.mjs)
+- [scripts/checks/style/max-data-properties.test.mjs](../../../scripts/checks/style/max-data-properties.test.mjs)
+- [scripts/checks/style/max-interface-methods.test.mjs](../../../scripts/checks/style/max-interface-methods.test.mjs)
+- [scripts/checks/style/multiline-list-layout.test.mjs](../../../scripts/checks/style/multiline-list-layout.test.mjs)
+- [scripts/checks/style/no-behavior-comments.test.mjs](../../../scripts/checks/style/no-behavior-comments.test.mjs)
 
 ### Script architecture and source checkers (7 suites)
 
 Keep positive and negative fixture repositories: aliases, dynamic/type/value imports, missing/stale records, changed versus untouched scopes, invalid evidence markers and failure diagnostics. Each checker has a different source graph or contract; subprocess status equality does not replace its input fixtures.
 
-- [scripts/check-agent-docs.test.mjs](../../../scripts/check-agent-docs.test.mjs)
-- [scripts/check-data-properties.test.mjs](../../../scripts/check-data-properties.test.mjs)
-- [scripts/check-locale-topology.test.mjs](../../../scripts/check-locale-topology.test.mjs)
-- [scripts/model-call-inventory.test.mjs](../../../scripts/model-call-inventory.test.mjs)
-- [scripts/product-model.test.mjs](../../../scripts/product-model.test.mjs)
-- [scripts/server-architecture-boundaries.test.mjs](../../../scripts/server-architecture-boundaries.test.mjs)
-- [scripts/web-import-boundaries.test.mjs](../../../scripts/web-import-boundaries.test.mjs)
+- [scripts/checks/documentation/check-agent-docs.test.mjs](../../../scripts/checks/documentation/check-agent-docs.test.mjs)
+- [scripts/checks/source/check-data-properties.test.mjs](../../../scripts/checks/source/check-data-properties.test.mjs)
+- [scripts/localization/check-locale-topology.test.mjs](../../../scripts/localization/check-locale-topology.test.mjs)
+- [scripts/checks/architecture/model-call-inventory.test.mjs](../../../scripts/checks/architecture/model-call-inventory.test.mjs)
+- [scripts/product-model/product-model.test.mjs](../../../scripts/product-model/product-model.test.mjs)
+- [scripts/checks/architecture/server-architecture-boundaries.test.mjs](../../../scripts/checks/architecture/server-architecture-boundaries.test.mjs)
+- [scripts/checks/architecture/web-import-boundaries.test.mjs](../../../scripts/checks/architecture/web-import-boundaries.test.mjs)
 
 ### Public site localization and navigation (6 suites)
 
 Keep accepted/rejected example semantics, catalog keys, metadata, locale-preserving navigation, missing content, glossary table escaping/ordering, screenshot link fallback/focus and reduced motion. Landing DOM setup is shared; independent cases and error names remain.
 
-- [scripts/format-ui-terminology-table.test.mjs](../../../scripts/format-ui-terminology-table.test.mjs)
-- [scripts/generate-ui-terminology.test.mjs](../../../scripts/generate-ui-terminology.test.mjs)
-- [scripts/guide-locales.test.mjs](../../../scripts/guide-locales.test.mjs)
-- [scripts/guide-navigation.test.mjs](../../../scripts/guide-navigation.test.mjs)
-- [scripts/landing-languages.test.mjs](../../../scripts/landing-languages.test.mjs)
-- [scripts/workspace-screenshot.test.mjs](../../../scripts/workspace-screenshot.test.mjs)
+- [scripts/localization/format-ui-terminology-table.test.mjs](../../../scripts/localization/format-ui-terminology-table.test.mjs)
+- [scripts/localization/generate-ui-terminology.test.mjs](../../../scripts/localization/generate-ui-terminology.test.mjs)
+- [scripts/site/guide-locales.test.mjs](../../../scripts/site/guide-locales.test.mjs)
+- [scripts/site/guide-navigation.test.mjs](../../../scripts/site/guide-navigation.test.mjs)
+- [scripts/site/landing-languages.test.mjs](../../../scripts/site/landing-languages.test.mjs)
+- [scripts/site/workspace-screenshot.test.mjs](../../../scripts/site/workspace-screenshot.test.mjs)
 
 ### Website analytics and built-module graph (3 suites)
 
 Keep independent privacy preferences, missing key, initializer-once and explicit download events. Source production guards and inline-counter prohibitions are not subsumed by production bundle reachability. Graph traversal cycles and unrelated assets protect the checker itself.
 
-- [scripts/google-analytics.test.mjs](../../../scripts/google-analytics.test.mjs)
-- [scripts/site-module-graph.test.mjs](../../../scripts/site-module-graph.test.mjs)
-- [scripts/website-analytics.test.mjs](../../../scripts/website-analytics.test.mjs)
+- [scripts/site/google-analytics.test.mjs](../../../scripts/site/google-analytics.test.mjs)
+- [scripts/site/site-module-graph.test.mjs](../../../scripts/site/site-module-graph.test.mjs)
+- [scripts/site/website-analytics.test.mjs](../../../scripts/site/website-analytics.test.mjs)
 
 ### Verification orchestration (3 suites)
 
 Keep base/head/working-tree comparison, every static failure being collected, test gating, Windows packaging before desktop and Linux executable prerequisites. A passing command cannot prove these failure-ordering contracts.
 
-- [scripts/source-change-comparison.test.mjs](../../../scripts/source-change-comparison.test.mjs)
-- [scripts/verification-checklist.test.mjs](../../../scripts/verification-checklist.test.mjs)
-- [scripts/verify-pr.test.mjs](../../../scripts/verify-pr.test.mjs)
+- [scripts/verification/source-change-comparison.test.mjs](../../../scripts/verification/source-change-comparison.test.mjs)
+- [scripts/verification/verification-checklist.test.mjs](../../../scripts/verification/verification-checklist.test.mjs)
+- [scripts/verification/verify-pr.test.mjs](../../../scripts/verification/verify-pr.test.mjs)
 
 ### Release evidence and publication (15 suites)
 
 Keep evidence collection, bounded lossless subdivision, citation normalization/correction, security classification, approval/source binding, resumable validated checkpoints, version/channel identity and platform completeness. Collector, model-response validation, console approval and remote publication are separate boundaries; matching rejection outcomes do not justify removing a stage.
 
-- [scripts/explain-test-changes.test.mjs](../../../scripts/explain-test-changes.test.mjs)
-- [scripts/finalize-release.test.mjs](../../../scripts/finalize-release.test.mjs)
-- [scripts/generate-release-notes.test.mjs](../../../scripts/generate-release-notes.test.mjs)
-- [scripts/publish-release-notes.test.mjs](../../../scripts/publish-release-notes.test.mjs)
-- [scripts/release-flow.test.mjs](../../../scripts/release-flow.test.mjs)
-- [scripts/release-notes-adaptive-review.test.mjs](../../../scripts/release-notes-adaptive-review.test.mjs)
-- [scripts/release-notes-cascade.test.mjs](../../../scripts/release-notes-cascade.test.mjs)
-- [scripts/release-notes-citations.test.mjs](../../../scripts/release-notes-citations.test.mjs)
-- [scripts/release-notes-context.test.mjs](../../../scripts/release-notes-context.test.mjs)
-- [scripts/release-notes-evidence-policy.test.mjs](../../../scripts/release-notes-evidence-policy.test.mjs)
-- [scripts/release-notes-history.test.mjs](../../../scripts/release-notes-history.test.mjs)
-- [scripts/release-notes-locale-context.test.mjs](../../../scripts/release-notes-locale-context.test.mjs)
-- [scripts/release-notes.test.mjs](../../../scripts/release-notes.test.mjs)
-- [scripts/release-progress.test.mjs](../../../scripts/release-progress.test.mjs)
-- [scripts/release.test.mjs](../../../scripts/release.test.mjs)
+- [scripts/verification/explain-test-changes.test.mjs](../../../scripts/verification/explain-test-changes.test.mjs)
+- [scripts/release/finalize-release.test.mjs](../../../scripts/release/finalize-release.test.mjs)
+- [scripts/release/notes/generation/generate-release-notes.test.mjs](../../../scripts/release/notes/generation/generate-release-notes.test.mjs)
+- [scripts/release/notes/publish-release-notes.test.mjs](../../../scripts/release/notes/publish-release-notes.test.mjs)
+- [scripts/release/release-flow.test.mjs](../../../scripts/release/release-flow.test.mjs)
+- [scripts/release/notes/review/release-notes-adaptive-review.test.mjs](../../../scripts/release/notes/review/release-notes-adaptive-review.test.mjs)
+- [scripts/release/notes/generation/release-notes-cascade.test.mjs](../../../scripts/release/notes/generation/release-notes-cascade.test.mjs)
+- [scripts/release/notes/evidence/release-notes-citations.test.mjs](../../../scripts/release/notes/evidence/release-notes-citations.test.mjs)
+- [scripts/release/notes/evidence/release-notes-context.test.mjs](../../../scripts/release/notes/evidence/release-notes-context.test.mjs)
+- [scripts/release/notes/evidence/release-notes-evidence-policy.test.mjs](../../../scripts/release/notes/evidence/release-notes-evidence-policy.test.mjs)
+- [scripts/release/notes/evidence/release-notes-history.test.mjs](../../../scripts/release/notes/evidence/release-notes-history.test.mjs)
+- [scripts/release/notes/evidence/release-notes-locale-context.test.mjs](../../../scripts/release/notes/evidence/release-notes-locale-context.test.mjs)
+- [scripts/release/notes/release-notes.test.mjs](../../../scripts/release/notes/release-notes.test.mjs)
+- [scripts/release/release-progress.test.mjs](../../../scripts/release/release-progress.test.mjs)
+- [scripts/release/release.test.mjs](../../../scripts/release/release.test.mjs)
 
 ### Packaging metadata and acceptance (3 suites)
 
 Keep exact release/package identity, numeric Windows metadata, installer digest and URLs, Debian executable/icon configuration, pinned Linux acceptance and sandbox/evidence checks. Actual Linux workflow ownership is recorded above; Windows packaging cannot replace installed Linux acceptance.
 
-- [scripts/check-electron-release-tag.test.mjs](../../../scripts/check-electron-release-tag.test.mjs)
-- [scripts/electron-linux-packaging.test.mjs](../../../scripts/electron-linux-packaging.test.mjs)
-- [scripts/generate-winget-manifests.test.mjs](../../../scripts/generate-winget-manifests.test.mjs)
+- [scripts/release/check-electron-release-tag.test.mjs](../../../scripts/release/check-electron-release-tag.test.mjs)
+- [scripts/desktop/electron-linux-packaging.test.mjs](../../../scripts/desktop/electron-linux-packaging.test.mjs)
+- [scripts/release/generate-winget-manifests.test.mjs](../../../scripts/release/generate-winget-manifests.test.mjs)
 
 ### Evaluation tooling and provenance (7 suites)
 
 Keep release-baseline ancestry/channel selection, dirty/stale evidence rejection, report fingerprints, repeated failed samples, simulated versus real failure classification, unknown cost, offline dashboard and impact selection. Equal readiness results protect independent source/version/usage inputs.
 
-- [scripts/assistant-evaluation-baseline.test.mjs](../../../scripts/assistant-evaluation-baseline.test.mjs)
-- [scripts/assistant-evaluation-dashboard.test.mjs](../../../scripts/assistant-evaluation-dashboard.test.mjs)
-- [scripts/assistant-evaluation-impact.test.mjs](../../../scripts/assistant-evaluation-impact.test.mjs)
-- [scripts/assistant-evaluation-offline.test.mjs](../../../scripts/assistant-evaluation-offline.test.mjs)
-- [scripts/assistant-evaluation-presentation-impact.test.mjs](../../../scripts/assistant-evaluation-presentation-impact.test.mjs)
-- [scripts/assistant-evaluation-release.test.mjs](../../../scripts/assistant-evaluation-release.test.mjs)
-- [scripts/assistant-evaluation-source-provenance.test.mjs](../../../scripts/assistant-evaluation-source-provenance.test.mjs)
+- [scripts/evaluation/release/assistant-evaluation-baseline.test.mjs](../../../scripts/evaluation/release/assistant-evaluation-baseline.test.mjs)
+- [scripts/evaluation/reporting/assistant-evaluation-dashboard.test.mjs](../../../scripts/evaluation/reporting/assistant-evaluation-dashboard.test.mjs)
+- [scripts/evaluation/release/assistant-evaluation-impact.test.mjs](../../../scripts/evaluation/release/assistant-evaluation-impact.test.mjs)
+- [scripts/evaluation/offline/assistant-evaluation-offline.test.mjs](../../../scripts/evaluation/offline/assistant-evaluation-offline.test.mjs)
+- [scripts/evaluation/release/assistant-evaluation-presentation-impact.test.mjs](../../../scripts/evaluation/release/assistant-evaluation-presentation-impact.test.mjs)
+- [scripts/evaluation/release/assistant-evaluation-release.test.mjs](../../../scripts/evaluation/release/assistant-evaluation-release.test.mjs)
+- [scripts/evaluation/provenance/assistant-evaluation-source-provenance.test.mjs](../../../scripts/evaluation/provenance/assistant-evaluation-source-provenance.test.mjs)
 
 ### Browser application journeys (27 suites)
 

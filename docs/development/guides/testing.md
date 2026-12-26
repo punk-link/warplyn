@@ -66,9 +66,12 @@ Pure renderer logic tests opt into Node with `// @vitest-environment node`. Test
 | Web | `npm test --workspace @skladno/web -- tests/workspace/EditorialWorkspace.persistence.test.tsx` | Repository root |
 | Server or Electron | `npx tsx --test <relative-test-file.test.ts>` | `packages/server` or `packages/electron` |
 | Shared | `node --import tsx --test tests/<relative-test-file.test.ts>` | `packages/shared` |
-| Repository scripts | `node --test scripts/<name>.test.mjs` | Repository root |
+| Repository scripts | `node --test scripts/<workflow>/<name>.test.mjs` | Repository root |
 
 Before shared tests, run `npm run typecheck` from the root to refresh exported contracts in `dist`. Tests execute TypeScript source through tsx. Select existing test paths and check the workspace's `package.json` if its runner changes.
+
+Repository tooling is grouped by workflow in [scripts](../../../scripts/README.md). Script tests stay beside
+their owners; `npm test` discovers `scripts/**/*.test.mjs` recursively, including nested checks and release workflows.
 
 Every package keeps tests in its `tests` directory, mirroring layer and feature paths under `src`; test-local helpers stay
 beside those tests, and reusable fixtures live in `test-support`. Tests may import private implementation modules.

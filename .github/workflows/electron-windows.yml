@@ -39,7 +39,7 @@ jobs:
               env:
                   GH_TOKEN: ${{ github.token }}
                   RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
-              run: node scripts/finalize-release.mjs "$RELEASE_TAG"
+              run: node scripts/release/finalize-release.mjs "$RELEASE_TAG"
             - name: Notify Discord
               if: success()
               continue-on-error: true
@@ -47,7 +47,7 @@ jobs:
                   GH_TOKEN: ${{ github.token }}
                   DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
                   RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
-              run: node scripts/notify-release-discord.mjs "$RELEASE_TAG"
+              run: node scripts/release/notify-release-discord.mjs "$RELEASE_TAG"
 
     verify-windows:
         if: github.event_name == 'pull_request'
@@ -101,7 +101,7 @@ jobs:
                   fetch-depth: 0
 
             - name: Use publication tooling from the workflow commit
-              run: git restore --source=${{ github.sha }} -- scripts/publish-release-notes.mjs
+              run: git restore --source=${{ github.sha }} -- scripts/release/notes/publish-release-notes.mjs
 
             - name: Set up Node.js
               uses: actions/setup-node@v4
@@ -118,7 +118,7 @@ jobs:
               run: |
                   node -e "if(require('./packages/electron/package.json').productName !== 'Warplyn') throw new Error('Inherited legacy tags cannot publish Warplyn releases')"
                   if ($LASTEXITCODE -ne 0) { throw 'Legacy release blocked.' }
-                  node scripts/check-electron-release-tag.mjs $env:RELEASE_TAG
+                  node scripts/release/check-electron-release-tag.mjs $env:RELEASE_TAG
 
             - name: Require release tag on main
               env:
@@ -143,7 +143,7 @@ jobs:
               run: |
                   $setup = @(Get-ChildItem packages/electron/out/make -Recurse -File -Filter '*setup.exe')
                   if ($setup.Count -ne 1) { throw 'Expected exactly one setup executable.' }
-                  node scripts/generate-winget-manifests.mjs $setup[0].FullName "$env:RUNNER_TEMP/winget"
+                  node scripts/release/generate-winget-manifests.mjs $setup[0].FullName "$env:RUNNER_TEMP/winget"
                   if ($LASTEXITCODE -ne 0) { throw 'WinGet manifest generation failed.' }
                   $version = (Get-Content packages/electron/package.json | ConvertFrom-Json).version
                   if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
@@ -173,6 +173,6 @@ jobs:
                   $package = $assets | Where-Object Name -match '-full\.nupkg$'
                   if ($setup.Count -ne 1 -or $releases.Count -ne 1 -or $package.Count -ne 1) { throw 'Expected exactly one setup executable, RELEASES manifest, and full nupkg.' }
                   if ($setup.Name -notmatch '^Warplyn-' -or $package.Name -notmatch '^com\.warplyn\.desktop-') { throw 'Legacy assets cannot publish in the Warplyn feed.' }
-                  node scripts/publish-release-notes.mjs $env:RELEASE_TAG
+                  node scripts/release/notes/publish-release-notes.mjs $env:RELEASE_TAG
                   if ($LASTEXITCODE -ne 0) { throw 'Release summary publication failed.' }
                   gh release upload $env:RELEASE_TAG $setup.FullName $releases.FullName $package.FullName --clobber

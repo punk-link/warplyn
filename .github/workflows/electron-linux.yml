@@ -71,7 +71,7 @@ jobs:
                   WARPLYN_ELECTRON_EXECUTABLE: /usr/lib/warplyn/Warplyn
               run: xvfb-run --auto-servernum npm run verify:desktop
             - name: Validate AppImage and update metadata
-              run: node scripts/validate-appimage.mjs
+              run: node scripts/desktop/validate-appimage.mjs
             - name: Verify AppImage desktop journeys
               run: |
                   image="$(realpath packages/electron/out/make/appimage/x64/*.AppImage)"
@@ -119,7 +119,7 @@ jobs:
                   ref: ${{ inputs.tag || github.ref }}
                   fetch-depth: 0
             - name: Use publication tooling from the workflow commit
-              run: git restore --source=${{ github.sha }} -- scripts/publish-release-notes.mjs
+              run: git restore --source=${{ github.sha }} -- scripts/release/notes/publish-release-notes.mjs
             - uses: actions/setup-node@v4
               with:
                   node-version-file: .nvmrc
@@ -130,7 +130,7 @@ jobs:
                   RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
               run: |
                   node -e "if(require('./packages/electron/package.json').productName !== 'Warplyn') throw new Error('Inherited legacy tags cannot publish Warplyn releases')"
-                  node scripts/check-electron-release-tag.mjs "$RELEASE_TAG"
+                  node scripts/release/check-electron-release-tag.mjs "$RELEASE_TAG"
             - name: Require release tag on main
               env:
                   RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
@@ -148,7 +148,7 @@ jobs:
                   printf '%s' "{\"endpoint\":\"https://us.i.posthog.com/batch\",\"projectKey\":\"$WARPLYN_POSTHOG_PROJECT_KEY\"}" > packages/electron/telemetry.json
             - run: npm run make:electron:linux
             - name: Validate AppImage and update metadata
-              run: node scripts/validate-appimage.mjs
+              run: node scripts/desktop/validate-appimage.mjs
             - name: Validate Debian package
               run: |
                   shopt -s nullglob
@@ -176,5 +176,5 @@ jobs:
                   shopt -s nullglob
                   assets=(packages/electron/out/make/deb/x64/*.deb)
                   test "${#assets[@]}" -eq 1
-                  node scripts/publish-release-notes.mjs "$RELEASE_TAG"
+                  node scripts/release/notes/publish-release-notes.mjs "$RELEASE_TAG"
                   gh release upload "$RELEASE_TAG" "${assets[0]}" packages/electron/out/make/appimage/x64/*.AppImage packages/electron/out/make/appimage/x64/warplyn-appimage-x64.json --clobber

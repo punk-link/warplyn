@@ -26,7 +26,7 @@ Localize the interface, *The River at Dusk* title and prose, Assistant request, 
 | Revision History | Localized saved entries; 422×555. Include complete rows, adapt the crop to wrapped translations, and leave neither a partial row nor a blank panel tail. |
 | Editor notes | The actual note edit form with its selected passage, full Assistant guidance, and Save button visible. Crop the form cleanly; exclude the app sidebar and Assistant rail, and do not truncate the passage, instruction, or button. |
 
-Check all three files, dimensions, text, and framing in every locale. Inspect English, Russian, and at least one CJK locale visually for translation, clipping, blank space, light theme, and cursor artifacts. Run `node --test scripts/landing-languages.test.mjs`. For mapping changes also run `npm run build:site` and the applicable browser gate.
+Check all three files, dimensions, text, and framing in every locale. Inspect English, Russian, and at least one CJK locale visually for translation, clipping, blank space, light theme, and cursor artifacts. Run `node --test scripts/site/landing-languages.test.mjs`. For mapping changes also run `npm run build:site` and the applicable browser gate.
 
 ## User guide screenshots
 

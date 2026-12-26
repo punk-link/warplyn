@@ -48,7 +48,7 @@
     },
     "scripts": {
         "dev": "tsx watch src/index.ts",
-        "build": "node ../../scripts/build-server.mjs",
+        "build": "node ../../scripts/build/build-server.mjs",
         "test": "tsx --conditions=development --test tests/**/*.test.ts",
         "build:test-support": "tsc -b tsconfig.fixtures.json"
     },
