@@ -8,9 +8,13 @@ import { LinkPlugin } from "@lexical/react/LexicalLinkPlugin";
 import { ListPlugin } from "@lexical/react/LexicalListPlugin";
 import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
 import type { LexicalEditor } from "lexical";
-import { ArticleEditorLinkControl } from "./ArticleEditorLinkControl.js";
-import { EditorNoteMarkers } from "./EditorNoteMarkers.js";
-import { AssistantSelectionHighlight, EditorBridge, EditorSelectionBridge, SupportedPastePlugin, type AssistantSelectionSnapshot } from "./ArticleEditorPlugins.js";
+import { ArticleEditorLinkControl } from "./toolbar/ArticleEditorLinkControl.js";
+import { EditorNoteMarkers } from "./notes/EditorNoteMarkers.js";
+import { AssistantSelectionHighlight } from "./plugins/AssistantSelectionHighlight.js";
+import { EditorBridge } from "./plugins/EditorBridge.js";
+import { EditorSelectionBridge } from "./plugins/EditorSelectionBridge.js";
+import { SupportedPastePlugin } from "./plugins/SupportedPastePlugin.js";
+import type { AssistantSelectionSnapshot } from "./selection/assistant-selection-snapshot.js";
 
 
 export function ArticleEditorContents({ content, onChange, onSelectionChange, assistantSelection, language }: { content: string; onChange: (value: string) => void; onSelectionChange?: (value: AssistantSelectionSnapshot | undefined) => void; assistantSelection?: string; language?: string }) {

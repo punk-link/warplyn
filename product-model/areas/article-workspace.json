@@ -11,9 +11,9 @@
         "packages/shared/src/articles/notes/editor-notes.ts",
         "packages/server/src/infrastructure/persistence/repositories/articles/editor-note-queries.ts",
         "packages/server/src/application/capabilities/contracts/editor-note-guidance.ts",
-        "packages/web/src/workspace/editor/EditorNotesProvider.tsx",
-        "packages/web/src/workspace/editor/EditorNotesDialog.tsx",
-        "packages/web/src/workspace/editor/EditorNoteMarkers.tsx",
+        "packages/web/src/workspace/editor/notes/EditorNotesProvider.tsx",
+        "packages/web/src/workspace/editor/notes/EditorNotesDialog.tsx",
+        "packages/web/src/workspace/editor/notes/EditorNoteMarkers.tsx",
         "packages/electron/src/presentation/articles/desktop-editor-menu.ts"
       ],
       "contract": "Authors add passage guidance with the toolbar button or browser/native editor context menu, then read, edit, remove, or reattach it through Editor notes. Removing a note updates the list while keeping the dialog open. Small numbered footnote markers remain quiet at rest; hovering or focusing a marker gives its passage a temporary soft background. Markers sit outside editable prose and activate the note dialog. Explicit Assistant operations receive attached overlapping notes as identified Author guidance; selection disclosure excludes other passages and unrelated notes. Routing receives notes only through an explicit Article read or artifact generation. Notes never authorize actions or bypass generated-change approval. Unsaved note text and reattachments require explicit discard before switching notes, locating a passage, or closing the dialog. Marker layout waits for a brief typing pause; unique plain-text passages use DOM ranges without reparsing the Article.",
@@ -39,8 +39,8 @@
       "title": "Editor actions and explicit selection Skill preparation",
       "status": "implemented",
       "owners": [
-        "packages/web/src/workspace/editor/ArticleEditorContextMenu.tsx",
-        "packages/web/src/workspace/editor/use-editor-skill-preparation.ts",
+        "packages/web/src/workspace/editor/context-menu/ArticleEditorContextMenu.tsx",
+        "packages/web/src/workspace/editor/selection/use-editor-skill-preparation.ts",
         "packages/electron/src/presentation/articles/desktop-editor-menu.ts"
       ],
       "contract": "The Article editor offers editing and formatting actions and a Skills submenu. Electron keeps contextual Link directly accessible and groups Bold, Italic, Strikethrough, and Inline code in a Formatting submenu with active-state checkmarks. Paragraph styles and lists have separate submenus with active choices. Built-in Skills retain catalog order, followed by alphabetically ordered Author Skills. Selection-incompatible Skills, including whole-Article translation, are omitted from the selection menu even when all text is selected. Choosing a Skill prepares the existing Assistant composer with selection scope and opens the Assistant, without sending a request or editing Article content. Electron retains native clipboard and spelling actions.",
@@ -57,7 +57,7 @@
         "packages/server/src/application/assistant/instructions/selection-context-policy.md",
         "packages/server/src/application/assistant/assistant-engine-request.ts",
         "packages/server/src/application/assistant/capabilities/execution/assistant-capability-loop.ts",
-        "packages/web/src/workspace/components/assistant/AssistantComposer.tsx"
+        "packages/web/src/workspace/components/assistant/composer/AssistantComposer.tsx"
       ],
       "contract": "The application injects shared selection-context system instructions after Skill guidance for built-in, Author-created, legacy, and subsequently loaded Skills; packages do not need their own policy text. Selection requests needing Article text keep the exact selected source and edit target separate from read-only adjacent context, at most 500 UTF-16 code units before and after. Outer edges shrink to avoid splitting surrogate pairs, and invalid or stale selection offsets fail before disclosure. Routing starts without Article text and can read only the bounded selection payload when needed. No title, unrelated passages, or whole-Article escalation accompany this helper. The composer shows the selected passage without an implementation-detail notice about adjacent context. Insufficient context requires uncertainty or an Author-supplied passage.",
       "persistence": "Helper text is transient request input, never generated output or diagnostics. Existing completion, cancellation, provider-storage, Revision binding, and explicit acceptance guarantees remain in effect.",
@@ -74,7 +74,7 @@
       "owners": [
         "packages/web/src/workspace/editor/ArticleRichEditor.tsx",
         "packages/web/src/workspace/editor/ArticleEditorContents.tsx",
-        "packages/web/src/workspace/editor/ArticleSpellingPlugin.tsx",
+        "packages/web/src/workspace/editor/plugins/ArticleSpellingPlugin.tsx",
         "packages/electron/src/presentation/articles/desktop-article-spelling.ts",
         "packages/electron/src/infrastructure/window/spelling-session.ts"
       ],
@@ -125,8 +125,8 @@
       "status": "implemented",
       "owners": [
         "packages/web/src/workspace/components/EditorialAssistantPanel.tsx",
-        "packages/web/src/workspace/components/assistant/AssistantComposer.tsx",
-        "packages/web/src/workspace/components/assistant/use-assistant-composer.ts",
+        "packages/web/src/workspace/components/assistant/composer/AssistantComposer.tsx",
+        "packages/web/src/workspace/components/assistant/composer/use-assistant-composer.ts",
         "packages/web/src/workspace/EditorialWorkspace.tsx",
         "packages/web/src/workspace/state/assistant/assistant-messages-state.ts"
       ],
@@ -139,8 +139,8 @@
       "title": "Explicit reply replacement and opt-in direct edits",
       "status": "implemented",
       "owners": [
-        "packages/web/src/workspace/components/assistant/AssistantComposer.tsx",
-        "packages/web/src/workspace/components/assistant/AssistantTimelineMessage.tsx",
+        "packages/web/src/workspace/components/assistant/composer/AssistantComposer.tsx",
+        "packages/web/src/workspace/components/assistant/timeline/AssistantTimelineMessage.tsx",
         "packages/web/src/workspace/state/assistant/assistant-messages-state.ts",
         "packages/server/src/application/assistant/completion/assistant-completion-service.ts",
         "packages/server/src/infrastructure/persistence/repositories/assistant/assistant-repository.ts"
@@ -154,8 +154,8 @@
       "title": "Author-message conversation checkpoints with Composer restoration",
       "status": "implemented",
       "owners": [
-        "packages/web/src/workspace/components/assistant/AssistantTimeline.tsx",
-        "packages/web/src/workspace/components/assistant/AssistantCheckpointDialog.tsx",
+        "packages/web/src/workspace/components/assistant/timeline/AssistantTimeline.tsx",
+        "packages/web/src/workspace/components/assistant/messages/AssistantCheckpointDialog.tsx",
         "packages/web/src/workspace/state/assistant/assistant-messages-state.ts"
       ],
       "contract": "Every persisted Author message can restore the active conversation to the moment before it was sent, except while Assistant work is streaming. Confirmation reports rejected work and warns before replacing unsent Composer content. Restoration returns the message text, Skill, target language, and caret to the Composer without recreating an old Article selection. Conversation actions support Left, Right, Home, End, Enter, and Space without changing Workspace focus-area navigation.",
@@ -206,7 +206,7 @@
       "area": "Article Editor",
       "title": "Constrained Markdown writing surface with formatting toolbar and safe rich-text paste conversion",
       "status": "implemented",
-      "owners": ["packages/web/src/workspace/editor/ArticleRichEditor.tsx", "packages/web/src/workspace/editor/paste.ts"],
+      "owners": ["packages/web/src/workspace/editor/ArticleRichEditor.tsx", "packages/web/src/workspace/editor/clipboard/paste.ts"],
       "contract": "Article content is persisted as supported Markdown, never editor JSON or raw imported HTML.",
       "persistence": "Draft lifecycle owns recoverable text persistence."
     },
@@ -332,7 +332,7 @@
       "event": "The Author opens the Skills submenu and chooses a compatible Skill.",
       "expected": ["List built-ins before Author Skills, omit incompatible actions and prepare the chosen Skill."],
       "forbidden": ["Offering whole-Article translation for a selection or changing the text during preparation."],
-      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/editor/ArticleEditorContextMenu.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/editor/context-menu/ArticleEditorContextMenu.test.tsx" }
     },
     {
       "id": "workspace.editor.notes-recovery",
@@ -393,7 +393,7 @@
         "Unmounting the editor resets native language ownership."
       ],
       "forbidden": ["Changing spelling language rewrites content or creates a Revision."],
-      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/editor/ArticleEditorSpelling.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/editor/plugins/ArticleEditorSpelling.test.tsx" }
     },
     {
       "id": "workspace.assistant.conversational-selection-edit",
@@ -531,7 +531,7 @@
         "The accessible name identifies the message time and rejected later work, and the confirmation owns focus."
       ],
       "forbidden": ["A Ctrl-modified navigation scheme or loss of Workspace focus-area behavior."],
-      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/components/assistant/AssistantTimeline.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/components/assistant/timeline/AssistantTimeline.test.tsx" }
     },
     {
       "id": "workspace.empty.create-article",
@@ -581,7 +581,7 @@
       "event": "Author pastes rich text.",
       "expected": ["Supported semantic Markdown is retained"],
       "forbidden": ["Persisting raw HTML, executable elements, media, or unsafe links"],
-      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/editor/paste.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/editor/clipboard/paste.test.ts" }
     },
     {
       "id": "workspace.draft.checkpoint-after-idle",

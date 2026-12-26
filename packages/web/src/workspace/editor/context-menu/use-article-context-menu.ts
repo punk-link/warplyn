@@ -1,17 +1,17 @@
 
 import { useEditorContextMenuFocus } from "./use-editor-context-menu-focus.js";
-import { useEditorHistoryAvailability } from "../use-editor-history-availability.js";
+import { useEditorHistoryAvailability } from "../toolbar/use-editor-history-availability.js";
 import { useContext, useEffect, useRef, useState, type ContextType } from "react";
 
 import { useIntl } from "react-intl";
 import { $getSelection, $setSelection, PASTE_COMMAND, type BaseSelection, type LexicalEditor } from "lexical";
-import { EditorSkillContext } from "../editor-skill-context.js";
+import { EditorSkillContext } from "../selection/editor-skill-context.js";
 
 
 import { getDesktopSpellingClient } from "../../../application/desktop-client.js";
-import { useNativeEditorMenu } from "../use-native-editor-menu.js";
-import { readEditorClipboard } from "../read-editor-clipboard.js";
-import { EditorNotesContext } from "../editor-notes-context.js";
+import { useNativeEditorMenu } from "./use-native-editor-menu.js";
+import { readEditorClipboard } from "../clipboard/read-editor-clipboard.js";
+import { EditorNotesContext } from "../notes/editor-notes-context.js";
 
 
 export function useArticleContextMenu(editor: LexicalEditor) {

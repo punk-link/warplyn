@@ -9,7 +9,7 @@ import type { AssistantSkillSummary } from "@skladno/shared";
 
 import { useState } from "react";
 
-import { EditorSkillContext } from "../editor/editor-skill-context.js";
+import { EditorSkillContext } from "../editor/selection/editor-skill-context.js";
 
 
 import { WorkspaceShell } from "./WorkspaceShell.js";

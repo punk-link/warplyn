@@ -8,7 +8,7 @@ import { publishingProfileMessageId } from "../../i18n/publishing.js";
 import { getShortcutHint } from "../../key-bindings/shortcut-hint.js";
 import { useNotifications } from "../../notifications/NotificationProvider.js";
 import { Banner, Button, EmptyState } from "../../ui/primitives.js";
-import type { AssistantSelectionSnapshot } from "../editor/ArticleEditorPlugins.js";
+import type { AssistantSelectionSnapshot } from "../editor/selection/assistant-selection-snapshot.js";
 import type { ArticleFilesState } from "../state/articles/article-files-state.js";
 import type { ArticleRevisionsState } from "../state/articles/article-revisions-state.js";
 import type { ArticleWorkspaceState } from "../state/articles/article-workspace-state.js";

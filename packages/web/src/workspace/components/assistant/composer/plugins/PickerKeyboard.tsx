@@ -2,7 +2,7 @@ import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext
 import { COMMAND_PRIORITY_HIGH, KEY_ARROW_DOWN_COMMAND, KEY_ARROW_UP_COMMAND, KEY_ENTER_COMMAND, KEY_ESCAPE_COMMAND, KEY_TAB_COMMAND } from "lexical";
 import { useEffect } from "react";
 
-import type { AssistantSkillPickerControls } from "../../assistant-skill-picker-controls.js";
+import type { AssistantSkillPickerControls } from "../assistant-skill-picker-controls.js";
 
 
 export function PickerKeyboard(

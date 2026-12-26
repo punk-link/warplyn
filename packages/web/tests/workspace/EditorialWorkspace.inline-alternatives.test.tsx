@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { EditorialWorkspaceClient } from "../../src/application/client.js";
 import { NotificationProvider } from "../../src/notifications/NotificationProvider.js";
 import { AssistantAlternativesProvider } from "../../src/workspace/components/alternatives/AssistantAlternativesProvider.js";
-import { AssistantTimelineMessage } from "../../src/workspace/components/assistant/AssistantTimelineMessage.js";
+import { AssistantTimelineMessage } from "../../src/workspace/components/assistant/timeline/AssistantTimelineMessage.js";
 import { useArticleWorkspace } from "../../src/workspace/state/articles/article-workspace-state.js";
 import { createArticleFixture, createFakeClient, renderLocalized } from "./EditorialWorkspace.test-utils.js";
 

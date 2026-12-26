@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { AssistantSelectionSnapshot } from "../../editor/ArticleEditorPlugins.js";
+import type { AssistantSelectionSnapshot } from "../../editor/selection/assistant-selection-snapshot.js";
 import { type ArticleWorkspaceState } from "../articles/article-workspace-state.js";
 import { getAssistantSelectionScope, type AssistantSelectionScope } from "./assistant-messages-state.js";
 

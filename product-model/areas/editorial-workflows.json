@@ -9,7 +9,7 @@
       "status": "implemented",
       "owners": [
         "packages/web/src/workspace/components/alternatives/ArticleAlternatives.tsx",
-        "packages/web/src/workspace/components/assistant/AssistantAlternativeChoices.tsx",
+        "packages/web/src/workspace/components/assistant/messages/AssistantAlternativeChoices.tsx",
         "packages/web/src/workspace/state/articles/article-alternative-application.ts",
         "packages/server/src/application/assistant/capabilities/execution/prepare-assistant-alternatives.ts",
         "packages/server/src/application/articles/article-service.ts",

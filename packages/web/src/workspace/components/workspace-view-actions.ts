@@ -1,6 +1,6 @@
 
 
-import type { AssistantSelectionSnapshot } from "../editor/ArticleEditorPlugins.js";
+import type { AssistantSelectionSnapshot } from "../editor/selection/assistant-selection-snapshot.js";
 import type { ArticleFilesState } from "../state/articles/article-files-state.js";
 
 

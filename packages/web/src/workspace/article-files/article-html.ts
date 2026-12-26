@@ -3,8 +3,8 @@ import { $getRoot, createEditor } from "lexical";
 import { $generateHtmlFromNodes, $generateNodesFromDOM } from "@lexical/html";
 import { ApplicationClientError, encodeArticleMarkdown } from "@skladno/shared";
 import { articleEditorNodes } from "../editor/article-editor-config.js";
-import { exportArticleMarkdown, importArticleMarkdown } from "../editor/markdown.js";
-import { isSupportedArticleLink } from "../editor/paste-constants.js";
+import { exportArticleMarkdown, importArticleMarkdown } from "../editor/markdown/markdown.js";
+import { isSupportedArticleLink } from "../editor/clipboard/paste-constants.js";
 
 
 const removedElements = new Set(["script", "style", "link", "meta", "base", "svg", "math", "img", "video", "audio", "object", "embed", "iframe", "canvas", "template", "input", "button", "select", "textarea"]);

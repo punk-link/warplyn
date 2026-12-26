@@ -1,7 +1,7 @@
 
 
 
-import type { AssistantSelectionSnapshot } from "../../editor/ArticleEditorPlugins.js";
+import type { AssistantSelectionSnapshot } from "../../editor/selection/assistant-selection-snapshot.js";
 
 
 import type { AssistantSelectionScope } from "../../state/assistant/assistant-messages-state.js";

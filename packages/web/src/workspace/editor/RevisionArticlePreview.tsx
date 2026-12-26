@@ -3,7 +3,7 @@ import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
 import { LexicalErrorBoundary } from "@lexical/react/LexicalErrorBoundary";
 import { ContentEditable } from "@lexical/react/LexicalContentEditable";
 import { useIntl } from "react-intl";
-import { importArticleMarkdown } from "./markdown.js";
+import { importArticleMarkdown } from "./markdown/markdown.js";
 import { articleEditorNodes, articleEditorTheme } from "./ArticleRichEditor.js";
 
 

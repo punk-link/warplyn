@@ -1,5 +1,5 @@
-import type { AssistantComposerValue } from "../AssistantComposer.js";
-import type { AssistantComposerSkill } from "../AssistantSkillTagNode.js";
+import type { AssistantComposerValue } from "./assistant-composer-value.js";
+import type { AssistantComposerSkill } from "./assistant-composer-skill.js";
 
 const draftKey = (articleId: string) => `skladno-assistant-composer:${articleId}`;
 

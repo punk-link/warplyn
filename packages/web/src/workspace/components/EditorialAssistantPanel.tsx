@@ -1,4 +1,4 @@
-import { useElapsedDuration } from "./assistant/use-elapsed-duration.js";
+import { useElapsedDuration } from "./use-elapsed-duration.js";
 import type { EditorialAssistantLayout } from "./editorial-assistant-layout.js";
 import type { EditorialAssistantActions } from "./editorial-assistant-actions.js";
 import type { EditorialAssistantData } from "./editorial-assistant-data.js";
@@ -10,10 +10,10 @@ import { getShortcutHint } from "../../key-bindings/shortcut-hint.js";
 import { AssistantIcon, ChevronRightIcon, WarningIcon } from "../../ui/icons.js";
 import { Button } from "../../ui/primitives.js";
 
-import { AssistantCheckpointDialog } from "./assistant/AssistantCheckpointDialog.js";
-import { AssistantComposer } from "./assistant/AssistantComposer.js";
-import { AssistantTimeline } from "./assistant/AssistantTimeline.js";
-import { useAssistantComposer } from "./assistant/use-assistant-composer.js";
+import { AssistantCheckpointDialog } from "./assistant/messages/AssistantCheckpointDialog.js";
+import { AssistantComposer } from "./assistant/composer/AssistantComposer.js";
+import { AssistantTimeline } from "./assistant/timeline/AssistantTimeline.js";
+import { useAssistantComposer } from "./assistant/composer/use-assistant-composer.js";
 
 
 export function EditorialAssistantPanel(

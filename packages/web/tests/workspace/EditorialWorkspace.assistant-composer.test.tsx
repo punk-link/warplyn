@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "../../src/App.js";
 import { getMessage } from "../i18n/test-message.js";
-import { AssistantQuickActions } from "../../src/workspace/components/assistant/AssistantComposerActions.js";
+import { AssistantQuickActions } from "../../src/workspace/components/assistant/composer/AssistantQuickActions.js";
 import {
     createArticleFixture,
     createFakeClient,
