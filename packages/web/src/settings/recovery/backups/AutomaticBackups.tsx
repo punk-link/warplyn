@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { useIntl } from "react-intl";
-import type { EditorialWorkspaceClient } from "../application/client.js";
-import { getDesktopSettingsClient } from "../application/desktop-client.js";
-import { useNotifications } from "../notifications/NotificationProvider.js";
+import type { EditorialWorkspaceClient } from "../../../application/client.js";
+import { getDesktopSettingsClient } from "../../../application/desktop-client.js";
+import { useNotifications } from "../../../notifications/NotificationProvider.js";
 import { saveScheduledWebBackup } from "./web-backups.js";
 
 

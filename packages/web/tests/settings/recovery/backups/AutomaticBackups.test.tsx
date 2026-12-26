@@ -1,14 +1,14 @@
 import { cleanup, render } from "@testing-library/react";
 import { IntlProvider } from "react-intl";
 import { afterEach, expect, it, vi } from "vitest";
-import type { EditorialWorkspaceClient } from "../../src/application/client.js";
-import { messages } from "../../src/i18n/messages.js";
-import { AutomaticBackups } from "../../src/settings/AutomaticBackups.js";
+import type { EditorialWorkspaceClient } from "../../../../src/application/client.js";
+import { messages } from "../../../../src/i18n/messages.js";
+import { AutomaticBackups } from "../../../../src/settings/recovery/backups/AutomaticBackups.js";
 
 const { notify, saveScheduledWebBackup, getDesktopSettingsClient } = vi.hoisted(() => ({ notify: vi.fn(), saveScheduledWebBackup: vi.fn(), getDesktopSettingsClient: vi.fn() }));
-vi.mock("../../src/notifications/NotificationProvider.js", () => ({ useNotifications: () => ({ notify }) }));
-vi.mock("../../src/application/desktop-client.js", () => ({ getDesktopSettingsClient }));
-vi.mock("../../src/settings/web-backups.js", () => ({ saveScheduledWebBackup }));
+vi.mock("../../../../src/notifications/NotificationProvider.js", () => ({ useNotifications: () => ({ notify }) }));
+vi.mock("../../../../src/application/desktop-client.js", () => ({ getDesktopSettingsClient }));
+vi.mock("../../../../src/settings/recovery/backups/web-backups.js", () => ({ saveScheduledWebBackup }));
 
 afterEach(
     () => {

@@ -198,10 +198,10 @@
       "status": "implemented",
       "owners": [
         "packages/web/src/App.tsx",
-        "packages/web/src/settings/AutomaticBackups.tsx",
+        "packages/web/src/settings/recovery/backups/AutomaticBackups.tsx",
         "packages/web/src/settings/ApplicationSettings.tsx",
         "packages/web/src/settings/components/recovery/DataBackupsSettingsSection.tsx",
-        "packages/web/src/settings/web-backups.ts",
+        "packages/web/src/settings/recovery/backups/web-backups.ts",
         "packages/server/src/application/settings/application-settings-service.ts",
         "packages/server/src/application/settings/backup-snapshot-creator.ts",
         "packages/server/src/presentation/routes/settings-route.ts",
@@ -238,7 +238,7 @@
       "status": "implemented",
       "owners": [
         "packages/web/src/settings/components/recovery/DataBackupsSettingsSection.tsx",
-        "packages/web/src/settings/web-backups.ts",
+        "packages/web/src/settings/recovery/backups/web-backups.ts",
         "packages/shared/src/settings/settings.ts",
         "packages/server/src/index.ts",
         "packages/server/src/presentation/routes/settings-route.ts",
@@ -555,7 +555,7 @@
       "event": "The Author creates and restores a directory backup containing a current Skill and a deleted Skill's history.",
       "expected": ["The browser transfers the database, current Skill files, and Skill history together, with the manifest written last and checked before restore."],
       "forbidden": ["A modified or incomplete bundle replaces active data.", "A failed backup appears as complete."],
-      "evidence": { "kind": "automated", "path": "packages/web/tests/settings/web-backups.bundle.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/settings/recovery/backups/web-backups.bundle.test.ts" }
     },
     {
       "id": "settings.parent-model-budget",

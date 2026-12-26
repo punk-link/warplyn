@@ -13,7 +13,7 @@ import { DataBackupsSettingsSection } from "./components/recovery/DataBackupsSet
 import { SkillRecoverySettings } from "./components/recovery/SkillRecoverySettings.js";
 import type { SettingsSection } from "./settings-sections.js";
 import { useAiSettingsController } from "./use-ai-settings-controller.js";
-import type { useSkillRecovery } from "./use-skill-recovery.js";
+import type { useSkillRecovery } from "./recovery/skills/use-skill-recovery.js";
 import type { ReactNode } from "react";
 import type { useApplicationSettingsData } from "./state/use-application-settings-data.js";
 

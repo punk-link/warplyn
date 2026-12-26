@@ -36,3 +36,11 @@ Prepared metadata in the OS temp directory: warplyn-verification-catalog-baselin
 15 core checks, two test steps and eight lint checks; warplyn-desktop-workflow-baseline.json captures
 both workflow documents for exact job comparisons. Settings move map is
 warplyn-settings-recovery-relocations.json (nine source files and two focused tests).
+
+Phase 1 committed as c6e21396. Phase 2 implementation complete: backup code is under
+settings/recovery/backups and Skill recovery state under settings/recovery/skills; visible controls
+stay in settings/components/recovery and root Settings composition remains. Tests and product owners
+were relocated and inventories regenerated. Typecheck, nine focused tests and zero complexity/size
+reviews passed. One overlong moved import was wrapped. Full core, 60 browser journeys, Electron
+packaging and documentation checks passed. All 16 desktop journeys passed, with the expected one
+visible-only spelling skip. Commit phase 2 before verification/CI source edits.

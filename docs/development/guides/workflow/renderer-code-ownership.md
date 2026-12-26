@@ -22,3 +22,10 @@ attention, drafts, history and file operations; publishing state belongs to its 
 Import request status and proposal contracts from their defining modules. AssistantRequestStatus
 describes Assistant execution; EditorialRequestStatus describes Editorial execution. Neither is the
 acceptance state of an immutable Proposal. Keep tests under the matching state responsibility.
+
+Settings recovery lives under `packages/web/src/settings/recovery`: `backups` owns backup contracts,
+browser directory permissions, bundle conversion, execution and automatic-backup coordination;
+`skills` owns Skill recovery state. Recovery controls remain under `settings/components/recovery`.
+Keep application Settings composition and section dispatch at the Settings root. Mirror focused
+recovery tests under `packages/web/tests/settings/recovery`; screen-level journeys remain with the
+Settings integration tests. Relocation does not change permission prompts, backup formats or timers.

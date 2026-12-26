@@ -5,7 +5,7 @@ import type { EditorialWorkspaceClient } from "./application/client.js";
 import type { KeyBindingDispatcher } from "./key-bindings/dispatcher.js";
 import { ApplicationSettings } from "./settings/ApplicationSettings.js";
 import type { SettingsSection } from "./settings/settings-sections.js";
-import { useSkillRecovery } from "./settings/use-skill-recovery.js";
+import { useSkillRecovery } from "./settings/recovery/skills/use-skill-recovery.js";
 import { ActivityIndicator, Banner, Button } from "./ui/primitives.js";
 import { EditorialWorkspace } from "./workspace/EditorialWorkspace.js";
 import { StyleProfileScreen } from "./workspace/components/StyleProfileScreen.js";

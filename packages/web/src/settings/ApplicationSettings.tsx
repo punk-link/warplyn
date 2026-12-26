@@ -5,7 +5,7 @@ import { getDesktopSettingsClient, getDesktopTelemetryClient } from "../applicat
 import { settingsFocusAreas, useFocusAreaNavigation } from "../ui/focus-area-navigation.js";
 import type { SettingsSection } from "./settings-sections.js";
 import { useAiSettingsController } from "./use-ai-settings-controller.js";
-import type { useSkillRecovery } from "./use-skill-recovery.js";
+import type { useSkillRecovery } from "./recovery/skills/use-skill-recovery.js";
 import { useApplicationSettingsData } from "./state/use-application-settings-data.js";
 import { useLoadedApplicationSettings } from "./state/use-loaded-application-settings.js";
 import { useUpdateFocus } from "./state/use-update-focus.js";

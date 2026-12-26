@@ -8,11 +8,11 @@ import { messages } from "../../src/i18n/messages.js";
 import { getMessage } from "../i18n/test-message.js";
 import { NotificationProvider } from "../../src/notifications/NotificationProvider.js";
 import { ApplicationSettings } from "../../src/settings/ApplicationSettings.js";
-import { saveWebBackup } from "../../src/settings/web-backups.js";
+import { saveWebBackup } from "../../src/settings/recovery/backups/web-backups.js";
 import { resetApplicationSettingsTestEnvironment, settingsSnapshot } from "./ApplicationSettings.test-utils.js";
 
 vi.mock(
-    "../../src/settings/web-backups.js",
+    "../../src/settings/recovery/backups/web-backups.js",
     () => ({
         chooseBackupFolder: vi.fn().mockResolvedValue("Warplyn backups"),
         saveWebBackup: vi.fn().mockResolvedValue("skladno-manual.sqlite"),

@@ -1,7 +1,7 @@
 import { success, failure } from "@skladno/shared";
 import type { BackupBundleManifest } from "@skladno/shared";
-import { BackupBundleClient } from "./backup-bundle-client";
-import { BackupDirectoryHandle } from "./backup-directory-handle";
+import type { BackupBundleClient } from "./backup-bundle-client.js";
+import type { BackupDirectoryHandle } from "./backup-directory-handle.js";
 
 
 import { WEB_BACKUP_ERROR } from "./web-backup-error.js";

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import type { AssistantSkillRecoveryStatus } from "@skladno/shared";
-import type { EditorialWorkspaceClient } from "../application/client.js";
-import { useNotifications } from "../notifications/NotificationProvider.js";
+import type { EditorialWorkspaceClient } from "../../../application/client.js";
+import { useNotifications } from "../../../notifications/NotificationProvider.js";
 
 
 export function useSkillRecovery(client: EditorialWorkspaceClient, review: () => void, refreshSkills: () => Promise<void>) {

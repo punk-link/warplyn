@@ -11,7 +11,7 @@ import {
     listWebBackups,
     restoreWebBackup,
     saveWebBackup,
-} from "../../web-backups.js";
+} from "../../recovery/backups/web-backups.js";
 import { SettingRow, SettingsGroup } from "../SettingRow.js";
 
 

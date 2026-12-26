@@ -1,9 +1,11 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 
-import { writeBackupBundle } from "../../src/settings/web-backup-bundles.js";
-import { WEB_BACKUP_ERROR } from "../../src/settings/web-backup-error.js";
-import { chooseBackupFolder, listWebBackups, restoreWebBackup, saveScheduledWebBackup, saveWebBackup } from "../../src/settings/web-backups.js";
+import { writeBackupBundle } from "../../../../src/settings/recovery/backups/web-backup-bundles.js";
+import { WEB_BACKUP_ERROR } from "../../../../src/settings/recovery/backups/web-backup-error.js";
+import {
+    chooseBackupFolder, listWebBackups, restoreWebBackup, saveScheduledWebBackup, saveWebBackup
+} from "../../../../src/settings/recovery/backups/web-backups.js";
 
 
 // Product scenarios: settings.backup-policy-human-reviewed, settings.browser-skill-backup-restore

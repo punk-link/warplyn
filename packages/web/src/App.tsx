@@ -6,7 +6,7 @@ import type { ApplicationScreen } from "./application-screen.js";
 import { I18nProvider } from "./i18n/I18nProvider.js";
 import { NotificationProvider } from "./notifications/NotificationProvider.js";
 import { useKeyBindingDispatcher } from "./key-bindings/KeyBindingProvider.js";
-import { AutomaticBackups } from "./settings/AutomaticBackups.js";
+import { AutomaticBackups } from "./settings/recovery/backups/AutomaticBackups.js";
 import { FirstRunUpdatePermission } from "./settings/FirstRunUpdatePermission.js";
 import type { SettingsSection } from "./settings/settings-sections.js";
 import { QuickStartDialog } from "./QuickStartDialog.js";

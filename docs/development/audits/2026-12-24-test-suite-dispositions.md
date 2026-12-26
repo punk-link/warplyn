@@ -553,10 +553,10 @@ Keep explicit consent and credential handling, connection add/rename/activate/re
 - [packages/web/tests/settings/ApplicationSettings.publishing.test.tsx](../../../packages/web/tests/settings/ApplicationSettings.publishing.test.tsx)
 - [packages/web/tests/settings/ApplicationSettings.spelling.test.tsx](../../../packages/web/tests/settings/ApplicationSettings.spelling.test.tsx)
 - [packages/web/tests/settings/ApplicationSettings.updates.test.tsx](../../../packages/web/tests/settings/ApplicationSettings.updates.test.tsx)
-- [packages/web/tests/settings/AutomaticBackups.test.tsx](../../../packages/web/tests/settings/AutomaticBackups.test.tsx)
+- [packages/web/tests/settings/recovery/backups/AutomaticBackups.test.tsx](../../../packages/web/tests/settings/recovery/backups/AutomaticBackups.test.tsx)
 - [packages/web/tests/settings/FirstRunUpdatePermission.test.tsx](../../../packages/web/tests/settings/FirstRunUpdatePermission.test.tsx)
 - [packages/web/tests/settings/components/SettingsNavigation.test.tsx](../../../packages/web/tests/settings/components/SettingsNavigation.test.tsx)
-- [packages/web/tests/settings/web-backups.bundle.test.ts](../../../packages/web/tests/settings/web-backups.bundle.test.ts)
+- [packages/web/tests/settings/recovery/backups/web-backups.bundle.test.ts](../../../packages/web/tests/settings/recovery/backups/web-backups.bundle.test.ts)
 
 ### Renderer editor and file codecs (11 suites)
 
