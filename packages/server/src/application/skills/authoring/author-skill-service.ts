@@ -1,18 +1,18 @@
 import { AuthorSkillRevisionRecorder } from "./author-skill-revision-recorder.js";
 import type { AssistantSkillReference, AssistantSkillRecoveryStatus } from "@skladno/shared";
-import type { AssistantSkillSource } from "../catalog/assistant-skill-source.js";
+import type { AssistantSkillSource } from "../catalog/ports/assistant-skill-source.js";
 import { AuthorSkillRecoveryManager } from "../recovery/author-skill-recovery-manager.js";
 import { AuthorSkillChangeValidator } from "./author-skill-change-validator.js";
 import { findCreatedSkillDirectory } from "../packages/find-created-skill-directory.js";
 import { withNextSkillVersion, withSkillVersionAfterHistory } from "./author-skill-versioning.js";
 import type { AssistantSkillPackage } from "../catalog/assistant-skill-package.js";
-import type { AuthorSkillRevisionStore } from "./author-skill-revision-store.js";
+import type { AuthorSkillRevisionStore } from "./ports/author-skill-revision-store.js";
 import type { AuthorSkillRevision } from "./author-skill-revision.js";
 import type { AuthorSkillChange } from "./author-skill-change.js";
 import type { CommittedAuthorSkillChange } from "./committed-author-skill-change.js";
-import type { AuthorSkillChangeJournal } from "../recovery/author-skill-change-journal.js";
-import type { AuthorSkillSource } from "./author-skill-source.js";
-import type { AuthorSkillManagement } from "../contracts/author-skill-management.js";
+import type { AuthorSkillChangeJournal } from "../recovery/ports/author-skill-change-journal.js";
+import type { AuthorSkillSource } from "./ports/author-skill-source.js";
+import type { AuthorSkillManagement } from "../ports/author-skill-management.js";
 import { unwrapSkillWrite, type SkillWriteResult } from "./skill-write-result.js";
 
 

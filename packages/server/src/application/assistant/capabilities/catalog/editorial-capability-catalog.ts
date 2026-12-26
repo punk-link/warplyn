@@ -3,7 +3,7 @@ import { APPLICATION_ERROR, type Article, type StyleCorpus } from "@skladno/shar
 import { failure, success, type ApplicationResult } from "../../../errors/application-result.js";
 import { unwrapApplicationResult } from "../../../errors/unwrap-application-result.js";
 import type { ArticleCatalog as ArticleService } from "./article-catalog.js";
-import type { CatalogEventStreamer } from "../../../capabilities/contracts/catalog-event-streamer.js";
+import type { CatalogEventStreamer } from "../../../capabilities/ports/catalog-event-streamer.js";
 import type { PublishingSettingsReader as PublishingService } from "./publishing-settings-reader.js";
 import type { AssistantAgentEvent } from "../../agent/assistant-agent-event.js";
 import type { CapabilityEvent } from "../../../capabilities/contracts/capability-event.js";

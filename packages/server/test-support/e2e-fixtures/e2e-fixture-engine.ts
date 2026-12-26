@@ -3,7 +3,7 @@ import { EDITORIAL_OPERATION, FACT_CHECK_STATUS } from "@skladno/shared";
 import { ModelExecutionError } from "../../src/application/model-execution/errors/model-execution-error.js";
 import type { AssistantConversationRequest } from "../../src/application/assistant/agent/assistant-conversation-request.js";
 import type { AssistantAgentRequest } from "../../src/application/assistant/agent/assistant-agent-request.js";
-import type { EditorialEngine } from "../../src/application/editorial/engine/editorial-engine.js";
+import type { EditorialEngine } from "../../src/application/editorial/engine/ports/editorial-engine.js";
 import type { EditorialEngineEvent } from "../../src/application/editorial/engine/editorial-engine-event.js";
 import type { EditorialEngineRequest } from "../../src/application/editorial/engine/editorial-engine-request.js";
 import { EDITORIAL_ENGINE_EVENT } from "../../src/application/editorial/engine/editorial-engine-events.js";

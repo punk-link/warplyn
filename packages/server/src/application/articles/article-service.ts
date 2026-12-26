@@ -3,14 +3,14 @@ import { createModelRequestBudget, runWithModelRequestBudget } from "../model-ex
 import { ApplicationServiceError } from "../errors/application-service-error.js";
 import { beginTelemetryCapture, defaultInterfaceLocale, type AcceptedChange, type AcceptProposalInput, Article, ArticleDraft, ArticleRevision, CreateArticleInput, SaveArticleDraftInput, SaveArticleRevisionInput, UpdateArticleInput } from "@skladno/shared";
 
-import type { ArticleStore } from "./article-store.js";
-import type { ArticleDraftStore } from "./article-draft-store.js";
-import type { ArticleRevisionStore } from "./contracts/article-revision-store.js";
-import type { ArticleGeneratedMetadataStore } from "./article-generated-metadata-store.js";
-import type { AssistantGreetingStore } from "./assistant-greeting-store.js";
-import type { TelemetryObserver } from "../telemetry/telemetry-observer.js";
-import type { RevisionDescriptionGenerator } from "../editorial/metadata/revision-description-generator.js";
-import type { ArticleTitleGenerator } from "../editorial/metadata/article-title-generator.js";
+import type { ArticleStore } from "./ports/article-store.js";
+import type { ArticleDraftStore } from "./ports/article-draft-store.js";
+import type { ArticleRevisionStore } from "./ports/article-revision-store.js";
+import type { ArticleGeneratedMetadataStore } from "./ports/article-generated-metadata-store.js";
+import type { AssistantGreetingStore } from "./ports/assistant-greeting-store.js";
+import type { TelemetryObserver } from "../telemetry/ports/telemetry-observer.js";
+import type { RevisionDescriptionGenerator } from "../editorial/metadata/ports/revision-description-generator.js";
+import type { ArticleTitleGenerator } from "../editorial/metadata/ports/article-title-generator.js";
 import { ArticleTitleService } from "./article-title-service.js";
 import { getAlternativeStyleGuidance } from "../editorial/contracts/alternative-style-guidance.js";
 import { runArticleOperation, unwrapArticleOperation, type ArticleOperationResult } from "./article-operation-result.js";
@@ -26,7 +26,7 @@ export class ArticleService {
         private readonly telemetry?: TelemetryObserver,
         private readonly revisionDescriptionGenerator?: () => RevisionDescriptionGenerator | undefined,
         private readonly articleTitleGenerator: () => ArticleTitleGenerator | undefined = () => undefined,
-        private readonly alternativeStyle?: Pick<import("../capabilities/contracts/style-corpus-store.js").StyleCorpusStore,
+        private readonly alternativeStyle?: Pick<import("../capabilities/ports/style-corpus-store.js").StyleCorpusStore,
             "getStyleCorpus" | "getArticleStyleRules">,
     ) {
         this.titles = new ArticleTitleService(store, articleTitleGenerator);

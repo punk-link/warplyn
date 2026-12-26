@@ -1,6 +1,6 @@
 import type { FactCheckFinding } from "@skladno/shared";
 
-import type { FactCheckHistory } from "./fact-check-history.js";
+import type { FactCheckHistory } from "./ports/fact-check-history.js";
 
 
 export function getReusableFactFindings(factChecks: FactCheckHistory, articleId: string): FactCheckFinding[] {

@@ -1,6 +1,6 @@
 import { APPLICATION_ERROR } from "@skladno/shared";
 import { failure, success, type ApplicationResult } from "../../errors/application-result.js";
-import type { AssistantArtifactPolicy } from "./assistant-artifact-policy.js";
+import type { AssistantArtifactPolicy } from "./ports/assistant-artifact-policy.js";
 import type { AssistantCapabilityLoop } from "../capabilities/execution/assistant-capability-loop.js";
 import { getAssistantArticleExcerpt } from "../assistant-engine-request.js";
 import type { PreparedAssistantRequest } from "../requests/preparation/prepared-assistant-request.js";

@@ -1,10 +1,10 @@
 import { z } from "zod";
 
-import type { ArticleTitleGenerator as ArticleTitleGeneratorPort } from "../../../../application/editorial/metadata/article-title-generator.js";
+import type { ArticleTitleGenerator as ArticleTitleGeneratorPort } from "../../../../application/editorial/metadata/ports/article-title-generator.js";
 import { MODEL_EXECUTION_ERROR } from "../../../../application/model-execution/errors/model-execution-errors.js";
 import { ModelExecutionError } from "../../../../application/model-execution/errors/model-execution-error.js";
 import { acceptsModelCompletion } from "../../../../application/model-execution/model-execution-policy.js";
-import type { StructuredModelExecutor } from "../../../../application/model-execution/structured-model-executor.js";
+import type { StructuredModelExecutor } from "../../../../application/model-execution/ports/structured-model-executor.js";
 import { AssistantInstructionSource } from "../../../instructions/assistant-instruction-source.js";
 
 

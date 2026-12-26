@@ -1,5 +1,5 @@
 import { type LanguageModel } from "ai";
-import type { AssistantAgent } from "../../application/assistant/agent/assistant-agent.js";
+import type { AssistantAgent } from "../../application/assistant/agent/ports/assistant-agent.js";
 import type { ModelMessage } from "../../application/model-execution/model-message.js";
 import { prepareModelRequest } from "../model-execution/invocation/prepare-model-request.js";
 import { AiSdkModelStreamExecutor } from "../model-execution/invocation/ai-sdk-model-stream-executor.js";

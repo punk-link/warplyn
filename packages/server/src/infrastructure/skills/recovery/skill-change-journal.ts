@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { AuthorSkillChangeJournal } from "../../../application/skills/recovery/author-skill-change-journal.js";
+import type { AuthorSkillChangeJournal } from "../../../application/skills/recovery/ports/author-skill-change-journal.js";
 import type { PendingSkillChange } from "../../../application/skills/recovery/pending-skill-change.js";
 import type { AuthorSkillJournalEntry } from "../../../application/skills/recovery/author-skill-journal-entry.js";
 import { parseSkillPackage } from "../../../application/skills/packages/skill-package-parser.js";

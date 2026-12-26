@@ -2,15 +2,15 @@ import { APPLICATION_ERROR, ASSISTANT_EVENT, HTTP_STATUS, type AssistantEditCand
 
 import { ApplicationServiceError } from "../../errors/application-service-error.js";
 import { createCompletionArtifactMetadata } from "./create-completion-artifact-metadata.js";
-import type { AssistantArtifactPolicy } from "./assistant-artifact-policy.js";
+import type { AssistantArtifactPolicy } from "./ports/assistant-artifact-policy.js";
 import { EDITORIAL_CAPABILITY } from "../capabilities/catalog/editorial-capability-catalog.js";
 import type { CompletionEvent } from "./completion-event.js";
 import type { PreparedAssistantRequest } from "../requests/preparation/prepared-assistant-request.js";
-import type { FactChecksStore } from "../fact-checks-store.js";
-import type { ArticleStore } from "../../articles/article-store.js";
-import type { StyleCorpusStore } from "../../capabilities/contracts/style-corpus-store.js";
-import type { AssistantArtifactStore } from "../assistant-artifact-store.js";
-import type { AssistantStore } from "../assistant-store.js";
+import type { FactChecksStore } from "../ports/fact-checks-store.js";
+import type { ArticleStore } from "../../articles/ports/article-store.js";
+import type { StyleCorpusStore } from "../../capabilities/ports/style-corpus-store.js";
+import type { AssistantArtifactStore } from "../ports/assistant-artifact-store.js";
+import type { AssistantStore } from "../ports/assistant-store.js";
 import type { EditorialCapabilityCatalog } from "../capabilities/catalog/editorial-capability-catalog.js";
 
 

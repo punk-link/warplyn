@@ -1,6 +1,6 @@
 import type { Article, CreateEditorialArtifactInput, EditorialArtifact, FactCheck, StyleProfile } from "@skladno/shared";
-import type { FactCheckArtifactStore } from "./fact-checking/fact-check-artifact-store.js";
-import type { FactCheckRunStore } from "./fact-checking/fact-check-run-store.js";
+import type { FactCheckArtifactStore } from "./fact-checking/ports/fact-check-artifact-store.js";
+import type { FactCheckRunStore } from "./fact-checking/ports/fact-check-run-store.js";
 
 
 interface EditorialArticleStore {

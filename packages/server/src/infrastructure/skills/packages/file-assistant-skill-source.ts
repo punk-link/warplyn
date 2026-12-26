@@ -11,7 +11,7 @@ import { loadSkillPackage } from "./load-skill-package.js";
 import { FileAssistantSkillPackageFiles } from "./file-assistant-skill-package-files.js";
 import { success } from "../../../application/errors/application-result.js";
 import { skillWriteFailure, unwrapSkillWrite, type SkillWriteResult } from "../../../application/skills/authoring/skill-write-result.js";
-import type { AuthorSkillSource } from "../../../application/skills/authoring/author-skill-source.js";
+import type { AuthorSkillSource } from "../../../application/skills/authoring/ports/author-skill-source.js";
 
 
 export class FileAssistantSkillSource implements AuthorSkillSource {

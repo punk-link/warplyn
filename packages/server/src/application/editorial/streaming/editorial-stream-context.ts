@@ -1,5 +1,5 @@
 import type { Article, StyleProfile } from "@skladno/shared";
-import type { EditorialEngine } from "../engine/editorial-engine.js";
+import type { EditorialEngine } from "../engine/ports/editorial-engine.js";
 
 
 type EditorialContinuationScope = NonNullable<EditorialEngine["continuationScope"]>;

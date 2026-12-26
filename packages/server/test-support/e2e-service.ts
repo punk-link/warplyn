@@ -13,7 +13,7 @@ import { EditorialService } from "../src/application/editorial/editorial-service
 
 
 import type { ApplicationModelResolver } from "../src/application/application-model-resolver.js";
-import type { AssistantActionIntentVerifier } from "../src/application/assistant/agent/assistant-action-intent-verifier.js";
+import type { AssistantActionIntentVerifier } from "../src/application/assistant/agent/ports/assistant-action-intent-verifier.js";
 
 
 import { loadServerConfig } from "../src/infrastructure/configuration/config.js";

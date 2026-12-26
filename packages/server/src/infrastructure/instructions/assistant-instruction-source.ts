@@ -10,7 +10,7 @@ import type { AssistantInstructionCondition } from "../../application/assistant/
 import { assistantInstructionRegistry } from "../../application/assistant/instructions/registry/assistant-instruction-registry.js";
 import type { AssistantInstructionId } from "../../application/assistant/instructions/registry/assistant-instruction-id.js";
 import type { AssistantInstructionVariables } from "../../application/assistant/instructions/variables/assistant-instruction-variables.js";
-import type { EditorialInstructionRenderer } from "../../application/editorial/contracts/editorial-instruction-renderer.js";
+import type { EditorialInstructionRenderer } from "../../application/editorial/ports/editorial-instruction-renderer.js";
 import { AssistantInstructionError } from "./assistant-instruction-error.js";
 import { isSafeAssistantInstructionAssetName } from "./assistant-instruction-asset-path.js";
 import { validateAssistantInstructionAssets } from "./assistant-instruction-validation.js";

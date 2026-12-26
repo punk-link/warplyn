@@ -6,7 +6,7 @@ import { AiSdkModelStreamExecutor } from "../../model-execution/invocation/ai-sd
 import { randomUUID } from "node:crypto";
 import { BUILT_IN_SKILL, EDITORIAL_OPERATION, type AiProvider, type ModelExecutionPolicy, type TelemetryCaptureSource } from "@skladno/shared";
 
-import type { EditorialEngine } from "../../../application/editorial/engine/editorial-engine.js";
+import type { EditorialEngine } from "../../../application/editorial/engine/ports/editorial-engine.js";
 import type { EditorialEngineEvent } from "../../../application/editorial/engine/editorial-engine-event.js";
 import { MODEL_EXECUTION_ERROR } from "../../../application/model-execution/errors/model-execution-errors.js";
 import { EDITORIAL_ENGINE_EVENT } from "../../../application/editorial/engine/editorial-engine-events.js";

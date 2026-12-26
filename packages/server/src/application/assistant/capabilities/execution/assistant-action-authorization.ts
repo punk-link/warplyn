@@ -1,6 +1,6 @@
 import { APPLICATION_ERROR, defaultSkillExecution, type AssistantAuthorizedAction } from "@skladno/shared";
 import { failure, success, type ApplicationResult } from "../../../errors/application-result.js";
-import type { AssistantAgentResolver } from "../../agent/assistant-agent-resolver.js";
+import type { AssistantAgentResolver } from "../../agent/ports/assistant-agent-resolver.js";
 import type { PreparedAssistantRequest } from "../../requests/preparation/prepared-assistant-request.js";
 import type { EditorialCapabilityDefinition } from "../definitions/editorial-capability-definition.js";
 import type { ConversationHistory } from "../../requests/conversation-history.js";

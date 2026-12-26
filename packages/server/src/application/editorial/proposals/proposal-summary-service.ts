@@ -2,7 +2,7 @@ import { APPLICATION_ERROR, type ProposalChange, type ProposalChangeSummary } fr
 
 import { failure, success, type ApplicationResult } from "../../errors/application-result.js";
 import { unwrapApplicationResult } from "../../errors/unwrap-application-result.js";
-import type { EditorialEngineResolver } from "../engine/editorial-engine-resolver.js";
+import type { EditorialEngineResolver } from "../engine/ports/editorial-engine-resolver.js";
 
 
 interface ProposalSummaryArtifactStore {

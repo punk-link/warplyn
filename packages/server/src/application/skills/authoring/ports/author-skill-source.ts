@@ -1,6 +1,6 @@
-import type { AssistantSkillPackage } from "../catalog/assistant-skill-package.js";
-import type { AssistantSkillSource } from "../catalog/assistant-skill-source.js";
-import type { SkillWriteResult } from "./skill-write-result.js";
+import type { AssistantSkillPackage } from "../../catalog/assistant-skill-package.js";
+import type { AssistantSkillSource } from "../../catalog/ports/assistant-skill-source.js";
+import type { SkillWriteResult } from "../skill-write-result.js";
 
 
 export interface AuthorSkillSource extends AssistantSkillSource {

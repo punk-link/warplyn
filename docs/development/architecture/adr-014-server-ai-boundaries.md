@@ -20,6 +20,17 @@ Keep one server with the layers in [ADR-001](adr-001-three-layer-server-and-elec
 
 ## Verification
 
+Application behavioral ports live in `ports/` under their owning feature or subfeature: persistence,
+agents, generators, providers and execution interfaces follow the same rule. Request, event, result
+and configuration data stay beside their workflow. Composition dependency groups stay at composition;
+infrastructure adapter protocols and transport-neutral runtime contracts retain their existing owners.
+
+Public visibility is declared in
+`scripts/checks/architecture/server-feature-public-api.mjs`, independently of file placement.
+New files in `ports/` or `contracts/`, and new `index.ts` files, remain private until explicitly declared.
+The existing Skill facade remains a named public entry point. Stricter Assistant, Editorial and Skill
+dependency prohibitions still apply to declared public entries.
+
 `npm run server:architecture:check` runs dependency-cruiser and supplementary checks for production imports, including layer and feature boundaries, provider packages, cycles, unresolved imports, and exact exception records. Its fixtures cover legal and forbidden edges and graph failures. CI rejects new violations and exceptions that no longer match a live edge. Temporary exceptions must name the exact source and target, owner, reason, and removal issue.
 
 ## Consequences

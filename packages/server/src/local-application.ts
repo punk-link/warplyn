@@ -15,9 +15,9 @@ import { WindowsCredentialStore } from "./infrastructure/configuration/credentia
 import { LinuxCredentialStore } from "./infrastructure/configuration/credentials/linux-credential-store.js";
 import { createLocalSkills } from "./create-local-skills.js";
 import { AssistantSkillRecoveryService } from "./application/skills/contracts/index.js";
-import type { CredentialStore } from "./application/settings/connections/credential-store.js";
+import type { CredentialStore } from "./application/settings/connections/ports/credential-store.js";
 import { ArticlesRepository, AssistantRepository, EditorialArtifactsRepository, EditorialSessionsRepository, FactChecksRepository, SettingsRepository, StyleCorpusRepository, openDatabase } from "./infrastructure/persistence/index.js";
-import type { TelemetryObserver } from "./application/telemetry/telemetry-observer.js";
+import type { TelemetryObserver } from "./application/telemetry/ports/telemetry-observer.js";
 
 
 export interface LocalApplication {

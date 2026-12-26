@@ -7,7 +7,7 @@ import {
 import type { ModelMessage } from "../../model-execution/model-message.js";
 
 import { failure, success, type ApplicationResult } from "../../errors/application-result.js";
-import type { EditorialInstructionRenderer } from "../contracts/editorial-instruction-renderer.js";
+import type { EditorialInstructionRenderer } from "../ports/editorial-instruction-renderer.js";
 import type { EditorialSkillGuidance } from "../contracts/editorial-skill-guidance.js";
 
 

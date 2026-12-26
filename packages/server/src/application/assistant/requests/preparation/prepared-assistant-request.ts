@@ -1,7 +1,7 @@
 import type { AssistantAuthorizedAction, AssistantEditMode, EditorialOperation, FactCheck } from "@skladno/shared";
 
 import type { AssistantAgentEvent } from "../../agent/assistant-agent-event.js";
-import type { AssistantAgent } from "../../agent/assistant-agent.js";
+import type { AssistantAgent } from "../../agent/ports/assistant-agent.js";
 import type { ActionCapability } from "../../capabilities/definitions/action-capability.js";
 import type { AuthorSkillChange } from "../../../skills/contracts/index.js";
 import type { ReplayedAssistantRequest } from "../replayed-assistant-request.js";

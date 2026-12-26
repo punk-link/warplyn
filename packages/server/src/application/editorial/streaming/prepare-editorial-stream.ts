@@ -1,7 +1,7 @@
 import { APPLICATION_ERROR, EDITORIAL_OPERATION, type Article } from "@skladno/shared";
 import { failure, success, type ApplicationResult } from "../../errors/application-result.js";
-import type { EditorialEngine } from "../engine/editorial-engine.js";
-import type { EditorialEngineResolver } from "../engine/editorial-engine-resolver.js";
+import type { EditorialEngine } from "../engine/ports/editorial-engine.js";
+import type { EditorialEngineResolver } from "../engine/ports/editorial-engine-resolver.js";
 import type { EditorialStreamContext } from "./editorial-stream-context.js";
 import type { EditorialServiceStores } from "../editorial-service-stores.js";
 import type { EditorialServiceRequest } from "../editorial-service-request.js";

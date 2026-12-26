@@ -14,9 +14,9 @@ import { AI_PROVIDER,
 
 import type { ApplicationModelResolver } from "../../application/application-model-resolver.js";
 import { AiSdkAssistantAgent } from "../assistant/ai-sdk-assistant-agent.js";
-import type { AssistantAgent } from "../../application/assistant/agent/assistant-agent.js";
-import type { EditorialEngine } from "../../application/editorial/engine/editorial-engine.js";
-import type { SettingsStore } from "../../application/settings/settings-store.js";
+import type { AssistantAgent } from "../../application/assistant/agent/ports/assistant-agent.js";
+import type { EditorialEngine } from "../../application/editorial/engine/ports/editorial-engine.js";
+import type { SettingsStore } from "../../application/settings/ports/settings-store.js";
 import type { ServerConfig } from "../../contracts/server-config.js";
 import { createEditorialEngine } from "../editorial/engines/create-editorial-engine.js";
 import { AiSdkProposalSummaryGeneratorAdapter } from "../editorial/adapters/metadata/ai-sdk-proposal-summary-generator-adapter.js";
@@ -24,7 +24,7 @@ import { ArticleTitleGenerator } from "../editorial/adapters/metadata/article-ti
 import { AiSdkStructuredModelExecutor } from "../model-execution/invocation/ai-sdk-structured-model-executor.js";
 import { AiSdkRevisionDescriptionGeneratorAdapter } from "../editorial/adapters/metadata/ai-sdk-revision-description-generator-adapter.js";
 import { AiSdkAssistantActionIntentVerifier } from "../assistant/ai-sdk-assistant-action-intent-verifier.js";
-import type { CredentialStore } from "../../application/settings/connections/credential-store.js";
+import type { CredentialStore } from "../../application/settings/connections/ports/credential-store.js";
 import { createProviderModel } from "../editorial/adapters/providers/provider-model.js";
 import { EditorialModelCapabilityPolicy } from "../editorial/policies/editorial-model-capability-policy.js";
 import { getSupportingTextProviderOptions } from "../model-execution/providers/ai-sdk-provider.js";

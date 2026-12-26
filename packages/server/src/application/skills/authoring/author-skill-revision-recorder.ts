@@ -1,7 +1,7 @@
 import type { AssistantSkillPackage } from "../catalog/assistant-skill-package.js";
-import type { AuthorSkillRevisionStore } from "./author-skill-revision-store.js";
+import type { AuthorSkillRevisionStore } from "./ports/author-skill-revision-store.js";
 import type { AuthorSkillRevision } from "./author-skill-revision.js";
-import type { AuthorSkillSource } from "./author-skill-source.js";
+import type { AuthorSkillSource } from "./ports/author-skill-source.js";
 
 
 export class AuthorSkillRevisionRecorder {

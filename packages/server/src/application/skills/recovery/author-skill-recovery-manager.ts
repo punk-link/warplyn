@@ -1,7 +1,7 @@
 import type { AssistantSkillRecoveryStatus } from "@skladno/shared";
-import type { AuthorSkillSource } from "../authoring/author-skill-source.js";
-import type { AuthorSkillRevisionStore } from "../authoring/author-skill-revision-store.js";
-import type { AuthorSkillChangeJournal } from "./author-skill-change-journal.js";
+import type { AuthorSkillSource } from "../authoring/ports/author-skill-source.js";
+import type { AuthorSkillRevisionStore } from "../authoring/ports/author-skill-revision-store.js";
+import type { AuthorSkillChangeJournal } from "./ports/author-skill-change-journal.js";
 import type { PendingSkillChange } from "./pending-skill-change.js";
 import { unwrapSkillWrite, skillWriteFailure } from "../authoring/skill-write-result.js";
 

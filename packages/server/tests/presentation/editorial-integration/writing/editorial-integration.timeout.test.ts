@@ -6,8 +6,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { APPLICATION_ERROR, type AssistantEvent } from "@skladno/shared";
 
-import type { EditorialEngine as GenerationEngine } from "../../../../src/application/editorial/engine/editorial-engine.js";
-import type { AssistantAgent } from "../../../../src/application/assistant/agent/assistant-agent.js";
+import type { EditorialEngine as GenerationEngine } from "../../../../src/application/editorial/engine/ports/editorial-engine.js";
+import type { AssistantAgent } from "../../../../src/application/assistant/agent/ports/assistant-agent.js";
 import { EDITORIAL_ENGINE_EVENT } from "../../../../src/application/editorial/engine/editorial-engine-events.js";
 
 type EditorialEngine = GenerationEngine & AssistantAgent;

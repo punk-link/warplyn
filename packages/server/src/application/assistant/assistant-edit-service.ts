@@ -7,10 +7,10 @@ import type { ArticleService } from "../articles/article-service.js";
 import { failure, success, type ApplicationResult } from "../errors/application-result.js";
 import { unwrapApplicationResult } from "../errors/unwrap-application-result.js";
 import { normalizeGeneralSettings } from "../settings/contracts/application-settings-normalizers.js";
-import type { SettingsStore } from "../settings/settings-store.js";
+import type { SettingsStore } from "../settings/ports/settings-store.js";
 import { AssistantCheckpointError } from "./assistant-checkpoint-error.js";
 import { AssistantEditError } from "./assistant-edit-error.js";
-import type { AssistantStore } from "./assistant-store.js";
+import type { AssistantStore } from "./ports/assistant-store.js";
 
 
 export class AssistantEditService {

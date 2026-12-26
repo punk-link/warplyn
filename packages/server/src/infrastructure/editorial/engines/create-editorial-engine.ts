@@ -2,7 +2,7 @@ import { AI_PROVIDER, type AiProvider, type ModelExecutionPolicy, type Telemetry
 import { createOpenAI } from "@ai-sdk/openai";
 import type { LanguageModel } from "ai";
 
-import type { EditorialEngine } from "../../../application/editorial/engine/editorial-engine.js";
+import type { EditorialEngine } from "../../../application/editorial/engine/ports/editorial-engine.js";
 import { AiSdkEditorialEngine } from "./ai-sdk-editorial-engine.js";
 import type { FactCheckProvider } from "../adapters/fact-checking/fact-check-provider.js";
 import { createOpenAIFactCheckProvider } from "../adapters/fact-checking/openai-fact-check-provider.js";

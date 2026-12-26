@@ -2,10 +2,10 @@ import { APPLICATION_ERROR, isTypographyRules, typographyIssues, type CreateStyl
 
 import { failure, success, type ApplicationResult } from "../../errors/application-result.js";
 import { unwrapApplicationResult } from "../../errors/unwrap-application-result.js";
-import type { EditorialEngineResolver } from "../engine/editorial-engine-resolver.js";
-import type { StyleCorpusStore } from "../../capabilities/contracts/style-corpus-store.js";
-import type { ArticleStore } from "../../articles/article-store.js";
-import type { ArticleRevisionStore } from "../../articles/contracts/article-revision-store.js";
+import type { EditorialEngineResolver } from "../engine/ports/editorial-engine-resolver.js";
+import type { StyleCorpusStore } from "../../capabilities/ports/style-corpus-store.js";
+import type { ArticleStore } from "../../articles/ports/article-store.js";
+import type { ArticleRevisionStore } from "../../articles/ports/article-revision-store.js";
 import { typographyReviewResult } from "./typography/typography-review-result.js";
 import { isTypographyConfigurationUpdate } from "@skladno/shared";
 

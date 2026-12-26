@@ -2,8 +2,8 @@ import { sendJson } from "../send-json.test-utils.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createAssistantClaimSelectionPath, EDITORIAL_OPERATION, HTTP_METHOD, type FactCheckFinding } from "@skladno/shared";
-import type { EditorialEngine as GenerationEngine } from "../../../../src/application/editorial/engine/editorial-engine.js";
-import type { AssistantAgent } from "../../../../src/application/assistant/agent/assistant-agent.js";
+import type { EditorialEngine as GenerationEngine } from "../../../../src/application/editorial/engine/ports/editorial-engine.js";
+import type { AssistantAgent } from "../../../../src/application/assistant/agent/ports/assistant-agent.js";
 
 type EditorialEngine = GenerationEngine & AssistantAgent;
 import { EDITORIAL_ENGINE_EVENT } from "../../../../src/application/editorial/engine/editorial-engine-events.js";

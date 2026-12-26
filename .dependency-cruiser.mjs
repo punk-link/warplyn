@@ -1,3 +1,10 @@
+import { serverFeaturePublicApi } from "./scripts/checks/architecture/server-feature-public-api.mjs";
+
+
+const publicSkillEntrypoints = [...serverFeaturePublicApi]
+    .filter((source) => source.startsWith("packages/server/src/application/skills/"))
+    .map((source) => source.replaceAll(".", "\\."));
+const publicSkillEntrypointsPath = `^(?:${publicSkillEntrypoints.join("|")})$`;
 const server = "^packages/server/src/";
 const productionServer = "^packages/server/src/(?!test-support/)";
 const application = "^packages/server/src/application/";
@@ -105,9 +112,9 @@ export default {
         {
             name: "server-assistant-only-public-skill-contracts",
             severity: "error",
-            comment: "Cross-feature Skill imports use the explicitly public contracts directory.",
+            comment: "Cross-feature Skill imports use explicitly declared public entry points.",
             from: { path: assistant, pathNot: assistantSkills },
-            to: { path: publicSkills, pathNot: "^packages/server/src/application/skills/contracts/" },
+            to: { path: publicSkills, pathNot: publicSkillEntrypointsPath },
         },
         {
             name: "server-editorial-no-skill-imports",

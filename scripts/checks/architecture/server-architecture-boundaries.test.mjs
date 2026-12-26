@@ -1,14 +1,80 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { accessSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 
 import { checkServerArchitecture } from "./server-architecture-boundaries.mjs";
+import { serverFeaturePublicApi } from "./server-feature-public-api.mjs";
 
 
 const removalIssue = "https://github.com/punk-link/warplyn/issues/191";
 const noExceptions = { schemaVersion: 1, exceptions: [] };
+
+
+test(
+    "every declared public server entry point exists",
+    () => {
+        for (const source of serverFeaturePublicApi)
+            accessSync(new URL(`../../../${source}`, import.meta.url));
+    }
+);
+
+
+test(
+    "Assistant uses declared Skill ports without exposing new contracts or private ports",
+    async () => {
+        const result = await checkFixture(
+            {
+                "packages/server/src/application/assistant/consumer.ts": [
+                    'import "../skills/ports/skill-catalog.js";',
+                    'import "../skills/ports/private-source.js";',
+                    'import "../skills/contracts/unreviewed.js";',
+                ].join("\n"),
+                "packages/server/src/application/skills/ports/skill-catalog.ts": "export interface SkillCatalog {}",
+                "packages/server/src/application/skills/ports/private-source.ts": "export interface PrivateSource {}",
+                "packages/server/src/application/skills/contracts/unreviewed.ts": "export interface Unreviewed {}",
+            }
+        );
+        assert.equal(result.errors.length, 2, result.errors.join("\n"));
+        for (const target of ["ports/private-source.ts", "contracts/unreviewed.ts"])
+            expectViolation(
+                result,
+                "server-assistant-only-public-skill-contracts",
+                "packages/server/src/application/assistant/consumer.ts",
+                `packages/server/src/application/skills/${target}`
+            );
+    }
+);
+
+
+test(
+    "ports, contracts and feature indexes are private unless explicitly public",
+    async () => {
+        const result = await checkFixture(
+            {
+                "packages/server/src/application/editorial/consumer.ts": [
+                    'import "../articles/ports/article-store.js";',
+                    'import "../articles/ports/article-draft-store.js";',
+                    'import "../articles/contracts/unreviewed.js";',
+                    'import "../articles/index.js";',
+                ].join("\n"),
+                "packages/server/src/application/articles/ports/article-store.ts": "export interface ArticleStore {}",
+                "packages/server/src/application/articles/ports/article-draft-store.ts": "export interface ArticleDraftStore {}",
+                "packages/server/src/application/articles/contracts/unreviewed.ts": "export interface Unreviewed {}",
+                "packages/server/src/application/articles/index.ts": "export const unreviewed = true;",
+            }
+        );
+        assert.equal(result.errors.length, 3, result.errors.join("\n"));
+        for (const target of ["ports/article-draft-store.ts", "contracts/unreviewed.ts", "index.ts"])
+            expectViolation(
+                result,
+                "server-feature-imports-only-public-contracts",
+                "packages/server/src/application/editorial/consumer.ts",
+                `packages/server/src/application/articles/${target}`
+            );
+    }
+);
 
 
 test(
@@ -126,10 +192,10 @@ test(
                 "packages/server/src/application/ports/article-repository.ts":
                 "export interface Repository {}\nexport function createRepository() { return {}; }\n",
                 "packages/server/src/application/assistant/assistant.ts": [
-                    'import type { Guidance } from "../skills/contracts/guidance.js";',
+                    'import type { Guidance } from "../skills/ports/skill-catalog.js";',
                     "export type AssistantGuidance = Guidance;",
                 ].join("\n"),
-                "packages/server/src/application/skills/contracts/guidance.ts": "export interface Guidance {}\n",
+                "packages/server/src/application/skills/ports/skill-catalog.ts": "export interface Guidance {}\n",
                 "packages/server/src/infrastructure/article-repository.ts": [
                     'import { createRepository, type Repository } from "../application/ports/article-repository.js";',
                     "export class ArticleRepository implements Repository {",

@@ -2,7 +2,7 @@ import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync
 import { randomUUID } from "node:crypto";
 import { dirname, join, relative, resolve, sep } from "node:path";
 
-import type { AuthorSkillRevisionStore } from "../../../application/skills/authoring/author-skill-revision-store.js";
+import type { AuthorSkillRevisionStore } from "../../../application/skills/authoring/ports/author-skill-revision-store.js";
 import type { CreateAuthorSkillRevisionInput } from "../../../application/skills/authoring/create-author-skill-revision-input.js";
 import type { AuthorSkillRevision } from "../../../application/skills/authoring/author-skill-revision.js";
 

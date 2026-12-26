@@ -2,7 +2,7 @@ import { Entry } from "@napi-rs/keyring";
 import { APPLICATION_ERROR, HTTP_STATUS } from "@skladno/shared";
 
 import { ApplicationServiceError } from "../../../application/errors/application-service-error.js";
-import type { CredentialStore } from "../../../application/settings/connections/credential-store.js";
+import type { CredentialStore } from "../../../application/settings/connections/ports/credential-store.js";
 
 
 const service = "com.warplyn.desktop";

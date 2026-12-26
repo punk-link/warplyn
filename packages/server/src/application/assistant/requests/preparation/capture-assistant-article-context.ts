@@ -2,7 +2,7 @@ import {
     EDITORIAL_OPERATION, getPublishLimitProfile, isPublishLimitProfileId, normalizeWritingLanguage, success, type Article, type EditorialOperation,
 } from "@skladno/shared";
 import { APPLICATION_ERROR } from "@skladno/shared";
-import type { StyleCorpusStore } from "../../../capabilities/contracts/style-corpus-store.js";
+import type { StyleCorpusStore } from "../../../capabilities/ports/style-corpus-store.js";
 import { prepareStyleTypography } from "../../../capabilities/contracts/capture-style-typography.js";
 import type { PreparedAssistantRequest } from "./prepared-assistant-request.js";
 import type { AssistantPreparationResult } from "./assistant-preparation-result.js";

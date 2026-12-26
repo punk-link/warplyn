@@ -3,7 +3,7 @@ import { backup } from "node:sqlite";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import type { BackupSnapshotCreator } from "../../../application/settings/backup-snapshot-creator.js";
+import type { BackupSnapshotCreator } from "../../../application/settings/ports/backup-snapshot-creator.js";
 import type { SqliteDatabase } from "../database/database.js";
 import { sanitizeBackupConnectionSettings } from "./backup-connection-settings.js";
 

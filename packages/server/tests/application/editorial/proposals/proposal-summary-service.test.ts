@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { ProposalSummaryGenerator } from "../../../../src/application/editorial/proposals/proposal-summary-generator.js";
+import type { ProposalSummaryGenerator } from "../../../../src/application/editorial/proposals/ports/proposal-summary-generator.js";
 import { ProposalSummaryService } from "../../../../src/application/editorial/proposals/proposal-summary-service.js";
 
 

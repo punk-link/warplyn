@@ -3,8 +3,8 @@ import test, { type TestContext } from "node:test";
 import { APPLICATION_ERROR, HTTP_STATUS, type AssistantRequestScope } from "@skladno/shared";
 import { openDatabase } from "../../../../../src/infrastructure/persistence/database/database.js";
 import { createTestPersistence } from "../../../../../test-support/create-test-persistence.js";
-import type { EditorialEngine as GenerationEngine } from "../../../../../src/application/editorial/engine/editorial-engine.js";
-import type { AssistantAgent } from "../../../../../src/application/assistant/agent/assistant-agent.js";
+import type { EditorialEngine as GenerationEngine } from "../../../../../src/application/editorial/engine/ports/editorial-engine.js";
+import type { AssistantAgent } from "../../../../../src/application/assistant/agent/ports/assistant-agent.js";
 
 type EditorialEngine = GenerationEngine & AssistantAgent;
 import { ApplicationServiceError } from "../../../../../src/application/errors/application-service-error.js";

@@ -14,8 +14,8 @@ import type { EditorialCapabilityDefinition } from "../definitions/editorial-cap
 import type { ActionCapability } from "../definitions/action-capability.js";
 import type { CompletionEvent } from "../../completion/completion-event.js";
 import type { PreparedAssistantRequest } from "../../requests/preparation/prepared-assistant-request.js";
-import type { AssistantStore } from "../../assistant-store.js";
-import type { AssistantAgentResolver } from "../../agent/assistant-agent-resolver.js";
+import type { AssistantStore } from "../../ports/assistant-store.js";
+import type { AssistantAgentResolver } from "../../agent/ports/assistant-agent-resolver.js";
 import type { ConversationHistory } from "../../requests/conversation-history.js";
 import type { SkillCatalog, AuthorSkillManagement } from "../../../skills/contracts/index.js";
 import { captureArtifactProgress } from "./assistant-artifact-progress.js";

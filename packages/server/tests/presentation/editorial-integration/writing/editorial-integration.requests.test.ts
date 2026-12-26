@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { EDITORIAL_OPERATION, HTTP_METHOD } from "@skladno/shared";
-import type { EditorialEngine as GenerationEngine } from "../../../../src/application/editorial/engine/editorial-engine.js";
-import type { AssistantAgent } from "../../../../src/application/assistant/agent/assistant-agent.js";
+import type { EditorialEngine as GenerationEngine } from "../../../../src/application/editorial/engine/ports/editorial-engine.js";
+import type { AssistantAgent } from "../../../../src/application/assistant/agent/ports/assistant-agent.js";
 
 type EditorialEngine = GenerationEngine & AssistantAgent;
 import type { EditorialEngineEvent } from "../../../../src/application/editorial/engine/editorial-engine-event.js";

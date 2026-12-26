@@ -1,7 +1,7 @@
 import type { AssistantSkillSummary } from "@skladno/shared";
 
-import type { AuthorSkillRevisionStore } from "../authoring/author-skill-revision-store.js";
-import type { AuthorSkillSource } from "../authoring/author-skill-source.js";
+import type { AuthorSkillRevisionStore } from "../authoring/ports/author-skill-revision-store.js";
+import type { AuthorSkillSource } from "../authoring/ports/author-skill-source.js";
 
 
 export function findCreatedSkillDirectory(

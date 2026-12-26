@@ -2,12 +2,12 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { once } from "node:events";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { EditorialEngine as GenerationEngine } from "../../../src/application/editorial/engine/editorial-engine.js";
-import type { AssistantAgent } from "../../../src/application/assistant/agent/assistant-agent.js";
+import type { EditorialEngine as GenerationEngine } from "../../../src/application/editorial/engine/ports/editorial-engine.js";
+import type { AssistantAgent } from "../../../src/application/assistant/agent/ports/assistant-agent.js";
 import type { ApplicationModelResolver } from "../../../src/application/application-model-resolver.js";
-import type { AssistantActionIntentVerifier } from "../../../src/application/assistant/agent/assistant-action-intent-verifier.js";
-import type { RevisionDescriptionGenerator } from "../../../src/application/editorial/metadata/revision-description-generator.js";
-import type { TelemetryObserver } from "../../../src/application/telemetry/telemetry-observer.js";
+import type { AssistantActionIntentVerifier } from "../../../src/application/assistant/agent/ports/assistant-action-intent-verifier.js";
+import type { RevisionDescriptionGenerator } from "../../../src/application/editorial/metadata/ports/revision-description-generator.js";
+import type { TelemetryObserver } from "../../../src/application/telemetry/ports/telemetry-observer.js";
 import { EditorialService } from "../../../src/application/editorial/editorial-service.js";
 import { createLocalService } from "../../../src/presentation/server.js";
 import { createApplicationServices } from "../../../src/application/create-application-services.js";
@@ -28,7 +28,7 @@ export async function withService(
     actionVerifier?: AssistantActionIntentVerifier,
     telemetry?: TelemetryObserver,
     revisionDescriptions?: RevisionDescriptionGenerator,
-    articleTitles?: import("../../../src/application/editorial/metadata/article-title-generator.js").ArticleTitleGenerator
+    articleTitles?: import("../../../src/application/editorial/metadata/ports/article-title-generator.js").ArticleTitleGenerator
 ): Promise<void> {
     const directory = mkdtempSync(join(tmpdir(), "skladno-editorial-"));
     const database = openDatabase(join(directory, "skladno.sqlite"));
@@ -123,7 +123,7 @@ function createIntegrationModelResolver(
         actionVerifier?: AssistantActionIntentVerifier;
         telemetry?: TelemetryObserver;
         revisionDescriptions?: RevisionDescriptionGenerator;
-        articleTitles?: import("../../../src/application/editorial/metadata/article-title-generator.js").ArticleTitleGenerator;
+        articleTitles?: import("../../../src/application/editorial/metadata/ports/article-title-generator.js").ArticleTitleGenerator;
     },
 ) {
     const { actionVerifier, revisionDescriptions, articleTitles } = supporting;

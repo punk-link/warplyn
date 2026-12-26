@@ -2,8 +2,8 @@ import { APPLICATION_ERROR, type AssistantAuthorizedAction } from "@skladno/shar
 
 import { failure, success, type ApplicationResult } from "../../errors/application-result.js";
 import { applicationFailureError, unwrapApplicationResult } from "../../errors/unwrap-application-result.js";
-import type { AuthorSkillChatTool } from "./author-skill-chat-tool.js";
-import type { AuthorSkillIntentAuthorizer } from "./author-skill-intent-authorizer.js";
+import type { AuthorSkillChatTool } from "./ports/author-skill-chat-tool.js";
+import type { AuthorSkillIntentAuthorizer } from "./ports/author-skill-intent-authorizer.js";
 import type { PreparedAssistantRequest } from "../requests/preparation/prepared-assistant-request.js";
 import type { AuthorSkillChange } from "../../skills/contracts/index.js";
 import type { CommittedAuthorSkillChange } from "../../skills/contracts/index.js";

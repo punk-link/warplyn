@@ -1,5 +1,5 @@
-import type { AuthorSkillSource } from "./author-skill-source.js";
-import type { AuthorSkillRevisionStore } from "./author-skill-revision-store.js";
+import type { AuthorSkillSource } from "./ports/author-skill-source.js";
+import type { AuthorSkillRevisionStore } from "./ports/author-skill-revision-store.js";
 
 
 export function withNextSkillVersion(

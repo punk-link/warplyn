@@ -3,11 +3,11 @@ import { defaultModelExecutionPolicy, type ModelExecutionPolicy } from "@skladno
 import { z } from "zod";
 import type { ProposalChange, ProposalChangeSummary } from "@skladno/shared";
 
-import type { ProposalSummaryGenerator } from "../../../../application/editorial/proposals/proposal-summary-generator.js";
+import type { ProposalSummaryGenerator } from "../../../../application/editorial/proposals/ports/proposal-summary-generator.js";
 import { MODEL_EXECUTION_ERROR } from "../../../../application/model-execution/errors/model-execution-errors.js";
 import { ModelExecutionError } from "../../../../application/model-execution/errors/model-execution-error.js";
 import { isAcceptedFinish, type SupportingTextProviderOptions } from "../../../model-execution/providers/ai-sdk-provider.js";
-import type { StructuredModelExecutor } from "../../../../application/model-execution/structured-model-executor.js";
+import type { StructuredModelExecutor } from "../../../../application/model-execution/ports/structured-model-executor.js";
 import { AiSdkStructuredModelExecutor } from "../../../model-execution/invocation/ai-sdk-structured-model-executor.js";
 import { AssistantInstructionSource } from "../../../instructions/assistant-instruction-source.js";
 

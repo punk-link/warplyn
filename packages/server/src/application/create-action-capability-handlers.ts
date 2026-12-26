@@ -4,7 +4,7 @@ import type { ActionCapabilityHandlers } from "./assistant/capabilities/catalog/
 import type { ArticleCatalog } from "./assistant/capabilities/catalog/article-catalog.js";
 import type { PublishingSettingsReader } from "./assistant/capabilities/catalog/publishing-settings-reader.js";
 import type { StyleCorpusManager } from "./assistant/capabilities/catalog/style-corpus-manager.js";
-import type { AssistantStore } from "./assistant/assistant-store.js";
+import type { AssistantStore } from "./assistant/ports/assistant-store.js";
 
 
 export function createActionCapabilityHandlers(

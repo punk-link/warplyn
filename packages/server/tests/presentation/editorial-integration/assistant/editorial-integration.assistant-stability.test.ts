@@ -8,8 +8,8 @@ import { budgetLanguageModel } from "../../../../src/infrastructure/model-execut
 import { MockLanguageModelV3 } from "ai/test";
 import type { LanguageModelV3StreamPart } from "@ai-sdk/provider";
 import { AI_PROVIDER, APPLICATION_ERROR, type AssistantEvent } from "@skladno/shared";
-import type { EditorialEngine as GenerationEngine } from "../../../../src/application/editorial/engine/editorial-engine.js";
-import type { AssistantAgent } from "../../../../src/application/assistant/agent/assistant-agent.js";
+import type { EditorialEngine as GenerationEngine } from "../../../../src/application/editorial/engine/ports/editorial-engine.js";
+import type { AssistantAgent } from "../../../../src/application/assistant/agent/ports/assistant-agent.js";
 
 type EditorialEngine = GenerationEngine & AssistantAgent;
 import { AiSdkAssistantExecutor } from "../../../../src/infrastructure/assistant/ai-sdk-assistant-executor.js";

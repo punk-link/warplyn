@@ -1,4 +1,4 @@
-import type { AssistantStore } from "../assistant-store.js";
+import type { AssistantStore } from "../ports/assistant-store.js";
 
 
 export type ConversationHistory = { role: "author" | "assistant"; content: string }[];

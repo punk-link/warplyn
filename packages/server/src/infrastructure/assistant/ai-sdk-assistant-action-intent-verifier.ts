@@ -2,7 +2,7 @@ import type { LanguageModel } from "ai";
 import { z } from "zod";
 import { defaultModelExecutionPolicy, type AssistantAuthorizedAction, type ModelExecutionPolicy, type TelemetryCaptureSource } from "@skladno/shared";
 
-import type { AssistantActionIntentVerifier } from "../../application/assistant/agent/assistant-action-intent-verifier.js";
+import type { AssistantActionIntentVerifier } from "../../application/assistant/agent/ports/assistant-action-intent-verifier.js";
 import { createAiSdkGenerationOptions, createProviderError, isAcceptedFinish } from "../model-execution/providers/ai-sdk-provider.js";
 import type { SupportingTextProviderOptions } from "../model-execution/providers/ai-sdk-provider.js";
 import { AssistantInstructionSource } from "../instructions/assistant-instruction-source.js";

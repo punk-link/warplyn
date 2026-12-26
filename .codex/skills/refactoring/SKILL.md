@@ -27,6 +27,15 @@ Stay within the request. Plans and reviews alone authorize no edits. Follow AGEN
 - Name directories for their purpose. Avoid miscellaneous `helpers`, `common`, `utils`, `models` or package-wide `services` buckets that mix unrelated owners.
 - Keep contracts and production supporting functions beside the behavior they describe. In every workspace under `packages/`, keep tests in `tests/`, mirroring the layer and feature paths under `src/`. Keep test-local helpers beside their tests and reusable package fixtures in `test-support/`. Tests remain in their owning package and may import implementation modules directly.
 - Keep private helpers with their sole caller. Put only genuinely shared contracts and cross-workflow composition at a common parent; do not add a shared directory for convenience.
+- In server application features, put injected behavioral interfaces (stores, agents, generators, providers,
+  executors and other ports) in `ports/` under their owning feature or subfeature. Keep request, event,
+  result and configuration data beside their workflow; do not classify a type as a port just because it
+  is an interface. Keep composition dependency groups at composition. Adapter-local protocols remain
+  with their infrastructure owner, and transport-neutral runtime contracts remain in `src/contracts`.
+- Port placement and public visibility are independent. Declare cross-feature entry points in
+  `scripts/checks/architecture/server-feature-public-api.mjs`; neither `ports/`, `contracts/` nor
+  `index.ts` automatically grants access. Keep private ports private, preserve existing public facades
+  and stricter feature prohibitions, and add positive and negative boundary fixtures after moves.
 - Follow [renderer ownership](../../../docs/development/guides/workflow/renderer-code-ownership.md) for editor and Assistant UI responsibilities and mirrored tests.
 - Follow [evaluation ownership](../../../docs/development/guides/ai/evaluation-code-ownership.md) for scenario definitions, runtime, faults, observation and grading; preserve public package exports when moving internals.
 - Organize repository scripts by workflow ownership as described in [scripts](../../../scripts/README.md). Keep script tests beside their owners and discover them recursively. Split large tooling areas by execution, evidence, reporting or other meaningful responsibilities; preserve public npm command names when moving their implementations.

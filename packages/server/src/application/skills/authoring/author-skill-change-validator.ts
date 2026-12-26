@@ -1,7 +1,7 @@
 import type { AuthorSkillChange } from "./author-skill-change.js";
-import type { AuthorSkillRevisionStore } from "./author-skill-revision-store.js";
+import type { AuthorSkillRevisionStore } from "./ports/author-skill-revision-store.js";
 import { AuthorSkillRecoveryManager } from "../recovery/author-skill-recovery-manager.js";
-import type { AuthorSkillSource } from "./author-skill-source.js";
+import type { AuthorSkillSource } from "./ports/author-skill-source.js";
 import { withNextSkillVersion, withSkillVersionAfterHistory } from "./author-skill-versioning.js";
 import { success } from "../../errors/application-result.js";
 import { skillWriteFailure, type SkillWriteResult } from "./skill-write-result.js";

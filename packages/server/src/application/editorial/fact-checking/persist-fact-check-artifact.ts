@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 
 import type { FactCheck } from "@skladno/shared";
 
-import type { FactCheckArtifactStore } from "./fact-check-artifact-store.js";
-import type { FactCheckRunStore } from "./fact-check-run-store.js";
+import type { FactCheckArtifactStore } from "./ports/fact-check-artifact-store.js";
+import type { FactCheckRunStore } from "./ports/fact-check-run-store.js";
 
 
 export function persistFactCheckArtifact(

@@ -1,6 +1,6 @@
-import type { AssistantAgentRequest } from "./assistant-agent-request.js";
-import type { AssistantConversationRequest } from "./assistant-conversation-request.js";
-import type { AssistantAgentEvent } from "./assistant-agent-event.js";
+import type { AssistantAgentRequest } from "../assistant-agent-request.js";
+import type { AssistantConversationRequest } from "../assistant-conversation-request.js";
+import type { AssistantAgentEvent } from "../assistant-agent-event.js";
 
 
 export interface AssistantAgent {

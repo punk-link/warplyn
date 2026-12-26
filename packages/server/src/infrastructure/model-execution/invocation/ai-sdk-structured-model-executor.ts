@@ -1,6 +1,6 @@
 import { generateText, Output, type LanguageModel } from "ai";
 import { defaultModelExecutionPolicy, type ModelExecutionPolicy } from "@skladno/shared";
-import type { StructuredModelExecutor } from "../../../application/model-execution/structured-model-executor.js";
+import type { StructuredModelExecutor } from "../../../application/model-execution/ports/structured-model-executor.js";
 import { createAiSdkGenerationOptions, type SupportingTextProviderOptions } from "../providers/ai-sdk-provider.js";
 import type { z } from "zod";
 import type { TelemetryAiStage, TelemetryCaptureSource } from "@skladno/shared";

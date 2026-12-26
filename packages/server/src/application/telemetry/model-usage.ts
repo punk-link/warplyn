@@ -1,5 +1,5 @@
 import { isTelemetryEvent, type TimedTelemetryCapture } from "@skladno/shared";
-import type { EditorialEngine } from "../editorial/engine/editorial-engine.js";
+import type { EditorialEngine } from "../editorial/engine/ports/editorial-engine.js";
 
 
 export function captureModelUsage(

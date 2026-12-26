@@ -1,12 +1,12 @@
 import { success, failure } from "@skladno/shared";
 import { APPLICATION_ERROR, type AssistantMessage, type EditorialOperation } from "@skladno/shared";
 
-import type { ArticleStore } from "../../../articles/article-store.js";
-import type { AssistantStore } from "../../assistant-store.js";
-import type { AssistantAgentResolver } from "../../agent/assistant-agent-resolver.js";
+import type { ArticleStore } from "../../../articles/ports/article-store.js";
+import type { AssistantStore } from "../../ports/assistant-store.js";
+import type { AssistantAgentResolver } from "../../agent/ports/assistant-agent-resolver.js";
 import { editorialCapabilityDefinitions } from "../../capabilities/definitions/editorial-capability-registry.js";
 import { createAssistantStreamContext } from "../../capabilities/execution/assistant-stream-context.js";
-import type { StyleCorpusStore } from "../../../capabilities/contracts/style-corpus-store.js";
+import type { StyleCorpusStore } from "../../../capabilities/ports/style-corpus-store.js";
 import { getCapabilityForEditorialOperation, type EditorialCapabilityCatalog } from "../../capabilities/catalog/editorial-capability-catalog.js";
 import type { PreparedAssistantRequest } from "./prepared-assistant-request.js";
 import type { ReplayedAssistantRequest } from "../replayed-assistant-request.js";

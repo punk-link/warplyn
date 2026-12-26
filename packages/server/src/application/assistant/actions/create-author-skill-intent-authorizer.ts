@@ -1,4 +1,4 @@
-import type { AuthorSkillIntentAuthorizer } from "./author-skill-intent-authorizer.js";
+import type { AuthorSkillIntentAuthorizer } from "./ports/author-skill-intent-authorizer.js";
 
 
 export function createAuthorSkillIntentAuthorizer(

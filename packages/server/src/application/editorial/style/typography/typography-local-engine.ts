@@ -1,4 +1,4 @@
-import type { EditorialEngine } from "../../engine/editorial-engine.js";
+import type { EditorialEngine } from "../../engine/ports/editorial-engine.js";
 import type { EditorialEngineEvent } from "../../engine/editorial-engine-event.js";
 import type { EditorialEngineRequest } from "../../engine/editorial-engine-request.js";
 

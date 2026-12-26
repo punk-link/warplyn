@@ -1,4 +1,4 @@
-import type { StyleCorpusStore } from "../../capabilities/contracts/style-corpus-store.js";
+import type { StyleCorpusStore } from "../../capabilities/ports/style-corpus-store.js";
 
 
 export interface AlternativeStyleGuidance {

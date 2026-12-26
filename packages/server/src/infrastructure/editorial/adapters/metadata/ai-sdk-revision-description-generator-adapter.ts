@@ -1,11 +1,11 @@
 import type { LanguageModel } from "ai";
 import { defaultModelExecutionPolicy, type ModelExecutionPolicy } from "@skladno/shared";
 
-import type { RevisionDescriptionGenerator } from "../../../../application/editorial/metadata/revision-description-generator.js";
+import type { RevisionDescriptionGenerator } from "../../../../application/editorial/metadata/ports/revision-description-generator.js";
 import { MODEL_EXECUTION_ERROR } from "../../../../application/model-execution/errors/model-execution-errors.js";
 import { ModelExecutionError } from "../../../../application/model-execution/errors/model-execution-error.js";
 import { isAcceptedFinish, type SupportingTextProviderOptions } from "../../../model-execution/providers/ai-sdk-provider.js";
-import type { TextModelExecutor } from "../../../../application/model-execution/text-model-executor.js";
+import type { TextModelExecutor } from "../../../../application/model-execution/ports/text-model-executor.js";
 import { AiSdkTextModelExecutor } from "../../../model-execution/invocation/ai-sdk-text-model-executor.js";
 import { AssistantInstructionSource } from "../../../instructions/assistant-instruction-source.js";
 

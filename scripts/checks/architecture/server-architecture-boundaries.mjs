@@ -7,6 +7,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 import dependencyCruiserConfig from "../../../.dependency-cruiser.mjs";
+import { serverFeaturePublicApi } from "./server-feature-public-api.mjs";
 
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -20,21 +21,6 @@ const configuredFeatureBoundaryRules = new Set(
     ["server-assistant-no-editorial-imports", "server-editorial-no-assistant-imports",
         "server-skills-no-editorial-imports", "server-assistant-no-private-skill-imports", "server-assistant-only-public-skill-contracts",
         "server-editorial-no-skill-imports", "server-skills-no-assistant-execution-imports"]
-);
-const publicFeatureContracts = new Set(
-    [
-        "packages/server/src/application/articles/article-service.ts",
-        "packages/server/src/application/articles/article-store.ts",
-        "packages/server/src/application/editorial/metadata/article-title-generator.ts",
-        "packages/server/src/application/editorial/metadata/revision-description-generator.ts",
-        "packages/server/src/application/editorial/engine/editorial-engine.ts",
-        "packages/server/src/application/editorial/translation/translation.ts",
-        "packages/server/src/application/publishing/publishing-service.ts",
-        "packages/server/src/application/settings/settings-store.ts",
-        "packages/server/src/application/settings/connections/credential-store.ts",
-        "packages/server/src/application/telemetry/model-usage.ts",
-        "packages/server/src/application/telemetry/telemetry-observer.ts",
-    ]
 );
 const applicationFeaturePathPattern = /^packages\/server\/src\/application\/([^/]+)\//u;
 const featureOwnerPathPattern = /^packages\/server\/src\/(?:application|infrastructure)\/([^/]+)\//u;
@@ -113,12 +99,6 @@ function getFeatureOwner(sourcePath, featureNames) {
 }
 
 
-function isPublicFeatureContract(sourcePath, feature) {
-    return sourcePath === `packages/server/src/application/${feature}/index.ts` ||
-        sourcePath.startsWith(`packages/server/src/application/${feature}/contracts/`) || publicFeatureContracts.has(sourcePath);
-}
-
-
 function matchesRulePath(condition, sourcePath) {
     if (!condition?.path)
         return true;
@@ -167,7 +147,7 @@ function getPrivateFeatureImportViolations(modules, expectedSources) {
 
 function isPrivateCrossFeatureImport(source, target, fromFeature, featureNames) {
     const toFeature = typeof target === "string" ? getFeatureOwner(target, featureNames) : undefined;
-    return toFeature && fromFeature !== toFeature && !isPublicFeatureContract(target, toFeature) &&
+    return toFeature && fromFeature !== toFeature && !serverFeaturePublicApi.has(target) &&
         !isCoveredByConfiguredRule(source, target);
 }
 

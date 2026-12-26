@@ -2,7 +2,7 @@ import { APPLICATION_ERROR, ASSISTANT_EVENT, HTTP_STATUS, type AssistantEvent } 
 
 import { ApplicationServiceError } from "../../errors/application-service-error.js";
 import { normalizeGeneralSettings } from "../../settings/contracts/application-settings-normalizers.js";
-import type { SettingsStore } from "../../settings/settings-store.js";
+import type { SettingsStore } from "../../settings/ports/settings-store.js";
 import { getRequestTimeoutMs } from "../../request-timeout.js";
 
 

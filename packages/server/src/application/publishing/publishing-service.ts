@@ -7,7 +7,7 @@ import {
 } from "@skladno/shared";
 import { failure, success, type ApplicationResult } from "../errors/application-result.js";
 import { unwrapApplicationResult } from "../errors/unwrap-application-result.js";
-import type { SettingsStore } from "../settings/settings-store.js";
+import type { SettingsStore } from "../settings/ports/settings-store.js";
 
 
 const publishLimitProfileSettingKey = "publish-limit-profile";

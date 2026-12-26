@@ -8,7 +8,7 @@ import { MockLanguageModelV3 } from "ai/test";
 import { AssistantInstructionError } from "../../../src/infrastructure/instructions/assistant-instruction-error.js";
 import { AssistantInstructionSource } from "../../../src/infrastructure/instructions/assistant-instruction-source.js";
 import { assistantInstructionRegistry } from "../../../src/application/assistant/instructions/registry/assistant-instruction-registry.js";
-import { editorialInstructionIds } from "../../../src/application/editorial/contracts/editorial-instruction-renderer.js";
+import { editorialInstructionIds } from "../../../src/application/editorial/ports/editorial-instruction-renderer.js";
 import { AiSdkAssistantActionIntentVerifier } from "../../../src/infrastructure/assistant/ai-sdk-assistant-action-intent-verifier.js";
 import { AiSdkAssistantAgent } from "../../../src/infrastructure/assistant/ai-sdk-assistant-agent.js";
 import { AI_PROVIDER } from "@skladno/shared";
