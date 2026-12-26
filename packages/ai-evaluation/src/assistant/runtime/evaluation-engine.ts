@@ -1,4 +1,4 @@
-import { EvaluationModelCallObserver } from "./evaluation-model-call-observer.js";
+import { EvaluationModelCallObserver } from "../observation/evaluation-model-call-observer.js";
 import type { LanguageModelV4CallOptions } from "@ai-sdk/provider";
 import { type EditorialEngine } from "@skladno/server/testing/model-contracts";
 import { type AssistantAgent } from "@skladno/server/testing/model-contracts";
@@ -9,11 +9,12 @@ import { type EditorialEngineRequest } from "@skladno/server/testing/model-contr
 import { type AssistantConversationRequest } from "@skladno/server/testing/model-contracts";
 import { type EditorialEngineEvent } from "@skladno/server/testing/model-contracts";
 import { createEvaluationModelError } from "@skladno/server/testing/models";
-import type { EvaluationResult } from "./evaluation-result.js";
-import type { EvaluationToolCall } from "./evaluation-tool-call.js";
-import type { EvaluationEngineFaultInjection } from "./evaluation-engine-fault-injection.js";
-import { evaluationArticle, evaluationReplacement, type EvaluationScenario } from "./evaluation-scenarios.js";
-import { isSelectionPayload, toEvaluationDiscovery } from "./evaluation-output-inspection.js";
+import type { EvaluationResult } from "../observation/evaluation-result.js";
+import type { EvaluationToolCall } from "../observation/evaluation-tool-call.js";
+import type { EvaluationEngineFaultInjection } from "../faults/evaluation-engine-fault-injection.js";
+import { evaluationArticle, evaluationReplacement } from "../scenarios/evaluation-scenario-context.js";
+import { type EvaluationScenario } from "../scenarios/evaluation-scenario.js";
+import { isSelectionPayload, toEvaluationDiscovery } from "../observation/evaluation-output-inspection.js";
 
 
 interface EvaluationEngineOptions {

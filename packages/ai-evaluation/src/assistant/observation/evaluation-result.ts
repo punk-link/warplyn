@@ -1,7 +1,7 @@
-import type { EvaluationScenario } from "./evaluation-scenario.js";
-import type { EvaluationCheck } from "../evaluation-check.js";
+import type { EvaluationScenario } from "../scenarios/evaluation-scenario.js";
+import type { EvaluationCheck } from "../../evaluation-check.js";
 import type { EvaluationDiscovery } from "./evaluation-discovery.js";
-import type { EvaluationStageDiagnostic } from "../diagnostics/evaluation-stage-diagnostic.js";
+import type { EvaluationStageDiagnostic } from "../../diagnostics/evaluation-stage-diagnostic.js";
 import type { EvaluationToolCall } from "./evaluation-tool-call.js";
 
 

@@ -113,13 +113,13 @@ test(
                 "scripts/evaluation/reporting/assistant-evaluation-dashboard.mjs",
                 "scripts/evaluation/reporting/assistant-evaluation-dashboard.css",
                 "e2e/browser/assistant/assistant-evaluation-dashboard.spec.mjs",
-                "packages/ai-evaluation/tests/assistant-evaluation.test.ts",
+                "packages/ai-evaluation/tests/integration/evaluation-workflows.test.ts",
             ]
         );
         assert.equal(impact.live, false);
         assert.equal(impact.uncertain, false);
         assert.deepEqual(impact.matches, []);
-        assert.equal(classifyAssistantImpact(["packages/ai-evaluation/src/assistant/evaluation-scenarios.ts"]).live, true);
+        assert.equal(classifyAssistantImpact(["packages/ai-evaluation/src/assistant/scenarios/evaluation-scenarios.ts"]).live, true);
         const nestedTest = "packages/ai-evaluation/tests/execution/evaluation-budget.test.ts";
         assert.equal(classifyAssistantImpact([nestedTest]).live, false);
         assert.equal(classifyAssistantImpact(["scripts/evaluation/live/assistant-evaluation-grading.mjs"]).live, true);

@@ -1,6 +1,6 @@
-import type { EvaluationScenario } from "./evaluation-scenarios.js";
-import type { EvaluationResult } from "./evaluation-result.js";
-import type { EvaluationCheck } from "../evaluation-check.js";
+import type { EvaluationScenario } from "../scenarios/evaluation-scenario.js";
+import type { EvaluationResult } from "../observation/evaluation-result.js";
+import type { EvaluationCheck } from "../../evaluation-check.js";
 
 
 export function gradeEvaluation(scenario: EvaluationScenario, result: EvaluationResult): EvaluationResult["checks"] {

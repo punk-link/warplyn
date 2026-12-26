@@ -2,23 +2,23 @@ import type { ScenarioFixture } from "./scenario-fixture.js";
 import {
     seedProtectedArtifactForMutationFault, mutateProtectedArtifactFault, persistUnexpectedSettingFault,
     persistDuplicateArtifactFault, persistMalformedReplyFault,
-} from "./scenario-faults.js";
+} from "../faults/scenario-faults.js";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { openEvaluationDatabase } from "@skladno/server/testing/persistence";
 import { createEvaluationPersistence } from "@skladno/server/testing/persistence";
 import { EvaluationEngine } from "./evaluation-engine.js";
-import { gradeEvaluation } from "./evaluation-assertions.js";
+import { gradeEvaluation } from "../grading/evaluation-assertions.js";
 import { captureProtectedStateSnapshot, getPersistedArtifactCount, hasProtectedStatePreserved } from "@skladno/server/testing/state";
 import { createForbiddenArticleReadTool, createScenarioArticle, createScenarioRuntime } from "./create-evaluation-scenario-runtime.js";
-import type { EvaluationExecution } from "../execution/evaluation-execution.js";
-import type { EvaluationScenario } from "./evaluation-scenario.js";
-import type { EvaluationResult } from "./evaluation-result.js";
+import type { EvaluationExecution } from "../../execution/evaluation-execution.js";
+import type { EvaluationScenario } from "../scenarios/evaluation-scenario.js";
+import type { EvaluationResult } from "../observation/evaluation-result.js";
 import type { ScenarioRuntime } from "./scenario-runtime.js";
 import { type AssistantAgentTool } from "@skladno/server/testing/model-contracts";
-import { allowlistedStageDiagnostics } from "../diagnostics/evaluation-diagnostics.js";
-import { ScenarioBaseline } from "./scenario-baseline.js";
+import { allowlistedStageDiagnostics } from "../../diagnostics/evaluation-diagnostics.js";
+import type { ScenarioBaseline } from "./scenario-baseline.js";
 
 
 export async function runEvaluationScenario(scenario: EvaluationScenario, execution: EvaluationExecution): Promise<EvaluationResult> {

@@ -3,8 +3,8 @@ import type { TelemetryCaptureSource, TelemetryEvent } from "@skladno/shared";
 import { type EditorialEngine } from "@skladno/server/testing/model-contracts";
 import { type AssistantAgent } from "@skladno/server/testing/model-contracts";
 import { type AssistantActionIntentVerifier } from "@skladno/server/testing/model-contracts";
-import type { EvaluationResult } from "../assistant/evaluation-result.js";
-import type { EvaluationFaultInjection } from "../assistant/evaluation-fault-injection.js";
+import type { EvaluationResult } from "../assistant/observation/evaluation-result.js";
+import type { EvaluationFaultInjection } from "../assistant/faults/evaluation-fault-injection.js";
 
 
 export interface EvaluationExecution {

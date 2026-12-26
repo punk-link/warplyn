@@ -501,7 +501,7 @@ Keep HTTP validation/streaming, finite IPC serialization and equivalent safe err
 
 Keep deliberately corrupted route/writing/context/persistence evidence, production SDK budget/cancellation and simulated retry grading. Harness assertions establish evaluation soundness, not provider quality; type-resolution exclusion of test-support does not make the harness ownerless.
 
-- [packages/ai-evaluation/tests/assistant-evaluation.test.ts](../../../packages/ai-evaluation/tests/assistant-evaluation.test.ts)
+- [packages/ai-evaluation/tests/integration/evaluation-workflows.test.ts](../../../packages/ai-evaluation/tests/integration/evaluation-workflows.test.ts)
 - [packages/ai-evaluation/tests/execution/evaluation-budget.test.ts](../../../packages/ai-evaluation/tests/execution/evaluation-budget.test.ts)
 - [packages/ai-evaluation/tests/diagnostics/evaluation-diagnostics.test.ts](../../../packages/ai-evaluation/tests/diagnostics/evaluation-diagnostics.test.ts)
 - [packages/ai-evaluation/tests/reliability/reliability-evaluation.test.ts](../../../packages/ai-evaluation/tests/reliability/reliability-evaluation.test.ts)

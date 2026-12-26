@@ -1,9 +1,9 @@
 import type { Article, AssistantRequestScope } from "@skladno/shared";
 import type { openEvaluationDatabase, createEvaluationPersistence } from "@skladno/server/testing/persistence";
-import type { EvaluationExecution } from "../execution/evaluation-execution.js";
-import type { EvaluationScenario } from "./evaluation-scenario.js";
+import type { EvaluationExecution } from "../../execution/evaluation-execution.js";
+import type { EvaluationScenario } from "../scenarios/evaluation-scenario.js";
 import type { ScenarioRuntime } from "./scenario-runtime.js";
-import type { EvaluationResult } from "./evaluation-result.js";
+import type { EvaluationResult } from "../observation/evaluation-result.js";
 
 
 export interface ScenarioFixture {

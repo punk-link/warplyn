@@ -1,3 +1,6 @@
+import type { EvaluationContextExpectation } from "./evaluation-context-expectation.js";
+
+
 export interface EvaluationScenario {
     id: string;
     category: "selection" | "recovery" | "scope" | "formatting" | "workflow";
@@ -15,14 +18,7 @@ export interface EvaluationScenario {
         handoffs?: readonly { operationId: string; destination: string }[];
         excludedOperations?: readonly string[];
     };
-    expectedContext: {
-        initialArticleTextIncluded: boolean;
-        articleReadAttempts: number;
-        selectionReads: number;
-        selectionSource?: string;
-        selectionReadOnlyContext?: string;
-        generation?: { source: string; selection: boolean };
-    };
+    expectedContext: EvaluationContextExpectation;
     expectedFixtureSteps?: number;
     offlineOnly?: boolean;
     outcome: "chat" | "artifact" | "failed";

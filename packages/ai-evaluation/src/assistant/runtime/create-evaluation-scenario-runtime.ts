@@ -5,9 +5,10 @@ import { type AssistantAgentTool } from "@skladno/server/testing/model-contracts
 import { createEvaluationApplicationError } from "@skladno/server/testing/application";
 import { type ReadCapability } from "@skladno/server/testing/application";
 import { type EditorialCapabilityContext } from "@skladno/server/testing/application";
-import { evaluationArticle, evaluationSelection, type EvaluationScenario } from "./evaluation-scenarios.js";
-import type { EvaluationResult } from "./evaluation-result.js";
-import type { EvaluationExecution } from "../execution/evaluation-execution.js";
+import { evaluationArticle, evaluationSelection } from "../scenarios/evaluation-scenario-context.js";
+import { type EvaluationScenario } from "../scenarios/evaluation-scenario.js";
+import type { EvaluationResult } from "../observation/evaluation-result.js";
+import type { EvaluationExecution } from "../../execution/evaluation-execution.js";
 import type { ScenarioRuntime } from "./scenario-runtime.js";
 import { EvaluationEngine } from "./evaluation-engine.js";
 import { type EvaluationPersistence } from "@skladno/server/testing/persistence";

@@ -2,8 +2,8 @@ import { createAssistantAgent, createEditorialEngine } from "@skladno/server/tes
 import { MockLanguageModelV3 } from "ai/test";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { evaluationScenarios } from "../../src/assistant/evaluation-scenarios.js";
-import { runEvaluationScenario } from "../../src/assistant/run-evaluation-scenario.js";
+import { evaluationScenarios } from "../../src/assistant/scenarios/evaluation-scenarios.js";
+import { runEvaluationScenario } from "../../src/assistant/runtime/run-evaluation-scenario.js";
 import { EvaluationBudget } from "../../src/execution/evaluation-budget.js";
 
 test(

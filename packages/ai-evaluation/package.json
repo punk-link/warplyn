@@ -5,14 +5,14 @@
     "type": "module",
     "exports": {
         "./assistant/evaluation-scenarios": {
-            "types": "./src/assistant/evaluation-scenarios.ts",
-            "development": "./src/assistant/evaluation-scenarios.ts",
-            "default": "./dist/assistant/evaluation-scenarios.js"
+            "types": "./src/assistant/scenarios/evaluation-scenarios.ts",
+            "development": "./src/assistant/scenarios/evaluation-scenarios.ts",
+            "default": "./dist/assistant/scenarios/evaluation-scenarios.js"
         },
         "./assistant/run-evaluation-scenario": {
-            "types": "./src/assistant/run-evaluation-scenario.ts",
-            "development": "./src/assistant/run-evaluation-scenario.ts",
-            "default": "./dist/assistant/run-evaluation-scenario.js"
+            "types": "./src/assistant/runtime/run-evaluation-scenario.ts",
+            "development": "./src/assistant/runtime/run-evaluation-scenario.ts",
+            "default": "./dist/assistant/runtime/run-evaluation-scenario.js"
         },
         "./execution/create-offline-evaluation-execution": {
             "types": "./src/execution/create-offline-evaluation-execution.ts",

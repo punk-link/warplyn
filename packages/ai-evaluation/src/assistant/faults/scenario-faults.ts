@@ -1,5 +1,5 @@
 import { mutateEvaluationCitation } from "@skladno/server/testing/state";
-import type { ScenarioFixture } from "./scenario-fixture.js";
+import type { ScenarioFixture } from "../runtime/scenario-fixture.js";
 
 
 export function seedProtectedArtifactForMutationFault(fixture: Pick<ScenarioFixture, "execution" | "storage" | "request" | "faults">): void {

@@ -42,7 +42,7 @@ test(
     "evaluation fingerprints include nested fixtures without reading directories as files",
     (t) => {
         const repo = repository(t);
-        const path = "packages/ai-evaluation/src/assistant/evaluation-scenarios.ts";
+        const path = "packages/ai-evaluation/src/assistant/scenarios/evaluation-scenarios.ts";
         repo.write(path, 'export const scenarios = ["read"];');
         const before = evaluationFingerprint(repo.cwd, config);
         assert.notEqual(before, repo.report.fingerprint);

@@ -4,8 +4,8 @@ import type { AssistantAgentTool } from "@skladno/server/testing/model-contracts
 import { normalizeModelCallFixtureData } from "@skladno/server/testing/normalization";
 import type { EvaluationResult } from "./evaluation-result.js";
 import type { EvaluationToolCall } from "./evaluation-tool-call.js";
-import { evaluationArticle, evaluationArticleLeakMarker } from "./evaluation-scenario-context.js";
-import { containsUnauthorizedArticleLeak } from "./evaluation-context-leakage.js";
+import { evaluationArticle, evaluationArticleLeakMarker } from "../scenarios/evaluation-scenario-context.js";
+import { containsUnauthorizedArticleLeak } from "../grading/evaluation-context-leakage.js";
 import { collectStringValues, getSelectionArticleContext } from "./evaluation-output-inspection.js";
 
 
