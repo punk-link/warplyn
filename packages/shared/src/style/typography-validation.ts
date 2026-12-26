@@ -38,24 +38,18 @@ function isDefinition(value: unknown): value is TypographyDefinition {
     if (!isRecord(value))
         return false;
 
-    const whitespacePattern = /\s/u;
     switch (value.kind) {
         case "quotes":
             return isQuoteForm(value.outer) && isQuoteForm(value.nested);
         case "punctuation-space":
             return isPunctuationMarks(value.marks) &&
-                (value.before === "" || value.before === " " || value.before === NO_BREAK_SPACE || value.before === NARROW_NO_BREAK_SPACE);
+                isPunctuationSpacing(value.before);
         case "dash":
             return (value.mark === "—" || value.mark === "–") && (value.spacing === "space" || value.spacing === "none");
         case "ellipsis":
             return value.form === "…" || value.form === "...";
         case "nonbreaking-space":
-            return (
-                isText(value.left, 40) &&
-                isText(value.right, 40) &&
-                !whitespacePattern.test(value.left + value.right) &&
-                (value.space === NO_BREAK_SPACE || value.space === NARROW_NO_BREAK_SPACE)
-            );
+            return isNonbreakingDefinition(value);
         case "horizontal-space":
             return true;
         case "literal":
@@ -65,6 +59,18 @@ function isDefinition(value: unknown): value is TypographyDefinition {
         default:
             return false;
     }
+}
+
+
+function isPunctuationSpacing(value: unknown): boolean {
+    return value === "" || value === " " || value === NO_BREAK_SPACE || value === NARROW_NO_BREAK_SPACE;
+}
+
+
+function isNonbreakingDefinition(value: Record<string, unknown>): boolean {
+    const whitespacePattern = /\s/u;
+    return isText(value.left, 40) && isText(value.right, 40) && !whitespacePattern.test(value.left + value.right) &&
+        (value.space === NO_BREAK_SPACE || value.space === NARROW_NO_BREAK_SPACE);
 }
 
 
@@ -84,19 +90,8 @@ function conflicts(left: TypographyDefinition, right: TypographyDefinition): boo
     if (left.kind === "contextual" || right.kind === "contextual")
         return false;
 
-    if (left.kind === "literal" && right.kind === "literal")
-        return (
-            left.source.includes(right.source) ||
-            right.source.includes(left.source) ||
-            left.replacement.includes(right.source) ||
-            right.replacement.includes(left.source)
-        );
-
-    if (left.kind === "literal")
-        return literalConflicts(left, right);
-
-    if (right.kind === "literal")
-        return literalConflicts(right, left);
+    if (left.kind === "literal" || right.kind === "literal")
+        return literalPairConflicts(left, right);
 
     if (left.kind === "nonbreaking-space" && right.kind === "nonbreaking-space")
         return left.left === right.left && left.right === right.right;
@@ -105,6 +100,29 @@ function conflicts(left: TypographyDefinition, right: TypographyDefinition): boo
         return Array.from(left.marks).some((mark) => right.marks.includes(mark));
 
     return left.kind === right.kind;
+}
+
+
+function literalPairConflicts(left: TypographyDefinition, right: TypographyDefinition): boolean {
+    if (left.kind === "literal" && right.kind === "literal")
+        return literalDefinitionsOverlap(left, right);
+
+    if (left.kind === "literal")
+        return literalConflicts(left, right);
+
+    if (right.kind === "literal")
+        return literalConflicts(right, left);
+
+    return false;
+}
+
+
+function literalDefinitionsOverlap(
+    left: Extract<TypographyDefinition, { kind: "literal" }>,
+    right: Extract<TypographyDefinition, { kind: "literal" }>
+): boolean {
+    return left.source.includes(right.source) || right.source.includes(left.source) ||
+        left.replacement.includes(right.source) || right.replacement.includes(left.source);
 }
 
 

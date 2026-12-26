@@ -43,6 +43,11 @@ Stay within the request. Plans and reviews alone authorize no edits. Follow AGEN
 
 ## Verify
 
+Repository size and complexity gates share Git-aware JavaScript/TypeScript source discovery, including
+root configuration, tooling, site and E2E. Do not introduce directory allowlists that silently omit new
+owners. Preserve test-registration exemptions while measuring helpers, and add scope regressions when
+changing discovery. Keep [ESLint rule registration](../../../eslint-rules/README.md) separate from implementations.
+
 Identify the violation, behavior to preserve, callers and focused tests. Make the smallest compliant change and update affected imports and callers. Test through existing callers.
 
 Review changed functions, filenames, line counts and exports. Run `npm run complexity:check`. If unavailable, inspect nesting and control flow manually and disclose the missing measurement. Cyclomatic complexity cannot verify this limit. Report unresolved violations.

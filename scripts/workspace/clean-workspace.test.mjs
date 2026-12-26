@@ -30,7 +30,7 @@ test(
             ".e2e-data/skladno.sqlite", ".tmp/check.log", "test-results/trace.zip", ".codex/check.log",
             ".impeccable/shots/docs-audit/review.png",
             "packages/server/dist/index.js", "packages/web/dist-tests/test.js", "packages/server/tsconfig.tsbuildinfo",
-            "site/dist/index.html", "site/tokens.css", ".assistant-evaluations/latest-offline.json",
+            "site/dist/index.html", "site/user-docs/.vitepress/.temp/app.js", "site/tokens.css", ".assistant-evaluations/latest-offline.json",
             ".assistant-evaluations/offline-2026-12-26T12-00-40.json", ".assistant-evaluations/promptfoo/report.db",
         ];
         for (const path of outputs)

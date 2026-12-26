@@ -10,6 +10,13 @@ function delimiters(sourceCode, node, items) {
     if (opening.value !== "(")
         return null;
 
+    const closing = closingParenthesis(sourceCode, opening);
+
+    return closing ? [opening, closing] : null;
+}
+
+
+function closingParenthesis(sourceCode, opening) {
     let depth = 1;
     let closing = opening;
     while (depth > 0 && (closing = sourceCode.getTokenAfter(closing))) {
@@ -19,7 +26,7 @@ function delimiters(sourceCode, node, items) {
             depth--;
     }
 
-    return closing ? [opening, closing] : null;
+    return closing;
 }
 
 

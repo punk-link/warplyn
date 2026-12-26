@@ -24,17 +24,21 @@ export function offlineSuiteReadiness(report, sourceMatch, resultKey, planKey, a
         if (resultKey === "results" && !sameStringList(report.config.scenarios, plan.scenarioIds))
             return "offline scenario plan mismatch";
 
-        const samples = report[resultKey];
-        if (!Array.isArray(samples) || samples.length !== plan.expectedSamples)
-            return "missing or incomplete offline samples";
-
-        if (samples.some((sample) => !sample || !plan.scenarioIds.includes(sample.id)))
-            return "unexpected offline scenario";
-
-        return offlineScenarioReadiness(samples, plan, resultKey);
+        return offlineSamplesReadiness(report[resultKey], plan, resultKey);
     } catch {
         return "invalid offline evidence";
     }
+}
+
+
+function offlineSamplesReadiness(samples, plan, resultKey) {
+    if (!Array.isArray(samples) || samples.length !== plan.expectedSamples)
+        return "missing or incomplete offline samples";
+
+    if (samples.some((sample) => isUnexpectedOfflineSample(sample, plan)))
+        return "unexpected offline scenario";
+
+    return offlineScenarioReadiness(samples, plan, resultKey);
 }
 
 
@@ -44,19 +48,33 @@ function offlineScenarioReadiness(samples, plan, resultKey) {
         if (repeats.length !== plan.repeatCount || !hasExpectedOfflineRepeatNumbers(repeats, plan.repeatCount))
             return `missing or duplicate offline repeats: ${scenarioId}`;
 
-        for (const sample of repeats) {
-            if (sample.status !== plan.expectedStatuses[scenarioId])
-                return `unexpected offline outcome: ${scenarioId}`;
-
-            if (!hasPassingOfflineChecks(sample.checks))
-                return `failed or missing offline checks: ${scenarioId}`;
-
-            if (!hasOfflineSampleEvidence(sample, resultKey))
-                return `incomplete offline sample metadata: ${scenarioId}`;
-        }
+        const problem = offlineRepeatReadiness(repeats, plan.expectedStatuses[scenarioId], resultKey, scenarioId);
+        if (problem)
+            return problem;
     }
 
     return "ready";
+}
+
+
+function isUnexpectedOfflineSample(sample, plan) {
+    return !sample || !plan.scenarioIds.includes(sample.id);
+}
+
+
+function offlineRepeatReadiness(repeats, expectedStatus, resultKey, scenarioId) {
+    for (const sample of repeats) {
+        if (sample.status !== expectedStatus)
+            return `unexpected offline outcome: ${scenarioId}`;
+
+        if (!hasPassingOfflineChecks(sample.checks))
+            return `failed or missing offline checks: ${scenarioId}`;
+
+        if (!hasOfflineSampleEvidence(sample, resultKey))
+            return `incomplete offline sample metadata: ${scenarioId}`;
+    }
+
+    return undefined;
 }
 
 

@@ -96,16 +96,7 @@ function findImports(source, filename) {
 
 
     function visit(node) {
-        let specifier;
-        if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node))
-            specifier = node.moduleSpecifier;
-        else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword)
-            specifier = node.arguments[0];
-        else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument))
-            specifier = node.argument.literal;
-        else if (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference))
-            specifier = node.moduleReference.expression;
-
+        const specifier = importSpecifier(node);
         if (specifier && ts.isStringLiteralLike(specifier))
             imports.push({ path: specifier.text, line: parsed.getLineAndCharacterOfPosition(specifier.getStart(parsed)).line + 1 });
 
@@ -116,6 +107,23 @@ function findImports(source, filename) {
     visit(parsed);
 
     return imports;
+}
+
+
+function importSpecifier(node) {
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node))
+        return node.moduleSpecifier;
+
+    if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword)
+        return node.arguments[0];
+
+    if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument))
+        return node.argument.literal;
+
+    if (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference))
+        return node.moduleReference.expression;
+
+    return undefined;
 }
 
 
@@ -132,14 +140,17 @@ async function checkBoundaries() {
             if (!targetPath)
                 continue;
 
-            for (const rule of boundaryRules) {
-                if (rule.matchesSource(sourcePath) && rule.matchesTarget(targetPath))
-                    violations.push(`${sourcePath}:${imported.line} -> ${targetPath}: ${rule.name}`);
-            }
+            violations.push(...importBoundaryViolations(sourcePath, targetPath, imported.line));
         }
     }
 
     return { sourceFiles, violations };
+}
+
+
+function importBoundaryViolations(sourcePath, targetPath, line) {
+    return boundaryRules.filter((rule) => rule.matchesSource(sourcePath) && rule.matchesTarget(targetPath))
+        .map((rule) => `${sourcePath}:${line} -> ${targetPath}: ${rule.name}`);
 }
 
 

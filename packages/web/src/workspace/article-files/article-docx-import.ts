@@ -17,7 +17,12 @@ function validateZipDirectory(bytes: Uint8Array): void {
     if (entries > 1000 || view.getUint16(end + 4, true) || view.getUint16(end + 6, true))
         throw new ApplicationClientError("article_file_too_large", undefined, 413);
 
-    let offset = view.getUint32(end + 16, true);
+    const offset = view.getUint32(end + 16, true);
+    validateZipEntries(view, offset, entries, end);
+}
+
+
+function validateZipEntries(view: DataView, offset: number, entries: number, end: number): void {
     for (let index = 0; index < entries; index++) {
         if (view.getUint32(offset, true) !== 0x02014b50 || (view.getUint16(offset + 8, true) & 1))
             throw new Error("Unsupported archive");

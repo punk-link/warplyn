@@ -16,28 +16,11 @@ export async function createUpdateNetwork() {
     const server = createServer(
         { cert: testCertificate, key: testPrivateKey },
         (request, response) => {
-            if (request.url === "/punk-link/warplyn/releases/download/v99.0.0/warplyn-appimage-x64.json") {
-                response.writeHead(302, { location: "/update-metadata.json" }).end();
+            if (sendUpdateRedirect(request, response))
                 return;
-            }
 
             if (request.url === "/update-metadata.json") {
-                response.writeHead(200, { "Content-Type": "application/json" }).end(
-                    JSON.stringify(
-                        {
-                            version: "99.0.0",
-                            architecture: "x64",
-                            file: "Warplyn-99.0.0-linux-x64.AppImage",
-                            size: 3,
-                            sha256: createHash("sha256").update("new").digest("hex"),
-                        }
-                    )
-                );
-                return;
-            }
-
-            if (request.url === "/punk-link/warplyn/releases/download/v99.0.0/Warplyn-99.0.0-linux-x64.AppImage") {
-                response.writeHead(302, { location: "/update-payload.AppImage" }).end();
+                sendUpdateMetadata(response);
                 return;
             }
 
@@ -93,4 +76,36 @@ export async function createUpdateNetwork() {
             }
         ),
     };
+}
+
+
+function sendUpdateMetadata(response: import("node:http").ServerResponse) {
+    response.writeHead(200, { "Content-Type": "application/json" }).end(
+        JSON.stringify(
+            {
+                version: "99.0.0",
+                architecture: "x64",
+                file: "Warplyn-99.0.0-linux-x64.AppImage",
+                size: 3,
+                sha256: createHash("sha256").update("new").digest("hex"),
+            }
+        )
+    );
+}
+
+
+function sendUpdateRedirect(request: import("node:http").IncomingMessage, response: import("node:http").ServerResponse) {
+    const redirects = new Map(
+        [
+            ["/punk-link/warplyn/releases/download/v99.0.0/warplyn-appimage-x64.json", "/update-metadata.json"],
+            ["/punk-link/warplyn/releases/download/v99.0.0/Warplyn-99.0.0-linux-x64.AppImage", "/update-payload.AppImage"],
+        ]
+    );
+    const location = redirects.get(request.url ?? "");
+    if (!location)
+        return false;
+
+    response.writeHead(302, { location }).end();
+
+    return true;
 }

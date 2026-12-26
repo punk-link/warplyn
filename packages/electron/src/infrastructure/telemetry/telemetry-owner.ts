@@ -46,17 +46,17 @@ export function createTelemetryOwner(
 
     function capture(event: TelemetryEvent): void {
         const runtime = readRuntimeSettings(runtimePath);
-        if (state.disposed || !runtime.telemetry || runtime.telemetry.consent !== "granted" || !delivery.supported)
+        if (!captureEnabled(runtime))
             return;
 
-        if (event.kind === "app_session_started" && state.sessionStartedGeneration === state.generation)
+        if (isRepeatedSession(event))
             return;
 
         if (!isTelemetryEvent(event))
             return;
 
         const modelKey = event.kind === "model_used" ? JSON.stringify([event.operation, event.provider, event.model]) : undefined;
-        if (modelKey !== undefined && !models.has(modelKey) && models.size >= 32)
+        if (exceedsModelLimit(modelKey))
             return;
 
         if (!delivery.capture(event, runtime.telemetry.installationId))
@@ -67,6 +67,23 @@ export function createTelemetryOwner(
 
         if (event.kind === "app_session_started")
             state = { ...state, sessionStartedGeneration: state.generation };
+    }
+
+
+    function isRepeatedSession(event: TelemetryEvent): boolean {
+        return event.kind === "app_session_started" && state.sessionStartedGeneration === state.generation;
+    }
+
+
+    function captureEnabled(
+        runtime: ReturnType<typeof readRuntimeSettings>
+    ): runtime is ReturnType<typeof readRuntimeSettings> & { telemetry: { consent: "granted"; installationId: string } } {
+        return !state.disposed && Boolean(runtime.telemetry) && runtime.telemetry?.consent === "granted" && delivery.supported;
+    }
+
+
+    function exceedsModelLimit(modelKey: string | undefined): boolean {
+        return modelKey !== undefined && !models.has(modelKey) && models.size >= 32;
     }
 
 

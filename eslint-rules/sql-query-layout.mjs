@@ -1,3 +1,14 @@
+import SqlLiteralMasker from "./sql-literal-masker.mjs";
+
+
+const sqlClausePatternSource = [
+    "\\b(?:SELECT|FROM|LEFT\\s+JOIN|RIGHT\\s+JOIN|INNER\\s+JOIN|CROSS\\s+JO",
+    "IN|FULL(?:\\s+OUTER)?\\s+JOIN|JOIN|WHERE|GROUP\\s+BY|HAVING|ORDER\\s+",
+    "BY|LIMIT|OFFSET|VALUES|SET|ON\\s+CONFLICT|RETURNING|UNION(?:\\s+ALL",
+    ")?)\\b"
+].join("");
+
+
 function getStaticSql(node) {
     if (node.type === "Literal" && typeof node.value === "string")
         return node.value;
@@ -16,69 +27,8 @@ function getStaticSql(node) {
 
 
 function maskSqlLiterals(sql) {
-    const characters = sql.split("");
-    let quote;
-    let comment;
-
-    for (let index = 0; index < characters.length; index++) {
-        const character = characters[index];
-        const next = characters[index + 1];
-
-        if (comment === "line") {
-            if (character === "\n")
-                comment = undefined;
-            else
-                characters[index] = " ";
-
-            continue;
-        }
-
-        if (comment === "block") {
-            if (character === "*" && next === "/") {
-                characters[index] = " ";
-                characters[index + 1] = " ";
-                index++;
-                comment = undefined;
-            } else if (character !== "\n" && character !== "\r") {
-                characters[index] = " ";
-            }
-
-            continue;
-        }
-
-        if (quote) {
-            if (character === quote) {
-                if (next === quote) {
-                    characters[index + 1] = " ";
-                    index++;
-                } else {
-                    quote = undefined;
-                }
-            }
-
-            if (character !== "\n" && character !== "\r")
-                characters[index] = " ";
-
-            continue;
-        }
-
-        if (character === "-" && next === "-") {
-            characters[index] = " ";
-            characters[index + 1] = " ";
-            index++;
-            comment = "line";
-        } else if (character === "/" && next === "*") {
-            characters[index] = " ";
-            characters[index + 1] = " ";
-            index++;
-            comment = "block";
-        } else if (["'", '"', "`", "["].includes(character)) {
-            quote = character === "[" ? "]" : character;
-            characters[index] = " ";
-        }
-    }
-
-    return characters.join("");
+    const masker = new SqlLiteralMasker(sql);
+    return masker.mask();
 }
 
 
@@ -88,7 +38,7 @@ function hasStructuredClauses(sql) {
         return false;
 
     const maskedSql = maskSqlLiterals(sql);
-    const clauses = /\b(?:SELECT|FROM|LEFT\s+JOIN|RIGHT\s+JOIN|INNER\s+JOIN|CROSS\s+JOIN|FULL(?:\s+OUTER)?\s+JOIN|JOIN|WHERE|GROUP\s+BY|HAVING|ORDER\s+BY|LIMIT|OFFSET|VALUES|SET|ON\s+CONFLICT|RETURNING|UNION(?:\s+ALL)?)\b/giu;
+    const clauses = new RegExp(sqlClausePatternSource, "giu");
 
     for (const clause of maskedSql.matchAll(clauses)) {
         const index = clause.index ?? 0;
@@ -107,21 +57,7 @@ function hasStructuredClauses(sql) {
 
 
 function formatSql(sql, indentation) {
-    const maskedSql = maskSqlLiterals(sql);
-    const clauses = /\b(?:SELECT|FROM|LEFT\s+JOIN|RIGHT\s+JOIN|INNER\s+JOIN|CROSS\s+JOIN|FULL(?:\s+OUTER)?\s+JOIN|JOIN|WHERE|GROUP\s+BY|HAVING|ORDER\s+BY|LIMIT|OFFSET|VALUES|SET|ON\s+CONFLICT|RETURNING|UNION(?:\s+ALL)?)\b/giu;
-    const breaks = [];
-
-    for (const clause of maskedSql.matchAll(clauses)) {
-        const index = clause.index ?? 0;
-        const lineStart = maskedSql.lastIndexOf("\n", index - 1) + 1;
-        const prefix = maskedSql.slice(lineStart, index);
-        const whitespacePrefixPattern = /^\s*DELETE\s*$/iu;
-        if (clause[0].toUpperCase() === "FROM" && whitespacePrefixPattern.test(prefix))
-            continue;
-
-        if (prefix.trim())
-            breaks.push(index);
-    }
+    const breaks = findClauseBreaks(sql);
 
     let formatted = "";
     let previous = 0;
@@ -239,3 +175,24 @@ export default {
         };
     },
 };
+
+
+function findClauseBreaks(sql) {
+    const maskedSql = maskSqlLiterals(sql);
+    const clauses = new RegExp(sqlClausePatternSource, "giu");
+    const breaks = [];
+
+    for (const clause of maskedSql.matchAll(clauses)) {
+        const index = clause.index ?? 0;
+        const lineStart = maskedSql.lastIndexOf("\n", index - 1) + 1;
+        const prefix = maskedSql.slice(lineStart, index);
+        const whitespacePrefixPattern = /^\s*DELETE\s*$/iu;
+        if (clause[0].toUpperCase() === "FROM" && whitespacePrefixPattern.test(prefix))
+            continue;
+
+        if (prefix.trim())
+            breaks.push(index);
+    }
+
+    return breaks;
+}

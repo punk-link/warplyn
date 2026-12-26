@@ -60,7 +60,7 @@ export function RevisionHistoryDetails(
                     {bypassedRevisionIds.has(selected.id) && <p className="mt-2 text-xs text-muted">{intl.formatMessage({ id: "revisions.inactive" })}</p>}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                    {files && <Button variant="secondary" disabled={files.pending || !preview} onClick={() => preview && void files.saveRevision(preview, revisions.findIndex((revision) => revision.id === selected.id) + 1)}>{intl.formatMessage({ id: "articleFiles.save" })}</Button>}
+                    <SaveRevisionAction files={files} preview={preview} number={revisions.findIndex((revision) => revision.id === selected.id) + 1} />
                     {selectedIsCurrent
                         ? <Badge>{intl.formatMessage({ id: "revisions.currentRevision" })}</Badge>
                         : <Button variant="secondary" disabled={!preview} onClick={() => select(selected)}>{intl.formatMessage({ id: "revisions.restore" })}</Button>}
@@ -69,6 +69,21 @@ export function RevisionHistoryDetails(
         </div>
         <RevisionPreview preview={preview} failed={failed} retry={retry} />
     </section>;
+}
+
+
+function SaveRevisionAction(
+    { files, preview, number }: { files?: Pick<ArticleFilesState, "pending" | "saveRevision">; preview?: ArticleRevision; number: number }
+) {
+    const intl = useIntl();
+    if (!files)
+        return null;
+
+    return <Button
+        variant="secondary"
+        disabled={files.pending || !preview}
+        onClick={() => preview && void files.saveRevision(preview, number)}>{intl.formatMessage({ id: "articleFiles.save" })}
+    </Button>;
 }
 
 

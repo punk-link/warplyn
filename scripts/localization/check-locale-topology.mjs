@@ -42,14 +42,22 @@ export function checkLocaleTopology(root) {
     const errors = [];
     for (const locale of locales) {
         const actual = catalogTopology(resolve(root, locale.name));
-        for (const file of new Set([...expected.keys(), ...actual.keys()])) {
-            if (!actual.has(file))
-                errors.push(`${locale.name}/${file}: missing file (reference: ${reference.name}).`);
-            else if (!expected.has(file))
-                errors.push(`${locale.name}/${file}: unexpected file (reference: ${reference.name}).`);
-            else if (actual.get(file) !== expected.get(file))
-                errors.push(`${locale.name}/${file}: translation key structure differs from ${reference.name}/${file}.`);
-        }
+        errors.push(...compareLocaleTopology(expected, actual, locale.name, reference.name));
+    }
+
+    return errors;
+}
+
+
+function compareLocaleTopology(expected, actual, locale, reference) {
+    const errors = [];
+    for (const file of new Set([...expected.keys(), ...actual.keys()])) {
+        if (!actual.has(file))
+            errors.push(`${locale}/${file}: missing file (reference: ${reference}).`);
+        else if (!expected.has(file))
+            errors.push(`${locale}/${file}: unexpected file (reference: ${reference}).`);
+        else if (actual.get(file) !== expected.get(file))
+            errors.push(`${locale}/${file}: translation key structure differs from ${reference}/${file}.`);
     }
 
     return errors;

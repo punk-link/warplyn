@@ -1,42 +1,23 @@
-import { readdir, readFile } from "node:fs/promises";
-import { join, relative } from "node:path";
+import { readFile } from "node:fs/promises";
+import { relative } from "node:path";
 import process from "node:process";
 import ts from "typescript";
+import { repositorySourceFiles } from "./repository-source-files.mjs";
+import { isTestBody, isTestFile } from "./test-source-policy.mjs";
 
 
 const root = process.cwd();
-const sourceRoots = ["packages/shared/src", "packages/shared/tests", "packages/server/src", "packages/server/tests", "packages/server/test-support",
-    "packages/ai-evaluation/src", "packages/ai-evaluation/tests", "packages/web/src", "packages/web/tests", "packages/electron/src", "packages/electron/tests"];
-const extensions = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"]);
 const reviewThreshold = 10;
 const failureThreshold = 16;
 const fileReviewThreshold = 300;
 const fileFailureThreshold = 350;
 const fileLengthExclusions = new Set(["packages/web/src/i18n/messages.ts"]);
 const failuresOnly = process.argv.includes("--failures-only");
-
-
-async function sourceFiles(directory) {
-    const entries = await readdir(directory, { withFileTypes: true });
-    const files = await Promise.all(
-        entries.map(
-            async (entry) => {
-                const path = join(directory, entry.name);
-
-                if (entry.isDirectory())
-                    return sourceFiles(path);
-
-                const testFilenamePattern = /\.test\.[^.]+$/;
-
-                return extensions.has(path.slice(path.lastIndexOf("."))) && !testFilenamePattern.test(entry.name)
-                    ? [path]
-                    : [];
-            }
-        )
-    );
-
-    return files.flat();
-}
+const logicalOperatorKinds = new Set(
+    [
+        ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken
+    ]
+);
 
 
 function functionName(node) {
@@ -58,28 +39,18 @@ function scoreFunction(node, sourceFile) {
         if (current !== node && ts.isFunctionLike(current))
             return;
 
-        const isElseIf = ts.isIfStatement(current) && ts.isIfStatement(current.parent) && current.parent.elseStatement === current;
-        const structural = ts.isForStatement(current) || ts.isForInStatement(current) ||
-            ts.isForOfStatement(current) || ts.isWhileStatement(current) || ts.isDoStatement(current) ||
-            ts.isCatchClause(current) || ts.isConditionalExpression(current) || ts.isSwitchStatement(current);
+        const isElseIf = isElseIfBranch(current);
+        const structural = isStructuralBranch(current);
         const nextNesting = structural || ts.isIfStatement(current) ? nesting + 1 : nesting;
 
         if (structural)
             score += 1 + nesting;
 
-        if (ts.isIfStatement(current)) {
-            score += isElseIf ? 1 : 1 + nesting;
-            if (current.elseStatement && !ts.isIfStatement(current.elseStatement))
-                score += 1;
-        }
+        if (ts.isIfStatement(current))
+            score += conditionalBranchScore(current, nesting, isElseIf);
 
-        if (ts.isBinaryExpression(current) && (current.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken ||
-            current.operatorToken.kind === ts.SyntaxKind.BarBarToken ||
-            current.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken)) {
-            const parent = current.parent;
-            if (!ts.isBinaryExpression(parent) || parent.operatorToken.kind !== current.operatorToken.kind)
-                score += 1;
-        }
+        if (isLogicalSequenceStart(current))
+            score += 1;
 
         ts.forEachChild(current, (child) => visit(child, nextNesting));
     }
@@ -91,15 +62,41 @@ function scoreFunction(node, sourceFile) {
 }
 
 
+function conditionalBranchScore(node, nesting, isElseIf) {
+    const branch = isElseIf ? 1 : 1 + nesting;
+    const hasElse = node.elseStatement && !ts.isIfStatement(node.elseStatement);
+    return branch + (hasElse ? 1 : 0);
+}
+
+
+function isElseIfBranch(node) {
+    return ts.isIfStatement(node) && ts.isIfStatement(node.parent) && node.parent.elseStatement === node;
+}
+
+
+function isStructuralBranch(node) {
+    return ts.isForStatement(node) || ts.isForInStatement(node) || ts.isForOfStatement(node) ||
+        ts.isWhileStatement(node) || ts.isDoStatement(node) || ts.isCatchClause(node) ||
+        ts.isConditionalExpression(node) || ts.isSwitchStatement(node);
+}
+
+
+function isLogicalSequenceStart(node) {
+    return ts.isBinaryExpression(node) && logicalOperatorKinds.has(node.operatorToken.kind) &&
+        (!ts.isBinaryExpression(node.parent) || node.parent.operatorToken.kind !== node.operatorToken.kind);
+}
+
+
 async function main() {
-    const files = (await Promise.all(sourceRoots.map((directory) => sourceFiles(join(root, directory))))).flat();
+    const files = repositorySourceFiles();
+    console.log(`Complexity source scope: ${files.length} Git-tracked and nonignored untracked JS/TS files across the repository.`);
     const violations = [];
     const longFiles = [];
 
     for (const path of files) {
         const analysis = await analyzeSourceFile(path);
         violations.push(...analysis.functions);
-        if (!fileLengthExclusions.has(analysis.path) && analysis.lineCount >= fileReviewThreshold)
+        if (!isTestFile(path) && !fileLengthExclusions.has(analysis.path) && analysis.lineCount >= fileReviewThreshold)
             longFiles.push({ path: analysis.path, lineCount: analysis.lineCount });
     }
 
@@ -125,7 +122,7 @@ async function analyzeSourceFile(path) {
 
 
     function inspect(node) {
-        if (ts.isFunctionLike(node) && node.body) {
+        if (ts.isFunctionLike(node) && node.body && !isTestBody(node)) {
             const { score, line } = scoreFunction(node, sourceFile);
             if (score >= reviewThreshold)
                 functions.push({ path: relative(root, path).replaceAll("\\", "/"), line, name: functionName(node), score });

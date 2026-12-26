@@ -109,12 +109,17 @@ function checkFile(file) {
             fenced = !fenced;
 
         if (!fenced)
-            for (const [, target] of line.matchAll(linkPattern))
-                checkLink(file, target, location);
+            checkLineLinks(file, line, location);
 
         if (!historicalResult.test(file))
             checkExamples(line, location);
     }
+}
+
+
+function checkLineLinks(file, line, location) {
+    for (const [, target] of line.matchAll(linkPattern))
+        checkLink(file, target, location);
 }
 
 

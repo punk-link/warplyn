@@ -70,17 +70,8 @@ function translateText(value, catalog) {
 
 
 function translateNode(node, context) {
-    const message = node.attrs?.find((attribute) => attribute.name === "data-message");
-    if (message) {
-        const translated = context.catalog[message.value];
-        if (typeof translated !== "string")
-            throw new Error(`Uncatalogued page message: ${message.value}`);
-
-        node.childNodes = parseFragment(translated).childNodes;
-        localizeMessageLinks(node, context);
-
+    if (translateExplicitMessage(node, context))
         return;
-    }
 
     if (node.attrs?.some((attribute) => attribute.name === "data-current-language")) {
         node.childNodes[0].value = context.language.toUpperCase();
@@ -101,11 +92,7 @@ function translateNode(node, context) {
     for (const attribute of node.attrs ?? [])
         translateAttribute(attribute, node, context);
 
-    if (node.tagName === "a" && node.attrs.some((attribute) => attribute.name === "lang")) {
-        node.attrs = node.attrs.filter((attribute) => attribute.name !== "aria-current");
-        if (node.attrs.some((attribute) => attribute.name === "lang" && attribute.value === context.language))
-            node.attrs.push({ name: "aria-current", value: "page" });
-    }
+    markCurrentLanguageLink(node, context);
 
     for (const child of node.childNodes ?? [])
         translateNode(child, context);
@@ -113,12 +100,7 @@ function translateNode(node, context) {
 
 
 function translateAttribute(attribute, node, { language, catalog, page }) {
-    const imagePath = attribute.value.replace("https://warplyn.com", "");
-    const screenshotName = screenshotNames.get(imagePath);
-    if (page === "index" && language !== "en" && screenshotName && ["content", "href", "src"].includes(attribute.name)) {
-        const localizedPath = `/landing-screenshots/${language}/${screenshotName}`;
-        attribute.value = attribute.value.startsWith("https://") ? `https://warplyn.com${localizedPath}` : localizedPath;
-    }
+    translateScreenshotAttribute(attribute, language, page);
 
     if (["aria-label", "alt"].includes(attribute.name) && attribute.value)
         attribute.value = translateText(attribute.value, catalog);
@@ -132,20 +114,7 @@ function translateAttribute(attribute, node, { language, catalog, page }) {
             attribute.value = catalog[id];
     }
 
-    if (["href", "content"].includes(attribute.name) && attribute.value === "https://warplyn.com/plans.html")
-        attribute.value = `https://warplyn.com${landingPath(language, "plans")}`;
-
-    if (["href", "content"].includes(attribute.name) && attribute.value === "https://warplyn.com/")
-        attribute.value = `https://warplyn.com${landingPath(language)}`;
-
-    if (node.tagName === "a" && attribute.name === "href" && node.attrs.some((item) => item.name === "lang")) {
-        const target = node.attrs.find((item) => item.name === "lang").value;
-        attribute.value = landingPath(target, page);
-        return;
-    }
-
-    if (node.tagName === "a" && attribute.name === "href" && !node.attrs.some((item) => item.name === "lang"))
-        attribute.value = localLink(attribute.value, language);
+    translateLinkAttribute(attribute, node, language, page);
 }
 
 
@@ -217,4 +186,57 @@ function localizeMessageLinks(node, context) {
         child.parentNode = node;
         localizeMessageLinks(child, context);
     }
+}
+
+
+function translateExplicitMessage(node, context) {
+    const message = node.attrs?.find((attribute) => attribute.name === "data-message");
+    if (!message)
+        return false;
+
+    const translated = context.catalog[message.value];
+    if (typeof translated !== "string")
+        throw new Error(`Uncatalogued page message: ${message.value}`);
+
+    node.childNodes = parseFragment(translated).childNodes;
+    localizeMessageLinks(node, context);
+
+    return true;
+}
+
+
+function markCurrentLanguageLink(node, context) {
+    if (node.tagName === "a" && node.attrs.some((attribute) => attribute.name === "lang")) {
+        node.attrs = node.attrs.filter((attribute) => attribute.name !== "aria-current");
+        if (node.attrs.some((attribute) => attribute.name === "lang" && attribute.value === context.language))
+            node.attrs.push({ name: "aria-current", value: "page" });
+    }
+}
+
+
+function translateScreenshotAttribute(attribute, language, page) {
+    const imagePath = attribute.value.replace("https://warplyn.com", "");
+    const screenshotName = screenshotNames.get(imagePath);
+    if (page === "index" && language !== "en" && screenshotName && ["content", "href", "src"].includes(attribute.name)) {
+        const localizedPath = `/landing-screenshots/${language}/${screenshotName}`;
+        attribute.value = attribute.value.startsWith("https://") ? `https://warplyn.com${localizedPath}` : localizedPath;
+    }
+}
+
+
+function translateLinkAttribute(attribute, node, language, page) {
+    if (["href", "content"].includes(attribute.name) && attribute.value === "https://warplyn.com/plans.html")
+        attribute.value = `https://warplyn.com${landingPath(language, "plans")}`;
+
+    if (["href", "content"].includes(attribute.name) && attribute.value === "https://warplyn.com/")
+        attribute.value = `https://warplyn.com${landingPath(language)}`;
+
+    if (node.tagName === "a" && attribute.name === "href" && node.attrs.some((item) => item.name === "lang")) {
+        const target = node.attrs.find((item) => item.name === "lang").value;
+        attribute.value = landingPath(target, page);
+        return;
+    }
+
+    if (node.tagName === "a" && attribute.name === "href" && !node.attrs.some((item) => item.name === "lang"))
+        attribute.value = localLink(attribute.value, language);
 }

@@ -1,22 +1,9 @@
+import { renderEvaluationSuite, verdict, escape } from "./assistant-evaluation-suite-render.mjs";
 import { readFileSync } from "node:fs";
 import { compatibleEvaluationBaseline } from "../release/assistant-evaluation-baseline.mjs";
 
 const styles = readFileSync(new URL("../../../packages/web/src/design-tokens.css", import.meta.url), "utf8") +
     readFileSync(new URL("./assistant-evaluation-dashboard.css", import.meta.url), "utf8");
-
-
-function escape(value) {
-    return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
-}
-
-
-function verdict(result) {
-    if (result.status === "skipped")
-        return "skipped";
-
-    return result.checks.length && result.checks.every((check) => check.pass) ? "pass" : "fail";
-}
 
 
 function artifactText(artifact) {
@@ -215,46 +202,6 @@ function sampleTotals(results) {
 }
 
 
-function renderEvaluationSuite(title, description, results) {
-    const entries = results.map(
-        (result, index) => {
-            const status = verdict(result);
-            const sample = result.sample ?? index + 1;
-            return `<details data-status="${status}"><summary><span class="case-title">${escape(result.id)} / sample ${sample}: ${status}</span>` +
-            `<span class="badge ${status}">${status}</span></summary><div class="case-body">` +
-            `<p class="case-meta">${escape(result.mode)}; ${escape(result.latencyMs ?? result.stageLatencyMs?.total ?? "unknown")} ms.</p>` +
-            `<ul class="checks">${result.checks.map(
-                (check) => `<li class="${check.pass ? "" : "failed"}">` +
-                `${check.pass ? "PASS" : "FAIL"} (${escape(check.dimension ?? "general")}): ${escape(check.name)}</li>`
-            ).join("")}</ul>` +
-            (result.text ? `<section class="reply"><h3>Generated text</h3><pre class="prose">${escape(result.text)}</pre></section>` : "") +
-            renderSuiteUsage(result) + renderSuiteAttempts(result) + renderStageDiagnostics(result) +
-            "</div></details>";
-        }
-    ).join("");
-    return `<section class="panel evaluation-suite"><h2>${escape(title)} <span class="muted">/ ${results.length} samples</span></h2>` +
-        `<p class="muted">${escape(description)}</p>${entries || "<p class=\"muted\">No samples in this report.</p>"}</section>`;
-}
-
-
-function renderSuiteUsage(result) {
-    const usage = JSON.stringify(result.usage ?? { tokens: "unknown", cost: "unknown" }, null, 2);
-    return `<section class="technical"><h3>Usage</h3><pre>${escape(usage)}</pre></section>`;
-}
-
-
-function renderSuiteAttempts(result) {
-    const attempts = result.attempts ?? { simulatedProviderAttempts: result.simulatedProviderAttempts ?? "unknown" };
-    return `<section class="technical"><h3>Attempts</h3><pre>${escape(JSON.stringify(attempts, null, 2))}</pre></section>`;
-}
-
-
-function renderStageDiagnostics(result) {
-    const stages = result.stageDiagnostics ?? result.stageLatencyMs ?? [];
-    return `<section class="technical"><h3>Stage latency and outcomes</h3><pre>${escape(JSON.stringify(stages, null, 2))}</pre></section>`;
-}
-
-
 function renderHumanEditorialRubrics(rubrics) {
     if (!rubrics)
         return "";
@@ -318,7 +265,12 @@ function renderScenario(result, index, comparison) {
                 `<p class="muted">${escape(artifact.kind)}</p><pre class="prose">${escape(artifactText(artifact))}</pre>`
         ).join("") ||
             "<p class=\"muted\">No generated artifacts</p>"}</section></div>` +
-        `<div class="technical"><section><h3>Tool activity</h3><pre>${escape(JSON.stringify(calls, null, 2))}</pre></section>` +
+        renderScenarioDiagnostics(result, calls, instructionHashes, usage);
+}
+
+
+function renderScenarioDiagnostics(result, calls, instructionHashes, usage) {
+    return `<div class="technical"><section><h3>Tool activity</h3><pre>${escape(JSON.stringify(calls, null, 2))}</pre></section>` +
         `<section><h3>Effective instruction hashes</h3><pre>${escape(JSON.stringify(instructionHashes, null, 2))}</pre></section>` +
         `<section><h3>Attempts</h3><pre>${escape(JSON.stringify(result.attempts ?? {}, null, 2))}</pre></section>` +
         `<section><h3>Stage latency and outcomes</h3><pre>${escape(JSON.stringify(result.stageDiagnostics ?? [], null, 2))}</pre></section>` +
@@ -335,4 +287,3 @@ function baselineDescription(baseline, compatible) {
 
     return `Baseline ${baseline.source}, run ${baseline.createdAt}. Configuration and rubric match. All repeats remain visible below.`;
 }
-

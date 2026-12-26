@@ -3,7 +3,7 @@ import test from "node:test";
 import { findSequenceMatches } from "../../src/cross-cutting/sequence-matches.js";
 
 
-function referenceMatches(base: string[], proposal: string[], ignoreBlankLines: boolean) {
+function referenceLengths(base: string[], proposal: string[], ignoreBlankLines: boolean) {
     const lengths = Array.from({ length: base.length + 1 }, () => Array<number>(proposal.length + 1).fill(0));
     for (let left = base.length - 1; left >= 0; left -= 1) {
         for (let right = proposal.length - 1; right >= 0; right -= 1) {
@@ -13,6 +13,12 @@ function referenceMatches(base: string[], proposal: string[], ignoreBlankLines: 
         }
     }
 
+    return lengths;
+}
+
+
+function referenceMatches(base: string[], proposal: string[], ignoreBlankLines: boolean) {
+    const lengths = referenceLengths(base, proposal, ignoreBlankLines);
     const matches: { baseIndex: number; proposalIndex: number }[] = [];
     let left = 0;
     let right = 0;

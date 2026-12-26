@@ -235,22 +235,7 @@ test(
                     if (input.stage === "synthesize") {
                         attempts++;
                         assert(input.requiredSecurityEvidenceIds.length > 0);
-                        const result = synthesis(input, secure);
-                        if (input.claimFeedback) {
-                            assert(input.claimFeedback.includes("Release synthesis"));
-                            return result;
-                        }
-
-                        if (omission === "security")
-                            return synthesis(input);
-
-                        if (omission === "securityEvidence")
-                            return { ...result, securityEvidenceIds: [] };
-
-                        if (omission === "entryEvidence")
-                            return { ...result, entryEvidence: [] };
-
-                        return { ...result, draft: { ...secure, maintenanceOnly: true, entries: [] }, entryEvidence: [] };
+                        return synthesisWithOmission(input, secure, omission);
                     }
 
                     if (input.claim?.security)
@@ -267,6 +252,26 @@ test(
         }
     }
 );
+
+
+function synthesisWithOmission(input, secure, omission) {
+    const result = synthesis(input, secure);
+    if (input.claimFeedback) {
+        assert(input.claimFeedback.includes("Release synthesis"));
+        return result;
+    }
+
+    if (omission === "security")
+        return synthesis(input);
+
+    if (omission === "securityEvidence")
+        return { ...result, securityEvidenceIds: [] };
+
+    if (omission === "entryEvidence")
+        return { ...result, entryEvidence: [] };
+
+    return { ...result, draft: { ...secure, maintenanceOnly: true, entries: [] }, entryEvidence: [] };
+}
 
 
 test(
@@ -309,25 +314,7 @@ test(
                         {
                             fetchResponse: transport(
                                 (input) => {
-                                    let kind = "bugFix";
-                                    if (mode === "security" || mode === "uncertain")
-                                        kind = mode;
-
-                                    const result = findings(input, kind);
-                                    if (mode === "unknown" && input.stage === "review")
-                                        return { ...result, findings: [{ ...result.findings[0], evidenceIds: ["invented"] }] };
-
-                                    if (mode === "security" && input.stage === "consolidate")
-                                        return { ...result, findings: result.findings.map((finding) => ({ ...finding, kind: "internal" })) };
-
-                                    if (mode === "uncertain" && input.stage === "review")
-                                        return result;
-
-                                    if (mode === "uncertain" && input.stage === "consolidate")
-                                        return { ...result, findings: result.findings.map((finding) => ({ ...finding, kind: "change", uncertainty: "" })) };
-
-                                    if (mode === "commit" && input.stage === "review")
-                                        return { ...result, findings: result.findings.map((finding) => ({ ...finding, commits: ["unknown"] })) };
+                                    return findingsWithInvalidEvidence(input, mode);
                                 }
                             )
                         }
@@ -337,6 +324,36 @@ test(
         }
     }
 );
+
+
+function findingsWithInvalidEvidence(input, mode) {
+    const kind = ["security", "uncertain"].includes(mode) ? mode : "bugFix";
+    const result = findings(input, kind);
+    if (input.stage === "review")
+        return invalidReviewFindings(result, mode);
+
+    if (mode === "security" && input.stage === "consolidate")
+        return { ...result, findings: result.findings.map((finding) => ({ ...finding, kind: "internal" })) };
+
+    if (mode === "uncertain" && input.stage === "consolidate")
+        return { ...result, findings: result.findings.map((finding) => ({ ...finding, kind: "change", uncertainty: "" })) };
+
+    return undefined;
+}
+
+
+function invalidReviewFindings(result, mode) {
+    if (mode === "unknown")
+        return { ...result, findings: [{ ...result.findings[0], evidenceIds: ["invented"] }] };
+
+    if (mode === "uncertain")
+        return result;
+
+    if (mode === "commit")
+        return { ...result, findings: result.findings.map((finding) => ({ ...finding, commits: ["unknown"] })) };
+
+    return undefined;
+}
 
 
 test(

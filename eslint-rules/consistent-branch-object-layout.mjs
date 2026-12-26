@@ -11,15 +11,19 @@ function branchOwner(node) {
         if (current.type === "SwitchStatement")
             return current;
 
-        if (current.type === "IfStatement") {
-            while (current.parent.type === "IfStatement" && current.parent.alternate === current)
-                current = current.parent;
-
-            return current;
-        }
+        if (current.type === "IfStatement")
+            return conditionalChainOwner(current);
     }
 
     return null;
+}
+
+
+function conditionalChainOwner(node) {
+    while (node.parent.type === "IfStatement" && node.parent.alternate === node)
+        node = node.parent;
+
+    return node;
 }
 
 
@@ -35,9 +39,7 @@ function objectArgument(node) {
 function multilineFix(sourceCode, node, fixer) {
     const opening = sourceCode.getFirstToken(node);
     const closing = sourceCode.getLastToken(node);
-    const lineStart = sourceCode.text.lastIndexOf("\n", node.range[0] - 1) + 1;
-    const prefix = sourceCode.text.slice(lineStart, node.range[0]);
-    const indentation = indentationPattern.exec(prefix)[0];
+    const indentation = objectIndentation(sourceCode, node);
     const newline = sourceCode.text.includes("\r\n") ? "\r\n" : "\n";
     let content = sourceCode.text.slice(opening.range[1], closing.range[0]);
     for (let index = node.properties.length - 1; index > 0; index--) {
@@ -57,6 +59,13 @@ function multilineFix(sourceCode, node, fixer) {
     const lines = content ? `${newline}${indentation}    ${content}${newline}${indentation}` : `${newline}${indentation}`;
 
     return fixer.replaceTextRange([opening.range[1], closing.range[0]], lines);
+}
+
+
+function objectIndentation(sourceCode, node) {
+    const lineStart = sourceCode.text.lastIndexOf("\n", node.range[0] - 1) + 1;
+    const prefix = sourceCode.text.slice(lineStart, node.range[0]);
+    return indentationPattern.exec(prefix)[0];
 }
 
 

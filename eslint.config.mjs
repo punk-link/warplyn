@@ -8,8 +8,8 @@ import tseslint from "typescript-eslint";
 import projectStyle from "./eslint-rules/project-style.mjs";
 
 
-const sourceFiles = ["**/*.{js,mjs,cjs,ts,tsx}"];
-const testFiles = ["**/*.test.{js,mjs,cjs,ts,tsx}"];
+const sourceFiles = ["**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"];
+const testFiles = ["**/*.test.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"];
 
 
 export default defineConfig(
@@ -21,6 +21,7 @@ export default defineConfig(
             "**/dist-test-support/**",
             "**/node_modules/**",
             "site/user-docs/.vitepress/cache/**",
+            "site/user-docs/.vitepress/.temp/**",
             "site/public/docs/**",
         ],
     },

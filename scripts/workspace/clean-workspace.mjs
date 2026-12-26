@@ -67,14 +67,7 @@ function collectArtifacts(root, target, base, accepts, tracked, plan) {
         return;
 
     if (info.isDirectory()) {
-        for (const entry of readdirSync(target)) {
-            if (entry !== "node_modules" && entry !== ".git")
-                collectArtifacts(root, join(target, entry), base, accepts, tracked, plan);
-        }
-
-        if (!accepts)
-            plan.directories.add(target);
-
+        collectDirectoryArtifacts(root, target, base, accepts, tracked, plan);
         return;
     }
 
@@ -82,6 +75,17 @@ function collectArtifacts(root, target, base, accepts, tracked, plan) {
     const repositoryPath = relative(root, target).split(sep).join("/");
     if (info.isFile() && !tracked.has(repositoryPath) && (!accepts || accepts(localPath)))
         plan.files.set(target, info.size);
+}
+
+
+function collectDirectoryArtifacts(root, target, base, accepts, tracked, plan) {
+    for (const entry of readdirSync(target)) {
+        if (entry !== "node_modules" && entry !== ".git")
+            collectArtifacts(root, join(target, entry), base, accepts, tracked, plan);
+    }
+
+    if (!accepts)
+        plan.directories.add(target);
 }
 
 

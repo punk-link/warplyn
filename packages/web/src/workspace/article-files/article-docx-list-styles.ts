@@ -39,15 +39,20 @@ function readListStarts(parts: Record<string, Uint8Array>) {
         if (!abstract)
             continue;
 
-        for (const level of Array.from(abstract.getElementsByTagNameNS(wordNamespace, "lvl"))) {
-            const index = attribute(level, "ilvl");
-            const override = Array.from(num.getElementsByTagNameNS(wordNamespace, "lvlOverride")).find((candidate) => attribute(candidate, "ilvl") === index);
-            const start = boundedNumber(attribute(override && child(override, "startOverride"), "val") || attribute(child(level, "start"), "val"), 1, 1_000_000);
-            starts.set(`${id}:${index}`, { tag: attribute(child(level, "numFmt"), "val") === "bullet" ? "ul" : "ol", start });
-        }
+        appendListLevels(num, abstract, id, starts);
     }
 
     return starts;
+}
+
+
+function appendListLevels(num: Element, abstract: Element, id: string, starts: Map<string, { tag: "ol" | "ul"; start: number }>): void {
+    for (const level of Array.from(abstract.getElementsByTagNameNS(wordNamespace, "lvl"))) {
+        const index = attribute(level, "ilvl");
+        const override = Array.from(num.getElementsByTagNameNS(wordNamespace, "lvlOverride")).find((candidate) => attribute(candidate, "ilvl") === index);
+        const start = boundedNumber(attribute(override && child(override, "startOverride"), "val") || attribute(child(level, "start"), "val"), 1, 1_000_000);
+        starts.set(`${id}:${index}`, { tag: attribute(child(level, "numFmt"), "val") === "bullet" ? "ul" : "ol", start });
+    }
 }
 
 

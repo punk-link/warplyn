@@ -72,20 +72,28 @@ function encodeMarkdownLine(line: string): string {
         if (character === "`")
             inlineCode = !inlineCode;
 
-        if (!inlineCode && character === "]" && line[index + 1] === "(" && line.lastIndexOf("[", index) >= 0) {
-            const destination = encodeDestination(line, index + 2);
-            if (destination) {
-                result += `](${destination.value}`;
-                index = destination.end - 1;
+        const destination = inlineCode ? undefined : markdownDestinationAt(line, index);
+        if (destination) {
+            result += `](${destination.value}`;
+            index = destination.end - 1;
 
-                continue;
-            }
+            continue;
         }
 
         result += character;
     }
 
     return result;
+}
+
+
+function markdownDestinationAt(line: string, index: number) {
+    return startsLinkDestination(line, index) ? encodeDestination(line, index + 2) : undefined;
+}
+
+
+function startsLinkDestination(line: string, index: number): boolean {
+    return line[index] === "]" && line[index + 1] === "(" && line.lastIndexOf("[", index) >= 0;
 }
 
 

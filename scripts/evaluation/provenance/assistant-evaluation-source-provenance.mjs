@@ -89,8 +89,7 @@ export function matchEvaluationEvidenceSource(report, target, cwd = process.cwd(
         if (report.source === target && report.fingerprint === fingerprint)
             return { identity: { source: target, fingerprint }, kind: "exact" };
 
-        const trusted = report.cleanSource === true && provenance?.version === 1 &&
-            provenance.reportHash === digest(JSON.stringify(report)) && provenance.source === report.source && provenance.inputTree === captured;
+        const trusted = hasTrustedProvenance(report, provenance, captured);
         if (trusted)
             return { identity: { source: report.source, fingerprint: report.fingerprint }, kind: "identical-inputs" };
     } catch {
@@ -98,4 +97,10 @@ export function matchEvaluationEvidenceSource(report, target, cwd = process.cwd(
     }
 
     return fallback;
+}
+
+
+function hasTrustedProvenance(report, provenance, captured) {
+    return report.cleanSource === true && provenance?.version === 1 &&
+        provenance.reportHash === digest(JSON.stringify(report)) && provenance.source === report.source && provenance.inputTree === captured;
 }

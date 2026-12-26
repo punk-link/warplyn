@@ -1,5 +1,6 @@
+import { getUnknownExternalImportViolations, isProductionSource } from "./server-external-imports.mjs";
+import { validateExceptions, violationKey, inspectExceptedViolations } from "./server-architecture-exceptions.mjs";
 import { spawnSync } from "node:child_process";
-import { builtinModules } from "node:module";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
@@ -14,20 +15,7 @@ const dependencyCruiserCli = path.join(repositoryRoot, "node_modules", "dependen
 const configPath = path.join(repositoryRoot, ".dependency-cruiser.mjs");
 const legacyExceptionsPath = path.join(scriptDirectory, "server-architecture-boundaries.legacy.json");
 const inputGlob = "packages/server/src/**/*.ts";
-const exceptionSchemaVersion = 1;
-const unresolvableRule = "server-no-unresolved-imports";
 const privateFeatureImportRule = "server-feature-imports-only-public-contracts";
-const providerImportRule = "server-provider-sdk-only-infrastructure";
-const safeExternalPackages = new Set(["@napi-rs/keyring", "@skladno/shared", "yaml", "zod"]);
-const nodeProtocolPrefixPattern = /^node:/u;
-const nodeBuiltins = new Set(builtinModules.flatMap((name) => [name, name.replace(nodeProtocolPrefixPattern, "")]));
-const trustedModelAdapterPath = new RegExp(
-    [
-        "^packages/server/src/infrastructure/(?:editorial/(?:adapters|engines)/|",
-        "assistant/ai-sdk-assistant(?:-agent|-executor|-action-intent-verifier)?\\.ts$|model-execution/)",
-    ].join(""),
-    "u"
-);
 const configuredFeatureBoundaryRules = new Set(
     ["server-assistant-no-editorial-imports", "server-editorial-no-assistant-imports",
         "server-skills-no-editorial-imports", "server-assistant-no-private-skill-imports", "server-assistant-only-public-skill-contracts",
@@ -48,19 +36,8 @@ const publicFeatureContracts = new Set(
         "packages/server/src/application/telemetry/telemetry-observer.ts",
     ]
 );
-const testSourceFilenamePattern = /\.test(?:-utils)?\.ts$/;
 const applicationFeaturePathPattern = /^packages\/server\/src\/application\/([^/]+)\//u;
 const featureOwnerPathPattern = /^packages\/server\/src\/(?:application|infrastructure)\/([^/]+)\//u;
-const githubIssuePattern = /^https:\/\/github\.com\/punk-link\/warplyn\/issues\/\d+$/;
-const forbiddenPathCharacters = ["?", "*", "[", "]", "\\"];
-
-
-function isProductionSource(sourcePath) {
-    return sourcePath.startsWith("packages/server/src/") &&
-        sourcePath.endsWith(".ts") &&
-        !sourcePath.includes("/test-support/") &&
-        !testSourceFilenamePattern.test(sourcePath);
-}
 
 
 async function collectProductionSources(directoryPath, repositoryRelativeDirectory) {
@@ -115,11 +92,6 @@ function runDependencyCruiser(root) {
     }
 
     return report;
-}
-
-
-function violationKey(ruleName, from, to) {
-    return JSON.stringify([ruleName, from, to]);
 }
 
 
@@ -182,9 +154,7 @@ function getPrivateFeatureImportViolations(modules, expectedSources) {
 
         for (const dependency of module.dependencies ?? []) {
             const target = dependency.resolved;
-            const toFeature = typeof target === "string" ? getFeatureOwner(target, featureNames) : undefined;
-            if (!toFeature || fromFeature === toFeature || isPublicFeatureContract(target, toFeature) ||
-                isCoveredByConfiguredRule(module.source, target))
+            if (!isPrivateCrossFeatureImport(module.source, target, fromFeature, featureNames))
                 continue;
 
             violations.push({ rule: { name: privateFeatureImportRule }, from: module.source, to: target });
@@ -195,107 +165,10 @@ function getPrivateFeatureImportViolations(modules, expectedSources) {
 }
 
 
-function getPackageName(specifier) {
-    if (typeof specifier !== "string" || !specifier || specifier.startsWith(".") || specifier.startsWith("/") ||
-        specifier.startsWith("node:") || specifier.startsWith("#"))
-        return undefined;
-
-    const segments = specifier.split("/");
-    return specifier.startsWith("@") ? segments.slice(0, 2).join("/") : segments[0];
-}
-
-
-function isExternalResolvedPath(target) {
-    return typeof target === "string" && !target.startsWith("packages/server/src/") &&
-        !target.startsWith("packages/shared/src/") && !target.startsWith("packages/shared/dist/");
-}
-
-
-function getUnknownExternalImportViolations(modules) {
-    const violations = [];
-    for (const module of modules) {
-        if (!isProductionSource(module.source) || trustedModelAdapterPath.test(module.source))
-            continue;
-
-        for (const dependency of module.dependencies ?? []) {
-            const target = dependency.resolved;
-            const packageName = getPackageName(dependency.module);
-            const isBuiltin = packageName && [...nodeBuiltins].some((name) => packageName === name || packageName.startsWith(`${name}/`));
-            if (!isExternalResolvedPath(target) || !packageName || isBuiltin || safeExternalPackages.has(packageName))
-                continue;
-
-            violations.push({ rule: { name: providerImportRule }, from: module.source, to: target });
-        }
-    }
-
-    return violations;
-}
-
-
-function isExactManifestPath(value) {
-    if (typeof value !== "string")
-        return false;
-
-    const segments = value.split("/");
-    return segments.every((segment) => segment.length > 0 && segment !== "." && segment !== "..") &&
-        !forbiddenPathCharacters.some((character) => value.includes(character));
-}
-
-
-function validateExceptions(exceptions, knownRuleNames) {
-    const errors = [];
-    const seen = new Set();
-
-    if (!exceptions || exceptions.schemaVersion !== exceptionSchemaVersion || !Array.isArray(exceptions.exceptions))
-        return ["Legacy exception file has an unsupported or invalid schema."];
-
-    for (const exception of exceptions.exceptions) {
-        errors.push(...inspectException(exception, knownRuleNames));
-        const ruleName = exception?.rule;
-        const key = violationKey(ruleName, exception?.from, exception?.to);
-        if (seen.has(key))
-            errors.push(`Duplicate exception: ${String(exception?.from)} -> ${String(exception?.to)} (${ruleName})`);
-
-        seen.add(key);
-    }
-
-    return errors;
-}
-
-
-function inspectException(exception, knownRuleNames) {
-    const errors = [];
-    const ruleName = exception?.rule;
-    if (!knownRuleNames.has(ruleName))
-        errors.push(`Exception names unknown rule: ${ruleName ?? "(missing)"}`);
-
-    if (ruleName === unresolvableRule)
-        errors.push("Unresolved imports cannot be excepted.");
-
-    if (!hasExactExceptionPaths(exception))
-        errors.push(`Exception must name exact source and target paths: ${String(exception?.from)} -> ${String(exception?.to)}`);
-
-    if (typeof exception?.owner !== "string" || exception.owner.trim().length === 0)
-        errors.push(`Exception has no owner: ${String(exception?.from)} -> ${String(exception?.to)}`);
-
-    if (typeof exception?.reason !== "string" || exception.reason.trim().length === 0)
-        errors.push(`Exception has no reason: ${String(exception?.from)} -> ${String(exception?.to)}`);
-
-    if (typeof exception?.removalIssue !== "string" || !githubIssuePattern.test(exception.removalIssue))
-        errors.push(`Exception has no valid removal issue: ${String(exception?.from)} -> ${String(exception?.to)}`);
-
-    return errors;
-}
-
-
-function hasExactExceptionPaths(exception) {
-    const exactSourcePath = isExactManifestPath(exception?.from) &&
-            exception.from.startsWith("packages/server/src/");
-    const exactTargetPath = isExactManifestPath(exception?.to) &&
-            (exception.to.startsWith("packages/server/src/") || exception.to.startsWith("node_modules/"));
-    const exactPaths = exactSourcePath && exactTargetPath;
-
-    return exactPaths;
+function isPrivateCrossFeatureImport(source, target, fromFeature, featureNames) {
+    const toFeature = typeof target === "string" ? getFeatureOwner(target, featureNames) : undefined;
+    return toFeature && fromFeature !== toFeature && !isPublicFeatureContract(target, toFeature) &&
+        !isCoveredByConfiguredRule(source, target);
 }
 
 
@@ -362,38 +235,6 @@ function collectDependencyViolations(summary, modules, expectedSources) {
     }
 
     return currentViolations;
-}
-
-
-function inspectExceptedViolations(currentViolations, exceptions) {
-    const errors = [];
-    const liveKeys = new Set(
-        currentViolations.map(
-            (violation) =>
-                violationKey(violation.rule?.name, violation.from, violation.to)
-        )
-    );
-    const exceptionEntries = Array.isArray(exceptions?.exceptions) ? exceptions.exceptions : [];
-    const exceptionsByKey = new Map(
-        exceptionEntries.map(
-            (exception) => [
-                violationKey(exception.rule, exception.from, exception.to),
-                exception,
-            ]
-        )
-    );
-    for (const violation of currentViolations) {
-        const key = violationKey(violation.rule?.name, violation.from, violation.to);
-        if (!exceptionsByKey.has(key))
-            errors.push(`New ${violation.rule?.name ?? "unknown"} edge: ${violation.from} -> ${violation.to}`);
-    }
-
-    for (const [key, exception] of exceptionsByKey) {
-        if (!liveKeys.has(key))
-            errors.push(`Obsolete exception: ${exception.from} -> ${exception.to} (${exception.rule})`);
-    }
-
-    return { errors, exceptionCount: exceptionEntries.length };
 }
 
 

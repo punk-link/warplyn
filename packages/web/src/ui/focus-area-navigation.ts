@@ -62,7 +62,7 @@ export function useFocusAreaNavigation(order: readonly string[]): { ref: RefObje
 
 
     function onKeyDownCapture(event: KeyboardEvent<HTMLElement>) {
-        if (event.key !== "Tab" || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey)
+        if (!isAreaNavigationKey(event))
             return;
 
         const target = event.target instanceof HTMLElement ? event.target : undefined;
@@ -73,13 +73,8 @@ export function useFocusAreaNavigation(order: readonly string[]): { ref: RefObje
         if (!name)
             return;
 
-        if (target.closest("[data-focus-area-native-tab]")) {
-            const controls = controlsFor(name);
-            const index = controls.indexOf(target);
-            const next = controls[index + (event.shiftKey ? -1 : 1)];
-            if (index >= 0 && next)
-                return;
-        }
+        if (hasNativeTabDestination(target, name, event.shiftKey))
+            return;
 
         const entry = nextAreaEntry(name, event.shiftKey);
         if (!entry)
@@ -87,6 +82,17 @@ export function useFocusAreaNavigation(order: readonly string[]): { ref: RefObje
 
         event.preventDefault();
         entry.focus();
+    }
+
+
+    function hasNativeTabDestination(target: HTMLElement, name: string, backwards: boolean): boolean {
+        if (!target.closest("[data-focus-area-native-tab]"))
+            return false;
+
+        const controls = controlsFor(name);
+        const index = controls.indexOf(target);
+
+        return index >= 0 && Boolean(controls[index + (backwards ? -1 : 1)]);
     }
 
 
@@ -103,4 +109,9 @@ export function useFocusAreaNavigation(order: readonly string[]): { ref: RefObje
 
 
     return { ref, onFocusCapture, onKeyDownCapture };
+}
+
+
+function isAreaNavigationKey(event: KeyboardEvent<HTMLElement>): boolean {
+    return event.key === "Tab" && !event.defaultPrevented && !event.altKey && !event.ctrlKey && !event.metaKey;
 }

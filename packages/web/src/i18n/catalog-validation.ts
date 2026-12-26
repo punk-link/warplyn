@@ -22,18 +22,22 @@ function getArguments(elements: MessageFormatElement[]): string {
 
 
     function collect(nodes: MessageFormatElement[]): void {
-        for (const node of nodes) {
-            if (node.type === TYPE.literal || node.type === TYPE.pound)
-                continue;
+        for (const node of nodes)
+            collectNode(node);
+    }
 
-            argumentsUsed.add(`${node.type}:${node.value}`);
-            if (node.type === TYPE.tag)
-                collect(node.children);
 
-            if (node.type === TYPE.plural || node.type === TYPE.select)
-                for (const option of Object.values(node.options))
-                    collect(option.value);
-        }
+    function collectNode(node: MessageFormatElement): void {
+        if (node.type === TYPE.literal || node.type === TYPE.pound)
+            return;
+
+        argumentsUsed.add(`${node.type}:${node.value}`);
+        if (node.type === TYPE.tag)
+            collect(node.children);
+
+        if (node.type === TYPE.plural || node.type === TYPE.select)
+            for (const option of Object.values(node.options))
+                collect(option.value);
     }
 
 

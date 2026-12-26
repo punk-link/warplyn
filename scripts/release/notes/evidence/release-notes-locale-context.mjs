@@ -83,14 +83,13 @@ function literalMessages(content) {
     function visit(node) {
         if (ts.isObjectLiteralExpression(node))
             for (const property of node.properties) {
-                const value = ts.isPropertyAssignment(property) ? literalText(property.initializer) : undefined;
-                if (!ts.isPropertyAssignment(property) || !ts.isStringLiteral(property.name) ||
-                    value === undefined || messages.has(property.name.text)) {
+                const entry = catalogProperty(property);
+                if (!entry || messages.has(entry.key)) {
                     unsupported = true;
                     continue;
                 }
 
-                messages.set(property.name.text, value);
+                messages.set(entry.key, entry.value);
             }
 
         ts.forEachChild(node, visit);
@@ -100,6 +99,15 @@ function literalMessages(content) {
     visit(source);
 
     return unsupported || !messages.size ? null : messages;
+}
+
+
+function catalogProperty(property) {
+    const value = ts.isPropertyAssignment(property) ? literalText(property.initializer) : undefined;
+    if (!ts.isPropertyAssignment(property) || !ts.isStringLiteral(property.name) || value === undefined)
+        return undefined;
+
+    return { key: property.name.text, value };
 }
 
 

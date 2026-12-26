@@ -66,4 +66,5 @@ packages/electron/telemetry.json
 /site/warplyn.svg
 /site/user-docs/public/warplyn.svg
 /site/user-docs/.vitepress/cache/
+/site/user-docs/.vitepress/.temp/
 /site/public/docs/

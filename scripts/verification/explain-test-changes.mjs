@@ -36,18 +36,24 @@ export function collectTestChanges(base, head, repository, cwd = process.cwd()) 
         if (!test && !path.startsWith("packages/"))
             continue;
 
-        const options = test ? ["--no-renames", "--unified=15"] : ["--unified=3"];
-        const patch = git(cwd, "diff", "--no-ext-diff", "--no-textconv", ...options, base, head, "--", path);
-        if (test)
-            evidence.changes.push({ path, before: sourceLink(repository, mergeBase, path), after: sourceLink(repository, head, path), patch });
-        else
-            evidence.implementation.push({ path, patch });
+        appendChangeEvidence(evidence, path, test, repository, cwd);
 
         if (JSON.stringify(evidence).length > 180_000)
             return { base, mergeBase, head, changes: [], implementation: [], unavailable: oversizedEvidenceMessage };
     }
 
     return evidence;
+}
+
+
+function appendChangeEvidence(evidence, path, test, repository, cwd) {
+    const { base, mergeBase, head } = evidence;
+    const options = test ? ["--no-renames", "--unified=15"] : ["--unified=3"];
+    const patch = git(cwd, "diff", "--no-ext-diff", "--no-textconv", ...options, base, head, "--", path);
+    if (test)
+        evidence.changes.push({ path, before: sourceLink(repository, mergeBase, path), after: sourceLink(repository, head, path), patch });
+    else
+        evidence.implementation.push({ path, patch });
 }
 
 

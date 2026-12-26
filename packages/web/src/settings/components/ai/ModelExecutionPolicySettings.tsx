@@ -51,6 +51,19 @@ function updateConnectionOverride(
 ): PolicySettings {
     const current = settings.connectionOverrides[connectionId] ?? {};
     const next = { ...current };
+    applyConnectionOverride(next, field, value);
+
+    const connectionOverrides = { ...settings.connectionOverrides };
+    if (Object.keys(next).length === 0)
+        delete connectionOverrides[connectionId];
+    else
+        connectionOverrides[connectionId] = next;
+
+    return { ...settings, connectionOverrides };
+}
+
+
+function applyConnectionOverride(next: Partial<ModelExecutionPolicy>, field: PolicyField, value: PolicyValue | "inherit"): void {
     if (value === "inherit")
         delete next[field];
     else if (field === "firstTokenTimeoutMs")
@@ -62,13 +75,6 @@ function updateConnectionOverride(
     else if (field === "maxRetryAfterMs" && typeof value === "number")
         next.maxRetryAfterMs = value;
 
-    const connectionOverrides = { ...settings.connectionOverrides };
-    if (Object.keys(next).length === 0)
-        delete connectionOverrides[connectionId];
-    else
-        connectionOverrides[connectionId] = next;
-
-    return { ...settings, connectionOverrides };
 }
 
 

@@ -93,12 +93,7 @@ export function evidenceReadiness(report, identity, scenarios) {
     if (!report || report.source !== identity.source || report.fingerprint !== identity.fingerprint)
         return "missing or stale evidence";
 
-    if (!report.config || !Array.isArray(report.results) || !report.usage ||
-        !Number.isFinite(report.usage.unknownCalls) || !Number.isFinite(report.usage.reservedDollars) ||
-        !Number.isSafeInteger(report.config.repeats ?? 1) || (report.config.repeats ?? 1) < 1 ||
-        report.config.repeatScenarios !== undefined && !Array.isArray(report.config.repeatScenarios) ||
-        !report.samplePlan?.liveSamples || !Number.isFinite(report.samplePlan.liveSamples.expectedSamples) ||
-        !report.samplePlan.liveSamples.repeatCounts || typeof report.samplePlan.liveSamples.repeatCounts !== "object")
+    if (hasInvalidEvidenceStructure(report))
         return "invalid evidence";
 
     if (!hasValidEvaluationVersionMetadata(report))
@@ -119,6 +114,16 @@ export function evidenceReadiness(report, identity, scenarios) {
         return "complete live workflow evidence required";
 
     return "ready";
+}
+
+
+function hasInvalidEvidenceStructure(report) {
+    return !report.config || !Array.isArray(report.results) || !report.usage ||
+        !Number.isFinite(report.usage.unknownCalls) || !Number.isFinite(report.usage.reservedDollars) ||
+        !Number.isSafeInteger(report.config.repeats ?? 1) || (report.config.repeats ?? 1) < 1 ||
+        report.config.repeatScenarios !== undefined && !Array.isArray(report.config.repeatScenarios) ||
+        !report.samplePlan?.liveSamples || !Number.isFinite(report.samplePlan.liveSamples.expectedSamples) ||
+        !report.samplePlan.liveSamples.repeatCounts || typeof report.samplePlan.liveSamples.repeatCounts !== "object";
 }
 
 

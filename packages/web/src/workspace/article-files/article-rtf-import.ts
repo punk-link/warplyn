@@ -83,13 +83,18 @@ function createListWriter() {
         if (lists.length === depth)
             output.push("</li><li>");
 
-        while (lists.length < depth) {
-            lists.push({ tag, id: list.numId });
-            const start = tag === "ol" && info?.start ? ` start="${info.start}"` : "";
-            output.push(`<${tag}${start}><li>`);
-        }
+        openLists(depth, tag, list.numId, info?.start);
 
         output.push(paragraphHtml(block));
+    }
+
+
+    function openLists(depth: number, tag: "ol" | "ul", id: string | undefined, startNumber: number | undefined): void {
+        while (lists.length < depth) {
+            lists.push({ tag, id });
+            const start = tag === "ol" && startNumber ? ` start="${startNumber}"` : "";
+            output.push(`<${tag}${start}><li>`);
+        }
     }
 
 

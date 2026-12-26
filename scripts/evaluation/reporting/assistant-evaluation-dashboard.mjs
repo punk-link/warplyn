@@ -25,7 +25,8 @@ export function createEvaluationDashboard(args = process.argv.slice(2), cwd = pr
         createEvaluationDashboard(["--targeted"], cwd, () => undefined);
 
     const path = writeDashboard(report, context, paths, mode, cwd);
-    print(`Dashboard generated: ${mode === "offline" ? "offline baseline" : mode === "targeted" ? "targeted retest" : "full suite"}.`);
+    const labels = { offline: "offline baseline", targeted: "targeted retest", full: "full suite" };
+    print(`Dashboard generated: ${labels[mode]}.`);
     print(context.selection.message);
     print(`Open ${path}`);
 

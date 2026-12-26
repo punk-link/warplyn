@@ -43,7 +43,7 @@ function findLongChangedLines(diff) {
             continue;
         }
 
-        if (line.startsWith("+") && !line.startsWith("+++")) {
+        if (isAddedDiffLine(line)) {
             addViolation(violations, path, lineNumber, line.slice(1));
 
             lineNumber++;
@@ -55,6 +55,11 @@ function findLongChangedLines(diff) {
     }
 
     return violations;
+}
+
+
+function isAddedDiffLine(line) {
+    return line.startsWith("+") && !line.startsWith("+++");
 }
 
 

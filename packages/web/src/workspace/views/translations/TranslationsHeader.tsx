@@ -67,15 +67,15 @@ export function TranslationsHeader(
                 <TranslationDisplayControls displayMode={displayMode} setDisplayMode={setDisplayMode} />
             )}
             <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-                {sourceArticle && edit && <Button variant="secondary" onClick={edit}>{intl.formatMessage({ id: "views.editTranslation" })}</Button>}
-                {!sourceArticle && (translation || openTranslation) && (
-                    <Button
-                        variant="secondary"
-                        state={creating ? "loading" : "default"}
-                        disabled={creating || (!openTranslation && (stale || !protectedSpansValid))}
-                        onClick={openTranslation ?? startCreate}>{intl.formatMessage({ id: "views.editTranslation" })}
-                    </Button>
-                )}
+                <TranslationEditAction
+                    sourceArticle={sourceArticle}
+                    edit={edit}
+                    translation={translation}
+                    openTranslation={openTranslation}
+                    creating={creating}
+                    stale={stale}
+                    protectedSpansValid={protectedSpansValid}
+                    startCreate={startCreate} />
                 {update}
                 {translation?.editorialArtifactId && reject && (
                     <Button variant="danger" disabled={creating || rejecting} onClick={() => {
@@ -88,6 +88,33 @@ export function TranslationsHeader(
             </div>
         </div>
     </header>;
+}
+
+
+function TranslationEditAction(
+    { sourceArticle, edit, translation, openTranslation, creating, stale, protectedSpansValid, startCreate }:
+    Pick<TranslationsHeaderProps, "sourceArticle" | "edit" | "translation" | "openTranslation" | "creating" | "stale" | "protectedSpansValid" | "startCreate">
+) {
+    const intl = useIntl();
+    if (sourceArticle)
+        return edit ? <Button variant="secondary" onClick={edit}>{intl.formatMessage({ id: "views.editTranslation" })}</Button> : null;
+
+    if (!translation && !openTranslation)
+        return null;
+
+    const requiresValidContent = translationContentBlocksEditing(openTranslation, stale, protectedSpansValid);
+
+    return <Button
+        variant="secondary"
+        state={creating ? "loading" : "default"}
+        disabled={creating || requiresValidContent}
+        onClick={openTranslation ?? startCreate}>{intl.formatMessage({ id: "views.editTranslation" })}
+    </Button>;
+}
+
+
+function translationContentBlocksEditing(openTranslation: (() => void) | undefined, stale: boolean, protectedSpansValid: boolean): boolean {
+    return !openTranslation && (stale || !protectedSpansValid);
 }
 
 

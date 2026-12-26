@@ -155,15 +155,17 @@ async function findChangedViolations() {
         const path = relative(root, result.filePath).replaceAll("/", sep);
         const changed = changedLines?.get(path);
         const scope = changed && getDataPropertyChangeScope(path, readFileSync(result.filePath, "utf8"), changed);
-        for (const message of result.messages) {
-            if (message.ruleId !== "project-style/max-data-properties" || !allMode && !declarationWasChanged(scope, message))
-                continue;
-
-            violations.push({ path, line: message.line, message: message.message });
-        }
+        violations.push(...changedDataPropertyMessages(result.messages, scope, path));
     }
 
     return violations;
+}
+
+
+function changedDataPropertyMessages(messages, scope, path) {
+    return messages.filter(
+        (message) => message.ruleId === "project-style/max-data-properties" && (allMode || declarationWasChanged(scope, message))
+    ).map((message) => ({ path, line: message.line, message: message.message }));
 }
 
 

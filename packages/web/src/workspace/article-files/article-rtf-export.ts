@@ -4,20 +4,24 @@ import { createSafeArticleHtml } from "./article-html.js";
 function escape(value: string): string {
     let output = "";
     for (let index = 0; index < value.length; index++) {
-        const code = value.charCodeAt(index);
-        const character = value[index];
-
-        if (character === "\\" || character === "{" || character === "}")
-            output += `\\${character}`;
-        else if (character === "\n")
-            output += "\\line ";
-        else if (code > 126 || code < 32)
-            output += `\\u${code > 32767 ? code - 65536 : code}?`;
-        else
-            output += character;
+        output += escapeRtfCharacter(value[index], value.charCodeAt(index));
     }
 
     return output;
+}
+
+
+function escapeRtfCharacter(character: string, code: number): string {
+    if (["\\", "{", "}"].includes(character))
+        return `\\${character}`;
+
+    if (character === "\n")
+        return "\\line ";
+
+    if (code > 126 || code < 32)
+        return `\\u${code > 32767 ? code - 65536 : code}?`;
+
+    return character;
 }
 
 

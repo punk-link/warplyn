@@ -20,6 +20,17 @@ const multilineJsxOpeningTag = {
         const logicalOperators = new Set(["&&", "||", "??"]);
 
 
+        function adjacentToken(node) {
+            const previousToken = sourceCode.getTokenBefore(node);
+            if (!previousToken)
+                return undefined;
+
+            const interveningTokens = sourceCode.getTokensBetween(previousToken, node, { includeComments: true });
+
+            return interveningTokens.length === 0 ? previousToken : undefined;
+        }
+
+
         function containsMultilineJsx(node) {
             if (!node || typeof node !== "object")
                 return false;
@@ -41,6 +52,29 @@ const multilineJsxOpeningTag = {
                         ? value.some(containsMultilineJsx)
                         : containsMultilineJsx(value)
                 );
+        }
+
+
+        function reportOperatorOpening(node, previousToken, closingElement) {
+            const operatorLineStart = sourceCode.text.lastIndexOf("\n", previousToken.range[0] - 1) + 1;
+            const operatorPrefix = sourceCode.text.slice(operatorLineStart, previousToken.range[0]);
+            const operatorIndentation = leadingWhitespacePattern.exec(operatorPrefix)?.[0] ?? "";
+            const openingIndentation = `${operatorIndentation}    `;
+            context.report(
+                {
+                    node,
+                    messageId: "ownLine",
+                    fix(fixer) {
+                        return [
+                            fixer.replaceTextRange(
+                                [previousToken.range[1], node.range[0]],
+                                ` (\n${openingIndentation}`,
+                            ),
+                            fixer.insertTextAfter(closingElement, `${lineBreak}${operatorIndentation})`),
+                        ];
+                    },
+                }
+            );
         }
 
 
@@ -80,55 +114,18 @@ const multilineJsxOpeningTag = {
 
             JSXOpeningElement(node) {
                 const element = node.parent;
-                const closingElement = element.closingElement ?? (node.selfClosing ? node : undefined);
-                const openingTagIsSingleLine = node.loc.start.line === node.loc.end.line;
-                if (
-                    !closingElement ||
-                    (!node.selfClosing && element.closingElement.loc.start.line === node.loc.start.line) ||
-                    (node.selfClosing && openingTagIsSingleLine)
-                )
+                const closingElement = multilineClosingElement(node);
+                if (!closingElement)
                     return;
 
-                const previousToken = sourceCode.getTokenBefore(node);
+                const previousToken = adjacentToken(node);
                 if (!previousToken)
                     return;
 
-                const interveningTokens = sourceCode.getTokensBetween(previousToken, node, { includeComments: true });
-                if (interveningTokens.length > 0)
-                    return;
-
-                const conditionalExpression = element.parent;
-                let conditionalOperator;
-                if (conditionalExpression.type === "ConditionalExpression") {
-                    if (conditionalExpression.consequent === element)
-                        conditionalOperator = "?";
-                    else if (conditionalExpression.alternate === element)
-                        conditionalOperator = ":";
-                }
-
+                const conditionalOperator = conditionalOperatorFor(element);
                 if (conditionalOperator) {
-                    if (previousToken.value !== conditionalOperator)
-                        return;
-
-                    const operatorLineStart = sourceCode.text.lastIndexOf("\n", previousToken.range[0] - 1) + 1;
-                    const operatorPrefix = sourceCode.text.slice(operatorLineStart, previousToken.range[0]);
-                    const operatorIndentation = leadingWhitespacePattern.exec(operatorPrefix)?.[0] ?? "";
-                    const openingIndentation = `${operatorIndentation}    `;
-                    context.report(
-                        {
-                            node,
-                            messageId: "ownLine",
-                            fix(fixer) {
-                                return [
-                                    fixer.replaceTextRange(
-                                        [previousToken.range[1], node.range[0]],
-                                        ` (\n${openingIndentation}`,
-                                    ),
-                                    fixer.insertTextAfter(closingElement, `${lineBreak}${operatorIndentation})`),
-                                ];
-                            },
-                        }
-                    );
+                    if (previousToken.value === conditionalOperator)
+                        reportOperatorOpening(node, previousToken, closingElement);
 
                     return;
                 }
@@ -140,25 +137,7 @@ const multilineJsxOpeningTag = {
                 if (logicalExpression.type !== "LogicalExpression" || logicalExpression.right !== element)
                     return;
 
-                const operatorLineStart = sourceCode.text.lastIndexOf("\n", previousToken.range[0] - 1) + 1;
-                const operatorPrefix = sourceCode.text.slice(operatorLineStart, previousToken.range[0]);
-                const operatorIndentation = leadingWhitespacePattern.exec(operatorPrefix)?.[0] ?? "";
-                const openingIndentation = `${operatorIndentation}    `;
-                context.report(
-                    {
-                        node,
-                        messageId: "ownLine",
-                        fix(fixer) {
-                            return [
-                                fixer.replaceTextRange(
-                                    [previousToken.range[1], node.range[0]],
-                                    ` (\n${openingIndentation}`,
-                                ),
-                                fixer.insertTextAfter(closingElement, `${lineBreak}${operatorIndentation})`),
-                            ];
-                        },
-                    }
-                );
+                reportOperatorOpening(node, previousToken, closingElement);
             },
         };
     },
@@ -166,3 +145,29 @@ const multilineJsxOpeningTag = {
 
 
 export default multilineJsxOpeningTag;
+
+
+function multilineClosingElement(node) {
+    const element = node.parent;
+    const closingElement = element.closingElement ?? (node.selfClosing ? node : undefined);
+    const openingTagIsSingleLine = node.loc.start.line === node.loc.end.line;
+    if (!closingElement || (!node.selfClosing && element.closingElement.loc.start.line === node.loc.start.line) || (node.selfClosing && openingTagIsSingleLine))
+        return undefined;
+
+    return closingElement;
+}
+
+
+function conditionalOperatorFor(element) {
+    const parent = element.parent;
+    if (parent.type !== "ConditionalExpression")
+        return undefined;
+
+    if (parent.consequent === element)
+        return "?";
+
+    if (parent.alternate === element)
+        return ":";
+
+    return undefined;
+}

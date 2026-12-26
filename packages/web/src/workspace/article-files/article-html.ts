@@ -32,6 +32,11 @@ function applySafeAttributes(element: HTMLElement, source: DefaultTreeAdapterMap
         element.setAttribute("start", attributes.get("start") ?? "1");
 
     const style = attributes.get("style") ?? "";
+    applySafeInlineStyle(element, style);
+}
+
+
+function applySafeInlineStyle(element: HTMLElement, style: string): void {
     const fontWeightBoldPattern = /font-weight\s*:\s*(bold|[7-9]00)/i;
     if (fontWeightBoldPattern.test(style))
         element.style.fontWeight = "700";

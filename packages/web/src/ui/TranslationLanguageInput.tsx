@@ -164,7 +164,7 @@ function useLanguageCombobox(
         if (event.nativeEvent.isComposing)
             return;
 
-        if ((event.key === "ArrowDown" || event.key === "ArrowUp") && matches.length) {
+        if (["ArrowDown", "ArrowUp"].includes(event.key) && matches.length) {
             event.preventDefault();
             show();
             const step = event.key === "ArrowDown" ? 1 : -1;

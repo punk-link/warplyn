@@ -2,12 +2,9 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { analyzeFunctionSizes } from "./function-size.mjs";
 import { getSourceChangeComparison } from "../../verification/source-change-comparison.mjs";
+import { repositorySourceFiles } from "./repository-source-files.mjs";
 
 
-const roots = ["packages/shared/src", "packages/shared/tests", "packages/server/src", "packages/server/tests", "packages/server/test-support",
-    "packages/ai-evaluation/src", "packages/ai-evaluation/tests", "packages/web/src", "packages/web/tests",
-    "packages/electron/src", "packages/electron/tests", "scripts"];
-const sourcePattern = /\.(?:[cm]?js|jsx|tsx?)$/u;
 const reviewLines = 40;
 const reviewStatements = 20;
 const maximumLines = 60;
@@ -22,8 +19,7 @@ function git(args, options = {}) {
 
 
 function baselineFunctions(revision) {
-    const paths = git(["ls-tree", "-r", "--name-only", "-z", revision, "--", ...roots]).toString().split(nullCharacter)
-        .filter((path) => sourcePattern.test(path));
+    const paths = repositorySourceFiles({ revision });
     const objects = git(["cat-file", "--batch"], { input: paths.map((path) => `${revision}:${path}\n`).join("") });
     const functions = [];
     let offset = 0;
@@ -83,11 +79,7 @@ function report(functions, previous) {
         else
             reviews++;
 
-        if (!failuresOnly || level === "FAIL")
-            console.log(`${level} ${current.path}:${current.line} ${current.name}: ${current.lines} body lines, ${current.statements} statements`);
-
-        if (level === "FAIL" && baseline)
-            console.log(`  Baseline: ${baseline.lines} body lines, ${baseline.statements} statements`);
+        reportFunctionSize(current, baseline, level);
     }
 
     console.log(
@@ -99,12 +91,22 @@ function report(functions, previous) {
 }
 
 
+function reportFunctionSize(current, baseline, level) {
+    if (!failuresOnly || level === "FAIL")
+        console.log(`${level} ${current.path}:${current.line} ${current.name}: ${current.lines} body lines, ${current.statements} statements`);
+
+    if (level === "FAIL" && baseline)
+        console.log(`  Baseline: ${baseline.lines} body lines, ${baseline.statements} statements`);
+}
+
+
 const comparison = getSourceChangeComparison(...process.argv.slice(2).filter((argument) => argument !== "--failures-only"));
 const refs = comparison.revision.split("...");
 const revision = refs.length === 2 ? git(["merge-base", ...refs]).toString().trim() : refs[0];
 console.log(`Function-size comparison: ${comparison.description}`);
 const previous = baselineFunctions(revision);
-const paths = git(["ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", ...roots]).toString().split(nullCharacter);
-const functions = [...new Set(paths)].filter((path) => sourcePattern.test(path) && existsSync(path))
+const paths = repositorySourceFiles();
+console.log(`Function-size source scope: ${paths.length} Git-tracked and nonignored untracked JS/TS files across the repository.`);
+const functions = paths.filter((path) => existsSync(path))
     .flatMap((path) => analyzeFunctionSizes(path, readFileSync(path, "utf8")));
 process.exitCode = report(functions, previous) ? 0 : 1;

@@ -127,10 +127,15 @@ function summarizeArticleAttention(
             review: !cleared && Boolean(attention?.review),
             translation: !cleared && Boolean(attention?.translation),
             findings: !cleared && Boolean(attention?.findings),
-            unread: !cleared && Boolean(attention?.latestResponse && attention.latestResponse > (seen[article.id] ?? "")),
+            unread: !cleared && hasUnreadResponse(attention?.latestResponse, seen[article.id]),
         };
     }
 
 
     return { byArticle, signatures };
+}
+
+
+function hasUnreadResponse(latestResponse: string | undefined, seen: string | undefined): boolean {
+    return Boolean(latestResponse && latestResponse > (seen ?? ""));
 }

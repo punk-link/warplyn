@@ -20,7 +20,7 @@ function imports(source) {
     function visit(node) {
         if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier)
             specifiers.push(node.moduleSpecifier.text);
-        else if (ts.isCallExpression(node) && (node.expression.kind === ts.SyntaxKind.ImportKeyword || node.expression.getText() === "require"))
+        else if (isModuleLoaderCall(node))
             specifiers.push(ts.isStringLiteral(node.arguments[0]) ? node.arguments[0].text : "<computed>");
         else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument))
             specifiers.push(node.argument.literal.text);
@@ -35,6 +35,25 @@ function imports(source) {
 }
 
 
+function isModuleLoaderCall(node) {
+    return ts.isCallExpression(node) &&
+        (node.expression.kind === ts.SyntaxKind.ImportKeyword || node.expression.getText() === "require");
+}
+
+
+function isPrivateServerImport(resolved, specifier) {
+    return resolved.startsWith("packages/server/") || specifier.startsWith("#server/") ||
+        specifier.startsWith("@skladno/server") && !testingExports.has(specifier) || specifier === "<computed>";
+}
+
+
+function isDevelopmentImport(resolved, specifier) {
+    const packagesTestsSupportPattern = /^packages\/[^/]+\/(?:tests|test-support)\//u;
+    return packagesTestsSupportPattern.test(resolved) || resolved.startsWith("packages/ai-evaluation/") ||
+        specifier.startsWith("@skladno/ai-evaluation") || specifier.startsWith("@skladno/server/testing/");
+}
+
+
 export function evaluationBoundaryViolations(path, text) {
     const errors = [];
     const packagesSrcPattern = /^packages\/[^/]+\/src\//u;
@@ -42,20 +61,31 @@ export function evaluationBoundaryViolations(path, text) {
         errors.push(`${path}: package tests and test-local helpers must live in tests.`);
 
     const evaluation = path.startsWith("packages/ai-evaluation/src/");
-    const production = packagesSrcPattern.test(path) && !evaluation && !testFilenamePattern.test(path);
+    const production = isProductionPackageSource(path, evaluation);
     for (const specifier of imports(ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true))) {
         const resolved = specifier.startsWith(".") ? posix.normalize(posix.join(posix.dirname(path), specifier)) : specifier;
-        if (evaluation && (resolved.startsWith("packages/server/") || specifier.startsWith("#server/") ||
-            specifier.startsWith("@skladno/server") && !testingExports.has(specifier) || specifier === "<computed>"))
-            errors.push(`${path}: evaluation must use a declared server testing port: ${specifier}`);
-
-        const packagesTestsSupportPattern = /^packages\/[^/]+\/(?:tests|test-support)\//u;
-        if (production && (packagesTestsSupportPattern.test(resolved) || resolved.startsWith("packages/ai-evaluation/") ||
-            specifier.startsWith("@skladno/ai-evaluation") || specifier.startsWith("@skladno/server/testing/")))
-            errors.push(`${path}: production code cannot import development tooling: ${specifier}`);
+        errors.push(...importPolicyErrors(path, specifier, resolved, evaluation, production));
     }
 
     return errors;
+}
+
+
+function importPolicyErrors(path, specifier, resolved, evaluation, production) {
+    const errors = [];
+    if (evaluation && isPrivateServerImport(resolved, specifier))
+        errors.push(`${path}: evaluation must use a declared server testing port: ${specifier}`);
+
+    if (production && isDevelopmentImport(resolved, specifier))
+        errors.push(`${path}: production code cannot import development tooling: ${specifier}`);
+
+    return errors;
+}
+
+
+function isProductionPackageSource(path, evaluation) {
+    const packagesSrcPattern = /^packages\/[^/]+\/src\//u;
+    return packagesSrcPattern.test(path) && !evaluation && !testFilenamePattern.test(path);
 }
 
 

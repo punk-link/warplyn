@@ -34,11 +34,7 @@ export default {
             TSInterfaceDeclaration(node) {
                 const names = new Set();
                 for (const member of node.body.body) {
-                    if (member.type !== "TSMethodSignature" &&
-                        !(member.type === "TSPropertySignature" && isCallable(member.typeAnnotation?.typeAnnotation)))
-                        continue;
-
-                    if (member.kind === "get" || member.kind === "set")
+                    if (!isInterfaceMethod(member))
                         continue;
 
                     const name = member.key.name ?? member.key.value ?? context.sourceCode.getText(member.key);
@@ -51,3 +47,12 @@ export default {
         };
     },
 };
+
+
+function isInterfaceMethod(member) {
+    if (member.kind === "get" || member.kind === "set")
+        return false;
+
+    return member.type === "TSMethodSignature" ||
+        member.type === "TSPropertySignature" && isCallable(member.typeAnnotation?.typeAnnotation);
+}

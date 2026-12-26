@@ -9,16 +9,23 @@ async function expectSingleLineLabels(buttons: Locator, context: string): Promis
             (button) => {
                 const walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
                 const tops: number[] = [];
-                while (walker.nextNode()) {
-                    const node = walker.currentNode;
-                    if (!node.textContent?.trim() || node.parentElement?.closest(".sr-only, svg, [aria-hidden=true]"))
-                        continue;
 
+
+                function appendTextRectangles(node: Node) {
                     const range = document.createRange();
                     range.selectNodeContents(node);
                     for (const rect of range.getClientRects())
                         if (rect.width > 1 && rect.height > 1)
                             tops.push(rect.top);
+                }
+
+
+                while (walker.nextNode()) {
+                    const node = walker.currentNode;
+                    if (!node.textContent?.trim() || node.parentElement?.closest(".sr-only, svg, [aria-hidden=true]"))
+                        continue;
+
+                    appendTextRectangles(node);
                 }
 
                 const lineHeight = Number.parseFloat(getComputedStyle(button).lineHeight);

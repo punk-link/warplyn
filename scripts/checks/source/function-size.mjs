@@ -1,33 +1,31 @@
 import { createHash } from "node:crypto";
 import ts from "typescript";
-
-
-function isTestBody(node) {
-    const call = node.parent;
-    if (!ts.isCallExpression(call) || !call.arguments.includes(node))
-        return false;
-
-    const registration = call.expression.getText();
-
-    const describeSkipTodoPattern = /^(?:test|it|describe)(?:\.(?:only|skip|todo))?$/u;
-
-    return describeSkipTodoPattern.test(registration);
-}
+import { isTestBody } from "./test-source-policy.mjs";
 
 
 function identity(node) {
     const names = [];
     for (let owner = node; owner; owner = owner.parent) {
-        if (owner.name) {
-            names.unshift(owner.name.getText());
-        } else if (ts.isFunctionLike(owner) && ts.isCallExpression(owner.parent)) {
-            const call = owner.parent;
-            const title = ts.isStringLiteral(call.arguments[0]) ? call.arguments[0].text : "";
-            names.unshift(`${call.expression.getText()}:${title}:${call.arguments.indexOf(owner)}`);
-        }
+        const name = ownerIdentity(owner);
+        if (name !== undefined)
+            names.unshift(name);
     }
 
     return names.join(".") || "<anonymous>";
+}
+
+
+function ownerIdentity(owner) {
+    if (owner.name)
+        return owner.name.getText();
+
+    if (!ts.isFunctionLike(owner) || !ts.isCallExpression(owner.parent))
+        return undefined;
+
+    const call = owner.parent;
+    const title = ts.isStringLiteral(call.arguments[0]) ? call.arguments[0].text : "";
+
+    return `${call.expression.getText()}:${title}:${call.arguments.indexOf(owner)}`;
 }
 
 

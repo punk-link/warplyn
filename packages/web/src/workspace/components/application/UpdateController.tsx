@@ -29,14 +29,7 @@ function DesktopUpdateControl({ client, className }: { client: DesktopUpdateClie
         busy.current = true;
         setPending(true);
         try {
-            if (state.kind === "available" && state.downloadable)
-                setState(await client.download());
-            else if (state.kind === "available")
-                await client.openReleaseNotes();
-            else if (state.kind === "ready")
-                await client.restartAndUpdate();
-            else if (state.kind === "failed")
-                setState(await client.checkNow());
+            await performUpdateAction(client, state, setState);
         } catch (error) {
             const message = state.kind === "ready" ? "settings.updatesError.apply_failed" : "settings.updatesError.download_failed";
             notifyError(error, { fallbackMessage: intl.formatMessage({ id: message }) });
@@ -62,9 +55,7 @@ function DesktopUpdateControl({ client, className }: { client: DesktopUpdateClie
         return null;
 
     const label = updateLabel(state, intl);
-    const title = "summary" in state
-        ? `${label}\n\n${intl.formatMessage({ id: "settings.updateChanges" }, { version: state.version })}\n${state.summary || intl.formatMessage({ id: "settings.updateChangesUnavailable" })}`
-        : label;
+    const title = updateTitle(state, label, intl);
     const warning = "security" in state && state.security;
 
     return <button
@@ -82,6 +73,27 @@ function DesktopUpdateControl({ client, className }: { client: DesktopUpdateClie
         onClick={() => void activate()}>
         {state.kind === "checking" || state.kind === "downloading" ? <ActivityIndicator size="small" /> : <UpdateStageIcon state={state} />}
     </button>;
+}
+
+
+async function performUpdateAction(client: DesktopUpdateClient, state: DesktopUpdateState, setState: (state: DesktopUpdateState) => void) {
+    if (state.kind === "available" && state.downloadable)
+        setState(await client.download());
+    else if (state.kind === "available")
+        await client.openReleaseNotes();
+    else if (state.kind === "ready")
+        await client.restartAndUpdate();
+    else if (state.kind === "failed")
+        setState(await client.checkNow());
+}
+
+
+function updateTitle(state: DesktopUpdateState, label: string, intl: IntlShape): string {
+    if (!("summary" in state))
+        return label;
+
+    return `${label}\n\n${intl.formatMessage({ id: "settings.updateChanges" }, { version: state.version })}\n` +
+        (state.summary || intl.formatMessage({ id: "settings.updateChangesUnavailable" }));
 }
 
 

@@ -8,6 +8,13 @@ Start with the smallest check that can fail for the change. Run commands from th
 
 ## Commands
 
+Size and complexity checks share Git-aware source discovery across the whole repository: packages,
+scripts, ESLint rules, site code, E2E and root configuration. They include tracked and nonignored
+untracked JavaScript/TypeScript, including `.mts` and `.cts`, while ignored build outputs stay out.
+Direct test-registration callbacks are exempt from function measurements, but nested helpers are
+checked. Test/spec suite files retain the focused-suite file-length policy; their helpers still have
+function limits. Review file size at 300 lines and fail at 350 for other source files.
+
 `project-style/multiline-list-layout` requires each argument, parameter, or object property on its own line
 when its enclosing parentheses or braces span multiple lines. Opening and closing delimiters surround the items
 on separate lines. Nested lists are checked independently; single-line lists remain compact. The rule autofixes

@@ -72,7 +72,7 @@ export function useProposalActions(
             return;
 
         try {
-            if (reviewMode && workspace.content !== article.currentRevision.content) {
+            if (reviewRequiresSavedDraft(reviewMode, article.currentRevision.content, workspace.content)) {
                 setMessage(intl.formatMessage({ id: "typography.saveDraftFirst" }));
                 setState("error");
 
@@ -183,4 +183,9 @@ export function useProposalActions(
         applyAssistantResult,
         restoreAssistantProposal,
     };
+}
+
+
+function reviewRequiresSavedDraft(reviewMode: string | undefined, revisionContent: string, content: string): boolean {
+    return Boolean(reviewMode) && content !== revisionContent;
 }

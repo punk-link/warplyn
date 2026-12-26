@@ -25,18 +25,7 @@ export function visitLandingCopy(node, transform) {
     if (node.nodeName === "#text" && node.value.trim())
         node.value = node.value.replace(textContentPattern, (text) => transform(text.replace(whitespacePattern, " ")));
 
-    for (const attribute of node.attrs ?? []) {
-        if (["alt", "aria-label", "title"].includes(attribute.name) && attribute.value)
-            attribute.value = transform(attribute.value);
-
-        if (node.tagName === "meta" && attribute.name === "content" &&
-            node.attrs.some(
-                (entry) => [
-                    "description", "og:title", "og:description", "og:image:alt", "twitter:title", "twitter:description",
-                ].includes(entry.value)
-            ))
-            attribute.value = transform(attribute.value);
-    }
+    translateLandingAttributes(node, transform);
 
     for (const child of node.childNodes ?? [])
         visitLandingCopy(child, transform);
@@ -81,4 +70,20 @@ export function alternateLanguageLinks() {
             return `<link rel="alternate" hreflang="${locale}" href="https://warplyn.com/${path}">`;
         }
     ).join("");
+}
+
+
+function translateLandingAttributes(node, transform) {
+    for (const attribute of node.attrs ?? []) {
+        if (["alt", "aria-label", "title"].includes(attribute.name) && attribute.value)
+            attribute.value = transform(attribute.value);
+
+        if (node.tagName === "meta" && attribute.name === "content" &&
+            node.attrs.some(
+                (entry) => [
+                    "description", "og:title", "og:description", "og:image:alt", "twitter:title", "twitter:description",
+                ].includes(entry.value)
+            ))
+            attribute.value = transform(attribute.value);
+    }
 }

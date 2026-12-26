@@ -52,14 +52,13 @@ function isRuntimeDependency(entry) {
 
 
 function pathCategory(path, presentationOnly) {
-    const evaluationSource = evaluationWorkspacePaths.test(path) || evaluationFixturePaths.test(path) || evaluationPersistencePaths.test(path);
-    if (evaluationRuntimePaths.test(path) || evaluationSource && !testFilePath.test(path))
+    if (isEvaluationRuntimePath(path))
         return "evaluation";
 
     if (testPaths.test(path))
         return undefined;
 
-    if (presentationOnly.has(path) || presentationPaths.test(path))
+    if (isPresentationPath(path, presentationOnly))
         return "presentation";
 
     if (isInstructionPath(path) || toolPaths.test(path))
@@ -78,6 +77,17 @@ function pathCategory(path, presentationOnly) {
         return "uncertain";
 
     return undefined;
+}
+
+
+function isPresentationPath(path, presentationOnly) {
+    return presentationOnly.has(path) || presentationPaths.test(path);
+}
+
+
+function isEvaluationRuntimePath(path) {
+    const evaluationSource = evaluationWorkspacePaths.test(path) || evaluationFixturePaths.test(path) || evaluationPersistencePaths.test(path);
+    return evaluationRuntimePaths.test(path) || evaluationSource && !testFilePath.test(path);
 }
 
 

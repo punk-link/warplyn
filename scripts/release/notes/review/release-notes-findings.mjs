@@ -76,8 +76,7 @@ function collectFindingEvidence(findings, evidenceIds, commits) {
     for (const finding of findings) {
         assert(new Set(finding.evidenceIds).size === finding.evidenceIds.length, "Release review duplicated source evidence IDs.");
         assert(new Set(finding.commits).size === finding.commits.length, "Release review duplicated commit IDs.");
-        if (!finding.evidenceIds.every((id) => allowed.has(id)) || !finding.commits.every((id) => allowedCommits.has(id)))
-            throw new ReleaseNotesCitationError();
+        validateFindingCitations(finding, allowed, allowedCommits);
 
         for (const id of finding.evidenceIds)
             covered.add(id);
@@ -90,6 +89,12 @@ function collectFindingEvidence(findings, evidenceIds, commits) {
     }
 
     return { covered, security, uncertain };
+}
+
+
+function validateFindingCitations(finding, allowed, allowedCommits) {
+    if (!finding.evidenceIds.every((id) => allowed.has(id)) || !finding.commits.every((id) => allowedCommits.has(id)))
+        throw new ReleaseNotesCitationError();
 }
 
 

@@ -32,8 +32,7 @@ export function AssistantMessageMetadata(
         </div>;
 
     const statusLabel = getStatusLabel(message.status, intl);
-    const skillUsedLabel = skillId ? intl.formatMessage({ id: "assistant.skillUsed" }) : undefined;
-    const skillTitle = skillId ? (skillNames.get(skillId) ?? skillId) : undefined;
+    const { label: skillUsedLabel, title: skillTitle } = skillMetadata(skillId, skillNames, intl);
 
     if (message.status === "completed")
         return skillUsedLabel ? <p className="mt-1 text-xs text-muted" title={skillTitle}>{skillUsedLabel}</p> : null;
@@ -47,6 +46,14 @@ export function AssistantMessageMetadata(
             <time>{dateTime}</time>
         </p>
     </div>;
+}
+
+
+function skillMetadata(skillId: string | undefined, skillNames: ReadonlyMap<string, string>, intl: IntlShape) {
+    return {
+        label: skillId ? intl.formatMessage({ id: "assistant.skillUsed" }) : undefined,
+        title: skillId ? (skillNames.get(skillId) ?? skillId) : undefined,
+    };
 }
 
 
