@@ -1,14 +1,7 @@
+import { isTelemetryEvent } from "@skladno/shared";
 import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import { isTelemetryEvent, type TelemetryEvent } from "@skladno/shared";
-
-
-export interface StoredTelemetryEvent {
-    event: TelemetryEvent;
-    queuedAt: number;
-    appVersion?: string;
-    uuid?: string;
-}
+import type { StoredTelemetryEvent } from "./stored-telemetry-event.js";
 
 
 export function createTelemetryQueueStore(path: string) {
@@ -76,3 +69,6 @@ export function createTelemetryQueueStore(path: string) {
 
     return { save, load, clear, settled: () => pending };
 }
+
+
+export type { StoredTelemetryEvent } from "./stored-telemetry-event.js";

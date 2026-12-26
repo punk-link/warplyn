@@ -141,9 +141,66 @@ function calculatePanelLayout(layout: WorkspaceShellLayout, viewportWidth: numbe
 
 export function WorkspaceShell({ content, layout }: { content: WorkspaceShellContent; layout: WorkspaceShellLayout }) {
     const { children, library, assistant } = content;
-    const { focusMode, setLibraryCollapsed, assistantCollapsed, setAssistantCollapsed, assistantOpenRequest, libraryWidth, setLibraryWidth, setAssistantWidth } = layout;
-    const intl = useIntl();
+    const { focusMode, setAssistantCollapsed, setAssistantWidth } = layout;
     const focusAreas = useFocusAreaNavigation(workspaceFocusAreas);
+    const panelLayout = useResponsivePanels(layout);
+
+    return <main
+        ref={focusAreas.ref}
+        onFocusCapture={focusAreas.onFocusCapture}
+        onKeyDownCapture={focusAreas.onKeyDownCapture}
+        className="relative grid h-dvh overflow-hidden bg-surface text-ink"
+        style={{
+            gridTemplateAreas: focusMode ? '"workspace"' : '"library workspace assistant"',
+            gridTemplateColumns: focusMode ? "minmax(0, 1fr)" : `${panelLayout.libraryWidth}px minmax(0, 1fr) ${panelLayout.assistantOverlay ? 0 : panelLayout.assistantWidth}px`,
+        }}>
+        <section className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden" style={{ gridArea: "workspace" }}>{children}</section>
+        {!focusMode && (
+            <LibraryPanel library={library} panelLayout={panelLayout} layout={layout} />
+        )}
+        {!focusMode && (
+            <AssistantPanel
+                assistant={assistant}
+                panelLayout={panelLayout}
+                setCollapsed={setAssistantCollapsed}
+                setWidth={setAssistantWidth} />
+        )}
+    </main>;
+}
+
+
+function AssistantPanel(
+    {
+        assistant,
+        panelLayout,
+        setCollapsed,
+        setWidth,
+    }: {
+        assistant: ReactNode;
+        panelLayout: ReturnType<typeof calculatePanelLayout>;
+        setCollapsed: WorkspaceShellLayout["setAssistantCollapsed"];
+        setWidth: WorkspaceShellLayout["setAssistantWidth"];
+    }
+) {
+    const intl = useIntl();
+    return <div data-responsive-overlay={panelLayout.assistantOverlay || undefined} className={panelLayout.assistantOverlay ? "absolute inset-y-0 right-0 z-20 min-h-0 min-w-0 border-l border-border-strong shadow-raised" : "relative min-h-0 min-w-0"} style={{ gridArea: "assistant", ...(panelLayout.assistantOverlay ? { width: panelLayout.assistantWidth } : {}) }}>
+        {isValidElement(assistant) ? cloneElement(assistant, { layout: { collapsed: panelLayout.assistantCollapsed, setCollapsed } }) : assistant}
+        {!panelLayout.assistantCollapsed && !panelLayout.assistantOverlay && (
+            <ResizeHandle
+                label={intl.formatMessage({ id: "assistant.resize" })}
+                value={panelLayout.assistantWidth}
+                minimum={assistantLimits.minimum}
+                maximum={panelLayout.assistantMaximum}
+                direction={-1}
+                edge="start"
+                onChange={setWidth} />
+        )}
+    </div>;
+}
+
+
+function useResponsivePanels(layout: WorkspaceShellLayout) {
+    const { assistantCollapsed, assistantOpenRequest } = layout;
     const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
     const [responsiveAssistantExpanded, setResponsiveAssistantExpanded] = useState(false);
     const panelLayout = calculatePanelLayout(layout, viewportWidth, responsiveAssistantExpanded);
@@ -172,55 +229,34 @@ export function WorkspaceShell({ content, layout }: { content: WorkspaceShellCon
         [assistantCollapsed, assistantOpenRequest]
     );
 
-    return <main
-        ref={focusAreas.ref}
-        onFocusCapture={focusAreas.onFocusCapture}
-        onKeyDownCapture={focusAreas.onKeyDownCapture}
-        className="relative grid h-dvh overflow-hidden bg-surface text-ink"
-        style={{
-            gridTemplateAreas: focusMode ? '"workspace"' : '"library workspace assistant"',
-            gridTemplateColumns: focusMode ? "minmax(0, 1fr)" : `${panelLayout.libraryWidth}px minmax(0, 1fr) ${panelLayout.assistantOverlay ? 0 : panelLayout.assistantWidth}px`,
-        }}>
-        <section className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden" style={{ gridArea: "workspace" }}>{children}</section>
-        {!focusMode && (
-            <div className="relative min-h-0" style={{ gridArea: "library" }}>
-                {isValidElement(library)
-                    ? cloneElement(library, { responsiveCollapsed: panelLayout.libraryCollapsed, setCollapsed: setLibraryCollapsed })
-                    : library}
-                {!panelLayout.libraryCollapsed && (
-                    <ResizeHandle
-                        label={intl.formatMessage({ id: "navigation.resizeArticleLibrary" })}
-                        value={libraryWidth}
-                        minimum={libraryLimits.minimum}
-                        maximum={libraryLimits.maximum}
-                        onChange={setLibraryWidth} />
-                )}
-            </div>
-        )}
-        {!focusMode && (
-            <AssistantPanel
-                assistant={assistant}
-                panelLayout={panelLayout}
-                setCollapsed={setAssistantCollapsed}
-                setWidth={setAssistantWidth} />
-        )}
-    </main>;
+    return panelLayout;
 }
 
 
-function AssistantPanel({ assistant, panelLayout, setCollapsed, setWidth }: { assistant: ReactNode; panelLayout: ReturnType<typeof calculatePanelLayout>; setCollapsed: WorkspaceShellLayout["setAssistantCollapsed"]; setWidth: WorkspaceShellLayout["setAssistantWidth"] }) {
+function LibraryPanel(
+    {
+        library,
+        panelLayout,
+        layout,
+    }: {
+        library: ReactNode;
+        panelLayout: ReturnType<typeof calculatePanelLayout>;
+        layout: WorkspaceShellLayout;
+    }
+) {
     const intl = useIntl();
-    return <div data-responsive-overlay={panelLayout.assistantOverlay || undefined} className={panelLayout.assistantOverlay ? "absolute inset-y-0 right-0 z-20 min-h-0 min-w-0 border-l border-border-strong shadow-raised" : "relative min-h-0 min-w-0"} style={{ gridArea: "assistant", ...(panelLayout.assistantOverlay ? { width: panelLayout.assistantWidth } : {}) }}>
-        {isValidElement(assistant) ? cloneElement(assistant, { layout: { collapsed: panelLayout.assistantCollapsed, setCollapsed } }) : assistant}
-        {!panelLayout.assistantCollapsed && !panelLayout.assistantOverlay && (
+    const { setLibraryCollapsed, libraryWidth, setLibraryWidth } = layout;
+    return <div className="relative min-h-0" style={{ gridArea: "library" }}>
+        {isValidElement(library)
+            ? cloneElement(library, { responsiveCollapsed: panelLayout.libraryCollapsed, setCollapsed: setLibraryCollapsed })
+            : library}
+        {!panelLayout.libraryCollapsed && (
             <ResizeHandle
-                label={intl.formatMessage({ id: "assistant.resize" })}
-                value={panelLayout.assistantWidth}
-                minimum={assistantLimits.minimum}
-                maximum={panelLayout.assistantMaximum}
-                direction={-1}
-                edge="start"
-                onChange={setWidth} />
+                label={intl.formatMessage({ id: "navigation.resizeArticleLibrary" })}
+                value={libraryWidth}
+                minimum={libraryLimits.minimum}
+                maximum={libraryLimits.maximum}
+                onChange={setLibraryWidth} />
         )}
     </div>;
 }

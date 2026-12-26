@@ -122,13 +122,26 @@ export class FileAssistantSkillSource implements AuthorSkillSource {
         this.refresh();
         const staged = `${root}.staged`;
         this.packageFiles.writeStaged(staged, input.files);
+        const parsed = this.loadStagedInstall(staged, input.directory);
+        if (!parsed.ok)
+            return parsed;
+
+        mkdirSync(dirname(root), { recursive: true });
+        renameSync(staged, root);
+        this.refresh();
+
+        return success(parsed.value);
+    }
+
+
+    private loadStagedInstall(staged: string, directory: string): SkillWriteResult<AssistantSkillPackage> {
         const parsed = loadSkillPackage({ root: staged, source: this.id, reservedIds: this.reserved().ids, reservedNames: this.reserved().names });
         if (!parsed.ok) {
             rmSync(staged, { recursive: true, force: true });
             return skillWriteFailure(parsed.issues[0]!.code);
         }
 
-        if (parsed.skillPackage.reference.id !== input.directory) {
+        if (parsed.skillPackage.reference.id !== directory) {
             rmSync(staged, { recursive: true, force: true });
             return skillWriteFailure("invalid_metadata");
         }
@@ -137,10 +150,6 @@ export class FileAssistantSkillSource implements AuthorSkillSource {
             rmSync(staged, { recursive: true, force: true });
             return skillWriteFailure("skill_package_conflict");
         }
-
-        mkdirSync(dirname(root), { recursive: true });
-        renameSync(staged, root);
-        this.refresh();
 
         return success(parsed.skillPackage);
     }

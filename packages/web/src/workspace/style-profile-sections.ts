@@ -8,4 +8,5 @@ export const styleProfileSections = [
     { id: "sources", label: "styleProfile.writingSamples" },
 ] as const satisfies readonly { id: string; label: MessageId }[];
 
+
 export type StyleProfileSection = typeof styleProfileSections[number]["id"];

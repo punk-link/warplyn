@@ -1,3 +1,4 @@
+import type { TestPersistence } from "../../../../../test-support/test-persistence.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { setImmediate } from "node:timers/promises";
@@ -170,20 +171,7 @@ test(
         async ({ articles, assistant }) => {
             for (const action of ["rename", "revision", "delete"]) {
                 const article = articles.createArticle({ title: "", content: "" });
-                let finish: (title: string) => void = () => undefined;
-                const service = new ArticleService(
-                    articles,
-                    assistant,
-                    undefined,
-                    undefined,
-                    () => ({
-                        generate: () => new Promise<string>(
-                            (resolve) => {
-                                finish = resolve;
-                            }
-                        )
-                    })
-                );
+                const { service, finish } = deferredTitleService({ articles, assistant });
                 const pending = service.saveRevisionWithDescription(
                     article.id,
                     { baseRevisionId: article.currentRevisionId, content },
@@ -202,14 +190,7 @@ test(
                 finish("Community gardens");
                 assert.equal((await pending).titleGeneration?.status, "pending");
                 await setImmediate();
-                let expectedTitle: string | undefined = "";
-                if (action === "rename")
-                    expectedTitle = "Author title";
-
-                if (action === "delete")
-                    expectedTitle = undefined;
-
-                assert.equal(articles.getArticle(article.id)?.title, expectedTitle);
+                assert.equal(articles.getArticle(article.id)?.title, expectedDelayedTitle(action));
             }
         }
     )
@@ -293,3 +274,36 @@ test(
         }
     )
 );
+
+
+function deferredTitleService({ articles, assistant }: Pick<TestPersistence, "articles" | "assistant">) {
+    let finish: (title: string) => void = () => undefined;
+    const service = new ArticleService(
+        articles,
+        assistant,
+        undefined,
+        undefined,
+        () => ({
+            generate: () => new Promise<string>(
+                (resolve) => {
+                    finish = resolve;
+                }
+            )
+        })
+    );
+
+    return { service, finish: (title: string) => finish(title) };
+}
+
+
+function expectedDelayedTitle(action: string) {
+    let expectedTitle: string | undefined = "";
+    if (action === "rename")
+        expectedTitle = "Author title";
+
+    if (action === "delete")
+        expectedTitle = undefined;
+
+
+    return expectedTitle;
+}

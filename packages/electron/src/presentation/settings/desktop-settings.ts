@@ -1,35 +1,17 @@
+import type { DesktopSettingsAdapterOptions } from "./desktop-settings-adapter-options.js";
+
+import { type DesktopSettingsLocations } from "@skladno/shared";
+
 import { basename, join, relative, resolve } from "node:path";
-import type { Dialog, IpcMain, Shell } from "electron";
-import type { ApplicationServices } from "@skladno/server/electron";
-import { type DesktopSettingsLocations, type ElectronMessages, type TelemetryCaptureSource } from "@skladno/shared";
-import { readRuntimeSettings, updateRuntimeSettings } from "../../infrastructure/runtime/runtime-settings.js";
-import { desktopSettingsChannel } from "./desktop-settings-client.js";
+import { readRuntimeSettings, updateRuntimeSettings } from "../../infrastructure/runtime/read-runtime-settings.js";
 import { createNativeBackup } from "./desktop-native-backup.js";
+import { desktopSettingsChannel } from "./desktop-settings-client.js";
 import { createLocalDataDeletion, createNativeBackupRestoration } from "./desktop-settings-recovery.js";
 
 
 function areSettingsKeysOverlapping(first: string, second: string): boolean {
     const path = relative(resolve(first), resolve(second));
     return path === "" || (!path.startsWith("..") && !path.includes(":"));
-}
-
-
-interface DesktopSettingsAdapterOptions {
-    ipcMain: IpcMain;
-    shell: Pick<Shell, "openPath">;
-    dialog: Pick<Dialog, "showMessageBox">;
-    userDataPath: string;
-    dataDirectory: string;
-    createSnapshot(path: string): Promise<unknown>;
-    readPersonalWords?(): Promise<string[]>;
-    telemetry?: TelemetryCaptureSource;
-    services: ApplicationServices;
-    messages: ElectronMessages;
-    chooseDirectory(): Promise<string | undefined>;
-    chooseBackupSnapshot(directory: string): Promise<string | undefined>;
-    requestCheckpoint(): Promise<boolean>;
-    closeApplication(): void | Promise<void>;
-    restart(): void;
 }
 
 
@@ -44,7 +26,13 @@ function getLocations({ dataDirectory, runtime }: Pick<DesktopSettingsContext, "
 }
 
 
-async function chooseBackupDirectory({ runtimePath, dataDirectory, chooseDirectory }: Pick<DesktopSettingsContext, "runtimePath" | "dataDirectory" | "chooseDirectory">): Promise<unknown> {
+async function chooseBackupDirectory(
+    {
+        runtimePath,
+        dataDirectory,
+        chooseDirectory,
+    }: Pick<DesktopSettingsContext, "runtimePath" | "dataDirectory" | "chooseDirectory">
+): Promise<unknown> {
     const selected = await chooseDirectory();
     if (!selected)
         return { ok: true, value: undefined };
@@ -84,7 +72,18 @@ async function revealCreatedSkillDirectory({ services, shell }: Pick<DesktopSett
 }
 
 
-async function createBackup({ runtime, dataDirectory, createSnapshot, telemetry, readPersonalWords }: Pick<DesktopSettingsContext, "runtime" | "dataDirectory" | "createSnapshot" | "telemetry" | "readPersonalWords">): Promise<unknown> {
+async function createBackup(
+    {
+        runtime,
+        dataDirectory,
+        createSnapshot,
+        telemetry,
+        readPersonalWords,
+    }: Pick<
+        DesktopSettingsContext,
+    "runtime" | "dataDirectory" | "createSnapshot" | "telemetry" | "readPersonalWords"
+    >
+): Promise<unknown> {
     if (!runtime.backupDirectory)
         return { ok: false, error: "editorial_request_failed" };
 
@@ -92,7 +91,15 @@ async function createBackup({ runtime, dataDirectory, createSnapshot, telemetry,
 }
 
 
-async function deleteLocalData({ dialog, messages, deletion }: Pick<DesktopSettingsContext, "dialog" | "messages"> & { deletion: ReturnType<typeof createLocalDataDeletion> }): Promise<unknown> {
+async function deleteLocalData(
+    {
+        dialog,
+        messages,
+        deletion,
+    }: Pick<DesktopSettingsContext, "dialog" | "messages"> & {
+        deletion: ReturnType<typeof createLocalDataDeletion>;
+    }
+): Promise<unknown> {
     const confirmation = await dialog.showMessageBox(
         {
             type: "warning",
@@ -118,7 +125,15 @@ async function deleteLocalData({ dialog, messages, deletion }: Pick<DesktopSetti
 }
 
 
-async function restoreNativeBackup({ dialog, messages, restoration }: Pick<DesktopSettingsContext, "dialog" | "messages"> & { restoration: ReturnType<typeof createNativeBackupRestoration> }): Promise<unknown> {
+async function restoreNativeBackup(
+    {
+        dialog,
+        messages,
+        restoration,
+    }: Pick<DesktopSettingsContext, "dialog" | "messages"> & {
+        restoration: ReturnType<typeof createNativeBackupRestoration>;
+    }
+): Promise<unknown> {
     if (!restoration.available)
         return { ok: false, error: "editorial_request_failed" };
 
@@ -188,73 +203,88 @@ export function registerDesktopSettingsAdapter({ ipcMain, userDataPath, ...optio
                 changingData = true;
 
             try {
-                switch (method) {
-                    case "getLocations":
-                        return { ok: true, value: getLocations(context) };
-                    case "chooseBackupDirectory":
-                        return await chooseBackupDirectory(context);
-                    case "revealBackupDirectory":
-                        return await revealBackupDirectory(context);
-                    case "revealDataDirectory":
-                        return await revealDataDirectory(context);
-                    case "revealCreatedSkillDirectory":
-                        return await revealCreatedSkillDirectory(context, String(args[0]));
-                    case "createNativeBackup":
-                        return await createBackup(context);
-                    case "restoreNativeBackup":
-                        return await restoreNativeBackup(
-                            {
-                                dialog: context.dialog,
-                                messages: context.messages,
-                                restoration: createNativeBackupRestoration(
-                                    {
-                                        runtimePath: context.runtimePath,
-                                        dataDirectory: context.dataDirectory,
-                                        backupDirectory: context.runtime.backupDirectory,
-                                        createSnapshot: context.createSnapshot,
-                                        readPersonalWords: context.readPersonalWords,
-                                        chooseBackupSnapshot: context.chooseBackupSnapshot,
-                                        requestCheckpoint: context.requestCheckpoint,
-                                        closeApplication: context.closeApplication,
-                                        restart: context.restart,
-                                        telemetry: context.telemetry,
-                                    }
-                                ),
-                            }
-                        );
-                    case "deleteLocalData":
-                        return await deleteLocalData(
-                            {
-                                dialog: context.dialog,
-                                messages: context.messages,
-                                deletion: createLocalDataDeletion(
-                                    {
-                                        dataDirectory: context.dataDirectory,
-                                        backupDirectory: context.runtime.backupDirectory,
-                                        createSnapshot: context.createSnapshot,
-                                        readPersonalWords: context.readPersonalWords,
-                                        closeApplication: context.closeApplication,
-                                        restart: context.restart,
-                                        telemetry: context.telemetry,
-                                    }
-                                ),
-                            }
-                        );
-                    case "addManagedAiConnection":
-                        return await addManagedAiConnection(context, args);
-                    case "renameManagedAiConnection":
-                        return renameManagedAiConnection(context, args);
-                    case "removeManagedAiConnection":
-                        return removeManagedAiConnection(context, args);
-                    default:
-                        return { ok: false, error: "invalid_request" };
-                }
+                return await invokeDesktopSetting(method, context, args);
             } catch {
                 return { ok: false, error: "editorial_request_failed" };
             } finally {
                 if (changesData)
                     changingData = false;
             }
+        }
+    );
+}
+
+
+async function invokeDesktopSetting(method: unknown, context: DesktopSettingsContext, args: unknown[]): Promise<unknown> {
+    switch (method) {
+        case "getLocations":
+            return { ok: true, value: getLocations(context) };
+        case "chooseBackupDirectory":
+            return chooseBackupDirectory(context);
+        case "revealBackupDirectory":
+            return revealBackupDirectory(context);
+        case "revealDataDirectory":
+            return revealDataDirectory(context);
+        case "revealCreatedSkillDirectory":
+            return revealCreatedSkillDirectory(context, String(args[0]));
+        case "createNativeBackup":
+            return createBackup(context);
+        case "restoreNativeBackup":
+            return restoreBackupFromSettings(context);
+        case "deleteLocalData":
+            return deleteDataFromSettings(context);
+        case "addManagedAiConnection":
+            return addManagedAiConnection(context, args);
+        case "renameManagedAiConnection":
+            return renameManagedAiConnection(context, args);
+        case "removeManagedAiConnection":
+            return removeManagedAiConnection(context, args);
+        default:
+            return { ok: false, error: "invalid_request" };
+    }
+}
+
+
+async function restoreBackupFromSettings(context: DesktopSettingsContext): Promise<unknown> {
+    return restoreNativeBackup(
+        {
+            dialog: context.dialog,
+            messages: context.messages,
+            restoration: createNativeBackupRestoration(
+                {
+                    runtimePath: context.runtimePath,
+                    dataDirectory: context.dataDirectory,
+                    backupDirectory: context.runtime.backupDirectory,
+                    createSnapshot: context.createSnapshot,
+                    readPersonalWords: context.readPersonalWords,
+                    chooseBackupSnapshot: context.chooseBackupSnapshot,
+                    requestCheckpoint: context.requestCheckpoint,
+                    closeApplication: context.closeApplication,
+                    restart: context.restart,
+                    telemetry: context.telemetry,
+                }
+            ),
+        }
+    );
+}
+
+
+async function deleteDataFromSettings(context: DesktopSettingsContext): Promise<unknown> {
+    return deleteLocalData(
+        {
+            dialog: context.dialog,
+            messages: context.messages,
+            deletion: createLocalDataDeletion(
+                {
+                    dataDirectory: context.dataDirectory,
+                    backupDirectory: context.runtime.backupDirectory,
+                    createSnapshot: context.createSnapshot,
+                    readPersonalWords: context.readPersonalWords,
+                    closeApplication: context.closeApplication,
+                    restart: context.restart,
+                    telemetry: context.telemetry,
+                }
+            ),
         }
     );
 }

@@ -1,9 +1,9 @@
-import { success, failure, type Result } from "@skladno/shared";
+import type { BackupPolicy, TelemetryCaptureSource } from "@skladno/shared";
+import { failure, success, type Result } from "@skladno/shared";
 import { readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
-import type { BackupPolicy, TelemetryCaptureSource } from "@skladno/shared";
-import { readRuntimeSettings } from "../../infrastructure/runtime/runtime-settings.js";
 import { runBackup } from "../../infrastructure/recovery/backup-lifecycle.js";
+import { readRuntimeSettings } from "../../infrastructure/runtime/read-runtime-settings.js";
 import { createNativeBackup } from "./desktop-native-backup.js";
 
 const dailyInterval = 86_400_000;

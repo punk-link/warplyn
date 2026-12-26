@@ -1,17 +1,6 @@
+import type { EvaluationContextExpectation } from "./evaluation-context-expectation.js";
+import type { EvaluationScenarioInput } from "./evaluation-scenario-input.js";
 import type { EvaluationScenario } from "./evaluation-scenario.js";
-
-
-export interface EvaluationContextExpectation {
-    initialArticleTextIncluded: boolean;
-    articleReadAttempts: number;
-    selectionReads: number;
-    selectionSource?: string;
-    selectionReadOnlyContext?: string;
-    generation?: { source: string; selection: boolean };
-}
-
-
-export type EvaluationScenarioInput = Omit<EvaluationScenario, "expectedContext"> & { expectedContext?: Partial<EvaluationContextExpectation> };
 
 export const evaluationSelection = "The record was useful.";
 
@@ -66,3 +55,7 @@ export function getGenerationExpectation(input: EvaluationScenarioInput): Partia
 
     return { generation: { source: input.selection ? evaluationSelection : evaluationArticle, selection: Boolean(input.selection) } };
 }
+
+
+export type { EvaluationContextExpectation } from "./evaluation-context-expectation.js";
+export type { EvaluationScenarioInput } from "./evaluation-scenario-input.js";

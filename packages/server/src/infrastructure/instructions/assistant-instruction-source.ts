@@ -204,6 +204,9 @@ function getCompositionRenderContext(input: AssistantInstructionCompositionInput
             };
         case "actionIntentVerification":
         case "replacementVerification":
+        case "alternativeTitle":
+        case "alternativeOpening":
+        case "alternativeDiscussion":
             return {
                 conditions: {},
                 assetVariables: {},
@@ -212,14 +215,6 @@ function getCompositionRenderContext(input: AssistantInstructionCompositionInput
         case "chatContext":
             return {
                 conditions: { [input.kind]: true },
-                assetVariables: {},
-                runtimeValues: {}
-            };
-        case "alternativeTitle":
-        case "alternativeOpening":
-        case "alternativeDiscussion":
-            return {
-                conditions: {},
                 assetVariables: {},
                 runtimeValues: {}
             };

@@ -34,6 +34,33 @@ function completedOutput(payload) {
 
 
 export async function requestReleaseReview(input, { instructions, schema, name = "release_summary" }, { apiKey, model, fetchResponse }) {
+    const response = await fetchReleaseReview(input, { instructions, schema, name }, { apiKey, model, fetchResponse });
+
+    assert(response.ok, `Release-note generation failed with HTTP ${response.status}. Check API access, billing, and model configuration.`);
+    let payload;
+    try {
+        payload = await response.json();
+    } catch {
+        throw new Error("OpenAI returned an unreadable response. Retry preparation; no notes were saved.");
+    }
+
+    const result = completedOutput(payload);
+    const validator = new Ajv();
+    const valid = validator.validate(schema, result);
+    const citationFailure = validator.errors?.some(
+        (error) =>
+            ["enum", "pattern"].includes(error.keyword) && citationPathPattern.test(error.instancePath)
+    );
+    if (!valid && citationFailure)
+        throw new ReleaseNotesCitationError();
+
+    assert(valid, "Generated release notes do not match the required format. Retry preparation.");
+
+    return result;
+}
+
+
+async function fetchReleaseReview(input, { instructions, schema, name }, { apiKey, model, fetchResponse }) {
     let response;
     try {
         response = await fetchResponse(
@@ -60,25 +87,5 @@ export async function requestReleaseReview(input, { instructions, schema, name =
         throw new Error("Could not reach OpenAI for release-note generation. Check connectivity and retry; no notes were saved.");
     }
 
-    assert(response.ok, `Release-note generation failed with HTTP ${response.status}. Check API access, billing, and model configuration.`);
-    let payload;
-    try {
-        payload = await response.json();
-    } catch {
-        throw new Error("OpenAI returned an unreadable response. Retry preparation; no notes were saved.");
-    }
-
-    const result = completedOutput(payload);
-    const validator = new Ajv();
-    const valid = validator.validate(schema, result);
-    const citationFailure = validator.errors?.some(
-        (error) =>
-            ["enum", "pattern"].includes(error.keyword) && citationPathPattern.test(error.instancePath)
-    );
-    if (!valid && citationFailure)
-        throw new ReleaseNotesCitationError();
-
-    assert(valid, "Generated release notes do not match the required format. Retry preparation.");
-
-    return result;
+    return response;
 }

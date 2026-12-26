@@ -35,6 +35,18 @@ export function recoverPendingBrowserRestore(databasePath: string): boolean {
     if (!existsSync(marker))
         return false;
 
+    const recoveryDirectory = readRecoveryDirectory(databasePath, marker);
+    validateDatabaseSnapshot(join(recoveryDirectory, "database.sqlite"));
+    removeDatabaseFiles(databasePath);
+    copyFileSync(join(recoveryDirectory, "database.sqlite"), databasePath);
+    restoreSkillDirectories(dirname(databasePath), recoveryDirectory);
+    rmSync(marker, { force: true });
+
+    return true;
+}
+
+
+function readRecoveryDirectory(databasePath: string, marker: string): string {
     const value: unknown = JSON.parse(readFileSync(marker, "utf8"));
     const recoveryPattern = /^recovery-[a-zA-Z0-9_-]+$/;
     if (!value || typeof value !== "object" || !("recoveryDirectory" in value) ||
@@ -45,20 +57,19 @@ export function recoverPendingBrowserRestore(databasePath: string): boolean {
     if (!lstatSync(recoveryDirectory).isDirectory())
         throw new Error("invalid_restore_recovery_directory");
 
-    validateDatabaseSnapshot(join(recoveryDirectory, "database.sqlite"));
-    removeDatabaseFiles(databasePath);
-    copyFileSync(join(recoveryDirectory, "database.sqlite"), databasePath);
+    return recoveryDirectory;
+}
+
+
+function restoreSkillDirectories(dataDirectory: string, recoveryDirectory: string): void {
     for (const name of skillDirectories) {
-        const active = join(dirname(databasePath), name);
+        const active = join(dataDirectory, name);
         rmSync(active, { recursive: true, force: true });
         const saved = join(recoveryDirectory, name);
         if (existsSync(saved))
             cpSync(saved, active, { recursive: true });
     }
 
-    rmSync(marker, { force: true });
-
-    return true;
 }
 
 

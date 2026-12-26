@@ -151,22 +151,25 @@ export class AiSdkAssistantExecutor {
             throw error;
         }
 
-        if (capability === "find_capabilities" && Array.isArray(result)) {
-            const discovered = result.flatMap(
-                (item) => item &&
-                typeof item === "object" &&
-                "capability" in item &&
-                typeof item.capability === "string"
-                    ? [item.capability] : []
-            );
-
-            state.activeCapabilities = [...new Set([...state.skillCapabilities, ...discovered])];
-        }
+        if (capability === "find_capabilities" && Array.isArray(result))
+            this.activateDiscoveredCapabilities(state, result);
 
         if (candidate.execution === "artifact")
             state.completedArtifact = capability;
 
         return result;
+    }
+
+
+    private activateDiscoveredCapabilities(state: AssistantExecutionState, result: unknown[]): void {
+        const discovered = result.flatMap(
+            (item) => item &&
+            typeof item === "object" &&
+            "capability" in item &&
+            typeof item.capability === "string"
+                ? [item.capability] : []
+        );
+        state.activeCapabilities = [...new Set([...state.skillCapabilities, ...discovered])];
     }
 
 

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { constants, createReadStream } from "node:fs";
-import { access, mkdir, open, realpath, rm } from "node:fs/promises";
+import { access, mkdir, open, realpath, rm, type FileHandle } from "node:fs/promises";
 import { isAbsolute, join } from "node:path";
 import { prepareAppImageReplacement } from "../../infrastructure/recovery/appimage-replacement.js";
 import { readAppImageUpdateMetadata } from "./appimage-update-metadata.js";
@@ -60,26 +60,8 @@ async function downloadImage(response: Response, path: string, expected: { size:
 
     const file = await open(path, "wx", 0o600);
     const reader = response.body.getReader();
-    const hash = createHash("sha256");
-    let size = 0;
-
     try {
-        while (true) {
-            const { done, value } = await reader.read();
-            if (done)
-                break;
-
-            size += value.byteLength;
-            if (size > expected.size)
-                throw new Error("Oversized update.");
-
-            hash.update(value);
-            await file.writeFile(value);
-        }
-
-        if (size !== expected.size || hash.digest("hex") !== expected.sha256)
-            throw new Error("Update integrity check failed.");
-
+        await writeVerifiedImageContent(reader, file, expected);
         await file.sync();
     } finally {
         try {
@@ -88,6 +70,31 @@ async function downloadImage(response: Response, path: string, expected: { size:
             await file.close();
         }
     }
+}
+
+
+async function writeVerifiedImageContent(
+    reader: ReadableStreamDefaultReader<Uint8Array>,
+    file: FileHandle,
+    expected: { size: number; sha256: string },
+): Promise<void> {
+    const hash = createHash("sha256");
+    let size = 0;
+    while (true) {
+        const { done, value } = await reader.read();
+        if (done)
+            break;
+
+        size += value.byteLength;
+        if (size > expected.size)
+            throw new Error("Oversized update.");
+
+        hash.update(value);
+        await file.writeFile(value);
+    }
+
+    if (size !== expected.size || hash.digest("hex") !== expected.sha256)
+        throw new Error("Update integrity check failed.");
 }
 
 

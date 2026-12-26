@@ -1,100 +1,12 @@
+import { ArticleEditorToolbarControls } from "./ArticleEditorToolbarControls.js";
+import type { BlockType } from "./formatting/editor-block-type.js";
+import { $setBlockType, getCurrentBlock, getCurrentListType } from "./formatting/editor-block-format.js";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { $createCodeNode, CodeNode } from "@lexical/code";
 import { $isLinkNode } from "@lexical/link";
 import { $insertList, $isListNode, $removeList, type ListType } from "@lexical/list";
-import { $createParagraphNode, $getSelection, $isElementNode, $isRangeSelection, $setSelection, type BaseSelection, type ElementNode, type LexicalEditor, type TextFormatType } from "lexical";
-import { $createHeadingNode, $createQuoteNode, $isHeadingNode, $isQuoteNode } from "@lexical/rich-text";
+import { $getSelection, $isRangeSelection, $setSelection, type BaseSelection, type LexicalEditor, type TextFormatType } from "lexical";
 import { useIntl } from "react-intl";
-import { formatKeyBinding } from "@skladno/shared";
-import { BoldIcon, CodeIcon, ItalicIcon, LinkIcon, ListIcon, NumberedListIcon, StrikeIcon } from "../../ui/icons.js";
-import { IconButton } from "../../ui/primitives.js";
 import { isSupportedArticleLink } from "./paste-constants.js";
-
-
-type BlockType = "paragraph" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "quote" | "code";
-
-
-function getToolbarHint(label: string, shortcut?: string): string {
-    if (!shortcut)
-        return label;
-
-    return `${label} (${formatKeyBinding({ primary: true, shift: false, alt: false, key: shortcut }, typeof navigator === "undefined" ? "" : navigator.platform).replaceAll("+", " + ")})`;
-}
-
-
-function $setBlockType(type: BlockType) {
-    const selection = $getSelection();
-    if (!$isRangeSelection(selection))
-        return;
-
-    const blocks = new Map<string, ElementNode>();
-    for (const node of selection.getNodes()) {
-        const block = node.getTopLevelElementOrThrow();
-        if (!$isElementNode(block))
-            continue;
-
-        blocks.set(block.getKey(), block);
-    }
-
-    for (const block of blocks.values())
-        block.replace($createBlock(type), true);
-}
-
-
-function $createBlock(type: BlockType): ElementNode {
-    if (type.startsWith("h"))
-        return $createHeadingNode(type as "h1");
-
-    if (type === "quote")
-        return $createQuoteNode();
-
-    if (type === "code")
-        return $createCodeNode();
-
-    return $createParagraphNode();
-}
-
-
-function getCurrentBlock(editor: LexicalEditor): BlockType {
-    let value: BlockType = "paragraph";
-    editor.getEditorState().read(
-        () => {
-            const selection = $getSelection();
-            if (!$isRangeSelection(selection))
-                return;
-
-            const node = selection.anchor.getNode().getTopLevelElementOrThrow();
-            if ($isHeadingNode(node))
-                value = node.getTag() as BlockType;
-            else if ($isQuoteNode(node))
-                value = "quote";
-            else if (node instanceof CodeNode)
-                value = "code";
-        }
-    );
-
-    return value;
-}
-
-
-function getCurrentListType(editor: LexicalEditor): ListType | undefined {
-    let value: ListType | undefined;
-    editor.getEditorState().read(
-        () => {
-            const selection = $getSelection();
-            if (!$isRangeSelection(selection))
-                return;
-
-            const node = selection.anchor.getNode();
-            const list = $isListNode(node)
-                ? node
-                : node.getParents().find($isListNode);
-            value = list?.getListType();
-        }
-    );
-
-    return value;
-}
 
 
 export function ArticleEditorToolbar({ editor, openLink, children }: { editor: LexicalEditor; openLink: () => void; children?: ReactNode }) {
@@ -222,9 +134,6 @@ export function ArticleEditorToolbar({ editor, openLink, children }: { editor: L
         }
     };
 
-    const controls = [
-        ["editor.bold", BoldIcon, "bold", "b"], ["editor.italic", ItalicIcon, "italic", "i"], ["editor.strikethrough", StrikeIcon, "strikethrough"], ["editor.inlineCode", CodeIcon, "code"],
-    ] as const;
 
     return <div className="shrink-0 overflow-x-auto bg-editor-surface px-4 py-1 [scrollbar-width:thin]">
         <div
@@ -233,84 +142,11 @@ export function ArticleEditorToolbar({ editor, openLink, children }: { editor: L
             aria-label={intl.formatMessage({ id: "editor.formatting" })}
             onKeyDown={handleKeyNavigation}
             className="flex w-max min-w-full items-center gap-1">
-            <select
-                data-focus-area-entry
-                data-editor-block-style
-                aria-label={intl.formatMessage({ id: "editor.blockStyle" })}
-                title={intl.formatMessage({ id: "editor.blockStyle" })}
-                value={block}
-                onMouseDown={rememberBlockSelection}
-                onChange={(event) => applyBlockType(event.target.value as BlockType)}
-                className="min-h-9 rounded-control border border-border bg-surface-raised px-2 text-xs text-ink focus-visible:outline focus-visible:outline-brand">
-                <option value="paragraph">{intl.formatMessage({ id: "editor.paragraph" })}</option>
-                {[1, 2, 3, 4, 5, 6].map((level) => <option key={level} value={`h${level}`}>{intl.formatMessage({ id: "editor.heading" }, { level })}</option>)}
-                <option value="quote">{intl.formatMessage({ id: "editor.blockQuote" })}</option>
-                <option value="code">{intl.formatMessage({ id: "editor.codeBlock" })}</option>
-            </select>
-            {controls.map(
-                ([label, Icon, format, shortcut]) => {
-                    const controlLabel = intl.formatMessage({ id: label });
-                    return <IconButton
-                        variant="toolbar"
-                        key={format}
-                        data-editor-command={format}
-                        type="button"
-                        label={controlLabel}
-                        title={getToolbarHint(controlLabel, shortcut)}
-                        aria-pressed={formats.has(format)}
-                        onMouseDown={(event) => event.preventDefault()}
-                        onClick={() => applyTextFormat(format)}><Icon />
-                    </IconButton>;
-                }
-            )}
-            <IconButton
-                variant="toolbar"
-                type="button"
-                label={intl.formatMessage({ id: "editor.link" })}
-                data-editor-command="link"
-                title={intl.formatMessage({ id: "editor.link" })}
-                aria-pressed={linkActive}
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => activate(openLink)}>
-                <LinkIcon />
-            </IconButton>
-            {linkUrl && (
-                <a
-                    href={linkUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={intl.formatMessage({ id: "editor.openLink" }, { url: linkUrl })}
-                    className={("inline-flex min-h-9 max-w-32 items-center truncate rounded-control px-2 text-xs font-semibold " +
-                        "text-brand underline underline-offset-2 hover:bg-brand-soft")}>
-                    {linkUrl}
-                </a>
-            )}
-            <IconButton
-                variant="toolbar"
-                type="button"
-                label={intl.formatMessage({ id: "editor.bulletedList" })}
-                data-editor-command="bullet"
-                title={intl.formatMessage({ id: "editor.bulletedList" })}
-                aria-pressed={listType === "bullet"}
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => applyList("bullet")}>
-                <ListIcon />
-            </IconButton>
-            <IconButton
-                variant="toolbar"
-                type="button"
-                label={intl.formatMessage({ id: "editor.numberedList" })}
-                data-editor-command="number"
-                title={intl.formatMessage({ id: "editor.numberedList" })}
-                aria-pressed={listType === "number"}
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => applyList("number")}>
-                <NumberedListIcon />
-            </IconButton>
-            {children && <>
-                <span aria-hidden="true" className="mx-2 h-6 shrink-0 border-l border-border" />
+            <ArticleEditorToolbarControls
+                snapshot={{ block, formats, listType, linkActive, linkUrl }}
+                actions={{ rememberBlockSelection, applyBlockType, applyTextFormat, applyList, openLink: () => activate(openLink) }}>
                 {children}
-            </>}
+            </ArticleEditorToolbarControls>
         </div>
     </div>;
 }

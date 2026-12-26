@@ -51,6 +51,11 @@ export class AuthorSkillChatActions {
 
 
     tools(request: PreparedAssistantRequest): AuthorSkillChatTool[] {
+        return [...this.createReadTools(), ...this.createWriteTools(request)];
+    }
+
+
+    private createReadTools(): AuthorSkillChatTool[] {
         return [
             {
                 capability: "get_author_skill",
@@ -69,7 +74,13 @@ export class AuthorSkillChatActions {
                 description: "Read one immutable Author Skill Revision.",
                 input: "author-skill-revision",
                 execute: async (input) => this.skills.readRevision(input.skillId ?? "", input.revisionId ?? "") ?? { missing: true },
-            },
+            }
+        ];
+    }
+
+
+    private createWriteTools(request: PreparedAssistantRequest): AuthorSkillChatTool[] {
+        return [
             {
                 capability: "create_author_skill",
                 description: "Save a validated local Author Skill Markdown package.",
@@ -115,7 +126,7 @@ export class AuthorSkillChatActions {
                 input: "author-skill-delete",
                 execute: (input, signal) =>
                     this.stage(request, { kind: "delete", skillId: input.skillId ?? "", expectedHash: input.expectedHash ?? "" }, signal),
-            },
+            }
         ];
     }
 

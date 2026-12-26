@@ -22,6 +22,7 @@ import { revisionsMessages } from "./revisions.js";
 import { settingsUpdatesMessages } from "./settings-updates.js";
 import { settingsBackupsMessages } from "./settings-backups.js";
 import { settingsMessages } from "./settings.js";
+import { settingsModelsMessages } from "./settings-models.js";
 import { skillsMessages } from "./skills.js";
 import { spellingMessages } from "./spelling.js";
 import { statusMessages } from "./status.js";
@@ -75,6 +76,7 @@ export const fr: Record<MessageId, string> = {
     ...quickStartMessages,
     ...revisionsMessages,
     ...settingsMessages,
+    ...settingsModelsMessages,
     ...settingsBackupsMessages,
     ...settingsUpdatesMessages,
     ...skillsMessages,

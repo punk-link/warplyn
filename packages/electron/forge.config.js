@@ -7,6 +7,8 @@ const rootPackage = JSON.parse(readFileSync(path.join(import.meta.dirname, "..",
 const telemetryConfig = path.join(import.meta.dirname, "telemetry.json");
 
 
+const testsSupportDistPattern = /^\/(?:tests|test-support|dist-tests|dist-test-support)(?:\/|$)/;
+const testFilenamePattern = /^\/tsconfig\.test\.json$/;
 export default {
     hooks: {
         packageAfterCopy: async (_config, buildPath) => {
@@ -23,6 +25,10 @@ export default {
     packagerConfig: {
         ...(process.platform === "win32" ? { appVersion: rootPackage.version.split("-")[0] } : {}),
         asar: { unpack: "**/*.node" },
+        ignore: [
+            testsSupportDistPattern,
+            testFilenamePattern,
+        ],
         appBundleId: "com.warplyn.desktop",
         executableName: "Warplyn",
         icon: path.join(import.meta.dirname, "assets", process.platform === "win32" ? "icon.ico" : "icon.png"),

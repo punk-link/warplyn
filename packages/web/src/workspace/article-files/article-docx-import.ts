@@ -61,20 +61,8 @@ function boundedDocx(bytes: Uint8Array): Record<string, Uint8Array> {
 
                 if (final) {
                     completed++;
-                    if (chunks.length) {
-                        const part = new Uint8Array(size);
-                        let offset = 0;
-                        for (const chunk of chunks) {
-                            part.set(chunk, offset);
-                            offset += chunk.length;
-                        }
-
-                        const doctypeEntityPattern = /<!DOCTYPE|<!ENTITY/i;
-                        if (doctypeEntityPattern.test(new TextDecoder().decode(part)))
-                            throw new Error("Unsupported XML");
-
-                        parts[file.name] = part;
-                    }
+                    if (chunks.length)
+                        parts[file.name] = collectXmlPart(chunks, size);
                 }
             };
 
@@ -90,6 +78,22 @@ function boundedDocx(bytes: Uint8Array): Record<string, Uint8Array> {
         throw new Error("Incomplete Article file");
 
     return parts;
+}
+
+
+function collectXmlPart(chunks: readonly Uint8Array[], size: number): Uint8Array {
+    const part = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) {
+        part.set(chunk, offset);
+        offset += chunk.length;
+    }
+
+    const doctypeEntityPattern = /<!DOCTYPE|<!ENTITY/i;
+    if (doctypeEntityPattern.test(new TextDecoder().decode(part)))
+        throw new Error("Unsupported XML");
+
+    return part;
 }
 
 

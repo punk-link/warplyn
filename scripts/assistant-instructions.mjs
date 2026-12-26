@@ -30,24 +30,13 @@ async function checkInstructionAssets() {
         const source = new AssistantInstructionSource(sourceRoot);
         assertValidAssets("source", source);
 
-        assert.ok(existsSync(serverAssetsRoot), "Built server instruction assets are missing.");
-        const serverSource = await createBuiltServerInstructionSource();
-        assertValidAssets("built server", serverSource);
-        assert.deepEqual(serverSource.getVersionHashes(), source.getVersionHashes(), "Built server instructions differ from source assets.");
-        assert.deepEqual(getCompositionHashes(serverSource), getCompositionHashes(source), "Built server compositions differ from source compositions.");
+        await assertBuiltServerAssets(source, serverAssetsRoot);
 
         const developmentRoot = getAssistantInstructionRoot({ packaged: false, appPath, resourcesPath });
         assert.equal(resolve(developmentRoot), sourceRoot, "Development Electron instructions must resolve to the source assets.");
         await assertElectronPackagesSourceAssets(sourceRoot);
 
-        const packagedInstructionsRoot = resolve(resourcesPath, "instructions");
-        cpSync(sourceRoot, packagedInstructionsRoot, { recursive: true });
-        const packagedRoot = getAssistantInstructionRoot({ packaged: true, appPath, resourcesPath });
-        assert.equal(resolve(packagedRoot), packagedInstructionsRoot, "Packaged Electron instructions must resolve under resources/instructions.");
-        const packagedSource = withInstructionRoot(packagedRoot, () => new AssistantInstructionSource());
-        assertValidAssets("packaged Electron", packagedSource);
-        assert.deepEqual(packagedSource.getVersionHashes(), source.getVersionHashes(), "Packaged Electron instructions differ from source assets.");
-        assert.deepEqual(getCompositionHashes(packagedSource), getCompositionHashes(source), "Packaged Electron compositions differ from source compositions.");
+        assertPackagedAssets(source, sourceRoot, resourcesPath, appPath);
         assertMissingPackagedGuidanceIsDetected(sourceRoot, resourcesPath, appPath);
 
         const assetCount = Object.keys(source.getVersionHashes()).length;
@@ -55,6 +44,27 @@ async function checkInstructionAssets() {
     } finally {
         rmSync(resourcesPath, { recursive: true, force: true });
     }
+}
+
+
+async function assertBuiltServerAssets(source, serverAssetsRoot) {
+    assert.ok(existsSync(serverAssetsRoot), "Built server instruction assets are missing.");
+    const serverSource = await createBuiltServerInstructionSource();
+    assertValidAssets("built server", serverSource);
+    assert.deepEqual(serverSource.getVersionHashes(), source.getVersionHashes(), "Built server instructions differ from source assets.");
+    assert.deepEqual(getCompositionHashes(serverSource), getCompositionHashes(source), "Built server compositions differ from source compositions.");
+}
+
+
+function assertPackagedAssets(source, sourceRoot, resourcesPath, appPath) {
+    const packagedInstructionsRoot = resolve(resourcesPath, "instructions");
+    cpSync(sourceRoot, packagedInstructionsRoot, { recursive: true });
+    const packagedRoot = getAssistantInstructionRoot({ packaged: true, appPath, resourcesPath });
+    assert.equal(resolve(packagedRoot), packagedInstructionsRoot, "Packaged Electron instructions must resolve under resources/instructions.");
+    const packagedSource = withInstructionRoot(packagedRoot, () => new AssistantInstructionSource());
+    assertValidAssets("packaged Electron", packagedSource);
+    assert.deepEqual(packagedSource.getVersionHashes(), source.getVersionHashes(), "Packaged Electron instructions differ from source assets.");
+    assert.deepEqual(getCompositionHashes(packagedSource), getCompositionHashes(source), "Packaged Electron compositions differ from source compositions.");
 }
 
 

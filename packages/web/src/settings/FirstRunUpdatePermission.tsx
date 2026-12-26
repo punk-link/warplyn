@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useIntl } from "react-intl";
 import { getDesktopUpdateClient } from "../application/desktop-client.js";
-import { NetworkPermissionDialog } from "./components/NetworkPermissionDialog.js";
+import { NetworkPermissionDialog } from "./components/ai/NetworkPermissionDialog.js";
 
 const completionKey = "skladno.update-permission.v1";
 

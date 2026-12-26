@@ -72,21 +72,7 @@ export function exportArticleRtf(html: string): Uint8Array<ArrayBuffer> {
 
         const children = [...element.childNodes].filter((child) => !(child instanceof HTMLElement) || !["UL", "OL"].includes(child.tagName));
         const text = children.map(inline).join("");
-        const punctuationPattern = /^h([1-6])$/;
-        const heading = punctuationPattern.exec(tag)?.[1];
-        let controls = "\\pard ";
-        if (listId)
-            controls += `\\ls${listId}\\ilvl${Math.min(8, level)}\\li${720 * (level + 1)} `;
-
-        if (heading)
-            controls += `\\outlinelevel${Number(heading) - 1}\\fs${40 - Number(heading) * 2} `;
-
-        if (tag === "pre")
-            controls += "\\s2\\f1 ";
-
-        if (tag === "blockquote")
-            controls += "\\s1\\li720 ";
-
+        const controls = paragraphControls(tag, level, listId);
         const paragraph = `{${controls}${text}\\par}\n`;
         const nested = [...element.children].filter((child): child is HTMLElement => child instanceof HTMLElement && ["UL", "OL"].includes(child.tagName));
 
@@ -98,4 +84,24 @@ export function exportArticleRtf(html: string): Uint8Array<ArrayBuffer> {
     const overrides = Array.from({ length: id }, (_, index) => `{\\listoverride\\listid${index + 1}\\listoverridecount0\\ls${index + 1}}`).join("");
 
     return new TextEncoder().encode(`{\\rtf1\\ansi\\ansicpg1252\\uc1{\\fonttbl{\\f0 Arial;}{\\f1 Courier New;}}{\\stylesheet{\\s0 Normal;}{\\s1 Quote;}{\\s2 Code;}}{\\*\\listtable${definitions.join("")}}{\\*\\listoverridetable${overrides}}\\f0\\fs24\n${body}}`);
+}
+
+
+function paragraphControls(tag: string, level: number, listId: number | undefined): string {
+    const punctuationPattern = /^h([1-6])$/;
+    const heading = punctuationPattern.exec(tag)?.[1];
+    let controls = "\\pard ";
+    if (listId)
+        controls += `\\ls${listId}\\ilvl${Math.min(8, level)}\\li${720 * (level + 1)} `;
+
+    if (heading)
+        controls += `\\outlinelevel${Number(heading) - 1}\\fs${40 - Number(heading) * 2} `;
+
+    if (tag === "pre")
+        controls += "\\s2\\f1 ";
+
+    if (tag === "blockquote")
+        controls += "\\s1\\li720 ";
+
+    return controls;
 }

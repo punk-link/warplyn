@@ -18,6 +18,18 @@
         },
         {
             "path": "./packages/server/tsconfig.test.json"
+        },
+        {
+            "path": "./packages/web/tsconfig.test.json"
+        },
+        {
+            "path": "./packages/electron/tsconfig.test.json"
+        },
+        {
+            "path": "./packages/shared/tsconfig.test.json"
+        },
+        {
+            "path": "./packages/ai-evaluation/tsconfig.test.json"
         }
     ]
 }

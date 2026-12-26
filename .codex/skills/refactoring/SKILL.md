@@ -23,16 +23,18 @@ Stay within the request. Plans and reviews alone authorize no edits. Follow AGEN
 - Within each layer and feature, group files by cohesive responsibility or workflow. Preserve existing application, infrastructure and presentation boundaries; directory cleanup does not change architectural ownership.
 - Introduce a subdirectory when independently meaningful responsibilities share one directory. File count prompts inspection, not a fixed limit or mechanical split.
 - Name directories for their purpose. Avoid miscellaneous `helpers`, `common`, `utils`, `models` or package-wide `services` buckets that mix unrelated owners.
-- Keep contracts and production supporting functions beside the behavior they describe. In `packages/server`, keep tests in `tests/`, mirroring the layer and feature paths under `src/`. Keep test-local helpers beside their tests and reusable server fixtures in `test-support/`. Tests remain in the server package and may import implementation modules directly. Other packages retain their existing test layout.
+- Keep contracts and production supporting functions beside the behavior they describe. In every workspace under `packages/`, keep tests in `tests/`, mirroring the layer and feature paths under `src/`. Keep test-local helpers beside their tests and reusable package fixtures in `test-support/`. Tests remain in their owning package and may import implementation modules directly.
 - Keep private helpers with their sole caller. Put only genuinely shared contracts and cross-workflow composition at a common parent; do not add a shared directory for convenience.
 - Preserve descriptive filenames after moving files. Keep imports between responsibility groups explicit; avoid catch-all barrels that hide internal dependencies. Enforce meaningful dependency boundaries with the architecture checker when they express an actual dependency rule.
-- When moving files, update callers, test discovery, script imports, source fingerprints, release-impact matching, product evidence and documentation links. Check recursive discovery explicitly; a green build alone does not prove moved tests still run.
+- When moving files, update callers, module mock specifiers, `import.meta.url` resource paths, test discovery, script imports, source fingerprints, release-impact matching, product evidence and documentation links. Check recursive discovery explicitly, including TSX; a green build alone does not prove moved tests still run.
+- Keep test sources and generated test outputs outside production builds and packaged archives. Check the final artifacts: TypeScript exclusions do not control which package-root directories a desktop packager copies.
 
 ## Files and exports
 
 - For production files, aim for fewer than 300 lines and stay below 350 including comments and blanks. A focused test suite may exceed 350 lines when its setup and scenarios cover one cohesive behavior; split at real behavior boundaries rather than mechanically.
 - Name files for their responsibility. Match classes and interfaces to kebab-case files by domain and actual role, e.g. `ArticleRepository` in `article-repository.ts`. Keep required framework and tool names.
 - Allow one major export per source file (class, interface, type or component). Separate independently meaningful declarations. Keep private helpers with their sole caller. Cohesive standalone functions may share a file.
+- Keep a derived return-type alias with the function it describes. Do not mechanically extract aliases into files that import their originating implementation only to compute its type.
 - In `packages/shared`, related contracts and synchronous primitives may stay together. Preserve feature organization and public exports. Re-export-only entry points may preserve APIs elsewhere too.
 
 ## Verify

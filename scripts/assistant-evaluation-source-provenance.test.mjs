@@ -30,52 +30,9 @@ function repository(t) {
     git("config", "user.name", "Evaluation test");
     git("config", "user.email", "evaluation@example.test");
     git("config", "commit.gpgsign", "false");
-    write(".gitignore", ".assistant-evaluations/\n");
-    write("package.json", '{"version":"1.0.0"}');
-    write(
-        "package-lock.json",
-        JSON.stringify(
-            {
-                packages: {
-                    "node_modules/ai": { version: "7.0.58" },
-                    "node_modules/promptfoo": { version: "0.126.0" },
-                }
-            }
-        )
-    );
-    write("packages/server/package.json", '{"name":"server"}');
-    write("packages/shared/tsconfig.json", '{"compilerOptions":{}}');
-    write("assistant-evaluation.example.json", JSON.stringify(config));
-    write("packages/server/src/prompt.ts", 'export const prompt = "Read only what is needed";');
-    write("packages/shared/src/contract.ts", 'export const contract = "bounded";');
-    write("scripts/assistant-evaluation.mjs", 'export const execution = "live";');
-    write("scripts/assistant-evaluation-grading.mjs", 'export const rubric = "strict";');
-    write("scripts/assistant-evaluation-release.mjs", 'export const inspector = "before";');
+    writeEvaluationInputs(write);
     const source = commit("Evaluated inputs");
-    const report = {
-        evaluationReportVersion: 2,
-        suiteMapVersion: evaluationSuiteMapVersion,
-        datasetVersion: "1.0.0",
-        rubric: "fixture-rubric-v1",
-        packageVersions: evaluationPackageVersions(cwd),
-        samplePlan: { liveSamples: { repeatCounts: { read: 1 }, expectedSamples: 1 } },
-        source,
-        cleanSource: true,
-        config,
-        fingerprint: evaluationFingerprint(cwd, config),
-        createdAt: "2026-12-13T00:00:00Z",
-        usage: { unknownCalls: 0, reservedDollars: 0 },
-        results: [{
-            id: "read",
-            sample: 1,
-            status: "completed",
-            failureOrigin: "none",
-            failureCategory: null,
-            checks: [{ name: "read", pass: true }],
-            attempts: { assistantModelSteps: 1, generationAttempts: 0, instrumentedModelStages: 1 },
-            stageDiagnostics: []
-        }]
-    };
+    const report = evaluatedReadReport(cwd, source);
 
     return { cwd, git, write, commit, report };
 }
@@ -245,3 +202,58 @@ test(
         assert.equal(readiness(repo, unknown, target), "unresolved model usage");
     }
 );
+
+
+function writeEvaluationInputs(write) {
+    write(".gitignore", ".assistant-evaluations/\n");
+    write("package.json", '{"version":"1.0.0"}');
+    write(
+        "package-lock.json",
+        JSON.stringify(
+            {
+                packages: {
+                    "node_modules/ai": { version: "7.0.58" },
+                    "node_modules/promptfoo": { version: "0.126.0" },
+                }
+            }
+        )
+    );
+    write("packages/server/package.json", '{"name":"server"}');
+    write("packages/shared/tsconfig.json", '{"compilerOptions":{}}');
+    write("assistant-evaluation.example.json", JSON.stringify(config));
+    write("packages/server/src/prompt.ts", 'export const prompt = "Read only what is needed";');
+    write("packages/shared/src/contract.ts", 'export const contract = "bounded";');
+    write("scripts/assistant-evaluation.mjs", 'export const execution = "live";');
+    write("scripts/assistant-evaluation-grading.mjs", 'export const rubric = "strict";');
+    write("scripts/assistant-evaluation-release.mjs", 'export const inspector = "before";');
+
+}
+
+
+function evaluatedReadReport(cwd, source) {
+    const report = {
+        evaluationReportVersion: 2,
+        suiteMapVersion: evaluationSuiteMapVersion,
+        datasetVersion: "1.0.0",
+        rubric: "fixture-rubric-v1",
+        packageVersions: evaluationPackageVersions(cwd),
+        samplePlan: { liveSamples: { repeatCounts: { read: 1 }, expectedSamples: 1 } },
+        source,
+        cleanSource: true,
+        config,
+        fingerprint: evaluationFingerprint(cwd, config),
+        createdAt: "2026-12-13T00:00:00Z",
+        usage: { unknownCalls: 0, reservedDollars: 0 },
+        results: [{
+            id: "read",
+            sample: 1,
+            status: "completed",
+            failureOrigin: "none",
+            failureCategory: null,
+            checks: [{ name: "read", pass: true }],
+            attempts: { assistantModelSteps: 1, generationAttempts: 0, instrumentedModelStages: 1 },
+            stageDiagnostics: []
+        }]
+    };
+    return report;
+}

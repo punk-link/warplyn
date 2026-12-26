@@ -1,10 +1,10 @@
-import { copyFileSync, cpSync, mkdirSync, rmSync } from "node:fs";
-import { randomUUID } from "node:crypto";
-import { join, parse, relative, resolve } from "node:path";
 import { validateDatabaseSnapshot } from "@skladno/server/electron";
 import type { TelemetryCaptureSource } from "@skladno/shared";
-import { updateRuntimeSettings } from "../../infrastructure/runtime/runtime-settings.js";
+import { randomUUID } from "node:crypto";
+import { copyFileSync, cpSync, mkdirSync, rmSync } from "node:fs";
+import { join, parse, relative, resolve } from "node:path";
 import { getAuthorSkillBackupPath, hasAuthorSkillBackup, validateAuthorSkillBackup } from "../../infrastructure/recovery/author-skill-backup.js";
+import { updateRuntimeSettings } from "../../infrastructure/runtime/read-runtime-settings.js";
 import { createNativeBackup } from "./desktop-native-backup.js";
 
 
@@ -54,7 +54,18 @@ export function createLocalDataDeletion(
 
 
 export function createNativeBackupRestoration(
-    { runtimePath, dataDirectory, backupDirectory, createSnapshot, readPersonalWords, chooseBackupSnapshot, requestCheckpoint, closeApplication, restart, telemetry }: {
+    {
+        runtimePath,
+        dataDirectory,
+        backupDirectory,
+        createSnapshot,
+        readPersonalWords,
+        chooseBackupSnapshot,
+        requestCheckpoint,
+        closeApplication,
+        restart,
+        telemetry,
+    }: {
         runtimePath: string;
         dataDirectory: string;
         backupDirectory?: string;

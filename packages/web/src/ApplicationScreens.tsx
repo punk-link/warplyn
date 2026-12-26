@@ -1,15 +1,15 @@
-import { useIntl } from "react-intl";
 import type { KeyBindingOverrides, ThemePreference } from "@skladno/shared";
-import type { EditorialWorkspaceClient } from "./application/client.js";
+import { useIntl } from "react-intl";
 import type { ApplicationScreen } from "./application-screen.js";
+import type { EditorialWorkspaceClient } from "./application/client.js";
 import type { KeyBindingDispatcher } from "./key-bindings/dispatcher.js";
 import { ApplicationSettings } from "./settings/ApplicationSettings.js";
 import type { SettingsSection } from "./settings/settings-sections.js";
+import { useSkillRecovery } from "./settings/use-skill-recovery.js";
 import { ActivityIndicator, Banner, Button } from "./ui/primitives.js";
 import { EditorialWorkspace } from "./workspace/EditorialWorkspace.js";
 import { StyleProfileScreen } from "./workspace/components/StyleProfileScreen.js";
-import { useEditorialWorkspace } from "./workspace/state/use-editorial-workspace.js";
-import { useSkillRecovery } from "./settings/use-skill-recovery.js";
+import { useEditorialWorkspace } from "./workspace/state/editorial/use-editorial-workspace.js";
 
 
 interface ApplicationScreenContext {

@@ -8,7 +8,7 @@
       "title": "Prepare native language dictionaries for offline writing",
       "status": "implemented",
       "owners": [
-        "packages/web/src/settings/components/SpellingSettingsSection.tsx",
+        "packages/web/src/settings/components/general/SpellingSettingsSection.tsx",
         "packages/web/src/settings/use-spelling-settings.ts",
         "packages/shared/src/application/desktop/desktop-spelling.ts",
         "packages/electron/src/presentation/settings/desktop-spelling-settings.ts",
@@ -27,7 +27,7 @@
       "title": "Manage personal technical vocabulary",
       "status": "implemented",
       "owners": [
-        "packages/web/src/settings/components/SpellingSettingsSection.tsx",
+        "packages/web/src/settings/components/general/SpellingSettingsSection.tsx",
         "packages/web/src/settings/use-spelling-settings.ts",
         "packages/shared/src/application/desktop/desktop-spelling.ts",
         "packages/electron/src/infrastructure/window/spelling-session.ts",
@@ -45,7 +45,7 @@
       "status": "implemented",
       "owners": [
         "packages/web/src/settings/ApplicationSettings.tsx",
-        "packages/web/src/settings/components/GeneralSettingsSection.tsx",
+        "packages/web/src/settings/components/general/GeneralSettingsSection.tsx",
         "packages/server/src/application/settings/application-settings-service.ts",
         "packages/server/src/application/settings/settings-store.ts",
         "packages/server/src/application/settings/system-date-time-format-provider.ts",
@@ -74,12 +74,12 @@
       "title": "Optional packaged-app telemetry consent",
       "status": "partial",
       "owners": [
-        "packages/web/src/settings/components/TelemetrySettingsGroup.tsx",
-        "packages/web/src/workspace/state/article-workspace-state.ts",
+        "packages/web/src/settings/components/application/TelemetrySettingsGroup.tsx",
+        "packages/web/src/workspace/state/articles/article-workspace-state.ts",
         "packages/web/src/workspace/drafts/draft-checkpoint-telemetry.ts",
-        "packages/electron/src/infrastructure/runtime/runtime-settings.ts",
+        "packages/electron/src/infrastructure/runtime/read-runtime-settings.ts",
         "packages/electron/src/infrastructure/telemetry/telemetry-owner.ts",
-        "packages/electron/src/infrastructure/telemetry/telemetry-delivery.ts",
+        "packages/electron/src/infrastructure/telemetry/create-telemetry-delivery.ts",
         "packages/electron/src/infrastructure/telemetry/telemetry-queue-store.ts",
         "packages/electron/src/infrastructure/recovery/pending-restore.ts",
         "packages/electron/src/presentation/telemetry/desktop-telemetry.ts",
@@ -106,7 +106,7 @@
       "status": "implemented",
       "owners": [
         "packages/web/src/settings/ApplicationSettings.tsx",
-        "packages/web/src/settings/components/KeyBindingSettings.tsx",
+        "packages/web/src/settings/components/general/KeyBindingSettings.tsx",
         "packages/web/src/key-bindings",
         "packages/server/src/application/settings/application-settings-service.ts",
         "packages/server/src/application/settings/settings-store.ts",
@@ -122,7 +122,7 @@
       "title": "AI connections and activation",
       "status": "implemented",
       "owners": [
-        "packages/web/src/settings/components/AiSettingsSection.tsx",
+        "packages/web/src/settings/components/ai/AiSettingsSection.tsx",
         "packages/server/src/application/settings/application-settings-service.ts",
         "packages/server/src/infrastructure/persistence/repositories/settings/settings-repository.ts"
       ],
@@ -135,7 +135,7 @@
       "title": "Default, app, per-skill, reasoning, and favorite-model preferences",
       "status": "implemented",
       "owners": [
-        "packages/web/src/settings/components/AiSettingsSection.tsx",
+        "packages/web/src/settings/components/ai/AiSettingsSection.tsx",
         "packages/server/src/application/settings/application-settings-service.ts",
         "packages/server/src/application/settings/settings-store.ts"
       ],
@@ -152,7 +152,7 @@
         "packages/server/src/application/settings/application-settings-service.ts",
         "packages/server/src/infrastructure/composition/configured-model-resolver.ts",
         "packages/server/src/infrastructure/model-execution",
-        "packages/web/src/settings/components/ModelExecutionPolicySettings.tsx",
+        "packages/web/src/settings/components/ai/ModelExecutionPolicySettings.tsx",
         "packages/web/src/i18n/locales"
       ],
       "contract": "AI Providers Settings exposes persisted global defaults and per-connection field overrides with an Inherit default reset. First-token and stream-inactivity limits are separate per-call limits, in seconds, and each can be disabled for slow local models. The General Settings request time limit is a separate overall deadline for Assistant and standalone Editorial operations and may be unlimited; Assistant still applies its deadline across the whole turn, including required verification. Retry count means additional attempts after the original and accepts zero; only eligible replay-safe calls before output or effects may retry, so configured retries can add provider charges. Maximum Retry-After is a separate cap on provider-requested delay; values above it stop that retry. Connection overrides follow the connection selected for each model call, including Assistant, editorial and supporting calls. SDK retries stay disabled so attempts have one owner. Defaults retain 30 seconds for first output, 30 seconds between stream updates, one extra attempt, and a five-second maximum Retry-After.",
@@ -165,7 +165,7 @@
       "status": "implemented",
       "owners": [
         "packages/web/src/settings/ApplicationSettings.tsx",
-        "packages/web/src/settings/components/AiSettingsSection.tsx",
+        "packages/web/src/settings/components/ai/AiSettingsSection.tsx",
         "packages/server/src/application/settings/application-settings-service.ts",
         "packages/server/src/application/settings/connections/available-models-provider.ts",
         "packages/server/src/infrastructure/editorial/services/ai-connection-model-discovery-service.ts",
@@ -181,7 +181,7 @@
       "status": "partial",
       "owners": [
         "packages/web/src/settings/components/PublishingSettingsSection.tsx",
-        "packages/web/src/settings/components/LanguageDefaultsSettingsSection.tsx",
+        "packages/web/src/settings/components/general/LanguageDefaultsSettingsSection.tsx",
         "packages/web/src/settings/settings-sections.ts",
         "packages/server/src/presentation/routes/publish-settings-route.ts",
         "packages/server/src/application/publishing",
@@ -200,7 +200,7 @@
         "packages/web/src/App.tsx",
         "packages/web/src/settings/AutomaticBackups.tsx",
         "packages/web/src/settings/ApplicationSettings.tsx",
-        "packages/web/src/settings/components/DataBackupsSettingsSection.tsx",
+        "packages/web/src/settings/components/recovery/DataBackupsSettingsSection.tsx",
         "packages/web/src/settings/web-backups.ts",
         "packages/server/src/application/settings/application-settings-service.ts",
         "packages/server/src/application/settings/backup-snapshot-creator.ts",
@@ -223,7 +223,7 @@
       "title": "Explicit Electron local-data deletion",
       "status": "implemented",
       "owners": [
-        "packages/web/src/settings/components/DataBackupsSettingsSection.tsx",
+        "packages/web/src/settings/components/recovery/DataBackupsSettingsSection.tsx",
         "packages/shared/src/settings/settings.ts",
         "packages/electron/src/presentation/settings/desktop-settings.ts",
         "packages/electron/src/presentation/main.ts"
@@ -237,7 +237,7 @@
       "title": "Explicit local-backup restoration",
       "status": "implemented",
       "owners": [
-        "packages/web/src/settings/components/DataBackupsSettingsSection.tsx",
+        "packages/web/src/settings/components/recovery/DataBackupsSettingsSection.tsx",
         "packages/web/src/settings/web-backups.ts",
         "packages/shared/src/settings/settings.ts",
         "packages/server/src/index.ts",
@@ -260,9 +260,9 @@
       "title": "Author-controlled desktop release checks",
       "status": "implemented",
       "owners": [
-        "packages/web/src/settings/components/UpdatesSettingsGroup.tsx",
-        "packages/web/src/workspace/components/ArticleLibraryPanel.tsx",
-        "packages/web/src/workspace/components/ArticleLibraryFrame.tsx",
+        "packages/web/src/settings/components/application/UpdatesSettingsGroup.tsx",
+        "packages/web/src/workspace/components/library/ArticleLibraryPanel.tsx",
+        "packages/web/src/workspace/components/library/ArticleLibraryFrame.tsx",
         "packages/electron/src/presentation/updates/desktop-updates.ts",
         "packages/electron/src/presentation/updates/desktop-update-releases.ts"
       ],
@@ -274,7 +274,7 @@
       "area": "About",
       "title": "Repository and license",
       "status": "implemented",
-      "owners": ["packages/web/src/settings/components/AboutSettingsSection.tsx"],
+      "owners": ["packages/web/src/settings/components/application/AboutSettingsSection.tsx"],
       "contract": "About Settings provides compact external links to the user documentation, GitHub source repository, issue tracker, and MIT License. It keeps these details read-only and opens links in the system browser.",
       "persistence": "Static application metadata; no author data is stored."
     }
@@ -288,7 +288,7 @@
       "event": "The Author selects About.",
       "expected": ["Source, issue tracker, MIT license and documentation links open externally with the correct destinations."],
       "forbidden": ["Replacing the current workspace with a resource page."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/settings/ApplicationSettings.general.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/settings/ApplicationSettings.general.test.tsx" }
     },
     {
       "id": "settings.personal-dictionary-backup",
@@ -307,7 +307,7 @@
         "Existing personal or OS words are deleted during restoration.",
         "Personal words enter diagnostics or network requests."
       ],
-      "evidence": { "kind": "automated", "path": "packages/electron/src/infrastructure/recovery/personal-dictionary-backup.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/electron/tests/infrastructure/recovery/personal-dictionary-backup.test.ts" }
     },
     {
       "id": "settings.spelling-dictionaries",
@@ -325,7 +325,7 @@
         "Preloaded languages stay active alongside the Article language.",
         "A renderer request supplies a path, URL, or unsupported native dictionary code."
       ],
-      "evidence": { "kind": "automated", "path": "packages/electron/src/infrastructure/window/spelling-session.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/electron/tests/infrastructure/window/spelling-session.test.ts" }
     },
     {
       "id": "settings.spelling-personal-words",
@@ -339,7 +339,7 @@
         "Native removal is confirmed and operating-system side effects are described."
       ],
       "forbidden": ["Vocabulary changes create an Article Revision.", "Personal words enter network requests or diagnostics."],
-      "evidence": { "kind": "automated", "path": "packages/electron/src/infrastructure/window/spelling-session.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/electron/tests/infrastructure/window/spelling-session.test.ts" }
     },
     {
       "id": "settings.default-assistant-edit-mode",
@@ -352,7 +352,7 @@
         "The saved value initializes a new Article conversation; existing conversations keep their mode."
       ],
       "forbidden": ["Changing the mode of an existing conversation without its own control."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/settings/ApplicationSettings.general.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/settings/ApplicationSettings.general.test.tsx" }
     },
     {
       "id": "settings.assistant-request-timeout",
@@ -362,7 +362,7 @@
       "event": "The Author changes the AI request time limit.",
       "expected": ["The default is two minutes. A labeled control with persistent guidance saves the selected whole-minute limit or unlimited setting.", "The saved limit applies across Assistant requests and standalone Editorial operations, including retries, backoff, and streamed output."],
       "forbidden": ["An invalid limit disables the deadline."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/settings/ApplicationSettings.general.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/settings/ApplicationSettings.general.test.tsx" }
     },
     {
       "id": "settings.general-time-zone-preferences",
@@ -372,7 +372,7 @@
       "event": "The author selects an explicit IANA time zone or restores the system setting.",
       "expected": ["The preference is saved with an accessible label, hint, and timestamp preview."],
       "forbidden": ["Changing display preferences rewrites saved timestamps or Revision history."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/settings/ApplicationSettings.general.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/settings/ApplicationSettings.general.test.tsx" }
     },
     {
       "id": "settings.telemetry-consent",
@@ -405,7 +405,7 @@
         "Light appearance uses white Article and Assistant surfaces, neutral gray navigation and chrome, near-black Article text, and teal interaction accents."
       ],
       "forbidden": ["Changing appearance modifies Article content or saved timestamps."],
-      "evidence": { "kind": "automated", "path": "packages/shared/src/settings/settings.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/shared/tests/settings/settings.test.ts" }
     },
     {
       "id": "settings.key-binding-overrides",
@@ -415,7 +415,7 @@
       "event": "A key binding is normalized and checked against effective commands.",
       "expected": ["The override can be persisted and conflicts are identified."],
       "forbidden": ["An override silently replaces a conflicting command."],
-      "evidence": { "kind": "automated", "path": "packages/shared/src/cross-cutting/key-bindings.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/shared/tests/cross-cutting/key-bindings.test.ts" }
     },
     {
       "id": "settings.ai-connection-lifecycle",
@@ -425,7 +425,7 @@
       "event": "The author adds, activates, deactivates, or confirms removal of a connection.",
       "expected": ["Authors choose one of the six supported providers and an environment-variable or, in Electron, managed-credential method. Connections are active by default, may share an environment-variable name, and an API key can be verified and stored without being displayed or persisted in Warplyn data."],
       "forbidden": ["Displaying or persisting API key values."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/settings/ApplicationSettings.ai-connections.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/settings/ApplicationSettings.ai-connections.test.tsx" }
     },
     {
       "id": "settings.model-preferences-human-reviewed",
@@ -450,7 +450,7 @@
         "Transport and persisted values reject out-of-range timeouts, retry counts, Retry-After caps, and unknown connection overrides."
       ],
       "forbidden": ["Duplicated SDK retries, a default retry for unsafe calls, or disabling the overall Assistant request deadline."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/settings/ApplicationSettings.model-execution-policy.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/settings/ApplicationSettings.model-execution-policy.test.tsx" }
     },
     {
       "id": "settings.available-model-list",
@@ -460,7 +460,7 @@
       "event": "The author opens Providers Settings, changes an activation state, or manually refreshes the list.",
       "expected": ["Every active connection's current model list is offered for selection with its supplying connection, without persisting the refreshed list as preference data."],
       "forbidden": ["Persisting the refreshed list as a model preference."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/settings/ApplicationSettings.ai-models.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/settings/ApplicationSettings.ai-models.test.tsx" }
     },
     {
       "id": "settings.publish-profile-default",
@@ -483,7 +483,7 @@
         "Native scheduled backups run after each startup and every 24 hours from the preceding attempt, re-read policy and destination, survive failures, and stop before database shutdown."
       ],
       "forbidden": ["A backup failure interrupts Article editing or exposes environment-variable secrets."],
-      "evidence": { "kind": "automated", "path": "packages/electron/src/presentation/settings/desktop-backup-scheduler.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/electron/tests/presentation/settings/desktop-backup-scheduler.test.ts" }
     },
     {
       "id": "settings.release-summary-details",
@@ -497,7 +497,7 @@
         "No discovery occurs before consent, Windows Download remains explicit, and Linux offers notes without installation controls."
       ],
       "forbidden": ["Release content executes HTML, fetches images, or starts an update."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/settings/ApplicationSettings.updates.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/settings/ApplicationSettings.updates.test.tsx" }
     },
     {
       "id": "settings.preview-update-controls",
@@ -507,7 +507,7 @@
       "event": "The author opens About Settings, allows update network access, and checks for updates.",
       "expected": ["The network-permission, automatic-check, and prerelease-channel switches are accessible, a confirmation dialog precedes the persisted network permission, no discovery request occurs before consent, Windows Download appears only after explicit discovery, Linux offers release notes without Download, and checking or downloading uses the shared glowing activity indicator beside its status."],
       "forbidden": ["A browser or development build exposes update controls, an update-discovery request occurs without consent, or a download starts automatically."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/settings/ApplicationSettings.updates.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/settings/ApplicationSettings.updates.test.tsx" }
     },
     {
       "id": "settings.delete-local-data",
@@ -525,7 +525,7 @@
         "Continuing to deletion after backup failure.",
         "Deleting local author data during ordinary uninstall."
       ],
-      "evidence": { "kind": "automated", "path": "packages/electron/src/presentation/settings/desktop-settings.delete.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/electron/tests/presentation/settings/desktop-settings.delete.test.ts" }
     },
     {
       "id": "settings.restore-local-backup",
@@ -545,7 +545,7 @@
         "An invalid or incompatible snapshot replaces active data.",
         "Warplyn claims success after a failed replacement or rollback."
       ],
-      "evidence": { "kind": "automated", "path": "packages/electron/src/infrastructure/recovery/pending-restore.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/electron/tests/infrastructure/recovery/pending-restore.test.ts" }
     },
     {
       "id": "settings.browser-skill-backup-restore",
@@ -555,7 +555,7 @@
       "event": "The Author creates and restores a directory backup containing a current Skill and a deleted Skill's history.",
       "expected": ["The browser transfers the database, current Skill files, and Skill history together, with the manifest written last and checked before restore."],
       "forbidden": ["A modified or incomplete bundle replaces active data.", "A failed backup appears as complete."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/settings/web-backups.bundle.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/settings/web-backups.bundle.test.ts" }
     },
     {
       "id": "settings.parent-model-budget",

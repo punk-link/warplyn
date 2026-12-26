@@ -54,18 +54,12 @@ function useThemeAppearance(theme: ThemePreference): void {
 }
 
 
-export function App({ client = defaultClient }: { client?: EditorialWorkspaceClient }) {
-    const [screen, setScreen] = useState<ApplicationScreen>("editorial-workspace");
-    const [settingsSection, setSettingsSection] = useState<SettingsSection>("general");
+function useApplicationPreferences(
+    client: EditorialWorkspaceClient,
+    setQuickStartConnectionReady: (ready: boolean) => void
+) {
     const [keyBindingOverrides, setKeyBindingOverrides] = useState<KeyBindingOverrides>();
     const [theme, setTheme] = useState<ThemePreference>("system");
-    const [focusUpdates, setFocusUpdates] = useState(false);
-    const [quickStartOpen, setQuickStartOpen] = useState(() => localStorage.getItem(quickStartCompletionKey) === null);
-    const [quickStartConnectionReady, setQuickStartConnectionReady] = useState<boolean>();
-    const desktopShell = getDesktopShellClient();
-    const dispatcher = useKeyBindingDispatcher(keyBindingOverrides, desktopShell !== undefined);
-
-    useThemeAppearance(theme);
 
     useEffect(
         () => {
@@ -78,8 +72,56 @@ export function App({ client = defaultClient }: { client?: EditorialWorkspaceCli
                 }
             ).catch(() => setQuickStartConnectionReady(false));
         },
-        [client]
+        [client, setQuickStartConnectionReady]
     );
+
+    return { keyBindingOverrides, setKeyBindingOverrides, theme, setTheme };
+}
+
+
+export function App({ client = defaultClient }: { client?: EditorialWorkspaceClient }) {
+    const quickStart = useQuickStart(client);
+    const { keyBindingOverrides, setKeyBindingOverrides, theme, setTheme } = useApplicationPreferences(client, quickStart.setConnectionReady);
+    const desktopShell = getDesktopShellClient();
+    const dispatcher = useKeyBindingDispatcher(keyBindingOverrides, desktopShell !== undefined);
+    useThemeAppearance(theme);
+    useDesktopShellBindings(desktopShell, dispatcher);
+    const navigation = useApplicationNavigation(quickStart.show);
+    const startWriting = () => {
+        quickStart.close();
+        navigation.actions.backToWorkspace();
+    };
+
+    return <I18nProvider client={client}>
+        <NotificationProvider>
+            <AutomaticBackups client={client} />
+            <FirstRunUpdatePermission ready={!quickStart.open} />
+            <ApplicationScreens
+                context={{ client, screen: navigation.screen, settingsSection: navigation.settingsSection }}
+                navigation={navigation.actions}
+                bindings={{
+                    dispatcher,
+                    keyBindingOverrides: keyBindingOverrides ?? {},
+                    onKeyBindingsUpdated: setKeyBindingOverrides,
+                    onThemeApplied: setTheme,
+                }}
+                updates={navigation.updates}
+            />
+            {quickStart.open && quickStart.connectionReady !== undefined && (
+                <QuickStartDialog
+                    close={quickStart.close}
+                    openModelSettings={navigation.actions.openModelSettings}
+                    startWriting={startWriting} />
+            )}
+        </NotificationProvider>
+    </I18nProvider>;
+}
+
+
+function useQuickStart(client: EditorialWorkspaceClient) {
+    const [quickStartOpen, setQuickStartOpen] = useState(() => localStorage.getItem(quickStartCompletionKey) === null);
+
+    const [quickStartConnectionReady, setQuickStartConnectionReady] = useState<boolean>();
 
     const refreshQuickStartConnection = useCallback(
         () => {
@@ -92,13 +134,6 @@ export function App({ client = defaultClient }: { client?: EditorialWorkspaceCli
         [client]
     );
 
-    useEffect(
-        () => {
-            void getDesktopUpdateClient()?.rendererReady();
-        },
-        []
-    );
-
     const closeQuickStart = () => {
         localStorage.setItem(quickStartCompletionKey, "complete");
         setQuickStartOpen(false);
@@ -108,25 +143,28 @@ export function App({ client = defaultClient }: { client?: EditorialWorkspaceCli
         setQuickStartOpen(true);
         refreshQuickStartConnection();
     };
+
+    return {
+        open: quickStartOpen,
+        connectionReady: quickStartConnectionReady,
+        setConnectionReady: setQuickStartConnectionReady,
+        show: openQuickStart,
+        close: closeQuickStart,
+    };
+}
+
+
+function useApplicationNavigation(openQuickStart: () => void) {
+    const [screen, setScreen] = useState<ApplicationScreen>("editorial-workspace");
+
+    const [settingsSection, setSettingsSection] = useState<SettingsSection>("general");
+
+    const [focusUpdates, setFocusUpdates] = useState(false);
+
     const openModelSettings = () => {
         setSettingsSection("providers");
         setScreen("application-settings");
     };
-    const startWriting = () => {
-        closeQuickStart();
-        setScreen("editorial-workspace");
-    };
-
-    useEffect(
-        () => {
-            if (!desktopShell)
-                return;
-
-            const unregister = desktopShellCommands.map((command) => dispatcher.register(command, () => desktopShell.execute(command)));
-            return () => unregister.forEach((remove) => remove());
-        },
-        [desktopShell, dispatcher]
-    );
 
     useEffect(
         () => {
@@ -140,35 +178,44 @@ export function App({ client = defaultClient }: { client?: EditorialWorkspaceCli
         []
     );
 
-    return <I18nProvider client={client}>
-        <NotificationProvider>
-            <AutomaticBackups client={client} />
-            <FirstRunUpdatePermission ready={!quickStartOpen} />
-            <ApplicationScreens
-                context={{ client, screen, settingsSection }}
-                navigation={{
-                    openSettings: () => {
-                        setSettingsSection("general");
-                        setScreen("application-settings");
-                    },
-                    openStyleProfile: () => setScreen("style-profile"),
-                    openModelSettings,
-                    openQuickStart,
-                    openSkillRecovery: () => {
-                        setSettingsSection("ai");
-                        setScreen("application-settings");
-                    },
-                    backToWorkspace: () => setScreen("editorial-workspace")
-                }}
-                bindings={{ dispatcher, keyBindingOverrides: keyBindingOverrides ?? {}, onKeyBindingsUpdated: setKeyBindingOverrides, onThemeApplied: setTheme }}
-                updates={{ focusUpdates, onUpdatesFocused: () => setFocusUpdates(false) }}
-            />
-            {quickStartOpen && quickStartConnectionReady !== undefined && (
-                <QuickStartDialog
-                    close={closeQuickStart}
-                    openModelSettings={openModelSettings}
-                    startWriting={startWriting} />
-            )}
-        </NotificationProvider>
-    </I18nProvider>;
+    return {
+        screen,
+        settingsSection,
+        actions: {
+            openSettings: () => {
+                setSettingsSection("general");
+                setScreen("application-settings");
+            },
+            openStyleProfile: () => setScreen("style-profile"),
+            openModelSettings,
+            openQuickStart,
+            openSkillRecovery: () => {
+                setSettingsSection("ai");
+                setScreen("application-settings");
+            },
+            backToWorkspace: () => setScreen("editorial-workspace")
+        },
+        updates: { focusUpdates, onUpdatesFocused: () => setFocusUpdates(false) },
+    };
+}
+
+
+function useDesktopShellBindings(desktopShell: ReturnType<typeof getDesktopShellClient>, dispatcher: ReturnType<typeof useKeyBindingDispatcher>) {
+    useEffect(
+        () => {
+            void getDesktopUpdateClient()?.rendererReady();
+        },
+        []
+    );
+
+    useEffect(
+        () => {
+            if (!desktopShell)
+                return;
+
+            const unregister = desktopShellCommands.map((command) => dispatcher.register(command, () => desktopShell.execute(command)));
+            return () => unregister.forEach((remove) => remove());
+        },
+        [desktopShell, dispatcher]
+    );
 }

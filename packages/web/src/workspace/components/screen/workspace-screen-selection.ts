@@ -1,0 +1,14 @@
+
+
+
+import type { AssistantSelectionSnapshot } from "../../editor/ArticleEditorPlugins.js";
+
+
+import type { AssistantSelectionScope } from "../../state/assistant/assistant-messages-state.js";
+
+
+export interface WorkspaceScreenSelection {
+    assistantSelection: AssistantSelectionScope | undefined;
+    onSelectionChange: (snapshot: AssistantSelectionSnapshot | undefined) => void;
+    clearAssistantSelection: () => void;
+}

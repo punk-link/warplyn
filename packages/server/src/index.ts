@@ -81,16 +81,20 @@ async function replaceApplicationDatabase(runtime: ApplicationRuntime, staged: s
         validateDatabaseSnapshot(config.databasePath);
         completeBrowserRestoreRecovery(config.databasePath);
     } catch (error) {
-        if (closed) {
-            if (replacementOpened)
-                runtime.application.database.close();
-
-            recoverPendingBrowserRestore(config.databasePath);
-            runtime.application = createLocalApplication(config);
-        }
+        if (closed)
+            recoverApplicationDatabase(runtime, replacementOpened);
 
         throw error;
     }
+}
+
+
+function recoverApplicationDatabase(runtime: ApplicationRuntime, replacementOpened: boolean): void {
+    if (replacementOpened)
+        runtime.application.database.close();
+
+    recoverPendingBrowserRestore(runtime.config.databasePath);
+    runtime.application = createLocalApplication(runtime.config);
 }
 
 

@@ -1,8 +1,9 @@
-import { Document, ExternalHyperlink, HeadingLevel, LevelFormat, Packer, Paragraph, TextRun, type ILevelsOptions, type IRunOptions } from "docx";
+import { Document, ExternalHyperlink, HeadingLevel, LevelFormat, Packer, Paragraph, TextRun, type ILevelsOptions } from "docx";
 import { createSafeArticleHtml } from "./article-html.js";
+import type { InlineRunFormatting } from "./inline-run-formatting.js";
 
 
-function inlineRuns(node: Node, formatting: IRunOptions = {}): (TextRun | ExternalHyperlink)[] {
+function inlineRuns(node: Node, formatting: InlineRunFormatting = {}): (TextRun | ExternalHyperlink)[] {
     if (node.nodeType === Node.TEXT_NODE)
         return (node.textContent ?? "").split("\n").map((text, index) => new TextRun({ ...formatting, text, break: index > 0 ? 1 : undefined }));
 
@@ -13,6 +14,18 @@ function inlineRuns(node: Node, formatting: IRunOptions = {}): (TextRun | Extern
     if (tag === "br")
         return [new TextRun({ ...formatting, break: 1 })];
 
+    const marks = inlineFormatting(node, formatting);
+    const children = [...node.childNodes].flatMap((child) => inlineRuns(child, marks));
+    const href = node.getAttribute("href");
+    if (tag === "a" && href)
+        return [new ExternalHyperlink({ link: href, children })];
+
+    return children;
+}
+
+
+function inlineFormatting(node: HTMLElement, formatting: InlineRunFormatting): InlineRunFormatting {
+    const tag = node.tagName.toLowerCase();
     const marks = { ...formatting };
     if (["b", "strong"].includes(tag) || node.style.fontWeight === "700")
         marks.bold = true;
@@ -28,12 +41,7 @@ function inlineRuns(node: Node, formatting: IRunOptions = {}): (TextRun | Extern
         marks.style = "InlineCode";
     }
 
-    const children = [...node.childNodes].flatMap((child) => inlineRuns(child, marks));
-    const href = node.getAttribute("href");
-    if (tag === "a" && href)
-        return [new ExternalHyperlink({ link: href, children })];
-
-    return children;
+    return marks;
 }
 
 

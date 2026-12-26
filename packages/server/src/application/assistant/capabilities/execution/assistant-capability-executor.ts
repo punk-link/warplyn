@@ -131,6 +131,20 @@ export class AssistantCapabilityExecutor {
         }
 
         const context = createAssistantStreamContext(request, excerpt, authorContext, definition, input);
+
+        return this.streamGeneratedArtifact(context, request, definition, signal, primary, setPrimary, onProgress);
+    }
+
+
+    private async streamGeneratedArtifact(
+        context: ReturnType<typeof createAssistantStreamContext>,
+        request: PreparedAssistantRequest,
+        definition: EditorialCapabilityDefinition,
+        signal: AbortSignal,
+        primary: () => CompletionEvent | undefined,
+        setPrimary: (event: CompletionEvent) => void,
+        onProgress: (event: AssistantAgentEvent) => void,
+    ): Promise<{ status: "prepared" }> {
         const stream = this.dependencies.capabilities!.stream(context, signal, true);
         for await (const event of stream) {
             signal.throwIfAborted();

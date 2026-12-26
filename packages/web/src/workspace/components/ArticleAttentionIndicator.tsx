@@ -1,6 +1,6 @@
 import { useIntl, type IntlShape } from "react-intl";
 import { WarningIcon } from "../../ui/icons.js";
-import type { ArticleAttention } from "../state/article-attention.js";
+import type { ArticleAttention } from "../state/articles/combine-article-attention.js";
 
 
 function getArticleAttentionReasons(attention: ArticleAttention, intl: IntlShape): string[] {

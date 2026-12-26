@@ -65,20 +65,27 @@ export function QuickStartDialog(
             <h1 id="quick-start-title" className="text-lg font-semibold">{intl.formatMessage({ id: "quickStart.title" })}</h1>
             <IconButton label={intl.formatMessage({ id: "quickStart.close" })} variant="quiet" onClick={close}><CloseIcon className="size-4" /></IconButton>
         </div>
-        <ol className="mt-4 list-decimal space-y-3 pl-5 text-sm leading-5">
-            <li>
-                <strong>{intl.formatMessage({ id: "quickStart.write.title" })}</strong>
-                <p className="mt-1 text-muted">{intl.formatMessage({ id: "quickStart.write.description" })}</p>
-            </li>
-            <li>
-                <strong>{intl.formatMessage({ id: "quickStart.assistant.title" })}</strong>
-                <p className="mt-1 text-muted">{intl.formatMessage({ id: "quickStart.assistant.description" })}</p>
-            </li>
-        </ol>
+        <QuickStartInstructions />
         <div className="mt-5 flex flex-wrap justify-end gap-2">
             <Button variant="secondary" onClick={close}>{intl.formatMessage({ id: "quickStart.skip" })}</Button>
             <Button ref={primaryAction} onClick={startWriting}>{intl.formatMessage({ id: "quickStart.startWriting" })}</Button>
             <Button variant="secondary" onClick={addModelKey}>{intl.formatMessage({ id: "quickStart.addModelKey" })}</Button>
         </div>
     </Dialog>;
+}
+
+
+function QuickStartInstructions() {
+    const intl = useIntl();
+
+    return <ol className="mt-4 list-decimal space-y-3 pl-5 text-sm leading-5">
+        <li>
+            <strong>{intl.formatMessage({ id: "quickStart.write.title" })}</strong>
+            <p className="mt-1 text-muted">{intl.formatMessage({ id: "quickStart.write.description" })}</p>
+        </li>
+        <li>
+            <strong>{intl.formatMessage({ id: "quickStart.assistant.title" })}</strong>
+            <p className="mt-1 text-muted">{intl.formatMessage({ id: "quickStart.assistant.description" })}</p>
+        </li>
+    </ol>;
 }

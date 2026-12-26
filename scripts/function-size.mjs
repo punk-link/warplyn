@@ -59,6 +59,11 @@ function measure(node, source) {
             return;
         }
 
+        recordLeafToken(current);
+    }
+
+
+    function recordLeafToken(current) {
         if (!current.getText(source).trim())
             return;
 

@@ -4,8 +4,9 @@ import { analyzeFunctionSizes } from "./function-size.mjs";
 import { getSourceChangeComparison } from "./source-change-comparison.mjs";
 
 
-const roots = ["packages/shared/src", "packages/server/src", "packages/server/tests", "packages/server/test-support",
-    "packages/ai-evaluation/src", "packages/web/src", "packages/electron/src", "scripts"];
+const roots = ["packages/shared/src", "packages/shared/tests", "packages/server/src", "packages/server/tests", "packages/server/test-support",
+    "packages/ai-evaluation/src", "packages/ai-evaluation/tests", "packages/web/src", "packages/web/tests",
+    "packages/electron/src", "packages/electron/tests", "scripts"];
 const sourcePattern = /\.(?:[cm]?js|jsx|tsx?)$/u;
 const reviewLines = 40;
 const reviewStatements = 20;

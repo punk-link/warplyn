@@ -1,17 +1,9 @@
-import { useCallback } from "react";
-import { useIntl } from "react-intl";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { $applyNodeReplacement, $getNodeByKey, DecoratorNode, type LexicalNode, type NodeKey, type SerializedLexicalNode, type Spread } from "lexical";
+import { useCallback } from "react";
+import { useIntl } from "react-intl";
 import { CloseIcon } from "../../../ui/icons.js";
-
-
-export interface AssistantComposerSkill {
-    id: string;
-    name: string;
-    source?: string;
-    description?: string;
-    speedHint?: string;
-}
+import type { AssistantComposerSkill } from "./assistant-composer-skill.js";
 
 
 type SerializedAssistantSkillTagNode = Spread<{
@@ -119,3 +111,6 @@ export function $createAssistantSkillTagNode(skill: AssistantComposerSkill): Ass
 export function $isAssistantSkillTagNode(node: LexicalNode | null | undefined): node is AssistantSkillTagNode {
     return node instanceof AssistantSkillTagNode;
 }
+
+
+export type { AssistantComposerSkill } from "./assistant-composer-skill.js";

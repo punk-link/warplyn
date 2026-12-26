@@ -106,29 +106,27 @@ async function exists(path) {
 
 
 async function validateArea(area, path, validator, allCapabilityIds, evidenceMarkers) {
-    const failures = [];
     if (!validator(area))
         return [`${relativePath(path)}: ${errorsFor(validator)}`];
 
+    const capabilities = await validateCapabilities(area, path, allCapabilityIds);
+    const scenarios = await validateScenarios(area, path, capabilities.ids, evidenceMarkers);
+
+    return [...capabilities.failures, ...scenarios];
+}
+
+
+async function validateCapabilities(area, path, allCapabilityIds) {
+    const failures = [];
     const capabilityIds = new Set();
-    const scenarioIds = new Set();
     const covered = new Set(area.scenarios.flatMap((scenario) => scenario.capabilityIds));
     for (const capability of area.capabilities ?? []) {
         if (capabilityIds.has(capability.id))
             failures.push(`${relativePath(path)}: duplicate capability ID ${capability.id}`);
 
         capabilityIds.add(capability.id);
-        if (capability.status === "implemented" && !covered.has(capability.id))
-            failures.push(`${relativePath(path)}: implemented capability ${capability.id} needs a scenario`);
+        failures.push(...validateCapabilityStatus(capability, covered, path));
 
-        if (capability.status === "partial" && !capability.limitations?.some((text) => text.trim()))
-            failures.push(`${relativePath(path)}: partial capability ${capability.id} needs a concrete limitation`);
-
-        if (capability.status === "deferred" && !capability.tracking)
-            failures.push(`${relativePath(path)}: deferred capability ${capability.id} needs tracking`);
-
-        if (capability.status === "retired" && !capability.decision)
-            failures.push(`${relativePath(path)}: retired capability ${capability.id} needs a decision`);
 
         for (const owner of capability.owners ?? []) {
             if (!await exists(resolve(root, owner)))
@@ -141,6 +139,31 @@ async function validateArea(area, path, validator, allCapabilityIds, evidenceMar
         }
     }
 
+    return { ids: capabilityIds, failures };
+}
+
+
+function validateCapabilityStatus(capability, covered, path) {
+    const failures = [];
+    if (capability.status === "implemented" && !covered.has(capability.id))
+        failures.push(`${relativePath(path)}: implemented capability ${capability.id} needs a scenario`);
+
+    if (capability.status === "partial" && !capability.limitations?.some((text) => text.trim()))
+        failures.push(`${relativePath(path)}: partial capability ${capability.id} needs a concrete limitation`);
+
+    if (capability.status === "deferred" && !capability.tracking)
+        failures.push(`${relativePath(path)}: deferred capability ${capability.id} needs tracking`);
+
+    if (capability.status === "retired" && !capability.decision)
+        failures.push(`${relativePath(path)}: retired capability ${capability.id} needs a decision`);
+
+    return failures;
+}
+
+
+async function validateScenarios(area, path, capabilityIds, evidenceMarkers) {
+    const failures = [];
+    const scenarioIds = new Set();
     for (const scenario of area.scenarios ?? []) {
         if (scenarioIds.has(scenario.id))
             failures.push(`${relativePath(path)}: duplicate scenario ID ${scenario.id}`);
@@ -151,18 +174,28 @@ async function validateArea(area, path, validator, allCapabilityIds, evidenceMar
                 failures.push(`${relativePath(path)}: scenario ${scenario.id} references unknown capability ${capabilityId}`);
         }
 
-        const evidencePath = resolve(root, scenario.evidence?.path ?? "");
-        if (!await exists(evidencePath)) {
-            failures.push(`${relativePath(path)}: scenario ${scenario.id} references missing evidence ${scenario.evidence?.path}`);
-            continue;
-        }
+        failures.push(...await validateScenarioEvidence(scenario, path, evidenceMarkers));
+    }
 
-        if (scenario.evidence?.kind === "automated") {
-            if (!evidenceMarkers.has(evidencePath))
-                failures.push(`${relativePath(path)}: automated scenario ${scenario.id} references evidence outside a tested workspace source ${scenario.evidence.path}`);
-            else if (!evidenceMarkers.get(evidencePath).has(scenario.id))
-                failures.push(`${relativePath(path)}: automated scenario ${scenario.id} is not marked in ${scenario.evidence.path}`);
-        }
+    return failures;
+}
+
+
+async function validateScenarioEvidence(scenario, path, evidenceMarkers) {
+    const failures = [];
+    const evidencePath = resolve(root, scenario.evidence?.path ?? "");
+    if (!await exists(evidencePath)) {
+        failures.push(`${relativePath(path)}: scenario ${scenario.id} references missing evidence ${scenario.evidence?.path}`);
+        return failures;
+    }
+
+    if (scenario.evidence?.kind === "automated") {
+        if (!evidenceMarkers.has(evidencePath))
+            failures.push(
+                `${relativePath(path)}: automated scenario ${scenario.id} references evidence outside a tested workspace source ${scenario.evidence.path}`
+            );
+        else if (!evidenceMarkers.get(evidencePath).has(scenario.id))
+            failures.push(`${relativePath(path)}: automated scenario ${scenario.id} is not marked in ${scenario.evidence.path}`);
     }
 
     return failures;
@@ -253,31 +286,13 @@ function reportLongContracts(areas) {
 
 
 async function check() {
-    const schema = await readJson(schemaPath);
-    const validator = new Ajv({ allErrors: true, strict: true }).compile(schema);
-    const files = await areaFiles();
-    const areas = await Promise.all(files.map(readJson));
-    const capabilityIds = new Set(areas.flatMap((area) => area.capabilities.map((capability) => capability.id)));
-    const scenarioIds = new Set(areas.flatMap((area) => area.scenarios.map((scenario) => scenario.id)));
-    const evidenceFiles = await testFiles();
-    const evidenceMarkers = new Map(await Promise.all(evidenceFiles.map(async (path) => [path, new Set(productScenarioIds(await readFile(path, "utf8")))])));
+    const { validator, files, areas, capabilityIds, scenarioIds, evidenceMarkers } = await loadValidationInputs();
     const failures = (await Promise.all(areas.map((area, index) => validateArea(area, files[index], validator, capabilityIds, evidenceMarkers)))).flat();
     checkGlobalIds(areas, "capabilities", failures);
     checkGlobalIds(areas, "scenarios", failures);
-    for (const [path, markers] of evidenceMarkers) {
-        for (const scenarioId of markers) {
-            if (!scenarioIds.has(scenarioId))
-                failures.push(`${relativePath(path)}: references unknown product scenario ${scenarioId}`);
-        }
-    }
+    failures.push(...validateEvidenceMarkers(evidenceMarkers, scenarioIds));
 
-    for (const area of areas) {
-        const generated = renderInventory(area);
-        const inventoryPath = generatedInventoryPath(area);
-        const existing = await exists(inventoryPath) ? await readFile(inventoryPath, "utf8") : "";
-        if (normalizeLineEndings(existing) !== generated)
-            failures.push(`${relativePath(inventoryPath)} is out of date; run npm run product:docs -- ${area.area}`);
-    }
+    failures.push(...await validateGeneratedInventories(areas));
 
     if (failures.length > 0) {
         for (const failure of failures)
@@ -289,6 +304,47 @@ async function check() {
 
     reportLongContracts(areas);
     log(`Validated ${areas.length} product-model area${areas.length === 1 ? "" : "s"}.`);
+}
+
+
+async function loadValidationInputs() {
+    const schema = await readJson(schemaPath);
+    const validator = new Ajv({ allErrors: true, strict: true }).compile(schema);
+    const files = await areaFiles();
+    const areas = await Promise.all(files.map(readJson));
+    const capabilityIds = new Set(areas.flatMap((area) => area.capabilities.map((capability) => capability.id)));
+    const scenarioIds = new Set(areas.flatMap((area) => area.scenarios.map((scenario) => scenario.id)));
+    const evidenceFiles = await testFiles();
+    const evidenceMarkers = new Map(await Promise.all(evidenceFiles.map(async (path) => [path, new Set(productScenarioIds(await readFile(path, "utf8")))])));
+
+    return { validator, files, areas, capabilityIds, scenarioIds, evidenceMarkers };
+}
+
+
+function validateEvidenceMarkers(evidenceMarkers, scenarioIds) {
+    const failures = [];
+    for (const [path, markers] of evidenceMarkers) {
+        for (const scenarioId of markers) {
+            if (!scenarioIds.has(scenarioId))
+                failures.push(`${relativePath(path)}: references unknown product scenario ${scenarioId}`);
+        }
+    }
+
+    return failures;
+}
+
+
+async function validateGeneratedInventories(areas) {
+    const failures = [];
+    for (const area of areas) {
+        const generated = renderInventory(area);
+        const inventoryPath = generatedInventoryPath(area);
+        const existing = await exists(inventoryPath) ? await readFile(inventoryPath, "utf8") : "";
+        if (normalizeLineEndings(existing) !== generated)
+            failures.push(`${relativePath(inventoryPath)} is out of date; run npm run product:docs -- ${area.area}`);
+    }
+
+    return failures;
 }
 
 

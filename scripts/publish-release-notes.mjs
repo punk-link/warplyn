@@ -37,17 +37,7 @@ export function publishReleaseNotes({ tag, body, targetCommit, run = github }) {
     try {
         const ref = JSON.parse(run(["api", `repos/punk-link/warplyn/commits/${tag}`]));
         assert.equal(ref.sha, targetCommit, "Remote release tag differs from the verified commit. Stop and inspect the tag.");
-        let release = getRelease(tag, run);
-        if (!release) {
-            writeFileSync(file, JSON.stringify({ tag_name: tag, name: title, body, draft: true, prerelease }), "utf8");
-            try {
-                release = JSON.parse(run(["api", "repos/punk-link/warplyn/releases", "--method", "POST", "--input", file]));
-            } catch (error) {
-                release = getRelease(tag, run);
-                if (!release)
-                    throw error;
-            }
-        }
+        const release = findOrCreateDraftRelease({ tag, title, body, prerelease }, file, run);
 
         assert(release, `Release ${tag} was not found, including drafts.`);
         assert(
@@ -64,6 +54,24 @@ export function publishReleaseNotes({ tag, body, targetCommit, run = github }) {
         );
     } finally {
         rmSync(directory, { recursive: true, force: true });
+    }
+}
+
+
+function findOrCreateDraftRelease({ tag, title, body, prerelease }, file, run) {
+    const existing = getRelease(tag, run);
+    if (existing)
+        return existing;
+
+    writeFileSync(file, JSON.stringify({ tag_name: tag, name: title, body, draft: true, prerelease }), "utf8");
+    try {
+        return JSON.parse(run(["api", "repos/punk-link/warplyn/releases", "--method", "POST", "--input", file]));
+    } catch (error) {
+        const release = getRelease(tag, run);
+        if (!release)
+            throw error;
+
+        return release;
     }
 }
 

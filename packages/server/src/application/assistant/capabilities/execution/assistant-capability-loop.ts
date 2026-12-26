@@ -77,15 +77,7 @@ export class AssistantCapabilityLoop {
             throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
         const excerpt = getAssistantArticleExcerpt(request);
-        const summaries = this.dependencies.skills.discover();
-        const skills = this.dependencies.skills.load(summaries.map((skill) => skill.reference)).map(
-            (skill) => request.resolvedSkill?.reference
-                .id === skill.reference.id ? request.resolvedSkill : skill
-        );
-        request.resolvedSkill ??= skills.find((skill) => skill.reference.id === request.resolvedSkillId);
-        if (request.resolvedSkillId && !request.resolvedSkill)
-            throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
-
+        const skills = this.loadRequestSkills(request);
         const selectedSkills = request.resolvedSkill ? [request.resolvedSkill] : [];
         request.loadedSkills ??= [...selectedSkills];
         const initialActiveCapabilities = await this.getRequestCapabilities(request, signal);
@@ -112,7 +104,34 @@ export class AssistantCapabilityLoop {
             this.authorSkillActions?.tools(request) ?? []
         );
 
-        const editorialRequest = {
+        const editorialRequest = this.createAgentRequest(request, skills, selectedSkills, tools, initialActiveCapabilities);
+
+        yield* progress.stream(request.execution.agent.streamAssistant(editorialRequest, signal), (event) => this.resolveStreamEvent(request, event, primary));
+    }
+
+
+    private loadRequestSkills(request: PreparedAssistantRequest) {
+        const summaries = this.dependencies.skills.discover();
+        const skills = this.dependencies.skills.load(summaries.map((skill) => skill.reference)).map(
+            (skill) => request.resolvedSkill?.reference
+                .id === skill.reference.id ? request.resolvedSkill : skill
+        );
+        request.resolvedSkill ??= skills.find((skill) => skill.reference.id === request.resolvedSkillId);
+        if (request.resolvedSkillId && !request.resolvedSkill)
+            throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
+
+        return skills;
+    }
+
+
+    private createAgentRequest(
+        request: PreparedAssistantRequest,
+        skills: ReturnType<AssistantCapabilityLoop["loadRequestSkills"]>,
+        selectedSkills: ReturnType<AssistantCapabilityLoop["loadRequestSkills"]>,
+        tools: import("../../agent/assistant-agent-request.js").AssistantAgentRequest["tools"],
+        initialActiveCapabilities: readonly string[] | undefined,
+    ): import("../../agent/assistant-agent-request.js").AssistantAgentRequest {
+        return {
             message: request.authorMessage,
             interfaceLocale: request.interfaceLocale,
             article: "",
@@ -147,8 +166,6 @@ export class AssistantCapabilityLoop {
             tools,
             ...(initialActiveCapabilities ? { initialActiveCapabilities } : {}),
         };
-
-        yield* progress.stream(request.execution.agent.streamAssistant(editorialRequest, signal), (event) => this.resolveStreamEvent(request, event, primary));
     }
 
 

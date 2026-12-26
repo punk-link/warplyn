@@ -154,34 +154,7 @@ test(
     "the catalog rejects only the selected prepared translation",
     () => withCatalog(
         (catalog, article, stores) => {
-            const artifact = stores.editorialArtifacts.createEditorialArtifact(
-                {
-                    articleId: article.id,
-                    revisionId: article.currentRevisionId,
-                    kind: "assistant-proposal",
-                    content: JSON.stringify({ translation: { targetLanguage: "Polish" } }),
-                }
-            );
-            stores.assistant.createRequest(
-                {
-                    id: "translation-request",
-                    articleId: article.id,
-                    scope: {
-                        kind: "article",
-                        baseRevisionId: article
-                            .currentRevisionId
-                    }
-                }
-            );
-            stores.assistant.completeRequest(
-                {
-                    requestId: "translation-request",
-                    articleId: article.id,
-                    responseKind: "translation_proposal_prepared",
-                    content: "",
-                    editorialArtifactId: artifact.id
-                }
-            );
+            const artifact = prepareCatalogTranslation(stores, article);
 
             const result = catalog.executeAction(
                 EDITORIAL_CAPABILITY.REJECT_TRANSLATION,
@@ -269,3 +242,37 @@ test(
         }
     )
 );
+
+
+function prepareCatalogTranslation(stores: Parameters<Parameters<typeof withCatalog>[0]>[2], article: import("@skladno/shared").Article) {
+    const artifact = stores.editorialArtifacts.createEditorialArtifact(
+        {
+            articleId: article.id,
+            revisionId: article.currentRevisionId,
+            kind: "assistant-proposal",
+            content: JSON.stringify({ translation: { targetLanguage: "Polish" } }),
+        }
+    );
+    stores.assistant.createRequest(
+        {
+            id: "translation-request",
+            articleId: article.id,
+            scope: {
+                kind: "article",
+                baseRevisionId: article
+                    .currentRevisionId
+            }
+        }
+    );
+    stores.assistant.completeRequest(
+        {
+            requestId: "translation-request",
+            articleId: article.id,
+            responseKind: "translation_proposal_prepared",
+            content: "",
+            editorialArtifactId: artifact.id
+        }
+    );
+
+    return artifact;
+}

@@ -1,3 +1,5 @@
+import { useNotificationTiming } from "./use-notification-timing.js";
+import type { NotificationPauseReason as PauseReason } from "./notification-pause-reason.js";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useIntl, type IntlShape } from "react-intl";
 import { ApplicationClientError, NULL_CHARACTER } from "@skladno/shared";
@@ -13,9 +15,6 @@ type NotifyErrorOptions = NonNullable<Parameters<Notifications["notifyError"]>[1
 
 
 const NotificationsContext = createContext<Notifications | undefined>(undefined);
-
-
-type PauseReason = "pointer" | "focus" | "document";
 
 
 function NotificationTimer(
@@ -47,60 +46,40 @@ type SetPaused = (id: string, reason: PauseReason, paused: boolean) => void;
 
 function useNotificationState(intl: IntlShape) {
     const [notifications, setNotifications] = useState<StoredNotification[]>([]);
-    const [pauseReasons, setPauseReasons] = useState<Record<string, PauseReason[]>>({});
-    const pauseReasonsRef = useRef<Record<string, PauseReason[]>>({});
-    const timerStartedAt = useRef(new Map<string, number>());
+    const timing = useNotificationTiming(setNotifications);
+    const { stopTimer, forgetPauseReasons, clearTimers, resetPauses } = timing;
+    const { pauseReasons, setPaused, startTimer } = timing;
+
+
     const errorNotificationIds = useRef(new Map<string, string>());
     const actionIds = useRef(new WeakMap<() => void, number>());
     const nextId = useRef(0);
     const nextActionId = useRef(0);
 
-    useEffect(
-        () => {
-            pauseReasonsRef.current = pauseReasons;
-        },
-        [pauseReasons]
-    );
 
     const dismiss = useCallback(
         (id: string) => {
-            timerStartedAt.current.delete(id);
+            stopTimer(id);
             for (const [key, notificationId] of errorNotificationIds.current)
                 if (notificationId === id)
                     errorNotificationIds.current.delete(key);
 
             setNotifications((current) => current.filter((notification) => notification.id !== id));
-            setPauseReasons(
-                (current) => {
-                    if (!(id in current))
-                        return current;
-
-                    const next = { ...current };
-                    delete next[id];
-
-                    return next;
-                }
-            );
+            forgetPauseReasons(id);
         },
-        []
+        [stopTimer, forgetPauseReasons]
     );
 
     const dismissAll = useCallback(
         () => {
-            timerStartedAt.current.clear();
+            clearTimers();
             errorNotificationIds.current.clear();
             setNotifications([]);
-            setPauseReasons({});
+            resetPauses();
         },
-        []
+        [clearTimers, resetPauses]
     );
 
-    const startTimer = useCallback(
-        (id: string) => {
-            timerStartedAt.current.set(id, Date.now());
-        },
-        []
-    );
 
     const notify = useCallback(
         (input: NotificationInput) => {
@@ -149,42 +128,6 @@ function useNotificationState(intl: IntlShape) {
         [dismiss, intl, notify]
     );
 
-    const setPaused = useCallback(
-        (id: string, reason: PauseReason, paused: boolean) => {
-            const currentReasons = pauseReasonsRef.current[id] ?? [];
-            const hasReason = currentReasons.includes(reason);
-
-            if (paused === hasReason)
-                return;
-
-            if (paused && currentReasons.length === 0) {
-                const startedAt = timerStartedAt.current.get(id);
-
-                if (startedAt !== undefined) {
-                    const elapsed = Date.now() - startedAt;
-                    timerStartedAt.current.delete(id);
-                    setNotifications(
-                        (current) => current.map(
-                            (notification) => notification.id === id && notification.remainingDurationMs !== null ? {
-                                ...notification,
-                                remainingDurationMs: Math.max(0, notification.remainingDurationMs - elapsed),
-                            } : notification
-                        )
-                    );
-                }
-            }
-
-            setPauseReasons(
-                (current) => {
-                    const reasons = current[id] ?? [];
-                    const nextReasons = paused ? [...reasons, reason] : reasons.filter((item) => item !== reason);
-
-                    return { ...current, [id]: nextReasons };
-                }
-            );
-        },
-        []
-    );
 
     return { notifications, pauseReasons, dismiss, dismissAll, notify, notifyError, setPaused, startTimer };
 }

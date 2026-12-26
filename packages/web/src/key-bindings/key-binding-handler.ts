@@ -1,0 +1,4 @@
+
+
+
+export type KeyBindingHandler = () => void;

@@ -1,34 +1,21 @@
+import type { AssistantMessagePresentation } from "./assistant-message-presentation.js";
 import { BUILT_IN_SKILL, type AssistantMessage, type FactCheckClaimPreview, type GeneralSettings } from "@skladno/shared";
-import { IconButton } from "../../../ui/primitives.js";
-import { StatusIcon, UndoIcon } from "../../../ui/icons.js";
-import { formatDateTime } from "../../../i18n/formatting.js";
-import { useIntl } from "react-intl";
 import { useContext, type ReactNode } from "react";
-import { AssistantAlternativesContext } from "../../state/assistant-alternatives-context.js";
-import { AssistantAlternativeChoices } from "./AssistantAlternativeChoices.js";
+import { useIntl } from "react-intl";
+import { formatDateTime } from "../../../i18n/formatting.js";
+import { AssistantMessageMetadata } from "./AssistantMessageMetadata.js";
+import { AssistantAlternativesContext } from "../../state/assistant/assistant-alternatives-context.js";
+import { useResponseVisibility } from "../../state/assistant/use-response-visibility.js";
 import { getSelectionPreview, responseMessages } from "./assistant-messages.js";
-import { FactCheckClaims } from "./FactCheckClaims.js";
+import { AssistantAlternativeChoices } from "./AssistantAlternativeChoices.js";
 import { AssistantMarkdown } from "./AssistantMarkdown.js";
 import { AssistantMessageActions } from "./AssistantMessageActions.js";
-import { useResponseVisibility } from "../../state/use-response-visibility.js";
+import { FactCheckClaims } from "./FactCheckClaims.js";
 
 
-type AssistantView = "proposal" | "fact-check" | "style-profile" | "translations";
+type AssistantView = NonNullable<AssistantMessagePresentation["view"]>;
 type AssistantViewHandler = (view: AssistantView) => void;
 type Intl = ReturnType<typeof useIntl>;
-
-
-interface MessagePresentation {
-    authorMessage: boolean;
-    skillId?: string;
-    label: string;
-    messageContent: string;
-    skillOffset?: number;
-    selectionText?: string;
-    view: AssistantView | undefined;
-    handoffOwnsContent: boolean;
-    dateTime: string;
-}
 
 
 function getSkillLabel(skillId: string, skillNames: ReadonlyMap<string, string>): string {
@@ -90,34 +77,27 @@ function getMessageView(responseKind: AssistantMessage["responseKind"]): Assista
 }
 
 
-function getStatusLabel(status: AssistantMessage["status"], intl: Intl): string {
-    switch (status) {
-        case "failed":
-            return intl.formatMessage({ id: "assistant.status.failed" });
-        case "cancelled":
-            return intl.formatMessage({ id: "assistant.status.cancelled" });
-        case "pending":
-            return intl.formatMessage({ id: "assistant.status.pending" });
-        case "rejected":
-            return intl.formatMessage({ id: "assistant.status.rejected" });
-        default:
-            return intl.formatMessage({ id: "assistant.status.completed" });
+function AuthorMessageContent(
+    {
+        visible,
+        content,
+        selectionText,
+        skillOffset,
+        skillId,
+        targetLanguage,
+        skillNames,
+        intl,
+    }: {
+        visible: boolean;
+        content: string;
+        selectionText?: string;
+        skillOffset?: number;
+        skillId?: string;
+        targetLanguage?: string;
+        skillNames: ReadonlyMap<string, string>;
+        intl: Intl;
     }
-}
-
-
-function getStatusTone(status: AssistantMessage["status"]): "warning" | "info" | "success" {
-    if (status === "failed" || status === "cancelled" || status === "rejected")
-        return "warning";
-
-    if (status === "pending")
-        return "info";
-
-    return "success";
-}
-
-
-function AuthorMessageContent({ visible, content, selectionText, skillOffset, skillId, targetLanguage, skillNames, intl }: { visible: boolean; content: string; selectionText?: string; skillOffset?: number; skillId?: string; targetLanguage?: string; skillNames: ReadonlyMap<string, string>; intl: Intl }) {
+) {
     if (!visible || (!content && !selectionText && skillOffset === undefined))
         return null;
 
@@ -139,7 +119,19 @@ function AuthorMessageContent({ visible, content, selectionText, skillOffset, sk
 }
 
 
-function AssistantMessageContent({ message, visible, content, handoffOwnsContent }: { message: AssistantMessage; visible: boolean; content: string; handoffOwnsContent: boolean }) {
+function AssistantMessageContent(
+    {
+        message,
+        visible,
+        content,
+        handoffOwnsContent,
+    }: {
+        message: AssistantMessage;
+        visible: boolean;
+        content: string;
+        handoffOwnsContent: boolean;
+    }
+) {
     const alternatives = useContext(AssistantAlternativesContext);
     const review = alternatives?.reviews.find((candidate) => candidate.requestId === message.requestId);
     if (!visible || !content || handoffOwnsContent)
@@ -155,53 +147,13 @@ function AssistantMessageContent({ message, visible, content, handoffOwnsContent
 }
 
 
-function AssistantMessageMetadata(
-    { message, dateTime, skillId, skillNames, intl, onCheckpoint, compact }: {
-        message: AssistantMessage;
-        dateTime: string;
-        skillId: string | undefined;
-        skillNames: ReadonlyMap<string, string>;
-        intl: Intl;
-        onCheckpoint?: (messageId: string) => void;
-        compact?: boolean;
-    }
-) {
-    if (message.role === "author")
-        return <div className={("pointer-events-none mt-2 flex flex-col items-end gap-1 opacity-0 transition-opacity group-hover:pointer-events-auto " +
-            "group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100")}>
-            {message.requestId && (
-                <IconButton
-                    className="!size-6"
-                    variant="secondary"
-                    label={intl.formatMessage({ id: "assistant.checkpoint.accessible" }, { time: dateTime })}
-                    title={intl.formatMessage({ id: "assistant.checkpoint.action" })}
-                    onClick={() => onCheckpoint?.(message.id)}>
-                    <UndoIcon className="size-3" />
-                </IconButton>
-            )}
-            <time className="text-xs text-muted">{dateTime}</time>
-        </div>;
-
-    const statusLabel = getStatusLabel(message.status, intl);
-    const skillUsedLabel = skillId ? intl.formatMessage({ id: "assistant.skillUsed" }) : undefined;
-    const skillTitle = skillId ? getSkillLabel(skillId, skillNames) : undefined;
-
-    if (message.status === "completed")
-        return skillUsedLabel ? <p className="mt-1 text-xs text-muted" title={skillTitle}>{skillUsedLabel}</p> : null;
-
-    return <div className={`${compact ? "mt-0" : "mt-2"} flex items-center gap-2`}>
-        <p className="flex min-w-0 flex-wrap items-center gap-1 text-xs text-muted">
-            <StatusIcon className="size-3 translate-y-px" tone={getStatusTone(message.status)} />
-            <span>{statusLabel}</span>
-            {skillUsedLabel && <span className="before:mr-1 before:content-['·']" title={skillTitle}>{skillUsedLabel}</span>}
-            <span aria-hidden="true" className="before:content-['·']" />
-            <time>{dateTime}</time>
-        </p>
-    </div>;
-}
-
-
-function getMessagePresentation(message: AssistantMessage, generalSettings: GeneralSettings, skillByRequest: ReadonlyMap<string, string>, skillNames: ReadonlyMap<string, string>, intl: Intl): MessagePresentation {
+function getMessagePresentation(
+    message: AssistantMessage,
+    generalSettings: GeneralSettings,
+    skillByRequest: ReadonlyMap<string, string>,
+    skillNames: ReadonlyMap<string, string>,
+    intl: Intl,
+): AssistantMessagePresentation {
     const authorMessage = message.role === "author";
     const skillId = message.skillId ?? (message.requestId ? skillByRequest.get(message.requestId) : undefined);
     const content = resolveMessageContent(message, intl);
@@ -252,43 +204,17 @@ export function AssistantTimelineMessage(
     }
 ) {
     const intl = useIntl();
-    const { authorMessage, skillId, label, messageContent, skillOffset, selectionText, view, handoffOwnsContent, dateTime } = getMessagePresentation(message, generalSettings, skillByRequest, skillNames, intl);
+    const presentation = getMessagePresentation(message, generalSettings, skillByRequest, skillNames, intl);
+    const { authorMessage, skillId, label, view, dateTime } = presentation;
 
     const responseRef = useResponseVisibility(trackRead ? message : undefined);
 
     return <article ref={responseRef} className={authorMessage ? "group ml-6 mt-2" : "p-0"} aria-label={authorMessage ? label : undefined}>
-        <div className={authorMessage ? "rounded-panel border border-brand/45 bg-brand-soft p-2" : undefined}>
-            {!authorMessage && <p className="text-xs font-semibold text-muted">{label}</p>}
-            <AuthorMessageContent
-                visible={authorMessage}
-                content={messageContent}
-                selectionText={selectionText}
-                skillOffset={skillOffset}
-                skillId={skillId}
-                targetLanguage={message.targetLanguage}
-                skillNames={skillNames}
-                intl={intl} />
-            <AssistantMessageContent
-                message={message}
-                visible={!authorMessage}
-                content={messageContent}
-                handoffOwnsContent={handoffOwnsContent} />
-            {!handoffOwnsContent && message.editCandidate?.target === "selection" && (
-                <div className="mt-2 text-xs text-muted">
-                    {intl.formatMessage({ id: "assistant.editOriginal" })}
-                    <pre className="max-h-32 overflow-auto whitespace-pre-wrap text-sm text-ink">{message.editCandidate.original}</pre>
-                </div>
-            )}
-            {!handoffOwnsContent && message.editCandidate && (
-                <div className="mt-2 text-xs text-muted">
-                    {intl.formatMessage({ id: "assistant.editReplacement" })}
-                    <pre className="max-h-52 overflow-auto whitespace-pre-wrap rounded-control border border-border bg-surface-raised p-2 text-sm text-ink">
-                        {message.editCandidate.replacement}
-                    </pre>
-                </div>
-            )}
-            {factCheckClaims?.length ? <FactCheckClaims claims={factCheckClaims} embedded className="mt-3" /> : null}
-        </div>
+        <TimelineMessageBody
+            message={message}
+            presentation={presentation}
+            skillNames={skillNames}
+            factCheckClaims={factCheckClaims} />
         {children}
         <AssistantMessageActions
             message={message}
@@ -309,4 +235,54 @@ export function AssistantTimelineMessage(
             intl={intl}
             onCheckpoint={onCheckpoint} />
     </article>;
+}
+
+
+function TimelineMessageBody(
+    {
+        message,
+        presentation,
+        skillNames,
+        factCheckClaims,
+    }: {
+        message: AssistantMessage;
+        presentation: ReturnType<typeof getMessagePresentation>;
+        skillNames: ReadonlyMap<string, string>;
+        factCheckClaims?: FactCheckClaimPreview[];
+    }
+) {
+    const intl = useIntl();
+    const { authorMessage, label, messageContent, selectionText, skillOffset, skillId, handoffOwnsContent } = presentation;
+    return <div className={authorMessage ? "rounded-panel border border-brand/45 bg-brand-soft p-2" : undefined}>
+        {!authorMessage && <p className="text-xs font-semibold text-muted">{label}</p>}
+        <AuthorMessageContent
+            visible={authorMessage}
+            content={messageContent}
+            selectionText={selectionText}
+            skillOffset={skillOffset}
+            skillId={skillId}
+            targetLanguage={message.targetLanguage}
+            skillNames={skillNames}
+            intl={intl} />
+        <AssistantMessageContent
+            message={message}
+            visible={!authorMessage}
+            content={messageContent}
+            handoffOwnsContent={handoffOwnsContent} />
+        {!handoffOwnsContent && message.editCandidate?.target === "selection" && (
+            <div className="mt-2 text-xs text-muted">
+                {intl.formatMessage({ id: "assistant.editOriginal" })}
+                <pre className="max-h-32 overflow-auto whitespace-pre-wrap text-sm text-ink">{message.editCandidate.original}</pre>
+            </div>
+        )}
+        {!handoffOwnsContent && message.editCandidate && (
+            <div className="mt-2 text-xs text-muted">
+                {intl.formatMessage({ id: "assistant.editReplacement" })}
+                <pre className="max-h-52 overflow-auto whitespace-pre-wrap rounded-control border border-border bg-surface-raised p-2 text-sm text-ink">
+                    {message.editCandidate.replacement}
+                </pre>
+            </div>
+        )}
+        {factCheckClaims?.length ? <FactCheckClaims claims={factCheckClaims} embedded className="mt-3" /> : null}
+    </div>;
 }

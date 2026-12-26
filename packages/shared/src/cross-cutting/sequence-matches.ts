@@ -57,20 +57,24 @@ function collectSequenceMatches(base: readonly string[], proposal: readonly stri
             continue;
         }
 
-        const below = countMatches(rows[baseIndex + 1], proposal.length - proposalIndex);
-        const bit = (rows[baseIndex] >> BigInt(proposal.length - proposalIndex - 1)) & 1n;
-        const matchesAfterProposalAddition = remaining - Number(bit);
-        const proposalAdditionKeepsLongestAlignment = matchesAfterProposalAddition >= below;
-        if (proposalAdditionKeepsLongestAlignment) {
-            proposalIndex += 1;
-            remaining = matchesAfterProposalAddition;
-        } else {
-            baseIndex += 1;
-            remaining = below;
-        }
+        const next = advanceUnmatchedAlignment(rows, baseIndex, proposalIndex, proposal.length, remaining);
+        baseIndex = next.baseIndex;
+        proposalIndex = next.proposalIndex;
+        remaining = next.remaining;
     }
 
     return matches;
+}
+
+
+function advanceUnmatchedAlignment(rows: readonly bigint[], baseIndex: number, proposalIndex: number, proposalLength: number, remaining: number) {
+    const below = countMatches(rows[baseIndex + 1], proposalLength - proposalIndex);
+    const bit = (rows[baseIndex] >> BigInt(proposalLength - proposalIndex - 1)) & 1n;
+    const matchesAfterProposalAddition = remaining - Number(bit);
+    if (matchesAfterProposalAddition >= below)
+        return { baseIndex, proposalIndex: proposalIndex + 1, remaining: matchesAfterProposalAddition };
+
+    return { baseIndex: baseIndex + 1, proposalIndex, remaining: below };
 }
 
 

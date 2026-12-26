@@ -1,30 +1,16 @@
 import { isPublishLimitProfileId, PUBLISH_LIMIT_PROFILE, publishLimitProfiles, type CustomPublishLimitProfile, type PublishingSettings } from "@skladno/shared";
 import { useState } from "react";
-import { useIntl } from "react-intl";
+import { useIntl, type IntlShape } from "react-intl";
 import { Badge, Button, Field, Select } from "../../ui/primitives.js";
-import { CustomProfileRemovalDialog } from "./CustomProfileRemovalDialog.js";
+import { CustomProfileRemovalDialog } from "./ai/CustomProfileRemovalDialog.js";
 import { Control, SettingRow, SettingsGroup } from "./SettingRow.js";
 
 
 export function PublishingSettingsSection({ publishing, save }: { publishing: PublishingSettings; save: (next: PublishingSettings) => void }) {
     const intl = useIntl();
-    const [name, setName] = useState("");
-    const [limit, setLimit] = useState("");
     const [pendingRemoval, setPendingRemoval] = useState<CustomPublishLimitProfile>();
-    const parsedLimit = Number(limit);
-    const valid = Boolean(name.trim()) && Number.isInteger(parsedLimit) && parsedLimit >= 0;
     const profiles = [...publishLimitProfiles, ...publishing.customProfiles];
-    const getProfileLabel = (id: string) => id === PUBLISH_LIMIT_PROFILE.NO_RESTRICTIONS ? intl.formatMessage({ id: "publishing.noRestrictions" }) : id === PUBLISH_LIMIT_PROFILE.LINKEDIN_POST ? intl.formatMessage({ id: "publishing.linkedInPost" }) : id === PUBLISH_LIMIT_PROFILE.LINKEDIN_ARTICLE ? intl.formatMessage({ id: "publishing.linkedInArticle" }) : publishing.customProfiles.find((profile) => profile.id === id)?.name ?? intl.formatMessage({ id: "publishing.default" });
-
-
-    function addCustomProfile() {
-        if (!valid)
-            return;
-
-        save({ ...publishing, customProfiles: [...publishing.customProfiles, { id: `custom-${crypto.randomUUID()}`, name: name.trim(), characterLimit: parsedLimit }] });
-        setName("");
-        setLimit("");
-    }
+    const getProfileLabel = (id: string) => publishingProfileLabel(id, publishing, intl);
 
 
     function removeCustomProfile(profileId: string) {
@@ -76,30 +62,7 @@ export function PublishingSettingsSection({ publishing, save }: { publishing: Pu
                     </ul>
                 )}
             </div>
-            <div className="pb-8">
-                <div className="border-l border-border-strong pl-4">
-                    <div className="grid gap-3">
-                        <Control label={intl.formatMessage({ id: "settings.customProfileName" })} hint={intl.formatMessage({ id: "settings.customProfileNameHint" })}>
-                            <Field aria-label={intl.formatMessage({ id: "settings.customProfileName" })} value={name} onChange={(event) => setName(event.target.value)} />
-                        </Control>
-                        <div>
-                            <Control label={intl.formatMessage({ id: "settings.customProfileLimit" })} hint={intl.formatMessage({ id: "settings.customProfileLimitHint" })}>
-                                <Field
-                                    aria-label={intl.formatMessage({ id: "settings.customProfileLimit" })}
-                                    type="number"
-                                    min="0"
-                                    step="1"
-                                    value={limit}
-                                    onChange={(event) => setLimit(event.target.value)} />
-                            </Control>
-                            {!valid && (name || limit) && <p className="mt-2 text-xs text-muted" role="status">{intl.formatMessage({ id: "settings.customProfileInvalid" })}</p>}
-                        </div>
-                    </div>
-                    <div className="mt-4">
-                        <Button variant="secondary" disabled={!valid} onClick={addCustomProfile}>{intl.formatMessage({ id: "settings.saveCustomProfile" })}</Button>
-                    </div>
-                </div>
-            </div>
+            <CustomProfileForm publishing={publishing} save={save} />
         </SettingsGroup>
 
         {pendingRemoval && (
@@ -110,4 +73,94 @@ export function PublishingSettingsSection({ publishing, save }: { publishing: Pu
                 remove={confirmRemoval} />
         )}
     </>;
+}
+
+
+function CustomProfileForm({ publishing, save }: { publishing: PublishingSettings; save: (next: PublishingSettings) => void }) {
+    const intl = useIntl();
+    const [name, setName] = useState("");
+    const [limit, setLimit] = useState("");
+    const parsedLimit = Number(limit);
+    const valid = Boolean(name.trim()) && Number.isInteger(parsedLimit) && parsedLimit >= 0;
+
+
+    function addCustomProfile() {
+        if (!valid)
+            return;
+
+        save(
+            {
+                ...publishing,
+                customProfiles: [
+                    ...publishing.customProfiles,
+                    { id: `custom-${crypto.randomUUID()}`, name: name.trim(), characterLimit: parsedLimit },
+                ],
+            }
+        );
+        setName("");
+        setLimit("");
+    }
+
+
+    return <div className="pb-8">
+        <div className="border-l border-border-strong pl-4">
+            <div className="grid gap-3">
+                <Control label={intl.formatMessage({ id: "settings.customProfileName" })} hint={intl.formatMessage({ id: "settings.customProfileNameHint" })}>
+                    <Field
+                        aria-label={intl.formatMessage({ id: "settings.customProfileName" })}
+                        value={name}
+                        onChange={(event) => setName(event.target.value)}
+                    />
+                </Control>
+                <CustomProfileLimit
+                    limit={limit}
+                    valid={valid}
+                    name={name}
+                    setLimit={setLimit} />
+            </div>
+            <div className="mt-4">
+                <Button variant="secondary" disabled={!valid} onClick={addCustomProfile}>{intl.formatMessage({ id: "settings.saveCustomProfile" })}</Button>
+            </div>
+        </div>
+    </div>;
+}
+
+
+function publishingProfileLabel(id: string, publishing: PublishingSettings, intl: IntlShape) {
+    if (id === PUBLISH_LIMIT_PROFILE.NO_RESTRICTIONS)
+        return intl.formatMessage({ id: "publishing.noRestrictions" });
+
+    if (id === PUBLISH_LIMIT_PROFILE.LINKEDIN_POST)
+        return intl.formatMessage({ id: "publishing.linkedInPost" });
+
+    if (id === PUBLISH_LIMIT_PROFILE.LINKEDIN_ARTICLE)
+        return intl.formatMessage({ id: "publishing.linkedInArticle" });
+
+    return publishing.customProfiles.find((profile) => profile.id === id)?.name ?? intl.formatMessage({ id: "publishing.default" });
+}
+
+
+function CustomProfileLimit({ limit, valid, name, setLimit }: { limit: string; valid: boolean; name: string; setLimit: (limit: string) => void }) {
+    const intl = useIntl();
+
+    return <div>
+        <Control
+            label={intl.formatMessage({ id: "settings.customProfileLimit" })}
+            hint={intl.formatMessage({ id: "settings.customProfileLimitHint" })}
+        >
+            <Field
+                aria-label={intl.formatMessage({ id: "settings.customProfileLimit" })}
+                type="number"
+                min="0"
+                step="1"
+                value={limit}
+                onChange={(event) => setLimit(event.target.value)}
+            />
+        </Control>
+        {!valid && (name || limit) && (
+            <p className="mt-2 text-xs text-muted" role="status">
+                {intl.formatMessage({ id: "settings.customProfileInvalid" })}
+            </p>
+        )}
+    </div>;
 }

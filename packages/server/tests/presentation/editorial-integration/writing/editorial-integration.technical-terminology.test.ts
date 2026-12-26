@@ -48,14 +48,7 @@ for (const scope of ["article", "selection"] as const) {
                     for await (const event of services.assistant.stream(request, new AbortController().signal))
                         void event;
 
-                    const captured = engine.requests[0]!;
-                    assert.equal(captured.operation, "fact_check");
-                    assert.equal(captured.article, scope === "article" ? articleContent : passage);
-                    assert.equal(captured.skill?.reference.id, BUILT_IN_SKILL.TECHNICAL_TERMINOLOGY);
-                    const evidencePattern = /Cite only sources present in the research evidence/;
-                    const preservationPattern = /Keep Article text, code, identifiers/;
-                    assert.match(captured.skill?.instructions ?? "", evidencePattern);
-                    assert.match(captured.skill?.instructions ?? "", preservationPattern);
+                    assertTerminologyInstructions(engine.requests[0]!, scope);
                     const checked = persistence.factChecks.listFactChecks(article.id)[0]!;
                     assert.equal(checked.reviewedRevisionId, article.currentRevisionId);
                     assert.deepEqual(checked.findings[0]?.sources, finding.sources);
@@ -67,4 +60,16 @@ for (const scope of ["article", "selection"] as const) {
             );
         }
     );
+}
+
+
+function assertTerminologyInstructions(captured: CapabilityFixtureEngine["requests"][number], scope: "article" | "selection") {
+    assert.equal(captured.operation, "fact_check");
+    assert.equal(captured.article, scope === "article" ? articleContent : passage);
+    assert.equal(captured.skill?.reference.id, BUILT_IN_SKILL.TECHNICAL_TERMINOLOGY);
+    const evidencePattern = /Cite only sources present in the research evidence/;
+    const preservationPattern = /Keep Article text, code, identifiers/;
+    assert.match(captured.skill?.instructions ?? "", evidencePattern);
+    assert.match(captured.skill?.instructions ?? "", preservationPattern);
+
 }

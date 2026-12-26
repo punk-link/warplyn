@@ -67,38 +67,48 @@ export async function reviewReleaseNotes(
         if (!draft)
             continue;
 
-        const { record, candidate, original, releaseVersion, body } = draft;
-        await runReleaseStep("Reviewing test changes", () => reviewTests(record, { cwd, manual, print }), print);
-        await runReleaseStep("Reviewing Assistant evaluation", () => reviewAssistant(record, { cwd, manual, print }), print);
-        print(`\nRelease v${releaseVersion}\n\n${body}\n\nSecurity: ${record.security ? record.securityReason : "ordinary release"}\n`);
-        if (record.security && !releaseVersion.includes("-preview."))
-            print(
-                "Security update warning: installed versions before 0.8.0 cannot recognize stable security releases. " +
-                "They will offer this as an ordinary update. Adding .security would hide it from those installations. " +
-                "Versions 0.8.0 and later recognize the Security release heading."
-            );
-
-        if (record.reviewed === true)
-            return record;
-
-        const action = await approve("Type yes to approve, verify and publish; edit to revise the saved draft; anything else to cancel: ");
-        if (action === "edit") {
-            await waitForDraftEdit(path, approve);
-            continue;
-        }
-
-        assert(action === true, `Release cancelled. Edit ${path} if needed, then rerun the same release command.`);
-        if (readFileSync(path, "utf8") !== original) {
-            print("The draft changed during review. Reloading it for a fresh review.");
-            continue;
-        }
-
-        assert.equal(resolveCommit("HEAD", cwd), head, "The source changed during review. Rerun the release command.");
-        assertReleaseWorktree(version, cwd);
-        writeFileSync(path, `${JSON.stringify(candidate, null, 4)}\n`, "utf8");
-
-        return candidate;
+        await reviewDraftEvidence(draft, { cwd, manual, print, reviewTests, reviewAssistant });
+        const approved = await approveReviewDraft(draft, { path, version, cwd, head, approve, print });
+        if (approved)
+            return approved;
     }
+}
+
+
+async function reviewDraftEvidence({ record, releaseVersion, body }, { cwd, manual, print, reviewTests, reviewAssistant }) {
+    await runReleaseStep("Reviewing test changes", () => reviewTests(record, { cwd, manual, print }), print);
+    await runReleaseStep("Reviewing Assistant evaluation", () => reviewAssistant(record, { cwd, manual, print }), print);
+    print(`\nRelease v${releaseVersion}\n\n${body}\n\nSecurity: ${record.security ? record.securityReason : "ordinary release"}\n`);
+    if (record.security && !releaseVersion.includes("-preview."))
+        print(
+            "Security update warning: installed versions before 0.8.0 cannot recognize stable security releases. " +
+            "They will offer this as an ordinary update. Adding .security would hide it from those installations. " +
+            "Versions 0.8.0 and later recognize the Security release heading."
+        );
+}
+
+
+async function approveReviewDraft({ record, candidate, original }, { path, version, cwd, head, approve, print }) {
+    if (record.reviewed === true)
+        return record;
+
+    const action = await approve("Type yes to approve, verify and publish; edit to revise the saved draft; anything else to cancel: ");
+    if (action === "edit") {
+        await waitForDraftEdit(path, approve);
+        return undefined;
+    }
+
+    assert(action === true, `Release cancelled. Edit ${path} if needed, then rerun the same release command.`);
+    if (readFileSync(path, "utf8") !== original) {
+        print("The draft changed during review. Reloading it for a fresh review.");
+        return undefined;
+    }
+
+    assert.equal(resolveCommit("HEAD", cwd), head, "The source changed during review. Rerun the release command.");
+    assertReleaseWorktree(version, cwd);
+    writeFileSync(path, `${JSON.stringify(candidate, null, 4)}\n`, "utf8");
+
+    return candidate;
 }
 
 

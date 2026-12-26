@@ -1,8 +1,9 @@
-import { mkdir, rename, rm, stat } from "node:fs/promises";
+import type { NativeUpdater } from "./native-updater.js";
+import { type DesktopUpdateState, type TelemetryCaptureSource } from "@skladno/shared";
+import { createUpdateSnapshot } from "./create-update-snapshot.js";
 import { join } from "node:path";
 import { runBackup } from "../../infrastructure/recovery/backup-lifecycle.js";
-import { beginTimedTelemetryCapture, type DesktopUpdateState, type TelemetryCaptureSource } from "@skladno/shared";
-import { readRuntimeSettings, updateRuntimeSettings, writeRuntimeSettings, type RuntimeSettings } from "../../infrastructure/runtime/runtime-settings.js";
+import { readRuntimeSettings, updateRuntimeSettings, writeRuntimeSettings, type RuntimeSettings } from "../../infrastructure/runtime/read-runtime-settings.js";
 import { getAvailableUpdateState, getNewestCompatibleRelease, updatePreferences, type Release } from "./desktop-update-releases.js";
 
 const releasesUrl = "https://api.github.com/repos/punk-link/warplyn/releases";
@@ -10,17 +11,6 @@ const releasesDownloadUrl = "https://github.com/punk-link/warplyn/releases/downl
 const recoveryGuideUrl = "https://warplyn.com/docs/update-recovery.html";
 const automaticUpdateCheckInitialDelay = 5_000;
 const automaticUpdateCheckInterval = 86_400_000;
-
-
-interface NativeUpdater {
-    setFeedURL(options: { url: string }): void;
-    checkForUpdates(): void;
-    quitAndInstall(): void | Promise<void>;
-    prepareApply?(): Promise<void>;
-    cancelDownload?(): void;
-    restoreDownloaded?(url: string): Promise<boolean>;
-    on(event: "update-downloaded" | "error", listener: () => void): void;
-}
 
 
 interface DesktopUpdateRuntime {
@@ -54,30 +44,12 @@ interface DesktopUpdatePresentation {
 }
 
 
-async function createUpdateSnapshot(createSnapshot: (path: string) => Promise<unknown>, directory: string, priorVersion: string, telemetry?: TelemetryCaptureSource): Promise<string> {
-    const observed = beginTimedTelemetryCapture(telemetry);
-    const path = join(directory, `skladno-before-${priorVersion}.sqlite`);
-    const temporary = `${path}.tmp`;
-    try {
-        await mkdir(directory, { recursive: true });
-        await createSnapshot(temporary);
-        await rename(temporary, path);
-
-        if ((await stat(path)).size === 0)
-            throw new Error("Update snapshot is empty.");
-
-        observed.capture({ kind: "backup_finished", outcome: "completed", elapsedMs: observed.elapsedMs() });
-
-        return path;
-    } catch (error) {
-        await rm(temporary, { force: true });
-        observed.capture({ kind: "backup_finished", outcome: "failed", elapsedMs: observed.elapsedMs(), failure: "unknown" });
-        throw error;
-    }
-}
-
-
-export function createDesktopUpdateCoordinator(runtime: DesktopUpdateRuntime, source: DesktopUpdateReleaseSource, execution: DesktopUpdateExecution, presentation: DesktopUpdatePresentation) {
+export function createDesktopUpdateCoordinator(
+    runtime: DesktopUpdateRuntime,
+    source: DesktopUpdateReleaseSource,
+    execution: DesktopUpdateExecution,
+    presentation: DesktopUpdatePresentation,
+) {
     const { runtimePath, currentVersion, supported, platform, appImage = false } = runtime;
     const { fetchReleases = () => fetch(releasesUrl), openExternal } = source;
     const { createSnapshot, dataDirectory, updater, requestCheckpoint, closeApplication, telemetry } = execution;
@@ -178,34 +150,40 @@ export function createDesktopUpdateCoordinator(runtime: DesktopUpdateRuntime, so
     }
 
 
-    updater.on(
-        "update-downloaded",
-        () => {
-            if (state.kind === "downloading") {
-                const runtime = { ...readCurrentRuntimeSettings(), stagedUpdateVersion: state.version };
-                writeRuntimeSettings(runtimePath, runtime);
-                setState({ ...state, kind: "ready" });
-            }
-        }
-    );
-    updater.on(
-        "error",
-        () => {
-            if (state.kind !== "downloading" && state.kind !== "ready")
-                return;
+    registerUpdaterEvents();
 
-            const runtime = readCurrentRuntimeSettings();
-            setState(
-                {
-                    kind: "failed",
-                    currentVersion,
-                    error: state.kind === "downloading" ? "download_failed" : "apply_failed",
-                    ...(runtime.lastUpdateCheckAt ? { lastCheckedAt: runtime.lastUpdateCheckAt } : {}),
-                    ...updatePreferences(runtime, currentVersion)
+
+    function registerUpdaterEvents(): void {
+        updater.on(
+            "update-downloaded",
+            () => {
+                if (state.kind === "downloading") {
+                    const runtime = { ...readCurrentRuntimeSettings(), stagedUpdateVersion: state.version };
+                    writeRuntimeSettings(runtimePath, runtime);
+                    setState({ ...state, kind: "ready" });
                 }
-            );
-        }
-    );
+            }
+        );
+        updater.on(
+            "error",
+            () => {
+                if (state.kind !== "downloading" && state.kind !== "ready")
+                    return;
+
+                const runtime = readCurrentRuntimeSettings();
+                setState(
+                    {
+                        kind: "failed",
+                        currentVersion,
+                        error: state.kind === "downloading" ? "download_failed" : "apply_failed",
+                        ...(runtime.lastUpdateCheckAt ? { lastCheckedAt: runtime.lastUpdateCheckAt } : {}),
+                        ...updatePreferences(runtime, currentVersion)
+                    }
+                );
+            }
+        );
+    }
+
 
     return {
         getState: () => state,

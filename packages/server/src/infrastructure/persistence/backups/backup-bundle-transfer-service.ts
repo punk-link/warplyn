@@ -118,21 +118,8 @@ export class BackupBundleTransferService implements BackupBundleTransfers {
             const before = await inventory(this.dataDirectory);
             snapshot = await this.createSnapshot();
             await copyFile(snapshot.path, join(directory, "database.sqlite"));
-            for (const name of skillDirectories) {
-                const source = join(this.dataDirectory, name);
-                if (existsSync(source))
-                    await cp(source, join(directory, name), { recursive: true, errorOnExist: true });
-            }
-
-            const copied = await inventory(directory);
-            if (!sameFiles(before, await inventory(this.dataDirectory)) || !sameFiles(before, copied))
-                throw new Error("backup_bundle_changed");
-
-            const manifest: BackupBundleManifest = { format: 1, files: [await fileRecord(directory, "database.sqlite"), ...copied] };
-            if (!isBackupBundleManifest(manifest))
-                throw new Error("backup_bundle_too_large");
-
-            await writeFile(join(directory, "manifest.json"), JSON.stringify(manifest));
+            await this.copySkillDirectories(directory);
+            const manifest = await this.writeExportManifest(directory, before);
             const id = randomUUID();
             this.addSession(id, { directory, manifest, kind: "export" });
 
@@ -143,6 +130,30 @@ export class BackupBundleTransferService implements BackupBundleTransfers {
         } finally {
             await snapshot?.cleanup();
         }
+    }
+
+
+    private async copySkillDirectories(directory: string): Promise<void> {
+        for (const name of skillDirectories) {
+            const source = join(this.dataDirectory, name);
+            if (existsSync(source))
+                await cp(source, join(directory, name), { recursive: true, errorOnExist: true });
+        }
+    }
+
+
+    private async writeExportManifest(directory: string, before: BackupBundleManifest["files"]): Promise<BackupBundleManifest> {
+        const copied = await inventory(directory);
+        if (!sameFiles(before, await inventory(this.dataDirectory)) || !sameFiles(before, copied))
+            throw new Error("backup_bundle_changed");
+
+        const manifest: BackupBundleManifest = { format: 1, files: [await fileRecord(directory, "database.sqlite"), ...copied] };
+        if (!isBackupBundleManifest(manifest))
+            throw new Error("backup_bundle_too_large");
+
+        await writeFile(join(directory, "manifest.json"), JSON.stringify(manifest));
+
+        return manifest;
     }
 
 

@@ -1,16 +1,6 @@
 import type { DesktopUpdateState } from "@skladno/shared";
-import type { RuntimeSettings } from "../../infrastructure/runtime/runtime-settings.js";
-
-
-export interface Release {
-    tag_name: string;
-    name?: string;
-    body?: string;
-    html_url: string;
-    prerelease: boolean;
-    draft: boolean;
-    assets: { name: string }[];
-}
+import type { RuntimeSettings } from "../../infrastructure/runtime/read-runtime-settings.js";
+import type { Release } from "./release.js";
 
 
 const releaseVersion = /^v?(\d+)\.(\d+)\.(\d+)(?:-preview\.(\d+)(\.security)?)?$/;
@@ -109,7 +99,12 @@ function hasLinuxArtifact(release: Release, appImage: boolean, debPattern: RegEx
 }
 
 
-export function getAvailableUpdateState(release: Release, currentVersion: string, settings: RuntimeSettings, downloadable: boolean): Extract<DesktopUpdateState, { kind: "available" }> {
+export function getAvailableUpdateState(
+    release: Release,
+    currentVersion: string,
+    settings: RuntimeSettings,
+    downloadable: boolean,
+): Extract<DesktopUpdateState, { kind: "available" }> {
     const match = releaseVersion.exec(release.tag_name)!;
     return {
         kind: "available",
@@ -132,3 +127,6 @@ function readReleaseSummary(body: unknown): string {
 
     return body.replaceAll("\r\n", "\n").trim();
 }
+
+
+export type { Release } from "./release.js";

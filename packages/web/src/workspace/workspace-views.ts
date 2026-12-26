@@ -1,5 +1,5 @@
-import type { MessageId } from "../i18n/messages.js";
-import { KEY_BINDING_COMMAND, type KeyBindingCommandId } from "@skladno/shared";
+import { KEY_BINDING_COMMAND } from "@skladno/shared";
+import type { WorkspaceViewDefinition } from "./workspace-view-definition.js";
 
 
 export const workspaceViews = [
@@ -9,16 +9,6 @@ export const workspaceViews = [
     "fact-check",
     "translations",
 ] as const;
-
-/** Includes the persisted Proposal Review mode of Write for existing routes and shortcuts. */
-export type WorkspaceView = typeof workspaceViews[number];
-
-
-export interface WorkspaceViewDefinition {
-    id: WorkspaceView;
-    label: MessageId;
-    command: KeyBindingCommandId;
-}
 
 
 export const workspaceViewDefinitions: readonly WorkspaceViewDefinition[] = [
@@ -32,3 +22,8 @@ export const workspaceViewDefinitions: readonly WorkspaceViewDefinition[] = [
 export function isWorkspaceView(value: unknown): value is WorkspaceView {
     return typeof value === "string" && workspaceViews.includes(value as WorkspaceView);
 }
+
+
+export type { WorkspaceViewDefinition } from "./workspace-view-definition.js";
+
+export type WorkspaceView = typeof workspaceViews[number];

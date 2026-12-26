@@ -1,3 +1,4 @@
+import type { ApplicationServices } from "../../../../src/application/application-services.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { BUILT_IN_SKILL, createEditorNoteAnchor } from "@skladno/shared";
@@ -21,27 +22,7 @@ test(
             async (_url, persistence, services) => {
                 const content = "Selected passage. Unrelated passage.";
                 const article = services.articles.createArticle({ title: "Source", content });
-                for (const [id, start, end, text] of [
-                    ["selected", 0, 17, "Use a formal voice."],
-                    ["other", 18, content.length, "PRIVATE UNRELATED NOTE"],
-                ] as const)
-                    services.articles.updateArticle(
-                        article.id,
-                        {
-                            editorNoteChange: {
-                                kind: "save",
-                                id,
-                                text,
-                                expectedVersion: 0,
-                                anchor: createEditorNoteAnchor(
-                                    id === "other" ? "x".repeat(content.length) : content,
-                                    start,
-                                    end,
-                                    content.slice(start, end)
-                                ),
-                            }
-                        }
-                    );
+                attachTranslationNotes(services, article.id, content);
 
                 const request = services.assistant.prepare(
                     {
@@ -83,31 +64,7 @@ for (const [authorMessage, generated] of [
             await withService(
                 engine,
                 async (_url, persistence, services) => {
-                    const content = "before selected after unrelated";
-                    const article = services.articles.createArticle({ title: "Synthetic", content });
-                    for (const [id, start, end, text] of [["attached", 7, 15, "Check this verb."], ["unrelated", 22, 31, "PRIVATE OTHER GUIDANCE"]] as const)
-                        services.articles.updateArticle(
-                            article.id,
-                            {
-                                editorNoteChange: {
-                                    kind: "save",
-                                    id,
-                                    expectedVersion: 0,
-                                    text,
-                                    anchor: createEditorNoteAnchor(content, start, end, content.slice(start, end)),
-                                }
-                            }
-                        );
-
-                    const request = services.assistant.prepare(
-                        {
-                            kind: "new",
-                            requestId: "notes-selection",
-                            articleId: article.id,
-                            authorMessage,
-                            scope: { kind: "selection", baseRevisionId: article.currentRevisionId, startOffset: 7, endOffset: 15 },
-                        }
-                    );
+                    const { content, article, request } = prepareNotedSelection(services, authorMessage);
                     services.articles.updateArticle(
                         article.id,
                         {
@@ -147,32 +104,7 @@ test(
                 const article = services.articles.createArticle({ title: "Synthetic", content: "Source." });
                 const endpoint = `${url}/api/articles/${article.id}`;
                 const anchor = createEditorNoteAnchor("Source.", 0, 7, "Source.");
-                const save = await fetch(
-                    endpoint,
-                    {
-                        method: "PATCH",
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify(
-                            {
-                                editorNoteChange: { kind: "save", id: "note", expectedVersion: 0, text: "Use a formal voice.", anchor },
-                            }
-                        )
-                    }
-                );
-                assert.equal(save.status, 200);
-                const invalid = await fetch(
-                    endpoint,
-                    {
-                        method: "PATCH",
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify(
-                            {
-                                editorNoteChange: { kind: "save", id: "note", expectedVersion: 1, text: "", anchor },
-                            }
-                        )
-                    }
-                );
-                assert.equal(invalid.status, 400);
+                await assertNoteMutationValidation(endpoint, anchor);
                 const request = services.assistant.prepare(
                     {
                         kind: "new",
@@ -192,3 +124,92 @@ test(
         );
     }
 );
+
+
+function attachTranslationNotes(services: ApplicationServices, articleId: string, content: string) {
+    for (const [id, start, end, text] of [
+        ["selected", 0, 17, "Use a formal voice."],
+        ["other", 18, content.length, "PRIVATE UNRELATED NOTE"],
+    ] as const)
+        services.articles.updateArticle(
+            articleId,
+            {
+                editorNoteChange: {
+                    kind: "save",
+                    id,
+                    text,
+                    expectedVersion: 0,
+                    anchor: createEditorNoteAnchor(
+                        id === "other" ? "x".repeat(content.length) : content,
+                        start,
+                        end,
+                        content.slice(start, end)
+                    ),
+                }
+            }
+        );
+
+
+}
+
+
+function prepareNotedSelection(services: ApplicationServices, authorMessage: string) {
+    const content = "before selected after unrelated";
+    const article = services.articles.createArticle({ title: "Synthetic", content });
+    for (const [id, start, end, text] of [["attached", 7, 15, "Check this verb."], ["unrelated", 22, 31, "PRIVATE OTHER GUIDANCE"]] as const)
+        services.articles.updateArticle(
+            article.id,
+            {
+                editorNoteChange: {
+                    kind: "save",
+                    id,
+                    expectedVersion: 0,
+                    text,
+                    anchor: createEditorNoteAnchor(content, start, end, content.slice(start, end)),
+                }
+            }
+        );
+
+    const request = services.assistant.prepare(
+        {
+            kind: "new",
+            requestId: "notes-selection",
+            articleId: article.id,
+            authorMessage,
+            scope: { kind: "selection", baseRevisionId: article.currentRevisionId, startOffset: 7, endOffset: 15 },
+        }
+    );
+
+    return { content, article, request };
+}
+
+
+async function assertNoteMutationValidation(endpoint: string, anchor: ReturnType<typeof createEditorNoteAnchor>) {
+    const save = await fetch(
+        endpoint,
+        {
+            method: "PATCH",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(
+                {
+                    editorNoteChange: { kind: "save", id: "note", expectedVersion: 0, text: "Use a formal voice.", anchor },
+                }
+            )
+        }
+    );
+    assert.equal(save.status, 200);
+    const invalid = await fetch(
+        endpoint,
+        {
+            method: "PATCH",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(
+                {
+                    editorNoteChange: { kind: "save", id: "note", expectedVersion: 1, text: "", anchor },
+                }
+            )
+        }
+    );
+    assert.equal(invalid.status, 400);
+
+}

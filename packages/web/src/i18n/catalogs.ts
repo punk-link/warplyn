@@ -1,22 +1,15 @@
 import { INTERFACE_LOCALE, type InterfaceLocale } from "@skladno/shared";
+import { de } from "./locales/de/index.js";
 import { en } from "./locales/en/index.js";
 import { es } from "./locales/es/index.js";
-import { ptBR } from "./locales/pt-BR/index.js";
 import { fr } from "./locales/fr/index.js";
-import { de } from "./locales/de/index.js";
-import { ru } from "./locales/ru/index.js";
-import { ja } from "./locales/ja/index.js";
-import { zhCN } from "./locales/zh-CN/index.js";
 import { it } from "./locales/it/index.js";
-import { pl } from "./locales/pl/index.js";
+import { ja } from "./locales/ja/index.js";
 import { ko } from "./locales/ko/index.js";
-
-
-export interface InstalledLocaleCatalog {
-    code: InterfaceLocale;
-    nativeName: string;
-    messages: typeof en;
-}
+import { pl } from "./locales/pl/index.js";
+import { ptBR } from "./locales/pt-BR/index.js";
+import { ru } from "./locales/ru/index.js";
+import { zhCN } from "./locales/zh-CN/index.js";
 
 
 export const installedLocaleCatalogs: readonly InstalledLocaleCatalog[] = [
@@ -38,3 +31,10 @@ export const installedLocaleCatalogs: readonly InstalledLocaleCatalog[] = [
 ];
 
 export const catalogByLocale: ReadonlyMap<InterfaceLocale, InstalledLocaleCatalog> = new Map(installedLocaleCatalogs.map((catalog) => [catalog.code, catalog]));
+
+
+export interface InstalledLocaleCatalog {
+    code: InterfaceLocale;
+    nativeName: string;
+    messages: typeof en;
+}

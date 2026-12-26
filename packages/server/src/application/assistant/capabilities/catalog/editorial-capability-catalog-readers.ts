@@ -27,100 +27,23 @@ export function readEditorialCapability(
 ): unknown {
     switch (capability) {
         case EDITORIAL_CAPABILITY.INSPECT_ARTICLE:
-            return {
-                id: article.id,
-                title: article.title,
-                language: article.language,
-                audience: article.audience,
-                publishingProfileId: article.publishingProfileId,
-                currentRevision: { id: article.currentRevision.id, createdAt: article.currentRevision.createdAt, content: article.currentRevision.content }
-            };
+            return inspectArticle(article);
         case EDITORIAL_CAPABILITY.INSPECT_LINKED_ARTICLES:
-            return dependencies.articles.listArticles()
-                .filter((candidate) => candidate.id === article.sourceArticleId || candidate.sourceArticleId === article.id)
-                .map(
-                    (candidate) => ({
-                        id: candidate.id,
-                        title: candidate.title,
-                        language: candidate.language,
-                        sourceArticleId: candidate.sourceArticleId,
-                        sourceRevisionId: candidate.sourceRevisionId,
-                        currentRevisionId: candidate.currentRevisionId,
-                        updatedAt: candidate.updatedAt
-                    })
-                );
+            return inspectLinkedArticles(dependencies.articles, article);
         case EDITORIAL_CAPABILITY.INSPECT_REVISIONS:
-            return dependencies.articles.listRevisions(article.id).map(
-                (revision) => ({
-                    id: revision.id,
-                    createdAt: revision.createdAt,
-                    provenance: revision.provenance,
-                    restoredFromRevisionId: revision.restoredFromRevisionId
-                })
-            );
+            return inspectArticleRevisions(dependencies.articles, article);
         case EDITORIAL_CAPABILITY.INSPECT_DRAFT:
-            return article.draft
-                ? {
-                    state: article.draft.baseRevisionId === article.currentRevisionId ? "current" : "stale",
-                    baseRevisionId: article.draft
-                        .baseRevisionId,
-                    version: article.draft.version,
-                    updatedAt: article.draft.updatedAt
-                }
-                : { state: "none" };
+            return inspectArticleDraft(article);
         case EDITORIAL_CAPABILITY.INSPECT_ARTIFACTS:
-            return dependencies.artifacts.listEditorialArtifacts(article.id).map(
-                ({ id, revisionId, kind, createdAt }) => ({
-                    id,
-                    revisionId,
-                    kind,
-                    createdAt
-                })
-            );
+            return inspectEditorialArtifacts(dependencies.artifacts, article);
         case EDITORIAL_CAPABILITY.INSPECT_FACT_CHECKS:
-            return dependencies.factChecks.listFactChecks(article.id).map(
-                (check) => ({
-                    reviewedRevisionId: check.reviewedRevisionId,
-                    createdAt: check.createdAt,
-                    findings: check.findings.map(
-                        ({ claim, status, sources, uncertainty, checkedAt, occurrenceId, resolution, stale }) => ({
-                            claim,
-                            status,
-                            sources,
-                            uncertainty,
-                            checkedAt,
-                            occurrenceId,
-                            resolution,
-                            stale
-                        })
-                    )
-                })
-            );
-        case EDITORIAL_CAPABILITY.INSPECT_PUBLISHING_GUIDANCE: {
-            const settings = dependencies.publishing.getSettings();
-            const profileId = isPublishLimitProfileId(article.publishingProfileId) ? article.publishingProfileId : settings.defaultProfileId;
-            return {
-                profile: getPublishLimitProfile(profileId, settings)
-            };
-        }
-        case EDITORIAL_CAPABILITY.INSPECT_STYLE_CORPUS: {
-            const corpus = dependencies.styleCorpus.get();
-            return {
-                status: corpus.status,
-                itemCount: corpus.items.length,
-                rules: corpus.rules,
-                typographyRuleCount: resolveTypography(
-                    article.language,
-                    corpus.typographyConfiguration,
-                    dependencies.styleCorpus.getArticleTypography(article.id)
-                ).rules.length,
-                currentRevisionIncluded: corpus.items.some((item) => item.revisionId === article.currentRevisionId)
-            };
-        }
+            return inspectArticleFactChecks(dependencies.factChecks, article);
+        case EDITORIAL_CAPABILITY.INSPECT_PUBLISHING_GUIDANCE:
+            return inspectPublishingGuidance(dependencies.publishing, article);
+        case EDITORIAL_CAPABILITY.INSPECT_STYLE_CORPUS:
+            return inspectStyleCorpus(dependencies.styleCorpus, article);
         case EDITORIAL_CAPABILITY.INSPECT_ARTICLE_STYLE_RULES:
-            return {
-                rules: dependencies.styleCorpus.getArticleRules(article.id)
-            };
+            return inspectArticleStyleRules(dependencies.styleCorpus, article);
         case EDITORIAL_CAPABILITY.INSPECT_TRANSLATIONS:
             return readTranslations(dependencies.artifacts, dependencies.articles, article);
     }
@@ -174,5 +97,125 @@ function readTranslations(artifacts: EditorialArtifactReader, articles: ArticleS
                     fresh: candidate.sourceRevisionId === article.currentRevisionId
                 })
             )
+    };
+}
+
+
+function inspectArticle(article: Article): unknown {
+    return {
+        id: article.id,
+        title: article.title,
+        language: article.language,
+        audience: article.audience,
+        publishingProfileId: article.publishingProfileId,
+        currentRevision: { id: article.currentRevision.id, createdAt: article.currentRevision.createdAt, content: article.currentRevision.content }
+    };
+}
+
+
+function inspectLinkedArticles(articles: ArticleService, article: Article): unknown {
+    return articles.listArticles()
+        .filter((candidate) => candidate.id === article.sourceArticleId || candidate.sourceArticleId === article.id)
+        .map(
+            (candidate) => ({
+                id: candidate.id,
+                title: candidate.title,
+                language: candidate.language,
+                sourceArticleId: candidate.sourceArticleId,
+                sourceRevisionId: candidate.sourceRevisionId,
+                currentRevisionId: candidate.currentRevisionId,
+                updatedAt: candidate.updatedAt
+            })
+        );
+}
+
+
+function inspectArticleRevisions(articles: ArticleService, article: Article): unknown {
+    return articles.listRevisions(article.id).map(
+        (revision) => ({
+            id: revision.id,
+            createdAt: revision.createdAt,
+            provenance: revision.provenance,
+            restoredFromRevisionId: revision.restoredFromRevisionId
+        })
+    );
+}
+
+
+function inspectArticleDraft(article: Article): unknown {
+    if (!article.draft)
+        return { state: "none" };
+
+    return {
+        state: article.draft.baseRevisionId === article.currentRevisionId ? "current" : "stale",
+        baseRevisionId: article.draft.baseRevisionId,
+        version: article.draft.version,
+        updatedAt: article.draft.updatedAt,
+    };
+}
+
+
+function inspectEditorialArtifacts(artifacts: EditorialArtifactReader, article: Article): unknown {
+    return artifacts.listEditorialArtifacts(article.id).map(
+        ({ id, revisionId, kind, createdAt }) => ({
+            id,
+            revisionId,
+            kind,
+            createdAt
+        })
+    );
+}
+
+
+function inspectArticleFactChecks(factChecks: FactCheckReader, article: Article): unknown {
+    return factChecks.listFactChecks(article.id).map(
+        (check) => ({
+            reviewedRevisionId: check.reviewedRevisionId,
+            createdAt: check.createdAt,
+            findings: check.findings.map(
+                ({ claim, status, sources, uncertainty, checkedAt, occurrenceId, resolution, stale }) => ({
+                    claim,
+                    status,
+                    sources,
+                    uncertainty,
+                    checkedAt,
+                    occurrenceId,
+                    resolution,
+                    stale
+                })
+            )
+        })
+    );
+}
+
+
+function inspectPublishingGuidance(publishing: PublishingService, article: Article): unknown {
+    const settings = publishing.getSettings();
+    const profileId = isPublishLimitProfileId(article.publishingProfileId) ? article.publishingProfileId : settings.defaultProfileId;
+    return {
+        profile: getPublishLimitProfile(profileId, settings)
+    };
+}
+
+
+function inspectStyleCorpus(styleCorpus: StyleCorpusService, article: Article): unknown {
+    const corpus = styleCorpus.get();
+    return {
+        status: corpus.status,
+        itemCount: corpus.items.length,
+        rules: corpus.rules,
+        typographyRuleCount: resolveTypography(
+            article.language,
+            corpus.typographyConfiguration,
+            styleCorpus.getArticleTypography(article.id)
+        ).rules.length,
+        currentRevisionIncluded: corpus.items.some((item) => item.revisionId === article.currentRevisionId)
+    };
+}
+
+
+function inspectArticleStyleRules(styleCorpus: StyleCorpusService, article: Article): unknown {
+    return {
+        rules: styleCorpus.getArticleRules(article.id)
     };
 }

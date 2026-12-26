@@ -1,87 +1,9 @@
-import type { Article, ArticleDraft } from "@skladno/shared";
+import type { Article } from "@skladno/shared";
 import { reduceDraftLifecycle } from "./draft-lifecycle-reducer.js";
-
-
-export type DraftPresentationState = "saved" | "unsaved" | "saving" | "draft-saved" | "error" | "conflict";
-export type DraftLifecyclePhase = "clean" | "dirty" | "checkpointing" | "checkpointed" | "promoting" | "failed" | "conflicted";
-export type DraftFailureOperation = "checkpoint" | "promotion" | "discard";
-
-
-export interface DraftConflict {
-    article: Article;
-    draft?: ArticleDraft;
-    localContent: string;
-}
-
-
-export interface DraftLifecycleState {
-    phase: DraftLifecyclePhase;
-    content: string;
-    baseRevisionId: string;
-    draftVersion?: number;
-    generation: number;
-    failureOperation?: DraftFailureOperation;
-    conflict?: DraftConflict;
-}
-
-
-export type DraftLifecycleEvent =
-    | {
-        type: "hydrate";
-        content: string;
-        baseRevisionId: string;
-        draftVersion?: number;
-    }
-    | {
-        type: "edit";
-        content: string;
-    }
-    | {
-        type: "checkpoint-started";
-        generation: number;
-    }
-    | {
-        type: "checkpointed";
-        generation: number;
-        draftVersion: number;
-    }
-    | {
-        type: "checkpoint-discarded";
-        generation: number;
-    }
-    | {
-        type: "failed";
-        operation: DraftFailureOperation;
-        generation: number;
-    }
-    | {
-        type: "conflicted";
-        conflict: DraftConflict;
-    }
-    | {
-        type: "promotion-started";
-    }
-    | {
-        type: "promoted";
-        revisionId: string;
-        content: string;
-    }
-    | {
-        type: "keep-local";
-        baseRevisionId: string;
-        draftVersion?: number;
-    }
-    | {
-        type: "use-retained-draft";
-        content: string;
-        baseRevisionId: string;
-        draftVersion: number;
-    }
-    | {
-        type: "use-current-revision";
-        content: string;
-        revisionId: string;
-    };
+import type { DraftLifecycleSessionsAction } from "./draft-lifecycle-sessions-action.js";
+import type { DraftLifecycleSessions } from "./draft-lifecycle-sessions.js";
+import type { DraftLifecycleState } from "./draft-lifecycle-state.js";
+import type { DraftPresentationState } from "./draft-presentation-state.js";
 
 
 export function hydrateDraftLifecycle(article: Article): DraftLifecycleState {
@@ -126,21 +48,6 @@ export function hasUncommittedDraftChanges(state: DraftLifecycleState, currentRe
 export { reduceDraftLifecycle };
 
 
-export type DraftLifecycleSessions = Record<string, DraftLifecycleState>;
-
-
-export interface DraftLifecycleSessionEvent {
-    articleId: string;
-    event: DraftLifecycleEvent;
-}
-
-
-export type DraftLifecycleSessionsAction = DraftLifecycleSessionEvent | {
-    type: "replace";
-    sessions: DraftLifecycleSessions;
-};
-
-
 export function reduceDraftLifecycleSessions(sessions: DraftLifecycleSessions, action: DraftLifecycleSessionsAction): DraftLifecycleSessions {
     if ("sessions" in action)
         return action.sessions;
@@ -158,3 +65,14 @@ export function reduceDraftLifecycleSessions(sessions: DraftLifecycleSessions, a
         [action.articleId]: next,
     };
 }
+
+
+export type { DraftConflict } from "./draft-conflict.js";
+export type { DraftFailureOperation } from "./draft-failure-operation.js";
+export type { DraftLifecycleEvent } from "./draft-lifecycle-event.js";
+export type { DraftLifecyclePhase } from "./draft-lifecycle-phase.js";
+export type { DraftLifecycleSessionEvent } from "./draft-lifecycle-session-event.js";
+export type { DraftLifecycleSessionsAction } from "./draft-lifecycle-sessions-action.js";
+export type { DraftLifecycleSessions } from "./draft-lifecycle-sessions.js";
+export type { DraftLifecycleState } from "./draft-lifecycle-state.js";
+export type { DraftPresentationState } from "./draft-presentation-state.js";

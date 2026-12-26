@@ -1,3 +1,4 @@
+import type { TestPersistence } from "../../../../../test-support/test-persistence.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { APPLICATION_ERROR } from "@skladno/shared";
@@ -122,26 +123,7 @@ test(
             assert.equal(repositories.articles.getArticle(article.id)?.draft, undefined);
             assert.equal(repositories.articles.listRevisions(article.id).length, 2);
 
-            const conflictedDraft = repositories.articles.saveDraft(
-                article.id,
-                {
-                    content: "recover me",
-                    baseRevisionId: saved.id,
-                }
-            );
-            repositories.articleService.acceptChange(article.id, { content: "new current", provenance: { kind: "accepted-proposal" } });
-            assert.throws(
-                () => repositories.articles.saveRevision(
-                    article.id,
-                    {
-                        content: conflictedDraft.content,
-                        baseRevisionId: saved.id,
-                        expectedDraftVersion: conflictedDraft.version,
-                    }
-                ),
-                { message: APPLICATION_ERROR.REVISION_CONFLICT }
-            );
-            assert.equal(repositories.articles.getArticle(article.id)?.draft?.content, "recover me");
+            assertConcurrentRevisionPreservesDraft(repositories, article.id, saved.id);
         }
     )
 );
@@ -295,3 +277,26 @@ test(
 
 
 // product: application.local-persistence-reopens
+
+function assertConcurrentRevisionPreservesDraft(repositories: TestPersistence, articleId: string, revisionId: string) {
+    const conflictedDraft = repositories.articles.saveDraft(
+        articleId,
+        {
+            content: "recover me",
+            baseRevisionId: revisionId,
+        }
+    );
+    repositories.articleService.acceptChange(articleId, { content: "new current", provenance: { kind: "accepted-proposal" } });
+    assert.throws(
+        () => repositories.articles.saveRevision(
+            articleId,
+            {
+                content: conflictedDraft.content,
+                baseRevisionId: revisionId,
+                expectedDraftVersion: conflictedDraft.version,
+            }
+        ),
+        { message: APPLICATION_ERROR.REVISION_CONFLICT }
+    );
+    assert.equal(repositories.articles.getArticle(articleId)?.draft?.content, "recover me");
+}

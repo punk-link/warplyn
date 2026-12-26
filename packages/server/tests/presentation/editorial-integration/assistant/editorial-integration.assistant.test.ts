@@ -1,3 +1,5 @@
+import type { TestPersistence } from "../../../../test-support/test-persistence.js";
+import { sendJson } from "../send-json.test-utils.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { setImmediate } from "node:timers/promises";
@@ -65,32 +67,19 @@ test(
             engine,
             async (baseUrl, repositories) => {
                 const article = repositories.articleService.createArticle({ title: "Edit", content: "ещё, потом" });
-                await fetch(
-                    `${baseUrl}/api/articles/${article.id}/assistant/messages/edit-mode`,
-                    {
-                        method: HTTP_METHOD.PUT,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify({ mode: "direct" })
-                    }
-                );
-                const response = await fetch(
+                await sendJson(`${baseUrl}/api/articles/${article.id}/assistant/messages/edit-mode`, { mode: "direct" }, HTTP_METHOD.PUT);
+                const response = await sendJson(
                     `${baseUrl}/api/articles/${article.id}/assistant/requests`,
                     {
-                        method: HTTP_METHOD.POST,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify(
-                            {
-                                requestId: "selected-letter",
-                                authorMessage: "Change ё to е",
-                                interfaceLocale: "ru",
-                                scope: {
-                                    kind: "selection",
-                                    baseRevisionId: article.currentRevisionId,
-                                    startOffset: 0,
-                                    endOffset: 10
-                                }
-                            }
-                        )
+                        requestId: "selected-letter",
+                        authorMessage: "Change ё to е",
+                        interfaceLocale: "ru",
+                        scope: {
+                            kind: "selection",
+                            baseRevisionId: article.currentRevisionId,
+                            startOffset: 0,
+                            endOffset: 10
+                        }
                     }
                 );
 
@@ -105,35 +94,7 @@ test(
                 await setImmediate();
                 assert.equal(repositories.articles.getArticle(article.id)?.currentRevision.description, "Changed ё to е");
 
-                const protectedArticle = repositories.articleService.createArticle({ title: "Code", content: "Use `ё` here." });
-                await fetch(
-                    `${baseUrl}/api/articles/${protectedArticle.id}/assistant/messages/edit-mode`,
-                    {
-                        method: HTTP_METHOD.PUT,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify({ mode: "direct" })
-                    }
-                );
-                const protectedResponse = await fetch(
-                    `${baseUrl}/api/articles/${protectedArticle.id}/assistant/requests`,
-                    {
-                        method: HTTP_METHOD.POST,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify(
-                            {
-                                requestId: "protected-letter",
-                                authorMessage: "Change ё to е",
-                                scope: {
-                                    kind: "article",
-                                    baseRevisionId: protectedArticle.currentRevisionId
-                                }
-                            }
-                        )
-                    }
-                );
-                const assistantEditInvalidPattern = /assistant_edit_invalid/;
-                assert.match(await protectedResponse.text(), assistantEditInvalidPattern);
-                assert.equal(repositories.articles.getArticle(protectedArticle.id)?.currentRevision.content, "Use `ё` here.");
+                await assertProtectedSelectionPreserved(baseUrl, repositories);
             },
             true,
             verifier,
@@ -162,25 +123,18 @@ test(
             engine,
             async (baseUrl, repositories) => {
                 const article = repositories.articleService.createArticle({ title: "Edit", content: "Before selected after" });
-                const response = await fetch(
+                const response = await sendJson(
                     `${baseUrl}/api/articles/${article.id}/assistant/requests`,
                     {
-                        method: HTTP_METHOD.POST,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify(
-                            {
-                                requestId: "edit-request",
-                                authorMessage: "Rephrase this selection.",
-                                explicitSkillId: "flow_and_clarity",
-                                scope: {
-                                    kind: "selection",
-                                    baseRevisionId: article.currentRevisionId,
-                                    startOffset: 7,
-                                    endOffset: 15
-                                }
-                            }
-                        ),
-
+                        requestId: "edit-request",
+                        authorMessage: "Rephrase this selection.",
+                        explicitSkillId: "flow_and_clarity",
+                        scope: {
+                            kind: "selection",
+                            baseRevisionId: article.currentRevisionId,
+                            startOffset: 7,
+                            endOffset: 15
+                        }
                     }
                 );
                 assert.equal(response.status, 200);
@@ -221,31 +175,18 @@ test(
             engine,
             async (baseUrl, repositories) => {
                 const article = repositories.articleService.createArticle({ title: "Direct", content: "Before" });
-                const mode = await fetch(
-                    `${baseUrl}/api/articles/${article.id}/assistant/messages/edit-mode`,
-                    {
-                        method: HTTP_METHOD.PUT,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify({ mode: "direct" })
-                    }
-                );
+                const mode = await sendJson(`${baseUrl}/api/articles/${article.id}/assistant/messages/edit-mode`, { mode: "direct" }, HTTP_METHOD.PUT);
                 assert.equal(await mode.json(), "direct");
-                const response = await fetch(
+                const response = await sendJson(
                     `${baseUrl}/api/articles/${article.id}/assistant/requests`,
                     {
-                        method: HTTP_METHOD.POST,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify(
-                            {
-                                requestId: "authorized",
-                                authorMessage: "Replace the Article with the improved wording.",
-                                explicitSkillId: "flow_and_clarity",
-                                scope: {
-                                    kind: "article",
-                                    baseRevisionId: article.currentRevisionId
-                                }
-                            }
-                        )
+                        requestId: "authorized",
+                        authorMessage: "Replace the Article with the improved wording.",
+                        explicitSkillId: "flow_and_clarity",
+                        scope: {
+                            kind: "article",
+                            baseRevisionId: article.currentRevisionId
+                        }
                     }
                 );
                 const responsekindEditAppliedPattern = /"responseKind":"edit_applied"/;
@@ -261,36 +202,7 @@ test(
                     repositories.articles.getArticle(article.id)?.currentRevisionId
                 );
 
-                const invalid = await fetch(
-                    `${baseUrl}/api/articles/${article.id}/assistant/requests`,
-                    {
-                        method: HTTP_METHOD.POST,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify(
-                            {
-                                requestId: "invalid-direct-edit",
-                                authorMessage: "Replace the Article with better wording.",
-                                explicitSkillId: "flow_and_clarity",
-                                scope: {
-                                    kind: "article",
-                                    baseRevisionId: repositories.articles.getArticle(article.id)!.currentRevisionId
-                                }
-                            }
-                        )
-                    }
-                );
-                const assistantEditInvalidPattern = /assistant_edit_invalid/;
-                assert.match(await invalid.text(), assistantEditInvalidPattern);
-                assert.equal(repositories.articles.getArticle(article.id)?.currentRevision.content, "After");
-                assert.equal(
-                    repositories.assistant.listMessages(article.id)
-                        .find(
-                            (message) => message.requestId === "invalid-direct-edit" &&
-            message.role === "assistant"
-                        )?.status,
-
-                    "failed"
-                );
+                await assertInvalidDirectEdit(baseUrl, repositories, article.id);
             },
             true,
             verifier
@@ -311,27 +223,14 @@ test(
             engine,
             async (baseUrl, repositories) => {
                 const article = repositories.articleService.createArticle({ title: "Direct", content: "Before" });
-                await fetch(
-                    `${baseUrl}/api/articles/${article.id}/assistant/messages/edit-mode`,
-                    {
-                        method: HTTP_METHOD.PUT,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify({ mode: "direct" }),
-                    }
-                );
-                const response = await fetch(
+                await sendJson(`${baseUrl}/api/articles/${article.id}/assistant/messages/edit-mode`, { mode: "direct" }, HTTP_METHOD.PUT);
+                const response = await sendJson(
                     `${baseUrl}/api/articles/${article.id}/assistant/requests`,
                     {
-                        method: HTTP_METHOD.POST,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify(
-                            {
-                                requestId: "skill-only",
-                                authorMessage: "",
-                                explicitSkillId: "flow_and_clarity",
-                                scope: { kind: "article", baseRevisionId: article.currentRevisionId },
-                            }
-                        ),
+                        requestId: "skill-only",
+                        authorMessage: "",
+                        explicitSkillId: "flow_and_clarity",
+                        scope: { kind: "article", baseRevisionId: article.currentRevisionId },
                     }
                 );
                 const editAppliedPattern = /"responseKind":"edit_applied"/;
@@ -362,34 +261,19 @@ test(
             engine,
             async (baseUrl, repositories) => {
                 const article = repositories.articleService.createArticle({ title: "Draft", content: "before selected after" });
-                const response = await fetch(
+                const response = await sendJson(
                     `${baseUrl}/api/articles/${article.id}/assistant/requests`,
                     {
-                        method: HTTP_METHOD.POST,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify(
-                            {
-                                requestId: "assistant-request-1",
-                                authorMessage: "Improve the flow of this selection.",
-                                explicitSkillId: "flow_and_clarity",
-                                scope: { kind: "selection", baseRevisionId: article.currentRevisionId, startOffset: 7, endOffset: 15 },
-                            }
-                        ),
+                        requestId: "assistant-request-1",
+                        authorMessage: "Improve the flow of this selection.",
+                        explicitSkillId: "flow_and_clarity",
+                        scope: { kind: "selection", baseRevisionId: article.currentRevisionId, startOffset: 7, endOffset: 15 },
                     }
                 );
                 const body = await response.text();
                 const artifact = repositories.editorialArtifacts.listEditorialArtifacts(article.id)[0]!;
 
-                const typeAcceptedPattern = /"type":"accepted"/;
-                assert.match(body, typeAcceptedPattern);
-                const typeSkillResolvedPattern = /"type":"skill_resolved".*"skillId":"flow_and_clarity"/;
-                assert.match(body, typeSkillResolvedPattern);
-                const capabilityActivityStartedPattern = /"type":"capability_activity".*"id":"prepareProposal".*"status":"started"/;
-                assert.match(body, capabilityActivityStartedPattern);
-                const capabilityActivityCompletedPattern = /"type":"capability_activity".*"id":"prepareProposal".*"status":"completed"/;
-                assert.match(body, capabilityActivityCompletedPattern);
-                const typeCompletedResponsekindPattern = /"type":"completed".*"responseKind":"proposal_prepared"/;
-                assert.match(body, typeCompletedResponsekindPattern);
+                assertProposalLifecycleEvents(body);
                 assert.equal(engine.requests[0]?.article, "selected");
                 assert.equal(engine.requests[0]?.articleSelection, true);
                 assert.deepEqual(engine.requests[0]?.selectionContext, { preceding: "before ", following: " after" });
@@ -423,22 +307,15 @@ test(
             engine,
             async (baseUrl, repositories) => {
                 const article = repositories.articleService.createArticle({ title: "Draft", content: "Original Article" });
-                const response = await fetch(
+                const response = await sendJson(
                     `${baseUrl}/api/articles/${article.id}/assistant/requests`,
                     {
-                        method: HTTP_METHOD.POST,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify(
-                            {
-                                requestId: "assistant-tone-conversation",
-                                authorMessage: "Do not change the tone. Explain the argument.",
-                                scope: {
-                                    kind: "article",
-                                    baseRevisionId: article.currentRevisionId
-                                }
-                            }
-                        ),
-
+                        requestId: "assistant-tone-conversation",
+                        authorMessage: "Do not change the tone. Explain the argument.",
+                        scope: {
+                            kind: "article",
+                            baseRevisionId: article.currentRevisionId
+                        }
                     }
                 );
                 const body = await response.text();
@@ -473,22 +350,15 @@ test(
             engine,
             async (baseUrl, repositories) => {
                 const article = repositories.articleService.createArticle({ title: "Draft", content: "Original Article" });
-                const response = await fetch(
+                const response = await sendJson(
                     `${baseUrl}/api/articles/${article.id}/assistant/requests`,
                     {
-                        method: HTTP_METHOD.POST,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify(
-                            {
-                                requestId: "assistant-tool-translation",
-                                authorMessage: "Translate the Article into Spanish.",
-                                scope: {
-                                    kind: "article",
-                                    baseRevisionId: article.currentRevisionId
-                                }
-                            }
-                        ),
-
+                        requestId: "assistant-tool-translation",
+                        authorMessage: "Translate the Article into Spanish.",
+                        scope: {
+                            kind: "article",
+                            baseRevisionId: article.currentRevisionId
+                        }
                     }
                 );
                 const body = await response.text();
@@ -521,22 +391,15 @@ test(
             engine,
             async (baseUrl, repositories) => {
                 const article = repositories.articleService.createArticle({ title: "Draft", content: "A claim" });
-                const response = await fetch(
+                const response = await sendJson(
                     `${baseUrl}/api/articles/${article.id}/assistant/requests`,
                     {
-                        method: HTTP_METHOD.POST,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify(
-                            {
-                                requestId: "assistant-tool-fact",
-                                authorMessage: "Check this fact.",
-                                scope: {
-                                    kind: "article",
-                                    baseRevisionId: article.currentRevisionId
-                                }
-                            }
-                        ),
-
+                        requestId: "assistant-tool-fact",
+                        authorMessage: "Check this fact.",
+                        scope: {
+                            kind: "article",
+                            baseRevisionId: article.currentRevisionId
+                        }
                     }
                 );
                 const body = await response.text();
@@ -572,22 +435,15 @@ test(
             engine,
             async (baseUrl, repositories) => {
                 const article = repositories.articleService.createArticle({ title: "Draft", content: "Original Article" });
-                const response = await fetch(
+                const response = await sendJson(
                     `${baseUrl}/api/articles/${article.id}/assistant/requests`,
                     {
-                        method: HTTP_METHOD.POST,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify(
-                            {
-                                requestId: "assistant-spanish-rename",
-                                authorMessage: "Renombra el artículo a Crónica del Río",
-                                scope: {
-                                    kind: "article",
-                                    baseRevisionId: article.currentRevisionId
-                                }
-                            }
-                        ),
-
+                        requestId: "assistant-spanish-rename",
+                        authorMessage: "Renombra el artículo a Crónica del Río",
+                        scope: {
+                            kind: "article",
+                            baseRevisionId: article.currentRevisionId
+                        }
                     }
                 );
 
@@ -595,22 +451,15 @@ test(
                 assert.equal(repositories.articles.getArticle(article.id)?.title, "Crónica del Río");
 
                 const rejectedArticle = repositories.articleService.createArticle({ title: "Keep this", content: "Original Article" });
-                await fetch(
+                await sendJson(
                     `${baseUrl}/api/articles/${rejectedArticle.id}/assistant/requests`,
                     {
-                        method: HTTP_METHOD.POST,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify(
-                            {
-                                requestId: "assistant-rejected-rename",
-                                authorMessage: "No renombres el artículo",
-                                scope: {
-                                    kind: "article",
-                                    baseRevisionId: rejectedArticle.currentRevisionId
-                                }
-                            }
-                        ),
-
+                        requestId: "assistant-rejected-rename",
+                        authorMessage: "No renombres el artículo",
+                        scope: {
+                            kind: "article",
+                            baseRevisionId: rejectedArticle.currentRevisionId
+                        }
                     }
                 );
                 assert.equal(repositories.articles.getArticle(rejectedArticle.id)?.title, "Keep this");
@@ -636,19 +485,13 @@ test(
             engine,
             async (baseUrl, repositories) => {
                 const article = repositories.articleService.createArticle({ title: "Draft", content: "Original" });
-                const response = await fetch(
+                const response = await sendJson(
                     `${baseUrl}/api/articles/${article.id}/assistant/requests`,
                     {
-                        method: HTTP_METHOD.POST,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify(
-                            {
-                                requestId: "legacy-flow-request",
-                                authorMessage: "Improve the flow.",
-                                explicitSkillId: "flow_revision",
-                                scope: { kind: "article", baseRevisionId: article.currentRevisionId },
-                            }
-                        ),
+                        requestId: "legacy-flow-request",
+                        authorMessage: "Improve the flow.",
+                        explicitSkillId: "flow_revision",
+                        scope: { kind: "article", baseRevisionId: article.currentRevisionId },
                     }
                 );
 
@@ -677,19 +520,13 @@ test(
             engine,
             async (baseUrl, repositories) => {
                 const article = repositories.articleService.createArticle({ title: "Draft", content: "The whole Article", publishingProfileId: "default" });
-                await fetch(
+                await sendJson(
                     `${baseUrl}/api/articles/${article.id}/assistant/requests`,
                     {
-                        method: HTTP_METHOD.POST,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify(
-                            {
-                                requestId: "assistant-whole-article",
-                                authorMessage: "",
-                                explicitSkillId: "narrative_draft",
-                                scope: { kind: "article", baseRevisionId: article.currentRevisionId },
-                            }
-                        ),
+                        requestId: "assistant-whole-article",
+                        authorMessage: "",
+                        explicitSkillId: "narrative_draft",
+                        scope: { kind: "article", baseRevisionId: article.currentRevisionId },
                     }
                 );
 
@@ -722,18 +559,12 @@ test(
             engine,
             async (baseUrl, repositories) => {
                 const article = repositories.articleService.createArticle({ title: "Draft", content: "before selected after" });
-                await fetch(
+                await sendJson(
                     `${baseUrl}/api/articles/${article.id}/assistant/requests`,
                     {
-                        method: HTTP_METHOD.POST,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify(
-                            {
-                                requestId: "assistant-conversation-selection",
-                                authorMessage: "What did I send?",
-                                scope: { kind: "selection", baseRevisionId: article.currentRevisionId, startOffset: 7, endOffset: 15 },
-                            }
-                        ),
+                        requestId: "assistant-conversation-selection",
+                        authorMessage: "What did I send?",
+                        scope: { kind: "selection", baseRevisionId: article.currentRevisionId, startOffset: 7, endOffset: 15 },
                     }
                 );
 
@@ -758,19 +589,13 @@ test(
             engine,
             async (baseUrl, repositories) => {
                 const article = repositories.articleService.createArticle({ title: "Draft", content: "Original article" });
-                const response = await fetch(
+                const response = await sendJson(
                     `${baseUrl}/api/articles/${article.id}/assistant/requests`,
                     {
-                        method: HTTP_METHOD.POST,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify(
-                            {
-                                requestId: "assistant-request-error",
-                                authorMessage: "Improve the flow.",
-                                explicitSkillId: "flow_and_clarity",
-                                scope: { kind: "article", baseRevisionId: article.currentRevisionId },
-                            }
-                        ),
+                        requestId: "assistant-request-error",
+                        authorMessage: "Improve the flow.",
+                        explicitSkillId: "flow_and_clarity",
+                        scope: { kind: "article", baseRevisionId: article.currentRevisionId },
                     }
                 );
 
@@ -780,3 +605,66 @@ test(
         );
     }
 );
+
+
+async function assertProtectedSelectionPreserved(baseUrl: string, repositories: TestPersistence) {
+    const protectedArticle = repositories.articleService.createArticle({ title: "Code", content: "Use `ё` here." });
+    await sendJson(`${baseUrl}/api/articles/${protectedArticle.id}/assistant/messages/edit-mode`, { mode: "direct" }, HTTP_METHOD.PUT);
+    const protectedResponse = await sendJson(
+        `${baseUrl}/api/articles/${protectedArticle.id}/assistant/requests`,
+        {
+            requestId: "protected-letter",
+            authorMessage: "Change ё to е",
+            scope: {
+                kind: "article",
+                baseRevisionId: protectedArticle.currentRevisionId
+            }
+        }
+    );
+    const assistantEditInvalidPattern = /assistant_edit_invalid/;
+    assert.match(await protectedResponse.text(), assistantEditInvalidPattern);
+    assert.equal(repositories.articles.getArticle(protectedArticle.id)?.currentRevision.content, "Use `ё` here.");
+}
+
+
+async function assertInvalidDirectEdit(baseUrl: string, repositories: TestPersistence, articleId: string) {
+    const invalid = await sendJson(
+        `${baseUrl}/api/articles/${articleId}/assistant/requests`,
+        {
+            requestId: "invalid-direct-edit",
+            authorMessage: "Replace the Article with better wording.",
+            explicitSkillId: "flow_and_clarity",
+            scope: {
+                kind: "article",
+                baseRevisionId: repositories.articles.getArticle(articleId)!.currentRevisionId
+            }
+        }
+    );
+    const assistantEditInvalidPattern = /assistant_edit_invalid/;
+    assert.match(await invalid.text(), assistantEditInvalidPattern);
+    assert.equal(repositories.articles.getArticle(articleId)?.currentRevision.content, "After");
+    assert.equal(
+        repositories.assistant.listMessages(articleId)
+            .find(
+                (message) => message.requestId === "invalid-direct-edit" &&
+            message.role === "assistant"
+            )?.status,
+
+        "failed"
+    );
+}
+
+
+function assertProposalLifecycleEvents(body: string) {
+    const typeAcceptedPattern = /"type":"accepted"/;
+    assert.match(body, typeAcceptedPattern);
+    const typeSkillResolvedPattern = /"type":"skill_resolved".*"skillId":"flow_and_clarity"/;
+    assert.match(body, typeSkillResolvedPattern);
+    const capabilityActivityStartedPattern = /"type":"capability_activity".*"id":"prepareProposal".*"status":"started"/;
+    assert.match(body, capabilityActivityStartedPattern);
+    const capabilityActivityCompletedPattern = /"type":"capability_activity".*"id":"prepareProposal".*"status":"completed"/;
+    assert.match(body, capabilityActivityCompletedPattern);
+    const typeCompletedResponsekindPattern = /"type":"completed".*"responseKind":"proposal_prepared"/;
+    assert.match(body, typeCompletedResponsekindPattern);
+
+}

@@ -98,13 +98,13 @@ export default defineConfig(
         },
     },
     {
-        files: ["packages/web/src/**/*.{ts,tsx}", "site/**/*.mjs"],
+        files: ["packages/web/{src,tests}/**/*.{ts,tsx}", "site/**/*.mjs"],
         languageOptions: {
             globals: globals.browser,
         },
     },
     {
-        files: ["packages/web/src/**/*.{ts,tsx}"],
+        files: ["packages/web/{src,tests}/**/*.{ts,tsx}"],
         plugins: {
             "react-hooks": reactHooks,
         },

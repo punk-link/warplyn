@@ -1,33 +1,35 @@
-import { dirname, join } from "node:path";
+import { createLocalApplication, loadServerConfig, registerElectronIpcApplicationAdapter } from "@skladno/server/electron";
+import { defaultInterfaceLocale, getElectronMessagesFor, type ElectronMessages } from "@skladno/shared";
 import { app, autoUpdater, BrowserWindow, dialog, ipcMain, Menu, screen, session, shell } from "electron";
 import squirrelStartup from "electron-squirrel-startup";
-import { createLocalApplication, loadServerConfig, loadServerEnvironment, registerElectronIpcApplicationAdapter, validateDatabaseSnapshot } from "@skladno/server/electron";
-import { defaultInterfaceLocale, getElectronMessagesFor, type ElectronMessages } from "@skladno/shared";
-import { requestDraftCheckpoint } from "../application/lifecycle/close-coordinator.js";
-import { applyPendingRestore } from "../infrastructure/recovery/pending-restore.js";
-import { PendingRestoreError } from "../infrastructure/recovery/pending-restore-error.js";
-import { createWindowOptions, focusWindow, isExternalWebUrl, isRendererNavigation } from "../infrastructure/window/window-policy.js";
-import { readWindowBounds, writeWindowBounds } from "../infrastructure/window/window-state.js";
-import { createTelemetryOwner } from "../infrastructure/telemetry/telemetry-owner.js";
-import { createTelemetryDelivery, readTelemetryDelivery } from "../infrastructure/telemetry/telemetry-delivery.js";
-import { createApplicationFailureEvent } from "./telemetry/application-failure-telemetry.js";
-import { getBuiltInSkillRoot } from "./desktop-skill-path.js";
-import { getAssistantInstructionRoot } from "./desktop-instruction-path.js";
+import { dirname, join } from "node:path";
 import { backup } from "node:sqlite";
+import { requestDraftCheckpoint } from "../application/lifecycle/close-coordinator.js";
 import { waitForBackups } from "../infrastructure/recovery/backup-lifecycle.js";
-import { registerDesktopSettingsAdapter } from "./settings/desktop-settings.js";
-import { createDesktopBackupScheduler } from "./settings/desktop-backup-scheduler.js";
-import { registerDesktopTelemetryAdapter } from "./telemetry/desktop-telemetry.js";
-import { registerDesktopShellAdapter } from "./shell/desktop-shell.js";
+import { createTelemetryOwner } from "../infrastructure/telemetry/telemetry-owner.js";
+import { createWindowOptions, focusWindow } from "../infrastructure/window/window-policy.js";
+import { readWindowBounds } from "../infrastructure/window/window-state.js";
 import { registerDesktopArticleFilesAdapter } from "./articles/desktop-article-files.js";
-import { registerDesktopSpelling } from "./settings/desktop-spelling-settings.js";
-import { createDesktopUpdateCoordinator, desktopUpdatesEvent, registerDesktopUpdatesAdapter, supportsNativeUpdates, supportsReleaseDiscovery } from "./updates/desktop-updates.js";
-import { createAppImageUpdater, getInstalledAppImage } from "./updates/appimage-updater.js";
-import { restartAppImage } from "./updates/restart-appimage.js";
-import { createDesktopUpdateFetch } from "./updates/create-desktop-update-fetch.js";
-import { rendererUrl, loadRenderer } from "./load-renderer.js";
 import { handleStartupFailure } from "./handle-startup-failure.js";
+import { loadRenderer, rendererUrl } from "./load-renderer.js";
+import { openRuntimeApplication } from "./open-runtime-application.js";
+import { createDesktopBackupScheduler } from "./settings/desktop-backup-scheduler.js";
+import { registerDesktopSettingsAdapter } from "./settings/desktop-settings.js";
+import { registerDesktopSpelling } from "./settings/desktop-spelling-settings.js";
+import { registerDesktopShellAdapter } from "./shell/desktop-shell.js";
+import { registerMainWindowNavigation, registerMainWindowLifecycle } from "./register-main-window-events.js";
+import { registerDesktopTelemetryAdapter } from "./telemetry/desktop-telemetry.js";
 import { registerChildProcessTelemetry } from "./telemetry/register-child-process-telemetry.js";
+import { createAppImageUpdater, getInstalledAppImage } from "./updates/appimage-updater.js";
+import { createDesktopUpdateFetch } from "./updates/create-desktop-update-fetch.js";
+import {
+    createDesktopUpdateCoordinator,
+    desktopUpdatesEvent,
+    registerDesktopUpdatesAdapter,
+    supportsNativeUpdates,
+    supportsReleaseDiscovery,
+} from "./updates/desktop-updates.js";
+import { restartAppImage } from "./updates/restart-appimage.js";
 
 const hiddenTestWindow = process.env.WARPLYN_ELECTRON_TEST_HIDDEN === "true";
 let mainWindow: BrowserWindow | undefined;
@@ -91,6 +93,30 @@ async function createMainWindow(): Promise<void> {
     const preload = join(import.meta.dirname, "preload.cjs");
     const window = new BrowserWindow(createWindowOptions(preload, readWindowBounds(statePath, displays), app.isPackaged, hiddenTestWindow));
     mainWindow = window;
+    registerMainWindowAdapters(window);
+    registerMainWindowNavigation(window, { packaged: app.isPackaged, rendererUrl, openExternal: (url) => shell.openExternal(url), telemetry });
+    registerMainWindowLifecycle(
+        window,
+        statePath,
+        {
+            isClosing: () => closing,
+            quit: () => quitFrom(window),
+            closed: () => {
+                if (mainWindow === window)
+                    mainWindow = undefined;
+            },
+        }
+    );
+
+    await loadRenderer(window);
+    if (!hiddenTestWindow)
+        window.show();
+
+    telemetry?.capture({ kind: "app_session_started" });
+}
+
+
+function registerMainWindowAdapters(window: BrowserWindow): void {
     registerDesktopSpelling(
         {
             ipcMain,
@@ -111,76 +137,110 @@ async function createMainWindow(): Promise<void> {
         }
     );
 
-    window.webContents.setWindowOpenHandler(
-        ({ url }) => {
-            if (isExternalWebUrl(url))
-                void shell.openExternal(url);
+}
 
-            return { action: "deny" };
+
+function registerApplicationAdapters(
+    application: ReturnType<typeof createLocalApplication>,
+    config: ReturnType<typeof loadServerConfig>,
+    cancelStreams: () => void,
+    owner: ReturnType<typeof createTelemetryOwner>
+) {
+    registerDesktopSettingsAdapter(
+        {
+            ipcMain,
+            shell,
+            dialog,
+            userDataPath: app.getPath("userData"),
+            dataDirectory: dirname(config.databasePath),
+            createSnapshot: (path) => backup(application.database, path),
+            readPersonalWords: () => session.defaultSession.listWordsInSpellCheckerDictionary(),
+            telemetry,
+            services: application.services,
+            messages: nativeMessages,
+            chooseDirectory: async () => (await dialog.showOpenDialog({ properties: ["openDirectory", "createDirectory"] })).filePaths[0],
+            chooseBackupSnapshot: async (directory) => (await dialog.showOpenDialog(
+                {
+                    defaultPath: directory,
+                    filters: [{ name: "Warplyn backups", extensions: ["sqlite"] }],
+                    properties: ["openFile"]
+                }
+            )).filePaths[0],
+            requestCheckpoint: () => mainWindow ? requestDraftCheckpoint(ipcMain, mainWindow.webContents) : Promise.resolve(false),
+            closeApplication: async () => {
+                backups?.dispose();
+                await waitForBackups();
+                cancelStreams();
+                telemetry?.dispose();
+                application.database.close();
+                closeApplication = undefined;
+            },
+            restart: () => {
+                app.relaunch();
+                app.exit(0);
+            },
         }
     );
-
-    window.webContents.on(
-        "will-navigate",
-        (event, url) => {
-            if (!app.isPackaged && isRendererNavigation(url, rendererUrl))
-                return;
-
-            event.preventDefault();
-            if (isExternalWebUrl(url))
-                void shell.openExternal(url);
+    registerDesktopTelemetryAdapter(
+        {
+            ipcMain,
+            isAuthorizedSender: (event) => event.sender === mainWindow?.webContents,
+            telemetry: owner,
         }
     );
+    closeApplication = async () => {
+        backups?.dispose();
+        await waitForBackups();
+        cancelStreams();
+        telemetry?.dispose();
+        application.database.close();
+        closing = true;
+    };
+}
 
-    window.webContents.on(
-        "render-process-gone",
-        (_event, details) => {
-            const failure = createApplicationFailureEvent("renderer", details.reason);
-            if (failure)
-                telemetry?.capture(failure);
-        }
-    );
 
-    window.on(
-        "close",
-        (event) => {
-            if (closing)
-                return;
+async function configureDesktopUpdates(
+    application: ReturnType<typeof createLocalApplication>,
+    config: ReturnType<typeof loadServerConfig>,
+    runtimePath: string
+) {
+    const installedAppImage = await getInstalledAppImage(app.isPackaged).catch(() => undefined);
+    const fetchUpdateAsset = createDesktopUpdateFetch();
+    const updater = installedAppImage ? createAppImageUpdater(
+        installedAppImage,
+        join(dirname(config.databasePath), "update-cache"),
+        fetchUpdateAsset,
+        () => restartAppImage(installedAppImage, app)
+    ) : autoUpdater;
+    if (supportsReleaseDiscovery())
+        updates = createDesktopUpdateCoordinator(
+            {
+                runtimePath,
+                currentVersion: app.getVersion(),
+                supported: app.isPackaged && process.arch === "x64",
+                platform: supportsNativeUpdates() ? "win32" : "linux",
+                appImage: Boolean(installedAppImage)
+            },
+            {
+                fetchReleases: () => fetchUpdateAsset("https://api.github.com/repos/punk-link/warplyn/releases"),
+                openExternal: (url) => shell.openExternal(url),
+            },
+            {
+                createSnapshot: (path) => backup(application.database, path),
+                dataDirectory: dirname(config.databasePath),
+                updater,
+                requestCheckpoint: () => mainWindow ? requestDraftCheckpoint(ipcMain, mainWindow.webContents) : Promise.resolve(false),
+                closeApplication: async () => {
+                    await closeApplication?.();
+                },
+                telemetry,
+            },
+            { notify: (state) => mainWindow?.webContents.send(desktopUpdatesEvent, state) },
+        );
 
-            event.preventDefault();
-            void quitFrom(window);
-        }
-    );
-
-    window.on(
-        "closed",
-        () => {
-            if (mainWindow === window)
-                mainWindow = undefined;
-        }
-    );
-
-    window.on(
-        "resized",
-        () => {
-            if (!window.isMaximized() && !window.isMinimized())
-                writeWindowBounds(statePath, window.getBounds());
-        }
-    );
-
-    window.on(
-        "moved",
-        () => {
-            if (!window.isMaximized() && !window.isMinimized())
-                writeWindowBounds(statePath, window.getBounds());
-        }
-    );
-
-    await loadRenderer(window);
-    if (!hiddenTestWindow)
-        window.show();
-
-    telemetry?.capture({ kind: "app_session_started" });
+    registerChildProcessTelemetry(telemetry);
+    if (updates)
+        registerDesktopUpdatesAdapter({ ipcMain, coordinator: updates });
 }
 
 
@@ -200,35 +260,11 @@ if (supportsNativeUpdates() && squirrelStartup) {
             if (supportsNativeUpdates())
                 app.setAppUserModelId("com.warplyn.desktop");
 
-            loadServerEnvironment();
-            const config = loadServerConfig();
-            const assetPathOptions = { packaged: app.isPackaged, appPath: app.getAppPath(), resourcesPath: process.resourcesPath };
-            process.env.WARPLYN_BUILT_IN_SKILLS_DIR = getBuiltInSkillRoot(assetPathOptions);
-            process.env.WARPLYN_ASSISTANT_INSTRUCTIONS_DIR = getAssistantInstructionRoot(assetPathOptions);
-            const runtimePath = join(app.getPath("userData"), "runtime-settings.json");
-            const telemetryDelivery = createTelemetryDelivery(
-                {
-                    packaged: app.isPackaged,
-                    appVersion: app.getVersion(),
-                    delivery: app.isPackaged ? readTelemetryDelivery(join(process.resourcesPath, "telemetry.json")) : undefined,
-                    queuePath: join(app.getPath("userData"), "telemetry-queue.json"),
+            const { application, config, runtimePath, telemetry: startupTelemetry } = await openRuntimeApplication(
+                (owner) => {
+                    telemetry = owner;
                 }
             );
-            telemetry = createTelemetryOwner({ runtimePath, delivery: telemetryDelivery });
-            const pendingRestore = applyPendingRestore({ runtimePath, databasePath: config.databasePath, telemetry, personalDictionary: session.defaultSession });
-            let application;
-            try {
-                application = createLocalApplication(config, telemetry);
-                if (pendingRestore) {
-                    validateDatabaseSnapshot(config.databasePath);
-                    await pendingRestore.complete();
-                }
-            } catch (error) {
-                application?.database.close();
-                await pendingRestore?.rollback();
-                throw pendingRestore ? new PendingRestoreError(error) : error;
-            }
-
             Object.assign(nativeMessages, getElectronMessagesFor((await application.services.settings.getSnapshot()).general.interfaceLocale));
             const cancelStreams = registerElectronIpcApplicationAdapter(
                 ipcMain,
@@ -237,95 +273,8 @@ if (supportsNativeUpdates() && squirrelStartup) {
                 undefined,
                 (locale) => Object.assign(nativeMessages, getElectronMessagesFor(locale)),
             );
-            registerDesktopSettingsAdapter(
-                {
-                    ipcMain,
-                    shell,
-                    dialog,
-                    userDataPath: app.getPath("userData"),
-                    dataDirectory: dirname(config.databasePath),
-                    createSnapshot: (path) => backup(application.database, path),
-                    readPersonalWords: () => session.defaultSession.listWordsInSpellCheckerDictionary(),
-                    telemetry,
-                    services: application.services,
-                    messages: nativeMessages,
-                    chooseDirectory: async () => (await dialog.showOpenDialog({ properties: ["openDirectory", "createDirectory"] })).filePaths[0],
-                    chooseBackupSnapshot: async (directory) => (await dialog.showOpenDialog(
-                        {
-                            defaultPath: directory,
-                            filters: [{ name: "Warplyn backups", extensions: ["sqlite"] }],
-                            properties: ["openFile"]
-                        }
-                    )).filePaths[0],
-                    requestCheckpoint: () => mainWindow ? requestDraftCheckpoint(ipcMain, mainWindow.webContents) : Promise.resolve(false),
-                    closeApplication: async () => {
-                        backups?.dispose();
-                        await waitForBackups();
-                        cancelStreams();
-                        telemetry?.dispose();
-                        application.database.close();
-                        closeApplication = undefined;
-                    },
-                    restart: () => {
-                        app.relaunch();
-                        app.exit(0);
-                    },
-                }
-            );
-            registerDesktopTelemetryAdapter(
-                {
-                    ipcMain,
-                    isAuthorizedSender: (event) => event.sender === mainWindow?.webContents,
-                    telemetry,
-                }
-            );
-            closeApplication = async () => {
-                backups?.dispose();
-                await waitForBackups();
-                cancelStreams();
-                telemetry?.dispose();
-                application.database.close();
-                closing = true;
-            };
-
-            const installedAppImage = await getInstalledAppImage(app.isPackaged).catch(() => undefined);
-            const fetchUpdateAsset = createDesktopUpdateFetch();
-            const updater = installedAppImage ? createAppImageUpdater(
-                installedAppImage,
-                join(dirname(config.databasePath), "update-cache"),
-                fetchUpdateAsset,
-                () => restartAppImage(installedAppImage, app)
-            ) : autoUpdater;
-            if (supportsReleaseDiscovery())
-                updates = createDesktopUpdateCoordinator(
-                    {
-                        runtimePath,
-                        currentVersion: app.getVersion(),
-                        supported: app.isPackaged && process.arch === "x64",
-                        platform: supportsNativeUpdates() ? "win32" : "linux",
-                        appImage: Boolean(installedAppImage)
-                    },
-                    {
-                        fetchReleases: () => fetchUpdateAsset("https://api.github.com/repos/punk-link/warplyn/releases"),
-                        openExternal: (url) => shell.openExternal(url),
-                    },
-                    {
-                        createSnapshot: (path) => backup(application.database, path),
-                        dataDirectory: dirname(config.databasePath),
-                        updater,
-                        requestCheckpoint: () => mainWindow ? requestDraftCheckpoint(ipcMain, mainWindow.webContents) : Promise.resolve(false),
-                        closeApplication: async () => {
-                            await closeApplication?.();
-                        },
-                        telemetry,
-                    },
-                    { notify: (state) => mainWindow?.webContents.send(desktopUpdatesEvent, state) },
-                );
-
-            registerChildProcessTelemetry(telemetry);
-            if (updates)
-                registerDesktopUpdatesAdapter({ ipcMain, coordinator: updates });
-
+            registerApplicationAdapters(application, config, cancelStreams, startupTelemetry);
+            await configureDesktopUpdates(application, config, runtimePath);
             Menu.setApplicationMenu(null);
 
             await createMainWindow();

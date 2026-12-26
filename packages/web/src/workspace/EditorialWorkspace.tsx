@@ -1,10 +1,10 @@
-import type { useEditorialWorkspace } from "./state/use-editorial-workspace.js";
-import { ArticleResponseSeenContext } from "./state/article-response-seen-context.js";
-import { AssistantAlternativesProvider } from "./components/AssistantAlternativesProvider.js";
-import { WorkspaceScreen } from "./components/WorkspaceScreen.js";
 import { ArticleFileDialogs } from "./article-files/ArticleFileDialogs.js";
-import { RestoreRevisionDialog } from "./components/RestoreRevisionDialog.js";
-import { DraftConflictDialog } from "./components/DraftConflictDialog.js";
+import { AssistantAlternativesProvider } from "./components/alternatives/AssistantAlternativesProvider.js";
+import { DraftConflictDialog } from "./components/recovery/DraftConflictDialog.js";
+import { RestoreRevisionDialog } from "./components/recovery/RestoreRevisionDialog.js";
+import { WorkspaceScreen } from "./components/WorkspaceScreen.js";
+import { ArticleResponseSeenContext } from "./state/articles/article-response-seen-context.js";
+import type { useEditorialWorkspace } from "./state/editorial/use-editorial-workspace.js";
 
 
 export function EditorialWorkspace({ model }: { model: ReturnType<typeof useEditorialWorkspace> }) {

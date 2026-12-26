@@ -5,8 +5,8 @@ import ts from "typescript";
 
 
 const root = process.cwd();
-const sourceRoots = ["packages/shared/src", "packages/server/src", "packages/server/tests", "packages/server/test-support",
-    "packages/ai-evaluation/src", "packages/web/src", "packages/electron/src"];
+const sourceRoots = ["packages/shared/src", "packages/shared/tests", "packages/server/src", "packages/server/tests", "packages/server/test-support",
+    "packages/ai-evaluation/src", "packages/ai-evaluation/tests", "packages/web/src", "packages/web/tests", "packages/electron/src", "packages/electron/tests"];
 const extensions = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"]);
 const reviewThreshold = 10;
 const failureThreshold = 16;
@@ -97,37 +97,51 @@ async function main() {
     const longFiles = [];
 
     for (const path of files) {
-        const content = await readFile(path, "utf8");
-        const newlineSeparatorPattern = /\r\n|\r|\n/;
-        const trailingNewlinePattern = /(\r\n|\r|\n)$/;
-        const lineCount = content === "" ? 0 : content.split(newlineSeparatorPattern).length - (trailingNewlinePattern.test(content) ? 1 : 0);
-        const relativePath = relative(root, path).replaceAll("\\", "/");
-        const sourceFile = ts.createSourceFile(
-            path,
-            content,
-            ts.ScriptTarget.Latest,
-            true,
-            path.endsWith(".tsx") || path.endsWith(".jsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS
-        );
-
-        if (!fileLengthExclusions.has(relativePath) && lineCount >= fileReviewThreshold)
-            longFiles.push({ path: relativePath, lineCount });
-
-
-        function inspect(node) {
-            if (ts.isFunctionLike(node) && node.body) {
-                const { score, line } = scoreFunction(node, sourceFile);
-                if (score >= reviewThreshold)
-                    violations.push({ path: relative(root, path).replaceAll("\\", "/"), line, name: functionName(node), score });
-            }
-
-            ts.forEachChild(node, inspect);
-        }
-
-
-        inspect(sourceFile);
+        const analysis = await analyzeSourceFile(path);
+        violations.push(...analysis.functions);
+        if (!fileLengthExclusions.has(analysis.path) && analysis.lineCount >= fileReviewThreshold)
+            longFiles.push({ path: analysis.path, lineCount: analysis.lineCount });
     }
 
+    reportFunctionComplexity(violations);
+    reportFileLengths(longFiles);
+}
+
+
+async function analyzeSourceFile(path) {
+    const functions = [];
+    const content = await readFile(path, "utf8");
+    const newlineSeparatorPattern = /\r\n|\r|\n/;
+    const trailingNewlinePattern = /(\r\n|\r|\n)$/;
+    const lineCount = content === "" ? 0 : content.split(newlineSeparatorPattern).length - (trailingNewlinePattern.test(content) ? 1 : 0);
+    const relativePath = relative(root, path).replaceAll("\\", "/");
+    const sourceFile = ts.createSourceFile(
+        path,
+        content,
+        ts.ScriptTarget.Latest,
+        true,
+        path.endsWith(".tsx") || path.endsWith(".jsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS
+    );
+
+
+    function inspect(node) {
+        if (ts.isFunctionLike(node) && node.body) {
+            const { score, line } = scoreFunction(node, sourceFile);
+            if (score >= reviewThreshold)
+                functions.push({ path: relative(root, path).replaceAll("\\", "/"), line, name: functionName(node), score });
+        }
+
+        ts.forEachChild(node, inspect);
+    }
+
+
+    inspect(sourceFile);
+
+    return { path: relativePath, lineCount, functions };
+}
+
+
+function reportFunctionComplexity(violations) {
     violations.sort((left, right) => right.score - left.score || left.path.localeCompare(right.path));
     for (const violation of violations.filter(({ score }) => !failuresOnly || score >= failureThreshold))
         console.log(`${violation.path}:${violation.line} ${violation.name} ${violation.score}`);
@@ -140,9 +154,11 @@ async function main() {
             : `${failures.length} function(s) above the complexity ceiling of ${failureThreshold - 1}; ${reviewOnly} additional function(s) in the review range ${reviewThreshold}-${failureThreshold - 1}`
     );
     if (failures.length)
-
         process.exitCode = 1;
+}
 
+
+function reportFileLengths(longFiles) {
     longFiles.sort((left, right) => right.lineCount - left.lineCount || left.path.localeCompare(right.path));
     for (const file of longFiles.filter(({ lineCount }) => !failuresOnly || lineCount >= fileFailureThreshold)) {
         const level = file.lineCount >= fileFailureThreshold ? "FAIL" : "WARN";

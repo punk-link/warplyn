@@ -91,31 +91,48 @@ function compareFixtureCoverage(actualSites, entries, fixtures) {
     const seenMappings = new Set();
     const errors = [];
     for (const entry of entries) {
-        const separatorIndex = entry.indexOf(fixtureMappingSeparator);
-        if (separatorIndex < 0) {
+        const mapping = readFixtureMapping(entry);
+        if (!mapping) {
             errors.push(`Invalid model call fixture mapping: ${entry}`);
             continue;
         }
 
-        const site = entry.slice(0, separatorIndex);
-        const fixturePath = entry.slice(separatorIndex + fixtureMappingSeparator.length);
-        const mappingKey = `${site}${fixtureMappingSeparator}${fixturePath}`;
-        if (seenMappings.has(mappingKey))
-            errors.push(`Duplicate model call fixture mapping: ${mappingKey}`);
-
-        seenMappings.add(mappingKey);
-        coveredSites.add(site);
-        if (!actualSiteSet.has(site))
-            errors.push(`Stale model call fixture mapping: ${mappingKey}`);
-
-        if (!isCapturedFixturePath(fixtures, fixturePath))
-            errors.push(`Model call fixture mapping has no captured request: ${mappingKey}`);
+        errors.push(...inspectFixtureMapping(mapping, actualSiteSet, fixtures, seenMappings.has(mapping.key)));
+        seenMappings.add(mapping.key);
+        coveredSites.add(mapping.site);
     }
 
     for (const site of actualSiteSet) {
         if (!coveredSites.has(site))
             errors.push(`Model call site has no instruction fixture: ${site}`);
     }
+
+    return errors;
+}
+
+
+function readFixtureMapping(entry) {
+    const separatorIndex = entry.indexOf(fixtureMappingSeparator);
+    if (separatorIndex < 0)
+        return undefined;
+
+    const site = entry.slice(0, separatorIndex);
+    const fixturePath = entry.slice(separatorIndex + fixtureMappingSeparator.length);
+
+    return { site, fixturePath, key: `${site}${fixtureMappingSeparator}${fixturePath}` };
+}
+
+
+function inspectFixtureMapping(mapping, actualSites, fixtures, duplicate) {
+    const errors = [];
+    if (duplicate)
+        errors.push(`Duplicate model call fixture mapping: ${mapping.key}`);
+
+    if (!actualSites.has(mapping.site))
+        errors.push(`Stale model call fixture mapping: ${mapping.key}`);
+
+    if (!isCapturedFixturePath(fixtures, mapping.fixturePath))
+        errors.push(`Model call fixture mapping has no captured request: ${mapping.key}`);
 
     return errors;
 }
@@ -152,21 +169,7 @@ function collectProductionSources(directory, root, sources) {
 
 
 function collectSourceModelCallSites(sourceFile, sourcePath) {
-    const namedImports = new Map();
-    const namespaceImports = new Set();
-    for (const statement of sourceFile.statements) {
-        if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier) ||
-            getPackageName(statement.moduleSpecifier.text) !== "ai")
-            continue;
-
-        const bindings = statement.importClause?.namedBindings;
-        if (bindings && ts.isNamedImports(bindings))
-            for (const element of bindings.elements)
-                namedImports.set(element.name.text, element.propertyName?.text ?? element.name.text);
-        else if (bindings && ts.isNamespaceImport(bindings))
-            namespaceImports.add(bindings.name.text);
-    }
-
+    const { namedImports, namespaceImports } = collectAiImports(sourceFile);
     collectLoaderBindings(sourceFile, namedImports, namespaceImports);
 
     const agentConstructors = getImportedAgentConstructors(namedImports);
@@ -212,6 +215,26 @@ function collectSourceModelCallSites(sourceFile, sourcePath) {
 }
 
 
+function collectAiImports(sourceFile) {
+    const namedImports = new Map();
+    const namespaceImports = new Set();
+    for (const statement of sourceFile.statements) {
+        if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier) ||
+            getPackageName(statement.moduleSpecifier.text) !== "ai")
+            continue;
+
+        const bindings = statement.importClause?.namedBindings;
+        if (bindings && ts.isNamedImports(bindings))
+            for (const element of bindings.elements)
+                namedImports.set(element.name.text, element.propertyName?.text ?? element.name.text);
+        else if (bindings && ts.isNamespaceImport(bindings))
+            namespaceImports.add(bindings.name.text);
+    }
+
+    return { namedImports, namespaceImports };
+}
+
+
 function getImportedAgentConstructors(namedImports) {
     const constructors = new Map();
     for (const [local, imported] of namedImports) {
@@ -224,20 +247,9 @@ function getImportedAgentConstructors(namedImports) {
 
 
 function findCreatedAgentVariables(sourceFile, namedImports, namespaceImports, agentConstructors) {
-    const declarations = [];
+    const declarations = findInitializedVariables(sourceFile);
     const variables = new Map();
     const defaultAgentName = [...agentConstructors.values()][0] ?? "Agent";
-
-
-    function visit(node) {
-        if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer)
-            declarations.push(node);
-
-        ts.forEachChild(node, visit);
-    }
-
-
-    visit(sourceFile);
     let changed = true;
     while (changed) {
         changed = false;
@@ -258,6 +270,24 @@ function findCreatedAgentVariables(sourceFile, namedImports, namespaceImports, a
     }
 
     return variables;
+}
+
+
+function findInitializedVariables(sourceFile) {
+    const declarations = [];
+
+
+    function visit(node) {
+        if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer)
+            declarations.push(node);
+
+        ts.forEachChild(node, visit);
+    }
+
+
+    visit(sourceFile);
+
+    return declarations;
 }
 
 

@@ -31,6 +31,14 @@ function runGit(args) {
 
 function getChangedLines() {
     const diff = runGit(["diff", "--no-ext-diff", "--unified=0", comparison.revision, "--", "packages"]);
+    const linesByPath = readTrackedLines(diff);
+    addUntrackedLines(linesByPath);
+
+    return linesByPath;
+}
+
+
+function readTrackedLines(diff) {
     const linesByPath = new Map();
     let path = "";
     let currentLine = 0;
@@ -47,10 +55,10 @@ function getChangedLines() {
     }
 
 
-    for (const line of diff.split(lineBreakPattern)) {
+    function readDiffHeader(line) {
         if (line.startsWith("+++ b/")) {
             path = line.slice(6).replaceAll("/", sep);
-            continue;
+            return true;
         }
 
         const hunk = hunkPattern.exec(line);
@@ -60,8 +68,16 @@ function getChangedLines() {
             if (count === 0)
                 addRange(currentLine, 0);
 
-            continue;
+            return true;
         }
+
+        return false;
+    }
+
+
+    for (const line of diff.split(lineBreakPattern)) {
+        if (readDiffHeader(line))
+            continue;
 
         if (line.startsWith("+") && !line.startsWith("+++")) {
             addRange(currentLine, 1);
@@ -73,6 +89,11 @@ function getChangedLines() {
             currentLine++;
     }
 
+    return linesByPath;
+}
+
+
+function addUntrackedLines(linesByPath) {
     for (const untrackedPath of runGit(["ls-files", "--others", "--exclude-standard", "-z"]).split(nullCharacter).filter(Boolean)) {
         if (!untrackedPath.startsWith("packages/") || !typescriptPathPattern.test(untrackedPath))
             continue;
@@ -85,8 +106,6 @@ function getChangedLines() {
 
         linesByPath.set(path, changed);
     }
-
-    return linesByPath;
 }
 
 

@@ -17,7 +17,8 @@ const noise = ["package-lock.json", "packages/web/package-lock.json", "packages/
     "packages/web/src/.cache/state.json", "packages/web/src/test-results/state.json", "packages/web/src/playwright-report/state.json",
     "packages/web/src/node_modules/library/index.js", "packages/web/src/__snapshots__/view.snap", "site/user-docs/.vitepress/cache/state.json",
     "site/user-docs/report.log", "packages/web/tsconfig.tsbuildinfo", "docs/development/product/application-inventory.md",
-    "packages/web/src/feature.test.ts", "packages/server/src/fixtures/data.json", ".env", "README.generated.md"];
+    "packages/web/src/feature.test.ts", "packages/web/tests/setup.ts", "packages/shared/tests/fixtures/data.json",
+    "packages/server/src/fixtures/data.json", ".env", "README.generated.md"];
 const meaningful = ["package.json", "packages/web/package.json", "packages/electron/src/infrastructure/config.ts",
     "packages/server/src/infrastructure/configuration/config.ts", "packages/web/src/cache/index.ts", "packages/web/src/thread-lock.ts",
     "packages/web/src/global.d.ts", "packages/web/src/i18n/locales/es/messages.ts", "product-model/areas/application.json",

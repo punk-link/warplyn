@@ -16,7 +16,7 @@
     "scripts": {
         "assistant:eval": "npm run build --workspace @skladno/ai-evaluation && node scripts/assistant-evaluation.mjs",
         "assistant:eval:offline": "npm run build --workspace @skladno/ai-evaluation && node scripts/assistant-evaluation-offline.mjs",
-        "assistant:eval:test-harness": "npm run build --workspace @skladno/ai-evaluation && node --test scripts/assistant-evaluation*.test.mjs && tsx --conditions=development --test packages/ai-evaluation/src/**/*.test.ts",
+        "assistant:eval:test-harness": "npm run build --workspace @skladno/ai-evaluation && node --test scripts/assistant-evaluation*.test.mjs && tsx --conditions=development --test packages/ai-evaluation/tests/**/*.test.ts",
         "assistant:eval:check": "npm run assistant:eval:test-harness",
         "assistant:eval:dashboard": "node scripts/assistant-evaluation-dashboard.mjs",
         "instructions:check": "npm run build --workspace @skladno/server && node --import tsx scripts/assistant-instructions.mjs check",

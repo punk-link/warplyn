@@ -69,7 +69,17 @@ export class AiConnectionService {
             return failure(APPLICATION_ERROR.AI_CONNECTION_VERIFICATION_FAILED);
         }
 
-        this.credentialStore.set(connection.id, value.apiKey);
+        return this.saveManagedConnection(connection, value.apiKey, this.credentialStore, capture);
+    }
+
+
+    private saveManagedConnection(
+        connection: AiConnection,
+        apiKey: string,
+        credentials: CredentialStore,
+        capture: ReturnType<typeof beginTelemetryCapture>
+    ): ApplicationResult<AiConnection> {
+        credentials.set(connection.id, apiKey);
         try {
             const saved = normalizeAiConnections(this.settings.getSetting("application-ai-connections")?.value);
             saved.connections.push({ ...connection, status: "connected", lastCheckedAt: new Date().toISOString() });
@@ -79,7 +89,7 @@ export class AiConnectionService {
 
             return success(saved.connections.at(-1)!);
         } catch (error) {
-            this.credentialStore.delete(connection.id);
+            credentials.delete(connection.id);
             throw error;
         }
     }

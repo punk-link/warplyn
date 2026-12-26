@@ -1,6 +1,23 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { evaluationBoundaryViolations } from "./evaluation-boundaries.mjs";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { collectPackageSources, evaluationBoundaryViolations } from "./evaluation-boundaries.mjs";
+
+
+test(
+    "package boundary discovery includes nested renderer TSX sources",
+    (context) => {
+        const directory = mkdtempSync(join(tmpdir(), "warplyn-package-boundaries-"));
+        context.after(() => rmSync(directory, { recursive: true, force: true }));
+        mkdirSync(join(directory, "nested"));
+        writeFileSync(join(directory, "contract.ts"), "");
+        writeFileSync(join(directory, "nested", "view.tsx"), "");
+        writeFileSync(join(directory, "nested", "data.json"), "{}");
+        assert.deepEqual(collectPackageSources(directory).sort(), [join(directory, "contract.ts"), join(directory, "nested", "view.tsx")].sort());
+    }
+);
 
 
 test(
@@ -34,5 +51,8 @@ test(
         assert.deepEqual(evaluationBoundaryViolations("packages/server/tests/feature.test.ts", 'import "../test-support/fixture.js";'), []);
         for (const filename of ["feature.test.ts", "feature.test-utils.ts", "feature.test-fixture.ts"])
             assert.equal(evaluationBoundaryViolations(`packages/server/src/${filename}`, "").length, 1);
+
+        for (const workspace of ["web", "shared", "electron", "ai-evaluation"])
+            assert.equal(evaluationBoundaryViolations(`packages/${workspace}/src/feature.test.tsx`, "").length, 1);
     }
 );

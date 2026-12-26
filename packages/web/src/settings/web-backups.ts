@@ -236,19 +236,25 @@ async function writeWebBackup(
     if (!client.createBackup)
         return failure({ code: WEB_BACKUP_ERROR.BACKUP_UNAVAILABLE });
 
+    const legacyName = await writeLegacyBackup(folder, name, () => client.createBackup!());
+    await retainAutomaticBackups(folder, policy);
+
+    return success(legacyName);
+}
+
+
+async function writeLegacyBackup(folder: BackupDirectoryHandle, name: string, createSnapshot: () => Promise<Blob>): Promise<string> {
     const skladnoPattern = /\.skladno$/;
     const legacyName = name.replace(skladnoPattern, ".sqlite");
     const file = await folder.getFileHandle(legacyName, { create: true });
     const writer = await file.createWritable();
     try {
-        await writer.write(await client.createBackup());
+        await writer.write(await createSnapshot());
     } finally {
         await writer.close();
     }
 
-    await retainAutomaticBackups(folder, policy);
-
-    return success(legacyName);
+    return legacyName;
 }
 
 

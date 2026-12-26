@@ -1,3 +1,4 @@
+import { sendJson } from "../send-json.test-utils.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { FixtureEngine, withService } from "../editorial-integration.test-utils.js";
@@ -7,14 +8,7 @@ import { FixtureEngine, withService } from "../editorial-integration.test-utils.
 
 
 async function runReview(baseUrl: string, articleId: string, reviewMode?: string) {
-    return fetch(
-        `${baseUrl}/api/articles/${articleId}/editorial`,
-        {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ requestId: "typography-test", operation: "style_review", reviewMode }),
-        }
-    );
+    return sendJson(`${baseUrl}/api/articles/${articleId}/editorial`, { requestId: "typography-test", operation: "style_review", reviewMode });
 }
 
 
@@ -25,26 +19,15 @@ test(
         async (baseUrl, repositories, services) => {
             const article = repositories.articleService.createArticle({ title: "Typography", content: "Wait...\n\n`code...`", language: "en" });
             const rules = [{ id: "dots", definition: { kind: "ellipsis", form: "…" } }];
-            const saved = await fetch(
+            const saved = await sendJson(
                 `${baseUrl}/api/style-corpus/typography-configuration`,
-                {
-                    method: "PUT",
-                    headers: { "content-type": "application/json" },
-                    body: JSON.stringify({ language: "en", preferences: { rules, disabled: [] } }),
-                }
+                { language: "en", preferences: { rules, disabled: [] } },
+                "PUT",
             );
-            assert.equal(saved.status, 200);
-            const corpus = await saved.json();
-            assert.equal(corpus.status, "ready");
-            assert.equal(corpus.profile.version, 1);
+            await assertStoredTypographyProfile(saved);
             const response = await runReview(baseUrl, article.id, "typography");
             const stream = await response.text();
-            const lineEndingPattern = /"text":"Wait…\\n\\n`code\.\.\.`"/u;
-            assert.match(stream, lineEndingPattern);
-            const localPattern = /"local":true/u;
-            assert.match(stream, localPattern);
-            const typographyRuleDotsPattern = /typography-rule:dots/u;
-            assert.match(stream, typographyRuleDotsPattern);
+            assertLocalTypographyStream(stream);
             const artifact = repositories.editorialArtifacts.listEditorialArtifacts(article.id)[0]!;
             assert.equal(repositories.articles.getArticle(article.id)?.currentRevision.content, article.currentRevision.content);
             const recovered = await fetch(`${baseUrl}/api/articles/${article.id}/typography-review`);
@@ -58,14 +41,7 @@ test(
                 [],
             );
             assert.equal(repositories.editorialSessions.getEditorialSession(article.id), undefined);
-            const malformed = await fetch(
-                `${baseUrl}/api/style-corpus/typography`,
-                {
-                    method: "PUT",
-                    headers: { "content-type": "application/json" },
-                    body: JSON.stringify({ rules: [{ id: "bad" }] }),
-                }
-            );
+            const malformed = await sendJson(`${baseUrl}/api/style-corpus/typography`, { rules: [{ id: "bad" }] }, "PUT");
             assert.equal(malformed.status, 400);
             assert.equal(repositories.styleCorpus.getStyleCorpus().profile?.version, 1);
             assert.equal((await runReview(baseUrl, article.id, "unsupported")).status, 400);
@@ -145,19 +121,13 @@ test(
                     );
                     yield { type: "completed", responseId: "captured-style", text: "Wait...", styleReview: { findings: [] } };
                 };
-                const response = await fetch(
+                const response = await sendJson(
                     `${baseUrl}/api/articles/${article.id}/assistant/requests`,
                     {
-                        method: "POST",
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify(
-                            {
-                                requestId: "captured-profile",
-                                authorMessage: "Review style",
-                                explicitSkillId: "style_review",
-                                scope: { kind: "article", baseRevisionId: article.currentRevisionId },
-                            }
-                        ),
+                        requestId: "captured-profile",
+                        authorMessage: "Review style",
+                        explicitSkillId: "style_review",
+                        scope: { kind: "article", baseRevisionId: article.currentRevisionId },
                     }
                 );
                 const text = await response.text();
@@ -198,3 +168,23 @@ test(
         }
     )
 );
+
+
+async function assertStoredTypographyProfile(saved: Response) {
+    assert.equal(saved.status, 200);
+    const corpus = await saved.json();
+    assert.equal(corpus.status, "ready");
+    assert.equal(corpus.profile.version, 1);
+
+}
+
+
+function assertLocalTypographyStream(stream: string) {
+    const lineEndingPattern = /"text":"Wait…\\n\\n`code\.\.\.`"/u;
+    assert.match(stream, lineEndingPattern);
+    const localPattern = /"local":true/u;
+    assert.match(stream, localPattern);
+    const typographyRuleDotsPattern = /typography-rule:dots/u;
+    assert.match(stream, typographyRuleDotsPattern);
+
+}

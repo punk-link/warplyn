@@ -250,32 +250,9 @@ function validateExceptions(exceptions, knownRuleNames) {
         return ["Legacy exception file has an unsupported or invalid schema."];
 
     for (const exception of exceptions.exceptions) {
+        errors.push(...inspectException(exception, knownRuleNames));
         const ruleName = exception?.rule;
         const key = violationKey(ruleName, exception?.from, exception?.to);
-        const exactSourcePath = isExactManifestPath(exception?.from) &&
-            exception.from.startsWith("packages/server/src/");
-        const exactTargetPath = isExactManifestPath(exception?.to) &&
-            (exception.to.startsWith("packages/server/src/") || exception.to.startsWith("node_modules/"));
-        const exactPaths = exactSourcePath && exactTargetPath;
-
-        if (!knownRuleNames.has(ruleName))
-            errors.push(`Exception names unknown rule: ${ruleName ?? "(missing)"}`);
-
-        if (ruleName === unresolvableRule)
-            errors.push("Unresolved imports cannot be excepted.");
-
-        if (!exactPaths)
-            errors.push(`Exception must name exact source and target paths: ${String(exception?.from)} -> ${String(exception?.to)}`);
-
-        if (typeof exception?.owner !== "string" || exception.owner.trim().length === 0)
-            errors.push(`Exception has no owner: ${String(exception?.from)} -> ${String(exception?.to)}`);
-
-        if (typeof exception?.reason !== "string" || exception.reason.trim().length === 0)
-            errors.push(`Exception has no reason: ${String(exception?.from)} -> ${String(exception?.to)}`);
-
-        if (typeof exception?.removalIssue !== "string" || !githubIssuePattern.test(exception.removalIssue))
-            errors.push(`Exception has no valid removal issue: ${String(exception?.from)} -> ${String(exception?.to)}`);
-
         if (seen.has(key))
             errors.push(`Duplicate exception: ${String(exception?.from)} -> ${String(exception?.to)} (${ruleName})`);
 
@@ -286,7 +263,62 @@ function validateExceptions(exceptions, knownRuleNames) {
 }
 
 
+function inspectException(exception, knownRuleNames) {
+    const errors = [];
+    const ruleName = exception?.rule;
+    if (!knownRuleNames.has(ruleName))
+        errors.push(`Exception names unknown rule: ${ruleName ?? "(missing)"}`);
+
+    if (ruleName === unresolvableRule)
+        errors.push("Unresolved imports cannot be excepted.");
+
+    if (!hasExactExceptionPaths(exception))
+        errors.push(`Exception must name exact source and target paths: ${String(exception?.from)} -> ${String(exception?.to)}`);
+
+    if (typeof exception?.owner !== "string" || exception.owner.trim().length === 0)
+        errors.push(`Exception has no owner: ${String(exception?.from)} -> ${String(exception?.to)}`);
+
+    if (typeof exception?.reason !== "string" || exception.reason.trim().length === 0)
+        errors.push(`Exception has no reason: ${String(exception?.from)} -> ${String(exception?.to)}`);
+
+    if (typeof exception?.removalIssue !== "string" || !githubIssuePattern.test(exception.removalIssue))
+        errors.push(`Exception has no valid removal issue: ${String(exception?.from)} -> ${String(exception?.to)}`);
+
+    return errors;
+}
+
+
+function hasExactExceptionPaths(exception) {
+    const exactSourcePath = isExactManifestPath(exception?.from) &&
+            exception.from.startsWith("packages/server/src/");
+    const exactTargetPath = isExactManifestPath(exception?.to) &&
+            (exception.to.startsWith("packages/server/src/") || exception.to.startsWith("node_modules/"));
+    const exactPaths = exactSourcePath && exactTargetPath;
+
+    return exactPaths;
+}
+
+
 function checkReport(report, exceptions, expectedSources) {
+    const graph = inspectDependencyGraph(report, expectedSources);
+    const { errors, modules } = graph;
+    const knownRuleNames = new Set([...dependencyCruiserConfig.forbidden.map((rule) => rule.name), privateFeatureImportRule]);
+    errors.push(...validateExceptions(exceptions, knownRuleNames));
+    const currentViolations = collectDependencyViolations(report?.summary, modules, expectedSources);
+    const excepted = inspectExceptedViolations(currentViolations, exceptions);
+    errors.push(...excepted.errors);
+
+    return {
+        errors,
+        productionSourceCount: graph.productionSourceCount,
+        graphModuleCount: modules.length,
+        violationCount: currentViolations.length,
+        exceptionCount: excepted.exceptionCount,
+    };
+}
+
+
+function inspectDependencyGraph(report, expectedSources) {
     const errors = [];
     const modules = Array.isArray(report?.modules) ? report.modules : [];
     const summary = report?.summary;
@@ -296,7 +328,6 @@ function checkReport(report, exceptions, expectedSources) {
         (transpiler) =>
             transpiler.name === "typescript" && transpiler.available
     );
-
     if (!summary || summary.totalCruised === 0 || modules.length === 0)
         errors.push("Dependency-cruiser produced an empty graph; check the explicit source glob.");
 
@@ -309,9 +340,11 @@ function checkReport(report, exceptions, expectedSources) {
     if (missingSources.length > 0)
         errors.push(`Dependency graph omitted production source files: ${missingSources.join(", ")}`);
 
-    const knownRuleNames = new Set([...dependencyCruiserConfig.forbidden.map((rule) => rule.name), privateFeatureImportRule]);
-    errors.push(...validateExceptions(exceptions, knownRuleNames));
+    return { errors, modules, productionSourceCount: serverSources.size };
+}
 
+
+function collectDependencyViolations(summary, modules, expectedSources) {
     const currentViolations = Array.isArray(summary?.violations) ? [...summary.violations] : [];
     const currentViolationKeys = new Set(
         currentViolations.map(
@@ -328,6 +361,12 @@ function checkReport(report, exceptions, expectedSources) {
         }
     }
 
+    return currentViolations;
+}
+
+
+function inspectExceptedViolations(currentViolations, exceptions) {
+    const errors = [];
     const liveKeys = new Set(
         currentViolations.map(
             (violation) =>
@@ -343,7 +382,6 @@ function checkReport(report, exceptions, expectedSources) {
             ]
         )
     );
-
     for (const violation of currentViolations) {
         const key = violationKey(violation.rule?.name, violation.from, violation.to);
         if (!exceptionsByKey.has(key))
@@ -355,13 +393,7 @@ function checkReport(report, exceptions, expectedSources) {
             errors.push(`Obsolete exception: ${exception.from} -> ${exception.to} (${exception.rule})`);
     }
 
-    return {
-        errors,
-        productionSourceCount: serverSources.size,
-        graphModuleCount: modules.length,
-        violationCount: currentViolations.length,
-        exceptionCount: exceptionEntries.length,
-    };
+    return { errors, exceptionCount: exceptionEntries.length };
 }
 
 

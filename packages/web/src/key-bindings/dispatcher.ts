@@ -1,21 +1,14 @@
-import { keyBindingCommands, areKeyBindingsEqual, normalizeKeyBinding, resolveKeyBindings, type KeyBindingCommandId, type KeyBindingOverrides, type KeyBindingScope } from "@skladno/shared";
-
-
-export interface KeyBindingEvent {
-    key: string;
-    code?: string;
-    ctrlKey: boolean;
-    metaKey: boolean;
-    shiftKey: boolean;
-    altKey: boolean;
-    repeat: boolean;
-    isComposing: boolean;
-    target: EventTarget | null;
-    preventDefault(): void;
-}
-
-
-export type KeyBindingHandler = () => void;
+import {
+    areKeyBindingsEqual,
+    keyBindingCommands,
+    normalizeKeyBinding,
+    resolveKeyBindings,
+    type KeyBindingCommandId,
+    type KeyBindingOverrides,
+    type KeyBindingScope,
+} from "@skladno/shared";
+import type { KeyBindingEvent } from "./key-binding-event.js";
+import type { KeyBindingHandler } from "./key-binding-handler.js";
 
 
 function isEditableTarget(target: EventTarget | null): boolean {
@@ -89,3 +82,7 @@ export class KeyBindingDispatcher {
         return true;
     }
 }
+
+
+export type { KeyBindingEvent } from "./key-binding-event.js";
+export type { KeyBindingHandler } from "./key-binding-handler.js";

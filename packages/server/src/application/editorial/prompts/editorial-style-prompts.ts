@@ -110,27 +110,7 @@ export class EditorialStylePrompts {
             sections.push(this.instructions.render("editorial.translation-typography-rules", { typographyRules: typography }).text);
 
         if (profile)
-            sections.push(
-                this.instructions.render(
-                    "editorial.translation-global-rules",
-                    {
-                        globalRules: formatNumberedRules(profile.rules.manual, "global-rule"),
-                    }
-                ).text,
-                this.instructions.render(
-                    "editorial.translation-learned-traits",
-                    {
-                        confidence: profile.confidence,
-                        traits: formatStyleTraits(profile),
-                    }
-                ).text,
-                this.instructions.render(
-                    "editorial.translation-phrases-to-avoid",
-                    {
-                        phrases: profile.phrasesToAvoid.join("\n"),
-                    }
-                ).text,
-            );
+            sections.push(...this.createTranslationProfileSections(profile));
 
         sections.push(
             this.instructions.render(
@@ -142,6 +122,31 @@ export class EditorialStylePrompts {
         );
 
         return sections;
+    }
+
+
+    private createTranslationProfileSections(profile: StyleProfile): string[] {
+        return [
+            this.instructions.render(
+                "editorial.translation-global-rules",
+                {
+                    globalRules: formatNumberedRules(profile.rules.manual, "global-rule"),
+                }
+            ).text,
+            this.instructions.render(
+                "editorial.translation-learned-traits",
+                {
+                    confidence: profile.confidence,
+                    traits: formatStyleTraits(profile),
+                }
+            ).text,
+            this.instructions.render(
+                "editorial.translation-phrases-to-avoid",
+                {
+                    phrases: profile.phrasesToAvoid.join("\n"),
+                }
+            ).text,
+        ];
     }
 }
 

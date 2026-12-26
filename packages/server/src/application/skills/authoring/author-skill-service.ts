@@ -1,3 +1,4 @@
+import { AuthorSkillRevisionRecorder } from "./author-skill-revision-recorder.js";
 import type { AssistantSkillReference, AssistantSkillRecoveryStatus } from "@skladno/shared";
 import type { AssistantSkillSource } from "../catalog/assistant-skill-source.js";
 import { AuthorSkillRecoveryManager } from "../recovery/author-skill-recovery-manager.js";
@@ -22,6 +23,9 @@ export class AuthorSkillService implements AssistantSkillSource, AuthorSkillMana
     private readonly changeValidator: AuthorSkillChangeValidator;
 
 
+    private readonly revisionRecorder: AuthorSkillRevisionRecorder;
+
+
     constructor(
         private readonly source: AuthorSkillSource,
         private readonly revisions: AuthorSkillRevisionStore,
@@ -29,6 +33,7 @@ export class AuthorSkillService implements AssistantSkillSource, AuthorSkillMana
     ) {
         this.recovery = new AuthorSkillRecoveryManager(source, revisions, journal);
         this.changeValidator = new AuthorSkillChangeValidator(source, revisions, this.recovery);
+        this.revisionRecorder = new AuthorSkillRevisionRecorder(source, revisions);
     }
 
 
@@ -197,7 +202,7 @@ export class AuthorSkillService implements AssistantSkillSource, AuthorSkillMana
         this.recovery.requireAvailable(input.skillId);
         const skillPackage = this.source.install({ directory: input.skillId, files: input.files });
         try {
-            return this.record({ skillPackage, files: input.files, requestId: input.requestId });
+            return this.revisionRecorder.record({ skillPackage, files: input.files, requestId: input.requestId });
         } catch (error) {
             this.source.delete({ directory: input.skillId, expectedHash: skillPackage.contentHash ?? "" });
             throw error;
@@ -207,11 +212,11 @@ export class AuthorSkillService implements AssistantSkillSource, AuthorSkillMana
 
     update(input: { skillId: string; files: Readonly<Record<string, string>>; expectedHash: string; requestId?: string }): AuthorSkillRevision {
         this.recovery.requireAvailable(input.skillId);
-        const previous = this.snapshotCurrent(input.skillId);
+        const previous = this.revisionRecorder.snapshotCurrent(input.skillId);
         const files = withNextSkillVersion(this.source, input.skillId, input.files);
         const skillPackage = this.source.replace({ directory: input.skillId, files, expectedHash: input.expectedHash });
         try {
-            return this.record({ skillPackage, files, requestId: input.requestId });
+            return this.revisionRecorder.record({ skillPackage, files, requestId: input.requestId });
         } catch (error) {
             this.source.replace({ directory: input.skillId, files: previous.files, expectedHash: skillPackage.contentHash ?? "" });
             throw error;
@@ -229,7 +234,7 @@ export class AuthorSkillService implements AssistantSkillSource, AuthorSkillMana
         if (!current && input.expectedHash !== "")
             throw new Error("skill_package_conflict");
 
-        const previous = current ? this.snapshotCurrent(input.skillId) : undefined;
+        const previous = current ? this.revisionRecorder.snapshotCurrent(input.skillId) : undefined;
         const replacement = current
             ? withNextSkillVersion(this.source, input.skillId, files)
             : withSkillVersionAfterHistory(this.revisions, input.skillId, files);
@@ -237,7 +242,7 @@ export class AuthorSkillService implements AssistantSkillSource, AuthorSkillMana
             ? this.source.replace({ directory: input.skillId, files: replacement, expectedHash: input.expectedHash })
             : this.source.install({ directory: input.skillId, files: replacement });
         try {
-            return this.record({ skillPackage, files: replacement, requestId: input.requestId, restoredFromId: input.revisionId });
+            return this.revisionRecorder.record({ skillPackage, files: replacement, requestId: input.requestId, restoredFromId: input.revisionId });
         } catch (error) {
             this.recoverRestore(input.skillId, skillPackage, previous);
             throw error;
@@ -255,7 +260,7 @@ export class AuthorSkillService implements AssistantSkillSource, AuthorSkillMana
 
     delete(input: { skillId: string; expectedHash: string }): void {
         this.recovery.requireAvailable(input.skillId);
-        this.snapshotCurrent(input.skillId);
+        this.revisionRecorder.snapshotCurrent(input.skillId);
         this.source.delete({ directory: input.skillId, expectedHash: input.expectedHash });
     }
 
@@ -270,37 +275,4 @@ export class AuthorSkillService implements AssistantSkillSource, AuthorSkillMana
     }
 
 
-    private record(
-        input: {
-            skillPackage: AssistantSkillPackage; files: Readonly<Record<string, string>>; requestId?: string; restoredFromId?: string;
-        }
-    ): AuthorSkillRevision {
-        if (!input.skillPackage.contentHash)
-            throw new Error("invalid_skill_package");
-
-        const latest = this.revisions.list(input.skillPackage.reference.id).at(-1);
-        return this.revisions.create(
-            {
-                skillId: input.skillPackage.reference.id,
-                contentHash: input.skillPackage.contentHash,
-                files: input.files,
-                ...(latest ? { parentId: latest.id } : {}),
-                ...(input.restoredFromId ? { restoredFromId: input.restoredFromId } : {}),
-                ...(input.requestId ? { requestId: input.requestId } : {}),
-            }
-        );
-    }
-
-
-    private snapshotCurrent(skillId: string): { files: Readonly<Record<string, string>> } {
-        const skillPackage = this.source.get(skillId);
-        const files = this.source.readFiles(skillId);
-        if (!skillPackage || !files || !skillPackage.contentHash)
-            throw new Error("skill_package_conflict");
-
-        if (!this.revisions.list(skillId).some((revision) => revision.contentHash === skillPackage.contentHash))
-            this.record({ skillPackage, files });
-
-        return { files };
-    }
 }

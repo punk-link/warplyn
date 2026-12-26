@@ -108,31 +108,31 @@ export function typographyRuleMatches(text: string, definition: TypographyDefini
     if (definition.kind === "quotes")
         return typographyQuoteMatches(text, definition);
 
-    let patches: TypographyPatch[] = [];
+    return { patches: matchUnquotedTypography(text, definition), skipped: 0 };
+}
+
+
+function matchUnquotedTypography(
+    text: string,
+    definition: Exclude<TypographyDefinition, { kind: "quotes" }>,
+): TypographyPatch[] {
     const ellipsis = /(?<![.\p{N}])(?:\.{3}|…)(?![.\p{N}])/gu;
     const repeatedProseSpaces = /(?<=\S) {2,}(?=\S)/gu;
     switch (definition.kind) {
         case "punctuation-space":
-            patches = typographyPunctuationMatches(text, definition);
-            break;
+            return typographyPunctuationMatches(text, definition);
         case "ellipsis":
-            patches = patternMatches(text, ellipsis, () => definition.form);
-            break;
+            return patternMatches(text, ellipsis, () => definition.form);
         case "dash":
-            patches = dashMatches(text, definition);
-            break;
+            return dashMatches(text, definition);
         case "nonbreaking-space":
-            patches = nonbreakingMatches(text, definition);
-            break;
+            return nonbreakingMatches(text, definition);
         case "horizontal-space":
-            patches = patternMatches(text, repeatedProseSpaces, () => " ");
-            break;
+            return patternMatches(text, repeatedProseSpaces, () => " ");
         case "literal":
-            patches = literalMatches(text, definition);
-            break;
+            return literalMatches(text, definition);
         case "contextual":
-            break;
+            return [];
     }
 
-    return { patches, skipped: 0 };
 }

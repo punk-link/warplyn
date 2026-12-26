@@ -57,25 +57,16 @@ function paragraphListPaths(parts: Record<string, Uint8Array>): (string | undefi
     const ancestors: string[] = [];
     const ancestorIds: string[] = [];
     let sequence = 0;
-    const source = readXml(parts["word/document.xml"]);
-    for (const paragraph of Array.from(source.getElementsByTagNameNS(wordNamespace, "p"))) {
-        const numPr = child(paragraph, "numPr");
-        if (!numPr) {
-            paths.push(undefined);
-            ancestors.length = 0;
-            ancestorIds.length = 0;
 
-            continue;
-        }
 
-        const id = attribute(child(numPr, "numId"), "val");
-        const level = boundedNumber(attribute(child(numPr, "ilvl"), "val"), 0, 8);
-        const info = starts.get(`${id}:${level}`);
-        if (!info) {
-            paths.push(undefined);
-            continue;
-        }
+    function appendNonListParagraph() {
+        paths.push(undefined);
+        ancestors.length = 0;
+        ancestorIds.length = 0;
+    }
 
+
+    function appendListPath(id: string, level: number, info: { tag: "ol" | "ul"; start: number }) {
         if (ancestorIds[level] !== id || !ancestors[level]) {
             sequence++;
             const start = info.tag === "ol" ? `[start='${info.start}']` : "";
@@ -88,7 +79,39 @@ function paragraphListPaths(parts: Record<string, Uint8Array>): (string | undefi
         paths.push(ancestors.map((path) => `${path || "ul"} > li`).join(" > ") + ":fresh");
     }
 
+
+    function appendParagraph(paragraph: Element) {
+        const numPr = child(paragraph, "numPr");
+        if (!numPr) {
+            appendNonListParagraph();
+
+            return;
+        }
+
+        const { id, level } = paragraphListReference(numPr);
+        const info = starts.get(`${id}:${level}`);
+        if (!info) {
+            paths.push(undefined);
+            return;
+        }
+
+        appendListPath(id, level, info);
+    }
+
+
+    const source = readXml(parts["word/document.xml"]);
+    for (const paragraph of Array.from(source.getElementsByTagNameNS(wordNamespace, "p")))
+        appendParagraph(paragraph);
+
     return paths;
+}
+
+
+function paragraphListReference(numPr: Element) {
+    return {
+        id: attribute(child(numPr, "numId"), "val"),
+        level: boundedNumber(attribute(child(numPr, "ilvl"), "val"), 0, 8),
+    };
 }
 
 

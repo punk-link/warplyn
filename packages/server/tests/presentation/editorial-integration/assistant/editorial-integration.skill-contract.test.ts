@@ -1,3 +1,5 @@
+import type { ApplicationServices } from "../../../../src/application/application-services.js";
+import { sendJson } from "../send-json.test-utils.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { loadBuiltInSkillPackages } from "../../../../src/infrastructure/skills/built-in/built-in-skill-packages.js";
@@ -32,44 +34,7 @@ for (const scope of ["article", "selection"] as const) {
                 await withService(
                     engine,
                     async (url, persistence, services) => {
-                        services.authorSkills!.create({ skillId: "custom-tighten", files: { "SKILL.md": markdown } });
-                        const article = services.articles.createArticle({ title: "Draft", content: scope === "article" ? source : `Before ${source} After` });
-                        await fetch(
-                            `${url}/api/articles/${article.id}/assistant/messages/edit-mode`,
-                            {
-                                method: "PUT",
-                                headers: {
-                                    "content-type": "application/json"
-                                },
-                                body: JSON.stringify({ mode: "direct" })
-                            }
-                        );
-                        const requestScope = scope === "article"
-                            ? { kind: "article" as const, baseRevisionId: article.currentRevisionId }
-                            : { kind: "selection" as const, baseRevisionId: article.currentRevisionId, startOffset: 7, endOffset: 7 + source.length };
-                        const request = services.assistant.prepare(
-                            {
-                                kind: "new",
-                                requestId: "custom",
-                                articleId: article.id,
-                                authorMessage: "Shorten it.",
-                                explicitSkillId: "custom-tighten",
-                                scope: requestScope
-                            }
-                        );
-                        const captured = request.resolvedSkill;
-                        const installed = services.authorSkills!.readCurrent("custom-tighten");
-                        assert.ok(captured?.contentHash);
-                        assert.deepEqual(captured.execution, loadBuiltInSkillPackages().find((skill) => skill.reference.id === "concise_rewrite")?.execution);
-                        services.authorSkills!.update(
-                            {
-                                skillId: "custom-tighten",
-                                expectedHash: installed!.contentHash,
-                                files: {
-                                    "SKILL.md": markdown.replace("shorter_preserving_content", "verified_edit")
-                                }
-                            }
-                        );
+                        const { article, request, captured } = await prepareMutableShorteningSkill(services, scope, url);
                         const consume = async () => {
                             for await (const event of services.assistant.stream(request, new AbortController().signal))
                                 void event;
@@ -143,3 +108,38 @@ test(
         );
     }
 );
+
+
+async function prepareMutableShorteningSkill(services: ApplicationServices, scope: "article" | "selection", url: string) {
+    services.authorSkills!.create({ skillId: "custom-tighten", files: { "SKILL.md": markdown } });
+    const article = services.articles.createArticle({ title: "Draft", content: scope === "article" ? source : `Before ${source} After` });
+    await sendJson(`${url}/api/articles/${article.id}/assistant/messages/edit-mode`, { mode: "direct" }, "PUT");
+    const requestScope = scope === "article"
+        ? { kind: "article" as const, baseRevisionId: article.currentRevisionId }
+        : { kind: "selection" as const, baseRevisionId: article.currentRevisionId, startOffset: 7, endOffset: 7 + source.length };
+    const request = services.assistant.prepare(
+        {
+            kind: "new",
+            requestId: "custom",
+            articleId: article.id,
+            authorMessage: "Shorten it.",
+            explicitSkillId: "custom-tighten",
+            scope: requestScope
+        }
+    );
+    const captured = request.resolvedSkill;
+    const installed = services.authorSkills!.readCurrent("custom-tighten");
+    assert.ok(captured?.contentHash);
+    assert.deepEqual(captured.execution, loadBuiltInSkillPackages().find((skill) => skill.reference.id === "concise_rewrite")?.execution);
+    services.authorSkills!.update(
+        {
+            skillId: "custom-tighten",
+            expectedHash: installed!.contentHash,
+            files: {
+                "SKILL.md": markdown.replace("shorter_preserving_content", "verified_edit")
+            }
+        }
+    );
+
+    return { article, request, captured };
+}

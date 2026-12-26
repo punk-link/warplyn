@@ -71,14 +71,19 @@ async function runReviewRequest(input, contract, validate, policy, session) {
     }
 
     try {
-        const result = normalizeReleaseCitations(await session.execute(request));
-        validateResult(result);
-        session.checkpoint.write(request, result);
-
-        return result;
+        return await executeReviewRequest(session, request, validateResult);
     } catch (error) {
         return recoverReviewFailure(error, { input, contract, validate, policy, request }, session);
     }
+}
+
+
+async function executeReviewRequest(session, request, validateResult) {
+    const result = normalizeReleaseCitations(await session.execute(request));
+    validateResult(result);
+    session.checkpoint.write(request, result);
+
+    return result;
 }
 
 

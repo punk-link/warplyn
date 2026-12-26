@@ -6,7 +6,12 @@ import type { FactCheckProvider } from "../adapters/fact-checking/fact-check-pro
 interface Claim { claim: string }
 
 
-export async function matchFactCandidates(claims: Claim[], history: FactCheckFinding[], provider: FactCheckProvider, signal: AbortSignal): Promise<Map<number, FactCheckFinding>> {
+export async function matchFactCandidates(
+    claims: Claim[],
+    history: FactCheckFinding[],
+    provider: FactCheckProvider,
+    signal: AbortSignal,
+): Promise<Map<number, FactCheckFinding>> {
     const { matched, used } = matchExactClaims(claims, history);
 
     if (!provider.matchClaims)
@@ -29,6 +34,20 @@ export async function matchFactCandidates(claims: Claim[], history: FactCheckFin
         return matched;
 
     const matches = await provider.matchClaims(unresolved.map(({ claim }) => claim), candidates.map(({ factId, claim }) => ({ factId: factId!, claim })), signal);
+    applyMatchedClaims(claims, unresolved, matches, byId, matched, used);
+
+    return matched;
+}
+
+
+function applyMatchedClaims(
+    claims: Claim[],
+    unresolved: { claim: string; index: number }[],
+    matches: { claimIndex: number; factId: string }[],
+    byId: Map<string, FactCheckFinding>,
+    matched: Map<number, FactCheckFinding>,
+    used: Set<string>,
+): void {
     for (const { claimIndex, factId } of matches) {
         const index = unresolved[claimIndex]?.index;
         const finding = byId.get(factId);
@@ -39,7 +58,6 @@ export async function matchFactCandidates(claims: Claim[], history: FactCheckFin
         used.add(factId);
     }
 
-    return matched;
 }
 
 

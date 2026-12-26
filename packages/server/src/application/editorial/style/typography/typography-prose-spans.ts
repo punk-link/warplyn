@@ -82,6 +82,13 @@ export function typographyProseSpans(content: string): ProseSpan[] {
     const protectedCharacters = new Uint8Array(content.length);
     protectCodeLines(content, protectedCharacters);
     protectInlineCode(content, protectedCharacters);
+    protectMarkup(content, protectedCharacters);
+
+    return collectProseSpans(protectedCharacters);
+}
+
+
+function protectMarkup(content: string, protectedCharacters: Uint8Array): void {
     const markupSyntax = /!?\[[^\]\n]*\](?:\([^\n]*?\)|\[[^\]\n]*\])|\[\^[^\]\n]*\]|<[^>\n]*>|&(?:#\w+|\w+);|\\[^\n]/gu;
     const technicalTokens = /(?:https?:\/\/|www\.)[^\s<>]+|\b[\w.+-]+@[\w.-]+\.[\p{L}]+|\b[\p{L}\p{N}_]+(?:[._/-][\p{L}\p{N}_]+)+/gu;
     protectPattern(content, protectedCharacters, markupSyntax);
@@ -94,17 +101,21 @@ export function typographyProseSpans(content: string): ProseSpan[] {
     const ambiguousMarkupLine = /^.*(?:\[[^\]\n]*$|<[^>\n]*$).*$/gmu;
     protectPattern(content, protectedCharacters, rawHtmlBlocks);
     protectPattern(content, protectedCharacters, ambiguousMarkupLine);
+}
+
+
+function collectProseSpans(protectedCharacters: Uint8Array): ProseSpan[] {
     const spans: ProseSpan[] = [];
     let start = 0;
 
-    while (start < content.length) {
+    while (start < protectedCharacters.length) {
         if (protectedCharacters[start]) {
             start++;
             continue;
         }
 
         let end = start + 1;
-        while (end < content.length && !protectedCharacters[end])
+        while (end < protectedCharacters.length && !protectedCharacters[end])
             end++;
 
         spans.push({ start, end });

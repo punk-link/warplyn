@@ -1,3 +1,4 @@
+import { typographyOperationClassifications } from "./typography-operation-classifications.js";
 import { EDITORIAL_CAPABILITY } from "./editorial-capability-id.js";
 import type { EditorialCapabilityDefinition } from "./editorial-capability-definition.js";
 import type { EditorialOperationClassification } from "./editorial-operation-classification.js";
@@ -43,20 +44,8 @@ export const editorialOperationClassifications: readonly EditorialOperationClass
         "Generate title, opening, or discussion alternatives for explicit Author review.",
         ["alternative titles", "opening paragraphs", "discussion prompts"]
     ),
-    handoff(
-        "typography.manage",
-        "style-profile",
-        "Configure typography rules and rebuild their profile snapshot.",
-        "Typography rule editing belongs to the Style Profile View.",
-        ["typography rules", "quotation marks", "spacing conventions"],
-    ),
-    handoff(
-        "typography.check",
-        "style-profile",
-        "Check mechanical typography locally without AI.",
-        "Use Check typography in the Style Profile View for the local-only operation.",
-        ["check typography", "local typography"],
-    ),
+    ...typographyOperationClassifications,
+
     callable(
         "article.inspect",
         "callable-read",

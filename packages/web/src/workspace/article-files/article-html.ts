@@ -79,6 +79,11 @@ export function createSafeArticleHtml(html: string): Document {
             return;
         }
 
+        appendElement(node, parent, depth);
+    }
+
+
+    function appendElement(node: DefaultTreeAdapterMap["element"], parent: Node, depth: number): void {
         const tag = supportedElements.has(node.tagName) ? node.tagName : "div";
         const element = result.createElement(tag);
         applySafeAttributes(element, node);

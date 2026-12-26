@@ -1,3 +1,4 @@
+import { sendJson } from "../send-json.test-utils.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createAssistantClaimSelectionPath, EDITORIAL_OPERATION, HTTP_METHOD, type FactCheckFinding } from "@skladno/shared";
@@ -48,12 +49,11 @@ test(
             engine,
             async (baseUrl, repositories) => {
                 const article = repositories.articleService.createArticle({ title: "Draft", content: "An article" });
-                const response = await fetch(
+                const response = await sendJson(
                     `${baseUrl}/api/articles/${article.id}/editorial`,
                     {
-                        method: HTTP_METHOD.POST,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify({ requestId: "fact-request", operation: EDITORIAL_OPERATION.FACT_CHECK }),
+                        requestId: "fact-request",
+                        operation: EDITORIAL_OPERATION.FACT_CHECK,
                     }
                 );
                 const body = await response.text();
@@ -102,23 +102,16 @@ test(
             engine,
             async (baseUrl, repositories) => {
                 const article = repositories.articleService.createArticle({ title: "Draft", content: "An article" });
-                const response = await fetch(
+                const response = await sendJson(
                     `${baseUrl}/api/articles/${article.id}/assistant/requests`,
                     {
-                        method: HTTP_METHOD.POST,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify(
-                            {
-                                requestId: "assistant-fact-request",
-                                authorMessage: "",
-                                explicitSkillId: "fact_checking",
-                                scope: {
-                                    kind: "article",
-                                    baseRevisionId: article.currentRevisionId
-                                }
-                            }
-                        ),
-
+                        requestId: "assistant-fact-request",
+                        authorMessage: "",
+                        explicitSkillId: "fact_checking",
+                        scope: {
+                            kind: "article",
+                            baseRevisionId: article.currentRevisionId
+                        }
                     }
                 );
                 const body = await response.text();
@@ -192,33 +185,19 @@ test(
             engine,
             async (baseUrl, repositories) => {
                 const article = repositories.articleService.createArticle({ title: "Draft", content: finding.claim });
-                await fetch(
-                    `${baseUrl}/api/articles/${article.id}/editorial`,
-                    {
-                        method: HTTP_METHOD.POST,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify({ requestId: "first-fact-check", operation: EDITORIAL_OPERATION.FACT_CHECK }),
-                    }
-                );
+                await sendJson(`${baseUrl}/api/articles/${article.id}/editorial`, { requestId: "first-fact-check", operation: EDITORIAL_OPERATION.FACT_CHECK });
                 assert.equal(researchCalls, 1);
 
-                const response = await fetch(
+                const response = await sendJson(
                     `${baseUrl}/api/articles/${article.id}/assistant/requests`,
                     {
-                        method: HTTP_METHOD.POST,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify(
-                            {
-                                requestId: "reused-fact-check",
-                                authorMessage: "",
-                                explicitSkillId: "fact_checking",
-                                scope: {
-                                    kind: "article",
-                                    baseRevisionId: article.currentRevisionId
-                                }
-                            }
-                        ),
-
+                        requestId: "reused-fact-check",
+                        authorMessage: "",
+                        explicitSkillId: "fact_checking",
+                        scope: {
+                            kind: "article",
+                            baseRevisionId: article.currentRevisionId
+                        }
                     }
                 );
 
@@ -288,23 +267,16 @@ test(
             async (baseUrl, repositories) => {
                 const article = repositories.articleService.createArticle({ title: "Draft", content: "First claim. Second claim." });
                 const requestId = "skip-claim-request";
-                const response = await fetch(
+                const response = await sendJson(
                     `${baseUrl}/api/articles/${article.id}/assistant/requests`,
                     {
-                        method: HTTP_METHOD.POST,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify(
-                            {
-                                requestId,
-                                authorMessage: "Check",
-                                explicitSkillId: "fact_checking",
-                                scope: {
-                                    kind: "article",
-                                    baseRevisionId: article.currentRevisionId
-                                }
-                            }
-                        ),
-
+                        requestId,
+                        authorMessage: "Check",
+                        explicitSkillId: "fact_checking",
+                        scope: {
+                            kind: "article",
+                            baseRevisionId: article.currentRevisionId
+                        }
                     }
                 );
                 assert.ok(response.body);
@@ -317,34 +289,7 @@ test(
                     events += decoder.decode(chunk.value);
                 }
 
-                const unknown = await fetch(
-                    `${baseUrl}${createAssistantClaimSelectionPath(article.id, requestId)}`,
-                    {
-                        method: HTTP_METHOD.PUT,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify({ claim: "Not extracted", selected: false }),
-                    }
-                );
-                assert.equal(unknown.status, 400);
-
-                const skipped = await fetch(
-                    `${baseUrl}${createAssistantClaimSelectionPath(article.id, requestId)}`,
-                    {
-                        method: HTTP_METHOD.PUT,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify({ claim: "First claim", selected: false }),
-                    }
-                );
-                assert.equal(skipped.status, 204);
-                const restored = await fetch(
-                    `${baseUrl}${createAssistantClaimSelectionPath(article.id, requestId)}`,
-                    {
-                        method: HTTP_METHOD.PUT,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify({ claim: "First claim", selected: true }),
-                    }
-                );
-                assert.equal(restored.status, 204);
+                await assertClaimSelectionRoutes(baseUrl, article.id, requestId);
                 finishResearch();
                 for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read())
                     events += decoder.decode(chunk.value);
@@ -356,3 +301,27 @@ test(
         );
     }
 );
+
+
+async function assertClaimSelectionRoutes(baseUrl: string, articleId: string, requestId: string) {
+    const unknown = await sendJson(
+        `${baseUrl}${createAssistantClaimSelectionPath(articleId, requestId)}`,
+        { claim: "Not extracted", selected: false },
+        HTTP_METHOD.PUT,
+    );
+    assert.equal(unknown.status, 400);
+
+    const skipped = await sendJson(
+        `${baseUrl}${createAssistantClaimSelectionPath(articleId, requestId)}`,
+        { claim: "First claim", selected: false },
+        HTTP_METHOD.PUT,
+    );
+    assert.equal(skipped.status, 204);
+    const restored = await sendJson(
+        `${baseUrl}${createAssistantClaimSelectionPath(articleId, requestId)}`,
+        { claim: "First claim", selected: true },
+        HTTP_METHOD.PUT,
+    );
+    assert.equal(restored.status, 204);
+
+}

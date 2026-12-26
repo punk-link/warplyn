@@ -1,6 +1,10 @@
+import type { ApplicationServices } from "../../../../src/application/application-services.js";
+import type { TestPersistence } from "../../../../test-support/test-persistence.js";
+import type { TestContext } from "node:test";
+import { sendJson } from "../send-json.test-utils.js";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { APPLICATION_ERROR, HTTP_METHOD, type AssistantEvent } from "@skladno/shared";
+import { APPLICATION_ERROR, type AssistantEvent } from "@skladno/shared";
 
 import type { EditorialEngine as GenerationEngine } from "../../../../src/application/editorial/engine/editorial-engine.js";
 import type { AssistantAgent } from "../../../../src/application/assistant/agent/assistant-agent.js";
@@ -49,19 +53,7 @@ test(
             async (_url, persistence, services) => {
                 persistence.settings.saveSetting("application-general", { assistantRequestTimeoutMinutes: 3 });
 
-                const article = services.articles.createArticle({ title: "Test", content: "Hello" });
-                const request = services.assistant.prepare(
-                    {
-                        kind: "new",
-                        requestId: "deadline",
-                        articleId: article.id,
-                        authorMessage: "Translate to Spanish",
-                        scope: {
-                            kind: "article",
-                            baseRevisionId: article.currentRevisionId
-                        }
-                    }
-                );
+                const { article, request } = prepareDeadlineTranslation(services);
                 context.mock.timers.enable({ apis: ["setTimeout"] });
                 let finished = false;
                 const completion = (async () => {
@@ -79,10 +71,7 @@ test(
                 context.mock.timers.tick(1);
                 await failed;
                 assert.equal(providerSignal?.aborted, true);
-                const stored = persistence.assistant.getRequest(request.requestId);
-                assert.equal(stored?.status, "failed");
-                assert.equal(stored?.errorCode, APPLICATION_ERROR.ASSISTANT_REQUEST_TIMED_OUT);
-                assert.equal(stored?.executions?.[0]?.status, "failed");
+                assertTimedOutRequest(persistence, request.requestId);
                 release();
                 await new Promise<void>((resolve) => setImmediate(resolve));
                 assert.deepEqual(persistence.editorialArtifacts.listEditorialArtifacts(article.id), []);
@@ -139,24 +128,19 @@ test(
                 persistence.settings.saveSetting("application-general", { assistantRequestTimeoutMinutes: 1 });
                 const article = services.articles.createArticle({ title: "Draft", content: "Original Article text." });
                 context.mock.timers.enable({ apis: ["setTimeout"] });
-                const responsePromise = fetch(
+                const responsePromise = sendJson(
                     `${baseUrl}/api/articles/${article.id}/editorial`,
                     {
-                        method: HTTP_METHOD.POST,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify({ requestId: "standalone-editorial-deadline", operation: "flow_revision", authorContext: "Tighten the prose." }),
+                        requestId: "standalone-editorial-deadline",
+                        operation: "flow_revision",
+                        authorContext: "Tighten the prose.",
                     }
                 );
                 await entered;
                 const response = await responsePromise;
                 const responseBody = response.text();
 
-                context.mock.timers.tick(20_000);
-                await new Promise<void>((resolve) => setImmediate(resolve));
-                context.mock.timers.tick(20_000);
-                await new Promise<void>((resolve) => setImmediate(resolve));
-                const independent = services.articles.createArticle({ title: "Independent save", content: "This save remains responsive." });
-                assert.equal(independent.currentRevision.content, "This save remains responsive.");
+                await assertIndependentSaveDuringStreaming(context, services);
                 context.mock.timers.tick(20_000);
 
                 const body = await responseBody;
@@ -236,14 +220,17 @@ test(
                 await entered;
                 context.mock.timers.tick(120_000);
                 await completion;
-                const completed = events.find((event) => event.type === "completed");
-                assert.equal(completed?.responseKind, "findings_partial");
-                assert.equal(completed?.result?.factCheck?.incomplete, true);
-                assert.deepEqual(completed?.result?.factCheck?.findings.map(({ claim }) => claim), [finding.claim]);
-                assert.equal(persistence.assistant.getRequest(request.requestId)?.status, "completed");
-                assert.equal(persistence.assistant.getRequest(request.requestId)?.executions?.[0]?.status, "failed");
-                assert.equal(persistence.factChecks.listFactChecks(article.id)[0]?.incomplete, true);
-                assert.equal(services.articles.getArticle(article.id)?.currentRevisionId, article.currentRevisionId);
+                assertPartialFactCheck(
+                    events,
+                    persistence,
+                    services,
+                    {
+                        articleId: article.id,
+                        revisionId: article.currentRevisionId,
+                        requestId: request.requestId,
+                        claim: finding.claim,
+                    }
+                );
                 release();
                 await new Promise<void>((resolve) => setImmediate(resolve));
                 assert.equal(persistence.factChecks.listFactChecks(article.id)[0]?.findings.length, 1);
@@ -380,4 +367,60 @@ function createCompletedFactCheckEngine(
         },
         streamAssistant,
     };
+}
+
+
+function prepareDeadlineTranslation(services: ApplicationServices) {
+    const article = services.articles.createArticle({ title: "Test", content: "Hello" });
+    const request = services.assistant.prepare(
+        {
+            kind: "new",
+            requestId: "deadline",
+            articleId: article.id,
+            authorMessage: "Translate to Spanish",
+            scope: {
+                kind: "article",
+                baseRevisionId: article.currentRevisionId
+            }
+        }
+    );
+    return { article, request };
+}
+
+
+function assertTimedOutRequest(persistence: TestPersistence, requestId: string) {
+    const stored = persistence.assistant.getRequest(requestId);
+    assert.equal(stored?.status, "failed");
+    assert.equal(stored?.errorCode, APPLICATION_ERROR.ASSISTANT_REQUEST_TIMED_OUT);
+    assert.equal(stored?.executions?.[0]?.status, "failed");
+
+}
+
+
+async function assertIndependentSaveDuringStreaming(context: TestContext, services: ApplicationServices) {
+    context.mock.timers.tick(20_000);
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    context.mock.timers.tick(20_000);
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    const independent = services.articles.createArticle({ title: "Independent save", content: "This save remains responsive." });
+    assert.equal(independent.currentRevision.content, "This save remains responsive.");
+
+}
+
+
+function assertPartialFactCheck(
+    events: AssistantEvent[],
+    persistence: TestPersistence,
+    services: ApplicationServices,
+    expected: { articleId: string; revisionId: string; requestId: string; claim: string },
+) {
+    const completed = events.find((event) => event.type === "completed");
+    assert.equal(completed?.responseKind, "findings_partial");
+    assert.equal(completed?.result?.factCheck?.incomplete, true);
+    assert.deepEqual(completed?.result?.factCheck?.findings.map(({ claim }) => claim), [expected.claim]);
+    assert.equal(persistence.assistant.getRequest(expected.requestId)?.status, "completed");
+    assert.equal(persistence.assistant.getRequest(expected.requestId)?.executions?.[0]?.status, "failed");
+    assert.equal(persistence.factChecks.listFactChecks(expected.articleId)[0]?.incomplete, true);
+    assert.equal(services.articles.getArticle(expected.articleId)?.currentRevisionId, expected.revisionId);
+
 }

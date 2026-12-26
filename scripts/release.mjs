@@ -94,69 +94,24 @@ export async function release(
     { cwd = process.cwd(), runCommand = run, npm = runNpm,
         reviewNotes = reviewReleaseNotes, compareNotes = previewComparison } = {}
 ) {
-    const { positionals, values } = parseArgs(
-        {
-            args,
-            allowPositionals: true,
-            options: { "previous-tag": { type: "string" }, compare: { type: "string" }, manual: { type: "boolean" } }
-        }
-    );
-    const [mode, requestedVersion] = positionals;
-    assert(
-        positionals.length <= 2 && ["stable", "preview"].includes(mode),
-        "Use npm run release or npm run release:preview with an optional base version."
-    );
-    assert(!values.compare || (!values.manual && !values["previous-tag"]), "Comparison mode cannot use --manual or --previous-tag.");
+    const { mode, requestedVersion, values } = parseReleaseArguments(args);
     const execute = (command, commandArgs, options = {}) => runCommand(command, commandArgs, { cwd, ...options });
     await runReleaseStep("Fetching release tags", () => execute("git", ["fetch", "origin", "--tags", "--quiet"]));
-
-    const { version: currentVersion } = JSON.parse(readFileSync(join(cwd, "package.json"), "utf8"));
-    const lineBreakPattern = /\r?\n/;
-    const tags = (await execute("git", ["tag", "--list", "v*"], { stdio: "pipe" }))
-        .trim()
-        .split(lineBreakPattern)
-        .filter(Boolean)
-        .map((tag) => tag.slice(1));
-    const draftVersion = nextReleaseVersion(currentVersion, mode === "preview", requestedVersion, tags);
+    const draftVersion = await readNextReleaseVersion(cwd, mode, requestedVersion, execute);
     if (values.compare) {
         await runReleaseStep("Generating release comparison", () => compareNotes(draftVersion, values.compare, cwd));
         return;
     }
 
     await assertReleaseTagAvailable(`v${draftVersion}`, execute);
+
     const branch = (await execute("git", ["rev-parse", "--abbrev-ref", "HEAD"], { stdio: "pipe" })).trim();
+
     assert(branch && branch !== "HEAD", "Release requires a checked-out branch. Switch to the intended release branch and rerun release.");
 
     const record = await reviewNotes({ version: draftVersion, previousTag: values["previous-tag"], manual: values.manual, cwd });
-    const version = classifiedReleaseVersion(record);
-    const tag = `v${version}`;
-    assert.equal(record.version, draftVersion, "Release notes version does not match the intended release.");
-    validateReleaseRecord(record, version, "HEAD", cwd);
-    const source = (await execute("git", ["rev-parse", "HEAD"], { stdio: "pipe" })).trim();
-    await runReleaseStep("Running core verification", () => npm(["run", "verify:core"], { cwd }));
-    await runReleaseStep("Running browser verification", () => npm(["run", "verify:browser"], { cwd }));
-    assert.equal(
-        (await execute("git", ["rev-parse", "HEAD"], { stdio: "pipe" })).trim(),
-        source,
-        "Source changed during verification. Rerun release."
-    );
-    assertReleaseWorktree(draftVersion, cwd);
-    const notesPath = `release-notes/${draftVersion}.json`;
-    assert.deepEqual(JSON.parse(readFileSync(join(cwd, notesPath), "utf8")), record, "Notes changed during verification. Review them again.");
-
-    await assertReleaseTagAvailable(tag, execute);
-    await npm(["pkg", "set", `version=${version}`], { cwd });
-    await npm(["pkg", "set", `version=${version}`, "--workspace", "@skladno/electron"], { cwd });
-    await runReleaseStep("Updating the package lockfile", () => npm(["install", "--package-lock-only", "--ignore-scripts"], { cwd }));
-    await execute("node", ["scripts/check-electron-release-tag.mjs", tag]);
-    await execute("git", ["add", notesPath, "package.json", "package-lock.json", "packages/electron/package.json"]);
-    await runReleaseStep("Committing reviewed release", () => execute("git", ["commit", "-m", `Release ${tag}`]));
-    await execute("git", ["tag", tag]);
-    await runReleaseStep(
-        "Pushing the release commit and tag",
-        () =>
-            execute("git", ["push", "--atomic", "origin", `HEAD:refs/heads/${branch}`, `refs/tags/${tag}`])
-    );
+    const candidate = await verifyReleaseCandidate(record, draftVersion, { cwd, npm, execute });
+    await commitReviewedRelease({ ...candidate, branch }, { cwd, npm, execute });
 }
 
 
@@ -167,3 +122,96 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url)
             process.exitCode = 1;
         }
     );
+
+
+function parseReleaseArguments(args) {
+    const { positionals, values } = parseArgs(
+        {
+            args,
+            allowPositionals: true,
+            options: { "previous-tag": { type: "string" }, compare: { type: "string" }, manual: { type: "boolean" } }
+        }
+    );
+
+    const [mode, requestedVersion] = positionals;
+
+    assert(
+        positionals.length <= 2 && ["stable", "preview"].includes(mode),
+        "Use npm run release or npm run release:preview with an optional base version."
+    );
+
+    assert(!values.compare || (!values.manual && !values["previous-tag"]), "Comparison mode cannot use --manual or --previous-tag.");
+
+    return { mode, requestedVersion, values };
+}
+
+
+async function readNextReleaseVersion(cwd, mode, requestedVersion, execute) {
+    const { version: currentVersion } = JSON.parse(readFileSync(join(cwd, "package.json"), "utf8"));
+
+    const lineBreakPattern = /\r?\n/;
+
+    const tags = (await execute("git", ["tag", "--list", "v*"], { stdio: "pipe" }))
+        .trim()
+        .split(lineBreakPattern)
+        .filter(Boolean)
+        .map((tag) => tag.slice(1));
+
+    return nextReleaseVersion(currentVersion, mode === "preview", requestedVersion, tags);
+}
+
+
+async function verifyReleaseCandidate(record, draftVersion, { cwd, npm, execute }) {
+    const version = classifiedReleaseVersion(record);
+
+    const tag = `v${version}`;
+
+    assert.equal(record.version, draftVersion, "Release notes version does not match the intended release.");
+
+    validateReleaseRecord(record, version, "HEAD", cwd);
+
+    const source = (await execute("git", ["rev-parse", "HEAD"], { stdio: "pipe" })).trim();
+
+    await runReleaseStep("Running core verification", () => npm(["run", "verify:core"], { cwd }));
+
+    await runReleaseStep("Running browser verification", () => npm(["run", "verify:browser"], { cwd }));
+
+    assert.equal(
+        (await execute("git", ["rev-parse", "HEAD"], { stdio: "pipe" })).trim(),
+        source,
+        "Source changed during verification. Rerun release."
+    );
+
+    assertReleaseWorktree(draftVersion, cwd);
+
+    const notesPath = `release-notes/${draftVersion}.json`;
+
+    assert.deepEqual(JSON.parse(readFileSync(join(cwd, notesPath), "utf8")), record, "Notes changed during verification. Review them again.");
+
+    return { version, tag, notesPath };
+}
+
+
+async function commitReviewedRelease({ version, tag, notesPath, branch }, { cwd, npm, execute }) {
+    await assertReleaseTagAvailable(tag, execute);
+
+    await npm(["pkg", "set", `version=${version}`], { cwd });
+
+    await npm(["pkg", "set", `version=${version}`, "--workspace", "@skladno/electron"], { cwd });
+
+    await runReleaseStep("Updating the package lockfile", () => npm(["install", "--package-lock-only", "--ignore-scripts"], { cwd }));
+
+    await execute("node", ["scripts/check-electron-release-tag.mjs", tag]);
+
+    await execute("git", ["add", notesPath, "package.json", "package-lock.json", "packages/electron/package.json"]);
+
+    await runReleaseStep("Committing reviewed release", () => execute("git", ["commit", "-m", `Release ${tag}`]));
+
+    await execute("git", ["tag", tag]);
+
+    await runReleaseStep(
+        "Pushing the release commit and tag",
+        () =>
+            execute("git", ["push", "--atomic", "origin", `HEAD:refs/heads/${branch}`, `refs/tags/${tag}`])
+    );
+}

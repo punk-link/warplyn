@@ -29,6 +29,7 @@ import { streamAssistantEngineEvents } from "./assistant-engine-request.js";
 import { AssistantClaimSelector } from "./requests/preparation/assistant-claim-selector.js";
 import { getAssistantInitialEvents } from "./requests/preparation/assistant-initial-events.js";
 import { AssistantEditService } from "./assistant-edit-service.js";
+import { initializeAssistantRequest } from "./requests/preparation/initialize-assistant-request.js";
 import { completePromotedEdit } from "./completion/complete-promoted-edit.js";
 
 
@@ -152,7 +153,7 @@ export class AssistantService {
         let initialized = false;
         try {
             request.execution.skipFactCheckClaim = this.claimSelection.start(request.articleId, request.requestId);
-            this.initializeRequest(request);
+            initializeAssistantRequest(this.stores.assistant, request);
             initialized = true;
             yield* getAssistantInitialEvents(request);
 
@@ -167,20 +168,9 @@ export class AssistantService {
                 yield completePromotedEdit(event, request, this.articles);
             }
 
-            captureAssistantOutcome(observed, "completed");
-            if (!signal.aborted)
-                captureModelUsage(observed, request.execution.agent, "assistant");
+            this.captureRequestCompletion(request, signal, observed);
         } catch (error) {
-            let partial: ReturnType<AssistantCompletionService["persistPartialFactCheck"]> | undefined;
-            try {
-                request.execution.partialFactCheck = selectFactCheckFindings(request.execution.partialFactCheck, request.execution.skipFactCheckClaim);
-
-                if (initialized)
-                    partial = persistInterruptedFactCheck(error, request, signal, this.completion);
-            } catch (persistenceError) {
-                this.handleStreamFailure(request, signal, observed, initialized, persistenceError);
-                throw persistenceError;
-            }
+            const partial = this.persistInterruptedRequest(request, signal, observed, initialized, error);
 
             if (partial) {
                 captureAssistantOutcome(observed, "completed");
@@ -192,6 +182,33 @@ export class AssistantService {
             throw error;
         } finally {
             this.claimSelection.finish(request.requestId);
+        }
+    }
+
+
+    private captureRequestCompletion(request: PreparedAssistantRequest, signal: AbortSignal, observed: TimedTelemetryCapture): void {
+        captureAssistantOutcome(observed, "completed");
+        if (!signal.aborted)
+            captureModelUsage(observed, request.execution.agent, "assistant");
+    }
+
+
+    private persistInterruptedRequest(
+        request: PreparedAssistantRequest,
+        signal: AbortSignal,
+        observed: TimedTelemetryCapture,
+        initialized: boolean,
+        error: unknown
+    ): ReturnType<AssistantCompletionService["persistPartialFactCheck"]> | undefined {
+        try {
+            request.execution.partialFactCheck = selectFactCheckFindings(request.execution.partialFactCheck, request.execution.skipFactCheckClaim);
+            if (initialized)
+                return persistInterruptedFactCheck(error, request, signal, this.completion);
+
+            return undefined;
+        } catch (persistenceError) {
+            this.handleStreamFailure(request, signal, observed, initialized, persistenceError);
+            throw persistenceError;
         }
     }
 
@@ -249,27 +266,6 @@ export class AssistantService {
             );
 
         captureAssistantOutcome(observed, cancelled ? "cancelled" : "failed", cancelled ? "cancelled" : getAiFailureCategory(error));
-    }
-
-
-    private initializeRequest(request: PreparedAssistantRequest): void {
-        this.stores.assistant.createRequest(
-            {
-                id: request.requestId,
-                articleId: request.articleId,
-                authorMessage: request.authorMessage,
-                scope: request.scope,
-                explicitSkillId: request.explicitSkillId,
-                skillOffset: request.skillOffset,
-                targetLanguage: request.targetLanguage,
-                retryOfRequestId: request.retryOfRequestId
-            }
-        );
-        this.stores.assistant.resolveRequest(
-            request.requestId,
-            request.resolvedSkillId,
-            request.explicitSkillId ? "explicit" : request.resolvedSkillId ? "inferred" : undefined
-        );
     }
 
 

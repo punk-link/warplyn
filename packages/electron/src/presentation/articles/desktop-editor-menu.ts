@@ -5,20 +5,7 @@ export async function getEditorMenuEntries(
     window: { webContents: Pick<BrowserWindow["webContents"], "executeJavaScript"> },
     selected: boolean
 ): Promise<MenuItemConstructorOptions[]> {
-    const metadata: unknown = await window.webContents.executeJavaScript(
-        `(() => {
-        const root = document.activeElement;
-        if (!root?.matches('[data-article-spelling]')) return null;
-        const shell = root.closest('[data-article-editor-shell]');
-        return { skills: JSON.parse(root.dataset.editorSkills || '[]'), label: root.dataset.editorSkillsLabel, owner: root.dataset.editorMenuOwner,
-            groups: JSON.parse(root.dataset.editorMenuGroups || '[]'),
-            formats: [...shell.querySelectorAll('[data-editor-command]')].map(button => ({
-                id: button.dataset.editorCommand, name: button.getAttribute('aria-label') || button.textContent,
-                checked: button.getAttribute('aria-pressed') === 'true' })),
-            blocks: [...shell.querySelectorAll('[data-editor-block-style] option')].map(option => ({
-                id: option.value, name: option.textContent, checked: option.selected })) };
-    })()`
-    );
+    const metadata = await readEditorMetadata(window);
 
     if (typeof metadata !== "object" || metadata === null || !("skills" in metadata) || !("label" in metadata) ||
         typeof metadata.label !== "string" || !("formats" in metadata) || !("blocks" in metadata) ||
@@ -37,29 +24,7 @@ export async function getEditorMenuEntries(
         ).catch(() => undefined);
     };
 
-    const skills = readEntries(metadata.skills).filter((skill) => skill.enabled);
-    const builtIn = skills.filter((skill) => skill.source === "built-in");
-    const author = skills.filter((skill) => skill.source !== "built-in").sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
-    const skillItems: MenuItemConstructorOptions[] = builtIn.map(
-        (skill) => ({
-            label: skill.name,
-            enabled: selected && skill.enabled,
-            click: (_item, _window, event) => dispatch("skill", skill.id, event.ctrlKey)
-        })
-    );
-
-    if (builtIn.length && author.length)
-        skillItems.push({ type: "separator" });
-
-    skillItems.push(
-        ...author.map(
-            (skill): MenuItemConstructorOptions => ({
-                label: skill.name,
-                enabled: selected && skill.enabled,
-                click: (_item, _window, event) => dispatch("skill", skill.id, event.ctrlKey)
-            })
-        )
-    );
+    const skillItems = createSkillMenuItems(metadata.skills, selected, dispatch);
     const groups = readEntries("groups" in metadata ? metadata.groups : []);
     const label = (id: string) => groups.find((group) => group.id === id)?.name ?? "";
     const formats = readEntries(metadata.formats);
@@ -137,4 +102,55 @@ function readEntries(value: unknown): { id: string; name: string; source: string
             }];
         }
     );
+}
+
+
+async function readEditorMetadata(window: { webContents: Pick<BrowserWindow["webContents"], "executeJavaScript"> }): Promise<unknown> {
+    return await window.webContents.executeJavaScript(
+        `(() => {
+        const root = document.activeElement;
+        if (!root?.matches('[data-article-spelling]')) return null;
+        const shell = root.closest('[data-article-editor-shell]');
+        return { skills: JSON.parse(root.dataset.editorSkills || '[]'), label: root.dataset.editorSkillsLabel, owner: root.dataset.editorMenuOwner,
+            groups: JSON.parse(root.dataset.editorMenuGroups || '[]'),
+            formats: [...shell.querySelectorAll('[data-editor-command]')].map(button => ({
+                id: button.dataset.editorCommand, name: button.getAttribute('aria-label') || button.textContent,
+                checked: button.getAttribute('aria-pressed') === 'true' })),
+            blocks: [...shell.querySelectorAll('[data-editor-block-style] option')].map(option => ({
+                id: option.value, name: option.textContent, checked: option.selected })) };
+    })()`
+    );
+}
+
+
+function createSkillMenuItems(
+    value: unknown,
+    selected: boolean,
+    dispatch: (kind: string, id: string, ctrlKey?: boolean) => void,
+): MenuItemConstructorOptions[] {
+    const skills = readEntries(value).filter((skill) => skill.enabled);
+    const builtIn = skills.filter((skill) => skill.source === "built-in");
+    const author = skills.filter((skill) => skill.source !== "built-in").sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+    const skillItems: MenuItemConstructorOptions[] = builtIn.map(
+        (skill) => ({
+            label: skill.name,
+            enabled: selected && skill.enabled,
+            click: (_item, _window, event) => dispatch("skill", skill.id, event.ctrlKey)
+        })
+    );
+
+    if (builtIn.length && author.length)
+        skillItems.push({ type: "separator" });
+
+    skillItems.push(
+        ...author.map(
+            (skill): MenuItemConstructorOptions => ({
+                label: skill.name,
+                enabled: selected && skill.enabled,
+                click: (_item, _window, event) => dispatch("skill", skill.id, event.ctrlKey)
+            })
+        )
+    );
+
+    return skillItems;
 }

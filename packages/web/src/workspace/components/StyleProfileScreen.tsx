@@ -2,13 +2,13 @@ import type { GeneralSettings } from "@skladno/shared";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import { settingsFocusAreas, useFocusAreaNavigation } from "../../ui/focus-area-navigation.js";
-import type { ArticleWorkspaceState } from "../state/article-workspace-state.js";
-import type { ArticleRevisionsState } from "../state/article-revisions-state.js";
-import type { EditorialProposalState } from "../state/editorial-proposal-state.js";
-import type { StyleCorpusState } from "../state/style-corpus-state.js";
-import { StyleProfileView } from "../views/StyleProfileView.js";
-import { StyleProfileNavigation } from "./StyleProfileNavigation.js";
+import type { ArticleRevisionsState } from "../state/articles/article-revisions-state.js";
+import type { ArticleWorkspaceState } from "../state/articles/article-workspace-state.js";
+import type { StyleCorpusState } from "../state/editorial/style-corpus-state.js";
+import type { EditorialProposalState } from "../state/proposals/editorial-proposal-state.js";
 import type { StyleProfileSection } from "../style-profile-sections.js";
+import { StyleProfileView } from "../views/style-profile/StyleProfileView.js";
+import { StyleProfileNavigation } from "./StyleProfileNavigation.js";
 
 
 interface StyleProfileScreenContent {
@@ -28,8 +28,6 @@ export function StyleProfileScreen(
         openProposal: () => void;
     }
 ) {
-    const { workspace, editorial, revisions, corpus, generalSettings, requestActive } = content;
-    const article = workspace.selectedArticle;
     const intl = useIntl();
     const focusAreas = useFocusAreaNavigation(settingsFocusAreas);
     const [section, setSection] = useState<StyleProfileSection>("profile");
@@ -58,32 +56,42 @@ export function StyleProfileScreen(
                 "[scrollbar-color:var(--color-border-strong)_transparent] [scrollbar-width:thin] " +
                 "[&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-button]:hidden " +
                 "[&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border-strong"}>
-            <StyleProfileView data={{
-                section,
-                corpus: corpus.corpus,
-                findings: editorial.styleReview,
-                findingsStale: editorial.styleReviewStale,
-                articleId: article?.id,
-                language: article?.language,
-                revisions: revisions.revisions,
-                generalSettings,
-                typographyStatus: {
-                    busy: editorial.state === "streaming" || requestActive,
-                    message: editorial.message,
-                    hasProposal: Boolean(editorial.review?.changes.length),
-                },
-            }} actions={{
-                add: corpus.add,
-                remove: corpus.remove,
-                setIncluded: corpus.setIncluded,
-                setRules: corpus.setRules,
-                rebuild: corpus.rebuild,
-                getArticleRules: corpus.getArticleRules,
-                setArticleRules: corpus.setArticleRules,
-                snapshotArticleRevision: corpus.snapshotArticleRevision,
-                scopedTypography: { save: corpus.setTypographyConfiguration, getArticle: corpus.getArticleTypography },
-                typography: { save: corpus.setTypographyRules, check: editorial.checkTypography, openProposal },
-            }} />
+            <StyleProfileView {...createStyleProfileViewProps(content, section, openProposal)} />
         </section>
     </main>;
+}
+
+
+function createStyleProfileViewProps(content: StyleProfileScreenContent, section: StyleProfileSection, openProposal: () => void) {
+    const { workspace, editorial, revisions, corpus, generalSettings, requestActive } = content;
+    const article = workspace.selectedArticle;
+    return {
+        data: {
+            section,
+            corpus: corpus.corpus,
+            findings: editorial.styleReview,
+            findingsStale: editorial.styleReviewStale,
+            articleId: article?.id,
+            language: article?.language,
+            revisions: revisions.revisions,
+            generalSettings,
+            typographyStatus: {
+                busy: editorial.state === "streaming" || requestActive,
+                message: editorial.message,
+                hasProposal: Boolean(editorial.review?.changes.length),
+            },
+        },
+        actions: {
+            add: corpus.add,
+            remove: corpus.remove,
+            setIncluded: corpus.setIncluded,
+            setRules: corpus.setRules,
+            rebuild: corpus.rebuild,
+            getArticleRules: corpus.getArticleRules,
+            setArticleRules: corpus.setArticleRules,
+            snapshotArticleRevision: corpus.snapshotArticleRevision,
+            scopedTypography: { save: corpus.setTypographyConfiguration, getArticle: corpus.getArticleTypography },
+            typography: { save: corpus.setTypographyRules, check: editorial.checkTypography, openProposal },
+        }
+    };
 }

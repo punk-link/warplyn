@@ -1,6 +1,7 @@
 import { APPLICATION_ERROR, ASSISTANT_EVENT, HTTP_STATUS, type AssistantEditCandidate, type AssistantEditorialResult, type AssistantEvent, type AssistantResponseKind, type FactCheck } from "@skladno/shared";
 
 import { ApplicationServiceError } from "../../errors/application-service-error.js";
+import { createCompletionArtifactMetadata } from "./create-completion-artifact-metadata.js";
 import type { AssistantArtifactPolicy } from "./assistant-artifact-policy.js";
 import { EDITORIAL_CAPABILITY } from "../capabilities/catalog/editorial-capability-catalog.js";
 import type { CompletionEvent } from "./completion-event.js";
@@ -187,22 +188,7 @@ export class AssistantCompletionService {
         if (!request.execution.completedCapability || event.alternatives)
             return {};
 
-        const metadata = {
-            requestId: request.requestId,
-            ...(request.resolvedSkillId ? { resolvedSkillId: request.resolvedSkillId } : {}),
-            capability: request.execution.completedCapability,
-            ...(request.explicitSkillId ? { skillSource: "explicit" } : {}),
-            createAuthorGuidance: request.authorMessage,
-            scope: request.scope,
-            responseId: event.responseId,
-            proposal: content,
-            ...(event.styleReview ? { styleReview: event.styleReview, baseContent: request.article.content } : {}),
-            ...(request.execution.completedCapability === EDITORIAL_CAPABILITY.STYLE_REVIEW
-                ? { styleProfile: event.styleReview?.profileSnapshot, articleStyleRules: event.styleReview?.articleRules?.join("\n") }
-                : {}
-            ),
-            translation: event.translation
-        };
+        const metadata = createCompletionArtifactMetadata(request, event, content);
         if (request.execution.completedCapability === EDITORIAL_CAPABILITY.FACT_CHECK && event.factCheck) {
             const input = {
                 artifacts: this.dependencies.artifacts,

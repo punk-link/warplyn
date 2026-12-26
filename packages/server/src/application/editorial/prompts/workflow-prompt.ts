@@ -104,23 +104,7 @@ function createNarrativeDraftPrompt(input: EditorialPromptInput, instructions: E
     const authorDirection = authorMessage
         ? `\n\n${instructions.render("editorial.narrative-author-direction", { authorMessage }).text}`
         : "";
-    const selectionHint = input.articleSelection
-        ? instructions.render(
-            "editorial.narrative-selection-size-guidance",
-            {
-                surroundingCharacterCount: String(input.surroundingArticleCharacterCount ?? 0),
-            }
-        ).text
-        : "";
-    const lengthHint = input.targetArticleCharacterLimit
-        ? `\n\n${instructions.render(
-            "editorial.narrative-size-guidance",
-            {
-                targetCharacterLimit: String(input.targetArticleCharacterLimit),
-                selectionHint,
-            }
-        ).text}`
-        : "";
+    const lengthHint = createNarrativeLengthHint(input, instructions);
     const outputFormat = input.articleSelection
         ? instructions.render("editorial.output-selected-passage", {}).text
         : instructions.render("editorial.narrative-output-article", {}).text;
@@ -146,6 +130,27 @@ function createNarrativeDraftPrompt(input: EditorialPromptInput, instructions: E
             ).text,
         },
     ];
+}
+
+
+function createNarrativeLengthHint(input: EditorialPromptInput, instructions: EditorialInstructionRenderer): string {
+    const selectionHint = input.articleSelection
+        ? instructions.render(
+            "editorial.narrative-selection-size-guidance",
+            {
+                surroundingCharacterCount: String(input.surroundingArticleCharacterCount ?? 0),
+            }
+        ).text
+        : "";
+    return input.targetArticleCharacterLimit
+        ? `\n\n${instructions.render(
+            "editorial.narrative-size-guidance",
+            {
+                targetCharacterLimit: String(input.targetArticleCharacterLimit),
+                selectionHint,
+            }
+        ).text}`
+        : "";
 }
 
 

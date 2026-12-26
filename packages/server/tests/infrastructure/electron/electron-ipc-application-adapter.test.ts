@@ -1,3 +1,4 @@
+import type { ApplicationModelResolver } from "../../../src/application/application-model-resolver.js";
 import { AssistantSkillCatalog } from "../../../src/application/skills/catalog/assistant-skill-catalog.js";
 import { builtInSkillSource } from "../../../src/infrastructure/skills/built-in/built-in-skill-source.js";
 import assert from "node:assert/strict";
@@ -83,27 +84,7 @@ function createAdapter(
     const database = openDatabase(join(directory, "skladno.sqlite"));
     const persistence = createTestPersistence(database);
     const engines = { resolve: () => engine, resolveAssistant: () => engine };
-    const services = createApplicationServices(
-        {
-            skills: { catalog: new AssistantSkillCatalog([builtInSkillSource]) },
-            stores: {
-                articles: persistence.articles,
-                styleCorpus: persistence.styleCorpus,
-                assistant: persistence.assistant,
-                artifacts: persistence.editorialArtifacts,
-                engines,
-                factChecks: persistence.factChecks
-            },
-
-            settings: {
-                settings: persistence.settings,
-                dateTimeFormat: { read: async () => ({ locale: "en" }) },
-                models: { list: async () => [] },
-                createConnectionId: () => "connection"
-            },
-
-        }
-    );
+    const services = createAdapterServices(persistence, engines);
     const editorial = new EditorialService(
         {
             articles: persistence.articles,
@@ -152,6 +133,31 @@ test(
         }
     }
 );
+
+
+function createAdapterServices(persistence: ReturnType<typeof createTestPersistence>, engines: ApplicationModelResolver) {
+    return createApplicationServices(
+        {
+            skills: { catalog: new AssistantSkillCatalog([builtInSkillSource]) },
+            stores: {
+                articles: persistence.articles,
+                styleCorpus: persistence.styleCorpus,
+                assistant: persistence.assistant,
+                artifacts: persistence.editorialArtifacts,
+                engines,
+                factChecks: persistence.factChecks
+            },
+
+            settings: {
+                settings: persistence.settings,
+                dateTimeFormat: { read: async () => ({ locale: "en" }) },
+                models: { list: async () => [] },
+                createConnectionId: () => "connection"
+            },
+
+        }
+    );
+}
 
 
 // Product scenario: editorial-workflows.standalone-editorial-request-timeout

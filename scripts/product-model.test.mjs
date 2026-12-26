@@ -32,29 +32,7 @@ async function fixture(marker, testDirectory = "src") {
     await writeFile(
         resolve(root, "product-model", "areas", "example.json"),
         JSON.stringify(
-            {
-                schemaVersion: 2,
-                area: "example",
-                capabilities: [{
-                    id: "example.capability",
-                    area: "Example",
-                    title: "Example capability",
-                    status: "implemented",
-                    owners: ["packages/example/src"],
-                    contract: "The example remains available.",
-                    persistence: "No persistence.",
-                }],
-                scenarios: [{
-                    id: "example.scenario",
-                    title: "Example scenario",
-                    capabilityIds: ["example.capability"],
-                    preconditions: ["The example exists."],
-                    event: "The example runs.",
-                    expected: ["The example succeeds."],
-                    forbidden: ["The example disappears."],
-                    evidence: { kind: "automated", path: `packages/example/${testDirectory}/example.test.mjs` },
-                }],
-            }
+            exampleProductArea(testDirectory)
         )
     );
 
@@ -207,3 +185,30 @@ test(
         assert.ok(result.stderr.includes("other.partial needs a concrete limitation"));
     }
 );
+
+
+function exampleProductArea(testDirectory) {
+    return {
+        schemaVersion: 2,
+        area: "example",
+        capabilities: [{
+            id: "example.capability",
+            area: "Example",
+            title: "Example capability",
+            status: "implemented",
+            owners: ["packages/example/src"],
+            contract: "The example remains available.",
+            persistence: "No persistence.",
+        }],
+        scenarios: [{
+            id: "example.scenario",
+            title: "Example scenario",
+            capabilityIds: ["example.capability"],
+            preconditions: ["The example exists."],
+            event: "The example runs.",
+            expected: ["The example succeeds."],
+            forbidden: ["The example disappears."],
+            evidence: { kind: "automated", path: `packages/example/${testDirectory}/example.test.mjs` },
+        }],
+    };
+}

@@ -1,3 +1,4 @@
+import type { TestPersistence } from "../../../../../test-support/test-persistence.js";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -96,11 +97,7 @@ test(
             assert.equal(corpus.profile, undefined);
             assert.equal(corpus.items[0]!.excerpt, "I explain systems directly. I use compact paragraphs.");
 
-            const rebuilt = repositories.styleCorpus.rebuildStyleProfile();
-            assert.equal(rebuilt.status, "ready");
-            assert.equal(rebuilt.profile?.version, 1);
-            assert.equal(rebuilt.profile?.confidence, "low");
-            assert.ok(rebuilt.profile?.traits.some((trait) => trait.id === "rhythm"));
+            assertRebuiltStyleProfile(repositories);
 
             const excluded = repositories.styleCorpus.setStyleCorpusItemIncluded(corpus.items[0]!.id, false);
             assert.equal(excluded.status, "empty");
@@ -160,3 +157,14 @@ test(
         }
     )
 );
+
+
+function assertRebuiltStyleProfile(repositories: TestPersistence) {
+    const rebuilt = repositories.styleCorpus.rebuildStyleProfile();
+    assert.equal(rebuilt.status, "ready");
+    assert.equal(rebuilt.profile?.version, 1);
+    assert.equal(rebuilt.profile?.confidence, "low");
+    assert.ok(rebuilt.profile?.traits.some((trait) => trait.id === "rhythm"));
+
+
+}

@@ -5,7 +5,7 @@ const derivedDirectories = new Set(
     ["node_modules", "dist", "out", "build", "coverage", "generated", "__generated__", "__snapshots__",
         "test-results", "playwright-report", ".cache", ".next", ".nuxt", ".turbo", ".vite", ".vitepress"]
 );
-const testDirectoryPattern = /(?:^|\/)(?:test-support|fixtures)(?:\/|$)/;
+const testDirectoryPattern = /(?:^|\/)(?:tests|test-support|fixtures)(?:\/|$)/;
 const derivedFilePattern = /(?:\.(?:test|spec)\.|\.(?:generated|g)\.[^/]+$|\.min\.(?:[cm]?js|css)$|\.(?:map|log|snap|tsbuildinfo)$)/;
 const lockfiles = new Set(
     ["package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml", "bun.lock", "bun.lockb",

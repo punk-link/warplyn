@@ -26,7 +26,7 @@
       "title": "Quiet per-Article attention indicators",
       "status": "implemented",
       "owners": [
-        "packages/web/src/workspace/state/use-article-attention.ts",
+        "packages/web/src/workspace/state/articles/use-article-attention.ts",
         "packages/web/src/workspace/components/ArticleAttentionIndicator.tsx",
         "packages/server/src/infrastructure/persistence/repositories/articles/article-attention-columns.ts"
       ],
@@ -109,11 +109,11 @@
       "title": "Create, search, select, archive, pin, and list Article groups",
       "status": "implemented",
       "owners": [
-        "packages/web/src/workspace/components/ArticleLibraryPanel.tsx",
-        "packages/web/src/workspace/components/ArticleLibraryFrame.tsx",
-        "packages/web/src/workspace/components/ArticleLibraryNavigation.tsx",
+        "packages/web/src/workspace/components/library/ArticleLibraryPanel.tsx",
+        "packages/web/src/workspace/components/library/ArticleLibraryFrame.tsx",
+        "packages/web/src/workspace/components/library/ArticleLibraryNavigation.tsx",
         "packages/web/src/workspace/EditorialWorkspace.tsx",
-        "packages/web/src/workspace/state/article-workspace-state.ts"
+        "packages/web/src/workspace/state/articles/article-workspace-state.ts"
       ],
       "contract": "Use two-line rows 2px apart, 28px menu rows (36px coarse), compact undivided Search/Recent spacing and reduced padding on Style Profile and Settings (36px minimum). The 40px collapsed Rail places New article, Search, Articles and Archive below expand, then independently scrolling 36px pinned initials with full-title tooltips, accessible names and current state. Only active pinned originals appear in saved order. Keep header, actions and footer visible. Direct pin selection closes drawers. Search, Articles and Archive share one temporary adjacent overlay preserving width and collapse preferences. Search includes archived Articles and translations. Shortcuts focus it even after responsive collapse. Close on selection, Escape, repeated activation, outside click or focus exit. Explicit dismissal restores trigger focus. Traversal preserves its destination. Up/Down navigate visible controls. Keep drawer context menus. Keep Archive expanded for selected members including restored selections and translations. Restore selection locally and count Draft checkpoints as activity. Show selectable translations under the selected source and in search, collapsed-child indicators elsewhere. Header and expand share the spiral (deeper teal gradient in light mode, mint-to-teal in dark). Use decorative shared action icons. Clamp pointer menus at cursor within viewport and anchor keyboard menus to rows.",
       "persistence": "Article service stores group archive state, original pin order and local workspace preferences."
@@ -128,7 +128,7 @@
         "packages/web/src/workspace/components/assistant/AssistantComposer.tsx",
         "packages/web/src/workspace/components/assistant/use-assistant-composer.ts",
         "packages/web/src/workspace/EditorialWorkspace.tsx",
-        "packages/web/src/workspace/state/assistant-messages-state.ts"
+        "packages/web/src/workspace/state/assistant/assistant-messages-state.ts"
       ],
       "contract": "Lexical separates plain Author text from one Skill tag. Tag selection alone never sends a request. A tag alone can target the whole Article. Empty composer space focuses editing without intercepting controls. Capture selection Markdown offsets and fingerprint. Require the same promoted Revision at send. Deselecting clears scope and indicator. Discover only classified current-Article capabilities and validate actions against the exact request. Develop key points and Turn ideas into a draft prioritize selected text with optional Author guidance or extension. Generated edits require Proposal acceptance except explicitly requested, validated single conversational replacements.",
       "persistence": "Per-Article Assistant records, minimal capability execution history, explicit Editorial Requests, and a device-local unsent composer draft per Article. Sending or clearing the composer removes its draft."
@@ -141,7 +141,7 @@
       "owners": [
         "packages/web/src/workspace/components/assistant/AssistantComposer.tsx",
         "packages/web/src/workspace/components/assistant/AssistantTimelineMessage.tsx",
-        "packages/web/src/workspace/state/assistant-messages-state.ts",
+        "packages/web/src/workspace/state/assistant/assistant-messages-state.ts",
         "packages/server/src/application/assistant/completion/assistant-completion-service.ts",
         "packages/server/src/infrastructure/persistence/repositories/assistant/assistant-repository.ts"
       ],
@@ -156,7 +156,7 @@
       "owners": [
         "packages/web/src/workspace/components/assistant/AssistantTimeline.tsx",
         "packages/web/src/workspace/components/assistant/AssistantCheckpointDialog.tsx",
-        "packages/web/src/workspace/state/assistant-messages-state.ts"
+        "packages/web/src/workspace/state/assistant/assistant-messages-state.ts"
       ],
       "contract": "Every persisted Author message can restore the active conversation to the moment before it was sent, except while Assistant work is streaming. Confirmation reports rejected work and warns before replacing unsent Composer content. Restoration returns the message text, Skill, target language, and caret to the Composer without recreating an old Article selection. Conversation actions support Left, Right, Home, End, Enter, and Space without changing Workspace focus-area navigation.",
       "persistence": "The renderer applies conversation, Article, Draft, and Composer state and clears transient request feedback only after the atomic local-service restore succeeds."
@@ -169,7 +169,7 @@
       "owners": [
         "packages/web/src/workspace/components/ArticleWorkspace.tsx",
         "packages/web/src/workspace/EditorialWorkspace.tsx",
-        "packages/web/src/workspace/state/article-workspace-state.ts"
+        "packages/web/src/workspace/state/articles/article-workspace-state.ts"
       ],
       "contract": "Creation does not create a Revision outside Article creation.",
       "persistence": "New Article service request."
@@ -180,7 +180,7 @@
       "title": "Title, Revision promotion, focus mode, archive, and confirmed Article deletion",
       "status": "implemented",
       "owners": [
-        "packages/web/src/workspace/components/ArticleHeader.tsx",
+        "packages/web/src/workspace/components/article-status/ArticleHeader.tsx",
         "packages/web/src/workspace/components/use-article-actions-menu.ts"
       ],
       "contract": "Use the writing surface background without a bottom border. Use 36px header targets, 4px gaps and dividers between Revision/file, archive/delete and focus actions. Label the compact More Article actions icon and show its popup outside header scrolling. Show Archived beside the title. Metadata and group archiving create no Revision. Confirm deletion. Delete originals with translations atomically and translations independently. Writing language and translation targets use shared normalization and consistent labels and help for names, regional variants and codes. Display saved custom values without English fallback. Source language and typography use app language options without duplicate regional presets. Typography is independent of interface locale.",
@@ -238,7 +238,7 @@
       "owners": [
         "packages/web/src/workspace/drafts/draft-lifecycle.ts",
         "packages/web/src/workspace/drafts/useDraftLifecycle.ts",
-        "packages/web/src/workspace/components/DraftConflictDialog.tsx"
+        "packages/web/src/workspace/components/recovery/DraftConflictDialog.tsx"
       ],
       "contract": "The author explicitly keeps local text, uses the retained Draft, or uses the current Revision.",
       "persistence": "Conflict responses include current Article and retained Draft data when available.",
@@ -250,13 +250,13 @@
       "title": "Summarized decision-based Proposal review with bulk actions, preservation warnings, fallback, and explicit immutable Revision acceptance",
       "status": "implemented",
       "owners": [
-        "packages/web/src/workspace/views/ProposalReviewView.tsx",
-        "packages/web/src/workspace/views/ProposalDecisionMenu.tsx",
-        "packages/web/src/workspace/views/proposal-review-presentation.ts",
-        "packages/web/src/workspace/state/editorial-proposal-state.ts",
-        "packages/web/src/workspace/state/editorial-proposal-actions.ts",
-        "packages/web/src/workspace/state/proposal-edit-state.ts",
-        "packages/web/src/workspace/views/ProposalChangeDiff.tsx"
+        "packages/web/src/workspace/views/proposals/ProposalReviewView.tsx",
+        "packages/web/src/workspace/views/proposals/ProposalDecisionMenu.tsx",
+        "packages/web/src/workspace/views/proposals/present-proposal-review.ts",
+        "packages/web/src/workspace/state/proposals/editorial-proposal-state.ts",
+        "packages/web/src/workspace/state/proposals/editorial-proposal-actions.ts",
+        "packages/web/src/workspace/state/proposals/proposal-edit-state.ts",
+        "packages/web/src/workspace/views/proposals/ProposalChangeDiff.tsx"
       ],
       "contract": "Keep AI edits outside the Article until explicit acceptance. In columns or stacked view, edit Proposed without affecting Original or decisions. Replace generated summaries and typography support with an Author-edit notice. Highlight current text without blocking input. Show preservation warnings above patterned diffs inside scrolling content. Keep labelled change navigation outside scrolling content and focus and scroll to the selected change on entry. Fresh review has quiet title dismissal, counts above wrapping controls, one primary Apply and a styled Set all decisions menu. Mark all accepted, Mark all rejected and Reset all decisions never apply text. Reset retains edits and returns all to Pending. Dismiss leaves the Article unchanged. Apply requires complete decisions, freezes submission and appends one immutable Revision for accepted wording. Keep accepted decisions visible read-only after restart. All-rejected reviews close without changes. Unreliable, stale and accepted Proposals are read-only. Stale results leave active review without Resume. Earlier suggestion shows temporary replacements and a brief explanation instead of acceptance and warnings. Continue writing preserves replacements without editing. Update suggestion requests a fresh Proposal. Disclose whole-Proposal fallback count.",
       "persistence": "Unapplied replacement edits live only in workspace memory, survive layout and view switches, and reset for a different Article or Proposal or on reload. Failed application retains edits. Completed generated content, localized summaries, and the base Revision remain unchanged in local artifacts. Acceptance creates one immutable Revision; its provenance links the Proposal artifact and records accepted change IDs or whole acceptance plus accepted replacement text for read-only recovery. Rejected replacement drafts are not persisted. Dismissal, including all-rejected application, suppresses recovery for the current workspace session; generated artifacts remain recoverable after restart.",
@@ -268,9 +268,9 @@
       "title": "Immutable newest-first Revision history, read-only preview, and confirmed restoration",
       "status": "implemented",
       "owners": [
-        "packages/web/src/workspace/views/RevisionHistoryView.tsx",
-        "packages/web/src/workspace/components/RestoreRevisionDialog.tsx",
-        "packages/web/src/workspace/components/ArticleStatusBar.tsx",
+        "packages/web/src/workspace/views/history/RevisionHistoryView.tsx",
+        "packages/web/src/workspace/components/recovery/RestoreRevisionDialog.tsx",
+        "packages/web/src/workspace/components/article-status/ArticleStatusBar.tsx",
         "packages/web/src/workspace/editor/RevisionArticlePreview.tsx"
       ],
       "contract": "Selecting a Revision from history or the compact Status Bar selector is local-only and opens a read-only preview; restoring creates a new Revision through the existing confirmation and Draft-conflict flow. Revision history mutes and labels Revisions bypassed by the current restore path as Inactive; they remain selectable and restorable, and restoring one recalculates the active path. When the first immutable Revision is empty, history labels it Empty Revision and presents the second saved Revision as Initial Revision while keeping both available.",
@@ -281,7 +281,7 @@
       "area": "Fact Check and Style Profile",
       "title": "Revision-tied advisory Fact Check and local Style Profile results with stale indication",
       "status": "implemented",
-      "owners": ["packages/web/src/workspace/views/FactCheckView.tsx", "packages/web/src/workspace/views/StyleProfileView.tsx"],
+      "owners": ["packages/web/src/workspace/views/fact-check/FactCheckView.tsx", "packages/web/src/workspace/views/style-profile/StyleProfileView.tsx"],
       "contract": "Findings never modify Article text. Fact Check defaults to the current Revision, offers retained runs for historical review, labels partial runs as incomplete, and keeps stale or superseded runs read-only. Unchanged Facts and accepted findings survive Revision updates; changed unresolved Facts become stale. Raw style samples remain local and Article rules remain metadata outside Revision text. Style Profile identifies contributors, rebuild time, applied-rule evidence, and grounded findings.",
       "persistence": "Completed Editorial artifacts, explicitly incomplete Fact Check runs, and local Style corpus.",
       "relatedCapabilityIds": ["history-and-publishing.fact-check-findings", "history-and-publishing.style-corpus"]
@@ -292,8 +292,8 @@
       "title": "Explicit creation of an independently recoverable linked translation Article",
       "status": "implemented",
       "owners": [
-        "packages/web/src/workspace/views/TranslationsView.tsx",
-        "packages/web/src/workspace/state/article-workspace-state.ts"
+        "packages/web/src/workspace/views/translations/TranslationsView.tsx",
+        "packages/web/src/workspace/state/articles/article-workspace-state.ts"
       ],
       "contract": "New translation… confirms whole-Article targets, preferring the viewed language then configured defaults. Identify source Article and Revision, explain Draft promotion and retained results, and renew review on source changes. Keep all completed unrejected results in language tabs with time and source Revision selectors. Initially select the preferred language’s latest result. Select new completions and retain selection on failure or cancellation. Track freshness and protected spans per result. Group Edit, Update and Reject by language without a duplicate list or target dropdown. Edit opens an existing link even when stale, otherwise creates a linked Article only from a fresh result with no existing match. Target exact results for creation, update and confirmed rejection. After rejection select another available result and preserve siblings and accepted history. Update confirms a named target including legacy duplicates. Accept the reviewed result as an immutable Revision preserving title and history. Block changed source or target Revisions, retained target Drafts, rejection, invalid output and language mismatch.",
       "persistence": "Independent Article with source Article and Revision linkage; completed results recover from Assistant messages and artifacts. Selected language is a local workspace preference per Article; older result selection is session-local. Translation layout and source/translation text visibility are local display preferences shared across Articles and restored after navigation and restart.",
@@ -305,8 +305,8 @@
       "title": "Article language, explicit Markdown and plain-text copying, and Article-specific character guidance",
       "status": "implemented",
       "owners": [
-        "packages/web/src/workspace/components/ArticleStatusBar.tsx",
-        "packages/web/src/workspace/state/publishing-state.ts"
+        "packages/web/src/workspace/components/article-status/ArticleStatusBar.tsx",
+        "packages/web/src/workspace/state/articles/publishing-state.ts"
       ],
       "contract": "The Status Bar language selector updates metadata without creating a Revision. Copy transfers Markdown by default and offers deterministic plain text. Built-in and custom profiles remain selectable; character limits are guidance only, and the application does not publish directly.",
       "persistence": "Article language and publishing-profile metadata with persisted default fallbacks.",
@@ -322,7 +322,7 @@
       "event": "The Author clears the group, reloads and receives another response.",
       "expected": ["Clear both members, retain dismissal across reload and show the new response as unread."],
       "forbidden": ["Suppressing new responses because earlier ones were dismissed."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/state/use-article-attention.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/state/articles/use-article-attention.test.tsx" }
     },
     {
       "id": "workspace.selection-skill-menu",
@@ -332,7 +332,7 @@
       "event": "The Author opens the Skills submenu and chooses a compatible Skill.",
       "expected": ["List built-ins before Author Skills, omit incompatible actions and prepare the chosen Skill."],
       "forbidden": ["Offering whole-Article translation for a selection or changing the text during preparation."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/editor/ArticleEditorContextMenu.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/editor/ArticleEditorContextMenu.test.tsx" }
     },
     {
       "id": "workspace.editor.notes-recovery",
@@ -379,7 +379,7 @@
         "Apply the latest accepted edits and original rejected text. On success dismiss Proposal Review and return to Write. Recover accepted replacements read-only after restart."
       ],
       "forbidden": ["Persisting unapplied or rejected replacement drafts, losing accepted edits, or treating an accepted Proposal as stale."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.proposal-edits.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/EditorialWorkspace.proposal-edits.test.tsx" }
     },
     {
       "id": "workspace.editor.spelling",
@@ -393,7 +393,7 @@
         "Unmounting the editor resets native language ownership."
       ],
       "forbidden": ["Changing spelling language rewrites content or creates a Revision."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/editor/ArticleEditorSpelling.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/editor/ArticleEditorSpelling.test.tsx" }
     },
     {
       "id": "workspace.assistant.conversational-selection-edit",
@@ -435,7 +435,7 @@
         "Article Workspace remains first in keyboard and visual order"
       ],
       "forbidden": ["Persisting temporary responsive collapse as a user preference"],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/components/WorkspaceShell.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/components/WorkspaceShell.test.tsx" }
     },
     {
       "id": "workspace.shell.focus-mode",
@@ -445,7 +445,7 @@
       "event": "Author enables focus mode.",
       "expected": ["Only the Article Workspace remains visible"],
       "forbidden": ["Changing Article content, metadata, Draft checkpoints, or Revisions"],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/components/WorkspaceShell.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/components/WorkspaceShell.test.tsx" }
     },
     {
       "id": "workspace.library.create-and-select",
@@ -461,7 +461,7 @@
         "Creating a Revision merely by selecting an Article",
         "Refreshing an unchanged Draft checkpoint or reordering Recent merely by selecting an Article"
       ],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.creation.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/EditorialWorkspace.creation.test.tsx" }
     },
     {
       "id": "workspace.library.rail-navigation",
@@ -479,7 +479,7 @@
         "Persisting the temporary drawer or expanding the Library merely to search or select an Article",
         "Changing Article content or Revision history by opening navigation"
       ],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/components/ArticleLibraryRail.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/components/ArticleLibraryRail.test.tsx" }
     },
     {
       "id": "workspace.library-management",
@@ -493,7 +493,7 @@
         "Deleting an original removes its translations atomically, while deleting a translation preserves its source and siblings"
       ],
       "forbidden": ["A context-menu invocation selecting a different Article", "A partial source-group deletion"],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/components/ArticleLibraryPanel.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/components/library/ArticleLibraryPanel.test.tsx" }
     },
     {
       "id": "workspace.assistant.quick-action",
@@ -508,7 +508,7 @@
         "A selected skill can run against the whole Article without additional guidance"
       ],
       "forbidden": ["Sending an Editorial Request when selecting a Quick action without Ctrl"],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.assistant-composer.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/EditorialWorkspace.assistant-composer.test.tsx" }
     },
     {
       "id": "workspace.assistant.selection-deselection",
@@ -518,7 +518,7 @@
       "event": "The author clears the editor selection with the mouse, keyboard, or a focus-changing panel control.",
       "expected": ["The selection indicator disappears", "The next request uses whole-Article scope"],
       "forbidden": ["Sending stale selected text or triggering a request during deselection"],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.assistant-selection.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/EditorialWorkspace.assistant-selection.test.tsx" }
     },
     {
       "id": "workspace.assistant.checkpoint-keyboard",
@@ -531,7 +531,7 @@
         "The accessible name identifies the message time and rejected later work, and the confirmation owns focus."
       ],
       "forbidden": ["A Ctrl-modified navigation scheme or loss of Workspace focus-area behavior."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/components/assistant/AssistantTimeline.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/components/assistant/AssistantTimeline.test.tsx" }
     },
     {
       "id": "workspace.empty.create-article",
@@ -541,7 +541,7 @@
       "event": "Author activates Create Article from the empty workspace.",
       "expected": ["A blank Article becomes current"],
       "forbidden": ["Creating an extra Revision"],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.creation.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/EditorialWorkspace.creation.test.tsx" }
     },
     {
       "id": "workspace.header.metadata-and-deletion",
@@ -551,7 +551,7 @@
       "event": "Author updates title or requests deletion.",
       "expected": ["Title persists without a Revision", "Deletion requires confirmation"],
       "forbidden": ["Deleting an Article without explicit confirmation"],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.article-controls.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/EditorialWorkspace.article-controls.test.tsx" }
     },
     {
       "id": "workspace.navigation.keyboard-tabs",
@@ -561,7 +561,7 @@
       "event": "Author uses Arrow, Home, or End on a Workspace Tab.",
       "expected": ["The corresponding View becomes selected and focused"],
       "forbidden": ["Missing tab, panel, or stable identifier for a Workspace View"],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/components/WorkspaceTabBar.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/components/WorkspaceTabBar.test.tsx" }
     },
     {
       "id": "workspace.navigation.persisted-view",
@@ -571,7 +571,7 @@
       "event": "Workspace reloads.",
       "expected": ["The saved Article and Workspace View restore"],
       "forbidden": ["Persisting Workspace View into Article history"],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.persistence.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/EditorialWorkspace.persistence.test.tsx" }
     },
     {
       "id": "workspace.editor.safe-paste",
@@ -581,7 +581,7 @@
       "event": "Author pastes rich text.",
       "expected": ["Supported semantic Markdown is retained"],
       "forbidden": ["Persisting raw HTML, executable elements, media, or unsafe links"],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/editor/paste.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/editor/paste.test.ts" }
     },
     {
       "id": "workspace.draft.checkpoint-after-idle",
@@ -591,7 +591,7 @@
       "event": "Author edits the writing surface and the idle delay elapses.",
       "expected": ["The Draft becomes checkpointed against the current Revision"],
       "forbidden": ["Creating a Revision during ordinary checkpointing"],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/drafts/draft-lifecycle.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/drafts/draft-lifecycle.test.ts" }
     },
     {
       "id": "workspace.draft.flush-before-context-change",
@@ -601,7 +601,7 @@
       "event": "Author switches Article, enters Settings, or hides the page.",
       "expected": ["Latest text is checkpointed before the context changes"],
       "forbidden": ["Dropping recoverable Draft text"],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/drafts/draft-lifecycle.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/drafts/draft-lifecycle.test.ts" }
     },
     {
       "id": "workspace.draft.stale-completion",
@@ -611,7 +611,7 @@
       "event": "Author makes another edit before the request completes.",
       "expected": ["The lifecycle remains dirty for the newer content"],
       "forbidden": ["Displaying the older content as the current checkpoint"],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/drafts/draft-lifecycle.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/drafts/draft-lifecycle.test.ts" }
     },
     {
       "id": "workspace.draft.promote-exact-checkpoint",
@@ -621,7 +621,7 @@
       "event": "Author saves the Article as a Revision.",
       "expected": ["One immutable Revision is created and the matching Draft clears"],
       "forbidden": ["Promoting a mismatched or stale Draft version"],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/drafts/draft-lifecycle.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/drafts/draft-lifecycle.test.ts" }
     },
     {
       "id": "workspace.draft.conflict-recovery",
@@ -631,7 +631,7 @@
       "event": "Server returns Draft or Revision conflict data.",
       "expected": ["The author can keep local text, use retained Draft text, or use the current Revision"],
       "forbidden": ["Replacing local Draft text without author choice"],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/drafts/draft-lifecycle.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/drafts/draft-lifecycle.test.ts" }
     },
     {
       "id": "workspace.proposal.accepted-restart",
@@ -641,7 +641,7 @@
       "event": "The application restarts and restores Proposal Review.",
       "expected": ["The Proposal is visibly accepted, its decisions are read-only, no stale warning is shown, and the Proposal tab has no Review badge"],
       "forbidden": ["Reclassifying the accepted Proposal as stale"],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.assistant-proposals.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/EditorialWorkspace.assistant-proposals.test.tsx" }
     },
     {
       "id": "workspace.proposal.stale-blocked",
@@ -651,7 +651,7 @@
       "event": "Author attempts to accept selected changes.",
       "expected": ["The earlier suggestion explanation and update action are visible in the header, the comparison remains reachable, and acceptance actions and preservation warnings are absent"],
       "forbidden": ["Applying AI-generated text to a newer Article Revision"],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/views/ProposalReviewView.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/views/proposals/ProposalReviewView.test.tsx" }
     },
     {
       "id": "workspace.revisions.restore",
@@ -661,7 +661,7 @@
       "event": "Author chooses restore and resolves any uncommitted Draft.",
       "expected": ["A new Revision is created without rewriting existing history"],
       "forbidden": ["Replacing history or silently discarding a Draft"],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/views/RevisionHistoryView.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/views/history/RevisionHistoryView.test.tsx" }
     },
     {
       "id": "workspace.findings.advisory-only",
@@ -681,7 +681,7 @@
       "event": "The Author opens Fact Check.",
       "expected": ["Completed findings remain readable with an incomplete-run warning and a recheck action."],
       "forbidden": ["Unfinished claims presented as checked findings."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/views/FactCheckView.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/views/fact-check/FactCheckView.test.tsx" }
     },
     {
       "id": "workspace.translations.generation-progress",
@@ -696,7 +696,7 @@
         "Unrelated Assistant requests do not shade the Translations view."
       ],
       "forbidden": ["Modifying Article text or accepted history merely to display or dismiss progress."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.fresh-translation.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/EditorialWorkspace.fresh-translation.test.tsx" }
     },
     {
       "id": "workspace.translations.protected-content",
@@ -711,7 +711,7 @@
         "Changed or missing values retain their warning, while validated values and the no-protected-content state have no bottom success banner."
       ],
       "forbidden": ["Changing source or translated text by inspecting validation."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/views/TranslationBody.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/views/translations/TranslationBody.test.tsx" }
     },
     {
       "id": "workspace.translations.confirm-generation",
@@ -721,7 +721,7 @@
       "event": "The Author cancels or confirms after the source changes.",
       "expected": ["Cancellation starts no request. Changed source requires renewed review, active requests disable confirmation, and confirmation generates only selected languages."],
       "forbidden": ["Duplicate generation or generation on opening the dialog."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/views/TranslationsView.results.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/views/TranslationsView.results.test.tsx" }
     },
     {
       "id": "workspace.translations.result-selection",
@@ -731,7 +731,7 @@
       "event": "The Author selects an older result, creates an Article, or confirms rejection after changing selection.",
       "expected": ["Selected identity controls creation; rejection uses captured identity. Freshness is per result and removal falls back to another result."],
       "forbidden": ["Acting on a sibling proposal or resetting selection after failed generation."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/views/TranslationsView.results.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/views/TranslationsView.results.test.tsx" }
     },
     {
       "id": "workspace.translations.stale-source",
@@ -741,7 +741,7 @@
       "event": "Author attempts to create the linked translation Article.",
       "expected": ["The stale warning is visible and creation is disabled"],
       "forbidden": ["Overwriting the source Article or creating from stale source content"],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/views/TranslationsView.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/views/translations/TranslationsView.test.tsx" }
     },
     {
       "id": "workspace.translations.language-freshness",
@@ -751,7 +751,7 @@
       "event": "The Author switches between language proposals.",
       "expected": ["Only the stale selected proposal warns and blocks acceptance."],
       "forbidden": ["A stale sibling disabling a fresh selected proposal."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/views/TranslationsView.freshness.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/views/TranslationsView.freshness.test.tsx" }
     },
     {
       "id": "workspace.translations.reject-generated",
@@ -764,7 +764,7 @@
         "The rejection remains distinct from a failed generation"
       ],
       "forbidden": ["Changing the source Article or any accepted translation Revision"],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/views/TranslationsView.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/views/translations/TranslationsView.test.tsx" }
     },
     {
       "id": "workspace.translations.selected-language",
@@ -777,7 +777,7 @@
         "An unavailable selection falls back to the latest available translation"
       ],
       "forbidden": ["Showing a selected translation from another Article or changing translation content"],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.assistant-requests.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/EditorialWorkspace.assistant-requests.test.tsx" }
     },
     {
       "id": "workspace.publishing.over-guidance",
@@ -787,7 +787,7 @@
       "event": "Author views the Article Status Bar or uses its Copy control.",
       "expected": ["Over-guidance state is visible without disabling profile selection or copying"],
       "forbidden": ["Blocking Article editing or direct copy"],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.article-controls.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/EditorialWorkspace.article-controls.test.tsx" }
     }
   ]
 }

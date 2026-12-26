@@ -1,6 +1,9 @@
+import type { Article } from "@skladno/shared";
+import type { TestPersistence } from "../../../../test-support/test-persistence.js";
+import { sendJson } from "../send-json.test-utils.js";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { EDITORIAL_OPERATION, HTTP_METHOD } from "@skladno/shared";
+import { EDITORIAL_OPERATION } from "@skladno/shared";
 import { EDITORIAL_ENGINE_EVENT } from "../../../../src/application/editorial/engine/editorial-engine-events.js";
 import { FixtureEngine, withService } from "../editorial-integration.test-utils.js";
 
@@ -40,12 +43,12 @@ test(
                     }
                 );
                 for (const targetLanguage of ["English", "German"]) {
-                    const response = await fetch(
+                    const response = await sendJson(
                         `${baseUrl}/api/articles/${source.id}/editorial`,
                         {
-                            method: HTTP_METHOD.POST,
-                            headers: { "content-type": "application/json" },
-                            body: JSON.stringify({ requestId: crypto.randomUUID(), operation: "translation", targetLanguage }),
+                            requestId: crypto.randomUUID(),
+                            operation: "translation",
+                            targetLanguage,
                         }
                     );
                     const body = await response.text();
@@ -87,12 +90,11 @@ test(
                 repositories.styleCorpus.rebuildStyleProfile();
                 const article = repositories.articleService.createArticle({ title: "Draft", content: "A long draft" });
                 repositories.styleCorpus.setArticleStyleRules(article.id, "Use active voice.");
-                const response = await fetch(
+                const response = await sendJson(
                     `${baseUrl}/api/articles/${article.id}/editorial`,
                     {
-                        method: HTTP_METHOD.POST,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify({ requestId: "style-request", operation: EDITORIAL_OPERATION.STYLE_REVIEW }),
+                        requestId: "style-request",
+                        operation: EDITORIAL_OPERATION.STYLE_REVIEW,
                     }
                 );
                 const body = await response.text();
@@ -141,12 +143,12 @@ test(
             engine,
             async (baseUrl, repositories) => {
                 const source = repositories.articleService.createArticle({ title: "Source", content: "Run `npm test` at https://example.com." });
-                const response = await fetch(
+                const response = await sendJson(
                     `${baseUrl}/api/articles/${source.id}/editorial`,
                     {
-                        method: HTTP_METHOD.POST,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify({ requestId: "translation-request", operation: EDITORIAL_OPERATION.TRANSLATION, targetLanguage: "Spanish" }),
+                        requestId: "translation-request",
+                        operation: EDITORIAL_OPERATION.TRANSLATION,
+                        targetLanguage: "Spanish",
                     }
                 );
                 const body = await response.text();
@@ -175,10 +177,7 @@ test(
                         title: "Fuente",
                     }
                 );
-                assert.equal(translated.language, "es");
-                assert.equal(translated.sourceArticleId, source.id);
-                assert.equal(translated.sourceRevisionNumber, 1);
-                assert.equal(repositories.articles.restoreRevision(translated.id, translated.currentRevisionId).content, translated.currentRevision.content);
+                assertLinkedTranslationHistory(repositories, source.id, translated);
             }
         );
     }
@@ -227,21 +226,15 @@ test(
                         sourceRevisionId: source.currentRevisionId
                     }
                 );
-                const response = fetch(
+                const response = sendJson(
                     `${baseUrl}/api/articles/${source.id}/assistant/requests`,
                     {
-                        method: HTTP_METHOD.POST,
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify(
-                            {
-                                kind: "new",
-                                requestId: "translation-race",
-                                authorMessage: "",
-                                explicitSkillId: "translation",
-                                targetLanguage: "Spanish",
-                                scope: { kind: "article", baseRevisionId: source.currentRevisionId }
-                            }
-                        ),
+                        kind: "new",
+                        requestId: "translation-race",
+                        authorMessage: "",
+                        explicitSkillId: "translation",
+                        targetLanguage: "Spanish",
+                        scope: { kind: "article", baseRevisionId: source.currentRevisionId }
                     }
                 );
                 await generating;
@@ -256,3 +249,11 @@ test(
         );
     }
 );
+
+
+function assertLinkedTranslationHistory(repositories: TestPersistence, sourceId: string, translated: Article) {
+    assert.equal(translated.language, "es");
+    assert.equal(translated.sourceArticleId, sourceId);
+    assert.equal(translated.sourceRevisionNumber, 1);
+    assert.equal(repositories.articles.restoreRevision(translated.id, translated.currentRevisionId).content, translated.currentRevision.content);
+}

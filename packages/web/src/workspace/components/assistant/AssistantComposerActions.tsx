@@ -1,11 +1,11 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { useIntl } from "react-intl";
 
-import { Button } from "../../../ui/primitives.js";
 import { AssistantIcon, ChevronDownIcon, CloseIcon, InfoIcon, UserIcon } from "../../../ui/icons.js";
-import type { AssistantSelectionScope } from "../../state/assistant-messages-state.js";
-import { getSelectionPreview } from "./assistant-messages.js";
+import { Button } from "../../../ui/primitives.js";
+import type { AssistantSelectionScope } from "../../state/assistant/assistant-messages-state.js";
 import type { AssistantSkillPickerControls } from "./assistant-composer-plugins.js";
+import { getSelectionPreview } from "./assistant-messages.js";
 import type { AssistantComposerSkill } from "./AssistantSkillTagNode.js";
 
 
@@ -25,11 +25,7 @@ export function AssistantQuickActions(
         picker: AssistantQuickActionsPicker;
     }
 ) {
-    const { state, composer } = context;
-    const {
-        quickActionsOpen, availableSkills, activeSkillIndex, showAllSkills, searchingSkills, hasMoreSkills,
-        setQuickActionsOpen, setActiveSkillIndex, setShowAllSkills, selectSkill, focusQuickAction,
-    } = picker;
+    const { quickActionsOpen, availableSkills, setQuickActionsOpen, setActiveSkillIndex } = picker;
     const intl = useIntl();
     const pickerRoot = useRef<HTMLDivElement>(null);
 
@@ -66,48 +62,7 @@ export function AssistantQuickActions(
             )}><ChevronDownIcon className={`size-4 transition-transform duration-150 motion-reduce:transition-none ${quickActionsOpen ? "rotate-180" : ""}`} />
         </Button>
         {quickActionsOpen && (
-            <div className="absolute bottom-full right-0 z-10 mb-2 w-56 rounded-panel border border-border bg-surface-raised p-1 shadow-raised">
-                <div
-                    id="assistant-skill-picker"
-                    role="listbox"
-                    aria-label={intl.formatMessage({ id: "assistant.quickActions" })}
-                    aria-describedby="assistant-skill-picker-hint"
-                    className={"max-h-72 overflow-y-auto [scrollbar-color:var(--color-border-strong)_transparent] [scrollbar-width:thin] " +
-                    "[&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-button]:hidden " +
-                    "[&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border-strong"}>
-                    {availableSkills.length
-                        ? availableSkills.map(
-                            (skill, index) => (
-                                <SkillOption
-                                    key={skill.id}
-                                    skill={skill}
-                                    index={index}
-                                    state={state}
-                                    activeSkillIndex={activeSkillIndex}
-                                    selectSkill={selectSkill}
-                                    focusQuickAction={focusQuickAction}
-                                    setQuickActionsOpen={setQuickActionsOpen}
-                                    composer={composer} />
-                            )
-                        )
-                        : <p className="px-3 py-2 text-xs text-muted" role="status">{intl.formatMessage({ id: "assistant.skillNoMatches" })}</p>}
-                </div>
-                {!searchingSkills && hasMoreSkills && (
-                    <Button
-                        className="w-full justify-start text-xs"
-                        variant="quiet"
-                        aria-pressed={showAllSkills}
-                        aria-controls="assistant-skill-picker"
-                        onClick={() => {
-                            setActiveSkillIndex(0);
-                            setShowAllSkills(!showAllSkills);
-                        }}>{intl.formatMessage({ id: showAllSkills ? "assistant.showRecentSkills" : "assistant.showAllSkills" })}
-                    </Button>
-                )}
-                <p id="assistant-skill-picker-hint" className="border-t border-border px-3 py-2 text-xs text-muted">
-                    {intl.formatMessage({ id: "assistant.customSkillsHint" })}
-                </p>
-            </div>
+            <SkillPickerMenu context={context} picker={picker} />
         )}
         {quickActionsOpen && <span className="sr-only" aria-live="polite">{availableSkills.length ? intl.formatMessage({ id: "assistant.skillResultCount" }, { count: availableSkills.length }) : intl.formatMessage({ id: "assistant.skillNoMatches" })}</span>}
     </div>;
@@ -198,4 +153,62 @@ export function SelectionChip({ selection, clearSelection }: { selection?: Assis
             onClick={clearSelection}><CloseIcon className="size-2" />
         </button>
     </span>;
+}
+
+
+function SkillPickerMenu({ context, picker }: { context: Parameters<typeof AssistantQuickActions>[0]["context"]; picker: AssistantQuickActionsPicker }) {
+    const intl = useIntl();
+    const { showAllSkills, searchingSkills, hasMoreSkills, setShowAllSkills, setActiveSkillIndex } = picker;
+
+    return <div className="absolute bottom-full right-0 z-10 mb-2 w-56 rounded-panel border border-border bg-surface-raised p-1 shadow-raised">
+        <SkillPickerOptions context={context} picker={picker} />
+        {!searchingSkills && hasMoreSkills && (
+            <Button
+                className="w-full justify-start text-xs"
+                variant="quiet"
+                aria-pressed={showAllSkills}
+                aria-controls="assistant-skill-picker"
+                onClick={() => {
+                    setActiveSkillIndex(0);
+                    setShowAllSkills(!showAllSkills);
+                }}>{intl.formatMessage({ id: showAllSkills ? "assistant.showRecentSkills" : "assistant.showAllSkills" })}
+            </Button>
+        )}
+        <p id="assistant-skill-picker-hint" className="border-t border-border px-3 py-2 text-xs text-muted">
+            {intl.formatMessage({ id: "assistant.customSkillsHint" })}
+        </p>
+    </div>;
+}
+
+
+function SkillPickerOptions({ context, picker }: Parameters<typeof SkillPickerMenu>[0]) {
+    const intl = useIntl();
+    const { state, composer } = context;
+    const { availableSkills, activeSkillIndex, setQuickActionsOpen, selectSkill, focusQuickAction } = picker;
+
+    return <div
+        id="assistant-skill-picker"
+        role="listbox"
+        aria-label={intl.formatMessage({ id: "assistant.quickActions" })}
+        aria-describedby="assistant-skill-picker-hint"
+        className={"max-h-72 overflow-y-auto [scrollbar-color:var(--color-border-strong)_transparent] [scrollbar-width:thin] " +
+                    "[&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-button]:hidden " +
+                    "[&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border-strong"}>
+        {availableSkills.length
+            ? availableSkills.map(
+                (skill, index) => (
+                    <SkillOption
+                        key={skill.id}
+                        skill={skill}
+                        index={index}
+                        state={state}
+                        activeSkillIndex={activeSkillIndex}
+                        selectSkill={selectSkill}
+                        focusQuickAction={focusQuickAction}
+                        setQuickActionsOpen={setQuickActionsOpen}
+                        composer={composer} />
+                )
+            )
+            : <p className="px-3 py-2 text-xs text-muted" role="status">{intl.formatMessage({ id: "assistant.skillNoMatches" })}</p>}
+    </div>;
 }

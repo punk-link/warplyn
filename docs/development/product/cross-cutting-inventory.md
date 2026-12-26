@@ -1,7 +1,7 @@
 # Cross Cutting inventory
 
 [Contracts, persistence and scenarios](../../../product-model/areas/cross-cutting.json) · Regenerate with `npm run product:docs -- cross-cutting`.
-<!-- Generated from model SHA-256 85593cf880063417a6d9199ac6e83cd7bb4c3ff6e50a2357275216768de89bf2 -->
+<!-- Generated from model SHA-256 52ce47bced1b25365d957df0418075f6e6482267e85e8cc090c7d01d4776f7db -->
 
 | ID | Feature | Status | Related capabilities |
 |---|---|---|---|

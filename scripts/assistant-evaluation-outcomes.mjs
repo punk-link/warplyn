@@ -27,6 +27,40 @@ function summarizeSuite(samples, selectChecks, offline) {
     const allChecks = samples.flatMap(selectChecks);
     const passedChecks = allChecks.filter((check) => check.pass).length;
     const knownCosts = reviewedSamples.map(({ costDollars }) => costDollars).filter(Number.isFinite);
+    const failureCounts = sampleFailureCounts(samples);
+
+    return {
+        samples: samples.length,
+        passedSamples: reviewedSamples.length - failedRepeats.length,
+        failedSamples: failedRepeats.length,
+        passedChecks,
+        totalChecks: allChecks.length,
+        ...failureCounts,
+
+
+        costDollars: knownCosts.length === reviewedSamples.length ? knownCosts.reduce((total, value) => total + value, 0) : null,
+        unknownCostSamples: reviewedSamples.length - knownCosts.length,
+        failedRepeats,
+    };
+}
+
+
+function sampleCost(sample, offline) {
+    const usage = sample.usage;
+    if (Number.isFinite(usage?.costDollars))
+        return usage.costDollars;
+
+    if (Number.isFinite(usage?.estimatedDollars))
+        return usage.estimatedDollars;
+
+    if (offline && usage?.providerCalls === 0)
+        return 0;
+
+    return null;
+}
+
+
+function sampleFailureCounts(samples) {
     const qualityFailureSamples = samples.filter(
         (sample) => sample.checks.some(
             (check) => !check.pass &&
@@ -56,34 +90,11 @@ function summarizeSuite(samples, selectChecks, offline) {
     );
 
     return {
-        samples: samples.length,
-        passedSamples: reviewedSamples.length - failedRepeats.length,
-        failedSamples: failedRepeats.length,
-        passedChecks,
-        totalChecks: allChecks.length,
         providerFailureSamples: providerFailureSamples.length,
         simulatedFailureSamples: simulatedFailureSamples.length,
         recoveryFailureSamples: recoveryFailureSamples.length,
         qualityFailureSamples: qualityFailureSamples.length,
         unknownUsageSamples: unknownUsageSamples.length,
         unknownTokenSamples: unknownTokenSamples.length,
-        costDollars: knownCosts.length === reviewedSamples.length ? knownCosts.reduce((total, value) => total + value, 0) : null,
-        unknownCostSamples: reviewedSamples.length - knownCosts.length,
-        failedRepeats,
     };
-}
-
-
-function sampleCost(sample, offline) {
-    const usage = sample.usage;
-    if (Number.isFinite(usage?.costDollars))
-        return usage.costDollars;
-
-    if (Number.isFinite(usage?.estimatedDollars))
-        return usage.estimatedDollars;
-
-    if (offline && usage?.providerCalls === 0)
-        return 0;
-
-    return null;
 }

@@ -1,15 +1,22 @@
+import type { Session } from "electron";
 import { copyFileSync, existsSync, renameSync, rmSync } from "node:fs";
 import { dirname } from "node:path";
-import type { Session } from "electron";
 
 import { restoreConnectionSettings, validateDatabaseSnapshot } from "@skladno/server/electron";
 import { beginTelemetryCapture, type TelemetryCaptureSource } from "@skladno/shared";
 
-import { readRuntimeSettings, updateRuntimeSettings, writeRuntimeSettings } from "../runtime/runtime-settings.js";
+import { readRuntimeSettings, updateRuntimeSettings, writeRuntimeSettings } from "../runtime/read-runtime-settings.js";
+import {
+    applyAuthorSkillRestore,
+    completeAuthorSkillRestore,
+    getAuthorSkillBackupPath,
+    hasAuthorSkillBackup,
+    rollbackAuthorSkillRestore,
+    validateAuthorSkillBackup,
+} from "./author-skill-backup.js";
 import type { PendingRestore } from "./pending-restore-contract.js";
 import { PendingRestoreError } from "./pending-restore-error.js";
 import { restorePersonalDictionary, rollbackPersonalDictionary } from "./personal-dictionary-backup.js";
-import { applyAuthorSkillRestore, completeAuthorSkillRestore, getAuthorSkillBackupPath, hasAuthorSkillBackup, rollbackAuthorSkillRestore, validateAuthorSkillBackup } from "./author-skill-backup.js";
 
 
 function getDatabaseSidecars(databasePath: string): string[] {
@@ -24,7 +31,17 @@ function removeDatabase(databasePath: string): void {
 }
 
 
-function rollbackReadyRestore(state: { runtimePath: string; databasePath: string; originalPath: string; dataDirectory: string; originalMoved: boolean; restored: boolean; authorSkillsRestored: boolean }): void {
+function rollbackReadyRestore(
+    state: {
+        runtimePath: string;
+        databasePath: string;
+        originalPath: string;
+        dataDirectory: string;
+        originalMoved: boolean;
+        restored: boolean;
+        authorSkillsRestored: boolean;
+    }
+): void {
     if (state.restored)
         removeDatabase(state.databasePath);
 
@@ -38,49 +55,84 @@ function rollbackReadyRestore(state: { runtimePath: string; databasePath: string
 }
 
 
-function applyReadyRestore({ runtimePath, databasePath, pending }: { runtimePath: string; databasePath: string; pending: NonNullable<ReturnType<typeof readRuntimeSettings>["pendingRestore"]> }): void {
+function applyReadyRestore(
+    {
+        runtimePath,
+        databasePath,
+        pending,
+    }: {
+        runtimePath: string;
+        databasePath: string;
+        pending: NonNullable<ReturnType<typeof readRuntimeSettings>["pendingRestore"]>;
+    }
+): void {
     const originalPath = `${databasePath}.before-restore`;
-    const temporary = `${databasePath}.restore`;
-    let originalMoved = false;
-    let restored = false;
-    let authorSkillsRestored = false;
+    const progress = { originalMoved: false, restored: false, authorSkillsRestored: false };
     const dataDirectory = dirname(databasePath);
     const restoresAuthorSkills = hasAuthorSkillBackup(pending.stagedSnapshotPath);
     try {
-        validateDatabaseSnapshot(pending.stagedSnapshotPath);
-        validateDatabaseSnapshot(pending.recoverySnapshotPath);
-        validateAuthorSkillBackup(pending.stagedSnapshotPath);
-        validateAuthorSkillBackup(pending.recoverySnapshotPath);
-
-        copyFileSync(pending.stagedSnapshotPath, temporary);
-        restoreConnectionSettings(temporary, databasePath);
-        validateDatabaseSnapshot(temporary);
-        removeDatabase(originalPath);
-
-        for (const path of getDatabaseSidecars(databasePath))
-            rmSync(path, { force: true });
-
-        originalMoved = existsSync(databasePath);
-        if (originalMoved)
+        const temporary = prepareRestoreDatabase(databasePath, pending);
+        prepareRestoreSwap(databasePath, originalPath);
+        progress.originalMoved = existsSync(databasePath);
+        if (progress.originalMoved)
             renameSync(databasePath, originalPath);
 
         renameSync(temporary, databasePath);
-        restored = true;
+        progress.restored = true;
         if (restoresAuthorSkills) {
-            authorSkillsRestored = true;
+            progress.authorSkillsRestored = true;
             applyAuthorSkillRestore({ dataDirectory, snapshotPath: pending.stagedSnapshotPath });
         }
 
         updateRuntimeSettings(runtimePath, (current) => ({ ...current, pendingRestore: { ...pending, phase: "applied" } }));
     } catch (error) {
-        rollbackReadyRestore({ runtimePath, databasePath, originalPath, dataDirectory, originalMoved, restored, authorSkillsRestored });
+        rollbackReadyRestore({ runtimePath, databasePath, originalPath, dataDirectory, ...progress });
         throw new PendingRestoreError(error);
     }
 }
 
 
+function prepareRestoreDatabase(
+    databasePath: string,
+    pending: NonNullable<ReturnType<typeof readRuntimeSettings>["pendingRestore"]>,
+): string {
+    const temporary = `${databasePath}.restore`;
+    validateDatabaseSnapshot(pending.stagedSnapshotPath);
+    validateDatabaseSnapshot(pending.recoverySnapshotPath);
+    validateAuthorSkillBackup(pending.stagedSnapshotPath);
+    validateAuthorSkillBackup(pending.recoverySnapshotPath);
+    copyFileSync(pending.stagedSnapshotPath, temporary);
+    restoreConnectionSettings(temporary, databasePath);
+    validateDatabaseSnapshot(temporary);
+
+    return temporary;
+}
+
+
+function prepareRestoreSwap(databasePath: string, originalPath: string): void {
+    removeDatabase(originalPath);
+    for (const path of getDatabaseSidecars(databasePath))
+        rmSync(path, { force: true });
+}
+
+
 /** Applies a validated, private staged snapshot before SQLite opens. */
-export function applyPendingRestore({ runtimePath, databasePath, telemetry, personalDictionary }: { runtimePath: string; databasePath: string; telemetry?: TelemetryCaptureSource; personalDictionary?: Pick<Session, "listWordsInSpellCheckerDictionary" | "addWordToSpellCheckerDictionary" | "removeWordFromSpellCheckerDictionary"> }): PendingRestore | undefined {
+export function applyPendingRestore(
+    {
+        runtimePath,
+        databasePath,
+        telemetry,
+        personalDictionary,
+    }: {
+        runtimePath: string;
+        databasePath: string;
+        telemetry?: TelemetryCaptureSource;
+        personalDictionary?: Pick<
+            Session,
+        "listWordsInSpellCheckerDictionary" | "addWordToSpellCheckerDictionary" | "removeWordFromSpellCheckerDictionary"
+        >;
+    }
+): PendingRestore | undefined {
     const runtime = readRuntimeSettings(runtimePath);
     const pending = runtime.pendingRestore;
     if (!pending)

@@ -1,35 +1,27 @@
 import {
+    ApplicationClientError,
     ArticleDraftConflictError,
     ArticleRevisionConflictError,
-    ApplicationClientError,
     ELECTRON_APPLICATION_METHOD,
     ELECTRON_IPC_CHANNEL,
     isAssistantEvent,
-    type ElectronApplicationMethod,
-    type ElectronApplicationBridge,
+    type EditorialWorkspaceClient,
     type ElectronApplicationArguments,
+    type ElectronApplicationMethod,
     type ElectronApplicationResult,
-    type ElectronCancelRequest,
-    type ElectronIpcError,
     type ElectronInvokeRequest,
     type ElectronInvokeResult,
+    type ElectronIpcError,
     type ElectronStreamEvent,
-    type ElectronStreamRequest,
-    type EditorialWorkspaceClient,
 } from "@skladno/shared";
-
-
-export interface ElectronIpcRenderer {
-    invoke(channel: string, request: ElectronInvokeRequest): Promise<ElectronInvokeResult>;
-    send(channel: string, payload: ElectronStreamRequest | ElectronCancelRequest): void;
-    on(channel: string, listener: (event: unknown, payload: ElectronStreamEvent) => void): void;
-    removeListener(channel: string, listener: (event: unknown, payload: ElectronStreamEvent) => void): void;
-}
-
-
-export interface ElectronContextBridge {
-    exposeInMainWorld(name: string, api: ElectronApplicationBridge): void;
-}
+import type { ElectronContextBridge } from "./electron-context-bridge.js";
+import type { ElectronIpcRenderer } from "./electron-ipc-renderer.js";
+import { createSettingsClient } from "./preload/create-settings-client.js";
+import { createAssistantClient } from "./preload/create-assistant-client.js";
+import { createArticleClient } from "./preload/create-article-client.js";
+import { createEditorialClient } from "./preload/create-editorial-client.js";
+import type { ElectronStreamSubscription } from "./preload/electron-stream-subscription.js";
+import type { ElectronApplicationStream } from "./preload/electron-application-stream.js";
 
 
 function createClientError(error: ElectronIpcError): Error {
@@ -46,19 +38,6 @@ function createClientError(error: ElectronIpcError): Error {
 function createAbortError(): Error {
     return new DOMException("The Electron application request was aborted.", "AbortError");
 }
-
-
-type ElectronStreamSubscription =
-    | {
-        kind: "assistant";
-        request: Extract<ElectronStreamRequest, { kind: "assistant" }>;
-        onEvent: (event: Extract<ElectronStreamEvent, { kind: "assistant" }>["event"]) => void;
-    }
-    | {
-        kind: "editorial";
-        request: Extract<ElectronStreamRequest, { kind: "editorial" }>;
-        onEvent: (event: Extract<ElectronStreamEvent, { kind: "editorial" }>["event"]) => void;
-    };
 
 
 function deliverStreamEvent(subscription: ElectronStreamSubscription, payload: ElectronStreamEvent): boolean {
@@ -99,7 +78,15 @@ function createStream(
 
                 if (payload.event.type === "error") {
                     const parameters = "parameters" in payload.event ? payload.event.parameters : undefined;
-                    settle(createClientError({ code: payload.event.errorCode, status: 500, ...(parameters ? { parameters } : {}) }));
+                    settle(
+                        createClientError(
+                            {
+                                code: payload.event.errorCode,
+                                status: 500,
+                                ...(parameters ? { parameters } : {}),
+                            }
+                        ),
+                    );
 
                     return;
                 }
@@ -140,12 +127,21 @@ function createStream(
 }
 
 
-export function createElectronApplicationClient(ipcRenderer: ElectronIpcRenderer, createStreamId = () => crypto.randomUUID()): EditorialWorkspaceClient {
+export function createElectronApplicationClient(
+    ipcRenderer: ElectronIpcRenderer,
+    createStreamId = () => crypto.randomUUID(),
+): EditorialWorkspaceClient {
     async function invoke<Method extends ElectronApplicationMethod>(
         method: Method,
         ...args: ElectronApplicationArguments<Method>
     ): Promise<ElectronApplicationResult<Method>> {
-        const response = await ipcRenderer.invoke(ELECTRON_IPC_CHANNEL.invoke, { method, args } as ElectronInvokeRequest) as ElectronInvokeResult<Method>;
+        const response = (await ipcRenderer.invoke(
+            ELECTRON_IPC_CHANNEL.invoke,
+            {
+                method,
+                args,
+            } as ElectronInvokeRequest
+        )) as ElectronInvokeResult<Method>;
         if (!response.ok)
             throw createClientError(response.error);
 
@@ -153,92 +149,54 @@ export function createElectronApplicationClient(ipcRenderer: ElectronIpcRenderer
     }
 
 
-    return {
-        getHealth: () => invoke(ELECTRON_APPLICATION_METHOD.getHealth),
-        getApplicationSettings: () => invoke(ELECTRON_APPLICATION_METHOD.getApplicationSettings),
-        updateGeneralSettings: (input) => invoke(ELECTRON_APPLICATION_METHOD.updateGeneralSettings, input),
-        updateBackupPolicy: (input) => invoke(ELECTRON_APPLICATION_METHOD.updateBackupPolicy, input),
-        updateKeyBindingOverrides: (input) => invoke(ELECTRON_APPLICATION_METHOD.updateKeyBindingOverrides, input),
-        addAiConnection: (input) => invoke(ELECTRON_APPLICATION_METHOD.addAiConnection, input),
-        updateAiConnection: (connectionId, input) => invoke(ELECTRON_APPLICATION_METHOD.updateAiConnection, connectionId, input),
-        removeAiConnection: (connectionId) => invoke(ELECTRON_APPLICATION_METHOD.removeAiConnection, connectionId),
-        setAiConnectionActive: (connectionId, active) => invoke(ELECTRON_APPLICATION_METHOD.setAiConnectionActive, connectionId, active),
-        testAiConnection: (connectionId) => invoke(ELECTRON_APPLICATION_METHOD.testAiConnection, connectionId),
-        refreshAiModels: () => invoke(ELECTRON_APPLICATION_METHOD.refreshAiModels),
-        updateModelPreferences: (input) => invoke(ELECTRON_APPLICATION_METHOD.updateModelPreferences, input),
-        updateAppModel: (input) => invoke(ELECTRON_APPLICATION_METHOD.updateAppModel, input),
-        updateModelExecutionPolicy: (input) => invoke(ELECTRON_APPLICATION_METHOD.updateModelExecutionPolicy, input),
-        listArticles: () => invoke(ELECTRON_APPLICATION_METHOD.listArticles),
-        listArticleSummaries: () => invoke(ELECTRON_APPLICATION_METHOD.listArticleSummaries),
-        getArticle: (articleId) => invoke(ELECTRON_APPLICATION_METHOD.getArticle, articleId),
-        createArticle: (input) => invoke(ELECTRON_APPLICATION_METHOD.createArticle, input),
-        updateArticle: (articleId, input) => invoke(ELECTRON_APPLICATION_METHOD.updateArticle, articleId, input),
-        generateArticleAlternatives: (articleId, input) => invoke(ELECTRON_APPLICATION_METHOD.generateArticleAlternatives, articleId, input),
-        deleteArticle: (articleId) => invoke(ELECTRON_APPLICATION_METHOD.deleteArticle, articleId),
-        setArticleArchived: (articleId, archived) => invoke(ELECTRON_APPLICATION_METHOD.setArticleArchived, articleId, archived),
-        setArticlePinned: (articleId, pinned) => invoke(ELECTRON_APPLICATION_METHOD.setArticlePinned, articleId, pinned),
-        reorderPinnedArticles: (articleIds) => invoke(ELECTRON_APPLICATION_METHOD.reorderPinnedArticles, articleIds),
-        saveArticleDraft: (articleId, input) => invoke(ELECTRON_APPLICATION_METHOD.saveArticleDraft, articleId, input),
-        discardArticleDraft: (articleId, expectedDraftVersion) => invoke(ELECTRON_APPLICATION_METHOD.discardArticleDraft, articleId, expectedDraftVersion),
-        saveArticleRevision: (articleId, input) => invoke(ELECTRON_APPLICATION_METHOD.saveArticleRevision, articleId, input),
-        listArticleRevisions: (articleId) => invoke(ELECTRON_APPLICATION_METHOD.listArticleRevisions, articleId),
-        listArticleRevisionSummaries: (articleId) => invoke(ELECTRON_APPLICATION_METHOD.listArticleRevisionSummaries, articleId),
-        getArticleRevision: (articleId, revisionId) => invoke(ELECTRON_APPLICATION_METHOD.getArticleRevision, articleId, revisionId),
-        acceptProposal: (articleId, input) => invoke(ELECTRON_APPLICATION_METHOD.acceptProposal, articleId, input),
-        summarizeProposal: (articleId, input) => invoke(ELECTRON_APPLICATION_METHOD.summarizeProposal, articleId, input),
-        restoreRevision: (articleId, revisionId) => invoke(ELECTRON_APPLICATION_METHOD.restoreRevision, articleId, revisionId),
-        listAssistantSkills: () => invoke(ELECTRON_APPLICATION_METHOD.listAssistantSkills),
-        getAssistantSkillRecovery: () => invoke(ELECTRON_APPLICATION_METHOD.getAssistantSkillRecovery),
-        retryAssistantSkillRecovery: () => invoke(ELECTRON_APPLICATION_METHOD.retryAssistantSkillRecovery),
-        listAssistantMessageHistory: (articleId) => invoke(ELECTRON_APPLICATION_METHOD.listAssistantMessageHistory, articleId),
-        listAssistantMessages: (articleId) => invoke(ELECTRON_APPLICATION_METHOD.listAssistantMessages, articleId),
-        getAssistantEditMode: (articleId) => invoke(ELECTRON_APPLICATION_METHOD.getAssistantEditMode, articleId),
-        setAssistantEditMode: (articleId, mode) => invoke(ELECTRON_APPLICATION_METHOD.setAssistantEditMode, articleId, mode),
-        applyAssistantEdit: (articleId, messageId) => invoke(ELECTRON_APPLICATION_METHOD.applyAssistantEdit, articleId, messageId),
-        setAssistantClaimSelected: (articleId, requestId, claim, selected) => invoke(ELECTRON_APPLICATION_METHOD.setAssistantClaimSelected, articleId, requestId, claim, selected),
-        rejectTranslation: (articleId, editorialArtifactId) => invoke(ELECTRON_APPLICATION_METHOD.rejectTranslation, articleId, editorialArtifactId),
-        previewAssistantCheckpoint: (articleId, messageId) => invoke(ELECTRON_APPLICATION_METHOD.previewAssistantCheckpoint, articleId, messageId),
-        restoreAssistantCheckpoint: (articleId, messageId, input) => invoke(ELECTRON_APPLICATION_METHOD.restoreAssistantCheckpoint, articleId, messageId, input),
-        listFactChecks: (articleId) => invoke(ELECTRON_APPLICATION_METHOD.listFactChecks, articleId),
-        resolveFactCheckFinding: (articleId, occurrenceId, resolution) => invoke(ELECTRON_APPLICATION_METHOD.resolveFactCheckFinding, articleId, occurrenceId, resolution),
-        streamAssistantRequest: (articleId, input, onEvent, signal) => {
-            const streamId = createStreamId();
+    const stream: ElectronApplicationStream = (subscription, signal) => createStream(ipcRenderer, subscription, signal);
 
-            return createStream(ipcRenderer, { kind: "assistant", request: { streamId, kind: "assistant", articleId, input }, onEvent }, signal);
-        },
-        getStyleCorpus: () => invoke(ELECTRON_APPLICATION_METHOD.getStyleCorpus),
-        addStyleCorpusItem: (input) => invoke(ELECTRON_APPLICATION_METHOD.addStyleCorpusItem, input),
-        setStyleCorpusItemIncluded: (id, included) => invoke(ELECTRON_APPLICATION_METHOD.setStyleCorpusItemIncluded, id, included),
-        setStyleCorpusRules: (rules) => invoke(ELECTRON_APPLICATION_METHOD.setStyleCorpusRules, rules),
-        setTypographyRules: (rules) => invoke(ELECTRON_APPLICATION_METHOD.setTypographyRules, rules),
-        setTypographyConfiguration: (input) => invoke(ELECTRON_APPLICATION_METHOD.setTypographyConfiguration, input),
-        getArticleTypography: (articleId) => invoke(ELECTRON_APPLICATION_METHOD.getArticleTypography, articleId),
-        getTypographyReview: (articleId) => invoke(ELECTRON_APPLICATION_METHOD.getTypographyReview, articleId),
-        rebuildStyleCorpus: () => invoke(ELECTRON_APPLICATION_METHOD.rebuildStyleCorpus),
-        getArticleStyleRules: (articleId) => invoke(ELECTRON_APPLICATION_METHOD.getArticleStyleRules, articleId),
-        setArticleStyleRules: (articleId, rules) => invoke(ELECTRON_APPLICATION_METHOD.setArticleStyleRules, articleId, rules),
-        addArticleRevisionStyleCorpusItem: (articleId, revisionId) => invoke(ELECTRON_APPLICATION_METHOD.addArticleRevisionStyleCorpusItem, articleId, revisionId),
-        removeStyleCorpusItem: (materialId) => invoke(ELECTRON_APPLICATION_METHOD.removeStyleCorpusItem, materialId),
+    return {
+        ...createSettingsClient(invoke),
+        ...createArticleClient(invoke),
+        ...createAssistantClient(invoke, stream, createStreamId),
+        ...createEditorialClient(invoke, stream, createStreamId),
+        getHealth: () => invoke(ELECTRON_APPLICATION_METHOD.getHealth),
         getPublishingSettings: () => invoke(ELECTRON_APPLICATION_METHOD.getPublishingSettings),
         setPublishingSettings: (settings) => invoke(ELECTRON_APPLICATION_METHOD.setPublishingSettings, settings),
-        streamEditorial: (articleId, input, onEvent, signal) => {
-            const streamId = createStreamId();
-
-            return createStream(ipcRenderer, { kind: "editorial", request: { streamId, kind: "editorial", articleId, input }, onEvent }, signal);
-        },
     };
 }
 
 
-export function exposeElectronApplicationClient(ipcRenderer: ElectronIpcRenderer, contextBridge: ElectronContextBridge, name = "skladno"): void {
+export function exposeElectronApplicationClient(
+    ipcRenderer: ElectronIpcRenderer,
+    contextBridge: ElectronContextBridge,
+    name = "skladno",
+): void {
     const client = createElectronApplicationClient(ipcRenderer);
     contextBridge.exposeInMainWorld(
         name,
         {
             ...client,
-            streamAssistantRequest: (streamId, articleId, input, onEvent) => createStream(ipcRenderer, { kind: "assistant", request: { streamId, kind: "assistant", articleId, input }, onEvent }),
-            streamEditorial: (streamId, articleId, input, onEvent) => createStream(ipcRenderer, { kind: "editorial", request: { streamId, kind: "editorial", articleId, input }, onEvent }),
+            streamAssistantRequest: (streamId, articleId, input, onEvent) =>
+                createStream(
+                    ipcRenderer,
+                    {
+                        kind: "assistant",
+                        request: { streamId, kind: "assistant", articleId, input },
+                        onEvent,
+                    }
+                ),
+            streamEditorial: (streamId, articleId, input, onEvent) =>
+                createStream(
+                    ipcRenderer,
+                    {
+                        kind: "editorial",
+                        request: { streamId, kind: "editorial", articleId, input },
+                        onEvent,
+                    }
+                ),
             cancelStream: (streamId) => ipcRenderer.send(ELECTRON_IPC_CHANNEL.cancel, { streamId }),
         }
     );
 }
+
+
+export type { ElectronContextBridge } from "./electron-context-bridge.js";
+
+export type { ElectronIpcRenderer } from "./electron-ipc-renderer.js";

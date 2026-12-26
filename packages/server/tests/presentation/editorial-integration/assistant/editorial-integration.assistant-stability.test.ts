@@ -1,3 +1,4 @@
+import type { ApplicationServices } from "../../../../src/application/application-services.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { APICallError } from "ai";
@@ -326,18 +327,7 @@ for (const stage of ["replacement", "intent"] as const) {
             await withService(
                 engine,
                 async (_url, persistence, services) => {
-                    const article = services.articles.createArticle({ title: "Synthetic", content: "Original wording." });
-                    services.assistant.setEditMode(article.id, "direct");
-                    const request = services.assistant.prepare(
-                        {
-                            kind: "new",
-                            requestId: "deadline",
-                            articleId: article.id,
-                            authorMessage: "Improve clarity.",
-                            ...(stage === "intent" ? {} : { explicitSkillId: "flow_and_clarity" }),
-                            scope: { kind: "article", baseRevisionId: article.currentRevisionId },
-                        }
-                    );
+                    const { article, request } = prepareCompletionDeadline(services, stage);
                     context.mock.timers.enable({ apis: ["setTimeout"] });
                     const completion = (async () => {
                         for await (const event of services.assistant.stream(request, new AbortController().signal))
@@ -384,18 +374,7 @@ test(
             engine,
             async (_url, persistence, services) => {
                 persistence.settings.saveSetting("application-general", { interfaceLocale: "es" });
-                const article = services.articles.createArticle({ title: "Synthetic", content: "Original wording." });
-                services.assistant.setEditMode(article.id, "direct");
-                const request = services.assistant.prepare(
-                    {
-                        kind: "new",
-                        requestId: "background-description",
-                        articleId: article.id,
-                        authorMessage: "Improve clarity.",
-                        explicitSkillId: "flow_and_clarity",
-                        scope: { kind: "article", baseRevisionId: article.currentRevisionId },
-                    }
-                );
+                const { article, request } = prepareBackgroundDescription(services);
                 const controller = new AbortController();
                 context.mock.timers.enable({ apis: ["setTimeout"] });
                 const events: AssistantEvent[] = [];
@@ -565,3 +544,39 @@ test(
         );
     }
 );
+
+
+function prepareCompletionDeadline(services: ApplicationServices, stage: string) {
+    const article = services.articles.createArticle({ title: "Synthetic", content: "Original wording." });
+    services.assistant.setEditMode(article.id, "direct");
+    const request = services.assistant.prepare(
+        {
+            kind: "new",
+            requestId: "deadline",
+            articleId: article.id,
+            authorMessage: "Improve clarity.",
+            ...(stage === "intent" ? {} : { explicitSkillId: "flow_and_clarity" }),
+            scope: { kind: "article", baseRevisionId: article.currentRevisionId },
+        }
+    );
+
+    return { article, request };
+}
+
+
+function prepareBackgroundDescription(services: ApplicationServices) {
+    const article = services.articles.createArticle({ title: "Synthetic", content: "Original wording." });
+    services.assistant.setEditMode(article.id, "direct");
+    const request = services.assistant.prepare(
+        {
+            kind: "new",
+            requestId: "background-description",
+            articleId: article.id,
+            authorMessage: "Improve clarity.",
+            explicitSkillId: "flow_and_clarity",
+            scope: { kind: "article", baseRevisionId: article.currentRevisionId },
+        }
+    );
+
+    return { article, request };
+}

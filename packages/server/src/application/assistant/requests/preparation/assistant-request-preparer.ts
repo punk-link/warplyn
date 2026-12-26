@@ -1,5 +1,5 @@
-import { success, failure, EDITORIAL_OPERATION, normalizeWritingLanguage } from "@skladno/shared";
-import { APPLICATION_ERROR, getPublishLimitProfile, isPublishLimitProfileId, type AssistantMessage, type EditorialOperation } from "@skladno/shared";
+import { success, failure } from "@skladno/shared";
+import { APPLICATION_ERROR, type AssistantMessage, type EditorialOperation } from "@skladno/shared";
 
 import type { ArticleStore } from "../../../articles/article-store.js";
 import type { AssistantStore } from "../../assistant-store.js";
@@ -14,11 +14,12 @@ import type { AssistantServiceRequest } from "../assistant-service-request.js";
 import type { SkillCatalog as AssistantSkillCatalog } from "../../../skills/contracts/index.js";
 import type { AssistantSkillPackage } from "../../../skills/contracts/index.js";
 import { prepareSkillExecution } from "../../../skills/contracts/index.js";
-import { prepareStyleTypography } from "../../../capabilities/contracts/capture-style-typography.js";
+import { captureAssistantArticleContext } from "./capture-assistant-article-context.js";
+import { preparationStep } from "./assistant-preparation-step.js";
 import { checkSelectionOffsets } from "../../../capabilities/contracts/selection-context.js";
 import type { AssistantPreparationResult } from "./assistant-preparation-result.js";
 import { failure as applicationFailure, type ApplicationResult } from "../../../errors/application-result.js";
-import { applicationFailureError, unwrapApplicationResult } from "../../../errors/unwrap-application-result.js";
+import { unwrapApplicationResult } from "../../../errors/unwrap-application-result.js";
 
 
 export class AssistantRequestPreparer {
@@ -61,8 +62,7 @@ export class AssistantRequestPreparer {
         if (!replay.ok)
             return replay;
 
-        const articleContent = article.currentRevision.content;
-        const validation = this.validatePreparation(replay.value, article.currentRevisionId, articleContent);
+        const validation = this.validatePreparation(replay.value, article.currentRevisionId, article.currentRevision.content);
         if (!validation.ok)
             return validation;
 
@@ -74,24 +74,25 @@ export class AssistantRequestPreparer {
         if (!resolvedValidation.ok)
             return resolvedValidation;
 
-        const styleArticle = routing.value.operation === EDITORIAL_OPERATION.TRANSLATION
-            ? { id: article.id, language: normalizeWritingLanguage(replay.value.targetLanguage) } : article;
-        const style = this.captureStyle(styleArticle, routing.value.operation === EDITORIAL_OPERATION.TRANSLATION);
-        if (!style.ok)
-            return style;
+        const context = captureAssistantArticleContext(this.dependencies.styleCorpus, article, routing.value.operation, replay.value.targetLanguage);
+        if (!context.ok)
+            return context;
 
-        const { agent, usesCapabilityLoop, operation, ...skillRouting } = routing.value;
+        return success(this.assembleRequest(replay.value, context.value, routing.value));
+    }
 
-        return success(
+
+    private assembleRequest(
+        request: ReplayedAssistantRequest,
+        article: PreparedAssistantRequest["article"],
+        routing: Extract<ReturnType<AssistantRequestPreparer["resolveRequestRouting"]>, { ok: true }>["value"],
+    ): PreparedAssistantRequest {
+        const { agent, usesCapabilityLoop, operation, ...skillRouting } = routing;
+
+        return (
             {
-                ...replay.value,
-                article: {
-                    content: articleContent,
-                    title: article.title,
-                    editorNotes: article.editorNotes,
-                    ...style.value,
-                    ...this.publishingLimit(article.publishingProfileId)
-                },
+                ...request,
+                article,
                 ...skillRouting,
                 execution: {
                     agent,
@@ -125,38 +126,6 @@ export class AssistantRequestPreparer {
         const context = createAssistantStreamContext(request, excerpt, request.authorMessage, definition, input);
 
         return this.dependencies.capabilities.stream(context, signal, true);
-    }
-
-
-    private captureStyle(
-        article: { id: string; language?: string },
-        translation = false,
-    ): AssistantPreparationResult<Pick<PreparedAssistantRequest["article"], "styleContext">> {
-        const corpus = this.dependencies.styleCorpus.getStyleCorpus();
-        if (corpus.status !== "ready" || !corpus.profile)
-            return success({});
-
-        const capturedProfile = corpus.profile;
-        const typography = translation ? undefined : this.dependencies.styleCorpus.getArticleTypography(article.id);
-        const profile = preparationStep(
-            prepareStyleTypography(
-                capturedProfile,
-                article.language,
-                typography
-            ),
-            APPLICATION_ERROR.TYPOGRAPHY_RULES_INVALID
-        );
-        if (!profile.ok)
-            return profile;
-
-        return success(
-            {
-                styleContext: {
-                    profile: profile.value,
-                    articleRules: this.dependencies.styleCorpus.getArticleStyleRules(article.id),
-                }
-            }
-        );
     }
 
 
@@ -272,20 +241,4 @@ export class AssistantRequestPreparer {
     }
 
 
-    private publishingLimit(publishingProfileId?: string): { publishingCharacterLimit?: number } {
-        return isPublishLimitProfileId(publishingProfileId)
-            ? { publishingCharacterLimit: getPublishLimitProfile(publishingProfileId).characterLimit }
-            : {};
-    }
-}
-
-
-function preparationStep<T>(result: ApplicationResult<T>, code: Extract<AssistantPreparationResult, { ok: false }>["code"]): AssistantPreparationResult<T> {
-    if (result.ok)
-        return result;
-
-    if (result.code !== code)
-        throw applicationFailureError(result);
-
-    return failure({ code, ...(result.parameters ? { parameters: result.parameters } : {}) });
 }

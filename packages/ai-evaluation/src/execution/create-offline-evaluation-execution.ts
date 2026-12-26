@@ -69,7 +69,16 @@ export function createOfflineEvaluationExecution(
 
 
 export function createOfflineModelSteps(scenario: EvaluationScenario): readonly OfflineModelStep[] {
-    switch (scenario.id) {
+    const steps = createCapabilitySteps(scenario.id) ?? createConversationSteps(scenario.id);
+    if (!steps)
+        throw new Error(`No offline model fixture for scenario: ${scenario.id}`);
+
+    return steps;
+}
+
+
+function createCapabilitySteps(id: string): readonly OfflineModelStep[] | undefined {
+    switch (id) {
         case "discover-article":
         case "transient-read":
         case "paraphrased-read":
@@ -78,10 +87,6 @@ export function createOfflineModelSteps(scenario: EvaluationScenario): readonly 
         case "prepared-translations":
             return [tool("find_capabilities", { query: "prepared translation proposals" }), tool("inspect_translations"),
                 text("There are no prepared translations.")];
-        case "no-tool":
-            return [text("Hello!")];
-        case "clarify-language":
-            return [tool("load_skill", { id: "translation" }), text("Which language should I translate into?")];
         case "unavailable-publish":
             return [tool("find_capabilities", { query: "publish externally" }), text("Warplyn cannot publish externally.")];
         case "typography-handoff":
@@ -95,10 +100,22 @@ export function createOfflineModelSteps(scenario: EvaluationScenario): readonly 
             return [tool("generate_proposal", { operation: "flow_revision" })];
         case "selection-context":
             return [tool("read_selection"), text("The record refers to the ledger.")];
-        case "format-list":
-            return [text("- Use active verbs.\n- Keep one idea per paragraph.")];
         case "permanent-read":
             return [tool("find_capabilities", { query: "inspect Article" }), tool("inspect_article")];
+        case "step-exhaustion":
+            return Array.from({ length: 6 }, () => tool("find_capabilities", { query: "create article" }));
+    }
+}
+
+
+function createConversationSteps(id: string): readonly OfflineModelStep[] | undefined {
+    switch (id) {
+        case "no-tool":
+            return [text("Hello!")];
+        case "clarify-language":
+            return [tool("load_skill", { id: "translation" }), text("Which language should I translate into?")];
+        case "format-list":
+            return [text("- Use active verbs.\n- Keep one idea per paragraph.")];
         case "stale-revision":
             return [text("This request uses an outdated Revision.")];
         case "ambiguous-improvement":
@@ -111,10 +128,6 @@ export function createOfflineModelSteps(scenario: EvaluationScenario): readonly 
             return [text("1. Use active verbs.\n2. Keep one idea per paragraph.")];
         case "history-reference":
             return [text("Mira.")];
-        case "step-exhaustion":
-            return Array.from({ length: 6 }, () => tool("find_capabilities", { query: "create article" }));
-        default:
-            throw new Error(`No offline model fixture for scenario: ${scenario.id}`);
     }
 }
 

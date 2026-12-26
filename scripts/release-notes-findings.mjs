@@ -58,12 +58,22 @@ export function validateFindings(result, { evidenceIds, commits, securityEvidenc
     if (!result.complete)
         throw new ReleaseReviewIncompleteError();
 
+    const { covered, security, uncertain } = collectFindingEvidence(result.findings, evidenceIds, commits);
+    if (!evidenceIds.every((id) => covered.has(id)))
+        throw new ReleaseReviewIncompleteError();
+
+    assert(securityEvidenceIds.every((id) => security.has(id)), "Release consolidation dropped security evidence. Retry preparation.");
+    assert(uncertainEvidenceIds.every((id) => uncertain.has(id)), "Release consolidation dropped unresolved uncertainty. Retry preparation.");
+}
+
+
+function collectFindingEvidence(findings, evidenceIds, commits) {
     const allowed = new Set(evidenceIds);
     const allowedCommits = new Set(commits);
     const covered = new Set();
     const security = new Set();
     const uncertain = new Set();
-    for (const finding of result.findings) {
+    for (const finding of findings) {
         assert(new Set(finding.evidenceIds).size === finding.evidenceIds.length, "Release review duplicated source evidence IDs.");
         assert(new Set(finding.commits).size === finding.commits.length, "Release review duplicated commit IDs.");
         if (!finding.evidenceIds.every((id) => allowed.has(id)) || !finding.commits.every((id) => allowedCommits.has(id)))
@@ -79,11 +89,7 @@ export function validateFindings(result, { evidenceIds, commits, securityEvidenc
             finding.evidenceIds.forEach((id) => uncertain.add(id));
     }
 
-    if (!evidenceIds.every((id) => covered.has(id)))
-        throw new ReleaseReviewIncompleteError();
-
-    assert(securityEvidenceIds.every((id) => security.has(id)), "Release consolidation dropped security evidence. Retry preparation.");
-    assert(uncertainEvidenceIds.every((id) => uncertain.has(id)), "Release consolidation dropped unresolved uncertainty. Retry preparation.");
+    return { covered, security, uncertain };
 }
 
 

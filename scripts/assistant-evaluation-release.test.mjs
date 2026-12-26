@@ -273,9 +273,6 @@ function createOfflineEvidence(source, cwd, liveScenarioIds) {
         assistantScenarioIds,
         (id) => expectedFailureIds.has(id) ? "failed" : "completed"
     );
-    const editorialIds = ["selection-fidelity", "markdown-structure"];
-    const reliabilityIds = ["replay-safe-transient", "non-replay-safe-transient", "retry-budget-exhausted"];
-    const integratedIds = ["selection-proposal"];
     const config = {
         provider: "fixture",
         model: "MockLanguageModelV3",
@@ -299,21 +296,8 @@ function createOfflineEvidence(source, cwd, liveScenarioIds) {
         packageVersions: { ai: "1.0.0", promptfoo: "1.0.0" },
         createdAt: "2026-12-23T00:00:00Z",
         config,
-        samplePlan: {
-            assistantRouting: assistantPlan,
-            editorialWriting: createOfflinePlan(editorialIds, () => "passed"),
-            simulatedReliability: createOfflinePlan(reliabilityIds, () => "passed"),
-            integratedOutcomes: createOfflinePlan(integratedIds, () => "completed"),
-        },
         usage: { calls: 0, inputTokens: null, outputTokens: null, unknownCalls: 0, reservedDollars: 0, estimatedDollars: 0 },
-        results: createAssistantSamples(assistantPlan),
-        editorialResults: createOfflineSamples(editorialIds, "passed", { assistantModelCalls: 0, editorialModelCalls: 1 }),
-        reliabilityResults: createReliabilitySamples(reliabilityIds),
-        integratedResults: createOfflineSamples(
-            integratedIds,
-            "completed",
-            { assistantModelSteps: 1, generationAttempts: 0, instrumentedModelStages: 1 }
-        ),
+        ...offlineFixtureSuites(assistantPlan),
     };
 }
 
@@ -408,4 +392,28 @@ function createReliabilitySamples(scenarioIds) {
             }
         )
     );
+}
+
+
+function offlineFixtureSuites(assistantPlan) {
+    const editorialIds = ["selection-fidelity", "markdown-structure"];
+    const reliabilityIds = ["replay-safe-transient", "non-replay-safe-transient", "retry-budget-exhausted"];
+    const integratedIds = ["selection-proposal"];
+
+    return {
+        samplePlan: {
+            assistantRouting: assistantPlan,
+            editorialWriting: createOfflinePlan(editorialIds, () => "passed"),
+            simulatedReliability: createOfflinePlan(reliabilityIds, () => "passed"),
+            integratedOutcomes: createOfflinePlan(integratedIds, () => "completed"),
+        },
+        results: createAssistantSamples(assistantPlan),
+        editorialResults: createOfflineSamples(editorialIds, "passed", { assistantModelCalls: 0, editorialModelCalls: 1 }),
+        reliabilityResults: createReliabilitySamples(reliabilityIds),
+        integratedResults: createOfflineSamples(
+            integratedIds,
+            "completed",
+            { assistantModelSteps: 1, generationAttempts: 0, instrumentedModelStages: 1 }
+        ),
+    };
 }

@@ -33,15 +33,7 @@ export async function withService(
     const directory = mkdtempSync(join(tmpdir(), "skladno-editorial-"));
     const database = openDatabase(join(directory, "skladno.sqlite"));
     const persistence = createTestPersistence(database);
-    const generationEngine = engine && "editorial" in engine ? engine.editorial : engine;
-    const assistant = engine && "assistant" in engine ? engine.assistant : engine;
-    const engines: ApplicationModelResolver = {
-        resolve: () => generationEngine,
-        resolveAssistant: () => assistant,
-        resolveAssistantActionIntentVerifier: () => actionVerifier,
-        resolveRevisionDescriptionGenerator: () => revisionDescriptions,
-        resolveArticleTitleGenerator: () => articleTitles
-    };
+    const engines = createIntegrationModelResolver(engine, { actionVerifier, telemetry, revisionDescriptions, articleTitles });
 
     const config = {
         host: "127.0.0.1",
@@ -51,7 +43,33 @@ export async function withService(
         aiModel: "gpt-5",
         aiSessionContinuationEnabled: storeResponses
     };
-    const editorial = new EditorialService(
+    const editorial = createIntegrationEditorial(persistence, engines, storeResponses, telemetry);
+    const services = createIntegrationServices(directory, persistence, engines, editorial, telemetry);
+    const service = createLocalService(config, editorial, services);
+    service.listen(0, "127.0.0.1");
+    await once(service, "listening");
+
+    try {
+        const address = service.address();
+        if (!address || typeof address === "string")
+            throw new Error("Test server did not expose a TCP address.");
+
+        await run(`http://127.0.0.1:${address.port}`, persistence, services);
+    } finally {
+        await new Promise<void>((resolve) => service.close(() => resolve()));
+        database.close();
+        rmSync(directory, { recursive: true, force: true });
+    }
+}
+
+
+function createIntegrationEditorial(
+    persistence: TestPersistence,
+    engines: ApplicationModelResolver,
+    storeResponses: boolean,
+    telemetry: TelemetryObserver | undefined,
+) {
+    return new EditorialService(
         {
             articles: persistence.articles,
             sessions: persistence.editorialSessions,
@@ -65,7 +83,17 @@ export async function withService(
         },
         telemetry,
     );
-    const services = createApplicationServices(
+}
+
+
+function createIntegrationServices(
+    directory: string,
+    persistence: TestPersistence,
+    engines: ApplicationModelResolver,
+    editorial: EditorialService,
+    telemetry: TelemetryObserver | undefined,
+) {
+    return createApplicationServices(
         {
             stores: {
                 articles: persistence.articles,
@@ -86,19 +114,28 @@ export async function withService(
             skills: createLocalSkills(directory),
         }
     );
-    const service = createLocalService(config, editorial, services);
-    service.listen(0, "127.0.0.1");
-    await once(service, "listening");
+}
 
-    try {
-        const address = service.address();
-        if (!address || typeof address === "string")
-            throw new Error("Test server did not expose a TCP address.");
 
-        await run(`http://127.0.0.1:${address.port}`, persistence, services);
-    } finally {
-        await new Promise<void>((resolve) => service.close(() => resolve()));
-        database.close();
-        rmSync(directory, { recursive: true, force: true });
-    }
+function createIntegrationModelResolver(
+    engine: Parameters<typeof withService>[0],
+    supporting: {
+        actionVerifier?: AssistantActionIntentVerifier;
+        telemetry?: TelemetryObserver;
+        revisionDescriptions?: RevisionDescriptionGenerator;
+        articleTitles?: import("../../../src/application/editorial/metadata/article-title-generator.js").ArticleTitleGenerator;
+    },
+) {
+    const { actionVerifier, revisionDescriptions, articleTitles } = supporting;
+    const generationEngine = engine && "editorial" in engine ? engine.editorial : engine;
+    const assistant = engine && "assistant" in engine ? engine.assistant : engine;
+    const engines: ApplicationModelResolver = {
+        resolve: () => generationEngine,
+        resolveAssistant: () => assistant,
+        resolveAssistantActionIntentVerifier: () => actionVerifier,
+        resolveRevisionDescriptionGenerator: () => revisionDescriptions,
+        resolveArticleTitleGenerator: () => articleTitles
+    };
+
+    return engines;
 }

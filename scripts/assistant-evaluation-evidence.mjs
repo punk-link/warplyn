@@ -107,34 +107,13 @@ export function evidenceReadiness(report, identity, scenarios) {
     if (report.usage.unknownCalls || report.usage.reservedDollars > 0)
         return "unresolved model usage";
 
-    const plannedScenarioIds = Object.keys(report.samplePlan.liveSamples.repeatCounts).sort();
-    if (plannedScenarioIds.length !== scenarios.length || plannedScenarioIds.some((id, index) => id !== [...scenarios].sort()[index]))
-        return "missing or invalid repeat plan";
+    const liveScenarioReadinessFailure = liveScenarioReadiness(report, scenarios);
+    if (liveScenarioReadinessFailure)
+        return liveScenarioReadinessFailure;
 
-    for (const id of scenarios) {
-        const samples = report.results.filter((result) => result?.id === id);
-        let expected = report.config.repeats ?? 1;
-        if (report.config.repeatScenarios?.includes(id))
-            expected = Math.max(2, expected);
-
-        if (samples.length !== expected || !hasExpectedSampleNumbers(samples, expected) ||
-            samples.some((sample) => !hasCompleteSampleEvidence(sample)))
-            return `missing or failed scenario: ${id}`;
-    }
-
-    const expectedSamples = scenarios.reduce(
-        (total, id) => total + (report.config.repeatScenarios?.includes(id)
-            ? Math.max(2, report.config.repeats ?? 1) : report.config.repeats ?? 1),
-        0
-    );
-    if (report.samplePlan.liveSamples.expectedSamples !== expectedSamples || report.results.length !== expectedSamples)
-        return "missing or invalid repeat plan";
-
-    for (const id of scenarios) {
-        const expected = report.config.repeatScenarios?.includes(id) ? Math.max(2, report.config.repeats ?? 1) : report.config.repeats ?? 1;
-        if (report.samplePlan.liveSamples.repeatCounts[id] !== expected)
-            return `missing or invalid repeat plan: ${id}`;
-    }
+    const liveRepeatPlanReadinessFailure = liveRepeatPlanReadiness(report, scenarios);
+    if (liveRepeatPlanReadinessFailure)
+        return liveRepeatPlanReadinessFailure;
 
     if (!report.config.liveWorkflow)
         return "complete live workflow evidence required";
@@ -204,4 +183,43 @@ export function isValidEvaluationStageDiagnostics(diagnostics) {
         (diagnostic.failure === undefined || failures.has(diagnostic.failure)) &&
         Object.keys(diagnostic).every((key) => ["stage", "outcome", "elapsedMs", "failure"].includes(key))
     );
+}
+
+
+function liveScenarioReadiness(report, scenarios) {
+    const plannedScenarioIds = Object.keys(report.samplePlan.liveSamples.repeatCounts).sort();
+    if (plannedScenarioIds.length !== scenarios.length || plannedScenarioIds.some((id, index) => id !== [...scenarios].sort()[index]))
+        return "missing or invalid repeat plan";
+
+    for (const id of scenarios) {
+        const samples = report.results.filter((result) => result?.id === id);
+        let expected = report.config.repeats ?? 1;
+        if (report.config.repeatScenarios?.includes(id))
+            expected = Math.max(2, expected);
+
+        if (samples.length !== expected || !hasExpectedSampleNumbers(samples, expected) ||
+            samples.some((sample) => !hasCompleteSampleEvidence(sample)))
+            return `missing or failed scenario: ${id}`;
+    }
+
+    return undefined;
+}
+
+
+function liveRepeatPlanReadiness(report, scenarios) {
+    const expectedSamples = scenarios.reduce(
+        (total, id) => total + (report.config.repeatScenarios?.includes(id)
+            ? Math.max(2, report.config.repeats ?? 1) : report.config.repeats ?? 1),
+        0
+    );
+    if (report.samplePlan.liveSamples.expectedSamples !== expectedSamples || report.results.length !== expectedSamples)
+        return "missing or invalid repeat plan";
+
+    for (const id of scenarios) {
+        const expected = report.config.repeatScenarios?.includes(id) ? Math.max(2, report.config.repeats ?? 1) : report.config.repeats ?? 1;
+        if (report.samplePlan.liveSamples.repeatCounts[id] !== expected)
+            return `missing or invalid repeat plan: ${id}`;
+    }
+
+    return undefined;
 }

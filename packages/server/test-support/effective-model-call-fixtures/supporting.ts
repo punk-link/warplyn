@@ -35,6 +35,15 @@ export async function captureIntentCalls() {
 
 
 export async function captureSupportingCalls() {
+    return {
+        ...await captureTitleCalls(),
+        revisionDescription: await captureRevisionDescription(),
+        proposalSummary: await captureProposalSummary(),
+    };
+}
+
+
+async function captureTitleCalls() {
     const providerOptions = getSupportingTextProviderOptions(AI_PROVIDER.OPENAI, "medium");
     const signal = new AbortController().signal;
     const titleModel = new MockLanguageModelV3(
@@ -49,7 +58,21 @@ export async function captureSupportingCalls() {
     );
 
     const titleGenerator = new ArticleTitleGenerator(new AiSdkStructuredModelExecutor(titleModel, providerOptions));
-    const alternativesInput = {
+    const alternativesInput = titleAlternativesInput();
+    await titleGenerator.alternatives({ ...alternativesInput, kind: "title" }, signal);
+    await titleGenerator.alternatives({ ...alternativesInput, kind: "opening" }, signal);
+    await titleGenerator.alternatives({ ...alternativesInput, kind: "discussion" }, signal);
+    await titleGenerator.generate("Synthetic community garden writing.", signal, "es");
+
+    return {
+        alternatives: titleModel.doGenerateCalls.slice(0, 3).map(projectCall),
+        titleGeneration: titleModel.doGenerateCalls.slice(3).map(projectCall),
+    };
+}
+
+
+function titleAlternativesInput() {
+    return {
         baseRevisionId: "revision-synthetic",
         content: "Synthetic community garden writing.",
         title: "Synthetic title",
@@ -63,11 +86,12 @@ export async function captureSupportingCalls() {
         },
         authorInstructions: "Use the vocabulary of the local community.",
     };
-    await titleGenerator.alternatives({ ...alternativesInput, kind: "title" }, signal);
-    await titleGenerator.alternatives({ ...alternativesInput, kind: "opening" }, signal);
-    await titleGenerator.alternatives({ ...alternativesInput, kind: "discussion" }, signal);
-    await titleGenerator.generate("Synthetic community garden writing.", signal, "es");
+}
 
+
+async function captureRevisionDescription() {
+    const providerOptions = getSupportingTextProviderOptions(AI_PROVIDER.OPENAI, "medium");
+    const signal = new AbortController().signal;
     const revisionModel = new MockLanguageModelV3({ doGenerate: generated("Ajusta el término principal.") });
     await new AiSdkRevisionDescriptionGeneratorAdapter(revisionModel, providerOptions).generate(
         "Introducción sintética. El huerto abrió pronto.",
@@ -76,6 +100,13 @@ export async function captureSupportingCalls() {
         signal
     );
 
+    return revisionModel.doGenerateCalls.map(projectCall);
+}
+
+
+async function captureProposalSummary() {
+    const providerOptions = getSupportingTextProviderOptions(AI_PROVIDER.OPENAI, "medium");
+    const signal = new AbortController().signal;
     const summaryModel = new MockLanguageModelV3(
         {
             doGenerate: generated('{"summaries":[{"changeId":"change-synthetic","summary":"Aclara la afirmación principal."}]}'),
@@ -90,10 +121,5 @@ export async function captureSupportingCalls() {
         signal
     );
 
-    return {
-        alternatives: titleModel.doGenerateCalls.slice(0, 3).map(projectCall),
-        titleGeneration: titleModel.doGenerateCalls.slice(3).map(projectCall),
-        revisionDescription: revisionModel.doGenerateCalls.map(projectCall),
-        proposalSummary: summaryModel.doGenerateCalls.map(projectCall),
-    };
+    return summaryModel.doGenerateCalls.map(projectCall);
 }

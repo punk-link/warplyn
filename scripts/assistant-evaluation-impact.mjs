@@ -2,7 +2,7 @@ const decisionPaths = /packages\/server\/src\/(?:application\/(?:assistant|skill
 const executionPaths = /packages\/server\/src\/(?:application\/editorial|infrastructure\/persistence|presentation)\//u;
 const presentationPaths = /packages\/web\/src\/.*(?:assistant|Assistant)|packages\/electron\//u;
 const sharedPaths = /packages\/(?:shared|server)\//u;
-const testPaths = /(?:\.(?:test|spec)\.[cm]?[jt]sx?$|\/test-support\/)/u;
+const testPaths = /(?:\.(?:test|spec)\.[cm]?[jt]sx?$|\/(?:tests|test-support)\/)/u;
 const aiDependency = /(?:^|\/node_modules\/|^node_modules\/)(?:ai|zod|yaml|@ai-sdk\/[^/]+)$/u;
 const evaluationRuntimePaths = /^(?:scripts\/assistant-evaluation(?:-grading)?\.mjs|assistant-evaluation\.example\.json)$/u;
 const evaluationWorkspacePaths = /^packages\/ai-evaluation\/(?:src\/.+\.ts|(?:package|tsconfig)\.json)$/u;
@@ -82,17 +82,11 @@ function pathCategory(path, presentationOnly) {
 
 
 function suitesForPath(path, category) {
-    if (category === "dependencies")
-        return suites;
-
-    if (category === "evaluation")
+    if (["dependencies", "evaluation", "uncertain"].includes(category))
         return suites;
 
     if (category === "presentation")
         return [];
-
-    if (category === "uncertain")
-        return suites;
 
     if (isInstructionPath(path))
         return ["assistant", "editorial", "integrated"];

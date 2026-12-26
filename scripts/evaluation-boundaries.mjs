@@ -9,7 +9,8 @@ const testingExports = new Set(
     Object.keys(JSON.parse(readFileSync(join(root, "packages/server/package.json"), "utf8")).exports)
         .filter((key) => key.startsWith("./testing/")).map((key) => `@skladno/server/${key.slice(2)}`)
 );
-const testFilenamePattern = /\.test(?:-utils|-fixture)?\.ts$/u;
+const testFilenamePattern = /\.test(?:-utils|-fixture)?\.tsx?$/u;
+const sourceFilenamePattern = /\.tsx?$/u;
 
 
 function imports(source) {
@@ -36,19 +37,20 @@ function imports(source) {
 
 export function evaluationBoundaryViolations(path, text) {
     const errors = [];
-    if (path.startsWith("packages/server/src/") && testFilenamePattern.test(path))
-        errors.push(`${path}: server tests and test-local helpers must live in tests.`);
+    const packagesSrcPattern = /^packages\/[^/]+\/src\//u;
+    if (packagesSrcPattern.test(path) && testFilenamePattern.test(path))
+        errors.push(`${path}: package tests and test-local helpers must live in tests.`);
 
     const evaluation = path.startsWith("packages/ai-evaluation/src/");
-    const production = path.startsWith("packages/server/src/") && !testFilenamePattern.test(path);
+    const production = packagesSrcPattern.test(path) && !evaluation && !testFilenamePattern.test(path);
     for (const specifier of imports(ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true))) {
         const resolved = specifier.startsWith(".") ? posix.normalize(posix.join(posix.dirname(path), specifier)) : specifier;
         if (evaluation && (resolved.startsWith("packages/server/") || specifier.startsWith("#server/") ||
             specifier.startsWith("@skladno/server") && !testingExports.has(specifier) || specifier === "<computed>"))
             errors.push(`${path}: evaluation must use a declared server testing port: ${specifier}`);
 
-        if (production && (resolved.startsWith("packages/server/tests/") ||
-            resolved.startsWith("packages/server/test-support/") || resolved.startsWith("packages/ai-evaluation/") ||
+        const packagesTestsSupportPattern = /^packages\/[^/]+\/(?:tests|test-support)\//u;
+        if (production && (packagesTestsSupportPattern.test(resolved) || resolved.startsWith("packages/ai-evaluation/") ||
             specifier.startsWith("@skladno/ai-evaluation") || specifier.startsWith("@skladno/server/testing/")))
             errors.push(`${path}: production code cannot import development tooling: ${specifier}`);
     }
@@ -57,20 +59,26 @@ export function evaluationBoundaryViolations(path, text) {
 }
 
 
-function sources(directory) {
+export function collectPackageSources(directory) {
     return readdirSync(directory, { withFileTypes: true }).flatMap(
         (entry) => {
             const path = join(directory, entry.name);
-            return entry.isDirectory() ? sources(path) : entry.name.endsWith(".ts") ? [path] : [];
+            if (entry.isDirectory())
+                return collectPackageSources(path);
+
+            return sourceFilenamePattern.test(entry.name) ? [path] : [];
         }
     );
 }
 
 
 function main() {
-    const errors = ["packages/server/src", "packages/ai-evaluation/src"].flatMap(
+    const directories = readdirSync(join(root, "packages"), { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && existsSync(join(root, "packages", entry.name, "src")))
+        .map((entry) => `packages/${entry.name}/src`);
+    const errors = directories.flatMap(
         (directory) =>
-            sources(join(root, directory)).flatMap(
+            collectPackageSources(join(root, directory)).flatMap(
                 (path) => evaluationBoundaryViolations(
                     relative(root, path).replaceAll("\\", "/"),
                     readFileSync(path, "utf8")

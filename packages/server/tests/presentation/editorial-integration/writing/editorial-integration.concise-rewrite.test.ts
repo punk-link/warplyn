@@ -1,3 +1,6 @@
+import type { ApplicationServices } from "../../../../src/application/application-services.js";
+import type { Article } from "@skladno/shared";
+import { sendJson } from "../send-json.test-utils.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { MockLanguageModelV3 } from "ai/test";
@@ -71,36 +74,7 @@ for (const scope of ["article", "selection"] as const) {
             await withService(
                 engine,
                 async (url, persistence, services) => {
-                    const before = "# Private surrounding heading\n\n";
-                    const after = "\n\nUntouched **Markdown**.\n";
-                    const content = scope === "article" ? source : before + source + after;
-                    const article = services.articles.createArticle({ title: "Private title", content });
-                    await fetch(
-                        `${url}/api/articles/${article.id}/assistant/messages/edit-mode`,
-                        {
-                            method: HTTP_METHOD.PUT,
-                            headers: { "content-type": "application/json" },
-                            body: JSON.stringify({ mode: "direct" })
-                        }
-                    );
-                    const requestScope = scope === "article"
-                        ? { kind: "article" as const, baseRevisionId: article.currentRevisionId }
-                        : {
-                            kind: "selection" as const,
-                            baseRevisionId: article.currentRevisionId,
-                            startOffset: before.length,
-                            endOffset: before.length + source.length
-                        };
-                    const request = services.assistant.prepare(
-                        {
-                            kind: "new",
-                            requestId: "concise",
-                            articleId: article.id,
-                            authorMessage: "Keep the example.",
-                            explicitSkillId: BUILT_IN_SKILL.CONCISE_REWRITE,
-                            scope: requestScope
-                        }
-                    );
+                    const { before, after, content, article, request } = await prepareConciseRequest(url, services, scope);
                     const events: AssistantEvent[] = [];
                     for await (const event of services.assistant.stream(request, new AbortController().signal))
                         events.push(event);
@@ -118,37 +92,7 @@ for (const scope of ["article", "selection"] as const) {
                     assert.equal(services.articles.getArticle(article.id)?.currentRevisionId, article.currentRevisionId);
                     assert.equal(persistence.assistant.listMessages(article.id).at(-1)?.responseKind, "proposal_prepared");
 
-                    const revision = services.articles.acceptProposal(
-                        article.id,
-                        {
-                            baseRevisionId: article.currentRevisionId,
-                            content: proposed,
-                            provenance: {
-                                kind: "accepted-proposal",
-                                baseRevisionId: article.currentRevisionId,
-                                editorialArtifactId: artifact.id,
-                                wholeProposal: true
-                            }
-                        }
-                    );
-                    assert.equal(revision.content, proposed);
-                    assert.notEqual(revision.id, article.currentRevisionId);
-                    assert.equal(services.articles.listRevisions(article.id).length, 2);
-                    assert.throws(
-                        () => services.articles.acceptProposal(
-                            article.id,
-                            {
-                                baseRevisionId: article.currentRevisionId,
-                                content: proposed,
-                                provenance: {
-                                    kind: "accepted-proposal",
-                                    baseRevisionId: article.currentRevisionId,
-                                    editorialArtifactId: artifact.id,
-                                    wholeProposal: true
-                                }
-                            }
-                        )
-                    );
+                    assertConciseAcceptance(services, article, artifact.id, proposed);
                 },
                 false,
                 { verify: async () => true, verifyReplacement: async () => true }
@@ -343,3 +287,67 @@ test(
         );
     }
 );
+
+
+async function prepareConciseRequest(url: string, services: ApplicationServices, scope: "article" | "selection") {
+    const before = "# Private surrounding heading\n\n";
+    const after = "\n\nUntouched **Markdown**.\n";
+    const content = scope === "article" ? source : before + source + after;
+    const article = services.articles.createArticle({ title: "Private title", content });
+    await sendJson(`${url}/api/articles/${article.id}/assistant/messages/edit-mode`, { mode: "direct" }, HTTP_METHOD.PUT);
+    const requestScope = scope === "article"
+        ? { kind: "article" as const, baseRevisionId: article.currentRevisionId }
+        : {
+            kind: "selection" as const,
+            baseRevisionId: article.currentRevisionId,
+            startOffset: before.length,
+            endOffset: before.length + source.length
+        };
+    const request = services.assistant.prepare(
+        {
+            kind: "new",
+            requestId: "concise",
+            articleId: article.id,
+            authorMessage: "Keep the example.",
+            explicitSkillId: BUILT_IN_SKILL.CONCISE_REWRITE,
+            scope: requestScope
+        }
+    );
+
+    return { before, after, content, article, request };
+}
+
+
+function assertConciseAcceptance(services: ApplicationServices, article: Article, artifactId: string, proposed: string) {
+    const revision = services.articles.acceptProposal(
+        article.id,
+        {
+            baseRevisionId: article.currentRevisionId,
+            content: proposed,
+            provenance: {
+                kind: "accepted-proposal",
+                baseRevisionId: article.currentRevisionId,
+                editorialArtifactId: artifactId,
+                wholeProposal: true
+            }
+        }
+    );
+    assert.equal(revision.content, proposed);
+    assert.notEqual(revision.id, article.currentRevisionId);
+    assert.equal(services.articles.listRevisions(article.id).length, 2);
+    assert.throws(
+        () => services.articles.acceptProposal(
+            article.id,
+            {
+                baseRevisionId: article.currentRevisionId,
+                content: proposed,
+                provenance: {
+                    kind: "accepted-proposal",
+                    baseRevisionId: article.currentRevisionId,
+                    editorialArtifactId: artifactId,
+                    wholeProposal: true
+                }
+            }
+        )
+    );
+}

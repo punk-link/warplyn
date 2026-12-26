@@ -87,13 +87,19 @@ export function collectReleaseContext(record, { workingTree = false, cwd = proce
         history,
         changes: compacted
     };
-    const size = JSON.stringify(context).length;
-    const largest = compacted.map((change) => ({ path: change.path, size: JSON.stringify(change).length }))
-        .sort((a, b) => b.size - a.size).slice(0, 5).map((change) => `${change.path}: ${change.size}`).join(", ");
-    console.log(
-        `Release context: ${record.previousTag} (${record.previousCommit}) -> ${record.sourceCommit}` +
-        `${workingTree ? " + working tree" : ""}; ${commits.length} commits; ${size} characters. Largest: ${largest}`
-    );
+    reportReleaseContext(context, commits, workingTree);
 
     return { context, commits, cwd };
+}
+
+
+function reportReleaseContext(context, commits, workingTree) {
+    const { previousTag, previousCommit, sourceCommit, changes } = context;
+    const size = JSON.stringify(context).length;
+    const largest = changes.map((change) => ({ path: change.path, size: JSON.stringify(change).length }))
+        .sort((a, b) => b.size - a.size).slice(0, 5).map((change) => `${change.path}: ${change.size}`).join(", ");
+    console.log(
+        `Release context: ${previousTag} (${previousCommit}) -> ${sourceCommit}` +
+        `${workingTree ? " + working tree" : ""}; ${commits.length} commits; ${size} characters. Largest: ${largest}`
+    );
 }

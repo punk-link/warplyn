@@ -1,5 +1,5 @@
 import type { DesktopSpellingSnapshot, DictionaryState } from "@skladno/shared";
-import { readRuntimeSettings, updateRuntimeSettings } from "../runtime/runtime-settings.js";
+import { readRuntimeSettings, updateRuntimeSettings } from "../runtime/read-runtime-settings.js";
 
 
 export class SpellingDictionaryPreparer {

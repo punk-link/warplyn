@@ -1,7 +1,7 @@
-import { randomUUID } from "node:crypto";
 import { isTelemetryEvent, type TelemetryConsent, type TelemetryEvent } from "@skladno/shared";
-import { readRuntimeSettings, updateRuntimeSettings } from "../runtime/runtime-settings.js";
-import { type TelemetryDelivery } from "./telemetry-delivery.js";
+import { randomUUID } from "node:crypto";
+import { readRuntimeSettings, updateRuntimeSettings } from "../runtime/read-runtime-settings.js";
+import { type TelemetryDelivery } from "./create-telemetry-delivery.js";
 
 
 interface OwnerState {

@@ -1,3 +1,4 @@
+export * from "./settings/public-api.js";
 export * from "./style/typography.js";
 export * from "./style/typography-configuration.js";
 export * from "./style/typography-configuration-validation.js";
@@ -69,65 +70,8 @@ export {
     type TelemetryTermination,
     type TimedTelemetryCapture,
 } from "./telemetry/telemetry.js";
-export {
-    applicationSettingsPath,
-    aiConnectionsPath,
-    aiModelsPath,
-    aiModelPreferencesPath,
-    aiAppModelPath,
-    aiModelExecutionPolicyPath,
-    AI_PROVIDER,
-    backupsPath,
-    backupExportsPath,
-    backupImportsPath,
-    restoreBackupPath,
-    type BackupBundleManifest,
-    keyBindingsPath,
-    defaultGeneralSettings,
-    defaultInterfaceLocale,
-    INTERFACE_LOCALE,
-    isAssistantSendMode,
-    isAiProvider,
-    getAiModelPreferenceId,
-    parseAiModelPreferenceId,
-    isDateFormatPreference,
-    isThemePreference,
-    isTimeFormatPreference,
-    isTimeZonePreference,
-    resolveTheme,
-    type ApplicationScreen,
-    type ApplicationSettingsClient,
-    type ApplicationSettingsSnapshot,
-    type AssistantSendMode,
-    type BackupPolicy,
-    type DateFormatPreference,
-    type DirectorySelectionClient,
-    type GeneralSettings,
-    type InterfaceLocale,
-    type ModelPreferences,
-    type ReasoningEffort,
-    type AiConnection,
-    type AppModelPreference,
-    type AvailableAiModel,
-    type AiProvider,
-    type CredentialSource,
-    type DesktopSettingsClient,
-    type DesktopSettingsLocations,
-    type ResolvedTheme,
-    type SystemDateTimeFormat,
-    type ThemePreference,
-    type TimeFormatPreference,
-    type TimeZonePreference,
-} from "./settings/settings.js";
-export {
-    defaultModelExecutionPolicy,
-    defaultModelExecutionPolicySettings,
-    modelExecutionPolicyLimits,
-    normalizeModelExecutionPolicySettings,
-    resolveModelExecutionPolicy,
-    type ModelExecutionPolicy,
-    type ModelExecutionPolicySettings,
-} from "./settings/model-execution-policy.js";
+
+
 export {
     KEY_BINDING_COMMAND,
     findKeyBindingConflict,

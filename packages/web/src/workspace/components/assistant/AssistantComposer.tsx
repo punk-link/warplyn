@@ -1,21 +1,27 @@
-import { useRef, type KeyboardEventHandler } from "react";
-import { useIntl } from "react-intl";
-import { ContentEditable } from "@lexical/react/LexicalContentEditable";
 import { LexicalComposer } from "@lexical/react/LexicalComposer";
+import { ContentEditable } from "@lexical/react/LexicalContentEditable";
 import { LexicalErrorBoundary } from "@lexical/react/LexicalErrorBoundary";
 import { HistoryPlugin } from "@lexical/react/LexicalHistoryPlugin";
 import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
 import type { AssistantEditMode, KeyBindingOverrides } from "@skladno/shared";
 import { KEY_BINDING_COMMAND } from "@skladno/shared";
-import { IconButton } from "../../../ui/primitives.js";
+import { useRef, type KeyboardEventHandler, type RefObject } from "react";
+import { useIntl } from "react-intl";
+import { getShortcutHint } from "../../../key-bindings/shortcut-hint.js";
 import { SwitchIndicator } from "../../../ui/SwitchIndicator.js";
 import { SendIcon, StopIcon } from "../../../ui/icons.js";
-import { getShortcutHint } from "../../../key-bindings/shortcut-hint.js";
-import type { AssistantSelectionScope } from "../../state/assistant-messages-state.js";
+import { IconButton } from "../../../ui/primitives.js";
+import type { AssistantSelectionScope } from "../../state/assistant/assistant-messages-state.js";
 import { AssistantQuickActions, SelectionChip } from "./AssistantComposerActions.js";
-import { AssistantSkillTagNode, type AssistantComposerSkill } from "./AssistantSkillTagNode.js";
 import { AssistantEditorNotes } from "./AssistantEditorNotes.js";
-import { ComposerBridge, PickerKeyboard, PlainTextPaste, type AssistantComposerValue, type AssistantSkillPickerControls } from "./assistant-composer-plugins.js";
+import { AssistantSkillTagNode, type AssistantComposerSkill } from "./AssistantSkillTagNode.js";
+import {
+    ComposerBridge,
+    PickerKeyboard,
+    PlainTextPaste,
+    type AssistantComposerValue,
+    type AssistantSkillPickerControls,
+} from "./assistant-composer-plugins.js";
 
 export type { AssistantComposerValue } from "./assistant-composer-plugins.js";
 
@@ -64,7 +70,17 @@ interface AssistantComposerActions {
 }
 
 
-function AssistantEditModeControl({ mode, disabled, setMode }: { mode?: AssistantEditMode; disabled: boolean; setMode?: (mode: AssistantEditMode) => Promise<void> }) {
+function AssistantEditModeControl(
+    {
+        mode,
+        disabled,
+        setMode,
+    }: {
+        mode?: AssistantEditMode;
+        disabled: boolean;
+        setMode?: (mode: AssistantEditMode) => Promise<void>;
+    }
+) {
     const intl = useIntl();
     const label = intl.formatMessage({ id: "assistant.editMode.direct" });
     const checked = mode === "direct";
@@ -93,13 +109,9 @@ export function AssistantComposer(
         editorNotes?: readonly import("@skladno/shared").EditorNote[];
     }
 ) {
-    const { state: requestState, canSend, guidance, selectedSkill, skillOffset, caretOffset, selection, clearSelection, incompatibleSelectionSkill, editMode } = state;
-    const { quickActionsOpen, availableSkills, activeSkillIndex, setQuickActionsOpen, selectSkill, focusQuickAction } = picker;
-    const { send, onCancel, onChange, onKeyDown, shortcutOverrides, setEditMode } = actions;
+    const { selection, clearSelection, incompatibleSelectionSkill } = state;
     const intl = useIntl();
     const composer = useRef<HTMLDivElement>(null);
-    const value: AssistantComposerValue = { guidance, selectedSkill, skillOffset, caretOffset };
-    const activeSkill = availableSkills[activeSkillIndex];
 
     return <footer data-focus-area="assistant-composer" className="shrink-0 px-4 pt-2 pb-3">
         <AssistantEditorNotes notes={editorNotes} />
@@ -110,65 +122,118 @@ export function AssistantComposer(
         }}>
             <div className="min-h-11 flex-1">
                 <SelectionChip selection={selection} clearSelection={clearSelection} />
-                <LexicalComposer initialConfig={{ namespace: "skladno-assistant-composer", nodes: [AssistantSkillTagNode], onError: () => undefined }}>
-                    <RichTextPlugin contentEditable={<ContentEditable
-                        ref={composer}
-                        data-focus-area-entry
-                        data-assistant-composer
-                        role="combobox"
-                        aria-autocomplete="list"
-                        aria-expanded={quickActionsOpen}
-                        aria-activedescendant={quickActionsOpen && activeSkill ? `assistant-skill-option-${activeSkill.id}` : undefined}
-                        aria-multiline="true"
-                        aria-label={intl.formatMessage({ id: "assistant.guidance" })}
-                        aria-controls={quickActionsOpen ? "assistant-skill-picker" : undefined}
-                        className={("min-h-11 whitespace-pre-wrap text-sm leading-5 text-ink outline-none focus-visible:outline focus-visible:outline-brand " +
-                        "empty:before:content-[attr(data-placeholder)] empty:before:text-muted")}
-                        data-placeholder={!guidance && !selectedSkill ? intl.formatMessage({ id: "assistant.guidancePlaceholder" }) : undefined}
-                        onKeyDown={onKeyDown} />} placeholder={null} ErrorBoundary={LexicalErrorBoundary} />
-                    <HistoryPlugin />
-                    <ComposerBridge value={value} onChange={onChange} />
-                    <PlainTextPaste />
-                    <PickerKeyboard
-                        quickActionsOpen={quickActionsOpen}
-                        availableSkills={availableSkills}
-                        activeSkillIndex={activeSkillIndex}
-                        setQuickActionsOpen={setQuickActionsOpen}
-                        selectSkill={selectSkill}
-                        focusQuickAction={focusQuickAction} />
-                </LexicalComposer>
+                <ComposerTextEditor
+                    state={state}
+                    picker={picker}
+                    actions={actions}
+                    composer={composer} />
             </div>
-            <div data-assistant-composer-actions className="flex shrink-0 items-end justify-between gap-2">
-                <AssistantEditModeControl mode={editMode} disabled={requestState === "streaming"} setMode={setEditMode} />
-                {requestState === "streaming"
-                    ? (
-                        <IconButton
-                            variant="danger"
-                            title={getShortcutHint(intl.formatMessage({ id: "assistant.stop" }), KEY_BINDING_COMMAND.STOP_EDITORIAL_REQUEST, shortcutOverrides)}
-                            label={intl.formatMessage({ id: "assistant.stop" })}
-                            onClick={onCancel}>
-                            <StopIcon className="size-4" />
-                        </IconButton>
-                    )
-                    : (
-                        <div className="flex">
-                            <IconButton
-                                className="rounded-r-none"
-                                variant="quiet"
-                                title={getShortcutHint(
-                                    intl.formatMessage({ id: "assistant.send" }),
-                                    KEY_BINDING_COMMAND.SEND_EDITORIAL_REQUEST,
-                                    shortcutOverrides
-                                )}
-                                label={intl.formatMessage({ id: "assistant.send" })}
-                                disabled={!canSend}
-                                onClick={send}>
-                                <SendIcon className="size-4" />
-                            </IconButton>
-                            <AssistantQuickActions context={{ state: requestState, composer }} picker={picker} />
-                        </div>
-                    )}
-            </div>
+            <ComposerSubmissionControls
+                state={state}
+                picker={picker}
+                actions={actions}
+                composer={composer} />
         </div>
     </footer>;
+}
+
+
+function ComposerTextEditor(
+    {
+        state,
+        picker,
+        actions,
+        composer,
+    }: {
+        state: AssistantComposerState;
+        picker: Parameters<typeof AssistantQuickActions>[0]["picker"];
+        actions: AssistantComposerActions;
+        composer: RefObject<HTMLDivElement>;
+    }
+) {
+    const intl = useIntl();
+    const { guidance, selectedSkill, skillOffset, caretOffset } = state;
+    const { quickActionsOpen, availableSkills, activeSkillIndex, setQuickActionsOpen, selectSkill, focusQuickAction } = picker;
+    const { onChange, onKeyDown } = actions;
+    const value: AssistantComposerValue = { guidance, selectedSkill, skillOffset, caretOffset };
+    const activeSkill = availableSkills[activeSkillIndex];
+
+    return <LexicalComposer initialConfig={{ namespace: "skladno-assistant-composer", nodes: [AssistantSkillTagNode], onError: () => undefined }}>
+        <RichTextPlugin contentEditable={<ContentEditable
+            ref={composer}
+            data-focus-area-entry
+            data-assistant-composer
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={quickActionsOpen}
+            aria-activedescendant={quickActionsOpen && activeSkill ? `assistant-skill-option-${activeSkill.id}` : undefined}
+            aria-multiline="true"
+            aria-label={intl.formatMessage({ id: "assistant.guidance" })}
+            aria-controls={quickActionsOpen ? "assistant-skill-picker" : undefined}
+            className={("min-h-11 whitespace-pre-wrap text-sm leading-5 text-ink outline-none focus-visible:outline focus-visible:outline-brand " +
+                        "empty:before:content-[attr(data-placeholder)] empty:before:text-muted")}
+            data-placeholder={!guidance && !selectedSkill ? intl.formatMessage({ id: "assistant.guidancePlaceholder" }) : undefined}
+            onKeyDown={onKeyDown} />} placeholder={null} ErrorBoundary={LexicalErrorBoundary} />
+        <HistoryPlugin />
+        <ComposerBridge value={value} onChange={onChange} />
+        <PlainTextPaste />
+        <PickerKeyboard
+            quickActionsOpen={quickActionsOpen}
+            availableSkills={availableSkills}
+            activeSkillIndex={activeSkillIndex}
+            setQuickActionsOpen={setQuickActionsOpen}
+            selectSkill={selectSkill}
+            focusQuickAction={focusQuickAction} />
+    </LexicalComposer>;
+}
+
+
+function ComposerSubmissionControls(
+    {
+        state,
+        picker,
+        actions,
+        composer,
+    }: {
+        state: AssistantComposerState;
+        picker: Parameters<typeof AssistantQuickActions>[0]["picker"];
+        actions: AssistantComposerActions;
+        composer: RefObject<HTMLDivElement>;
+    }
+) {
+    const intl = useIntl();
+    const { state: requestState, canSend, editMode } = state;
+    const { send, onCancel, shortcutOverrides, setEditMode } = actions;
+
+    return <div data-assistant-composer-actions className="flex shrink-0 items-end justify-between gap-2">
+        <AssistantEditModeControl mode={editMode} disabled={requestState === "streaming"} setMode={setEditMode} />
+        {requestState === "streaming"
+            ? (
+                <IconButton
+                    variant="danger"
+                    title={getShortcutHint(intl.formatMessage({ id: "assistant.stop" }), KEY_BINDING_COMMAND.STOP_EDITORIAL_REQUEST, shortcutOverrides)}
+                    label={intl.formatMessage({ id: "assistant.stop" })}
+                    onClick={onCancel}>
+                    <StopIcon className="size-4" />
+                </IconButton>
+            )
+            : (
+                <div className="flex">
+                    <IconButton
+                        className="rounded-r-none"
+                        variant="quiet"
+                        title={getShortcutHint(
+                            intl.formatMessage({ id: "assistant.send" }),
+                            KEY_BINDING_COMMAND.SEND_EDITORIAL_REQUEST,
+                            shortcutOverrides
+                        )}
+                        label={intl.formatMessage({ id: "assistant.send" })}
+                        disabled={!canSend}
+                        onClick={send}>
+                        <SendIcon className="size-4" />
+                    </IconButton>
+                    <AssistantQuickActions context={{ state: requestState, composer }} picker={picker} />
+                </div>
+            )}
+    </div>;
 }

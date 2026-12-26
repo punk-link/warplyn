@@ -17,7 +17,10 @@
         "moduleResolution": "NodeNext",
         "strict": true,
         "skipLibCheck": true,
-        "lib": ["ES2022", "DOM"]
+        "lib": [
+            "ES2022",
+            "DOM"
+        ]
     },
     "references": [
         {
@@ -29,5 +32,12 @@
     ],
     "include": [
         "src"
+    ],
+    "exclude": [
+        "src/**/*.test.ts",
+        "src/**/*.test.tsx",
+        "src/**/*.test-utils.ts",
+        "src/**/*.test-utils.tsx",
+        "src/**/*.test-fixture.ts"
     ]
 }

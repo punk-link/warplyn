@@ -1,9 +1,9 @@
+import type { ArticleAlternativeReview } from "@skladno/shared";
 import { useRef, useState } from "react";
 import { useIntl } from "react-intl";
-import type { ArticleAlternativeReview } from "@skladno/shared";
-import type { ArticleWorkspaceState } from "../../state/article-workspace-state.js";
-import { applyArticleAlternative, isAlternativeStale, reviewSuggestions } from "../../state/article-alternative-application.js";
 import { ActivityIndicator, Button } from "../../../ui/primitives.js";
+import { applyArticleAlternative, isAlternativeStale, reviewSuggestions } from "../../state/articles/article-alternative-application.js";
+import type { ArticleWorkspaceState } from "../../state/articles/article-workspace-state.js";
 
 
 export function AssistantAlternativeChoices({ review, workspace }: { review: ArticleAlternativeReview; workspace: ArticleWorkspaceState }) {

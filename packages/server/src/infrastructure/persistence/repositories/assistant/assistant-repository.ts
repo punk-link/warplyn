@@ -1,3 +1,4 @@
+import { createAssistantRequest } from "./create-assistant-request.js";
 import {
     hydrateAssistantMessageHistory, type ArticleRevision, type AssistantCheckpointDraftMode, type AssistantCheckpointPreview,
     type AssistantEditCandidate, type AssistantEditMode, type AssistantMessage, type AssistantRequest,
@@ -94,54 +95,7 @@ export class AssistantRepository {
         input: { id: string; articleId: string; authorMessage?: string; scope: AssistantRequestScope; explicitSkillId?: string;
             skillOffset?: number; targetLanguage?: string; retryOfRequestId?: string }
     ): AssistantRequest {
-        if (this.database.prepare("SELECT 1 FROM assistant_requests WHERE id = ?").get(input.id))
-            throw new Error("Assistant request already exists.");
-
-        const timestamp = getCurrentTimestamp();
-        this.database.exec("BEGIN IMMEDIATE;");
-        try {
-            this.database.prepare((
-                `INSERT INTO assistant_requests (id, article_id, base_revision_id, scope_json, explicit_skill_id, target_language, status, retry_of_request_id,
-                    created_at, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-            )
-                .run(
-                    input.id,
-                    input.articleId,
-                    input.scope.baseRevisionId,
-                    JSON.stringify(input.scope),
-                    input.explicitSkillId ?? null,
-                    input
-                        .targetLanguage ?? null,
-                    "running",
-                    input.retryOfRequestId ?? null,
-                    timestamp,
-                    timestamp
-                );
-            this.database.prepare((
-                `INSERT INTO assistant_messages (id, article_id, request_id, role, kind, status, content, skill_offset, created_at, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-            )
-                .run(
-                    createId(),
-                    input.articleId,
-                    input.id,
-                    "author",
-                    "message",
-                    "completed",
-                    input.authorMessage ?? "",
-                    input
-                        .skillOffset ?? null,
-                    timestamp,
-                    timestamp
-                );
-            this.database.exec("COMMIT;");
-        } catch (error) {
-            this.database.exec("ROLLBACK;");
-            throw error;
-        }
-
-        return this.getRequest(input.id)!;
+        return createAssistantRequest(this.database, input, (id) => this.getRequest(id));
     }
 
 

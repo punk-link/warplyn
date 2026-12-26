@@ -32,16 +32,8 @@ export async function prepareReleaseNotes({ version, releases, previousTag, cwd 
     const destination = join(cwd, "release-notes", `${version}.json`);
     const original = replace ? readFileSync(destination, "utf8") : undefined;
     assert(replace || !existsSync(destination), "Notes already exist for this version. Review them or remove the unfinished record before retrying.");
-    if (generate) {
-        const evidence = collectReleaseContext(record, { cwd });
-        const draft = await generate(evidence);
-        renderReleaseDraft(draft, new Set(evidence.commits));
-        record.maintenanceOnly = draft.maintenanceOnly;
-        record.entries = draft.entries;
-        record.security = draft.security;
-        record.securityReason = draft.securityReason;
-        record.securityCommits = draft.securityCommits;
-    }
+    if (generate)
+        Object.assign(record, await generateDraftEntries(record, generate, cwd));
 
     assert.equal(resolveCommit("HEAD", cwd), sourceCommit, "The source changed during generation. Rerun release.");
     const backupPath = saveReleaseDraft(destination, record, original, cwd);
@@ -51,6 +43,21 @@ export async function prepareReleaseNotes({ version, releases, previousTag, cwd 
     writeFileSync(resolve(cwd, reviewPath), instructions + material, "utf8");
 
     return { record, reviewPath, backupPath };
+}
+
+
+async function generateDraftEntries(record, generate, cwd) {
+    const evidence = collectReleaseContext(record, { cwd });
+    const draft = await generate(evidence);
+    renderReleaseDraft(draft, new Set(evidence.commits));
+
+    return {
+        maintenanceOnly: draft.maintenanceOnly,
+        entries: draft.entries,
+        security: draft.security,
+        securityReason: draft.securityReason,
+        securityCommits: draft.securityCommits,
+    };
 }
 
 

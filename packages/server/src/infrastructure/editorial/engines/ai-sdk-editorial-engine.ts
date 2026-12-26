@@ -19,6 +19,7 @@ import { streamFactCheck } from "../workflows/fact-check-workflow.js";
 import type { FactCheckProvider } from "../adapters/fact-checking/fact-check-provider.js";
 import { getBoundedArticleContext } from "../../model-execution/budgets/bounded-model-context.js";
 import { getContinuationToken, isAcceptedFinish, createProviderError } from "../../model-execution/providers/ai-sdk-provider.js";
+import { createStyleReviewRequestMessages, createTranslationRequestMessages } from "./create-editorial-request-messages.js";
 import { mapStyleReview, styleReviewSchema, translationSchema } from "./ai-sdk-editorial-output.js";
 import { AssistantInstructionSource } from "../../instructions/assistant-instruction-source.js";
 
@@ -169,22 +170,10 @@ export class AiSdkEditorialEngine implements EditorialEngine {
             {
                 ...this.createGenerationOptions(
                     {
-                        messages: createEditorialMessages(
-                            {
-                                operation: request.operation,
-                                article: getBoundedArticleContext(request.article),
-                                articleTitle: request.articleTitle,
-                                selectionContext: request.selectionContext,
-                                authorContext: request.authorContext,
-                                skill: request.skill,
-                                styleProfile: request.styleProfile,
-                                articleStyleRules: request.articleStyleRules,
-                                ...(request.articleSelection
-                                    ? { articleSelection: true, selectionContextPolicy: this.getSelectionContextPolicy() }
-                                    : { articleSelection: false }),
-                            },
-                            undefined,
-                            this.instructionSource
+                        messages: createStyleReviewRequestMessages(
+                            request,
+                            this.instructionSource,
+                            request.articleSelection ? this.getSelectionContextPolicy() : "",
                         ),
                         signal,
                         previousResponseId: request.previousResponseId,
@@ -217,18 +206,12 @@ export class AiSdkEditorialEngine implements EditorialEngine {
 
         const protectedArticle = protectArticleSpans(getBoundedArticleContext(request.article));
         const protectedTitle = protectArticleSpans(request.articleTitle ?? "");
-        const editorialMessage = createEditorialMessages(
-            {
-                operation: request.operation,
-                article: protectedArticle.protectedText,
-                articleTitle: protectedTitle.protectedText,
-                authorContext: request.authorContext,
-                styleProfile: request.styleProfile,
-                skill: request.skill,
-                targetLanguage
-            },
-            undefined,
-            this.instructionSource
+        const editorialMessage = createTranslationRequestMessages(
+            request,
+            protectedArticle.protectedText,
+            protectedTitle.protectedText,
+            targetLanguage,
+            this.instructionSource,
         );
         const result = await new AiSdkStructuredRequestExecutor(
             {
@@ -248,10 +231,7 @@ export class AiSdkEditorialEngine implements EditorialEngine {
         if (!result.output || !isAcceptedFinish(result.finishReason) || result.output.targetLanguage.trim() !== targetLanguage)
             throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
-        const text = restoreProtectedSpans(result.output.translation, protectedArticle.protectedSpans);
-        const title = restoreProtectedSpans(result.output.title, protectedTitle.protectedSpans);
-        if (!text || title === undefined)
-            throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
+        const { text, title } = restoreTranslationContent(result.output, protectedArticle.protectedSpans, protectedTitle.protectedSpans);
 
         const token = result.continuation;
 
@@ -268,4 +248,18 @@ export class AiSdkEditorialEngine implements EditorialEngine {
     private getSelectionContextPolicy(): string {
         return this.instructionSource.render("assistant.selection-context-policy", {}).text;
     }
+}
+
+
+function restoreTranslationContent(
+    output: { translation: string; title: string },
+    articleSpans: readonly string[],
+    titleSpans: readonly string[],
+): { text: string; title: string } {
+    const text = restoreProtectedSpans(output.translation, articleSpans);
+    const title = restoreProtectedSpans(output.title, titleSpans);
+    if (!text || title === undefined)
+        throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
+
+    return { text, title };
 }

@@ -8,9 +8,9 @@
       "title": "Optional title, opening, and discussion alternatives",
       "status": "implemented",
       "owners": [
-        "packages/web/src/workspace/components/ArticleAlternatives.tsx",
+        "packages/web/src/workspace/components/alternatives/ArticleAlternatives.tsx",
         "packages/web/src/workspace/components/assistant/AssistantAlternativeChoices.tsx",
-        "packages/web/src/workspace/state/article-alternative-application.ts",
+        "packages/web/src/workspace/state/articles/article-alternative-application.ts",
         "packages/server/src/application/assistant/capabilities/execution/prepare-assistant-alternatives.ts",
         "packages/server/src/application/articles/article-service.ts",
         "packages/server/src/infrastructure/editorial/adapters/metadata/article-title-generator.ts"
@@ -129,7 +129,7 @@
         "packages/server/src/application/editorial/prompts/workflow-prompt.ts",
         "packages/server/src/infrastructure/assistant/ai-sdk-assistant-executor.ts",
         "packages/web/src/workspace/components/assistant",
-        "packages/web/src/settings/components/AiModelSelect.tsx"
+        "packages/web/src/settings/components/ai/AiModelSelect.tsx"
       ],
       "contract": "Explicit or inferred Shorten text uses flow-revision Proposals for Articles or selections. Route shortening, tightening and repetition removal here, readability or transitions alone to Improve flow and clarity. Preserve prose, meaning, evidence, claims, numbers, URLs, quotations, citations, code, technical terms, Markdown, voice and certainty. Follow retention and cutting guidance without new facts, examples or conclusions. Require shorter output or identical text only when safe shortening is impossible and unchanged protected spans. Use selected text and Author guidance with separate read-only context up to 500 UTF-16 code units per side, preserving surrogate pairs. Replace only the excerpt. Even direct mode requires explicit Proposal acceptance. Authors review semantic fidelity.",
       "persistence": "Uses existing revision-bound Assistant requests and Proposal artifacts, model overrides, cancellation, retry, stale guards, and immutable acceptance Revisions without new storage."
@@ -173,8 +173,8 @@
         "packages/server/src/application/editorial/translation/translation.ts",
         "packages/server/src/index.ts",
         "packages/server/src/presentation/routes/editorial-route.ts",
-        "packages/web/src/workspace/state/assistant-request-state.ts",
-        "packages/web/src/workspace/state/translation-request-batch.ts",
+        "packages/web/src/workspace/state/assistant/assistant-request-state.ts",
+        "packages/web/src/workspace/state/translations/translation-request-batch.ts",
         "packages/server/src/application/assistant/capabilities/execution/assistant-capability-loop.ts"
       ],
       "contract": "Prioritize current instructions, Article rules, compact global Style Profile then learned traits. Treat low-confidence traits tentatively. Apply only target-language preferences and allow missing profiles. Translate title and body separately without overwriting source. Use one dialog heading, quiet list and dialog scrolling and quiet editing controls, removable targets, compact keyboard-accessible suggestions, explicit Add and primary whole-Article confirmation including custom names and regions. Save changed Draft once and retain unchanged Revision. Limit batches to three concurrent requests sharing one source Revision. Guard duplicate starts on the active Article. Give each confirmed target independent identity, completion, failure and recovery even on repeats. Retry keeps failed parameters. Show each target beside the Author’s Translation chip across reloads. Cancel active work and start no queued languages. Preserve earlier results and selection on failure or cancellation. Reject changed-source completions.",
@@ -187,8 +187,8 @@
       "status": "implemented",
       "owners": [
         "packages/shared/src/articles/revision/revisions.ts",
-        "packages/web/src/workspace/views/ProposalDecisionMenu.tsx",
-        "packages/web/src/workspace/views/proposal-review-presentation.ts",
+        "packages/web/src/workspace/views/proposals/ProposalDecisionMenu.tsx",
+        "packages/web/src/workspace/views/proposals/present-proposal-review.ts",
         "packages/server/src/infrastructure/persistence/repositories/articles/articles-repository.ts"
       ],
       "contract": "Keep Original read-only. Edit Proposed in columns or stacked layout with stable IDs, decisions and live exact-text highlighting. Hide generated summaries and typography support after edits. Interface-locale summaries are advisory and failure never blocks review. Decide each change locally. Use Set all decisions. Bulk accept, reject or reset to Pending preserves edits. Apply latest accepted wording in one Revision. All-rejected completion or dismissing any unaccepted Proposal leaves Article and history unchanged. Label zero changes Unchanged. Restore accepted replacements and decisions read-only. Preserve blank lines for unedited Fact corrections and Author-entered newlines otherwise. Stale warnings and recovery replace decision actions. Block editing and partial acceptance for stale or unreliable Proposals. Follow workspace.proposal.explicit-acceptance for controls, warnings, navigation and fallback count.",
@@ -202,8 +202,8 @@
       "status": "implemented",
       "owners": [
         "packages/web/src/workspace/EditorialWorkspace.tsx",
-        "packages/web/src/workspace/state/editorial-proposal-state.ts",
-        "packages/web/src/workspace/state/assistant-messages-state.ts",
+        "packages/web/src/workspace/state/proposals/editorial-proposal-state.ts",
+        "packages/web/src/workspace/state/assistant/assistant-messages-state.ts",
         "packages/server/src/application/editorial",
         "packages/server/src/index.ts",
         "packages/server/src/presentation/routes/editorial-route.ts",
@@ -249,7 +249,7 @@
       "event": "The Assistant asks which language the Author wants before starting generation.",
       "expected": ["The clarification persists as a completed conversational reply without an artifact or an Article change."],
       "forbidden": ["Treating the clarification as invalid output, or relaxing artifact completion for explicit Skills or started operations."],
-      "evidence": { "kind": "automated", "path": "packages/ai-evaluation/src/assistant-evaluation.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/ai-evaluation/tests/assistant-evaluation.test.ts" }
     },
     {
       "id": "editorial-workflows.assistant-alternatives",
@@ -307,7 +307,7 @@
         "Retry failures keep the recovery controls available and show a safe next step."
       ],
       "forbidden": ["Exposing journal paths, raw errors or Skill contents, or reloading Article state during retry."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/ApplicationScreens.skill-recovery.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/ApplicationScreens.skill-recovery.test.tsx" }
     },
     {
       "id": "editorial-workflows.proposal-body-only",
@@ -488,7 +488,7 @@
         "Preserve scroll position for readers above the stream. Expose the outcome control on completion unless focus is inside Assistant."
       ],
       "forbidden": ["An empty completion frame or duplicate Proposal content beside its review handoff."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.assistant-proposals.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/EditorialWorkspace.assistant-proposals.test.tsx" }
     },
     {
       "id": "editorial-workflows.assistant-stream-failure-safe",
@@ -568,7 +568,7 @@
         "Applying a group preserves unselected content, Article order, and unchanged protected content."
       ],
       "forbidden": ["Pairing unrelated paragraphs when their paragraph structure differs."],
-      "evidence": { "kind": "automated", "path": "packages/shared/src/articles/revision/revisions.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/shared/tests/articles/revision/revisions.test.ts" }
     },
     {
       "id": "editorial-workflows.stale-proposal-blocked",
@@ -578,7 +578,7 @@
       "event": "The author opens Proposal Review.",
       "expected": ["The stale warning and recovery actions appear in the review header, acceptance actions are absent, and proposal dismissal remains available."],
       "forbidden": ["Creating a Revision from a stale Proposal."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/views/ProposalReviewView.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/views/proposals/ProposalReviewView.test.tsx" }
     },
     {
       "id": "editorial-workflows.fresh-translation",
@@ -588,7 +588,7 @@
       "event": "The Author confirms another translation, then encounters failure or cancellation.",
       "expected": ["New request identities use the same source Revision. Earlier results and selection survive failure and cancellation."],
       "forbidden": ["Synthetic source Revisions or loss of completed results."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.fresh-translation.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/EditorialWorkspace.fresh-translation.test.tsx" }
     },
     {
       "id": "editorial-workflows.ai-connection-management",

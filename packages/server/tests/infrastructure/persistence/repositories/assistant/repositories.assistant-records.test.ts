@@ -1,3 +1,5 @@
+import type { TestPersistence } from "../../../../../test-support/test-persistence.js";
+import type { Article } from "@skladno/shared";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { APPLICATION_ERROR, BUILT_IN_SKILL } from "@skladno/shared";
@@ -305,40 +307,7 @@ test(
     () => withRepository(
         (repositories) => {
             const article = repositories.articleService.createArticle({ title: "Checkpoint", content: "before" });
-            repositories.assistant.createRequest(
-                {
-                    id: "a-request",
-                    articleId: article.id,
-                    authorMessage: "Try this",
-                    scope: {
-                        kind: "selection",
-                        baseRevisionId: article.currentRevisionId,
-                        startOffset: 0,
-                        endOffset: 3
-                    },
-                    explicitSkillId: "flow_and_clarity",
-                    skillOffset: 3
-                }
-            );
-            repositories.assistant.resolveRequest("a-request", "flow_and_clarity", "explicit");
-            const artifact = repositories.editorialArtifacts.createEditorialArtifact(
-                {
-                    articleId: article.id,
-                    revisionId: article
-                        .currentRevisionId,
-                    kind: "assistant-proposal",
-                    content: "proposal"
-                }
-            );
-            repositories.assistant.completeRequest(
-                {
-                    requestId: "a-request",
-                    articleId: article.id,
-                    responseKind: "proposal_prepared",
-                    content: "Done",
-                    editorialArtifactId: artifact.id
-                }
-            );
+            recordCheckpointProposal(repositories, article);
             const later = repositories.articleService.acceptChange(
                 article.id,
                 {
@@ -469,46 +438,8 @@ test(
     () => withRepository(
         (repositories) => {
             const article = repositories.articleService.createArticle({ title: "Summaries", content: "Before" });
-            const request = repositories.assistant.createRequest(
-                {
-                    id: "summary-request",
-                    articleId: article.id,
-                    scope: { kind: "article", baseRevisionId: article.currentRevisionId },
-                    explicitSkillId: "flow_and_clarity",
-                }
-            );
-            repositories.assistant.setAuthorMessage(request.id, "Improve the flow.");
-            repositories.assistant.resolveRequest(request.id, "flow_and_clarity", "explicit");
-            const artifact = repositories.editorialArtifacts.createEditorialArtifact(
-                {
-                    articleId: article.id,
-                    revisionId: article.currentRevisionId,
-                    kind: "assistant-proposal",
-                    content: JSON.stringify({ proposal: "After" }),
-                }
-            );
-            repositories.assistant.completeRequest(
-                {
-                    requestId: request.id,
-                    articleId: article.id,
-                    skillId: "flow_and_clarity",
-                    responseKind: "proposal_prepared",
-                    content: "",
-                    proposalContent: "After",
-                    editorialArtifactId: artifact.id,
-                }
-            );
-            repositories.editorialArtifacts.updateEditorialArtifactContent(
-                artifact.id,
-                article.id,
-                JSON.stringify(
-                    {
-                        proposal: "After",
-                        proposalSummaries: [{ changeId: "change-1", summary: "Improves the transition." }],
-                        proposalSummaryLocale: "en",
-                    }
-                )
-            );
+            const request = createSummaryRequest(repositories, article);
+            const artifact = recordSummarizedProposal(repositories, article, request.id);
 
             const proposal = repositories.assistant.listMessages(article.id).find((message) => message.editorialArtifactId === artifact.id);
 
@@ -546,45 +477,8 @@ test(
     () => withRepository(
         (repositories) => {
             const article = repositories.articleService.createArticle({ title: "Source", content: "Hello Node.js" });
-            const request = repositories.assistant.createRequest(
-                {
-                    id: "translation-request",
-                    articleId: article.id,
-                    scope: {
-                        kind: "article",
-                        baseRevisionId: article.currentRevisionId
-                    },
-                    explicitSkillId: "translation"
-                }
-            );
-            repositories.assistant.resolveRequest(request.id, "translation", "explicit");
-            const artifact = repositories.editorialArtifacts.createEditorialArtifact(
-                {
-                    articleId: article.id,
-                    revisionId: article.currentRevisionId,
-                    kind: "assistant-proposal",
-                    content: JSON.stringify(
-                        {
-                            proposal: "Hola Node.js",
-                            translation: {
-                                targetLanguage: "Spanish",
-                                protectedSpans: ["Node.js"],
-                                title: "Hola Node.js"
-                            }
-                        }
-                    ),
-                }
-            );
-            repositories.assistant.completeRequest(
-                {
-                    requestId: request.id,
-                    articleId: article.id,
-                    skillId: "translation",
-                    responseKind: "translation_proposal_prepared",
-                    content: "",
-                    editorialArtifactId: artifact.id
-                }
-            );
+            const request = createTranslationRequest(repositories, article);
+            const artifact = recordTranslationProposal(repositories, article, request.id);
 
             const message = repositories.assistant.listMessages(article.id).find((item) => item.editorialArtifactId === artifact.id);
 
@@ -680,3 +574,144 @@ test(
         }
     )
 );
+
+
+function recordCheckpointProposal(repositories: TestPersistence, article: Article) {
+    repositories.assistant.createRequest(
+        {
+            id: "a-request",
+            articleId: article.id,
+            authorMessage: "Try this",
+            scope: {
+                kind: "selection",
+                baseRevisionId: article.currentRevisionId,
+                startOffset: 0,
+                endOffset: 3
+            },
+            explicitSkillId: "flow_and_clarity",
+            skillOffset: 3
+        }
+    );
+    repositories.assistant.resolveRequest("a-request", "flow_and_clarity", "explicit");
+    const artifact = repositories.editorialArtifacts.createEditorialArtifact(
+        {
+            articleId: article.id,
+            revisionId: article
+                .currentRevisionId,
+            kind: "assistant-proposal",
+            content: "proposal"
+        }
+    );
+    repositories.assistant.completeRequest(
+        {
+            requestId: "a-request",
+            articleId: article.id,
+            responseKind: "proposal_prepared",
+            content: "Done",
+            editorialArtifactId: artifact.id
+        }
+    );
+
+}
+
+
+function createSummaryRequest(repositories: TestPersistence, article: Article) {
+    const request = repositories.assistant.createRequest(
+        {
+            id: "summary-request",
+            articleId: article.id,
+            scope: { kind: "article", baseRevisionId: article.currentRevisionId },
+            explicitSkillId: "flow_and_clarity",
+        }
+    );
+    repositories.assistant.setAuthorMessage(request.id, "Improve the flow.");
+    repositories.assistant.resolveRequest(request.id, "flow_and_clarity", "explicit");
+
+    return request;
+}
+
+
+function recordSummarizedProposal(repositories: TestPersistence, article: Article, requestId: string) {
+    const artifact = repositories.editorialArtifacts.createEditorialArtifact(
+        {
+            articleId: article.id,
+            revisionId: article.currentRevisionId,
+            kind: "assistant-proposal",
+            content: JSON.stringify({ proposal: "After" }),
+        }
+    );
+    repositories.assistant.completeRequest(
+        {
+            requestId: requestId,
+            articleId: article.id,
+            skillId: "flow_and_clarity",
+            responseKind: "proposal_prepared",
+            content: "",
+            proposalContent: "After",
+            editorialArtifactId: artifact.id,
+        }
+    );
+    repositories.editorialArtifacts.updateEditorialArtifactContent(
+        artifact.id,
+        article.id,
+        JSON.stringify(
+            {
+                proposal: "After",
+                proposalSummaries: [{ changeId: "change-1", summary: "Improves the transition." }],
+                proposalSummaryLocale: "en",
+            }
+        )
+    );
+
+    return artifact;
+}
+
+
+function createTranslationRequest(repositories: TestPersistence, article: Article) {
+    const request = repositories.assistant.createRequest(
+        {
+            id: "translation-request",
+            articleId: article.id,
+            scope: {
+                kind: "article",
+                baseRevisionId: article.currentRevisionId
+            },
+            explicitSkillId: "translation"
+        }
+    );
+    repositories.assistant.resolveRequest(request.id, "translation", "explicit");
+    return request;
+}
+
+
+function recordTranslationProposal(repositories: TestPersistence, article: Article, requestId: string) {
+    const artifact = repositories.editorialArtifacts.createEditorialArtifact(
+        {
+            articleId: article.id,
+            revisionId: article.currentRevisionId,
+            kind: "assistant-proposal",
+            content: JSON.stringify(
+                {
+                    proposal: "Hola Node.js",
+                    translation: {
+                        targetLanguage: "Spanish",
+                        protectedSpans: ["Node.js"],
+                        title: "Hola Node.js"
+                    }
+                }
+            ),
+        }
+    );
+    repositories.assistant.completeRequest(
+        {
+            requestId: requestId,
+            articleId: article.id,
+            skillId: "translation",
+            responseKind: "translation_proposal_prepared",
+            content: "",
+            editorialArtifactId: artifact.id
+        }
+    );
+
+    return artifact;
+}

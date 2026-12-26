@@ -5,10 +5,9 @@ import {
 } from "@skladno/shared";
 
 import type { SqliteDatabase } from "../../database/database.js";
-import { ArticleDraftConflictError } from "../../../../application/articles/article-draft-conflict-error.js";
 import { ArticleRevisionConflictError } from "../../../../application/articles/article-revision-conflict-error.js";
 import { deleteArticle, reorderPinnedArticles, setArticleArchived, setArticlePinned } from "./article-library-operations.js";
-import { throwArticleNotFound, throwInvalidArticleRequest, throwRevisionNotFound, throwUnsupportedPublishingProfile } from "./article-repository-errors.js";
+import { throwArticleNotFound, throwInvalidArticleRequest, throwUnsupportedPublishingProfile } from "./article-repository-errors.js";
 import { mapArticleFromRow, articleSelect } from "./article-record-mappers.js";
 import { getArticleRevision, insertArticleRevision, listArticleRevisions, setGeneratedRevisionDescription } from "./article-revision-queries.js";
 import { validateTranslationArtifact } from "./translation-refresh-acceptance.js";
@@ -19,6 +18,9 @@ import { setGeneratedArticleTitle } from "./article-title-query.js";
 import { discardArticleDraft, saveArticleDraft } from "./article-draft-operations.js";
 import { changeEditorNote, listEditorNotes } from "./editor-note-queries.js";
 import { createArticleUpdateAssignments, getUpdatedArticleLanguage, validateArticlePublishingProfile } from "./article-update-operations.js";
+
+
+import { saveArticleRevision, restoreArticleRevision } from "./article-revision-operations.js";
 
 
 export class ArticlesRepository {
@@ -245,75 +247,12 @@ export class ArticlesRepository {
 
 
     saveRevision(articleId: string, input: SaveArticleRevisionInput, description?: string): ArticleRevision {
-        const revisionId = createId();
-        const timestamp = getCurrentTimestamp();
-        this.database.exec("BEGIN IMMEDIATE;");
-        try {
-            const current = this.getArticle(articleId);
-            if (!current)
-                throwArticleNotFound();
-
-            if (current.currentRevisionId !== input.baseRevisionId)
-                throw new ArticleRevisionConflictError(current);
-
-            if (current.draft?.version !== input.expectedDraftVersion)
-                throw new ArticleDraftConflictError(current, current.draft);
-
-            if (current.draft && current.draft.content !== input.content)
-                throw new ArticleDraftConflictError(current, current.draft);
-
-            const provenance = {
-                kind: REVISION_PROVENANCE_KIND.AUTHOR_DRAFT,
-                baseRevisionId: input.baseRevisionId,
-                ...(current.sourceRevisionId
-                    ? { sourceRevisionId: current.sourceRevisionId } : {})
-            };
-            this.database.prepare("INSERT INTO article_revisions (id, article_id, content, description, provenance_json, created_at) VALUES (?, ?, ?, ?, ?, ?)")
-                .run(revisionId, articleId, input.content, description ?? null, JSON.stringify(provenance), timestamp);
-            this.database.prepare("UPDATE articles SET current_revision_id = ?, updated_at = ? WHERE id = ?")
-                .run(revisionId, timestamp, articleId);
-
-            if (current.draft)
-                this.database.prepare("DELETE FROM article_drafts WHERE article_id = ? AND version = ?")
-                    .run(articleId, current.draft.version);
-
-            this.database.exec("COMMIT;");
-        } catch (error) {
-            this.database.exec("ROLLBACK;");
-            throw error;
-        }
-
-        return this.getRevision(articleId, revisionId)!;
+        return saveArticleRevision(this.database, articleId, input, (id) => this.getArticle(id), description);
     }
 
 
     restoreRevision(articleId: string, historicalRevisionId: string): ArticleRevision {
-        const revisionId = createId();
-        const timestamp = getCurrentTimestamp();
-        this.database.exec("BEGIN IMMEDIATE;");
-        try {
-            const historical = this.getRevision(articleId, historicalRevisionId);
-            if (!historical)
-                throwRevisionNotFound();
-
-            insertArticleRevision(
-                this.database,
-                {
-                    revisionId,
-                    articleId,
-                    content: historical.content,
-                    provenance: { kind: REVISION_PROVENANCE_KIND.RESTORE, restoredFromRevisionId: historicalRevisionId },
-                    restoredFromRevisionId: historicalRevisionId,
-                    timestamp,
-                }
-            );
-            this.database.exec("COMMIT;");
-        } catch (error) {
-            this.database.exec("ROLLBACK;");
-            throw error;
-        }
-
-        return this.getRevision(articleId, revisionId)!;
+        return restoreArticleRevision(this.database, articleId, historicalRevisionId);
     }
 
 

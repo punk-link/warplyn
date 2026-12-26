@@ -13,7 +13,19 @@ export function getAuthorSkillBackupPath(snapshotPath: string): string {
 }
 
 
-export async function createAuthorSkillBackup({ dataDirectory, snapshotPath, expectedInventory, personalWords }: { dataDirectory: string; snapshotPath: string; expectedInventory?: Awaited<ReturnType<typeof captureAuthorSkillInventory>>; personalWords?: string[] }): Promise<void> {
+export async function createAuthorSkillBackup(
+    {
+        dataDirectory,
+        snapshotPath,
+        expectedInventory,
+        personalWords,
+    }: {
+        dataDirectory: string;
+        snapshotPath: string;
+        expectedInventory?: Awaited<ReturnType<typeof captureAuthorSkillInventory>>;
+        personalWords?: string[];
+    }
+): Promise<void> {
     const destination = getAuthorSkillBackupPath(snapshotPath);
     const staged = `${destination}.tmp`;
     if (existsSync(destination) || existsSync(staged))
@@ -54,6 +66,14 @@ export function validateAuthorSkillBackup(snapshotPath: string): void {
 export function applyAuthorSkillRestore({ dataDirectory, snapshotPath }: { dataDirectory: string; snapshotPath: string }): void {
     const source = getAuthorSkillBackupPath(snapshotPath);
     validateAuthorSkillBackup(snapshotPath);
+    validateAuthorSkillRestoreDestination(dataDirectory);
+    stageAuthorSkillRestore(dataDirectory, source);
+    writeFileSync(join(dataDirectory, restoreMarker), "", { flag: "wx" });
+    activateAuthorSkillRestore(dataDirectory);
+}
+
+
+function validateAuthorSkillRestoreDestination(dataDirectory: string): void {
     for (const directory of authorSkillDirectories) {
         const active = join(dataDirectory, directory);
         const previous = `${active}.before-restore`;
@@ -61,9 +81,10 @@ export function applyAuthorSkillRestore({ dataDirectory, snapshotPath }: { dataD
         if (existsSync(previous) || existsSync(staged))
             throw new Error("author_skill_restore_conflict");
     }
+}
 
-    stageAuthorSkillRestore(dataDirectory, source);
-    writeFileSync(join(dataDirectory, restoreMarker), "", { flag: "wx" });
+
+function activateAuthorSkillRestore(dataDirectory: string): void {
     for (const directory of authorSkillDirectories) {
         const active = join(dataDirectory, directory);
         const previous = `${active}.before-restore`;

@@ -5,36 +5,8 @@ import { getCurrentTimestamp } from "../repository-utils.js";
 
 export function createStyleProfile(items: { id: string; content: string }[], rules: StyleProfileRules, version: number): StyleProfile {
     const content = items.map((item) => item.content).join("\n");
-    const punctuationPattern = /[.!?]+/;
-    const sentences = content.split(punctuationPattern).map((sentence) => sentence.trim()).filter(Boolean);
-    const corpusWordPattern = /[\p{L}\p{N}]+(?:['’][\p{L}]+)?/gu;
-    const words = content.match(corpusWordPattern) ?? [];
-    const paragraphBoundaryPattern = /\n\s*\n/;
-    const paragraphs = content.split(paragraphBoundaryPattern).map((paragraph) => paragraph.trim()).filter(Boolean);
-    const averageSentenceWords = averageWordsPerSentence(words.length, sentences.length);
-    const firstPersonPronounPattern = /\b(I|we|my|our|I’m|we’re|I’ve|we’ve)\b/giu;
-    const firstPerson = (content.match(firstPersonPronounPattern) ?? []).length;
-    const contractionPattern = /\b[\p{L}]+['’][\p{L}]+\b/gu;
-    const contractions = (content.match(contractionPattern) ?? []).length;
-    const howeverThereforeExamplePattern = /\b(however|therefore|for example|for instance|meanwhile|instead|because|although|finally|first|second)\b/giu;
-    const transitionCount = (content.match(howeverThereforeExamplePattern) ?? []).length;
-    // ponytail: O(n²) phrase counting is bounded by the local corpus; add a frequency map if profiles grow materially.
-    const repeatedThreeWordPhrasePattern = /\b([\p{L}]+\s+[\p{L}]+\s+[\p{L}]+)\b/gu;
-    const phrasesToAvoid = [...content.toLowerCase().matchAll(repeatedThreeWordPhrasePattern)]
-        .map((match) => match[1]!)
-        .filter((phrase, index, phrases) => phrases.indexOf(phrase) === index && phrases.filter((item) => item === phrase).length >= 2)
-        .slice(0, 5);
-
-    const traits = createStyleTraits(
-        {
-            firstPerson,
-            averageSentenceWords,
-            sentenceCount: sentences.length,
-            paragraphCount: paragraphs.length,
-            contractions,
-            transitionCount
-        }
-    );
+    const traits = describeCorpusStyle(content);
+    const phrasesToAvoid = findRepeatedPhrases(content);
     const characterCount = content.length;
     const confidence = getProfileConfidence(items.length, characterCount);
 
@@ -49,6 +21,45 @@ export function createStyleProfile(items: { id: string; content: string }[], rul
         rules,
         updatedAt: getCurrentTimestamp()
     };
+}
+
+
+function describeCorpusStyle(content: string): StyleTrait[] {
+    const punctuationPattern = /[.!?]+/;
+    const sentences = content.split(punctuationPattern).map((sentence) => sentence.trim()).filter(Boolean);
+    const corpusWordPattern = /[\p{L}\p{N}]+(?:['’][\p{L}]+)?/gu;
+    const words = content.match(corpusWordPattern) ?? [];
+    const paragraphBoundaryPattern = /\n\s*\n/;
+    const paragraphs = content.split(paragraphBoundaryPattern).map((paragraph) => paragraph.trim()).filter(Boolean);
+    const averageSentenceWords = averageWordsPerSentence(words.length, sentences.length);
+    const firstPersonPronounPattern = /\b(I|we|my|our|I’m|we’re|I’ve|we’ve)\b/giu;
+    const firstPerson = (content.match(firstPersonPronounPattern) ?? []).length;
+    const contractionPattern = /\b[\p{L}]+['’][\p{L}]+\b/gu;
+    const contractions = (content.match(contractionPattern) ?? []).length;
+    const howeverThereforeExamplePattern = /\b(however|therefore|for example|for instance|meanwhile|instead|because|although|finally|first|second)\b/giu;
+    const transitionCount = (content.match(howeverThereforeExamplePattern) ?? []).length;
+
+    return createStyleTraits(
+        {
+            firstPerson,
+            averageSentenceWords,
+            sentenceCount: sentences.length,
+            paragraphCount: paragraphs.length,
+            contractions,
+            transitionCount
+        }
+    );
+}
+
+
+function findRepeatedPhrases(content: string): string[] {
+    // ponytail: O(n²) phrase counting is bounded by the local corpus; add a frequency map if profiles grow materially.
+    const repeatedThreeWordPhrasePattern = /\b([\p{L}]+\s+[\p{L}]+\s+[\p{L}]+)\b/gu;
+
+    return [...content.toLowerCase().matchAll(repeatedThreeWordPhrasePattern)]
+        .map((match) => match[1]!)
+        .filter((phrase, index, phrases) => phrases.indexOf(phrase) === index && phrases.filter((item) => item === phrase).length >= 2)
+        .slice(0, 5);
 }
 
 

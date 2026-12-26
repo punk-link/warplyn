@@ -1,39 +1,16 @@
-import { useContext, useEffect, useState } from "react";
-import {
-    defaultGeneralSettings,
-    defaultPublishingSettings,
-    type AppModelPreference,
-    type ApplicationSettingsSnapshot,
-    type BackupPolicy,
-    type GeneralSettings,
-    type KeyBindingOverrides,
-    type ModelExecutionPolicySettings,
-    type ModelPreferences,
-    type PublishingSettings,
-} from "@skladno/shared";
+import { type GeneralSettings, type KeyBindingOverrides } from "@skladno/shared";
+import { useEffect, useState } from "react";
 import type { EditorialWorkspaceClient } from "../application/client.js";
-import { useIntl } from "react-intl";
-import { InterfaceLocaleContext } from "../i18n/interface-locale-context.js";
-import { useNotifications } from "../notifications/NotificationProvider.js";
 import { getDesktopSettingsClient, getDesktopTelemetryClient } from "../application/desktop-client.js";
-import { ConnectionRemovalDialog } from "./components/ConnectionRemovalDialog.js";
-import { ManagedConnectionRenameDialog } from "./components/ManagedConnectionRenameDialog.js";
-import { SettingsContent } from "./components/SettingsContent.js";
-import { SettingsNavigation } from "./components/SettingsNavigation.js";
-import { AboutSettingsSection } from "./components/AboutSettingsSection.js";
-import { AiSettingsSection } from "./components/AiSettingsSection.js";
-import { AssistantBehaviorSettings } from "./components/AssistantBehaviorSettings.js";
-import { SkillRecoverySettings } from "./components/SkillRecoverySettings.js";
-import type { useSkillRecovery } from "./use-skill-recovery.js";
-import { DataBackupsSettingsSection } from "./components/DataBackupsSettingsSection.js";
-import { GeneralSettingsSection } from "./components/GeneralSettingsSection.js";
-import { KeyBindingSettings } from "./components/KeyBindingSettings.js";
-import { PublishingSettingsSection } from "./components/PublishingSettingsSection.js";
-import { LanguageDefaultsSettingsSection } from "./components/LanguageDefaultsSettingsSection.js";
-import { SpellingSettingsSection } from "./components/SpellingSettingsSection.js";
+import { settingsFocusAreas, useFocusAreaNavigation } from "../ui/focus-area-navigation.js";
 import type { SettingsSection } from "./settings-sections.js";
 import { useAiSettingsController } from "./use-ai-settings-controller.js";
-import { settingsFocusAreas, useFocusAreaNavigation } from "../ui/focus-area-navigation.js";
+import type { useSkillRecovery } from "./use-skill-recovery.js";
+import { useApplicationSettingsData } from "./state/use-application-settings-data.js";
+import { useLoadedApplicationSettings } from "./state/use-loaded-application-settings.js";
+import { useUpdateFocus } from "./state/use-update-focus.js";
+import { createSettingsSectionRenderers } from "./create-settings-section-renderers.js";
+import { ApplicationSettingsSurface } from "./components/ApplicationSettingsSurface.js";
 
 
 export function ApplicationSettings(
@@ -49,259 +26,56 @@ export function ApplicationSettings(
         skillRecovery?: ReturnType<typeof useSkillRecovery>;
     }
 ) {
-    const setInterfaceLocale = useContext(InterfaceLocaleContext);
-    const { client, back, initialSection = "general", onKeyBindingsUpdated, onThemeApplied, focusUpdates = false, onUpdatesFocused, openQuickStart } = props;
-    const intl = useIntl();
+    const { client, initialSection = "general", focusUpdates = false } = props;
+    const data = useApplicationSettingsData(client, props.onKeyBindingsUpdated);
+    const settings = data.snapshot.value;
     const focusAreas = useFocusAreaNavigation(settingsFocusAreas);
-    const { notify, notifyError } = useNotifications();
     const [section, setSection] = useState<SettingsSection>(initialSection);
-    const [settings, setSettings] = useState<ApplicationSettingsSnapshot>();
-    const [general, setGeneral] = useState(defaultGeneralSettings);
-    const [preferences, setPreferences] = useState<ModelPreferences>({ defaultModel: "", skillOverrides: {} });
-    const [appModel, setAppModel] = useState<AppModelPreference>();
-    const [backupPolicy, setBackupPolicy] = useState<BackupPolicy>({ schedule: "off", retention: { mode: "count", count: 7 } });
-    const [keyBindingOverrides, setKeyBindingOverrides] = useState<KeyBindingOverrides>({});
-    const [publishingSettings, setPublishingSettings] = useState<PublishingSettings>(defaultPublishingSettings);
-    const [status, setStatus] = useState(() => intl.formatMessage({ id: "settings.loading" }));
     const desktopSettings = getDesktopSettingsClient();
     const telemetry = getDesktopTelemetryClient();
-    const ai = useAiSettingsController({ client, intl, settings, desktopSettings, setSettings, setStatus, aiSettingsOpen: section === "providers" });
-
+    const ai = useSettingsConnections(client, data.snapshot, data.feedback, desktopSettings, section);
     useEffect(() => setSection(initialSection), [initialSection]);
-
-    useEffect(
-        () => {
-            void client.getApplicationSettings().then(
-                (loaded) => {
-                    setSettings(loaded);
-                    setGeneral(loaded.general);
-                    document.documentElement.dataset.animations = loaded.general.animationsEnabled === false ? "off" : "on";
-                    setPreferences(loaded.modelPreferences);
-                    setAppModel(loaded.appModel);
-                    setBackupPolicy(loaded.backupPolicy);
-                    setKeyBindingOverrides(loaded.keyBindingOverrides);
-                    setStatus(intl.formatMessage({ id: "settings.saved" }));
-                }
-            ).catch(
-                (error) => {
-                    setStatus(intl.formatMessage({ id: "settings.loadingFailed" }));
-                    notifyError(error, { fallbackMessage: intl.formatMessage({ id: "settings.loadingFailed" }) });
-                }
-            );
-            void client.getPublishingSettings().then(setPublishingSettings).catch((error) => notifyError(error, { fallbackMessage: intl.formatMessage({ id: "settings.loadingFailed" }) }));
-        },
-        [client, intl, notifyError]
+    useLoadedApplicationSettings(client, data.feedback, data.load);
+    useUpdateFocus(focusUpdates, props.onUpdatesFocused, section, setSection, settings);
+    const sections = createSettingsSectionRenderers(
+        client,
+        data,
+        ai,
+        { settings: desktopSettings, telemetry },
+        { setSection, openQuickStart: props.openQuickStart },
+        props.skillRecovery,
+        settings,
+        props.onThemeApplied,
     );
+    const sectionContent = (sections[settings ? section : "backups"] ?? sections.backups)();
 
-    useEffect(
-        () => {
-            if (!focusUpdates)
-                return;
-
-            setSection("about");
-        },
-        [focusUpdates]
+    return (
+        <ApplicationSettingsSurface
+            focus={focusAreas}
+            navigation={{ section, setSection, back: props.back, status: data.status }}
+            content={{ settings, sectionContent }}
+            ai={ai}
+        />
     );
+}
 
-    useEffect(
-        () => {
-            if (!focusUpdates || section !== "about" || !settings)
-                return;
 
-            requestAnimationFrame(
-                () => {
-                    document.getElementById("settings-updates")?.focus();
-                    onUpdatesFocused?.();
-                }
-            );
-        },
-        [focusUpdates, onUpdatesFocused, section, settings]
+function useSettingsConnections(
+    client: EditorialWorkspaceClient,
+    snapshot: ReturnType<typeof useApplicationSettingsData>["snapshot"],
+    feedback: Pick<ReturnType<typeof useApplicationSettingsData>["feedback"], "intl" | "setStatus">,
+    desktopSettings: ReturnType<typeof getDesktopSettingsClient>,
+    section: SettingsSection
+) {
+    return useAiSettingsController(
+        {
+            client,
+            intl: feedback.intl,
+            settings: snapshot.value,
+            desktopSettings,
+            setSettings: snapshot.set,
+            setStatus: feedback.setStatus,
+            aiSettingsOpen: section === "providers",
+        }
     );
-
-
-    async function saveGeneral(next: GeneralSettings) {
-        setGeneral(next);
-        setStatus(intl.formatMessage({ id: "settings.saving" }));
-        try {
-            await client.updateGeneralSettings(next);
-            setInterfaceLocale?.(next.interfaceLocale);
-            document.documentElement.dataset.animations = next.animationsEnabled ? "on" : "off";
-            setStatus(intl.formatMessage({ id: "settings.saved" }));
-        } catch {
-            setStatus(intl.formatMessage({ id: "settings.saveFailed" }));
-            notify({ tone: "error", title: intl.formatMessage({ id: "settings.saveFailed" }) });
-        }
-    }
-
-
-    async function savePreferences(next: ModelPreferences) {
-        setPreferences(next);
-        setStatus(intl.formatMessage({ id: "settings.saving" }));
-        try {
-            await client.updateModelPreferences(next);
-            setStatus(intl.formatMessage({ id: "settings.saved" }));
-        } catch {
-            setStatus(intl.formatMessage({ id: "settings.modelSaveFailed" }));
-            notify({ tone: "error", title: intl.formatMessage({ id: "settings.modelSaveFailed" }) });
-        }
-    }
-
-
-    async function saveAppModel(next: AppModelPreference | null) {
-        setAppModel(next ?? undefined);
-        setStatus(intl.formatMessage({ id: "settings.saving" }));
-        try {
-            await client.updateAppModel(next);
-            setStatus(intl.formatMessage({ id: "settings.saved" }));
-        } catch {
-            setStatus(intl.formatMessage({ id: "settings.modelSaveFailed" }));
-            notify({ tone: "error", title: intl.formatMessage({ id: "settings.modelSaveFailed" }) });
-        }
-    }
-
-
-    async function saveModelExecutionPolicy(next: ModelExecutionPolicySettings) {
-        setSettings((current) => current ? { ...current, modelExecutionPolicy: next } : current);
-        setStatus(intl.formatMessage({ id: "settings.saving" }));
-        try {
-            const saved = await client.updateModelExecutionPolicy(next);
-            setSettings((current) => current ? { ...current, modelExecutionPolicy: saved } : current);
-            setStatus(intl.formatMessage({ id: "settings.saved" }));
-        } catch {
-            setStatus(intl.formatMessage({ id: "settings.modelSaveFailed" }));
-            notify({ tone: "error", title: intl.formatMessage({ id: "settings.modelSaveFailed" }) });
-        }
-    }
-
-
-    async function saveBackupPolicy(next: BackupPolicy) {
-        setBackupPolicy(next);
-        setStatus(intl.formatMessage({ id: "settings.saving" }));
-        try {
-            await client.updateBackupPolicy(next);
-            setStatus(intl.formatMessage({ id: "settings.saved" }));
-        } catch {
-            setStatus(intl.formatMessage({ id: "settings.backupSaveFailed" }));
-            notify({ tone: "error", title: intl.formatMessage({ id: "settings.backupSaveFailed" }) });
-        }
-    }
-
-
-    async function saveKeyBindingOverrides(next: KeyBindingOverrides) {
-        setKeyBindingOverrides(next);
-        setStatus(intl.formatMessage({ id: "settings.saving" }));
-        try {
-            await client.updateKeyBindingOverrides(next);
-            onKeyBindingsUpdated?.(next);
-            setStatus(intl.formatMessage({ id: "settings.saved" }));
-        } catch (error) {
-            setStatus(intl.formatMessage({ id: "settings.saveFailed" }));
-            notifyError(error, { fallbackMessage: intl.formatMessage({ id: "settings.saveFailed" }) });
-            throw error;
-        }
-    }
-
-
-    async function savePublishingSettings(next: PublishingSettings) {
-        setPublishingSettings(next);
-
-        try {
-            await client.setPublishingSettings(next);
-            setStatus(intl.formatMessage({ id: "settings.saved" }));
-        } catch (error) {
-            notifyError(error, { fallbackMessage: intl.formatMessage({ id: "settings.publishingSaveFailed" }) });
-        }
-    }
-
-
-    let sectionContent = <DataBackupsSettingsSection client={client} backupPolicy={backupPolicy} save={saveBackupPolicy} />;
-    switch (settings ? section : undefined) {
-        case "general":
-            sectionContent = <GeneralSettingsSection
-                general={general}
-                save={saveGeneral}
-                applyTheme={onThemeApplied}
-                telemetry={telemetry} />;
-            break;
-        case "keyBindings":
-            sectionContent = <KeyBindingSettings
-                general={general}
-                saveGeneral={saveGeneral}
-                overrides={keyBindingOverrides}
-                save={saveKeyBindingOverrides} />;
-            break;
-        case "ai":
-            sectionContent = <>
-                {props.skillRecovery && <SkillRecoverySettings recovery={props.skillRecovery} openBackups={() => setSection("backups")} />}
-                <AssistantBehaviorSettings general={general} save={saveGeneral} />
-            </>;
-            break;
-        case "providers":
-            sectionContent = <AiSettingsSection
-                settings={settings!}
-                general={general}
-                saveGeneral={saveGeneral}
-                preferences={preferences}
-                appModel={appModel}
-                saveModelExecutionPolicy={saveModelExecutionPolicy}
-                models={ai.models}
-                skills={ai.skills}
-                connectionProvider={ai.connectionProvider}
-                connectionName={ai.connectionName}
-                environmentName={ai.environmentName}
-                managedConnectionName={ai.managedConnectionName}
-                apiKey={ai.apiKey}
-                connectionError={ai.connectionError}
-                setConnectionProvider={ai.setConnectionProvider}
-                setConnectionName={ai.setConnectionName}
-                setEnvironmentName={ai.setEnvironmentName}
-                setManagedConnectionName={ai.setManagedConnectionName}
-                setApiKey={ai.setApiKey}
-                onAddConnection={() => void ai.addConnection()}
-                onAddManagedConnection={desktopSettings ? () => void ai.addManagedConnection() : undefined}
-                onSetConnectionActive={(connectionId, active) => void ai.setConnectionActive(connectionId, active)}
-                onRequestConnectionRename={ai.requestManagedConnectionRename}
-                canRenameManagedConnection={Boolean(desktopSettings)}
-                onRequestConnectionRemoval={ai.setConnectionPendingRemoval}
-                onRefreshModels={() => void ai.refreshModels()}
-                savePreferences={savePreferences}
-                saveAppModel={saveAppModel} />;
-            break;
-        case "publishing":
-            sectionContent = <PublishingSettingsSection
-                publishing={publishingSettings}
-                save={savePublishingSettings} />;
-            break;
-        case "languages":
-            sectionContent = <LanguageDefaultsSettingsSection general={general} save={saveGeneral} />;
-            break;
-        case "spelling":
-            sectionContent = <SpellingSettingsSection />;
-            break;
-        case "about":
-            sectionContent = <AboutSettingsSection openQuickStart={openQuickStart} />;
-            break;
-    }
-
-
-    return <main
-        ref={focusAreas.ref}
-        onFocusCapture={focusAreas.onFocusCapture}
-        onKeyDownCapture={focusAreas.onKeyDownCapture}
-        className="flex h-screen flex-col overflow-hidden bg-surface text-ink md:flex-row">
-        <SettingsNavigation
-            section={section}
-            setSection={setSection}
-            back={back}
-            status={status} />
-        <SettingsContent section={section} settings={settings}>{sectionContent}</SettingsContent>
-        {ai.connectionPendingRemoval && <ConnectionRemovalDialog connection={ai.connectionPendingRemoval} close={() => ai.setConnectionPendingRemoval(undefined)} remove={() => void ai.removeConnection()} />}
-        {ai.connectionPendingRename && (
-            <ManagedConnectionRenameDialog
-                label={ai.renamedConnectionLabel}
-                setLabel={ai.setRenamedConnectionLabel}
-                close={() => ai.setConnectionPendingRename(undefined)}
-                save={() => void ai.renameManagedConnection()} />
-        )}
-    </main>;
 }

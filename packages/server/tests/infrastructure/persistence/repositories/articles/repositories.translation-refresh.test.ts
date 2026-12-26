@@ -26,22 +26,7 @@ function prepareRefresh(repositories: TestPersistence) {
         }
     );
     const revision = repositories.articles.saveRevision(source.id, { baseRevisionId: source.currentRevisionId, content: "Updated source" });
-    const artifact = repositories.editorialArtifacts.createEditorialArtifact(
-        {
-            articleId: source.id,
-            revisionId: revision.id,
-            kind: "assistant-proposal",
-            content: JSON.stringify(
-                {
-                    proposal: "Versión actualizada",
-                    translation: {
-                        targetLanguage: "Spanish",
-                        protectedSpans: []
-                    }
-                }
-            )
-        }
-    );
+    const artifact = prepareRefreshArtifact(repositories, source.id, revision.id);
     const input: AcceptProposalInput = {
         baseRevisionId: target.currentRevisionId,
         content: "Versión actualizada",
@@ -108,58 +93,8 @@ for (const change of ["source", "target", "draft", "content", "language", "rejec
         () => withRepository(
             (repositories, _close, database) => {
                 const { source, target, artifact, input } = prepareRefresh(repositories);
-                if (change === "source")
-                    repositories.articles.saveRevision(
-                        source.id,
-                        {
-                            baseRevisionId: repositories.articles.getArticle(source.id)!
-                                .currentRevisionId,
-                            content: "Newer source"
-                        }
-                    );
-
-                if (change === "target")
-                    repositories.articles.saveRevision(target.id, { baseRevisionId: target.currentRevisionId, content: "Author edit" });
-
-                if (change === "draft")
-                    repositories.articles.saveDraft(target.id, { baseRevisionId: target.currentRevisionId, content: "Unfinished edit" });
-
-                if (change === "content")
-                    input.content = "Forged output";
-
-                if (change === "language")
-                    repositories.articles.updateArticle(target.id, { language: "de" });
-
-                if (change === "rejected")
-                    database.prepare("UPDATE editorial_artifacts SET rejected_at = ? WHERE id = ?").run("2026-10-03", artifact.id);
-
-                if (change === "protected")
-                    repositories.editorialArtifacts.updateEditorialArtifactContent(
-                        artifact.id,
-                        source.id,
-                        JSON.stringify(
-                            {
-                                proposal: input
-                                    .content,
-                                translation: { targetLanguage: "Spanish", protectedSpans: ["https://example.com"] }
-                            }
-                        )
-                    );
-
-                if (change === "selection")
-                    repositories.editorialArtifacts.updateEditorialArtifactContent(
-                        artifact.id,
-                        source.id,
-                        JSON.stringify(
-                            {
-                                proposal: input
-                                    .content,
-                                scope: { kind: "selection" },
-                                translation: { targetLanguage: "Spanish", protectedSpans: [] }
-                            }
-                        )
-                    );
-
+                applyRefreshRevisionConflict(repositories, { source, target }, change);
+                applyRefreshArtifactConflict(repositories, database, { source, target, artifact, input }, change);
                 const before = repositories.articles.getArticle(target.id);
                 const history = repositories.articles.listRevisions(target.id);
                 let message: string = APPLICATION_ERROR.INVALID_REQUEST;
@@ -217,3 +152,93 @@ test(
         }
     )
 );
+
+
+function prepareRefreshArtifact(repositories: TestPersistence, sourceId: string, revisionId: string) {
+    const artifact = repositories.editorialArtifacts.createEditorialArtifact(
+        {
+            articleId: sourceId,
+            revisionId: revisionId,
+            kind: "assistant-proposal",
+            content: JSON.stringify(
+                {
+                    proposal: "Versión actualizada",
+                    translation: {
+                        targetLanguage: "Spanish",
+                        protectedSpans: []
+                    }
+                }
+            )
+        }
+    );
+    return artifact;
+}
+
+
+function applyRefreshRevisionConflict(repositories: TestPersistence, fixture: Pick<ReturnType<typeof prepareRefresh>, "source" | "target">, change: string) {
+    const { source, target } = fixture;
+    if (change === "source")
+        repositories.articles.saveRevision(
+            source.id,
+            {
+                baseRevisionId: repositories.articles.getArticle(source.id)!
+                    .currentRevisionId,
+                content: "Newer source"
+            }
+        );
+
+    if (change === "target")
+        repositories.articles.saveRevision(target.id, { baseRevisionId: target.currentRevisionId, content: "Author edit" });
+
+    if (change === "draft")
+        repositories.articles.saveDraft(target.id, { baseRevisionId: target.currentRevisionId, content: "Unfinished edit" });
+
+
+}
+
+
+function applyRefreshArtifactConflict(
+    repositories: TestPersistence,
+    database: Parameters<Parameters<typeof withRepository>[0]>[2],
+    fixture: Pick<ReturnType<typeof prepareRefresh>, "source" | "target" | "artifact" | "input">,
+    change: string,
+) {
+    const { source, target, artifact, input } = fixture;
+    if (change === "content")
+        input.content = "Forged output";
+
+    if (change === "language")
+        repositories.articles.updateArticle(target.id, { language: "de" });
+
+    if (change === "rejected")
+        database.prepare("UPDATE editorial_artifacts SET rejected_at = ? WHERE id = ?").run("2026-10-03", artifact.id);
+
+    if (change === "protected")
+        repositories.editorialArtifacts.updateEditorialArtifactContent(
+            artifact.id,
+            source.id,
+            JSON.stringify(
+                {
+                    proposal: input
+                        .content,
+                    translation: { targetLanguage: "Spanish", protectedSpans: ["https://example.com"] }
+                }
+            )
+        );
+
+    if (change === "selection")
+        repositories.editorialArtifacts.updateEditorialArtifactContent(
+            artifact.id,
+            source.id,
+            JSON.stringify(
+                {
+                    proposal: input
+                        .content,
+                    scope: { kind: "selection" },
+                    translation: { targetLanguage: "Spanish", protectedSpans: [] }
+                }
+            )
+        );
+
+
+}

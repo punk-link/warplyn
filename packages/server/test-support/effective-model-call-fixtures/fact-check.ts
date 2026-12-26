@@ -14,6 +14,19 @@ const claim = { claim: "The synthetic garden opened in 2020." };
 
 
 export async function captureFactCheckCalls() {
+    return {
+        sourcedProvider: await captureSourcedProviderCalls(),
+        openAiProvider: await captureOpenAiProviderCalls(),
+        nativeProviderResearch: {
+            anthropic: await captureNativeResearch(AI_PROVIDER.ANTHROPIC),
+            google: await captureNativeResearch(AI_PROVIDER.GOOGLE),
+            xai: await captureNativeResearch(AI_PROVIDER.XAI),
+        },
+    };
+}
+
+
+async function captureSourcedProviderCalls() {
     const model = new MockLanguageModelV3(
         {
             doGenerate: [
@@ -38,6 +51,12 @@ export async function captureFactCheckCalls() {
     await provider.evaluateClaims([{ ...claim, evidence: "Synthetic evidence.", sources: [] }], instructions, signal);
     await createFactClaimMatcher(model)([claim.claim], [{ factId: "finding-synthetic", claim: claim.claim }], signal);
 
+    return model.doGenerateCalls.map(projectCall);
+}
+
+
+async function captureOpenAiProviderCalls() {
+    const signal = new AbortController().signal;
     const openAiResearchModel = new MockLanguageModelV3(
         {
             doGenerate: [
@@ -62,15 +81,7 @@ export async function captureFactCheckCalls() {
     await openAiProvider.researchClaims([claim], instructions, signal);
     await openAiProvider.evaluateClaims([{ ...claim, evidence: "Synthetic evidence.", sources: [] }], instructions, signal);
 
-    return {
-        sourcedProvider: model.doGenerateCalls.map(projectCall),
-        openAiProvider: openAiResearchModel.doGenerateCalls.map(projectCall),
-        nativeProviderResearch: {
-            anthropic: await captureNativeResearch(AI_PROVIDER.ANTHROPIC),
-            google: await captureNativeResearch(AI_PROVIDER.GOOGLE),
-            xai: await captureNativeResearch(AI_PROVIDER.XAI),
-        },
-    };
+    return openAiResearchModel.doGenerateCalls.map(projectCall);
 }
 
 

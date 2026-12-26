@@ -36,3 +36,6 @@ export function useDraftLifecycle(initialSessions: DraftLifecycleSessions = {}) 
         replace,
     };
 }
+
+
+export type DraftLifecycleState = ReturnType<typeof useDraftLifecycle>;

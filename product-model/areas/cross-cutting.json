@@ -76,7 +76,7 @@
         "packages/web/src/workspace/components/WorkspaceShell.tsx",
         "packages/web/src/settings/ApplicationSettings.tsx",
         "packages/web/src/settings/components/SettingRow.tsx",
-        "packages/web/src/settings/components/KeyBindingSettings.tsx"
+        "packages/web/src/settings/components/general/KeyBindingSettings.tsx"
       ],
       "contract": "Workspace and Settings controls expose semantic labels, keyboard access, visible focus, and non-color status conventions, including labelled proposal decisions and patterned diffs. Tab and Shift+Tab move through visible Workspace focus areas in the documented order, preferring each area’s stable entry target; Settings has separate navigation and content areas. Settings content and compact navigation retain native Tab traversal between controls, switching areas at their boundaries; desktop navigation uses Up, Down, Home, and End between its back action and section buttons, activated with Enter or Space. Assistant chat keeps Up and Down for scrolling and uses Left and Right for actionable results. Article Header and Status use Left and Right between controls, while Library uses Up and Down outside its search field. Dialogs, menus, toolbars, tab lists, and text editors retain their established keyboard behavior.",
       "persistence": "Accessibility behavior is derived from rendered controls and does not persist sensitive state."
@@ -218,7 +218,7 @@
       "event": "The catalog validation suite runs.",
       "expected": ["Every installed catalog exactly matches the canonical IDs and preserves valid ICU arguments and rich-text tags. Russian and Polish saved-version counts use their locale plural forms. Model instructions remain in English."],
       "forbidden": ["An incomplete catalog becomes selectable."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/i18n/catalog-validation.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/i18n/catalog-validation.test.ts" }
     },
     {
       "id": "cross-cutting.interface-locale-switching",
@@ -228,7 +228,7 @@
       "event": "The Author chooses an installed interface locale and reloads the application.",
       "expected": ["The selected locale applies after saving and survives reload. Article title, content, language, and current Revision remain unchanged."],
       "forbidden": ["Changing interface language rewrites Article content or creates a Revision."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/settings/ApplicationSettings.general.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/settings/ApplicationSettings.general.test.tsx" }
     },
     {
       "id": "cross-cutting.electron-native-copy-catalogued",
@@ -238,7 +238,7 @@
       "event": "The native dialog options are created.",
       "expected": ["Titles, messages, details, and buttons come from the catalog for the selected Interface locale."],
       "forbidden": ["User-visible English literals in the Electron main process."],
-      "evidence": { "kind": "automated", "path": "packages/electron/src/presentation/electron-messages.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/electron/tests/presentation/electron-messages.test.ts" }
     },
     {
       "id": "cross-cutting.accessible-workspace-separators",
@@ -248,7 +248,7 @@
       "event": "The author navigates or resizes workspace panels.",
       "expected": ["Panel controls expose accessible labels and semantic separators."],
       "forbidden": ["Panel behavior conveyed by color alone."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.layout.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/EditorialWorkspace.layout.test.tsx" }
     },
     {
       "id": "cross-cutting.key-binding-conflicts",
@@ -258,7 +258,7 @@
       "event": "The binding resolver normalizes and compares key chords.",
       "expected": ["Defaults, explicit unassignment, and duplicate chords are resolved deterministically."],
       "forbidden": ["Silent acceptance of conflicting effective chords."],
-      "evidence": { "kind": "automated", "path": "packages/shared/src/cross-cutting/key-bindings.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/shared/tests/cross-cutting/key-bindings.test.ts" }
     },
     {
       "id": "cross-cutting.redacted-notification-errors",
@@ -274,7 +274,7 @@
         "Private diagnostic detail displayed to the author.",
         "Implementation, transport, provider, credential, or Article-body details displayed to the author."
       ],
-      "evidence": { "kind": "automated", "path": "packages/web/src/notifications/NotificationProvider.errors.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/notifications/NotificationProvider.errors.test.tsx" }
     },
     {
       "id": "cross-cutting.malformed-health-rejected",
@@ -284,7 +284,7 @@
       "event": "The shared contract validates the response.",
       "expected": ["Valid health data is accepted and malformed data is rejected."],
       "forbidden": ["Malformed transport data becomes application state."],
-      "evidence": { "kind": "automated", "path": "packages/shared/src/application/health.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/shared/tests/application/health.test.ts" }
     },
     {
       "id": "cross-cutting.private-storage-opt-in",

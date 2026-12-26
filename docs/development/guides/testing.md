@@ -63,22 +63,25 @@ Pure renderer logic tests opt into Node with `// @vitest-environment node`. Test
 
 | Target | Command | Working directory |
 | --- | --- | --- |
-| Web | `npm test --workspace @skladno/web -- src/workspace/EditorialWorkspace.persistence.test.tsx` | Repository root |
+| Web | `npm test --workspace @skladno/web -- tests/workspace/EditorialWorkspace.persistence.test.tsx` | Repository root |
 | Server or Electron | `npx tsx --test <relative-test-file.test.ts>` | `packages/server` or `packages/electron` |
-| Shared | `node --test <relative-built-test-file.test.js>` | `packages/shared` |
+| Shared | `node --import tsx --test tests/<relative-test-file.test.ts>` | `packages/shared` |
 | Repository scripts | `node --test scripts/<name>.test.mjs` | Repository root |
 
-Before shared tests, run `npm run typecheck` from the root to refresh `dist`; these tests execute compiled JavaScript. Select existing test paths and check the workspace's `package.json` if its runner changes.
+Before shared tests, run `npm run typecheck` from the root to refresh exported contracts in `dist`. Tests execute TypeScript source through tsx. Select existing test paths and check the workspace's `package.json` if its runner changes.
 
-Server tests live in `packages/server/tests`, mirroring the layer and feature paths under `src`; test-local helpers stay
-beside those tests, and reusable fixtures live in `test-support`. Tests may import private server implementation modules.
+Every package keeps tests in its `tests` directory, mirroring layer and feature paths under `src`; test-local helpers stay
+beside those tests, and reusable fixtures live in `test-support`. Tests may import private implementation modules.
+Each package has a separate `tsconfig.test.json`; production projects exclude test and fixture sources. Web test typechecking
+includes renderer source in a no-emit project; other test projects reference their production project and emit into `dist-tests`.
 Server production compilation excludes tests and fixture helpers. `packages/server/tsconfig.fixtures.json` builds reusable
 development ports into `dist-test-support`; `tsconfig.test.json` typechecks server tests and white-box fixtures into `dist-tests`.
 `packages/ai-evaluation` is a separate development workspace. Root typecheck covers every project.
 Server and evaluation workspace test scripts select the `development` condition with tsx so testing ports use the same
 source modules as white-box tests. For direct fixture-dependent tests use `npx tsx --conditions=development --test <file>`.
-`npm run evaluation:boundaries:check` enforces the tooling dependency direction. Server builds clean their output and reject
-emitted test, fixture or evaluation artifacts.
+`npm run evaluation:boundaries:check` enforces test placement and the tooling dependency direction across packages.
+TypeScript workspace builds clean their production output and reject emitted test, fixture or evaluation artifacts.
+Desktop packaging excludes test sources, fixture directories and generated test outputs; inspect the packaged archive after changing those paths.
 
 ### Electron verification
 

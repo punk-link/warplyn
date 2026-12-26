@@ -13,10 +13,19 @@ import { inheritFactIdentity, matchFactCandidates, partitionFactClaims } from ".
 const concurrentChecks = 3;
 
 
-export async function* streamFactCheck({ request, signal, provider }: { request: FactCheckRequest; signal: AbortSignal; provider: FactCheckProvider }): AsyncIterable<EditorialEngineEvent> {
+export async function* streamFactCheck(
+    {
+        request,
+        signal,
+        provider,
+    }: {
+        request: FactCheckRequest;
+        signal: AbortSignal;
+        provider: FactCheckProvider;
+    }
+): AsyncIterable<EditorialEngineEvent> {
     const stages = ["claim_extraction", provider.researchStage, "evidence_evaluation", "classification", "citation_assembly"];
-    for (const tool of stages)
-        yield { type: EDITORIAL_ENGINE_EVENT.TOOL_STATUS, tool, status: "started" };
+    yield* startStages(stages);
 
     const previousFindings = request.reusableFactFindings ?? [];
     const extracted = await provider.extractClaims(request.article, request.instructions, signal, previousFindings);
@@ -44,17 +53,22 @@ export async function* streamFactCheck({ request, signal, provider }: { request:
 }
 
 
-async function* researchClaims(request: FactCheckRequest, signal: AbortSignal, provider: FactCheckProvider, extraction: Awaited<ReturnType<FactCheckProvider["extractClaims"]>>, matched: Map<number, FactCheck["findings"][number]>, reusedFindings: FactCheck["findings"], claimsToCheck: { claim: string }[]): AsyncGenerator<EditorialEngineEvent, { responseId: string; findings: FactCheck["findings"]; failed: boolean }> {
-    const pending = new Map<number, Promise<{ index: number; responseId: string; findings: FactCheck["findings"] } | { index: number; error: unknown }>>();
+async function* researchClaims(
+    request: FactCheckRequest,
+    signal: AbortSignal,
+    provider: FactCheckProvider,
+    extraction: Awaited<ReturnType<FactCheckProvider["extractClaims"]>>,
+    matched: Map<number, FactCheck["findings"][number]>,
+    reusedFindings: FactCheck["findings"],
+    claimsToCheck: { claim: string }[],
+): AsyncGenerator<EditorialEngineEvent, { responseId: string; findings: FactCheck["findings"]; failed: boolean }> {
+    const pending = new Map<number, Promise<ClaimResearchResult>>();
     const checked = new Map<number, FactCheck["findings"]>();
     const started = new Set<number>();
-    let responseId = extraction.responseId;
-    let findings = reusedFindings;
-    let failed = false;
-    let firstError: unknown;
+    let progress: ResearchProgress = { responseId: extraction.responseId, findings: reusedFindings };
     const startChecks = () => {
         for (const [index, claim] of claimsToCheck.entries()) {
-            if (failed || pending.size >= concurrentChecks)
+            if (progress.failure || pending.size >= concurrentChecks)
                 break;
 
             if (started.has(index))
@@ -74,44 +88,85 @@ async function* researchClaims(request: FactCheckRequest, signal: AbortSignal, p
 
     startChecks();
     if (pending.size)
-        yield {
-            type: EDITORIAL_ENGINE_EVENT.TOOL_STATUS,
-            tool: "claim_extraction",
-            status: "completed",
-            claims: previewClaims(extraction.claims, reusedFindings, new Set(), new Set([...pending.keys()].map((index) => claimsToCheck[index]!.claim)))
-        };
+        yield createResearchStatus(extraction.claims, reusedFindings, [], pending.keys(), claimsToCheck);
 
     while (pending.size) {
-        const result = await Promise.race(pending.values());
-        signal.throwIfAborted();
-        pending.delete(result.index);
-        if ("error" in result && !request.skipFactCheckClaim?.(claimsToCheck[result.index]!.claim)) {
-            firstError ??= result.error;
-            failed = true;
-        } else if (!("error" in result)) {
-            checked.set(result.index, result.findings);
-
-            responseId = result.responseId;
-            findings = [...reusedFindings, ...[...checked].sort(([left], [right]) => left - right).flatMap(([, completed]) => completed)];
-
-            yield { type: EDITORIAL_ENGINE_EVENT.FACT_CHECK_PROGRESS, factCheck: { findings } };
-        }
+        const result = await takeResearchResult(pending, signal);
+        const skipped = "error" in result && Boolean(request.skipFactCheckClaim?.(claimsToCheck[result.index]!.claim));
+        progress = recordResearchResult(progress, result, checked, reusedFindings, skipped);
+        if (!("error" in result))
+            yield { type: EDITORIAL_ENGINE_EVENT.FACT_CHECK_PROGRESS, factCheck: { findings: progress.findings } };
 
         startChecks();
-        const completed = new Set([...checked.keys()].map((index) => claimsToCheck[index]!.claim));
-        const checking = new Set([...pending.keys()].map((index) => claimsToCheck[index]!.claim));
-        yield {
-            type: EDITORIAL_ENGINE_EVENT.TOOL_STATUS,
-            tool: "claim_extraction",
-            status: "completed",
-            claims: previewClaims(extraction.claims, reusedFindings, completed, checking)
-        };
+        yield createResearchStatus(extraction.claims, reusedFindings, checked.keys(), pending.keys(), claimsToCheck);
     }
 
-    if (failed && !findings.length)
-        throw firstError;
+    if (progress.failure && !progress.findings.length)
+        throw progress.failure.error;
 
-    return { responseId, findings, failed };
+    return { responseId: progress.responseId, findings: progress.findings, failed: Boolean(progress.failure) };
+}
+
+
+interface ResearchProgress {
+    responseId: string;
+    findings: FactCheck["findings"];
+    failure?: { error: unknown };
+}
+
+
+type ClaimResearchResult =
+    | { index: number; responseId: string; findings: FactCheck["findings"] }
+    | { index: number; error: unknown };
+
+
+async function takeResearchResult(pending: Map<number, Promise<ClaimResearchResult>>, signal: AbortSignal): Promise<ClaimResearchResult> {
+    const result = await Promise.race(pending.values());
+    signal.throwIfAborted();
+    pending.delete(result.index);
+
+    return result;
+}
+
+
+function recordResearchResult(
+    progress: ResearchProgress,
+    result: ClaimResearchResult,
+    checked: Map<number, FactCheck["findings"]>,
+    reusedFindings: FactCheck["findings"],
+    skipped: boolean,
+): ResearchProgress {
+    if ("error" in result) {
+        if (skipped)
+            return progress;
+
+        return { ...progress, failure: { error: progress.failure?.error ?? result.error } };
+    }
+
+    checked.set(result.index, result.findings);
+    return {
+        ...progress,
+        responseId: result.responseId,
+        findings: [...reusedFindings, ...[...checked].sort(([left], [right]) => left - right).flatMap(([, completed]) => completed)],
+    };
+}
+
+
+function createResearchStatus(
+    claims: { claim: string }[],
+    reusedFindings: FactCheckFinding[],
+    completedIndices: Iterable<number>,
+    checkingIndices: Iterable<number>,
+    claimsToCheck: { claim: string }[],
+): EditorialEngineEvent {
+    const completed = new Set([...completedIndices].map((index) => claimsToCheck[index]!.claim));
+    const checking = new Set([...checkingIndices].map((index) => claimsToCheck[index]!.claim));
+    return {
+        type: EDITORIAL_ENGINE_EVENT.TOOL_STATUS,
+        tool: "claim_extraction",
+        status: "completed",
+        claims: previewClaims(claims, reusedFindings, completed, checking),
+    };
 }
 
 
@@ -137,13 +192,25 @@ function retainExistingClaims(article: string, extracted: { claim: string }[], p
 }
 
 
-function previewClaims(claims: { claim: string }[], reused: FactCheckFinding[], completed = new Set<string>(), checking = new Set<string>()): FactCheckClaimPreview[] {
+function previewClaims(
+    claims: { claim: string }[],
+    reused: FactCheckFinding[],
+    completed = new Set<string>(),
+    checking = new Set<string>(),
+): FactCheckClaimPreview[] {
     const reusedClaims = new Set(reused.map(({ claim }) => claim));
     return claims.map(({ claim }) => ({ claim, checked: reusedClaims.has(claim) || completed.has(claim), ...(checking.has(claim) ? { checking: true } : {}) }));
 }
 
 
-async function checkClaim(claim: { claim: string }, instructions: string, signal: AbortSignal, provider: FactCheckProvider, claims: { claim: string }[], matched: Map<number, FactCheck["findings"][number]>) {
+async function checkClaim(
+    claim: { claim: string },
+    instructions: string,
+    signal: AbortSignal,
+    provider: FactCheckProvider,
+    claims: { claim: string }[],
+    matched: Map<number, FactCheck["findings"][number]>,
+) {
     const research = await provider.researchClaims([claim], instructions, signal);
     signal.throwIfAborted();
 
@@ -206,4 +273,10 @@ function getProviderSourceUrls(sources: unknown): string[] {
 async function* completeStages(stages: string[]): AsyncIterable<EditorialEngineEvent> {
     for (const tool of stages.filter((tool) => tool !== "claim_extraction"))
         yield { type: EDITORIAL_ENGINE_EVENT.TOOL_STATUS, tool, status: "completed" };
+}
+
+
+async function* startStages(stages: string[]): AsyncIterable<EditorialEngineEvent> {
+    for (const tool of stages)
+        yield { type: EDITORIAL_ENGINE_EVENT.TOOL_STATUS, tool, status: "started" };
 }

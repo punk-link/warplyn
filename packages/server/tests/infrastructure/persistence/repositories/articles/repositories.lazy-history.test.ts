@@ -1,3 +1,5 @@
+import type { TestPersistence } from "../../../../../test-support/test-persistence.js";
+import type { Article } from "@skladno/shared";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { hydrateAssistantMessageHistory, NULL_CHARACTER, summarizeArticle } from "@skladno/shared";
@@ -53,37 +55,7 @@ test(
     () => withRepository(
         ({ articles, assistant }, _close, database) => {
             const article = articles.createArticle({ title: "History", content: "😀 selected text" });
-            for (let index = 0; index < 10; index++) {
-                const id = `request-${index}`;
-                assistant.createRequest(
-                    {
-                        id,
-                        articleId: article.id,
-                        authorMessage: `Question ${index}`,
-                        scope: {
-                            kind: "selection",
-                            baseRevisionId: article.currentRevisionId,
-                            startOffset: 3,
-                            endOffset: 11
-                        }
-                    }
-                );
-                assistant.completeRequest({ requestId: id, articleId: article.id, responseKind: "editorial_conversation", content: `Reply ${index}` });
-            }
-
-            assistant.createRequest(
-                {
-                    id: "failed",
-                    articleId: article.id,
-                    authorMessage: "",
-                    scope: {
-                        kind: "article",
-                        baseRevisionId: article
-                            .currentRevisionId
-                    }
-                }
-            );
-            assistant.failRequest("failed", "failed", "test");
+            recordSelectionConversation(assistant, article);
             database.prepare("UPDATE assistant_messages SET created_at = 'same-time' WHERE article_id = ?").run(article.id);
             const history = assistant.listMessageHistory(article.id);
             assert.deepEqual(history.revisionContents, { [article.currentRevisionId]: article.currentRevision.content });
@@ -112,3 +84,39 @@ test(
         }
     )
 );
+
+
+function recordSelectionConversation(assistant: TestPersistence["assistant"], article: Article) {
+    for (let index = 0; index < 10; index++) {
+        const id = `request-${index}`;
+        assistant.createRequest(
+            {
+                id,
+                articleId: article.id,
+                authorMessage: `Question ${index}`,
+                scope: {
+                    kind: "selection",
+                    baseRevisionId: article.currentRevisionId,
+                    startOffset: 3,
+                    endOffset: 11
+                }
+            }
+        );
+        assistant.completeRequest({ requestId: id, articleId: article.id, responseKind: "editorial_conversation", content: `Reply ${index}` });
+    }
+
+    assistant.createRequest(
+        {
+            id: "failed",
+            articleId: article.id,
+            authorMessage: "",
+            scope: {
+                kind: "article",
+                baseRevisionId: article
+                    .currentRevisionId
+            }
+        }
+    );
+    assistant.failRequest("failed", "failed", "test");
+
+}

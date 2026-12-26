@@ -32,11 +32,7 @@ export function resolveTypography(language: string | undefined, configuration?: 
     const sources: TypographyCapture["sources"] = {};
     const rules = new Map<string, TypographyRule>();
     if (normalized) {
-        for (const rule of preset?.rules ?? []) {
-            rules.set(rule.id, rule);
-            sources[rule.id] = "preset";
-        }
-
+        applyPresetRules(rules, sources, preset?.rules ?? []);
         applyPreferences(rules, sources, saved, "language");
         applyPreferences(rules, sources, override, "article");
     }
@@ -51,11 +47,26 @@ export function resolveTypography(language: string | undefined, configuration?: 
     );
     const canonicalCapture = { language: normalized, preset: selection, rules: effective, sources };
     const fingerprint = JSON.stringify(canonicalCapture);
-    let coverage: TypographyCapture["coverage"] = "configured";
-    if (!normalized)
-        coverage = "missing-language";
-    else if (!effective.length)
-        coverage = "unconfigured";
+    const coverage = getTypographyCoverage(normalized, effective.length);
 
     return { ...canonicalCapture, fingerprint, coverage };
+}
+
+
+function applyPresetRules(rules: Map<string, TypographyRule>, sources: TypographyCapture["sources"], preset: readonly TypographyRule[]): void {
+    for (const rule of preset) {
+        rules.set(rule.id, rule);
+        sources[rule.id] = "preset";
+    }
+}
+
+
+function getTypographyCoverage(language: string | undefined, ruleCount: number): TypographyCapture["coverage"] {
+    if (!language)
+        return "missing-language";
+
+    if (!ruleCount)
+        return "unconfigured";
+
+    return "configured";
 }

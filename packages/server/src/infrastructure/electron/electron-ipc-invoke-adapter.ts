@@ -1,5 +1,11 @@
+import { articleInvocations } from "./electron-article-invocations.js";
+import { healthInvocations } from "./electron-health-invocations.js";
+import { settingsInvocations } from "./electron-settings-invocations.js";
+import { assistantInvocations } from "./electron-assistant-invocations.js";
+import { editorialInvocations } from "./electron-editorial-invocations.js";
+import type { ElectronApplicationInvocation } from "./electron-application-invocation.js";
 import {
-    APPLICATION_ERROR, ELECTRON_APPLICATION_METHOD, HTTP_STATUS, isElectronApplicationMethod,
+    APPLICATION_ERROR, HTTP_STATUS, isElectronApplicationMethod,
     type ElectronApplicationMethod, type ElectronInvokeRequest, type ElectronInvokeResult, type ElectronIpcError, type InterfaceLocale,
 } from "@skladno/shared";
 
@@ -7,27 +13,6 @@ import type { ApplicationServices } from "../../application/application-services
 import { ArticleDraftConflictError } from "../../application/articles/article-draft-conflict-error.js";
 import { ArticleRevisionConflictError } from "../../application/articles/article-revision-conflict-error.js";
 import { ApplicationServiceError } from "../../application/errors/application-service-error.js";
-
-
-function readIdentifier(value: unknown): string {
-    if (typeof value !== "string" || !value.trim())
-        throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.BAD_REQUEST);
-
-    return value;
-}
-
-
-function readSingleArgument(args: readonly unknown[]): unknown {
-    if (args.length !== 1)
-        throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.BAD_REQUEST);
-
-    return args[0];
-}
-
-
-function isFactCheckResolution(value: unknown): value is NonNullable<import("@skladno/shared").FactCheckFinding["resolution"]> {
-    return value === "accepted_as_written" || value === "evidence_accepted";
-}
 
 
 function createErrorPayload(error: unknown): ElectronIpcError {
@@ -53,223 +38,6 @@ function isValidInvokeRequest(value: unknown): value is ElectronInvokeRequest {
 }
 
 
-function setAssistantClaimSelected(args: readonly unknown[], services: ApplicationServices): void {
-    if (typeof args[0] !== "string" || typeof args[1] !== "string" || typeof args[2] !== "string" || typeof args[3] !== "boolean")
-        throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.BAD_REQUEST);
-
-    services.assistant.setClaimSelected(args[0], args[1], args[2], args[3]);
-}
-
-
-function invokeSkillRecovery(
-    method: typeof ELECTRON_APPLICATION_METHOD.getAssistantSkillRecovery | typeof ELECTRON_APPLICATION_METHOD.retryAssistantSkillRecovery,
-    args: readonly unknown[],
-    recovery: ApplicationServices["skillRecovery"],
-) {
-    if (args.length !== 0)
-        throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.BAD_REQUEST);
-
-    return method === ELECTRON_APPLICATION_METHOD.getAssistantSkillRecovery ? recovery.status() : recovery.retry();
-}
-
-
-function getArticleOrThrow(services: ApplicationServices, articleId: string) {
-    const article = services.articles.getArticle(articleId);
-    if (!article)
-        throw new ApplicationServiceError(APPLICATION_ERROR.ARTICLE_NOT_FOUND, HTTP_STATUS.NOT_FOUND);
-
-    return article;
-}
-
-
-function getRevisionOrThrow(services: ApplicationServices, articleId: string, revisionId: string) {
-    const revision = services.articles.getRevision(articleId, revisionId);
-    if (!revision)
-        throw new ApplicationServiceError(APPLICATION_ERROR.REVISION_NOT_FOUND, HTTP_STATUS.NOT_FOUND);
-
-    return revision;
-}
-
-
-function updateGeneralSettings(
-    args: readonly unknown[],
-    services: ApplicationServices,
-    onInterfaceLocaleChanged?: (locale: InterfaceLocale) => void,
-) {
-    const saved = services.settings.updateGeneral(args[0]);
-    onInterfaceLocaleChanged?.(saved.interfaceLocale);
-    return saved;
-}
-
-
-function reorderPinnedArticles(value: unknown, services: ApplicationServices) {
-    if (!Array.isArray(value) || value.some((id) => typeof id !== "string"))
-        throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.BAD_REQUEST);
-
-    return services.articles.reorderPinnedArticles(value);
-}
-
-
-function setAssistantEditMode(args: readonly unknown[], services: ApplicationServices) {
-    if (args[1] !== "review" && args[1] !== "direct")
-        throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.BAD_REQUEST);
-
-    return services.assistant.setEditMode(String(args[0]), args[1]);
-}
-
-
-function resolveFactCheckFinding(args: readonly unknown[], services: ApplicationServices) {
-    if (!isFactCheckResolution(args[2]))
-        throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.BAD_REQUEST);
-
-    return services.factChecks.resolve(String(args[1]), args[2]);
-}
-
-
-async function invokeApplicationMethod(
-    method: ElectronApplicationMethod,
-    args: readonly unknown[],
-    services: ApplicationServices,
-    now: () => string,
-    onInterfaceLocaleChanged?: (locale: InterfaceLocale) => void,
-): Promise<unknown> {
-    switch (method) {
-        case ELECTRON_APPLICATION_METHOD.listArticleSummaries:
-            return services.articles.listArticleSummaries();
-        case ELECTRON_APPLICATION_METHOD.getArticle:
-            return getArticleOrThrow(services, readIdentifier(args[0]));
-        case ELECTRON_APPLICATION_METHOD.listArticleRevisionSummaries:
-            return services.articles.listRevisionSummaries(readIdentifier(args[0]));
-        case ELECTRON_APPLICATION_METHOD.getArticleRevision:
-            return getRevisionOrThrow(services, readIdentifier(args[0]), readIdentifier(args[1]));
-        case ELECTRON_APPLICATION_METHOD.getHealth:
-            return { status: "ok", service: "skladno-local-service", timestamp: now() };
-        case ELECTRON_APPLICATION_METHOD.getApplicationSettings:
-            return services.settings.getSnapshot();
-        case ELECTRON_APPLICATION_METHOD.updateGeneralSettings:
-            return updateGeneralSettings(args, services, onInterfaceLocaleChanged);
-        case ELECTRON_APPLICATION_METHOD.updateBackupPolicy:
-            return services.settings.updateBackupPolicy(args[0]);
-        case ELECTRON_APPLICATION_METHOD.updateKeyBindingOverrides:
-            return services.settings.updateKeyBindingOverrides(args[0]);
-        case ELECTRON_APPLICATION_METHOD.addAiConnection:
-            return services.settings.createAiConnection(args[0] as { label?: unknown; environmentVariableName?: unknown });
-        case ELECTRON_APPLICATION_METHOD.updateAiConnection:
-            return services.settings.updateAiConnection(String(args[0]), args[1] as { label?: unknown; environmentVariableName?: unknown });
-        case ELECTRON_APPLICATION_METHOD.removeAiConnection:
-            return services.settings.deleteAiConnection(String(args[0]));
-        case ELECTRON_APPLICATION_METHOD.setAiConnectionActive:
-            return services.settings.setAiConnectionActive(String(args[0]), args[1] === true);
-        case ELECTRON_APPLICATION_METHOD.testAiConnection:
-            return services.settings.testAiConnection(String(args[0]));
-        case ELECTRON_APPLICATION_METHOD.refreshAiModels:
-            return services.settings.listAiModels();
-        case ELECTRON_APPLICATION_METHOD.updateModelPreferences:
-            return services.settings.updateModelPreferences(args[0]);
-        case ELECTRON_APPLICATION_METHOD.updateAppModel:
-            return services.settings.updateAppModel(args[0]);
-        case ELECTRON_APPLICATION_METHOD.updateModelExecutionPolicy:
-            return services.settings.updateModelExecutionPolicy(args[0]);
-        case ELECTRON_APPLICATION_METHOD.listArticles:
-            return services.articles.listArticles();
-        case ELECTRON_APPLICATION_METHOD.createArticle:
-            return services.articles.createArticle(args[0] as import("@skladno/shared").CreateArticleInput);
-        case ELECTRON_APPLICATION_METHOD.updateArticle:
-            return services.articles.updateArticle(String(args[0]), args[1] as import("@skladno/shared").UpdateArticleInput);
-        case ELECTRON_APPLICATION_METHOD.generateArticleAlternatives:
-            return services.articles.generateAlternatives(readIdentifier(args[0]), args[1]);
-        case ELECTRON_APPLICATION_METHOD.deleteArticle:
-            return services.articles.deleteArticle(String(args[0]));
-        case ELECTRON_APPLICATION_METHOD.setArticleArchived:
-            return services.articles.setArticleArchived(String(args[0]), args[1] === true);
-        case ELECTRON_APPLICATION_METHOD.setArticlePinned:
-            return services.articles.setArticlePinned(String(args[0]), args[1] === true);
-        case ELECTRON_APPLICATION_METHOD.reorderPinnedArticles:
-            return reorderPinnedArticles(args[0], services);
-        case ELECTRON_APPLICATION_METHOD.saveArticleDraft:
-            return services.articles.saveDraft(String(args[0]), args[1] as import("@skladno/shared").SaveArticleDraftInput);
-        case ELECTRON_APPLICATION_METHOD.discardArticleDraft:
-            return services.articles.discardDraft(String(args[0]), Number(args[1]));
-        case ELECTRON_APPLICATION_METHOD.saveArticleRevision:
-            return services.articles.saveRevisionWithDescription(String(args[0]), args[1] as import("@skladno/shared").SaveArticleRevisionInput, new AbortController().signal);
-        case ELECTRON_APPLICATION_METHOD.listArticleRevisions:
-            return services.articles.listRevisions(String(args[0]));
-        case ELECTRON_APPLICATION_METHOD.acceptProposal:
-            return services.articles.acceptProposalWithDescription(String(args[0]), args[1] as import("@skladno/shared").AcceptProposalInput, new AbortController().signal);
-        case ELECTRON_APPLICATION_METHOD.summarizeProposal:
-            return services.proposalSummaries.summarize(String(args[0]), args[1], new AbortController().signal);
-        case ELECTRON_APPLICATION_METHOD.restoreRevision:
-            return services.articles.restoreRevisionWithTitle(String(args[0]), String(args[1]));
-        case ELECTRON_APPLICATION_METHOD.listAssistantSkills:
-            return services.skills.discover();
-        case ELECTRON_APPLICATION_METHOD.getAssistantSkillRecovery:
-        case ELECTRON_APPLICATION_METHOD.retryAssistantSkillRecovery:
-            return invokeSkillRecovery(method, args, services.skillRecovery);
-        case ELECTRON_APPLICATION_METHOD.listAssistantMessageHistory:
-            return services.assistant.listMessageHistory(readIdentifier(args[0]));
-        case ELECTRON_APPLICATION_METHOD.listAssistantMessages:
-            return services.assistant.listMessages(String(args[0]));
-        case ELECTRON_APPLICATION_METHOD.setAssistantClaimSelected:
-            return setAssistantClaimSelected(args, services);
-        case ELECTRON_APPLICATION_METHOD.getAssistantEditMode:
-            return services.assistant.getEditMode(String(args[0]));
-        case ELECTRON_APPLICATION_METHOD.setAssistantEditMode:
-            return setAssistantEditMode(args, services);
-        case ELECTRON_APPLICATION_METHOD.applyAssistantEdit:
-            return services.assistant.applyEdit(String(args[0]), String(args[1]));
-        case ELECTRON_APPLICATION_METHOD.rejectTranslation:
-            return services.assistant.rejectTranslation(String(args[0]), String(args[1]));
-        case ELECTRON_APPLICATION_METHOD.previewAssistantCheckpoint:
-            return services.assistant.previewCheckpoint(String(args[0]), String(args[1]));
-        case ELECTRON_APPLICATION_METHOD.restoreAssistantCheckpoint:
-            return restoreAssistantCheckpoint(args, services);
-        case ELECTRON_APPLICATION_METHOD.listFactChecks:
-            return services.factChecks.list(String(args[0]));
-        case ELECTRON_APPLICATION_METHOD.resolveFactCheckFinding:
-            return resolveFactCheckFinding(args, services);
-        case ELECTRON_APPLICATION_METHOD.getStyleCorpus:
-            return services.styleCorpus.get();
-        case ELECTRON_APPLICATION_METHOD.addStyleCorpusItem:
-            return services.styleCorpus.add(args[0] as import("@skladno/shared").CreateStyleCorpusItemInput, new AbortController().signal);
-        case ELECTRON_APPLICATION_METHOD.setStyleCorpusItemIncluded:
-            return services.styleCorpus.setIncluded(String(args[0]), Boolean(args[1]));
-        case ELECTRON_APPLICATION_METHOD.setStyleCorpusRules:
-            return services.styleCorpus.setRules(String(args[0]));
-        case ELECTRON_APPLICATION_METHOD.setTypographyRules:
-            return services.styleCorpus.setTypographyRules(readSingleArgument(args));
-        case ELECTRON_APPLICATION_METHOD.setTypographyConfiguration:
-            return services.styleCorpus.setTypographyConfiguration(readSingleArgument(args));
-        case ELECTRON_APPLICATION_METHOD.getArticleTypography:
-            return services.styleCorpus.getArticleTypography(readIdentifier(readSingleArgument(args)));
-        case ELECTRON_APPLICATION_METHOD.getTypographyReview:
-            return services.styleCorpus.getTypographyReview(readIdentifier(readSingleArgument(args)));
-        case ELECTRON_APPLICATION_METHOD.rebuildStyleCorpus:
-            return services.styleCorpus.rebuild();
-        case ELECTRON_APPLICATION_METHOD.getArticleStyleRules:
-            return services.styleCorpus.getArticleRules(String(args[0]));
-        case ELECTRON_APPLICATION_METHOD.setArticleStyleRules:
-            return services.styleCorpus.setArticleRules(String(args[0]), String(args[1]));
-        case ELECTRON_APPLICATION_METHOD.addArticleRevisionStyleCorpusItem:
-            return services.styleCorpus.addArticleRevision(String(args[0]), String(args[1]));
-        case ELECTRON_APPLICATION_METHOD.removeStyleCorpusItem:
-            return services.styleCorpus.remove(String(args[0]));
-        case ELECTRON_APPLICATION_METHOD.getPublishingSettings:
-            return services.publishing.getSettings();
-        case ELECTRON_APPLICATION_METHOD.setPublishingSettings:
-            return services.publishing.setSettings(args[0] as import("@skladno/shared").PublishingSettings);
-    }
-}
-
-
-function restoreAssistantCheckpoint(args: readonly unknown[], services: ApplicationServices) {
-    const input = args[2] as { tailToken?: unknown; draftMode?: unknown };
-    if (!input || typeof input.tailToken !== "string" || (input.draftMode !== undefined && input.draftMode !== "preserve" && input.draftMode !== "discard"))
-        throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.BAD_REQUEST);
-
-    return services.assistant.restoreCheckpoint(String(args[0]), String(args[1]), input.tailToken, input.draftMode);
-}
-
-
 export async function invokeElectronApplication(
     request: unknown,
     services: ApplicationServices,
@@ -280,9 +48,18 @@ export async function invokeElectronApplication(
         return { ok: false, error: { code: APPLICATION_ERROR.INVALID_REQUEST, status: HTTP_STATUS.BAD_REQUEST } };
 
     try {
-        const value = await invokeApplicationMethod(request.method, request.args, services, now, onInterfaceLocaleChanged);
+        const value = await applicationInvocations[request.method](request.args, services, now, onInterfaceLocaleChanged);
         return { ok: true, value } as ElectronInvokeResult;
     } catch (error) {
         return { ok: false, error: createErrorPayload(error) };
     }
 }
+
+
+const applicationInvocations: Record<ElectronApplicationMethod, ElectronApplicationInvocation> = {
+    ...articleInvocations,
+    ...healthInvocations,
+    ...settingsInvocations,
+    ...assistantInvocations,
+    ...editorialInvocations,
+};

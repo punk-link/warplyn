@@ -17,6 +17,33 @@ type ReliabilityScenario = typeof reliabilityEvaluationScenarios[number];
 
 
 export async function runReliabilityEvaluationScenario(scenario: ReliabilityScenario, sample: number): Promise<ReliabilityEvaluationResult> {
+    const { elapsedMs, attempts, lastFailure, providerAttemptMs, retryBackoff, outcome } = await simulateRecovery(scenario);
+    const failureCategory = lastFailure ? classifyModelFailure(lastFailure).category : null;
+    const checks: ReliabilityEvaluationResult["checks"] = [
+        { dimension: "recovery", name: "simulated provider attempt count", pass: attempts === scenario.expectedAttempts },
+        { dimension: "recovery", name: "simulated outcome matches recovery policy", pass: outcome === (scenario.mode === "recover" ? "completed" : "failed") },
+        { dimension: "recovery", name: "failure category is allowlisted", pass: failureCategory === "network" },
+        { dimension: "usage", name: "no external provider calls", pass: true },
+    ];
+
+    return {
+        id: scenario.id,
+        sample,
+        category: "simulated-reliability",
+        mode: "offline-reliability",
+        status: checks.every(({ pass }) => pass) ? "passed" : "failed",
+        outcome,
+        failureCategory,
+        failureOrigin: "simulated",
+        attempts: { providerAttempts: attempts, recoveryRetries: Math.max(0, attempts - 1) },
+        stageLatencyMs: { kind: "simulated", providerAttempts: providerAttemptMs, retryBackoff, total: elapsedMs },
+        checks,
+        usage: { providerCalls: 0, inputTokens: null, outputTokens: null, costDollars: 0 },
+    };
+}
+
+
+async function simulateRecovery(scenario: ReliabilityScenario) {
     let elapsedMs = 0;
     let attempts = 0;
     let lastFailure: unknown;
@@ -61,28 +88,7 @@ export async function runReliabilityEvaluationScenario(scenario: ReliabilityScen
         lastFailure = error;
     }
 
-    const failureCategory = lastFailure ? classifyModelFailure(lastFailure).category : null;
-    const checks: ReliabilityEvaluationResult["checks"] = [
-        { dimension: "recovery", name: "simulated provider attempt count", pass: attempts === scenario.expectedAttempts },
-        { dimension: "recovery", name: "simulated outcome matches recovery policy", pass: outcome === (scenario.mode === "recover" ? "completed" : "failed") },
-        { dimension: "recovery", name: "failure category is allowlisted", pass: failureCategory === "network" },
-        { dimension: "usage", name: "no external provider calls", pass: true },
-    ];
-
-    return {
-        id: scenario.id,
-        sample,
-        category: "simulated-reliability",
-        mode: "offline-reliability",
-        status: checks.every(({ pass }) => pass) ? "passed" : "failed",
-        outcome,
-        failureCategory,
-        failureOrigin: "simulated",
-        attempts: { providerAttempts: attempts, recoveryRetries: Math.max(0, attempts - 1) },
-        stageLatencyMs: { kind: "simulated", providerAttempts: providerAttemptMs, retryBackoff, total: elapsedMs },
-        checks,
-        usage: { providerCalls: 0, inputTokens: null, outputTokens: null, costDollars: 0 },
-    };
+    return { elapsedMs, attempts, lastFailure, providerAttemptMs, retryBackoff, outcome };
 }
 
 

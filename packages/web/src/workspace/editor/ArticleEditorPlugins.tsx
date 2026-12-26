@@ -1,12 +1,25 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { $generateNodesFromDOM } from "@lexical/html";
-import { OnChangePlugin } from "@lexical/react/LexicalOnChangePlugin";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
-import { $createRangeSelection, $getSelection, $isRangeSelection, $setSelection, CLEAR_HISTORY_COMMAND, COMMAND_PRIORITY_CRITICAL, createEditor, HISTORY_MERGE_TAG, PASTE_COMMAND, type LexicalEditor, type RangeSelection } from "lexical";
+import { OnChangePlugin } from "@lexical/react/LexicalOnChangePlugin";
+import {
+    $createRangeSelection,
+    $getSelection,
+    $isRangeSelection,
+    $setSelection,
+    CLEAR_HISTORY_COMMAND,
+    COMMAND_PRIORITY_CRITICAL,
+    createEditor,
+    HISTORY_MERGE_TAG,
+    PASTE_COMMAND,
+    type LexicalEditor,
+    type RangeSelection,
+} from "lexical";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { articleEditorNodes } from "./article-editor-config.js";
+import { createArticleMarkdownExporter } from "./article-markdown-exporter.js";
+import type { AssistantSelectionSnapshot } from "./assistant-selection-snapshot.js";
 import { exportArticleMarkdown, importArticleMarkdown } from "./markdown.js";
 import { sanitizeRichPasteDocument } from "./paste.js";
-import { createArticleMarkdownExporter } from "./article-markdown-exporter.js";
 
 
 export function EditorBridge({ content, onChange, onReady }: { content: string; onChange: (value: string) => void; onReady: (editor: LexicalEditor) => void }) {
@@ -68,14 +81,6 @@ export function EditorBridge({ content, onChange, onReady }: { content: string; 
     );
 
     return null;
-}
-
-
-export interface AssistantSelectionSnapshot {
-    markdown: string;
-    preview: string;
-    startOffset: number;
-    endOffset: number;
 }
 
 
@@ -205,6 +210,9 @@ export function AssistantSelectionHighlight({ active }: { active: boolean }) {
 
     return null;
 }
+
+
+export type { AssistantSelectionSnapshot } from "./assistant-selection-snapshot.js";
 
 
 export function SupportedPastePlugin() {

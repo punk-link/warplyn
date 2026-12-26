@@ -50,15 +50,7 @@ export function ArticleFileDialogs({ state }: { state: ReturnType<typeof useArti
         }}>
         <h2 id="article-file-dialog-heading" className="font-semibold">{intl.formatMessage({ id: reviewing ? "articleFiles.review" : "articleFiles.menuSave" })}</h2>
         {dialog.kind === "format" && (
-            <label className="mt-4 block text-sm">
-                <span>{intl.formatMessage({ id: "articleFiles.format" })}</span>
-                <Select autoFocus value={format} onChange={(event) => {
-                    if (isArticleFileFormat(event.target.value))
-                        setFormat(event.target.value);
-                }}>
-                    {Object.entries(formatMessages).map(([value, message]) => <option key={value} value={value}>{intl.formatMessage({ id: message })}</option>)}
-                </Select>
-            </label>
+            <ArticleFileFormatChoice format={format} setFormat={setFormat} />
         )}
         {dialog.kind === "review" && <>
             <p className="mt-2 text-sm text-muted">{intl.formatMessage({ id: "articleFiles.layoutWarning" })}</p>
@@ -71,4 +63,19 @@ export function ArticleFileDialogs({ state }: { state: ReturnType<typeof useArti
             <Button autoFocus={reviewing} onClick={() => confirm(format)}>{intl.formatMessage({ id: reviewing ? "articleFiles.import" : "articleFiles.download" })}</Button>
         </div>
     </Dialog>;
+}
+
+
+function ArticleFileFormatChoice({ format, setFormat }: { format: ArticleFileFormat; setFormat: (format: ArticleFileFormat) => void }) {
+    const intl = useIntl();
+
+    return <label className="mt-4 block text-sm">
+        <span>{intl.formatMessage({ id: "articleFiles.format" })}</span>
+        <Select autoFocus value={format} onChange={(event) => {
+            if (isArticleFileFormat(event.target.value))
+                setFormat(event.target.value);
+        }}>
+            {Object.entries(formatMessages).map(([value, message]) => <option key={value} value={value}>{intl.formatMessage({ id: message })}</option>)}
+        </Select>
+    </label>;
 }

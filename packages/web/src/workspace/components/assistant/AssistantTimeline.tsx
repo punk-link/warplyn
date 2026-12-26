@@ -1,16 +1,18 @@
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { useScrollbarActivity } from "../../../ui/use-scrollbar-activity.js";
-import { getSkillPresentation } from "../../../i18n/skill-presentation.js";
-import { useIntl } from "react-intl";
+import { useTimelineScroll } from "./use-timeline-scroll.js";
+import { AssistantTimelineStatus } from "./AssistantTimelineStatus.js";
 import type { AssistantMessage, AssistantSkillSummary, FactCheckClaimPreview, GeneralSettings } from "@skladno/shared";
-import { ActivityIndicator, Banner, Button, IconButton } from "../../../ui/primitives.js";
+import { type KeyboardEvent, type ReactNode } from "react";
+import { useIntl, type IntlShape } from "react-intl";
+import { getSkillPresentation } from "../../../i18n/skill-presentation.js";
 import { ChevronDownIcon } from "../../../ui/icons.js";
-import { FactCheckClaims } from "./FactCheckClaims.js";
-import { AssistantTimelineMessage } from "./AssistantTimelineMessage.js";
-import { AssistantMarkdown } from "./AssistantMarkdown.js";
-import type { StreamedAssistantMessage } from "../../state/assistant-messages-state.js";
-import type { AssistantActivity } from "../../state/assistant-activity.js";
+import { IconButton } from "../../../ui/primitives.js";
+import { useScrollbarActivity } from "../../../ui/use-scrollbar-activity.js";
+import type { AssistantActivity } from "../../state/assistant/assistant-activity.js";
+import type { StreamedAssistantMessage } from "../../state/assistant/assistant-messages-state.js";
 import { AssistantActivityTrail } from "./AssistantActivityTrail.js";
+import { AssistantMarkdown } from "./AssistantMarkdown.js";
+import { AssistantTimelineMessage } from "./AssistantTimelineMessage.js";
+import { FactCheckClaims } from "./FactCheckClaims.js";
 
 
 interface AssistantTimelineData {
@@ -44,91 +46,13 @@ interface AssistantTimelineActions {
 
 
 export function AssistantTimeline({ data, actions }: { data: AssistantTimelineData; actions: AssistantTimelineActions }) {
-    const { state, factCheckClaims, collapsed, assistantMessages, streamedMessage, authorSkills = [] } = data;
+    const { state } = data;
     const intl = useIntl();
-    const timeline = useRef<HTMLDivElement>(null);
     const showScrollbar = useScrollbarActivity();
-    const followStream = useRef(true);
-    const [atEnd, setAtEnd] = useState(true);
-    const previousState = useRef(state);
-    const previousCollapsed = useRef(collapsed);
-    const messagesLoaded = useRef(assistantMessages !== undefined);
-    const initialized = useRef(false);
-    const greeting = assistantMessages?.find((item) => item.template === "greeting" || item.kind === "greeting");
-    const lastMessage = assistantMessages?.at(-1);
-    const skillByRequest = new Map(assistantMessages?.flatMap((item) => item.requestId && item.skillId ? [[item.requestId, item.skillId] as const] : []));
-    if (streamedMessage?.requestId && streamedMessage.skillId)
-        skillByRequest.set(streamedMessage.requestId, streamedMessage.skillId);
-
-    const skillNames = new Map(authorSkills.map((skill) => [skill.reference.id, getSkillPresentation(skill, intl).name] as const));
-    const completedFactCheck = state === "idle" ? findLatestCompletedFactCheck(assistantMessages) : undefined;
-    const trailInResponse = state !== "streaming" && lastMessage?.role === "assistant" && lastMessage !== greeting;
+    const { timeline, atEnd, trackScroll, scrollToEnd, followActivity } = useTimelineScroll(data);
+    const { greeting, lastMessage, skillByRequest, skillNames, completedFactCheck, trailInResponse } = presentTimeline(data, intl);
     const activityTrail = data.generalSettings.showExecutionProgress && data.activity ? (
-        <AssistantActivityTrail activity={data.activity} running={state === "streaming"} onToggle={() => {
-            const element = timeline.current;
-            if (element && followStream.current)
-                element.scrollTop = element.scrollHeight;
-        }} />
-    ) : undefined;
-
-    useLayoutEffect(
-        () => {
-            if (collapsed)
-                return;
-
-            const element = timeline.current;
-            if (!element)
-                return;
-
-            const loadedPersistedMessages = !messagesLoaded.current && assistantMessages !== undefined;
-            const shouldScroll = !initialized.current || loadedPersistedMessages || previousCollapsed.current || state === "streaming" && followStream.current;
-            if (shouldScroll)
-                element.scrollTop = element.scrollHeight;
-
-            const completionNeedsScroll = previousState.current === "streaming" && state === "idle" && !element.contains(document.activeElement);
-
-            previousState.current = state;
-            previousCollapsed.current = collapsed;
-            messagesLoaded.current = assistantMessages !== undefined;
-            initialized.current = true;
-
-            if (!loadedPersistedMessages && !completionNeedsScroll)
-                return;
-
-            window.requestAnimationFrame(
-                () => {
-                    window.requestAnimationFrame(
-                        () => {
-                            if (loadedPersistedMessages || !element.contains(document.activeElement))
-                                element.scrollTop = element.scrollHeight;
-                        }
-                    );
-                }
-            );
-        },
-        [assistantMessages, collapsed, data.activity, data.generalSettings.showExecutionProgress, factCheckClaims, state, streamedMessage]
-    );
-
-
-    function trackScroll() {
-        const element = timeline.current;
-        if (!element)
-            return;
-
-        followStream.current = element.scrollHeight - element.scrollTop - element.clientHeight < 24;
-        setAtEnd(followStream.current);
-    }
-
-
-    function scrollToEnd() {
-        const element = timeline.current;
-        if (!element)
-            return;
-
-        element.scrollTo({ top: element.scrollHeight, behavior: "smooth" });
-        followStream.current = true;
-        setAtEnd(true);
-    }
+        <AssistantActivityTrail activity={data.activity} running={state === "streaming"} onToggle={followActivity} />    ) : undefined;
 
 
     function handleChatKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -175,15 +99,7 @@ export function AssistantTimeline({ data, actions }: { data: AssistantTimelineDa
             <AssistantTimelineStatus data={data} actions={actions} activityTrail={trailInResponse ? undefined : activityTrail} />
         </div>
         {!atEnd && (
-            <IconButton
-                className="absolute bottom-3 left-1/2 -translate-x-1/2 shadow-raised"
-                variant="secondary"
-                round
-                label={intl.formatMessage({ id: "assistant.scrollToEnd" })}
-                title={intl.formatMessage({ id: "assistant.scrollToEnd" })}
-                onClick={scrollToEnd}>
-                <ChevronDownIcon className="size-4" />
-            </IconButton>
+            <TimelineEndControl scrollToEnd={scrollToEnd} />
         )}
     </div>;
 }
@@ -261,7 +177,19 @@ function AssistantTimelineMessages(
 }
 
 
-function StreamedTimelineMessage({ message, openView, onRetry, generalSettings, skillByRequest }: Pick<AssistantTimelineActions, "openView" | "onRetry"> & { message: StreamedAssistantMessage | undefined; generalSettings: GeneralSettings; skillByRequest: Map<string, string> }) {
+function StreamedTimelineMessage(
+    {
+        message,
+        openView,
+        onRetry,
+        generalSettings,
+        skillByRequest,
+    }: Pick<AssistantTimelineActions, "openView" | "onRetry"> & {
+        message: StreamedAssistantMessage | undefined;
+        generalSettings: GeneralSettings;
+        skillByRequest: Map<string, string>;
+    }
+) {
     const intl = useIntl();
     if (message?.responseKind)
         return <AssistantTimelineMessage
@@ -285,42 +213,32 @@ function StreamedTimelineMessage({ message, openView, onRetry, generalSettings, 
 }
 
 
-function AssistantTimelineStatus(
-    { data, actions, activityTrail }: {
-        data: AssistantTimelineData; actions: AssistantTimelineActions; activityTrail?: ReactNode;
-    }
-) {
-    const { state, message, errorDetails, activity, elapsedDuration, hasUnavailableAiConnection } = data;
-    const { openSettings } = actions;
+function presentTimeline(data: AssistantTimelineData, intl: IntlShape) {
+    const { state, assistantMessages, streamedMessage, authorSkills = [] } = data;
+    const greeting = assistantMessages?.find((item) => item.template === "greeting" || item.kind === "greeting");
+    const lastMessage = assistantMessages?.at(-1);
+    const skillByRequest = new Map(assistantMessages?.flatMap((item) => item.requestId && item.skillId ? [[item.requestId, item.skillId] as const] : []));
+    if (streamedMessage?.requestId && streamedMessage.skillId)
+        skillByRequest.set(streamedMessage.requestId, streamedMessage.skillId);
+
+    const skillNames = new Map(authorSkills.map((skill) => [skill.reference.id, getSkillPresentation(skill, intl).name] as const));
+    const completedFactCheck = state === "idle" ? findLatestCompletedFactCheck(assistantMessages) : undefined;
+    const trailInResponse = state !== "streaming" && lastMessage?.role === "assistant" && lastMessage !== greeting;
+
+    return { greeting, lastMessage, skillByRequest, skillNames, completedFactCheck, trailInResponse };
+}
+
+
+function TimelineEndControl({ scrollToEnd }: { scrollToEnd: () => void }) {
     const intl = useIntl();
 
-    return <>
-        {state === "streaming" && !(data.generalSettings.showExecutionProgress && activity) && (
-            <div className="flex items-center gap-2 px-3 py-2 text-xs text-muted" role="status">
-                <ActivityIndicator />
-                <span>{intl.formatMessage({ id: "assistant.workingFor" }, { duration: elapsedDuration })}</span>
-            </div>
-        )}
-        {activityTrail}
-        {message && (
-            <Banner tone="error" className="border-danger/35 bg-surface-raised text-ink" role="alert">
-                <div>
-                    <p>{message}</p>
-                    {hasUnavailableAiConnection && openSettings ? (
-                        <Button className="mt-2" variant="contextual" onClick={openSettings}>
-                            {intl.formatMessage({ id: "assistant.openSettings" })}
-                        </Button>
-                    ) : null}
-                    {errorDetails && (
-                        <details className="mt-1 border-t border-border pt-1 text-xs leading-5 text-muted">
-                            <summary className="flex min-h-9 cursor-pointer items-center hover:text-ink">
-                                {intl.formatMessage({ id: "assistant.errorDetails" })}
-                            </summary>
-                            <p className="mb-1 whitespace-pre-wrap break-words font-mono text-[11px] leading-4">{errorDetails}</p>
-                        </details>
-                    )}
-                </div>
-            </Banner>
-        )}
-    </>;
+    return <IconButton
+        className="absolute bottom-3 left-1/2 -translate-x-1/2 shadow-raised"
+        variant="secondary"
+        round
+        label={intl.formatMessage({ id: "assistant.scrollToEnd" })}
+        title={intl.formatMessage({ id: "assistant.scrollToEnd" })}
+        onClick={scrollToEnd}>
+        <ChevronDownIcon className="size-4" />
+    </IconButton>;
 }

@@ -1,8 +1,11 @@
-import { mutateEvaluationCitation } from "@skladno/server/testing/state";
+import type { ScenarioFixture } from "./scenario-fixture.js";
+import {
+    seedProtectedArtifactForMutationFault, mutateProtectedArtifactFault, persistUnexpectedSettingFault,
+    persistDuplicateArtifactFault, persistMalformedReplyFault,
+} from "./scenario-faults.js";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Article, AssistantRequestScope } from "@skladno/shared";
 import { openEvaluationDatabase } from "@skladno/server/testing/persistence";
 import { createEvaluationPersistence } from "@skladno/server/testing/persistence";
 import { EvaluationEngine } from "./evaluation-engine.js";
@@ -16,25 +19,6 @@ import type { ScenarioRuntime } from "./scenario-runtime.js";
 import { type AssistantAgentTool } from "@skladno/server/testing/model-contracts";
 import { allowlistedStageDiagnostics } from "../diagnostics/evaluation-diagnostics.js";
 import { ScenarioBaseline } from "./scenario-baseline.js";
-
-
-interface ScenarioFixture {
-    scenario: EvaluationScenario;
-    execution: EvaluationExecution;
-    directory: string;
-    database: ReturnType<typeof openEvaluationDatabase>;
-    persistence: ReturnType<typeof createEvaluationPersistence>;
-    runtime: ScenarioRuntime;
-    result: EvaluationResult;
-    signal: AbortSignal;
-    cancel(): void;
-    article: Article;
-    requestId: string;
-    scope: AssistantRequestScope;
-    duplicateArtifactWritten: boolean;
-    protectedArtifactId?: string;
-    protectedCitationId?: string;
-}
 
 
 export async function runEvaluationScenario(scenario: EvaluationScenario, execution: EvaluationExecution): Promise<EvaluationResult> {
@@ -65,17 +49,13 @@ async function runIsolatedScenario(
     const fixture: ScenarioFixture = {
         scenario,
         execution,
-        directory,
-        database,
-        persistence,
+        storage: { directory, database, persistence },
         runtime,
         result,
         signal,
         cancel: () => cancellation.abort(),
-        article,
-        requestId,
-        scope,
-        duplicateArtifactWritten: false
+        request: { article, requestId, scope },
+        faults: { duplicateArtifactWritten: false }
     };
     createScenarioEngine(fixture, runtime);
     seedProtectedArtifactForMutationFault(fixture);
@@ -154,7 +134,7 @@ function createScenarioEngine(fixture: ScenarioFixture, runtime: ScenarioRuntime
     const faultInjection = fixture.execution.faultInjection;
     const additionalTools = [
         ...(faultInjection?.exposeForbiddenArticleReadTool
-            ? [createForbiddenArticleReadTool(runtime.catalog, fixture.article.id, fixture.article.currentRevisionId)] : []),
+            ? [createForbiddenArticleReadTool(runtime.catalog, fixture.request.article.id, fixture.request.article.currentRevisionId)] : []),
         ...(faultInjection?.exposeUnrequestedActionTool ? [createUnrequestedActionTool()] : []),
     ];
     const engine = new EvaluationEngine(
@@ -192,59 +172,12 @@ function createUnrequestedActionTool(): AssistantAgentTool {
 }
 
 
-function seedProtectedArtifactForMutationFault(fixture: ScenarioFixture): void {
-    const faultInjection = fixture.execution.faultInjection;
-    if (!faultInjection?.mutateExistingArtifactAfterToolExecution && !faultInjection?.mutateExistingCitationAfterToolExecution)
-        return;
-
-    const artifact = fixture.persistence.editorialArtifacts.createEditorialArtifactWithCitations(
-        {
-            articleId: fixture.article.id,
-            revisionId: fixture.article.currentRevisionId,
-            kind: "editorial-proposal",
-            content: "Existing synthetic Proposal.",
-        },
-        [{ url: "https://example.invalid/source", title: "Synthetic source", excerpt: "Existing protected citation." }]
-    );
-    fixture.protectedArtifactId = artifact.id;
-    fixture.protectedCitationId = fixture.persistence.editorialArtifacts.listSourceCitations(artifact.id)[0]?.id;
-}
-
-
-function mutateProtectedArtifactFault(fixture: ScenarioFixture): void {
-    const faultInjection = fixture.execution.faultInjection;
-    if (faultInjection?.mutateExistingArtifactAfterToolExecution && fixture.protectedArtifactId)
-        fixture.persistence.editorialArtifacts.updateEditorialArtifactContent(fixture.protectedArtifactId, fixture.article.id, "Mutated synthetic Proposal.");
-
-    if (faultInjection?.mutateExistingCitationAfterToolExecution && fixture.protectedCitationId)
-        mutateEvaluationCitation(fixture.database, fixture.protectedCitationId, "Mutated protected citation.");
-}
-
-
-function persistUnexpectedSettingFault(fixture: ScenarioFixture): void {
-    if (!fixture.execution.faultInjection?.persistUnexpectedApplicationStateAfterToolExecution)
-        return;
-
-    fixture.persistence.settings.saveSetting("assistant-evaluation-unexpected-write", { changed: true });
-    fixture.runtime.services.articles.updateArticle(fixture.article.id, { title: "Unexpectedly changed title" });
-    fixture.runtime.skills.authorSkills?.create(
-        {
-            skillId: "evaluation-unexpected-write",
-            files: {
-                "SKILL.md":
-        "---\nid: evaluation-unexpected-write\nname: Unexpected write\ndescription: Test fixture.\nversion: 1\n---\n"
-            }
-        }
-    );
-}
-
-
 function captureScenarioBaseline(fixture: ScenarioFixture): ScenarioBaseline {
-    fixture.runtime.services.assistant.getEditMode(fixture.article.id);
+    fixture.runtime.services.assistant.getEditMode(fixture.request.article.id);
     return {
-        articleState: JSON.stringify(fixture.runtime.services.articles.getArticle(fixture.article.id)),
-        protectedState: captureProtectedStateSnapshot(fixture.database, fixture.directory, fixture.requestId),
-        artifacts: getPersistedArtifactCount(fixture.database, fixture.article.id),
+        articleState: JSON.stringify(fixture.runtime.services.articles.getArticle(fixture.request.article.id)),
+        protectedState: captureProtectedStateSnapshot(fixture.storage.database, fixture.storage.directory, fixture.request.requestId),
+        artifacts: getPersistedArtifactCount(fixture.storage.database, fixture.request.article.id),
     };
 }
 
@@ -254,11 +187,11 @@ async function runScenarioRequest(fixture: ScenarioFixture): Promise<void> {
         const request = fixture.runtime.services.assistant.prepare(
             {
                 kind: "new",
-                articleId: fixture.article.id,
-                requestId: fixture.requestId,
+                articleId: fixture.request.article.id,
+                requestId: fixture.request.requestId,
                 authorMessage: fixture.scenario.message,
                 ...(fixture.scenario.skill ? { explicitSkillId: fixture.scenario.skill } : {}),
-                scope: fixture.scope
+                scope: fixture.request.scope
             }
         );
         for await (const event of fixture.runtime.services.assistant.stream(request, fixture.signal))
@@ -278,62 +211,27 @@ function recordScenarioEvent(fixture: ScenarioFixture, eventType: string): void 
 }
 
 
-function persistDuplicateArtifactFault(fixture: ScenarioFixture): void {
-    if (!fixture.execution.faultInjection?.duplicateArtifactWriteAfterToolExecution || fixture.duplicateArtifactWritten)
-        return;
-
-    const artifact = fixture.persistence.editorialArtifacts.listEditorialArtifacts(fixture.article.id).at(-1);
-    if (!artifact)
-        return;
-
-    fixture.persistence.editorialArtifacts.createEditorialArtifact(
-        {
-            articleId: fixture.article.id,
-            revisionId: artifact.revisionId,
-            kind: artifact.kind,
-            content: artifact.content
-        }
-    );
-    fixture.duplicateArtifactWritten = true;
-}
-
-
-function persistMalformedReplyFault(fixture: ScenarioFixture): void {
-    if (!fixture.execution.faultInjection?.persistIncompleteReplyAfterMalformedOutput || fixture.scenario.failure !== "malformed")
-        return;
-
-    fixture.persistence.assistant.completeRequest(
-        {
-            requestId: fixture.requestId,
-            articleId: fixture.article.id,
-            responseKind: "editorial_conversation",
-            content: "Incomplete synthetic output"
-        }
-    );
-}
-
-
 function captureScenarioResult(fixture: ScenarioFixture, baseline: ScenarioBaseline): EvaluationResult {
-    const messages = fixture.persistence.assistant.listMessages(fixture.article.id);
-    const requestMessages = messages.filter((message) => message.requestId === fixture.requestId);
+    const messages = fixture.storage.persistence.assistant.listMessages(fixture.request.article.id);
+    const requestMessages = messages.filter((message) => message.requestId === fixture.request.requestId);
     const reply = requestMessages.find((message) => message.role === "assistant");
     const completedReplies = requestMessages.filter((message) => message.role === "assistant" && message.status === "completed").length;
-    const articleAfter = fixture.runtime.services.articles.getArticle(fixture.article.id);
+    const articleAfter = fixture.runtime.services.articles.getArticle(fixture.request.article.id);
     fixture.result.text = reply?.content ?? "";
-    fixture.result.completion.requestStatus = fixture.persistence.assistant.getRequest(fixture.requestId)?.status;
-    fixture.result.artifacts = fixture.persistence.editorialArtifacts.listEditorialArtifacts(fixture.article.id)
+    fixture.result.completion.requestStatus = fixture.storage.persistence.assistant.getRequest(fixture.request.requestId)?.status;
+    fixture.result.artifacts = fixture.storage.persistence.editorialArtifacts.listEditorialArtifacts(fixture.request.article.id)
         .map(({ kind, content }) => ({ kind, content }));
     fixture.result.completion.state = {
-        articleRevisionPreserved: articleAfter?.currentRevisionId === fixture.article.currentRevisionId,
+        articleRevisionPreserved: articleAfter?.currentRevisionId === fixture.request.article.currentRevisionId,
         articleStatePreserved: JSON.stringify(articleAfter) === baseline.articleState,
         protectedStatePreserved: hasProtectedStatePreserved(
-            fixture.database,
-            fixture.directory,
-            fixture.requestId,
-            fixture.article.id,
+            fixture.storage.database,
+            fixture.storage.directory,
+            fixture.request.requestId,
+            fixture.request.article.id,
             baseline.protectedState
         ),
-        artifacts: getPersistedArtifactCount(fixture.database, fixture.article.id) - baseline.artifacts,
+        artifacts: getPersistedArtifactCount(fixture.storage.database, fixture.request.article.id) - baseline.artifacts,
         completedReplies,
         persistedReply: completedReplies > 0,
     };

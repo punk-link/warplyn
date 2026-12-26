@@ -1,17 +1,10 @@
-import type { KeyboardEvent, ReactNode } from "react";
 import type { KeyBindingOverrides } from "@skladno/shared";
-import { Tab, TabList } from "../../ui/primitives.js";
+import type { KeyboardEvent, ReactNode } from "react";
 import { useIntl } from "react-intl";
 import { getShortcutHint } from "../../key-bindings/shortcut-hint.js";
+import { Tab, TabList } from "../../ui/primitives.js";
 import { workspaceViewDefinitions, type WorkspaceView } from "../workspace-views.js";
-
-
-export interface WorkspaceTabBadgeDescriptor {
-    label: string;
-    accessibleLabel: string;
-    tone: "default" | "warning" | "error";
-    display?: "badge" | "dot";
-}
+import type { WorkspaceTabBadgeDescriptor } from "./workspace-tab-badge-descriptor.js";
 
 
 export function WorkspaceTabBar(
@@ -97,3 +90,6 @@ export function WorkspaceTabBar(
         {action}
     </div>;
 }
+
+
+export type { WorkspaceTabBadgeDescriptor } from "./workspace-tab-badge-descriptor.js";

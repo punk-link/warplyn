@@ -63,19 +63,7 @@ export function useNativeEditorMenu(
                     return;
                 }
 
-                const shell = root.closest("[data-article-editor-shell]");
-                if (detail.kind === "format") {
-                    const buttons = shell?.querySelectorAll<HTMLButtonElement>("[data-editor-command]");
-                    [...buttons ?? []].find((button) => button.dataset.editorCommand === detail.id)?.click();
-                }
-
-                if (detail.kind === "block") {
-                    const select = shell?.querySelector<HTMLSelectElement>("[data-editor-block-style]");
-                    if (select && [...select.options].some((option) => option.value === detail.id)) {
-                        select.value = detail.id;
-                        select.dispatchEvent(new Event("change", { bubbles: true }));
-                    }
-                }
+                activateFormatting(root, { kind: detail.kind, id: detail.id });
             };
 
             root.addEventListener("warplyn:editor-menu", activate);
@@ -90,4 +78,21 @@ export function useNativeEditorMenu(
         },
         [editor, intl, prepare, restore, skills]
     );
+}
+
+
+function activateFormatting(root: HTMLElement, detail: { kind: unknown; id: string }): void {
+    const shell = root.closest("[data-article-editor-shell]");
+    if (detail.kind === "format") {
+        const buttons = shell?.querySelectorAll<HTMLButtonElement>("[data-editor-command]");
+        [...buttons ?? []].find((button) => button.dataset.editorCommand === detail.id)?.click();
+    }
+
+    if (detail.kind === "block") {
+        const select = shell?.querySelector<HTMLSelectElement>("[data-editor-block-style]");
+        if (select && [...select.options].some((option) => option.value === detail.id)) {
+            select.value = detail.id;
+            select.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+    }
 }

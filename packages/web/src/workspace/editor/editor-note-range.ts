@@ -81,20 +81,35 @@ export function getEditorNoteRange(editor: LexicalEditor, content: string, ancho
     if (!resolved || !root)
         return undefined;
 
+    const visibleRange = visibleQuoteRange(root, anchor);
+    if (visibleRange)
+        return visibleRange;
+
+    const { flat, startMarker, endMarker } = renderMarkedNote(content, anchor, resolved);
+    const start = flat.indexOf(startMarker);
+    const end = flat.indexOf(endMarker) - startMarker.length;
+    const matches = start >= 0 && end >= start && flat.replace(startMarker, "").replace(endMarker, "") === root.textContent;
+    const first = matches ? pointAtTextOffset(root, start) : markdownBoundary(editor, resolved.startOffset);
+    const last = matches ? pointAtTextOffset(root, end) : markdownBoundary(editor, resolved.endOffset);
+
+    return createNoteRange(first, last);
+}
+
+
+function visibleQuoteRange(root: HTMLElement, anchor: EditorNoteAnchor): Range | undefined {
     const visible = root.textContent ?? "";
     const visibleStart = visible.indexOf(anchor.quote);
     if (anchor.quote === anchor.preview && visibleStart >= 0 && visible.lastIndexOf(anchor.quote) === visibleStart) {
         const first = pointAtTextOffset(root, visibleStart);
         const last = pointAtTextOffset(root, visibleStart + anchor.quote.length);
-        if (first && last) {
-            const range = document.createRange();
-            range.setStart(first.node, first.offset);
-            range.setEnd(last.node, last.offset);
-
-            return range;
-        }
+        return createNoteRange(first, last);
     }
 
+    return undefined;
+}
+
+
+function renderMarkedNote(content: string, anchor: EditorNoteAnchor, resolved: { startOffset: number; endOffset: number }) {
     const nonce = crypto.randomUUID().replaceAll("-", "");
     const startMarker = `notestart${nonce}`;
     const endMarker = `noteend${nonce}`;
@@ -111,11 +126,12 @@ export function getEditorNoteRange(editor: LexicalEditor, content: string, ancho
 
     snapshot.update(() => importArticleMarkdown(marked), { discrete: true });
     const flat = snapshot.getEditorState().read(() => $getRoot().getAllTextNodes().map((node) => node.getTextContent()).join(""));
-    const start = flat.indexOf(startMarker);
-    const end = flat.indexOf(endMarker) - startMarker.length;
-    const matches = start >= 0 && end >= start && flat.replace(startMarker, "").replace(endMarker, "") === root.textContent;
-    const first = matches ? pointAtTextOffset(root, start) : markdownBoundary(editor, resolved.startOffset);
-    const last = matches ? pointAtTextOffset(root, end) : markdownBoundary(editor, resolved.endOffset);
+
+    return { flat, startMarker, endMarker };
+}
+
+
+function createNoteRange(first: { node: Text; offset: number } | undefined, last: { node: Text; offset: number } | undefined): Range | undefined {
     if (!first || !last)
         return undefined;
 

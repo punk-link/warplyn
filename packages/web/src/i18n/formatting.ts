@@ -1,4 +1,11 @@
-import { isTimeZonePreference, type DateFormatPreference, type SystemDateTimeFormat, type TimeFormatPreference, type TimeZonePreference } from "@skladno/shared";
+import {
+    isTimeZonePreference,
+    type DateFormatPreference,
+    type SystemDateTimeFormat,
+    type TimeFormatPreference,
+    type TimeZonePreference,
+} from "@skladno/shared";
+import type { TimeZoneOption } from "./time-zone-option.js";
 
 let configuredSystemDateTimeFormat: SystemDateTimeFormat | undefined;
 
@@ -220,12 +227,6 @@ export function formatTimeZoneLabel(timeZone: string, date = new Date()): string
 }
 
 
-export interface TimeZoneOption {
-    value: string;
-    label: string;
-}
-
-
 export function getTimeZoneOptions(selectedTimeZone: TimeZonePreference = "system", date = new Date()): TimeZoneOption[] {
     const supported = typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [];
     const required = ["UTC", getSystemTimeZone(), selectedTimeZone === "system" ? undefined : selectedTimeZone]
@@ -242,6 +243,15 @@ export function getTimeZoneOptions(selectedTimeZone: TimeZonePreference = "syste
 }
 
 
-export function formatDateTime(value: string | Date, locale: string, dateFormat: DateFormatPreference = "system", timeFormat: TimeFormatPreference = "system", timeZone: TimeZonePreference = "system"): string {
+export function formatDateTime(
+    value: string | Date,
+    locale: string,
+    dateFormat: DateFormatPreference = "system",
+    timeFormat: TimeFormatPreference = "system",
+    timeZone: TimeZonePreference = "system",
+): string {
     return `${formatDate(value, dateFormat, timeZone)}, ${formatTime(value, locale, timeFormat, timeZone)}`;
 }
+
+
+export type { TimeZoneOption } from "./time-zone-option.js";

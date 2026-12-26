@@ -46,7 +46,7 @@
         "packages/web/src/App.tsx",
         "packages/web/src/ApplicationScreens.tsx",
         "packages/web/src/workspace/EditorialWorkspace.tsx",
-        "packages/web/src/workspace/state/useWorkspaceGeneralSettings.ts",
+        "packages/web/src/workspace/state/preferences/useWorkspaceGeneralSettings.ts",
         "packages/web/src/workspace/components/StyleProfileScreen.tsx",
         "packages/web/src/workspace/components/StyleProfileNavigation.tsx",
         "packages/web/src/workspace/style-profile-sections.ts",
@@ -65,7 +65,7 @@
         "packages/web/src/App.tsx",
         "packages/web/src/QuickStartDialog.tsx",
         "packages/web/src/settings/ApplicationSettings.tsx",
-        "packages/web/src/settings/components/AboutSettingsSection.tsx"
+        "packages/web/src/settings/components/application/AboutSettingsSection.tsx"
       ],
       "contract": "A compact first-run dialog explains Article writing, advisory Assistant output, and model-key setup without blocking editing. It directs an Author without a usable connection to Providers Settings and can be reopened from About Settings.",
       "persistence": "Browser storage contains only the versioned skladno.quick-start.v1 completion marker; no Article, Settings, or credential data is stored."
@@ -210,7 +210,7 @@
       "owners": [
         "packages/web/src/workspace/components/WorkspaceShell.tsx",
         "packages/web/src/workspace/EditorialWorkspace.tsx",
-        "packages/web/src/workspace/state/useWorkspaceLayout.ts"
+        "packages/web/src/workspace/state/preferences/useWorkspaceLayout.ts"
       ],
       "contract": "The desktop shell supports collapsed panels, responsive workspace layout, and a prominent non-blocking warning with a direct Providers Settings action whenever no active connected AI connection is available.",
       "persistence": "Workspace layout and proposal-advisory dismissal preferences are persisted locally in browser storage; AI connection readiness is read from application settings.",
@@ -226,7 +226,7 @@
       "event": "The Author opens Settings, changes section, and returns to the Workspace after a late Article result.",
       "expected": ["Settings and Data & backups remain reachable without waiting for Article loading. Late success or failure leaves the selected Settings section open. Returning to the Workspace exposes its own loading, error or recovered Draft state. Style Profile remains independently reachable through its shortcut."],
       "forbidden": ["Article availability blocking Settings or replacing the open screen, and remounting Workspace state solely to navigate between screens."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/ApplicationScreens.availability.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/ApplicationScreens.availability.test.tsx" }
     },
     {
       "id": "application.assistant-evaluation-release-evidence",
@@ -281,7 +281,7 @@
       "event": "The renderer saves a Draft through HttpApplicationClient.",
       "expected": ["The client throws the typed renderer-safe conflict error."],
       "forbidden": ["Renderer access to server internals or credentials."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/application/client.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/application/client.test.ts" }
     },
     {
       "id": "application.recoverable-client-error",
@@ -291,7 +291,7 @@
       "event": "The application client receives the service response.",
       "expected": ["The client exposes a stable error code for recoverable UI handling."],
       "forbidden": ["Raw provider details rendered as the user-facing failure."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/application/client.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/application/client.test.ts" }
     },
     {
       "id": "application.open-settings-without-empty-workspace",
@@ -301,7 +301,7 @@
       "event": "The author opens Application Settings.",
       "expected": ["Application Settings is displayed without creating an empty Article workspace."],
       "forbidden": ["Opening Settings alters Article Revision history."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.settings.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/EditorialWorkspace.settings.test.tsx" }
     },
     {
       "id": "application.local-persistence-reopens",
@@ -324,7 +324,7 @@
         "A second launch restores and focuses the existing window."
       ],
       "forbidden": ["Renderer access to Node, SQLite, credentials, arbitrary IPC, or non-web external schemes."],
-      "evidence": { "kind": "automated", "path": "packages/electron/src/infrastructure/window/window-policy.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/electron/tests/infrastructure/window/window-policy.test.ts" }
     },
     {
       "id": "application.electron-draft-preserving-close",
@@ -337,7 +337,7 @@
         "A failed checkpoint offers a return action and an explicit quit-without-latest-checkpoint action."
       ],
       "forbidden": ["Claiming that an unsuccessful checkpoint was saved."],
-      "evidence": { "kind": "automated", "path": "packages/electron/src/application/lifecycle/close-coordinator.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/electron/tests/application/lifecycle/close-coordinator.test.ts" }
     },
     {
       "id": "application.electron-linux-package-preserves-data",
@@ -360,7 +360,7 @@
       "event": "The Linux desktop coordinator checks release metadata.",
       "expected": ["It offers the newest matching Debian release and release notes without starting a download."],
       "forbidden": ["Squirrel or autoUpdater calls for Debian installations, an in-app Debian download, or a discovery request without author permission."],
-      "evidence": { "kind": "automated", "path": "packages/electron/src/presentation/updates/desktop-updates.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/electron/tests/presentation/updates/desktop-updates.test.ts" }
     },
     {
       "id": "application.electron-packaged-startup",
@@ -393,7 +393,7 @@
       "event": "The desktop coordinator checks release metadata.",
       "expected": ["Only the newest complete compatible release allowed by the stable-only or prerelease-inclusive preference is offered and no download starts before the author requests it."],
       "forbidden": ["Making an update-discovery request without author permission or sending Article content or raw GitHub errors to the renderer."],
-      "evidence": { "kind": "automated", "path": "packages/electron/src/presentation/updates/desktop-updates.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/electron/tests/presentation/updates/desktop-updates.test.ts" }
     },
     {
       "id": "application.electron-appimage-update-recovery",
@@ -409,7 +409,7 @@
         "Installing after a failed checkpoint, snapshot or preparation.",
         "Offering AppImage apply to Debian installations."
       ],
-      "evidence": { "kind": "automated", "path": "packages/electron/src/presentation/updates/appimage-update-coordinator.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/electron/tests/presentation/updates/appimage-update-coordinator.test.ts" }
     },
     {
       "id": "application.electron-preview-update-recovery",
@@ -419,7 +419,7 @@
       "event": "The author requests Restart and update.",
       "expected": ["A Draft checkpoint and SQLite snapshot succeed before native apply."],
       "forbidden": ["Applying an update after a failed checkpoint or snapshot."],
-      "evidence": { "kind": "automated", "path": "packages/electron/src/presentation/updates/desktop-updates.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/electron/tests/presentation/updates/desktop-updates.test.ts" }
     },
     {
       "id": "application.desktop-shell-layout",
@@ -429,7 +429,7 @@
       "event": "The Editorial Workspace loads.",
       "expected": ["The desktop shell restores its panel layout and clears migrated legacy keys."],
       "forbidden": ["A missing preference prevents the workspace from rendering."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.assistant-selection.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/EditorialWorkspace.assistant-selection.test.tsx" }
     },
     {
       "id": "application.ai-connection-onboarding-warning",
@@ -443,7 +443,7 @@
         "The warning is absent while configuration loads or when an active connected connection is available."
       ],
       "forbidden": ["Preventing Article editing or showing the warning for a usable active connection."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/workspace/EditorialWorkspace.settings.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/EditorialWorkspace.settings.test.tsx" }
     },
     {
       "id": "application.quick-start-initial-display",
@@ -456,7 +456,7 @@
         "An Author without a usable connection sees Add model key; an Author with one sees Start writing."
       ],
       "forbidden": ["Blocking Article editing or storing credentials or Article data in browser storage."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/QuickStartDialog.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/QuickStartDialog.test.tsx" }
     },
     {
       "id": "application.quick-start-dismissal",
@@ -466,7 +466,7 @@
       "event": "The Author skips, closes, or presses Escape.",
       "expected": ["Only the versioned completion marker is stored.", "Later launches do not reopen the dialog automatically."],
       "forbidden": ["Changing an Article, Draft, Revision, or saved Settings."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/QuickStartDialog.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/QuickStartDialog.test.tsx" }
     },
     {
       "id": "application.quick-start-reopening",
@@ -476,7 +476,7 @@
       "event": "The Author selects Quick start in About Settings.",
       "expected": ["The dialog reopens without modifying the current Article or saved Settings."],
       "forbidden": ["Resetting the completion marker or creating Article history."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/QuickStartDialog.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/QuickStartDialog.test.tsx" }
     },
     {
       "id": "application.quick-start-ai-settings",
@@ -486,7 +486,7 @@
       "event": "The Author selects Add model key in the quick start.",
       "expected": ["The dialog closes and Providers Settings opens."],
       "forbidden": ["Handling or displaying a credential in the tutorial."],
-      "evidence": { "kind": "automated", "path": "packages/web/src/QuickStartDialog.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/QuickStartDialog.test.tsx" }
     }
   ]
 }

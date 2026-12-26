@@ -1,0 +1,17 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "tsBuildInfoFile": "dist-tests/tsconfig.tsbuildinfo"
+    },
+    "references": [
+        {
+            "path": "../shared"
+        }
+    ],
+    "include": [
+        "src",
+        "tests",
+        "vite.config.ts"
+    ],
+    "exclude": []
+}

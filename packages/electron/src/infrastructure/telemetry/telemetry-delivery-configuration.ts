@@ -1,12 +1,7 @@
 import { readFileSync } from "node:fs";
+import type { DeliveryConfiguration } from "./delivery-configuration.js";
 
 export const allowedIngestionHosts = new Set(["us.i.posthog.com"]);
-
-
-export interface DeliveryConfiguration {
-    endpoint: URL;
-    projectKey: string;
-}
 
 
 export function parseTelemetryDeliveryConfiguration(value: { endpoint?: string; projectKey?: string }): DeliveryConfiguration | undefined {
@@ -23,6 +18,9 @@ export function parseTelemetryDeliveryConfiguration(value: { endpoint?: string; 
         return undefined;
     }
 }
+
+
+export type { DeliveryConfiguration } from "./delivery-configuration.js";
 
 
 export function readTelemetryDelivery(path: string): { endpoint?: string; projectKey?: string } | undefined {

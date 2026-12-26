@@ -251,35 +251,14 @@ function classifyFromSignals(
     if (signals.isTimeoutAbortReason)
         return withStatus("network", status);
 
-    const cancellation = classifyCancellation(nodes, options, status);
-    if (cancellation)
-        return cancellation;
-
-    const timeout = classifyTimeout(nodes, status);
-    if (timeout)
-        return timeout;
-
-    const providerCode = classifyProviderCode(getProviderCodeCategory(nodes), options, status);
-    if (providerCode)
-        return providerCode;
-
-    const continuation = classifyContinuationMessage(signals.hasMissingContinuationMessage, options, status);
-    if (continuation)
-        return continuation;
-
-    const statusFailure = classifyStatus(status);
-    if (statusFailure)
-        return statusFailure;
-
-    const structuredOutput = classifyStructuredOutput(nodes);
-    if (structuredOutput)
-        return structuredOutput;
-
-    const networkFailure = classifyNetworkFailure(nodes);
-    if (networkFailure)
-        return networkFailure;
-
-    return classifyKnownSdkError(nodes);
+    return classifyCancellation(nodes, options, status) ??
+        classifyTimeout(nodes, status) ??
+        classifyProviderCode(getProviderCodeCategory(nodes), options, status) ??
+        classifyContinuationMessage(signals.hasMissingContinuationMessage, options, status) ??
+        classifyStatus(status) ??
+        classifyStructuredOutput(nodes) ??
+        classifyNetworkFailure(nodes) ??
+        classifyKnownSdkError(nodes);
 }
 
 

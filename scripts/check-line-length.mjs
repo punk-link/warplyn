@@ -44,8 +44,7 @@ function findLongChangedLines(diff) {
         }
 
         if (line.startsWith("+") && !line.startsWith("+++")) {
-            const sourceLine = line.slice(1);
-            addViolation(violations, path, lineNumber, sourceLine);
+            addViolation(violations, path, lineNumber, line.slice(1));
 
             lineNumber++;
             continue;

@@ -22,38 +22,59 @@ export async function* streamWithAssistantDeadline(
     const timer = timeoutMs === undefined
         ? undefined
         : setTimeout(() => deadline.abort(new ApplicationServiceError(APPLICATION_ERROR.ASSISTANT_REQUEST_TIMED_OUT, HTTP_STATUS.BAD_REQUEST)), timeoutMs);
-    let onAbort: () => void = () => undefined;
-    const aborted = new Promise<never>(
-        (_resolve, reject) => {
-            onAbort = () => reject(combined.reason);
-            combined.addEventListener("abort", onAbort, { once: true });
-        }
-    );
+    const cancellation = observeAbort(combined);
     const iterator = stream(combined)[Symbol.asyncIterator]();
 
     try {
         combined.throwIfAborted();
-        while (true) {
-            const next = await Promise.race([iterator.next(), aborted]);
-            combined.throwIfAborted();
-            if (next.done)
-                return;
-
-            if (next.value.type === ASSISTANT_EVENT.COMPLETED) {
+        yield* streamUntilCompleted(
+            iterator,
+            combined,
+            cancellation.aborted,
+            () => {
                 clearTimeout(timer);
-
-                combined.removeEventListener("abort", onAbort);
-                yield next.value;
-
-                return;
+                cancellation.dispose();
             }
-
-            yield next.value;
-        }
+        );
     } finally {
         clearTimeout(timer);
 
-        combined.removeEventListener("abort", onAbort);
+        cancellation.dispose();
         void iterator.return?.().catch(() => undefined);
     }
+}
+
+
+async function* streamUntilCompleted(
+    iterator: AsyncIterator<AssistantEvent>,
+    signal: AbortSignal,
+    aborted: Promise<never>,
+    onCompleted: () => void,
+): AsyncIterable<AssistantEvent> {
+    while (true) {
+        const next = await Promise.race([iterator.next(), aborted]);
+        signal.throwIfAborted();
+        if (next.done)
+            return;
+
+        if (next.value.type === ASSISTANT_EVENT.COMPLETED) {
+            onCompleted();
+            yield next.value;
+            return;
+        }
+
+        yield next.value;
+    }
+}
+
+
+function observeAbort(signal: AbortSignal) {
+    let onAbort: () => void = () => undefined;
+    const aborted = new Promise<never>(
+        (_resolve, reject) => {
+            onAbort = () => reject(signal.reason);
+            signal.addEventListener("abort", onAbort, { once: true });
+        }
+    );
+    return { aborted, dispose: () => signal.removeEventListener("abort", onAbort) };
 }
