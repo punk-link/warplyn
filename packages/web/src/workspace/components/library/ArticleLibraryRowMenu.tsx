@@ -3,7 +3,7 @@ import { useLayoutEffect, useState, type KeyboardEvent, type RefObject } from "r
 import { createPortal } from "react-dom";
 import { useIntl } from "react-intl";
 import { ArchiveIcon, ArrowLeftIcon, ArticleIcon, CloseIcon, DeleteIcon, LoadFileIcon, PinIcon, SaveFileIcon } from "../../../ui/icons.js";
-import type { ArticleFilesState } from "../../state/articles/article-files-state.js";
+import type { ArticleFilesState } from "../../state/articles/files/article-files-state.js";
 
 
 export function ArticleLibraryRowMenu(

@@ -1,6 +1,6 @@
 import { useProposalStore, type ProposalStore } from "./use-proposal-store.js";
-import { useTypographyProposalRecovery } from "./use-typography-proposal-recovery.js";
-import { useProposalReviewEdits, type ProposalReviewState } from "./use-proposal-review-edits.js";
+import { useTypographyProposalRecovery } from "./recovery/use-typography-proposal-recovery.js";
+import { useProposalReviewEdits, type ProposalReviewState } from "./review/use-proposal-review-edits.js";
 import type { IntlShape } from "react-intl";
 
 
@@ -10,7 +10,7 @@ import { useNotifications } from "../../../notifications/NotificationProvider.js
 import type { ArticleWorkspaceState } from "../articles/article-workspace-state.js";
 import { useEditorialResults } from "../editorial/editorial-results-state.js";
 import { useProposalActions } from "./editorial-proposal-actions.js";
-import { useProposalSummaries } from "./editorial-proposal-helpers.js";
+import { useProposalSummaries } from "./summaries/use-proposal-summaries.js";
 
 
 export { withFindingFreshness } from "../editorial/editorial-results-state.js";

@@ -3,14 +3,15 @@ import { useMemo, useRef, useState } from "react";
 
 
 import { type ProposalDecision } from "./editorial-proposal-actions.js";
-import { type ProposalBase, type ProposalState } from "./editorial-proposal-helpers.js";
+import { type ProposalBase } from "./proposal-base.js";
+import { type EditorialRequestStatus } from "./editorial-request-status.js";
 
 
 export function useProposalStore() {
     const [proposal, setProposal] = useState("");
     const [base, setBase] = useState<ProposalBase>();
     const [decisions, setDecisions] = useState<Record<string, ProposalDecision>>({});
-    const [state, setState] = useState<ProposalState>("idle");
+    const [state, setState] = useState<EditorialRequestStatus>("idle");
     const [message, setMessage] = useState("");
     const controller = useRef<AbortController>();
     const restoredArticleIds = useRef(new Set<string>());

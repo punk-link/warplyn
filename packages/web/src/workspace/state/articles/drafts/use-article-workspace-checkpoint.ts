@@ -4,7 +4,7 @@ import type { EditorialWorkspaceClient } from "../../../../application/client.js
 import { getDesktopTelemetryClient } from "../../../../application/desktop-client.js";
 import { createDraftCheckpointTelemetry } from "../../../drafts/draft-checkpoint-telemetry.js";
 import type { DraftLifecycleState } from "../../../drafts/useDraftLifecycle.js";
-import { createArticleCheckpoint } from "../create-article-checkpoint.js";
+import { createArticleCheckpoint } from "./create-article-checkpoint.js";
 import type { ArticleWorkspaceCache } from "../cache/use-article-workspace-cache.js";
 
 

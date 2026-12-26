@@ -5,8 +5,8 @@ import type { DraftLifecycleState } from "../../../drafts/useDraftLifecycle.js";
 import type { ArticleWorkspaceCache } from "../cache/use-article-workspace-cache.js";
 import type { ArticleWorkspaceCheckpoint } from "./use-article-workspace-checkpoint.js";
 import type { ArticleWorkspaceFeedback } from "../article-workspace-feedback.js";
-import { notifyTitleGeneration } from "../article-title-notification.js";
-import { withPromotedRevision } from "../article-workspace-articles.js";
+import { notifyTitleGeneration } from "../attention/article-title-notification.js";
+import { withPromotedRevision } from "../cache/article-workspace-articles.js";
 import { createArticleDraftActions } from "./create-article-draft-actions.js";
 
 

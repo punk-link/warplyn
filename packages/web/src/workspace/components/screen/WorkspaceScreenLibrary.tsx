@@ -7,7 +7,7 @@ import { useIntl } from "react-intl";
 import { useNotifications } from "../../../notifications/NotificationProvider.js";
 
 
-import { notifyTitleGeneration } from "../../state/articles/article-title-notification.js";
+import { notifyTitleGeneration } from "../../state/articles/attention/article-title-notification.js";
 
 
 import { ArticleLibraryPanel } from "../library/ArticleLibraryPanel.js";

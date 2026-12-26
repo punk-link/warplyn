@@ -1,7 +1,7 @@
 import type { ArticleSummary } from "@skladno/shared";
 import { useIntl } from "react-intl";
 import { ArticleIcon, ChevronRightIcon } from "../../../ui/icons.js";
-import type { ArticleAttention } from "../../state/articles/combine-article-attention.js";
+import type { ArticleAttention } from "../../state/articles/attention/combine-article-attention.js";
 import { ArticleAttentionIndicator } from "../ArticleAttentionIndicator.js";
 
 

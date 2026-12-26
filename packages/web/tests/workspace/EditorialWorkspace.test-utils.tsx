@@ -21,7 +21,7 @@ import type { EditorialWorkspaceClient } from "../../src/application/client.js";
 import { messages } from "../../src/i18n/messages.js";
 import type { KeyBindingDispatcher } from "../../src/key-bindings/dispatcher.js";
 import { EditorialAssistantPanel } from "../../src/workspace/components/EditorialAssistantPanel.js";
-import type { AssistantSelectionScope, StreamedAssistantMessage } from "../../src/workspace/state/assistant/assistant-messages-state.js";
+import type { AssistantSelectionScope, StreamedAssistantMessage } from "../../src/workspace/state/assistant/history/assistant-messages-state.js";
 import { skillCatalogFixture } from "./skill-catalog.test-fixture.js";
 
 

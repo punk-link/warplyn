@@ -2,7 +2,7 @@ import type { Article, ArticleSummary } from "@skladno/shared";
 import { useEffect, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
 import type { EditorialWorkspaceClient } from "../../../../application/client.js";
 import type { ArticleWorkspaceFeedback } from "../article-workspace-feedback.js";
-import { sortArticlesByActivity } from "../article-workspace-articles.js";
+import { sortArticlesByActivity } from "./article-workspace-articles.js";
 import { summarizeArticle } from "@skladno/shared";
 
 

@@ -4,11 +4,11 @@ import type { IntlShape } from "react-intl";
 import type { EditorialWorkspaceClient } from "../../../application/client.js";
 import type { ArticleWorkspaceState } from "../articles/article-workspace-state.js";
 import type { useEditorialResults } from "../editorial/editorial-results-state.js";
-import { type ProposalBase } from "./editorial-proposal-helpers.js";
-import type { ProposalDecision } from "./proposal-decision.js";
-import type { useProposalEdits } from "./proposal-edit-state.js";
+import { type ProposalBase } from "./proposal-base.js";
+import type { ProposalDecision } from "./review/proposal-decision.js";
+import type { useProposalEdits } from "./review/proposal-edit-state.js";
 
-export type { ProposalDecision } from "./proposal-decision.js";
+export type { ProposalDecision } from "./review/proposal-decision.js";
 export type { ProposalSetters } from "./proposal-setters.js";
 
 export type EditorialResultsState = ReturnType<typeof useEditorialResults>;

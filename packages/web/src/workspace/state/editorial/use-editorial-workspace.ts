@@ -11,11 +11,11 @@ import { createRendererArticleFilesClient } from "../../../application/article-f
 import type { EditorialWorkspaceClient } from "../../../application/client.js";
 import type { KeyBindingDispatcher } from "../../../key-bindings/dispatcher.js";
 import { useNotifications } from "../../../notifications/NotificationProvider.js";
-import { useArticleFiles } from "../articles/article-files-state.js";
+import { useArticleFiles } from "../articles/files/article-files-state.js";
 
 
-import { usePublishing } from "../articles/publishing-state.js";
-import { useArticleAttention } from "../articles/use-article-attention.js";
+import { usePublishing } from "../publishing/publishing-state.js";
+import { useArticleAttention } from "../articles/attention/use-article-attention.js";
 
 
 interface EditorialWorkspaceNavigation {

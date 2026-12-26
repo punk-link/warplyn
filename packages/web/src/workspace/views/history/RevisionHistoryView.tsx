@@ -1,6 +1,6 @@
 import { defaultGeneralSettings, type ArticleRevision, type GeneralSettings } from "@skladno/shared";
 import { useEffect, useState } from "react";
-import type { ArticleFilesState } from "../../state/articles/article-files-state.js";
+import type { ArticleFilesState } from "../../state/articles/files/article-files-state.js";
 import { RevisionHistoryDetails } from "./RevisionHistoryDetails.js";
 import { RevisionHistoryNavigation } from "./RevisionHistoryNavigation.js";
 import { getBypassedRevisionIds, type RevisionHistoryEntry } from "./revision-history-presentation.js";

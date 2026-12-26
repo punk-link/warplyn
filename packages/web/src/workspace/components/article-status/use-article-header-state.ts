@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import type { Article, UpdateArticleInput } from "@skladno/shared";
 import type { Notifications } from "../../../notifications/notifications.js";
-import type { ArticleFilesState } from "../../state/articles/article-files-state.js";
+import type { ArticleFilesState } from "../../state/articles/files/article-files-state.js";
 import { useArticleActionsMenu } from "../use-article-actions-menu.js";
 import { useArticleTitleEditing } from "./title/use-article-title-editing.js";
 

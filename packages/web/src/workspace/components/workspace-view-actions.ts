@@ -1,7 +1,7 @@
 
 
 import type { AssistantSelectionSnapshot } from "../editor/selection/assistant-selection-snapshot.js";
-import type { ArticleFilesState } from "../state/articles/article-files-state.js";
+import type { ArticleFilesState } from "../state/articles/files/article-files-state.js";
 
 
 export interface WorkspaceViewActions {

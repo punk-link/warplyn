@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { messages } from "../../../src/i18n/messages.js";
 import { KeyBindingDispatcher } from "../../../src/key-bindings/dispatcher.js";
 import { ArticleLibraryPanel } from "../../../src/workspace/components/library/ArticleLibraryPanel.js";
-import type { ArticleAttention } from "../../../src/workspace/state/articles/combine-article-attention.js";
+import type { ArticleAttention } from "../../../src/workspace/state/articles/attention/combine-article-attention.js";
 
 
 // Product scenarios: workspace.library.rail-navigation

@@ -14,8 +14,8 @@
         "packages/server/src/application/assistant/completion/complete-promoted-edit.ts",
         "packages/server/src/infrastructure/editorial/adapters/metadata/article-title-generator.ts",
         "packages/server/src/infrastructure/persistence/repositories/articles/article-title-query.ts",
-        "packages/web/src/workspace/state/articles/article-title-notification.ts",
-        "packages/web/src/workspace/state/articles/use-pending-article-titles.ts"
+        "packages/web/src/workspace/state/articles/attention/article-title-notification.ts",
+        "packages/web/src/workspace/state/articles/attention/use-pending-article-titles.ts"
       ],
       "contract": "Store blank titles empty and show localized Untitled article. After committed save, Proposal acceptance, Assistant edit or content restore from Revision or chat checkpoint, generate only missing titles via Text Generation Model. Excluding protected spans, require 80 letters and 12 distinct words or 40 East Asian ideographs before sending up to 12,000 Unicode characters. Follow Article or source language and preserve included protected values. Require confident structured completion within 15 seconds. Preserve committed text on cancellation or timeout. Never automatically replace titles. Missing setup, insufficient context, failure or invalid output leaves titles blank with localized recovery guidance. Explicit Library regeneration uses the saved Revision and keeps the prior title until valid completion.",
       "persistence": "Promotion returns after local persistence while title generation runs in the background. The localized Untitled article fallback remains usable during generation. An atomic conditional metadata update requires the promoted Revision still to be current and the title still blank. Explicit regeneration atomically requires the captured title and Revision still to match; manual metadata edits cancel pending generation. Title generation creates no Revision. Pending and terminal outcomes are transient transport data exposed on Article reads and body-free summaries, never immutable history. The workspace refreshes pending titles without replacing Drafts or navigation. Failure or restart retains the fallback without resuming work. Failed attempts may retry on a later promotion.",
@@ -30,7 +30,7 @@
         "packages/shared/src/articles/files/article-files.ts",
         "packages/web/src/application/article-files-client.ts",
         "packages/web/src/application/browser-article-files.ts",
-        "packages/web/src/workspace/state/articles/article-files-state.ts",
+        "packages/web/src/workspace/state/articles/files/article-files-state.ts",
         "packages/web/src/workspace/article-files",
         "packages/web/src/workspace/components/article-status/ArticleHeader.tsx",
         "packages/web/src/workspace/components/use-article-actions-menu.ts",
@@ -123,7 +123,7 @@
       "status": "implemented",
       "owners": [
         "packages/web/src/workspace/components/article-status/ArticleStatusBar.tsx",
-        "packages/web/src/workspace/state/articles/publishing-state.ts",
+        "packages/web/src/workspace/state/publishing/publishing-state.ts",
         "packages/shared/src/publishing/publishing.ts"
       ],
       "contract": "The Status Bar main action copies current Article Markdown, while its menu offers Markdown or deterministically prepared plain text. Article-specific profile guidance, including configured custom profiles, remains available beside it. Copying is explicit and direct publishing is not performed.",
@@ -134,7 +134,7 @@
       "area": "Publishing profiles",
       "title": "Named profiles with configurable limits",
       "status": "implemented",
-      "owners": ["packages/server/src/application/publishing", "packages/web/src/workspace/state/articles/publishing-state.ts"],
+      "owners": ["packages/server/src/application/publishing", "packages/web/src/workspace/state/publishing/publishing-state.ts"],
       "contract": "Authors choose a predefined default for new Articles and configure named custom non-negative limits with stable IDs. Each Article independently selects Default, No restrictions, LinkedIn Post, LinkedIn Article, or a custom profile for advisory guidance.",
       "persistence": "The default profile and custom name/limit persist locally in app_settings.publish-limit-profile; Article-specific selection persists locally.",
       "relatedCapabilityIds": ["settings.publishing-profiles"]

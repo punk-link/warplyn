@@ -10,7 +10,7 @@ import {
 } from "@skladno/shared";
 
 
-import type { AssistantSelectionScope, StreamedAssistantMessage } from "../state/assistant/assistant-messages-state.js";
+import type { AssistantSelectionScope, StreamedAssistantMessage } from "../state/assistant/history/assistant-messages-state.js";
 
 
 export interface EditorialAssistantData {

@@ -10,7 +10,7 @@ import type { ArticleWorkspaceCheckpoint } from "./drafts/use-article-workspace-
 import type { ArticleRevisionActions } from "./drafts/create-article-revision-actions.js";
 import type { ArticleWorkspaceCommands } from "./create-article-workspace-commands.js";
 import type { ArticleComparison } from "./selection/use-article-comparison.js";
-import { getArticleContentForWorkspace } from "./article-workspace-articles.js";
+import { getArticleContentForWorkspace } from "./cache/article-workspace-articles.js";
 
 
 export function createArticleWorkspaceState(

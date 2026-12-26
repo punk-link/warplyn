@@ -5,7 +5,7 @@ import { type IntlShape } from "react-intl";
 
 import { type KeyBindingDispatcher } from "../../../../key-bindings/dispatcher.js";
 
-import type { AssistantSelectionScope } from "../../../state/assistant/assistant-messages-state.js";
+import type { AssistantSelectionScope } from "../../../state/assistant/history/assistant-messages-state.js";
 
 
 export interface AssistantComposerOptions {

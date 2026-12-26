@@ -11,7 +11,7 @@ import { getShortcutHint } from "../../../../key-bindings/shortcut-hint.js";
 import { SwitchIndicator } from "../../../../ui/SwitchIndicator.js";
 import { SendIcon, StopIcon } from "../../../../ui/icons.js";
 import { IconButton } from "../../../../ui/primitives.js";
-import type { AssistantSelectionScope } from "../../../state/assistant/assistant-messages-state.js";
+import type { AssistantSelectionScope } from "../../../state/assistant/history/assistant-messages-state.js";
 import { AssistantQuickActions } from "./AssistantQuickActions.js";
 import { SelectionChip } from "./SelectionChip.js";
 import { AssistantEditorNotes } from "./AssistantEditorNotes.js";

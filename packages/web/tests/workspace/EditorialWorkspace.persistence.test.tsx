@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "../../src/App.js";
-import { getArticleContentForWorkspace, sortArticlesByActivity } from "../../src/workspace/state/articles/article-workspace-state.js";
+import { getArticleContentForWorkspace, sortArticlesByActivity } from "../../src/workspace/state/articles/cache/article-workspace-articles.js";
 import { createArticleFixture, createFakeClient, resetWorkspaceTestEnvironment } from "./EditorialWorkspace.test-utils.js";
 
 

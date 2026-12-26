@@ -1,7 +1,7 @@
 import { createPortal } from "react-dom";
 import { useIntl } from "react-intl";
 import { Button } from "../../../ui/primitives.js";
-import type { ArticleFilesState } from "../../state/articles/article-files-state.js";
+import type { ArticleFilesState } from "../../state/articles/files/article-files-state.js";
 import type { useArticleActionsMenu } from "../use-article-actions-menu.js";
 
 

@@ -3,7 +3,7 @@ import { useIntl } from "react-intl";
 import { formatDateTime } from "../../../i18n/formatting.js";
 import { Badge, Banner, Button, Select } from "../../../ui/primitives.js";
 import { RevisionArticlePreview } from "../../editor/RevisionArticlePreview.js";
-import type { ArticleFilesState } from "../../state/articles/article-files-state.js";
+import type { ArticleFilesState } from "../../state/articles/files/article-files-state.js";
 import {
     getProvenanceMessageId,
     getRestoredRevisionTarget,

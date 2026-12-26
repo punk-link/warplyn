@@ -4,7 +4,7 @@ import type { ArticleWorkspaceCache } from "./cache/use-article-workspace-cache.
 import type { ArticleWorkspaceCheckpoint } from "./drafts/use-article-workspace-checkpoint.js";
 import type { ArticleComparison } from "./selection/use-article-comparison.js";
 import type { ArticleWorkspaceFeedback } from "./article-workspace-feedback.js";
-import { createArticleWorkspaceActions } from "./article-workspace-actions.js";
+import { createArticleWorkspaceActions } from "./mutations/article-workspace-actions.js";
 
 
 export function createArticleWorkspaceCommands(

@@ -1,5 +1,5 @@
-import { useAssistantProposalRecovery } from "./use-assistant-proposal-recovery.js";
-import { useProposalReviewDecisions } from "./use-proposal-review-decisions.js";
+import { useAssistantProposalRecovery } from "./recovery/use-assistant-proposal-recovery.js";
+import { useProposalReviewDecisions } from "./review/use-proposal-review-decisions.js";
 import { ApplicationClientError, type EditorialOperation, type FactCheck } from "@skladno/shared";
 
 import { getDesktopTelemetryClient } from "../../../application/desktop-client.js";
@@ -7,8 +7,10 @@ import { getErrorMessageId } from "../../../i18n/errors.js";
 import { useNotifications } from "../../../notifications/NotificationProvider.js";
 
 import { getProviderLanguageName } from "../editorial/editorial-language.js";
-import { acceptEditorialProposal } from "./accept-editorial-proposal.js";
-import { handleEditorialEvent, isProposalOperation, type ProposalBase } from "./editorial-proposal-helpers.js";
+import { acceptEditorialProposal } from "./acceptance/accept-editorial-proposal.js";
+import { handleEditorialEvent } from "./streaming/handle-editorial-event.js";
+import { isProposalOperation } from "./proposal-operation.js";
+import { type ProposalBase } from "./proposal-base.js";
 
 
 import { ProposalActionsInput, ProposalSetters } from "./proposal-actions-input.js";

@@ -3,7 +3,7 @@ import type { EditorialWorkspaceClient } from "../../../../application/client.js
 import type { DraftLifecycleState } from "../../../drafts/useDraftLifecycle.js";
 import type { ArticleWorkspaceCache } from "../cache/use-article-workspace-cache.js";
 import type { ArticleWorkspaceFeedback } from "../article-workspace-feedback.js";
-import { withoutDraft } from "../article-workspace-articles.js";
+import { withoutDraft } from "../cache/article-workspace-articles.js";
 
 
 interface ArticleDraftActionsOptions {

@@ -9,7 +9,7 @@ import { getShortcutHint } from "../../../key-bindings/shortcut-hint.js";
 import { ArchiveIcon, ArticleIcon, CloseIcon, SearchIcon } from "../../../ui/icons.js";
 import { Drawer, Field, IconButton } from "../../../ui/primitives.js";
 
-import type { ArticleAttention } from "../../state/articles/combine-article-attention.js";
+import type { ArticleAttention } from "../../state/articles/attention/combine-article-attention.js";
 import { LibraryFooter } from "./LibraryFooter.js";
 import { PinnedArticleShortcuts } from "./PinnedArticleShortcuts.js";
 

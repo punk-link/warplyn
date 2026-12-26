@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../../src/App.js";
 import { messages } from "../../src/i18n/messages.js";
 import { getMessage } from "../i18n/test-message.js";
-import { requestedTranslationLanguages } from "../../src/workspace/state/assistant/assistant-messages-state.js";
+import { requestedTranslationLanguages } from "../../src/workspace/state/assistant/history/assistant-messages-state.js";
 import {
     createArticleFixture,
     createFakeClient,

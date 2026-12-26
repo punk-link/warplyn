@@ -1,7 +1,7 @@
 import type { ArticleAlternativeReview } from "@skladno/shared";
 import type { ReactNode } from "react";
 import type { ArticleWorkspaceState } from "../../state/articles/article-workspace-state.js";
-import { AssistantAlternativesContext } from "../../state/assistant/assistant-alternatives-context.js";
+import { AssistantAlternativesContext } from "../../state/assistant/edits/assistant-alternatives-context.js";
 
 
 export function AssistantAlternativesProvider(

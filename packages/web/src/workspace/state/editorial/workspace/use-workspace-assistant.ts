@@ -3,8 +3,8 @@ import type { EditorialWorkspaceClient } from "../../../../application/client.js
 import type { ArticleWorkspaceState } from "../../articles/article-workspace-state.js";
 import type { EditorialProposalState } from "../../proposals/editorial-proposal-state.js";
 import { useStyleCorpus } from "../style-corpus-state.js";
-import { useAssistantMessages } from "../../assistant/assistant-messages-state.js";
-import { useAssistantSelection } from "../../assistant/use-assistant-selection.js";
+import { useAssistantMessages } from "../../assistant/history/assistant-messages-state.js";
+import { useAssistantSelection } from "../../assistant/selection/use-assistant-selection.js";
 import { useAuthorSkills } from "../../skills/use-author-skills.js";
 
 

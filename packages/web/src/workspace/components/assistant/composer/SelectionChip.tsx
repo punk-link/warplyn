@@ -1,6 +1,6 @@
 import { useIntl } from "react-intl";
 import { CloseIcon } from "../../../../ui/icons.js";
-import type { AssistantSelectionScope } from "../../../state/assistant/assistant-messages-state.js";
+import type { AssistantSelectionScope } from "../../../state/assistant/history/assistant-messages-state.js";
 import { getSelectionPreview } from "../messages/assistant-messages.js";
 
 

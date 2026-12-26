@@ -1,7 +1,7 @@
 # History And Publishing inventory
 
 [Contracts, persistence and scenarios](../../../product-model/areas/history-and-publishing.json) · Regenerate with `npm run product:docs -- history-and-publishing`.
-<!-- Generated from model SHA-256 79843851070a1f1e91838602c00d5ecf3d886eb668447bd977a38934737a17e0 -->
+<!-- Generated from model SHA-256 783fcf4a6dec00acb7bca3bd686387fc9c7646c303bf7433d5d36d6a0c317498 -->
 
 | ID | Feature | Status | Related capabilities |
 |---|---|---|---|

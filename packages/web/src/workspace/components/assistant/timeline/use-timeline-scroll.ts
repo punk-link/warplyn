@@ -1,7 +1,7 @@
 import type { AssistantMessage, FactCheckClaimPreview, GeneralSettings } from "@skladno/shared";
 import { useLayoutEffect, useRef, useState } from "react";
-import type { AssistantActivity } from "../../../state/assistant/assistant-activity.js";
-import type { StreamedAssistantMessage } from "../../../state/assistant/assistant-messages-state.js";
+import type { AssistantActivity } from "../../../state/assistant/streaming/assistant-activity.js";
+import type { StreamedAssistantMessage } from "../../../state/assistant/history/assistant-messages-state.js";
 
 
 export function useTimelineScroll(

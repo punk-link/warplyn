@@ -2,7 +2,7 @@ import type { ArticleAlternativeReview } from "@skladno/shared";
 import { useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import { ActivityIndicator, Button } from "../../../../ui/primitives.js";
-import { applyArticleAlternative, isAlternativeStale, reviewSuggestions } from "../../../state/articles/article-alternative-application.js";
+import { applyArticleAlternative, isAlternativeStale, reviewSuggestions } from "../../../state/articles/mutations/article-alternative-application.js";
 import type { ArticleWorkspaceState } from "../../../state/articles/article-workspace-state.js";
 
 

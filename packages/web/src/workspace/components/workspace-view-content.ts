@@ -1,7 +1,7 @@
 import type { Article, GeneralSettings, PublishLimitProfile } from "@skladno/shared";
 
 
-import type { ArticleRevisionsState } from "../state/articles/article-revisions-state.js";
+import type { ArticleRevisionsState } from "../state/articles/history/article-revisions-state.js";
 import type { ArticleWorkspaceState } from "../state/articles/article-workspace-state.js";
 import type { EditorialProposalState } from "../state/proposals/editorial-proposal-state.js";
 

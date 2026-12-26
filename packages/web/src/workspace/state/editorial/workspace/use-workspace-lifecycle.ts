@@ -1,7 +1,7 @@
 import { ELECTRON_LIFECYCLE_EVENT } from "@skladno/shared";
 import { useEffect, useRef } from "react";
 import type { ArticleWorkspaceState } from "../../articles/article-workspace-state.js";
-import type { AssistantMessagesState } from "../../assistant/assistant-messages-state.js";
+import type { AssistantMessagesState } from "../../assistant/history/assistant-messages-state.js";
 import type { EditorialProposalState } from "../../proposals/editorial-proposal-state.js";
 
 

@@ -6,7 +6,7 @@ import { type KeyboardEvent, type ReactNode } from "react";
 import { useIntl } from "react-intl";
 import type { Notifications } from "../../../notifications/notifications.js";
 import { Badge } from "../../../ui/primitives.js";
-import type { ArticleFilesState } from "../../state/articles/article-files-state.js";
+import type { ArticleFilesState } from "../../state/articles/files/article-files-state.js";
 import { useArticleHeaderState } from "./use-article-header-state.js";
 
 

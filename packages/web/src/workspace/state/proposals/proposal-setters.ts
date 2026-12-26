@@ -1,12 +1,13 @@
 import { type Dispatch, type SetStateAction } from "react";
-import { type ProposalBase, type ProposalState } from "./editorial-proposal-helpers.js";
-import type { ProposalDecision } from "./proposal-decision.js";
+import { type ProposalBase } from "./proposal-base.js";
+import { type EditorialRequestStatus } from "./editorial-request-status.js";
+import type { ProposalDecision } from "./review/proposal-decision.js";
 
 
 export interface ProposalSetters {
     setProposal: Dispatch<SetStateAction<string>>;
     setBase: Dispatch<SetStateAction<ProposalBase | undefined>>;
     setDecisions: Dispatch<SetStateAction<Record<string, ProposalDecision>>>;
-    setState: Dispatch<SetStateAction<ProposalState>>;
+    setState: Dispatch<SetStateAction<EditorialRequestStatus>>;
     setMessage: Dispatch<SetStateAction<string>>;
 }

@@ -4,7 +4,7 @@
 import type { AssistantSelectionSnapshot } from "../../editor/selection/assistant-selection-snapshot.js";
 
 
-import type { AssistantSelectionScope } from "../../state/assistant/assistant-messages-state.js";
+import type { AssistantSelectionScope } from "../../state/assistant/history/assistant-messages-state.js";
 
 
 export interface WorkspaceScreenSelection {

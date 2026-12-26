@@ -26,7 +26,7 @@
       "title": "Quiet per-Article attention indicators",
       "status": "implemented",
       "owners": [
-        "packages/web/src/workspace/state/articles/use-article-attention.ts",
+        "packages/web/src/workspace/state/articles/attention/use-article-attention.ts",
         "packages/web/src/workspace/components/ArticleAttentionIndicator.tsx",
         "packages/server/src/infrastructure/persistence/repositories/articles/article-attention-columns.ts"
       ],
@@ -128,7 +128,7 @@
         "packages/web/src/workspace/components/assistant/composer/AssistantComposer.tsx",
         "packages/web/src/workspace/components/assistant/composer/use-assistant-composer.ts",
         "packages/web/src/workspace/EditorialWorkspace.tsx",
-        "packages/web/src/workspace/state/assistant/assistant-messages-state.ts"
+        "packages/web/src/workspace/state/assistant/history/assistant-messages-state.ts"
       ],
       "contract": "Lexical separates plain Author text from one Skill tag. Tag selection alone never sends a request. A tag alone can target the whole Article. Empty composer space focuses editing without intercepting controls. Capture selection Markdown offsets and fingerprint. Require the same promoted Revision at send. Deselecting clears scope and indicator. Discover only classified current-Article capabilities and validate actions against the exact request. Develop key points and Turn ideas into a draft prioritize selected text with optional Author guidance or extension. Generated edits require Proposal acceptance except explicitly requested, validated single conversational replacements.",
       "persistence": "Per-Article Assistant records, minimal capability execution history, explicit Editorial Requests, and a device-local unsent composer draft per Article. Sending or clearing the composer removes its draft."
@@ -141,7 +141,7 @@
       "owners": [
         "packages/web/src/workspace/components/assistant/composer/AssistantComposer.tsx",
         "packages/web/src/workspace/components/assistant/timeline/AssistantTimelineMessage.tsx",
-        "packages/web/src/workspace/state/assistant/assistant-messages-state.ts",
+        "packages/web/src/workspace/state/assistant/history/assistant-messages-state.ts",
         "packages/server/src/application/assistant/completion/assistant-completion-service.ts",
         "packages/server/src/infrastructure/persistence/repositories/assistant/assistant-repository.ts"
       ],
@@ -156,7 +156,7 @@
       "owners": [
         "packages/web/src/workspace/components/assistant/timeline/AssistantTimeline.tsx",
         "packages/web/src/workspace/components/assistant/messages/AssistantCheckpointDialog.tsx",
-        "packages/web/src/workspace/state/assistant/assistant-messages-state.ts"
+        "packages/web/src/workspace/state/assistant/history/assistant-messages-state.ts"
       ],
       "contract": "Every persisted Author message can restore the active conversation to the moment before it was sent, except while Assistant work is streaming. Confirmation reports rejected work and warns before replacing unsent Composer content. Restoration returns the message text, Skill, target language, and caret to the Composer without recreating an old Article selection. Conversation actions support Left, Right, Home, End, Enter, and Space without changing Workspace focus-area navigation.",
       "persistence": "The renderer applies conversation, Article, Draft, and Composer state and clears transient request feedback only after the atomic local-service restore succeeds."
@@ -255,7 +255,7 @@
         "packages/web/src/workspace/views/proposals/present-proposal-review.ts",
         "packages/web/src/workspace/state/proposals/editorial-proposal-state.ts",
         "packages/web/src/workspace/state/proposals/editorial-proposal-actions.ts",
-        "packages/web/src/workspace/state/proposals/proposal-edit-state.ts",
+        "packages/web/src/workspace/state/proposals/review/proposal-edit-state.ts",
         "packages/web/src/workspace/views/proposals/ProposalChangeDiff.tsx"
       ],
       "contract": "Keep AI edits outside the Article until explicit acceptance. In columns or stacked view, edit Proposed without affecting Original or decisions. Replace generated summaries and typography support with an Author-edit notice. Highlight current text without blocking input. Show preservation warnings above patterned diffs inside scrolling content. Keep labelled change navigation outside scrolling content and focus and scroll to the selected change on entry. Fresh review has quiet title dismissal, counts above wrapping controls, one primary Apply and a styled Set all decisions menu. Mark all accepted, Mark all rejected and Reset all decisions never apply text. Reset retains edits and returns all to Pending. Dismiss leaves the Article unchanged. Apply requires complete decisions, freezes submission and appends one immutable Revision for accepted wording. Keep accepted decisions visible read-only after restart. All-rejected reviews close without changes. Unreliable, stale and accepted Proposals are read-only. Stale results leave active review without Resume. Earlier suggestion shows temporary replacements and a brief explanation instead of acceptance and warnings. Continue writing preserves replacements without editing. Update suggestion requests a fresh Proposal. Disclose whole-Proposal fallback count.",
@@ -306,7 +306,7 @@
       "status": "implemented",
       "owners": [
         "packages/web/src/workspace/components/article-status/ArticleStatusBar.tsx",
-        "packages/web/src/workspace/state/articles/publishing-state.ts"
+        "packages/web/src/workspace/state/publishing/publishing-state.ts"
       ],
       "contract": "The Status Bar language selector updates metadata without creating a Revision. Copy transfers Markdown by default and offers deterministic plain text. Built-in and custom profiles remain selectable; character limits are guidance only, and the application does not publish directly.",
       "persistence": "Article language and publishing-profile metadata with persisted default fallbacks.",
@@ -322,7 +322,7 @@
       "event": "The Author clears the group, reloads and receives another response.",
       "expected": ["Clear both members, retain dismissal across reload and show the new response as unread."],
       "forbidden": ["Suppressing new responses because earlier ones were dismissed."],
-      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/state/articles/use-article-attention.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/state/articles/attention/use-article-attention.test.tsx" }
     },
     {
       "id": "workspace.selection-skill-menu",

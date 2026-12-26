@@ -2,7 +2,7 @@ import type { GeneralSettings } from "@skladno/shared";
 import type { ReactNode } from "react";
 import { useIntl } from "react-intl";
 import { ActivityIndicator, Banner, Button } from "../../../../ui/primitives.js";
-import type { AssistantActivity } from "../../../state/assistant/assistant-activity.js";
+import type { AssistantActivity } from "../../../state/assistant/streaming/assistant-activity.js";
 
 
 interface TimelineStatusData {

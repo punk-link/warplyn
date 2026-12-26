@@ -2,7 +2,7 @@ import type { GeneralSettings } from "@skladno/shared";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import { settingsFocusAreas, useFocusAreaNavigation } from "../../ui/focus-area-navigation.js";
-import type { ArticleRevisionsState } from "../state/articles/article-revisions-state.js";
+import type { ArticleRevisionsState } from "../state/articles/history/article-revisions-state.js";
 import type { ArticleWorkspaceState } from "../state/articles/article-workspace-state.js";
 import type { StyleCorpusState } from "../state/editorial/style-corpus-state.js";
 import type { EditorialProposalState } from "../state/proposals/editorial-proposal-state.js";

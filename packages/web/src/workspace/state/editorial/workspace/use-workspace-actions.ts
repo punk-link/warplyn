@@ -3,9 +3,9 @@ import { useCallback } from "react";
 import type { IntlShape } from "react-intl";
 import type { EditorialWorkspaceClient } from "../../../../application/client.js";
 import type { Notifications } from "../../../../notifications/notifications.js";
-import { createArticleWithDefaults } from "../../articles/article-creation.js";
+import { createArticleWithDefaults } from "../../articles/mutations/article-creation.js";
 import type { ArticleWorkspaceState } from "../../articles/article-workspace-state.js";
-import type { AssistantMessagesState } from "../../assistant/assistant-messages-state.js";
+import type { AssistantMessagesState } from "../../assistant/history/assistant-messages-state.js";
 import type { WorkspaceLayoutState } from "../../preferences/useWorkspaceLayout.js";
 
 

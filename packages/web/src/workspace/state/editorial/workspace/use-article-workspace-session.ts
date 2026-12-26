@@ -3,7 +3,7 @@ import { useWorkspaceLayout } from "../../preferences/useWorkspaceLayout.js";
 import { useArticleWorkspace } from "../../articles/article-workspace-state.js";
 import { useWorkspaceGeneralSettings } from "../../preferences/useWorkspaceGeneralSettings.js";
 import { useUsableAiConnection } from "../../preferences/useUsableAiConnection.js";
-import { useArticleRevisions } from "../../articles/article-revisions-state.js";
+import { useArticleRevisions } from "../../articles/history/article-revisions-state.js";
 import { useEditorialProposal } from "../../proposals/editorial-proposal-state.js";
 
 

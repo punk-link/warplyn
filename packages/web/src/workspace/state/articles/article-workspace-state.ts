@@ -9,8 +9,6 @@ import { useArticleComparison } from "./selection/use-article-comparison.js";
 import { createArticleWorkspaceCommands } from "./create-article-workspace-commands.js";
 import { createArticleWorkspaceState } from "./create-article-workspace-state.js";
 
-export { getArticleContentForWorkspace, sortArticlesByActivity } from "./article-workspace-articles.js";
-
 
 export function useArticleWorkspace(
     client: EditorialWorkspaceClient,

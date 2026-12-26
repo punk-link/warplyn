@@ -4,9 +4,9 @@ import { useCallback, useRef, useState } from "react";
 import type { EditorialWorkspaceClient } from "../../../../application/client.js";
 import { hydrateDraftLifecycle } from "../../../drafts/draft-lifecycle.js";
 import type { DraftLifecycleState } from "../../../drafts/useDraftLifecycle.js";
-import { reconcileArticleCache } from "../article-body-cache.js";
-import { sortArticlesByActivity } from "../article-workspace-articles.js";
-import { usePendingArticleTitles } from "../use-pending-article-titles.js";
+import { reconcileArticleCache } from "./article-body-cache.js";
+import { sortArticlesByActivity } from "./article-workspace-articles.js";
+import { usePendingArticleTitles } from "../attention/use-pending-article-titles.js";
 import type { ArticleWorkspaceFeedback } from "../article-workspace-feedback.js";
 
 
