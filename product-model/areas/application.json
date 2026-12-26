@@ -162,7 +162,8 @@
         "packages/server/src/electron.ts",
         "packages/server/src/local-application.ts",
         "packages/web/src/application/desktop-client.ts",
-        ".github/workflows/electron-windows.yml"
+        ".github/workflows/electron-windows.yml",
+        ".github/workflows/desktop-verification.yml"
       ],
       "contract": "Unsigned Windows 11 x64 runs React in one sandboxed, context-isolated Electron window. Configurable Key Bindings replace the menu bar and cover all former actions. Workspace actions stay in the renderer. Editing, window, close, quit and update commands use allowlisted native IDs. Main exposes local services via typed allowlisted IPC. Only tags whose commits reached main publish GitHub releases (stable) or prereleases (preview). Dispatch from main. Ship installer, RELEASES and full package. Squirrel creates shortcuts. Installer and executable publisher metadata uses punk.link without establishing signed identity. After quick start, supported builds request GitHub access. Remember dismissal via skladno.update-permission.v1. Only stored explicit consent enables startup and daily checks on the chosen channel. Download and restart require Author action. Checkpoint Draft and verify SQLite snapshot before Squirrel apply.",
       "persistence": "The desktop client uses the existing user-local .warplyn SQLite data. Runtime settings retain the network-permission, automatic-check, and prerelease-channel preferences, staged version, prior version, and one recovery snapshot reference without Article content. Install, upgrade, reinstall, and uninstall do not delete or rewrite that directory.",
@@ -180,7 +181,8 @@
         "packages/electron/src",
         "packages/electron/forge.config.js",
         "packages/server/src/local-application.ts",
-        ".github/workflows/electron-linux.yml"
+        ".github/workflows/electron-linux.yml",
+        ".github/workflows/desktop-verification.yml"
       ],
       "contract": "The unsigned Debian x64 application runs the existing context-isolated, sandboxed Electron workspace and local services from one Debian package. Ubuntu 22.04 x64 is the release-validation baseline; compatible Debian-based distributions may install the same package. CI publishes only tags whose commit is contained in main, and manual release dispatches must run from main. It preserves Article, Draft, Revision, backup, credential, renderer-isolation, single-window, native-dialog, and shutdown guarantees. After author-approved GitHub access, About Settings can show the newest matching Debian release and open its release notes. Package-manager upgrades or manual .deb reinstalls remain author-controlled; Debian installations expose no in-app download or apply action.",
       "persistence": "Electron runtime state uses Linux userData while Article data remains in the resolved user-local .warplyn directory. Install, upgrade, reinstall, and uninstall do not delete or rewrite author data.",
@@ -196,7 +198,8 @@
         "packages/electron/src/infrastructure/recovery/appimage-replacement.ts",
         "scripts/desktop/make-appimage.mjs",
         "scripts/desktop/validate-appimage.mjs",
-        ".github/workflows/electron-linux.yml"
+        ".github/workflows/electron-linux.yml",
+        ".github/workflows/desktop-verification.yml"
       ],
       "contract": "Linux builds publish an x64 AppImage and version-bound checksum metadata alongside Debian. A validated AppImage runtime can explicitly download after GitHub permission and explicitly restart to apply. Release discovery verifies an already downloaded latest image against its size and checksum and immediately offers restart when valid; missing or corrupt cached images remain downloadable. Architecture and format select compatible artifacts. Debian remains manual. Checkpoint, snapshot and staged executable preparation precede shutdown and atomic replacement; ordinary close does not install.",
       "persistence": "Article data and Settings remain in the existing profile. Recovery retains the previous executable and matching pre-update snapshot outside SQLite, with startup success recorded only after application readiness.",

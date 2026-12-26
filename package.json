@@ -35,7 +35,7 @@
         "package:electron": "npm run package --workspace @skladno/electron",
         "make:electron": "npm run make --workspace @skladno/electron",
         "make:electron:linux": "npm run make:linux --workspace @skladno/electron && node scripts/desktop/make-appimage.mjs",
-        "lint": "node scripts/localization/check-locale-topology.mjs && node scripts/checks/source/check-line-length.mjs && node scripts/checks/architecture/web-import-boundaries.mjs && node scripts/checks/architecture/server-architecture-boundaries.mjs && node scripts/checks/architecture/evaluation-boundaries.mjs && node scripts/checks/architecture/model-call-inventory.mjs && eslint . --max-warnings 0 && node scripts/checks/source/check-data-properties.mjs",
+        "lint": "node scripts/verification/verify-lint.mjs",
         "server:architecture:check": "node scripts/checks/architecture/server-architecture-boundaries.mjs",
         "model-calls:check": "node scripts/checks/architecture/model-call-inventory.mjs",
         "lint:fix": "eslint . --fix --max-warnings 0",
@@ -60,6 +60,7 @@
     "devDependencies": {
         "@eslint/js": "^10.0.1",
         "@playwright/test": "^1.65.0",
+        "@skladno/ai-evaluation": "*",
         "@stylistic/eslint-plugin": "^5.10.0",
         "@types/node": "^26.6.6",
         "ajv": "^8.20.0",
@@ -74,6 +75,6 @@
         "typescript": "^5.7.2",
         "typescript-eslint": "^8.65.0",
         "vitepress": "^1.6.4",
-        "@skladno/ai-evaluation": "*"
+        "yaml": "^2.9.1"
     }
 }

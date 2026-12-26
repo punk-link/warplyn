@@ -8,6 +8,11 @@ Start with the smallest check that can fail for the change. Run commands from th
 
 ## Commands
 
+Local lint and core gates select commands from `scripts/verification/verification-commands.mjs`.
+Keep paths, arguments and ordering there. Lint stops at the first failure; core attempts all static
+checks independently and runs tests only when they pass. Extra lint arguments still reach its final
+data-property check, as with the previous shell command chain.
+
 Size and complexity checks share Git-aware source discovery across the whole repository: packages,
 scripts, ESLint rules, site code, E2E and root configuration. They include tracked and nonignored
 untracked JavaScript/TypeScript, including `.mts` and `.cts`, while ignored build outputs stay out.
@@ -67,7 +72,12 @@ On Windows `verify:pr` packages Electron for `--desktop`. On Linux first install
 
 Check both changed-code tools’ printed scope. Without refs they compare against HEAD, missing earlier branch commits. `BASE_SHA` alone compares the working tree against the merge base. To reproduce CI, read the failed step and set both `BASE_SHA` and `HEAD_SHA` to its exact commits.
 
-CI Quality audits production dependencies. Required `verify` needs separate core and browser jobs to pass. Browser builds shared contracts before service startup. Desktop jobs run Electron unit tests and build platform packages. Linux also installs and validates Debian output. Report each gate, platform and skipped checks separately.
+CI Quality audits production dependencies. Required `verify` needs separate core and browser jobs to pass.
+Browser builds shared contracts before service startup. `desktop-verification.yml` owns PR desktop checks,
+retaining the `verify-windows` and `verify-linux` job identities. Both run Electron unit tests and build
+platform packages; Linux also installs and validates Debian output and exercises AppImage journeys.
+The platform `electron-windows.yml` and `electron-linux.yml` workflows own release publication only.
+Report each gate, platform and skipped checks separately.
 
 ### Focused tests
 
@@ -127,7 +137,9 @@ For opt-in live-model quality checks, cost controls, and local reports, see [Ass
 
 Provider tests use injected models, fetch implementations, or the deterministic E2E service. They require no API key or network call. Add fixtures at the narrowest existing provider or application boundary. Test stable domain events and safety behavior rather than SDK wording.
 
-Browser Assistant E2E uses the deterministic engine in `packages/server/test-support/e2e-service.ts`. Keep `resolveAssistant`, the Editorial integration, capability execution, completion, and persistence in that fixture so browser tests exercise the production Assistant path. Assert the Author-visible result and the persisted Article or Revision after reload. The Windows pull-request workflow also runs `playwright.electron.config.ts` against the packaged app to check the preload and IPC path, request failure, and restart recovery without a provider credential.
+Browser Assistant E2E uses the deterministic engine in `packages/server/test-support/e2e-service.ts`. Keep `resolveAssistant`, the Editorial integration, capability execution, completion, and persistence in that fixture so browser tests exercise the production Assistant path. Assert the Author-visible result and the persisted Article or Revision after reload.
+The desktop PR workflow also runs `playwright.electron.config.ts` against the packaged Windows app
+to check the preload and IPC path, request failure, and restart recovery without a provider credential.
 
 For an escaped Assistant regression, add a test that fails on the broken behavior and check one nearby variant, such as selection versus whole Article or tagged versus untagged input. Explain in the change why the previous checks passed.
 

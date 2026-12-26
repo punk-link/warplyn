@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { runVerificationChecklist } from "./verification-checklist.mjs";
+import { runVerificationChecklist, runVerificationSequence } from "./verification-checklist.mjs";
 
 
 test(
@@ -18,6 +18,22 @@ test(
         );
         assert.equal(passed, false);
         assert.deepEqual(attempted, checks.map((step) => step.name));
+    }
+);
+
+
+test(
+    "lint sequencing stops at the first failure and succeeds only when all checks pass",
+    () => {
+        const checks = ["locale", "ESLint", "properties"].map((name) => ({ name }));
+        const attempted = [];
+        const run = (step) => {
+            attempted.push(step.name);
+            return step.name !== "ESLint";
+        };
+        assert.equal(runVerificationSequence(checks, run), false);
+        assert.deepEqual(attempted, ["locale", "ESLint"]);
+        assert.equal(runVerificationSequence(checks, () => true), true);
     }
 );
 

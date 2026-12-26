@@ -45,6 +45,11 @@ Stay within the request. Plans and reviews alone authorize no edits. Follow AGEN
 
 ## Verify
 
+Keep shared lint/core command definitions in `scripts/verification/verification-commands.mjs`.
+Preserve each runner's ordering, arguments and failure policy. When reorganizing CI, preserve job
+identities, platform acceptance steps, evidence retention and publication guards and permissions.
+Keep PR verification separate from release publication; validate workflow contracts without publishing.
+
 Repository size and complexity gates share Git-aware JavaScript/TypeScript source discovery, including
 root configuration, tooling, site and E2E. Do not introduce directory allowlists that silently omit new
 owners. Preserve test-registration exemptions while measuring helpers, and add scope regressions when

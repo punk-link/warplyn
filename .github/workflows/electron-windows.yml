@@ -1,7 +1,6 @@
 name: Warplyn Windows release
 
 on:
-    pull_request:
     workflow_dispatch:
         inputs:
             tag:
@@ -48,42 +47,6 @@ jobs:
                   DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
                   RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
               run: node scripts/release/notify-release-discord.mjs "$RELEASE_TAG"
-
-    verify-windows:
-        if: github.event_name == 'pull_request'
-        runs-on: windows-latest
-        timeout-minutes: 20
-
-        steps:
-            - name: Check out repository
-              uses: actions/checkout@v4
-
-            - name: Set up Node.js
-              uses: actions/setup-node@v4
-              with:
-                  node-version-file: .nvmrc
-                  cache: npm
-
-            - name: Install dependencies
-              run: npm ci
-
-            - name: Test Electron
-              run: npm test --workspace @skladno/electron
-
-            - name: Build packaged application
-              run: npm run package:electron
-
-            - name: Verify desktop journeys
-              run: npm run verify:desktop
-
-            - name: Save desktop test failure evidence
-              if: failure()
-              uses: actions/upload-artifact@v4
-              with:
-                  name: windows-desktop-test-results
-                  path: test-results/desktop
-                  if-no-files-found: ignore
-                  retention-days: 7
 
     release-windows:
         if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')

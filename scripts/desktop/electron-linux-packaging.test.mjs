@@ -45,7 +45,9 @@ test(
 test(
     "Linux verification and release stay on the acceptance baseline and retain evidence",
     () => {
-        const workflow = readFileSync(new URL("../../.github/workflows/electron-linux.yml", import.meta.url), "utf8");
+        const release = readFileSync(new URL("../../.github/workflows/electron-linux.yml", import.meta.url), "utf8");
+        const verification = readFileSync(new URL("../../.github/workflows/desktop-verification.yml", import.meta.url), "utf8");
+        const workflow = release + verification;
 
         const acceptanceRunner = /runs-on: ubuntu-22\.04/g;
         assert.equal(workflow.match(acceptanceRunner)?.length, 2);

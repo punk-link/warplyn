@@ -31,3 +31,13 @@ export function runVerificationChecklist(staticChecks, tests, run = runVerificat
 
     return testResults.every((result) => result.passed);
 }
+
+
+export function runVerificationSequence(checks, run = runVerificationCheck) {
+    for (const check of checks) {
+        if (!run(check))
+            return false;
+    }
+
+    return true;
+}

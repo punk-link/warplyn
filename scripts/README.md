@@ -20,6 +20,10 @@ Run commands from the repository root. Public entry points remain in the root `p
 | `verification` | Core and PR gates, checklists and Git comparisons |
 | `workspace` | Disposable workspace artifact cleanup |
 
+Local lint and core checks share `verification/verification-commands.mjs`; their runners retain
+fail-fast lint and independent core static-check sequencing. Desktop PR jobs live in
+`.github/workflows/desktop-verification.yml`; platform release workflows keep publication ownership.
+
 Keep private support beside its workflow owner. Import shared behavior from its owning directory;
 do not add a generic utility directory or a root compatibility wrapper for every moved command.
 Script tests stay beside their owners and `npm test` discovers `scripts/**/*.test.mjs` recursively.
