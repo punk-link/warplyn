@@ -14,6 +14,7 @@
         "packages/*"
     ],
     "scripts": {
+        "clean": "node scripts/workspace/clean-workspace.mjs",
         "assistant:eval": "npm run build --workspace @skladno/ai-evaluation && node scripts/evaluation/live/assistant-evaluation.mjs",
         "assistant:eval:offline": "npm run build --workspace @skladno/ai-evaluation && node scripts/evaluation/offline/assistant-evaluation-offline.mjs",
         "assistant:eval:test-harness": "npm run build --workspace @skladno/ai-evaluation && node --test scripts/evaluation/**/*.test.mjs && tsx --conditions=development --test packages/ai-evaluation/tests/**/*.test.ts",

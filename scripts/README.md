@@ -18,6 +18,7 @@ Run commands from the repository root. Public entry points remain in the root `p
 | `release/notes` | Release notes, with generation, evidence and review workflows |
 | `site` | Public-site assets, validation and browser checks |
 | `verification` | Core and PR gates, checklists and Git comparisons |
+| `workspace` | Disposable workspace artifact cleanup |
 
 Keep private support beside its workflow owner. Import shared behavior from its owning directory;
 do not add a generic utility directory or a root compatibility wrapper for every moved command.
@@ -28,3 +29,12 @@ When moving a script, update npm commands, CI workflows, imports, module-relativ
 test discovery, source fingerprints, release-impact classifiers, product owners and documentation.
 Test release automation through its synthetic repositories and mocked commands; running the release
 entry point itself can publish changes.
+
+Run `npm run clean -- --dry-run` to preview disposable artifacts, then `npm run clean` to remove them.
+Stop development servers, tests and packaging jobs first. Cleanup removes test data, logs, screenshots,
+build outputs (including TypeScript build metadata), site assets and generated evaluation reports.
+Temporary Impeccable screenshots under `.impeccable/shots` are also removed; its configuration is preserved.
+Run the relevant build command again before starting an application from compiled output.
+Tracked files, dependencies, application data outside test directories, evaluation budgets, configuration,
+manual reviews and unknown evaluation JSON files are preserved. Symlinks and junctions are skipped;
+Git metadata and scratch files inside `.git` are never cleaned by this command.

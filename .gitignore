@@ -10,6 +10,7 @@
 /playwright-report
 /test-results
 /.assistant-evaluations/
+/.impeccable/shots/
 /.e2e-data
 /.accessibility-e2e-data/
 /.doc-screenshots-data-*/

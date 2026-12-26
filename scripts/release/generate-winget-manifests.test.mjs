@@ -22,6 +22,10 @@ test(
             ["PunkLink.Warplyn.installer.yaml", "installer"],
         ]) {
             const generated = readFileSync(join(output, name), "utf8");
+            const placeholderPattern = /\{\{|\}\}/u;
+            assert.doesNotMatch(generated, placeholderPattern);
+            assert.ok(!generated.includes("0.6.2"));
+            assert.ok(!generated.includes("Kirill Taran"));
             const lineBreakPattern = /\r?\n/;
             assert.equal(
                 generated.split(lineBreakPattern, 1)[0],

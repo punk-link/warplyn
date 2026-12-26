@@ -5,7 +5,7 @@ import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 
-const templateDirectory = new URL("../../distribution/winget/0.6.2/", import.meta.url);
+const templateDirectory = new URL("../../distribution/winget/templates/", import.meta.url);
 const manifestNames = ["PunkLink.Warplyn.yaml", "PunkLink.Warplyn.locale.en-US.yaml", "PunkLink.Warplyn.installer.yaml"];
 
 
@@ -20,12 +20,12 @@ export function generateWingetManifests(installerPath, outputRoot, { version, au
     mkdirSync(directory, { recursive: true });
 
     for (const name of manifestNames) {
-        const installershaPattern = /^ {4}InstallerSha256: .+$/m;
-        const whitespacePrefixPattern = /^(\s*Publisher:) .+$/gm;
         const manifest = readFileSync(new URL(name, templateDirectory), "utf8")
-            .replaceAll("0.6.2", version)
-            .replace(whitespacePrefixPattern, `$1 ${author}`)
-            .replace(installershaPattern, `    InstallerSha256: ${checksum}`);
+            .replaceAll("{{VERSION}}", version)
+            .replaceAll("{{PUBLISHER}}", author)
+            .replaceAll("{{INSTALLER_SHA256}}", checksum);
+        const unresolvedPlaceholderPattern = /\{\{[^}]+\}\}/u;
+        assert.doesNotMatch(manifest, unresolvedPlaceholderPattern, `Unresolved WinGet placeholder in ${name}.`);
         writeFileSync(join(directory, name), manifest);
     }
 
