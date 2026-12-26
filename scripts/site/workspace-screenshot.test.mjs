@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { JSDOM } from "jsdom";
 
-const source = readFileSync(new URL("../../site/workspace-screenshot.mjs", import.meta.url), "utf8");
+const source = readFileSync(new URL("../../site/landing/workspace-screenshot.mjs", import.meta.url), "utf8");
 
 
 function createPreview(supportsDialog = true, setup) {

@@ -2,8 +2,7 @@ import { defineConfig } from "@playwright/test";
 
 export default defineConfig(
     {
-        testDir: "./e2e",
-        testIgnore: "**/electron-*.spec.ts",
+        testDir: "./e2e/browser",
         fullyParallel: false,
         workers: 1,
         outputDir: "test-results/browser",

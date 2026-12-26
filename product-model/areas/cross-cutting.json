@@ -9,17 +9,17 @@
       "status": "implemented",
       "owners": [
         "site/index.html",
-        "site/workspace-screenshot.mjs",
-        "site/workspace-screenshot.css",
-        "site/landing-editorial.css",
+        "site/landing/workspace-screenshot.mjs",
+        "site/landing/workspace-screenshot.css",
+        "site/landing/landing-editorial.css",
         "site/plans.html",
-        "site/plans-editorial.css",
-        "site/landing-locales",
-        "site/plans-locales",
-        "site/language-menu.mjs",
-        "site/localize-landing-page.mjs",
-        "site/landing-languages-plugin.mjs",
-        "site/legacy-guide-route-plugin.mjs",
+        "site/plans/plans-editorial.css",
+        "site/localization/landing-locales",
+        "site/localization/plans-locales",
+        "site/localization/language-menu.mjs",
+        "site/localization/localize-landing-page.mjs",
+        "site/localization/landing-languages-plugin.mjs",
+        "site/build/legacy-guide-route-plugin.mjs",
         "site/vite.config.mjs",
         "site/user-docs/.vitepress/locales.mjs",
         "site/user-docs/.vitepress/locale-ui.json"
@@ -37,10 +37,10 @@
       "title": "Minimal public website visit and download-click analytics",
       "status": "implemented",
       "owners": [
-        "site/analytics.mjs",
-        "site/website-analytics.mjs",
-        "site/google-analytics.mjs",
-        "site/analytics-preferences.mjs",
+        "site/analytics/analytics.mjs",
+        "site/analytics/website-analytics.mjs",
+        "site/analytics/google-analytics.mjs",
+        "site/analytics/analytics-preferences.mjs",
         "site/user-docs/.vitepress/theme/index.ts",
         "site/index.html",
         "site/plans.html",
@@ -59,7 +59,7 @@
         "packages/shared/src/application/desktop/electron-messages.ts",
         "packages/web/src/i18n",
         "packages/electron/src/presentation/main.ts",
-        "site/landing-localization.mjs",
+        "site/localization/landing-localization.mjs",
         "site/vite.config.mjs"
       ],
       "contract": "Installed interface catalogs cover en, es, pt-BR, fr, de, ru, ja, zh-CN, it, pl, and ko. Application copy, including Electron-native dialogs, skill-specific Assistant completion labels, and fallback Proposal summaries, is catalog-validated for completeness, ICU syntax, arguments, and rich-text tags. Settings shows recognizable native language names and applies renderer language changes after successful persistence. Unknown stored locales fall back to English. Production surfaces use the selected Interface locale, localized text is excluded from selectors and logic, and generated supporting UI text requests the active Interface locale independently of Article language.",
@@ -195,7 +195,7 @@
         "Silently shipping uncatalogued English copy in a translated page.",
         "Changing download destinations or adding visitor preference persistence."
       ],
-      "evidence": { "kind": "human-reviewed", "path": "site/localize-landing-page.mjs" }
+      "evidence": { "kind": "human-reviewed", "path": "site/localization/localize-landing-page.mjs" }
     },
     {
       "id": "cross-cutting.website-analytics",

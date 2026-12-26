@@ -112,7 +112,7 @@ test(
                 "scripts/evaluation/release/assistant-evaluation-release.mjs",
                 "scripts/evaluation/reporting/assistant-evaluation-dashboard.mjs",
                 "scripts/evaluation/reporting/assistant-evaluation-dashboard.css",
-                "e2e/assistant-evaluation-dashboard.spec.mjs",
+                "e2e/browser/assistant/assistant-evaluation-dashboard.spec.mjs",
                 "packages/ai-evaluation/tests/assistant-evaluation.test.ts",
             ]
         );

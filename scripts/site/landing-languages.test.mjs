@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test, { after } from "node:test";
 import { JSDOM } from "jsdom";
-import { landingLanguages, localizeLandingPage } from "../../site/localize-landing-page.mjs";
+import { landingLanguages, localizeLandingPage } from "../../site/localization/localize-landing-page.mjs";
 
 const source = readFileSync(new URL("../../site/index.html", import.meta.url), "utf8");
 const original = new JSDOM(source).window.document;
@@ -20,7 +20,7 @@ after(
 
 function landingFixture(language) {
     if (!landingFixtures.has(language)) {
-        const catalog = JSON.parse(readFileSync(new URL(`../../site/landing-locales/${language}.json`, import.meta.url), "utf8"));
+        const catalog = JSON.parse(readFileSync(new URL(`../../site/localization/landing-locales/${language}.json`, import.meta.url), "utf8"));
         const document = new JSDOM(localizeLandingPage(source, language)).window.document;
         landingFixtures.set(language, { catalog, document });
     }
@@ -189,7 +189,7 @@ test(
     () => {
         const plans = readFileSync(new URL("../../site/plans.html", import.meta.url), "utf8");
         for (const language of landingLanguages) {
-            const catalog = JSON.parse(readFileSync(new URL(`../../site/plans-locales/${language}.json`, import.meta.url), "utf8"));
+            const catalog = JSON.parse(readFileSync(new URL(`../../site/localization/plans-locales/${language}.json`, import.meta.url), "utf8"));
             const document = new JSDOM(localizeLandingPage(plans, language, "plans")).window.document;
             const prefix = language === "en" ? "/" : `/${language}/`;
             assert.equal(document.title, catalog.plansTitleNew);

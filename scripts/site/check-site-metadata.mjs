@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readSiteModuleGraph } from "./site-module-graph.mjs";
-import { landingLanguages } from "../../site/localize-landing-page.mjs";
+import { landingLanguages } from "../../site/localization/localize-landing-page.mjs";
 
 
 const siteRoot = new URL("../../site/", import.meta.url);

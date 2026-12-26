@@ -4,7 +4,7 @@ English (`en`) defines the renderer inventory in `packages/web/src/i18n/messages
 
 Show native language names. Saving Settings immediately updates renderer copy and HTML language. Persist interface locale independently of Article language. Fall back to English for unknown values.
 
-For the public site, update [landing catalogs](../../../site/landing-locales), [Plans catalogs](../../../site/plans-locales) and [localized help](../../../site/user-docs) as applicable. Localize metadata and accessible labels. Verify language links including English, canonical URLs, alternates and sitemap entries.
+For the public site, update [landing catalogs](../../../site/localization/landing-locales), [Plans catalogs](../../../site/localization/plans-locales) and [localized help](../../../site/user-docs) as applicable. Localize metadata and accessible labels. Verify language links including English, canonical URLs, alternates and sitemap entries.
 
 ## Application terminology
 

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { readFileSync } from "node:fs";
 import { chromium, expect } from "@playwright/test";
-import { landingLanguages } from "../../site/localize-landing-page.mjs";
+import { landingLanguages } from "../../site/localization/localize-landing-page.mjs";
 import { guideLocales } from "../../site/user-docs/.vitepress/locales.mjs";
 import { guideSidebar } from "../../site/user-docs/.vitepress/guide-sidebar.mjs";
 
@@ -72,7 +72,7 @@ try {
             await page.locator(`.site-footer a[href="${plans}"]`).click();
             await page.waitForURL(`http://landing.test${plans}`);
             assert.equal(await page.locator("html").getAttribute("lang"), language);
-            const catalog = JSON.parse(readFileSync(new URL(`../../site/plans-locales/${language}.json`, import.meta.url), "utf8"));
+            const catalog = JSON.parse(readFileSync(new URL(`../../site/localization/plans-locales/${language}.json`, import.meta.url), "utf8"));
             assert.equal(await page.title(), catalog.plansTitleNew);
             assert.ok((await page.locator(".lede").innerText()).includes(catalog.plansIntroNew));
             await (await showLanguagePicker(page)).locator("summary").click();

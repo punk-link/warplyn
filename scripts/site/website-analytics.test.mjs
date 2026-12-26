@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { startWebsiteAnalytics } from "../../site/website-analytics.mjs";
+import { startWebsiteAnalytics } from "../../site/analytics/website-analytics.mjs";
 
 
 function browserFixture(t, preferences = {}) {
@@ -109,7 +109,7 @@ test(
     () => {
         for (const page of ["index.html", "plans.html"]) {
             const html = readFileSync(new URL(`../../site/${page}`, import.meta.url), "utf8");
-            assert.ok(html.includes('type="module" src="/analytics.mjs"'));
+            assert.ok(html.includes('type="module" src="/analytics/analytics.mjs"'));
             assert.ok(html.includes('href="/docs/telemetry.html#website-analytics"'));
         }
     }

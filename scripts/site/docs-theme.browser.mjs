@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { chromium } from "@playwright/test";
-import { landingLanguages } from "../../site/localize-landing-page.mjs";
+import { landingLanguages } from "../../site/localization/localize-landing-page.mjs";
 
 const browser = await chromium.launch();
 try {

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { startGoogleAnalytics } from "../../site/google-analytics.mjs";
+import { startGoogleAnalytics } from "../../site/analytics/google-analytics.mjs";
 
 
 function browserFixture(t, preferences = {}) {
@@ -87,7 +87,7 @@ test(
             assert.ok(!source.includes("gtag("));
         }
 
-        for (const entry of ["analytics.mjs", "user-docs/.vitepress/theme/index.ts"]) {
+        for (const entry of ["analytics/analytics.mjs", "user-docs/.vitepress/theme/index.ts"]) {
             const source = readFileSync(new URL(`../../site/${entry}`, import.meta.url), "utf8");
             assert.ok(source.includes("startGoogleAnalytics()"));
             assert.ok(source.includes("import.meta.env.PROD"));

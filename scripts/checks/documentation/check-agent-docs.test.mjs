@@ -27,9 +27,9 @@ test(
         const valid = check();
         assert.equal(valid.status, 0, valid.stderr);
 
-        await mkdir(resolve(root, "site"), { recursive: true });
+        await mkdir(resolve(root, "site/localization"), { recursive: true });
         await writeFile(resolve(skill, "SKILL.md"), "`site/public/docs/images/editorial-assistant-example.png`");
-        const landingMap = resolve(root, "site/localize-landing-page.mjs");
+        const landingMap = resolve(root, "site/localization/localize-landing-page.mjs");
         await writeFile(landingMap, 'new Map([["/docs/images/editorial-assistant-example.png", "workspace.png"]]);');
         const mappedLandingAsset = check();
         assert.equal(mappedLandingAsset.status, 0, mappedLandingAsset.stderr);

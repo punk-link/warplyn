@@ -70,7 +70,7 @@ function isMappedLandingAsset(path) {
     if (!path.startsWith(generatedLandingAssetRoot))
         return false;
 
-    const mappingPath = "site/localize-landing-page.mjs";
+    const mappingPath = "site/localization/localize-landing-page.mjs";
     if (!existsSync(mappingPath))
         return false;
 

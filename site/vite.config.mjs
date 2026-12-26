@@ -1,7 +1,7 @@
 import { fileURLToPath, URL } from "node:url";
 import { defineConfig } from "vite";
-import { landingLanguagesPlugin } from "./landing-languages-plugin.mjs";
-import { legacyGuideRoutePlugin } from "./legacy-guide-route-plugin.mjs";
+import { landingLanguagesPlugin } from "./localization/landing-languages-plugin.mjs";
+import { legacyGuideRoutePlugin } from "./build/legacy-guide-route-plugin.mjs";
 
 export default defineConfig(
     {

@@ -2,12 +2,12 @@ import { defineConfig } from "@playwright/test";
 
 process.env.WARPLYN_ELECTRON_TEST_HIDDEN ??= "true";
 
-const nativeDictionaryTests = ["electron-spelling.spec.ts", "electron-personal-dictionary-backup.spec.ts"];
+const nativeDictionaryTests = ["**/electron-spelling.spec.ts", "**/electron-personal-dictionary-backup.spec.ts"];
 
 export default defineConfig(
     {
-        testDir: "./e2e",
-        testMatch: "electron-*.spec.ts",
+        testDir: "./e2e/desktop",
+        testMatch: "**/electron-*.spec.ts",
         outputDir: "test-results/desktop",
         preserveOutput: "failures-only",
         reporter: "line",

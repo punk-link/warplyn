@@ -1,5 +1,5 @@
 import DefaultTheme from "vitepress/theme";
-import { startGoogleAnalytics } from "../../../google-analytics.mjs";
+import { startGoogleAnalytics } from "../../../analytics/google-analytics.mjs";
 import "./custom.css";
 
 export default {

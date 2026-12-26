@@ -143,18 +143,18 @@ The hero's illustrative manuscript turns from -1° to 1° and lifts 8px over the
 | Concern | Owner |
 | --- | --- |
 | Page structure | [landing template](../../../site/index.html), [Plans template](../../../site/plans.html) |
-| Shared base styles and tokens | [site styles](../../../site/styles.css), [source tokens](../../../packages/web/src/design-tokens.css) copied by [asset build](../../../scripts/site/copy-site-assets.mjs) |
-| Landing typography, hero details, caption, and editing dialogue | [editorial styles](../../../site/landing-editorial.css) |
-| Capability hierarchy and shared diff highlights | [capability styles](../../../site/landing-capabilities.css) |
-| Personal guidance and supporting sections | [supporting-section styles](../../../site/landing-sections.css) |
-| Privacy, providers, and closing layout | [closing styles](../../../site/landing-closing.css) |
-| Shared decorative closing title | [wordmark styles](../../../site/closing-wordmark.css) |
-| Shared paper background and decorative overflow | [public-page surface styles](../../../site/public-page-surface.css) |
-| Shared link and button feedback | [interaction styles](../../../site/landing-interactions.css) |
-| Screenshot motion and enlargement | [screenshot styles](../../../site/workspace-screenshot.css), [screenshot behavior](../../../site/workspace-screenshot.mjs) |
-| Plans composition | [Plans styles](../../../site/plans-editorial.css) |
-| FAQ and interface-language disclosure | [shared disclosure styles](../../../site/site-disclosure.css) |
-| Localized content | [landing catalogs](../../../site/landing-locales), [Plans catalogs](../../../site/plans-locales), [localizer](../../../site/localize-landing-page.mjs) |
+| Shared base styles and tokens | [site styles](../../../site/styles/base.css), [source tokens](../../../packages/web/src/design-tokens.css) copied by [asset build](../../../scripts/site/copy-site-assets.mjs) |
+| Landing typography, hero details, caption, and editing dialogue | [editorial styles](../../../site/landing/landing-editorial.css) |
+| Capability hierarchy and shared diff highlights | [capability styles](../../../site/landing/landing-capabilities.css) |
+| Personal guidance and supporting sections | [supporting-section styles](../../../site/landing/landing-sections.css) |
+| Privacy, providers, and closing layout | [closing styles](../../../site/landing/landing-closing.css) |
+| Shared decorative closing title | [wordmark styles](../../../site/styles/closing-wordmark.css) |
+| Shared paper background and decorative overflow | [public-page surface styles](../../../site/styles/public-page-surface.css) |
+| Shared link and button feedback | [interaction styles](../../../site/styles/public-interactions.css) |
+| Screenshot motion and enlargement | [screenshot styles](../../../site/landing/workspace-screenshot.css), [screenshot behavior](../../../site/landing/workspace-screenshot.mjs) |
+| Plans composition | [Plans styles](../../../site/plans/plans-editorial.css) |
+| FAQ and interface-language disclosure | [shared disclosure styles](../../../site/styles/site-disclosure.css) |
+| Localized content | [landing catalogs](../../../site/localization/landing-locales), [Plans catalogs](../../../site/localization/plans-locales), [localizer](../../../site/localization/localize-landing-page.mjs) |
 
 Scope page-specific styles to their page. Reuse shared interaction rules across Landing and Plans. Keep the site statically deployable; the example must not call a model or require a backend. Introduce no dependency solely for a small effect.
 
