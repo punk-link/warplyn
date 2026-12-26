@@ -6,7 +6,7 @@ Use this generated reference to look up exact interface wording in all installed
 
 This table contains only interface terms named in user documentation. Its message IDs are curated here; localized values come from the keyed catalogs in `packages/web/src/i18n/locales`, with English from `packages/web/src/i18n/messages.ts`. Add a row when documentation names another control, and remove it when documentation no longer uses it. Run `npm run docs:i18n-terminology` to refresh the selected rows. Do not reuse a shorter tab name for a full view.
 
-Use the [internationalization guide](../guides/internationalization.md) for catalog rules and the [user-docs glossary](../../../site/user-docs/glossary.md) and locale terminology record for domain concepts. If a localized label does not fit a sentence grammatically, restructure the sentence around it; do not alter the control label.
+Use the [internationalization guide](internationalization.md) for catalog rules and the [user-docs glossary](../../../site/user-docs/glossary.md) and locale terminology record for domain concepts. If a localized label does not fit a sentence grammatically, restructure the sentence around it; do not alter the control label.
 
 Core verification checks this table after typecheck builds the shared package. Run `npm run docs:i18n-terminology -- --check` to check it without rewriting the file. A stale table fails verification and names the regeneration command.
 

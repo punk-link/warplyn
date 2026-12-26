@@ -4,9 +4,9 @@ Local-first writing workspace. Electron is primary. Web supports development.
 
 ## Workflow
 
-1. Scope work to the request. Inspect the implementation and read matching references below. For broad discovery, multi-step coding, durable plans or delegation, use the [agent guide](docs/development/guides/context-efficient-agent-work.md). For code structure, use [refactoring](.codex/skills/refactoring/SKILL.md).
+1. Scope work to the request. Inspect the implementation and read matching references below. For broad discovery, multi-step coding, durable plans or delegation, use the [agent guide](docs/development/guides/workflow/context-efficient-agent-work.md). For code structure, use [refactoring](.codex/skills/refactoring/SKILL.md).
 2. Changing behavior or moving its owner? Run `npm run product:impact -- <affected paths>`, then `npm run product:lookup -- <IDs>` for relevant records or repeat impact with `--full`. Preserve implemented behavior unless explicitly changed. Update `product-model/areas` for capability, status, contract, persistence or visible changes. Regenerate inventories, never hand-edit them.
-3. Before push or handoff, run applicable [testing gates](docs/development/guides/testing.md). UI requires browser journeys and Electron integration requires desktop journeys after packaging. Report each gate separately, including failures, skips and remaining manual checks.
+3. Before push or handoff, run applicable [testing gates](docs/development/guides/testing/verification.md). UI requires browser journeys and Electron integration requires desktop journeys after packaging. Report each gate separately, including failures, skips and remaining manual checks.
 
 Keep lint and static checks enforced on changed code despite legacy violations. Removing, weakening, disabling or bypassing checks requires direct user approval.
 
@@ -26,15 +26,15 @@ Open matching `docs/development/architecture/adr-NNN-*.md` files by number.
 - 001 server layers, composition, Electron integration · 002 shared contracts · 003 renderer ownership and imports · 004 diagnostics
 - 005 Article, Draft, Revision, Proposal, Finding and translation state · 006 SQLite, migrations, backups and recovery
 - 007 generation, streaming and provider storage · 008 HTTP, IPC, preload and privileged access · 009 native Settings, credentials, restore and data relocation
-- 010 updates, packaging and release automation, plus [release guide](docs/development/guides/desktop-release-and-recovery-runbook.md)
+- 010 updates, packaging and release automation, plus [release guide](docs/development/guides/desktop/desktop-release-and-recovery-runbook.md)
 - 011 Assistant Skills, capabilities, routing and tools · 012 Workspace and Settings focus navigation · 013 conversation compaction (proposed)
 - 014 server AI and feature boundaries · 015 instruction assets · 016 bounded model execution and recovery · 017 AI evaluation
 
 - UI layout, controls and states — [design system](docs/development/ui/design-system.md)
 - Landing and Plans — [public-site design](docs/development/ui/public-site-design.md)
 - Control names in UI or docs — [terminology](docs/development/i18n/ui-terminology.md)
-- Visible copy, accessible names and locale formatting — [internationalization](docs/development/guides/internationalization.md)
-- Product descriptions, landing copy, mottos, README intros and About — [positioning](docs/development/guides/product-positioning.md)
+- Visible copy, accessible names and locale formatting — [internationalization](docs/development/i18n/internationalization.md)
+- Product descriptions, landing copy, mottos, README intros and About — [positioning](docs/development/guides/product/product-positioning.md)
 
 ## Maintenance
 

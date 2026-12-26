@@ -84,4 +84,4 @@ The current opt-in flag is `WARPLYN_AI_SESSION_CONTINUATION=true`, as defined in
 
 Use deterministic contract tests for classification coverage, strict discovery bounds, empty results and close alternatives, scope and intent, unavailable operations, Skill IDs, cancellation, step exhaustion, stale Revisions, safe retry, completion, direct Workspace use, and interrupted Skill writes. Reject missing or duplicate operation and transport classifications.
 
-Workspace checks cover quiet progress, stable streaming, explicit handoffs, and keyboard access. Retain regression coverage for [selection scope](https://github.com/punk-link/skladno-legacy/issues/156) and [stream completion](https://github.com/punk-link/skladno-legacy/issues/161). Use the [testing guide](../guides/testing.md).
+Workspace checks cover quiet progress, stable streaming, explicit handoffs, and keyboard access. Retain regression coverage for [selection scope](https://github.com/punk-link/skladno-legacy/issues/156) and [stream completion](https://github.com/punk-link/skladno-legacy/issues/161). Use the [testing guide](../guides/testing/verification.md).

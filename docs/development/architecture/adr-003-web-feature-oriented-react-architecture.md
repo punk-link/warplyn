@@ -34,4 +34,4 @@ Authors keep explicit controls and consistent UI behavior. Focused ownership cos
 
 ## Verification and references
 
-Use the [design system](../ui/design-system.md), [agent-work guide](../guides/context-efficient-agent-work.md), and [testing guide](../guides/testing.md). Check dependency direction and affected desktop and responsive interactions.
+Use the [design system](../ui/design-system.md), [agent-work guide](../guides/workflow/context-efficient-agent-work.md), and [testing guide](../guides/testing/verification.md). Check dependency direction and affected desktop and responsive interactions.

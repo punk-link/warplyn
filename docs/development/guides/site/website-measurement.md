@@ -1,11 +1,11 @@
 # Website measurement
 
-Production analytics respect [site preferences](../../../site/analytics/analytics-preferences.mjs). Keep website evidence separate from desktop diagnostics and usage.
+Production analytics respect [site preferences](../../../../site/analytics/analytics-preferences.mjs). Keep website evidence separate from desktop diagnostics and usage.
 
 ## Configure Analytics
 
-- [Landing and Plans](../../../site/analytics/analytics.mjs) and the [help theme](../../../site/user-docs/.vitepress/theme/index.ts) start [Google Analytics](../../../site/analytics/google-analytics.mjs) (`G-QWD5DZEQZG`). Verify page views and `download_clicked` in Realtime after deployment.
-- Landing and Plans also start [PostHog](../../../site/analytics/website-analytics.mjs) when `VITE_POSTHOG_PROJECT_KEY` is configured. Filter by `analyticsSource=website`. Check `$pageview` and `download_clicked` by `buttonLocation`.
+- [Landing and Plans](../../../../site/analytics/analytics.mjs) and the [help theme](../../../../site/user-docs/.vitepress/theme/index.ts) start [Google Analytics](../../../../site/analytics/google-analytics.mjs) (`G-QWD5DZEQZG`). Verify page views and `download_clicked` in Realtime after deployment.
+- Landing and Plans also start [PostHog](../../../../site/analytics/website-analytics.mjs) when `VITE_POSTHOG_PROJECT_KEY` is configured. Filter by `analyticsSource=website`. Check `$pageview` and `download_clicked` by `buttonLocation`.
 
 ## Review results
 

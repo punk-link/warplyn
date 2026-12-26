@@ -26,4 +26,4 @@ Authors can return quickly to the editor and composer. Area-based Tab traversal 
 
 ## Verification and references
 
-The [design system](../ui/design-system.md#keyboard-focus-areas) owns area order and local key mappings. Test forward and reverse traversal, restoration, hidden entries, dialog focus, and Settings separation. Use the [testing guide](../guides/testing.md) and complete the Electron keyboard pass before release.
+The [design system](../ui/design-system.md#keyboard-focus-areas) owns area order and local key mappings. Test forward and reverse traversal, restoration, hidden entries, dialog focus, and Settings separation. Use the [testing guide](../guides/testing/verification.md) and complete the Electron keyboard pass before release.

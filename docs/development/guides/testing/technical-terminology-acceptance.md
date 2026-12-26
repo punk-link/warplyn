@@ -38,4 +38,4 @@ claim context. Existing provider response-storage preferences apply.
 Deterministic tests verify routing, scope, persistence, and Author control. They
 do not measure terminology accuracy, citation relevance, or false-positive rates.
 Record the tested provider/model and manual result without Article bodies or raw
-provider output. Follow [testing](testing.md) for browser and desktop gates.
+provider output. Follow [testing](verification.md) for browser and desktop gates.

@@ -2,7 +2,7 @@
 
 Status: engineering implemented; manual release checks remain.
 
-Architecture and extension procedures now live in [ADR-006](../architecture/adr-006-sqlite-lifecycle-and-recovery.md), [ADR-007](../architecture/adr-007-completion-gated-editorial-engine.md), and the [typography preset guide](../guides/typography-presets.md). Author instructions live in [Style Profile](../../../site/user-docs/style-profile.md#typography-rules).
+Architecture and extension procedures now live in [ADR-006](../architecture/adr-006-sqlite-lifecycle-and-recovery.md), [ADR-007](../architecture/adr-007-completion-gated-editorial-engine.md), and the [typography preset guide](../guides/writing/typography-presets.md). Author instructions live in [Style Profile](../../../site/user-docs/style-profile.md#typography-rules).
 
 ## Remaining work
 

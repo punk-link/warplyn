@@ -14,11 +14,13 @@ Stay within the request. Plans and reviews alone authorize no edits. Follow AGEN
 - Review functions at 40 nonblank, noncomment body lines or 20 statements. New functions must stay within 60 body lines and 25 statements. `npm run function-size:check` enforces this independently of complexity and includes test helpers. Nested function bodies are measured separately; direct `test`, `it` and `describe` registration callbacks are excluded, not their helpers or nested callbacks.
 - Existing oversized functions remain visible review debt. The Git comparison rejects added statements in oversized functions and functions newly crossing 60 body lines; formatting-only changes and recognized moves preserve their baseline. Do not treat a passing size check as proof of a single responsibility. Review long declarative mappings rather than granting blanket data-builder exemptions.
 - Target cognitive complexity below 10, including callbacks. Review 10–15 and simplify where clarity improves. Scores ≥16 fail. Avoid arbitrary splits to lower scores.
-- Follow [parameter and property counting rules](../../../docs/development/guides/testing.md#commands). Group properties by domain concept even below the limit. Each group must meet the limit. Avoid generic bags, nesting or inheritance to hide excess properties.
+- Follow [parameter and property counting rules](../../../docs/development/guides/testing/verification.md#commands). Group properties by domain concept even below the limit. Each group must meet the limit. Avoid generic bags, nesting or inheritance to hide excess properties.
 - Keep exported object contracts and returned records to about ten top-level members. Group related values under explicit domain names when a shape grows beyond that.
 - For `packages/server`, preserve the layer and feature ownership in [ADR-001](../../../docs/development/architecture/adr-001-three-layer-server-and-electron.md) and [ADR-014](../../../docs/development/architecture/adr-014-server-ai-boundaries.md). Run `npm run server:architecture:check` after changing server imports or ownership.
 
 ## Directories and ownership
+
+- Follow the [documentation hierarchy](../../../docs/README.md) when grooming repository knowledge. Separate current procedures, reference contracts, dated evidence and active plans. Keep the machine-readable product model and versioned release records at their stable root paths; regenerate derived inventories and preserve historical acceptance claims when rebasing links.
 
 - Within each layer and feature, group files by cohesive responsibility or workflow. Preserve existing application, infrastructure and presentation boundaries; directory cleanup does not change architectural ownership.
 - Introduce a subdirectory when independently meaningful responsibilities share one directory. File count prompts inspection, not a fixed limit or mechanical split.

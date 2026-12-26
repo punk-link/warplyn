@@ -25,4 +25,4 @@ Operators can collect local diagnostics through process tooling without another 
 
 ## Verification and references
 
-Test redaction, safe metadata, provider-stage records, and writer-failure isolation. The [runtime policy](../reference/runtime-privacy-and-network-policy.md) owns allowed stage fields; the [testing guide](../guides/testing.md) owns check procedures.
+Test redaction, safe metadata, provider-stage records, and writer-failure isolation. The [runtime policy](../reference/runtime-privacy-and-network-policy.md) owns allowed stage fields; the [testing guide](../guides/testing/verification.md) owns check procedures.

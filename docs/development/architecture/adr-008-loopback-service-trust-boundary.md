@@ -32,5 +32,5 @@ Authors can use browser development and Electron without trusting React with loc
 
 ## Verification and references
 
-Test configuration and transport boundaries, sender validation, safe responses, allowlists, cancellation, and shutdown. Use the [runtime policy](../reference/runtime-privacy-and-network-policy.md) and [testing guide](../guides/testing.md).
+Test configuration and transport boundaries, sender validation, safe responses, allowlists, cancellation, and shutdown. Use the [runtime policy](../reference/runtime-privacy-and-network-policy.md) and [testing guide](../guides/testing/verification.md).
 

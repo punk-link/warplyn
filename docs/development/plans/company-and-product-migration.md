@@ -2,7 +2,7 @@
 
 Status: manual release acceptance remains open. The 2026-09-30 record reported Warplyn v0.6.0 published and legacy announcement implementation merged in PR #249. Recheck remote state before continuing.
 
-Use this checklist to finish the legacy announcement and archival. The [local-data reference](../reference/local-data-compatibility-and-recovery.md#independent-installations-and-migration) owns installation isolation and compatibility. [ADR-010](../architecture/adr-010-author-controlled-preview-updates.md) owns update authority; the [release guide](../guides/desktop-release-and-recovery-runbook.md) owns publication and rollback. The [issue map](../reference/skladno-to-warplyn-issue-map.md) preserves all 60 transferred issue mappings.
+Use this checklist to finish the legacy announcement and archival. The [local-data reference](../reference/local-data-compatibility-and-recovery.md#independent-installations-and-migration) owns installation isolation and compatibility. [ADR-010](../architecture/adr-010-author-controlled-preview-updates.md) owns update authority; the [release guide](../guides/desktop/desktop-release-and-recovery-runbook.md) owns publication and rollback. The [issue map](../reference/skladno-to-warplyn-issue-map.md) preserves all 60 transferred issue mappings.
 
 ## Remaining acceptance
 
@@ -24,7 +24,7 @@ The pre-announcement installed legacy updater compatibility drill was waived on 
 
 ## Publication and archival
 
-Owner: release maintainer. Follow the [testing guide](../guides/testing.md) for changed code and packaged desktop gates.
+Owner: release maintainer. Follow the [testing guide](../guides/testing/verification.md) for changed code and packaged desktop gates.
 
 1. Reconcile outstanding organization Actions policies, integrations, Projects membership/access, and public recovery routes against current remote state. Record results or explicit maintainer waivers.
 2. Verify Warplyn assets anonymously and complete installed smoke acceptance. Verify the canonical [migration instructions](../../../site/user-docs/migration.md) have working downloads and recovery links.

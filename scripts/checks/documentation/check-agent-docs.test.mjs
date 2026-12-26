@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -50,5 +50,32 @@ test(
         assert.equal(invalid.status, 1);
         for (const problem of ["missing.md", "#unknown", "unknown npm script missing", "scripts/missing.mjs", "unknown skill unknown"])
             assert.ok(invalid.stderr.includes(problem), invalid.stderr);
+    }
+);
+
+
+test(
+    "documentation and root registry indexes reject broken links and accept valid navigation",
+    async (context) => {
+        const root = await mkdtemp(resolve(tmpdir(), "warplyn-doc-indexes-"));
+        context.after(() => rm(root, { recursive: true, force: true }));
+        await mkdir(resolve(root, "docs/development"), { recursive: true });
+        await writeFile(resolve(root, "package.json"), JSON.stringify({ scripts: {} }));
+        await writeFile(resolve(root, "AGENTS.md"), "# Instructions");
+        await writeFile(resolve(root, "docs/development/guide.md"), "# Local checks");
+        for (const [index, link] of [
+            ["docs/README.md", "development/guide.md#local-checks"],
+            ["product-model/README.md", "../docs/development/guide.md#local-checks"],
+            ["release-notes/README.md", "../docs/development/guide.md#local-checks"],
+        ]) {
+            await mkdir(dirname(resolve(root, index)), { recursive: true });
+            await writeFile(resolve(root, index), "[Missing](missing.md)");
+            const invalid = spawnSync(process.execPath, [checker], { cwd: root, encoding: "utf8" });
+            assert.equal(invalid.status, 1);
+            assert.ok(invalid.stderr.includes("missing.md"), invalid.stderr);
+            await writeFile(resolve(root, index), `[Guide](${link})`);
+            const valid = spawnSync(process.execPath, [checker], { cwd: root, encoding: "utf8" });
+            assert.equal(valid.status, 0, valid.stderr);
+        }
     }
 );

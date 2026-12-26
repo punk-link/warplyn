@@ -30,7 +30,7 @@ test(
 test(
     "model-call inventory maps every registered asset to a captured fixture group",
     () => {
-        const inventory = readFileSync(new URL("../../../../../docs/development/guides/model-call-inventory.md", import.meta.url), "utf8");
+        const inventory = readFileSync(new URL("../../../../../docs/development/reference/model-call-inventory.md", import.meta.url), "utf8");
         const fixtureData = readFileSync(new URL("../../../test-support/effective-model-call-instruction-fixtures.json", import.meta.url), "utf8");
         const fixtureGroups = Object.keys(JSON.parse(fixtureData));
         const mappings = getRegisteredInstructionMappings(inventory);

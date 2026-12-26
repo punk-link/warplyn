@@ -70,7 +70,7 @@ Pure renderer logic tests opt into Node with `// @vitest-environment node`. Test
 
 Before shared tests, run `npm run typecheck` from the root to refresh exported contracts in `dist`. Tests execute TypeScript source through tsx. Select existing test paths and check the workspace's `package.json` if its runner changes.
 
-Repository tooling is grouped by workflow in [scripts](../../../scripts/README.md). Script tests stay beside
+Repository tooling is grouped by workflow in [scripts](../../../../scripts/README.md). Script tests stay beside
 their owners; `npm test` discovers `scripts/**/*.test.mjs` recursively, including nested checks and release workflows.
 
 Every package keeps tests in its `tests` directory, mirroring layer and feature paths under `src`; test-local helpers stay
@@ -94,13 +94,13 @@ Hidden desktop journeys use two workers with separate data and profile directori
 
 For visible debugging in PowerShell, set `$env:WARPLYN_ELECTRON_TEST_HIDDEN = "false"` before running the tests, then run `Remove-Item Env:WARPLYN_ELECTRON_TEST_HIDDEN` to restore the default. The real native spelling-marker test requires this visible mode and remains separate from the deterministic synthetic correction test.
 
-Browser E2E does not exercise Electron IPC, preload isolation, native dialogs, credentials, packaging, or shutdown. For changes to these paths, run the relevant Electron and server tests and the affected desktop scenario in the [release guide](desktop-release-and-recovery-runbook.md). Report any desktop checks that could not be run separately from browser results.
+Browser E2E does not exercise Electron IPC, preload isolation, native dialogs, credentials, packaging, or shutdown. For changes to these paths, run the relevant Electron and server tests and the affected desktop scenario in the [release guide](../desktop/desktop-release-and-recovery-runbook.md). Report any desktop checks that could not be run separately from browser results.
 
 ### E2E failures
 
 Journeys live under `e2e/browser/<feature>` and `e2e/desktop/<feature>`; reusable fixtures live in
 `e2e/test-support/<runtime>`. Keep helpers with a single caller beside that scenario. See the
-[E2E directory guide](../../../e2e/README.md) for ownership and discovery commands. Both Playwright
+[E2E directory guide](../../../../e2e/README.md) for ownership and discovery commands. Both Playwright
 configurations discover feature subdirectories recursively; native dictionary journeys remain serial.
 
 Browser and desktop failures retain screenshots, traces, and error context under `test-results/browser` and `test-results/desktop`. CI uploads these directories on failure for seven days. Open a trace with `npx playwright show-trace <path-to-trace.zip>`. Use isolated test fixtures without provider credentials or private Author content.
@@ -109,7 +109,7 @@ Reproduce a failure with `npm run verify:browser -- <spec-file>` or `npm run ver
 
 ## Deterministic AI tests
 
-For opt-in live-model quality checks, cost controls, and local reports, see [Assistant evaluation](assistant-evaluation.md).
+For opt-in live-model quality checks, cost controls, and local reports, see [Assistant evaluation](../ai/assistant-evaluation.md).
 
 Provider tests use injected models, fetch implementations, or the deterministic E2E service. They require no API key or network call. Add fixtures at the narrowest existing provider or application boundary. Test stable domain events and safety behavior rather than SDK wording.
 

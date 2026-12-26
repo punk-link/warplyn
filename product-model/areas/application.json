@@ -241,7 +241,7 @@
         "Recognize the diff-stripe Settings flag as presentation-only only when parsed snapshots differ solely in its boolean contract/default and known pure validation/normalization. Preserve presentation journeys and classify mixed, unfamiliar or unavailable Settings changes conservatively."
       ],
       "forbidden": ["Automatic paid release evaluations, silently passing missing evidence, or an override for a different source."],
-      "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/assistant-evaluation.md" }
+      "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/ai/assistant-evaluation.md" }
     },
     {
       "id": "application.release-summary-evidence",
@@ -261,7 +261,7 @@
         "Bound request inputs and concurrency. On request-budget exhaustion, retain validated local checkpoints so the same command resumes automatically. Changed source, model, instructions or evidence invalidates affected checkpoints; credentials and raw input patches are excluded. Final wording and publication still require explicit approval."
       ],
       "forbidden": ["Unreviewed or stale notes, unsupported claims without evidence, or internal commit subjects automatically becoming benefits."],
-      "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/desktop-release-and-recovery-runbook.md" }
+      "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/desktop/desktop-release-and-recovery-runbook.md" }
     },
     {
       "id": "application.release-summary-publication",
@@ -271,7 +271,7 @@
       "event": "A platform creates or retries publication of the release.",
       "expected": ["Both platforms use the exact rendered body, and matching draft releases survive creation races and retries. The coordinating Windows workflow publishes only after both platform jobs succeed and all six nonempty assets are uploaded; a platform failure leaves an unpublished draft."],
       "forbidden": ["A workflow overwrites mismatched notes or uploads assets after a tag, body, or channel mismatch."],
-      "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/desktop-release-and-recovery-runbook.md" }
+      "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/desktop/desktop-release-and-recovery-runbook.md" }
     },
     {
       "id": "application.local-service-client-contract",
@@ -350,7 +350,7 @@
         "The app exposes no in-app downloader or updater."
       ],
       "forbidden": ["Squirrel or autoUpdater calls on Linux, or installer lifecycle actions deleting or rewriting the .warplyn directory."],
-      "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/desktop-release-and-recovery-runbook.md" }
+      "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/desktop/desktop-release-and-recovery-runbook.md" }
     },
     {
       "id": "application.electron-linux-release-discovery",
@@ -373,7 +373,7 @@
         "Installation creates Desktop and Start menu shortcuts for Warplyn."
       ],
       "forbidden": ["A second React application or renderer access to privileged resources."],
-      "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/desktop-release-and-recovery-runbook.md" }
+      "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/desktop/desktop-release-and-recovery-runbook.md" }
     },
     {
       "id": "application.electron-install-preserves-data",
@@ -383,7 +383,7 @@
       "event": "The preview is upgraded or reinstalled and then uninstalled.",
       "expected": ["The existing data reopens after upgrade or reinstall and remains on disk after uninstall."],
       "forbidden": ["Installer lifecycle actions deleting or rewriting the .warplyn directory."],
-      "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/desktop-release-and-recovery-runbook.md" }
+      "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/desktop/desktop-release-and-recovery-runbook.md" }
     },
     {
       "id": "application.electron-preview-update-discovery",

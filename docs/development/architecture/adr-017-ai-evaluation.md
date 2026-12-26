@@ -10,7 +10,7 @@ A poor Proposal can reflect incorrect routing, weak writing or a failed provider
 
 ## Decision
 
-Extend the [existing evaluation harness](../guides/assistant-evaluation.md) with explicit suites and shared synthetic fixtures.
+Extend the [existing evaluation harness](../guides/ai/assistant-evaluation.md) with explicit suites and shared synthetic fixtures.
 
 | Suite | Controlled boundary | Evidence |
 | --- | --- | --- |

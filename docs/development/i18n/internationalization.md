@@ -1,6 +1,6 @@
 # Internationalization
 
-English (`en`) defines the renderer inventory in `packages/web/src/i18n/messages.ts`. Native dialogs use the matching shared catalog. Installed translations are drafts pending human approval. See [locale terminology](../i18n/locale-terminology.md) for languages, reviewers and the issue #114 installation exception.
+English (`en`) defines the renderer inventory in `packages/web/src/i18n/messages.ts`. Native dialogs use the matching shared catalog. Installed translations are drafts pending human approval. See [locale terminology](locale-terminology.md) for languages, reviewers and the issue #114 installation exception.
 
 Show native language names. Saving Settings immediately updates renderer copy and HTML language. Persist interface locale independently of Article language. Fall back to English for unknown values.
 
@@ -18,7 +18,7 @@ Preserve Article text, proposals, findings, citations, user names, model IDs, en
 
 ## Command labels
 
-Look up ID and locale in [UI terminology](../i18n/ui-terminology.md). Match controls in menus, buttons, tooltips and instructions. Rename in catalogs and affected documentation together.
+Look up ID and locale in [UI terminology](ui-terminology.md). Match controls in menus, buttons, tooltips and instructions. Rename in catalogs and affected documentation together.
 
 - Prefer single-line captions at supported widths. Move redundant context into surrounding help. Review each workspace tab set for parallel wording.
 - Use `…` for actions requiring further input, including `Save to file…` and `Load from file…` on desktop and web. Omit it for immediate and confirmation-only actions such as Archive and Delete.

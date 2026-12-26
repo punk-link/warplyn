@@ -14,7 +14,7 @@ Use this product description with the motto:
 
 > Warplyn is a writing workspace with a personal AI editor. Write, revise, fact-check, and translate your Articles with AI when you want it. Review proposed changes and keep your own voice.
 
-Use the motto for positioning and concrete actions in UI and help. Add open-source, local-first and desktop details where relevant, as in the [README](../../../README.md).
+Use the motto for positioning and concrete actions in UI and help. Add open-source, local-first and desktop details where relevant, as in the [README](../../../../README.md).
 
 ## Author benefit and expectations
 
@@ -40,7 +40,7 @@ Use ordinary language. Put setup, cost, privacy and practical import limits besi
 
 Explain provider choice by writing needs and budget. Cover API access, internet requirements, provider charges and offline work together. Detail compatibility, per-model limits, import fidelity and offline AI constraints in setup and feature guides.
 
-The [public-site design guide](../ui/public-site-design.md) owns hierarchy and the [landing catalogs](../../../site/localization/landing-locales) own exact copy.
+The [public-site design guide](../../ui/public-site-design.md) owns hierarchy and the [landing catalogs](../../../../site/localization/landing-locales) own exact copy.
 
 ## Recommended starting model
 

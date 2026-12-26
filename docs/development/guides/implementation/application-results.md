@@ -60,4 +60,4 @@ Return a result where the caller decides what runs next. Keep forwarding methods
 
 ## Verification
 
-Direct tests cover semantic status/parameter mapping, known Article conflict identity and payloads, failure stopping promotion, Settings validation, safe legacy Skill mapping, browser incomplete-bundle cleanup, and native missing-folder retry without snapshot writes. Existing integration tests protect public errors, authority, generation completion, persistence, and recovery. Run the [testing guide](testing.md) gates, including browser journeys and packaged desktop journeys for renderer/native changes.
+Direct tests cover semantic status/parameter mapping, known Article conflict identity and payloads, failure stopping promotion, Settings validation, safe legacy Skill mapping, browser incomplete-bundle cleanup, and native missing-folder retry without snapshot writes. Existing integration tests protect public errors, authority, generation completion, persistence, and recovery. Run the [testing guide](../testing/verification.md) gates, including browser journeys and packaged desktop journeys for renderer/native changes.

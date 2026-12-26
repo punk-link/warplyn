@@ -65,7 +65,7 @@ jobs:
                   fi
                   dpkg-query -s warplyn > linux-acceptance/package.txt
                   if test -f installed-dependencies.txt; then cp installed-dependencies.txt linux-acceptance/; fi
-                  cp docs/development/guides/linux-installed-acceptance.md linux-acceptance/manual-checklist.md
+                  cp docs/development/evidence/desktop/linux-installed-acceptance.md linux-acceptance/manual-checklist.md
             - name: Verify desktop journeys
               env:
                   WARPLYN_ELECTRON_EXECUTABLE: /usr/lib/warplyn/Warplyn

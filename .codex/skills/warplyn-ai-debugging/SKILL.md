@@ -27,6 +27,6 @@ Live calls require prior authorization and an approved connection. Never silentl
 
 Establish cause before changing retries, concurrency, deadlines or validation. Passing mocks or improved recovery cannot prove provider compatibility. Reopen diagnosis if symptoms recur.
 
-Add a failing [regression test](../../../docs/development/guides/testing.md#focused-tests) at the schema, adapter, deadline or IPC boundary. Apply the smallest demonstrated fix and rerun the probe. Preserve cancellation, stale-Revision checks and completion gates. Mark partial findings incomplete.
+Add a failing [regression test](../../../docs/development/guides/testing/verification.md#focused-tests) at the schema, adapter, deadline or IPC boundary. Apply the smallest demonstrated fix and rerun the probe. Preserve cancellation, stale-Revision checks and completion gates. Mark partial findings incomplete.
 
 Remove probes and instrumentation. Report cause, results and remaining checks. Distinguish synthetic provider evidence from end-to-end Article verification.

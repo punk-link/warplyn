@@ -35,5 +35,5 @@ Every durable content change remains recoverable and attributable. Optimistic co
 
 ## Verification and references
 
-Test exact checkpoint promotion, conflict handling, immutable restoration, stale-artifact blocking, and independent translations. [Assistant execution and recovery](../reference/assistant-execution-and-recovery.md) specifies checkpoint and reply-application details. Canonical visible behavior remains in [Article Workspace](../../../product-model/areas/article-workspace.json) and [editorial workflows](../../../product-model/areas/editorial-workflows.json); use the [testing guide](../guides/testing.md).
+Test exact checkpoint promotion, conflict handling, immutable restoration, stale-artifact blocking, and independent translations. [Assistant execution and recovery](../reference/assistant-execution-and-recovery.md) specifies checkpoint and reply-application details. Canonical visible behavior remains in [Article Workspace](../../../product-model/areas/article-workspace.json) and [editorial workflows](../../../product-model/areas/editorial-workflows.json); use the [testing guide](../guides/testing/verification.md).
 

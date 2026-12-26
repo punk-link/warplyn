@@ -24,4 +24,4 @@ Contracts remain discoverable by domain and reusable across HTTP and IPC. Groupi
 
 ## Verification and references
 
-Check public imports and privileged dependency boundaries using the [testing guide](../guides/testing.md). Locate current modules through the [agent-work guide](../guides/context-efficient-agent-work.md).
+Check public imports and privileged dependency boundaries using the [testing guide](../guides/testing/verification.md). Locate current modules through the [agent-work guide](../guides/workflow/context-efficient-agent-work.md).

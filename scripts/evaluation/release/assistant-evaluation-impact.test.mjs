@@ -107,7 +107,7 @@ test(
     () => {
         const impact = classifyAssistantImpact(
             [
-                "docs/development/guides/assistant-evaluation.md",
+                "docs/development/guides/ai/assistant-evaluation.md",
                 "scripts/evaluation/release/assistant-evaluation-impact.mjs",
                 "scripts/evaluation/release/assistant-evaluation-release.mjs",
                 "scripts/evaluation/reporting/assistant-evaluation-dashboard.mjs",

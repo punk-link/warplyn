@@ -4,7 +4,7 @@ For the public landing and Plans pages, also follow [public-site design](public-
 
 Use the shared tokens in `packages/web/src/design-tokens.css`, loaded by `packages/web/src/styles.css`, and the shared components in `packages/web/src/ui/primitives.tsx`. Feature code must not introduce raw palette, radius, focus, elevation, font-size, or tracking values.
 
-For every Author-facing UI change, even without copy edits, [regenerate and verify UI terminology](../guides/internationalization.md#command-labels).
+For every Author-facing UI change, even without copy edits, [regenerate and verify UI terminology](../i18n/internationalization.md#command-labels).
 
 Run `npm run dev --workspace @skladno/web` and inspect the [live React primitives](http://localhost:5173/ui-language-preview.html) ([entry point](../../../packages/web/ui-language-preview.html)).
 
@@ -26,7 +26,7 @@ Settings lists use horizontal dividers between rows and consistent vertical padd
 
 ## Accessibility
 
-For copy and locale formatting changes, follow the [internationalization guide](../guides/internationalization.md). For a release accessibility review, use the [walkthrough](../guides/accessibility-release-walkthrough.md) and its [finding routing rules](../guides/accessibility-release-walkthrough.md#route-findings).
+For copy and locale formatting changes, follow the [internationalization guide](../i18n/internationalization.md). For a release accessibility review, use the [walkthrough](../guides/testing/accessibility-release-walkthrough.md) and its [finding routing rules](../guides/testing/accessibility-release-walkthrough.md#route-findings).
 
 - Resolve application-owned visible and accessible copy through the typed ICU catalog; never use translated text as logic or persisted values.
 - Give every focusable control a visible focus indicator, every icon-only control an accessible name, and every status a visible non-color cue.
@@ -75,5 +75,5 @@ Shared focus traversal owns movement and restoration. Features retain their loca
 Feature behavior belongs in the canonical records rather than this visual foundation:
 
 - [`product-model/areas`](../../../product-model/areas) records capabilities and contracts.
-- Focused design references define the [Article Library Panel and Navigation Rail](article-library-panel.md), [Editorial Assistant Panel](editorial-assistant-panel.md), [Article Workspace](article-workspace.md), and [Settings](settings.md). Read the matching reference when changing those surfaces.
+- Focused design references define the [Article Library Panel and Navigation Rail](workspace/article-library-panel.md), [Editorial Assistant Panel](workspace/editorial-assistant-panel.md), [Article Workspace](workspace/article-workspace.md), and [Settings](settings.md). Read the matching reference when changing those surfaces.
 - Generated inventories in [`docs/development/product`](../product) summarize the product model and must not be edited directly.

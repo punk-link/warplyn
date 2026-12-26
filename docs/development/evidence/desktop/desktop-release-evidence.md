@@ -1,6 +1,6 @@
 # Desktop release evidence
 
-These dated reports describe prior builds. Use the [release runbook](desktop-release-and-recovery-runbook.md) for current acceptance.
+These dated reports describe prior builds. Use the [release runbook](../../guides/desktop/desktop-release-and-recovery-runbook.md) for current acceptance.
 
 ## 1.0 acceptance
 

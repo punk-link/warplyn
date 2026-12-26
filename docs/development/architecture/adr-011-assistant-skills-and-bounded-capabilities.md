@@ -50,4 +50,4 @@ Authors can combine approved editorial work in conversation without losing delib
 
 ## Verification and references
 
-[Assistant execution and recovery](../reference/assistant-execution-and-recovery.md) owns capability coverage, bounded discovery, model routing, Skill lifecycle, and handoff details. Canonical behavior remains in [editorial workflows](../../../product-model/areas/editorial-workflows.json) and [Article Workspace](../../../product-model/areas/article-workspace.json). Test authority, scope, discovery, cancellation, recovery, and independent Workspace use through the [testing guide](../guides/testing.md).
+[Assistant execution and recovery](../reference/assistant-execution-and-recovery.md) owns capability coverage, bounded discovery, model routing, Skill lifecycle, and handoff details. Canonical behavior remains in [editorial workflows](../../../product-model/areas/editorial-workflows.json) and [Article Workspace](../../../product-model/areas/article-workspace.json). Test authority, scope, discovery, cancellation, recovery, and independent Workspace use through the [testing guide](../guides/testing/verification.md).

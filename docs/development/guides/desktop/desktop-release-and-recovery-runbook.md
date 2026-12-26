@@ -1,14 +1,14 @@
 # Desktop release and recovery runbook
 
-Use for stable and preview builds on Windows 11 x64 and [supported Linux systems](linux-installed-acceptance.md). See [update policy](../reference/desktop-release-and-update-policy.md) for channels and assets, [data compatibility](../reference/local-data-compatibility-and-recovery.md) for restore boundaries and [past acceptance](desktop-release-evidence.md) for historical results.
+Use for stable and preview builds on Windows 11 x64 and [supported Linux systems](../../evidence/desktop/linux-installed-acceptance.md). See [update policy](../../reference/desktop-release-and-update-policy.md) for channels and assets, [data compatibility](../../reference/local-data-compatibility-and-recovery.md) for restore boundaries and [past acceptance](../../evidence/desktop/desktop-release-evidence.md) for historical results.
 
 ## Release checklist
 
-1. Follow [development setup](development-setup.md). Start on clean `main` with authenticated GitHub CLI and `npm ci`. Never dispatch against inherited Skladno tags.
-2. Run [core, browser and packaged desktop gates](testing.md#pr-comparison-and-final-verification), `npm test` and `npm run build`. Confirm lint, typecheck and product checks passed. Run [accessibility acceptance](accessibility-release-walkthrough.md). Link unresolved blockers to issues and record an explicit release decision.
+1. Follow [development setup](../workflow/development-setup.md). Start on clean `main` with authenticated GitHub CLI and `npm ci`. Never dispatch against inherited Skladno tags.
+2. Run [core, browser and packaged desktop gates](../testing/verification.md#pr-comparison-and-final-verification), `npm test` and `npm run build`. Confirm lint, typecheck and product checks passed. Run [accessibility acceptance](../testing/accessibility-release-walkthrough.md). Link unresolved blockers to issues and record an explicit release decision.
 3. Run the checks below on disposable profiles. Record versions, architecture, OS, browser, commands, outcomes, defects and outstanding checks. Exclude secrets, private paths, Article content, databases and raw traffic.
-4. Review [Assistant evaluation selection](assistant-evaluation.md#release-selection-and-overrides). Selected live checks require current evidence or a source-bound manual gap. Review [test patch disclosure](testing.md#test-change-explanations) before automation. Test review sends patches separately from release notes.
-5. Review and publish the candidate, then test the installed update. For legacy announcement gates use the [migration plan](../plans/company-and-product-migration.md).
+4. Review [Assistant evaluation selection](../ai/assistant-evaluation.md#release-selection-and-overrides). Selected live checks require current evidence or a source-bound manual gap. Review [test patch disclosure](../testing/verification.md#test-change-explanations) before automation. Test review sends patches separately from release notes.
+5. Review and publish the candidate, then test the installed update. For legacy announcement gates use the [migration plan](../../plans/company-and-product-migration.md).
 
 ## Clean-profile manual author journey
 
@@ -58,7 +58,7 @@ Run `npm run make:electron:linux` and `node scripts/desktop/validate-appimage.mj
 
 ### Spelling changes
 
-Use visible Windows and Linux packages with synthetic prose. Run the native Russian suggestions scenario with `WARPLYN_ELECTRON_TEST_HIDDEN=false` per [Electron verification](testing.md#electron-verification). The injected menu fixture cannot establish native detection or keyboard behavior.
+Use visible Windows and Linux packages with synthetic prose. Run the native Russian suggestions scenario with `WARPLYN_ELECTRON_TEST_HIDDEN=false` per [Electron verification](../testing/verification.md#electron-verification). The injected menu fixture cannot establish native detection or keyboard behavior.
 
 - Check underlines, mouse and keyboard menus, screen-reader feedback, focus/caret, undo/redo, Draft restart, Revision save and Proposal staleness. Exclude code and raw URLs while checking readable links.
 - Prepare regional dictionaries, retry initialization failures, restart offline and switch Article language. Only its dictionary or system fallback should activate. Test narrow and desktop Settings, menu and Settings word changes, partial bulk failures, restart and restore isolation. Remove test words including Windows OS entries.
@@ -66,7 +66,7 @@ Use visible Windows and Linux packages with synthetic prose. Run the native Russ
 
 ### Telemetry
 
-Set GitHub Production `WARPLYN_POSTHOG_PROJECT_KEY` to the approved public capture key only. Verify missing configuration blocks telemetry-enabled builds. Check the fixed US batch endpoint, opt-out across restart, re-enable, offline handling and shutdown with pending Draft. Verify payloads, access, retention and IP handling only in an authorized environment. See [runtime privacy](../reference/runtime-privacy-and-network-policy.md#release-analytics-review).
+Set GitHub Production `WARPLYN_POSTHOG_PROJECT_KEY` to the approved public capture key only. Verify missing configuration blocks telemetry-enabled builds. Check the fixed US batch endpoint, opt-out across restart, re-enable, offline handling and shutdown with pending Draft. Verify payloads, access, retention and IP handling only in an authorized environment. See [runtime privacy](../../reference/runtime-privacy-and-network-policy.md#release-analytics-review).
 
 ## Prepare and publish
 
@@ -106,7 +106,7 @@ Confirm both package versions and lockfile, reviewed record, tag and commit on `
 
 On failure keep the unpublished draft and retry the same tag. Stop on mismatched metadata or existing publication. If the tag preceded its commit reaching `main`, verify containment then dispatch `gh workflow run electron-windows.yml --ref main -f tag=v1.2.3` with the actual tag.
 
-For each stable Windows release, CI generates and validates WinGet manifests from the built installer and saves a `winget-v<version>` workflow artifact. Complete the disposable installation, upgrade, and uninstall checks before submitting it using the [WinGet submission procedure](../../../distribution/winget/README.md). Preview releases do not generate WinGet manifests.
+For each stable Windows release, CI generates and validates WinGet manifests from the built installer and saves a `winget-v<version>` workflow artifact. Complete the disposable installation, upgrade, and uninstall checks before submitting it using the [WinGet submission procedure](../../../../distribution/winget/README.md). Preview releases do not generate WinGet manifests.
 
 ## Preview update drill
 

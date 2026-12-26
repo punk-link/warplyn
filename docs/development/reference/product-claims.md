@@ -1,6 +1,6 @@
 # Product claims register
 
-Reviewed 2026-12-02. Evidence below is repository documentation, canonical product contracts, and website implementation. This is a source audit, not a fresh desktop walkthrough or live-provider test. Product contracts describe implemented behavior but do not establish model quality. Recheck affected evidence before changing [positioning](../guides/product-positioning.md).
+Reviewed 2026-12-02. Evidence below is repository documentation, canonical product contracts, and website implementation. This is a source audit, not a fresh desktop walkthrough or live-provider test. Product contracts describe implemented behavior but do not establish model quality. Recheck affected evidence before changing [positioning](../guides/product/product-positioning.md).
 
 | ID | Permitted claim | Evidence | Boundary |
 | --- | --- | --- | --- |

@@ -1,6 +1,6 @@
 # Accessibility release walkthrough
 
-This reusable checklist covers Application Settings and the Editorial Workspace in the Windows Chromium application. It does not cover Electron packaging, other browsers, or screen-reader certification. Store each execution as a dated result beside this guide. The latest result is [2026-08-21](accessibility-results/2026-08-21.md).
+This reusable checklist covers Application Settings and the Editorial Workspace in the Windows Chromium application. It does not cover Electron packaging, other browsers, or screen-reader certification. Store each execution as a dated result beside this guide. The latest result is [2026-08-21](../../evidence/accessibility-results/2026-08-21.md).
 
 ## Repeatable setup
 
@@ -20,7 +20,7 @@ Record P, F, B, or N/A. A failure or block needs a reason and linked issue befor
 
 | ID | Area and expected observable result | A: 1440 x 1024 light | B: 1280 x 800 dark |
 | --- | --- | --- | --- |
-| WS-01 | Workspace focus areas follow [ADR-012](../architecture/adr-012-workspace-keyboard-focus-areas.md). Panel collapse controls have names and visible focus. |  |  |
+| WS-01 | Workspace focus areas follow [ADR-012](../../architecture/adr-012-workspace-keyboard-focus-areas.md). Panel collapse controls have names and visible focus. |  |  |
 | WS-02 | Write supports keyboard editing, save, Draft recovery, and current-save feedback. Content does not clip or overlap a focused control. |  |  |
 | WS-03 | Proposal Review exposes labelled decision controls and non-color diff cues. Accepting a Proposal returns focus to Write. |  |  |
 | WS-04 | Revision History and preview are keyboard reachable. Restore confirmation contains focus and restores it after cancel or confirmation. |  |  |
@@ -66,7 +66,7 @@ For lasting service, renderer, persistence, network or shared interaction decisi
 
 ### Route terminology
 
-Update the [glossary](../../../site/user-docs/glossary.md) for missing or ambiguous Author concepts, incorrect definitions or retired concepts. Exclude visual labels, implementation names and test wording.
+Update the [glossary](../../../../site/user-docs/glossary.md) for missing or ambiguous Author concepts, incorrect definitions or retired concepts. Exclude visual labels, implementation names and test wording.
 
 ### Close the finding
 

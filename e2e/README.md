@@ -15,4 +15,4 @@ order, and browser journeys share backend data; do not rely on another file leav
 
 For focused runs, pass a feature spec path relative to the configured runtime directory, for example
 `npm run verify:browser -- articles/article-title.spec.ts`. See the
-[testing guide](../docs/development/guides/testing.md) for prerequisites, hidden desktop behavior and evidence.
+[testing guide](../docs/development/guides/testing/verification.md) for prerequisites, hidden desktop behavior and evidence.
