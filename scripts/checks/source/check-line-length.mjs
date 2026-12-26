@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { extname, join } from "node:path";
+import { join } from "node:path";
+import { isSourceFile } from "./source-file-policy.mjs";
 import { getSourceChangeComparison } from "../../verification/source-change-comparison.mjs";
 
 
@@ -8,7 +9,6 @@ const [base, head] = process.argv.slice(2);
 const comparison = getSourceChangeComparison(base, head);
 console.log(`Line-length comparison: ${comparison.description}`);
 const lineLimit = 160;
-const sourceExtensions = new Set([".cjs", ".js", ".mjs", ".ts", ".tsx"]);
 const lineBreakPattern = /\r?\n/u;
 const diffHunkPattern = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/u;
 const nullCharacter = "\0";
@@ -65,7 +65,7 @@ function isAddedDiffLine(line) {
 
 function addViolation(violations, path, lineNumber, sourceLine) {
     const length = Array.from(sourceLine).length;
-    if (sourceExtensions.has(extname(path)) && length > lineLimit)
+    if (isSourceFile(path) && length > lineLimit)
         violations.push({ path, lineNumber, length });
 }
 
@@ -81,7 +81,7 @@ function findLongUntrackedLines() {
     const violations = [];
 
     for (const path of files) {
-        if (!sourceExtensions.has(extname(path)))
+        if (!isSourceFile(path))
             continue;
 
         const lines = readFileSync(join(process.cwd(), path), "utf8").split(lineBreakPattern);

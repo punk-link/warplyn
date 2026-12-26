@@ -10,6 +10,19 @@ import { fileURLToPath } from "node:url";
 const checker = fileURLToPath(new URL("./web-import-boundaries.mjs", import.meta.url));
 
 
+test(
+    "renderer boundaries cover every source and module extension",
+    () => {
+        const extensions = ["ts", "tsx", "mts", "cts", "js", "jsx", "mjs", "cjs"];
+        const files = Object.fromEntries(extensions.map((extension) => [`ui/violation.${extension}`, `import "../App.${extension}";`]));
+        const result = checkFixture(files);
+        assert.equal(result.status, 1, result.stdout + result.stderr);
+        for (const extension of extensions)
+            assert.ok(result.stderr.includes(`ui/violation.${extension}:1`), result.stderr);
+    }
+);
+
+
 function checkFixture(files) {
     const root = mkdtempSync(join(tmpdir(), "warplyn-import-boundaries-"));
     assert.equal(dirname(resolve(root)), resolve(tmpdir()));

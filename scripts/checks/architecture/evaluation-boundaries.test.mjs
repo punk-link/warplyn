@@ -7,6 +7,23 @@ import { collectPackageSources, evaluationBoundaryViolations } from "./evaluatio
 
 
 test(
+    "development-tooling boundaries cover all source extensions and misplaced suites",
+    (context) => {
+        const directory = mkdtempSync(join(tmpdir(), "warplyn-boundary-extensions-"));
+        context.after(() => rmSync(directory, { recursive: true, force: true }));
+        const extensions = ["ts", "tsx", "mts", "cts", "js", "jsx", "mjs", "cjs"];
+        const paths = extensions.map((extension) => join(directory, `feature.${extension}`));
+        paths.forEach((path) => writeFileSync(path, ""));
+        assert.deepEqual(collectPackageSources(directory).sort(), [...paths].sort());
+        for (const extension of extensions) {
+            assert.equal(evaluationBoundaryViolations(`packages/web/src/feature.${extension}`, 'import "@skladno/ai-evaluation";').length, 1);
+            assert.equal(evaluationBoundaryViolations(`packages/web/src/feature.spec.${extension}`, "").length, 1);
+        }
+    }
+);
+
+
+test(
     "package boundary discovery includes nested renderer TSX sources",
     (context) => {
         const directory = mkdtempSync(join(tmpdir(), "warplyn-package-boundaries-"));

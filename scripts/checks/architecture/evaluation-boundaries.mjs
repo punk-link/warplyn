@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, posix, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { isSourceFile } from "../source/source-file-policy.mjs";
 
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -9,8 +10,7 @@ const testingExports = new Set(
     Object.keys(JSON.parse(readFileSync(join(root, "packages/server/package.json"), "utf8")).exports)
         .filter((key) => key.startsWith("./testing/")).map((key) => `@skladno/server/${key.slice(2)}`)
 );
-const testFilenamePattern = /\.test(?:-utils|-fixture)?\.tsx?$/u;
-const sourceFilenamePattern = /\.tsx?$/u;
+const testFilenamePattern = /\.(?:test(?:-utils|-fixture)?|spec)\.(?:[cm]?[jt]s|[jt]sx)$/u;
 
 
 function imports(source) {
@@ -96,7 +96,7 @@ export function collectPackageSources(directory) {
             if (entry.isDirectory())
                 return collectPackageSources(path);
 
-            return sourceFilenamePattern.test(entry.name) ? [path] : [];
+            return isSourceFile(entry.name) ? [path] : [];
         }
     );
 }

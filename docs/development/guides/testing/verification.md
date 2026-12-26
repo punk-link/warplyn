@@ -15,6 +15,13 @@ Direct test-registration callbacks are exempt from function measurements, but ne
 checked. Test/spec suite files retain the focused-suite file-length policy; their helpers still have
 function limits. Review file size at 300 lines and fail at 350 for other source files.
 
+Line-length and architecture checks recognize `.js`, `.jsx`, `.mjs`, `.cjs`, `.ts`, `.tsx`, `.mts`
+and `.cts`. Architecture checks retain their owning package and production/test boundaries. The
+type-aware data-property check intentionally covers TypeScript under package `src`, `tests` and
+`test-support` (`.ts`, `.tsx`, `.mts`, `.cts`), where project-service type information is available;
+root configuration, site and repository scripts retain ordinary ESLint checks. All-source size checks
+and changed-line checks keep their distinct comparison policies.
+
 `project-style/multiline-list-layout` requires each argument, parameter, or object property on its own line
 when its enclosing parentheses or braces span multiple lines. Opening and closing delimiters surround the items
 on separate lines. Nested lists are checked independently; single-line lists remain compact. The rule autofixes

@@ -2,6 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import ts from "typescript";
+import { isSourceFile, withoutSourceExtension } from "../source/source-file-policy.mjs";
 
 const repositoryRoot = process.cwd();
 const sourceRoot = path.join(repositoryRoot, "packages", "web", "src");
@@ -62,9 +63,8 @@ async function collectSourceFiles(directory) {
             continue;
         }
 
-        const tsxPattern = /\.(ts|tsx)$/;
-        const testFilenamePattern = /\.test\.(ts|tsx)$/;
-        if (tsxPattern.test(entry.name) && !testFilenamePattern.test(entry.name))
+        const testFilenamePattern = /\.test\.(?:[cm]?[jt]s|[jt]sx)$/u;
+        if (isSourceFile(entry.name) && !testFilenamePattern.test(entry.name))
             files.push(entryPath);
     }
 
@@ -84,9 +84,7 @@ function resolveRelativeImport(sourceFile, importPath) {
     const sourceDirectory = path.posix.dirname(sourceFile);
     const resolved = path.posix.normalize(path.posix.join(sourceDirectory, importPath));
 
-    const jsxTsxPattern = /\.(?:js|jsx|ts|tsx)$/;
-
-    return resolved.replace(jsxTsxPattern, "");
+    return withoutSourceExtension(resolved);
 }
 
 

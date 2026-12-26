@@ -1,4 +1,5 @@
 import { builtinModules } from "node:module";
+import { isSourceFile } from "../source/source-file-policy.mjs";
 
 
 const providerImportRule = "server-provider-sdk-only-infrastructure";
@@ -22,12 +23,12 @@ const trustedModelAdapterPath = new RegExp(
 );
 
 
-const testSourceFilenamePattern = /\.test(?:-utils)?\.ts$/;
+const testSourceFilenamePattern = /\.test(?:-utils)?\.(?:[cm]?[jt]s|[jt]sx)$/u;
 
 
 function isProductionSource(sourcePath) {
     return sourcePath.startsWith("packages/server/src/") &&
-        sourcePath.endsWith(".ts") &&
+        isSourceFile(sourcePath) &&
         !sourcePath.includes("/test-support/") &&
         !testSourceFilenamePattern.test(sourcePath);
 }

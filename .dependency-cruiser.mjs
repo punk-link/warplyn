@@ -154,9 +154,9 @@ export default {
         detectImportsInAmbientModules: true,
         moduleSystems: ["es6"],
         enhancedResolveOptions: {
-            extensions: [".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".json"],
+            extensions: [".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs", ".json"],
         },
-        exclude: "\\.test(?:-utils)?\\.ts$",
+        exclude: "\\.test(?:-utils)?\\.(?:[cm]?[jt]s|[jt]sx)$",
         doNotFollow: "^packages/shared/src/",
     },
 };

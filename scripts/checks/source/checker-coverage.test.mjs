@@ -9,6 +9,7 @@ import test from "node:test";
 
 const complexityChecker = fileURLToPath(new URL("./complexity-check.mjs", import.meta.url));
 const sizeChecker = fileURLToPath(new URL("./function-size-check.mjs", import.meta.url));
+const lineChecker = fileURLToPath(new URL("./check-line-length.mjs", import.meta.url));
 
 
 function fixture(context) {
@@ -28,8 +29,32 @@ function fixture(context) {
     };
     const run = (checker) => spawnSync(process.execPath, [checker, "--failures-only"], { cwd: root, encoding: "utf8" });
 
-    return { root, write, run };
+    return { root, write, run, git };
 }
+
+
+test(
+    "line-length gate covers every source extension for untracked and tracked changes",
+    (context) => {
+        const { root, write, git } = fixture(context);
+        const paths = ["js", "jsx", "mjs", "cjs", "ts", "tsx", "mts", "cts"].map((extension) => `tool.${extension}`);
+        paths.forEach((path) => write(path, "// " + "x".repeat(161) + "\n"));
+        write("dist/generated.mts", "// " + "x".repeat(200) + "\n");
+        write("notes.md", "x".repeat(200));
+        const run = () => spawnSync(process.execPath, [lineChecker], { cwd: root, encoding: "utf8" });
+        const untracked = run();
+        assert.equal(untracked.status, 1, untracked.stdout + untracked.stderr);
+        paths.forEach((path) => assert.ok(untracked.stderr.includes(path), untracked.stderr));
+        assert.ok(!untracked.stderr.includes("generated.mts"), untracked.stderr);
+        git("add", ".");
+        git("commit", "--quiet", "-m", "Existing long lines");
+        assert.equal(run().status, 0);
+        paths.forEach((path) => write(path, "// " + "y".repeat(161) + "\n"));
+        const tracked = run();
+        assert.equal(tracked.status, 1, tracked.stdout + tracked.stderr);
+        paths.forEach((path) => assert.ok(tracked.stderr.includes(path), tracked.stderr));
+    }
+);
 
 
 test(

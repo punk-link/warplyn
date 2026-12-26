@@ -14,7 +14,7 @@ const repositoryRoot = path.resolve(scriptDirectory, "../../..");
 const dependencyCruiserCli = path.join(repositoryRoot, "node_modules", "dependency-cruiser", "bin", "dependency-cruiser.mjs");
 const configPath = path.join(repositoryRoot, ".dependency-cruiser.mjs");
 const legacyExceptionsPath = path.join(scriptDirectory, "server-architecture-boundaries.legacy.json");
-const inputGlob = "packages/server/src/**/*.ts";
+const inputGlob = "packages/server/src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}";
 const privateFeatureImportRule = "server-feature-imports-only-public-contracts";
 const configuredFeatureBoundaryRules = new Set(
     ["server-assistant-no-editorial-imports", "server-editorial-no-assistant-imports",

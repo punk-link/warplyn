@@ -4,7 +4,29 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
 
-import { checkModelCallInventory, findModelCallSites } from "./model-call-inventory.mjs";
+import { checkModelCallInventory, findModelCallSites, collectProductionServerSources } from "./model-call-inventory.mjs";
+
+
+test(
+    "model-call discovery and parsing include all source extensions",
+    (context) => {
+        const root = mkdtempSync(join(tmpdir(), "warplyn-model-extensions-"));
+        context.after(() => rmSync(root, { recursive: true, force: true }));
+        const paths = ["ts", "tsx", "mts", "cts", "js", "jsx", "mjs", "cjs"].map(
+            (extension) => `packages/server/src/infrastructure/editorial/adapters/runner.${extension}`
+        );
+        for (const path of paths) {
+            mkdirSync(dirname(join(root, path)), { recursive: true });
+            const jsx = path.endsWith("jsx") || path.endsWith("tsx") ? "const view = <span />;" : "";
+            writeFileSync(join(root, path), `import { generateText } from "ai"; export function run() { ${jsx} return generateText({}); }`);
+        }
+
+        assert.deepEqual(collectProductionServerSources(root), [...paths].sort());
+        const sites = findModelCallSites(paths, root);
+        assert.equal(sites.length, paths.length);
+        paths.forEach((path) => assert.ok(sites.includes(`${path}#run:generateText[1]`), sites.join("\n")));
+    }
+);
 
 
 test(

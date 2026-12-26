@@ -12,6 +12,24 @@ const noExceptions = { schemaVersion: 1, exceptions: [] };
 
 
 test(
+    "server dependency rules inspect all source extensions",
+    async () => {
+        const extensions = ["ts", "tsx", "mts", "cts", "js", "jsx", "mjs", "cjs"];
+        const files = Object.fromEntries(
+            extensions.map(
+                (extension) => [`packages/server/src/application/violation.${extension}`, 'import "../infrastructure/private.ts";']
+            )
+        );
+        files["packages/server/src/infrastructure/private.ts"] = "export {};";
+        const result = await checkFixture(files);
+        assert.equal(result.productionSourceCount, extensions.length + 1, result.errors.join("\n"));
+        for (const extension of extensions)
+            assert.ok(result.errors.some((error) => error.includes(`application/violation.${extension}`)), result.errors.join("\n"));
+    }
+);
+
+
+test(
     "SDK access follows the migrated model adapters while arbitrary Assistant modules remain blocked",
     async () => {
         const source = 'import type { LanguageModel } from "ai"; export type Model = LanguageModel;';

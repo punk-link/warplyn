@@ -1,4 +1,5 @@
 import { collectSourceModelCallSites, getPackageName, isBuiltin } from "./model-call-source-analysis.mjs";
+import { isProductionSource } from "./server-external-imports.mjs";
 
 import { readFileSync, readdirSync } from "node:fs";
 
@@ -20,7 +21,6 @@ const trustedModelAdapterPath = new RegExp(
     "u"
 );
 const safeExternalPackages = new Set(["@napi-rs/keyring", "@skladno/shared", "yaml", "zod"]);
-const testSourceFilenamePattern = /\.test(?:-utils)?\.ts$/u;
 const inventoryEntryPattern = /`([^`]+)`/gu;
 const fixtureMappingSeparator = " => ";
 
@@ -38,7 +38,7 @@ export function findModelCallSites(sourcePaths, root = repositoryRoot) {
     const sites = [];
     for (const sourcePath of sourcePaths) {
         const source = readFileSync(path.join(root, sourcePath), "utf8");
-        const sourceFile = ts.createSourceFile(sourcePath, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+        const sourceFile = ts.createSourceFile(sourcePath, source, ts.ScriptTarget.Latest, true);
         sites.push(...collectSourceModelCallSites(sourceFile, sourcePath));
     }
 
@@ -50,7 +50,7 @@ export function findModelAdapterPackages(sourcePaths, root = repositoryRoot) {
     const packages = new Set();
     for (const sourcePath of sourcePaths.filter((candidate) => trustedModelAdapterPath.test(candidate))) {
         const source = readFileSync(path.join(root, sourcePath), "utf8");
-        const sourceFile = ts.createSourceFile(sourcePath, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+        const sourceFile = ts.createSourceFile(sourcePath, source, ts.ScriptTarget.Latest, true);
         for (const specifier of collectModuleSpecifiers(sourceFile)) {
             const packageName = getPackageName(specifier);
             if (packageName && !safeExternalPackages.has(packageName) && !isBuiltin(specifier))
@@ -155,7 +155,7 @@ function collectProductionSources(directory, root, sources) {
         }
 
         const sourcePath = toPosix(path.relative(root, absolutePath));
-        if (sourcePath.endsWith(".ts") && !testSourceFilenamePattern.test(sourcePath))
+        if (isProductionSource(sourcePath))
             sources.push(sourcePath);
     }
 }

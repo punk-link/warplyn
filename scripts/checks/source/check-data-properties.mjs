@@ -7,6 +7,7 @@ import tseslint from "typescript-eslint";
 import projectStyle from "../../../eslint-rules/project-style.mjs";
 import { getDataPropertyChangeScope } from "./data-property-change-scope.mjs";
 import { getSourceChangeComparison } from "../../verification/source-change-comparison.mjs";
+import { isTypescriptFile } from "./source-file-policy.mjs";
 
 
 const root = process.cwd();
@@ -15,11 +16,10 @@ const argumentsWithoutMode = process.argv.slice(2).filter((argument) => argument
 const [baseArgument, headArgument] = argumentsWithoutMode;
 const comparison = allMode ? undefined : getSourceChangeComparison(baseArgument, headArgument);
 console.log(`Data-property comparison: ${comparison?.description ?? "all source files"}`);
-const sourcePattern = "packages/*/{src,tests,test-support}/**/*.{ts,tsx}";
+const sourcePattern = "packages/*/{src,tests,test-support}/**/*.{ts,tsx,mts,cts}";
 const hunkPattern = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/u;
 const lineBreakPattern = /\r?\n/u;
-const typescriptPathPattern = /\.tsx?$/u;
-const sourcePathPattern = /^packages\/[^/]+\/(?:src|tests|test-support)\/.+\.tsx?$/u;
+const sourcePathPattern = /^packages\/[^/]+\/(?:src|tests|test-support)\/.+\.(?:[cm]?ts|tsx)$/u;
 const nullCharacter = String.fromCharCode(0);
 const changedLines = allMode ? undefined : getChangedLines();
 
@@ -95,7 +95,7 @@ function readTrackedLines(diff) {
 
 function addUntrackedLines(linesByPath) {
     for (const untrackedPath of runGit(["ls-files", "--others", "--exclude-standard", "-z"]).split(nullCharacter).filter(Boolean)) {
-        if (!untrackedPath.startsWith("packages/") || !typescriptPathPattern.test(untrackedPath))
+        if (!untrackedPath.startsWith("packages/") || !isTypescriptFile(untrackedPath))
             continue;
 
         const path = untrackedPath.replaceAll("/", sep);

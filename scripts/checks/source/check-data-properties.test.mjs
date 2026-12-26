@@ -52,7 +52,7 @@ test(
         try {
             mkdirSync(directory, { recursive: true });
             writeFileSync(join(root, "eslint.config.mjs"), "export default [{}];\n");
-            writeFileSync(join(root, "tsconfig.json"), JSON.stringify({ compilerOptions: { strict: true }, include: ["packages/**/*.ts"] }));
+            writeFileSync(join(root, "tsconfig.json"), JSON.stringify({ compilerOptions: { strict: true }, include: ["packages/**/*"] }));
             writeFileSync(fixture, source("before"));
             git("init", "--quiet");
             const base = commit();
@@ -100,6 +100,25 @@ test(
             const untracked = check();
             assert.equal(untracked.status, 1, untracked.stdout + untracked.stderr);
             assert.match(untracked.stderr, untrackedShapePattern);
+            for (const extension of ["tsx", "mts", "cts"])
+                writeFileSync(join(directory, `untracked-${extension}.${extension}`), source("untracked extension"));
+
+            const extensions = check();
+            assert.equal(extensions.status, 1, extensions.stdout + extensions.stderr);
+            for (const extension of ["tsx", "mts", "cts"])
+                assert.ok(extensions.stderr.includes(`untracked-${extension}.${extension}:3 This data shape has 21 properties`), extensions.stderr);
+
+            commit();
+            for (const extension of ["tsx", "mts", "cts"])
+                writeFileSync(join(directory, `untracked-${extension}.${extension}`), source("tracked change"));
+
+            const trackedExtensions = check();
+            assert.equal(trackedExtensions.status, 1, trackedExtensions.stdout + trackedExtensions.stderr);
+            for (const extension of ["tsx", "mts", "cts"])
+                assert.ok(
+                    trackedExtensions.stderr.includes(`untracked-${extension}.${extension}:3 This data shape has 21 properties`),
+                    trackedExtensions.stderr
+                );
         } finally {
             rmSync(root, { recursive: true, force: true });
         }
