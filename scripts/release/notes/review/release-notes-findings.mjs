@@ -59,11 +59,11 @@ export function validateFindings(result, { evidenceIds, commits, securityEvidenc
         throw new ReleaseReviewIncompleteError();
 
     const { covered, security, uncertain } = collectFindingEvidence(result.findings, evidenceIds, commits);
-    if (!evidenceIds.every((id) => covered.has(id)))
+    const complete = evidenceIds.every((id) => covered.has(id)) &&
+        securityEvidenceIds.every((id) => security.has(id)) &&
+        uncertainEvidenceIds.every((id) => uncertain.has(id));
+    if (!complete)
         throw new ReleaseReviewIncompleteError();
-
-    assert(securityEvidenceIds.every((id) => security.has(id)), "Release consolidation dropped security evidence. Retry preparation.");
-    assert(uncertainEvidenceIds.every((id) => uncertain.has(id)), "Release consolidation dropped unresolved uncertainty. Retry preparation.");
 }
 
 

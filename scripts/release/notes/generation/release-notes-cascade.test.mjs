@@ -307,16 +307,17 @@ test(
 
 
 test(
-    "invented evidence and lost security or uncertainty stop the cascade",
+    "invented evidence and unknown commits stop the cascade",
     async () => {
-        for (const mode of ["unknown", "security", "uncertain", "commit"]) {
+        for (const mode of ["unknown", "commit"]) {
             await assert.rejects(
                 () => generateReleaseNotes(
                     options(
                         {
                             fetchResponse: transport(
                                 (input) => {
-                                    return findingsWithInvalidEvidence(input, mode);
+                                    if (input.stage === "review")
+                                        return invalidReviewFindings(findings(input), mode);
                                 }
                             )
                         }
@@ -328,28 +329,53 @@ test(
 );
 
 
-function findingsWithInvalidEvidence(input, mode) {
-    const kind = ["security", "uncertain"].includes(mode) ? mode : "bugFix";
-    const result = findings(input, kind);
-    if (input.stage === "review")
-        return invalidReviewFindings(result, mode);
+for (const kind of ["security", "uncertain"]) {
+    test(
+        `consolidation that loses ${kind} evidence is discarded and subdivided before synthesis`,
+        async (t) => {
+            const expected = kind === "security"
+                ? { ...draft, security: true, securityReason: "Fixes an Article import vulnerability.", securityCommits: ["abc"] }
+                : draft;
+            const ids = new Set();
+            let discarded = 0;
+            let synthesized = false;
+            const fetchResponse = transport(
+                (input) => {
+                    if (input.stage === "review") {
+                        input.changes.forEach((change) => ids.add(change.id));
+                        return findings(input, kind);
+                    }
 
-    if (mode === "security" && input.stage === "consolidate")
-        return { ...result, findings: result.findings.map((finding) => ({ ...finding, kind: "internal" })) };
+                    if (input.stage === "consolidate") {
+                        discarded++;
+                        return { complete: true, findings: input.findings.map((item) => ({ ...item, kind: "internal" })) };
+                    }
 
-    if (mode === "uncertain" && input.stage === "consolidate")
-        return { ...result, findings: result.findings.map((finding) => ({ ...finding, kind: "change", uncertainty: "" })) };
+                    if (input.stage === "synthesize") {
+                        synthesized = true;
+                        assert(input.findings.every((item) => item.kind === kind));
+                        assert.deepEqual(new Set(input.findings.flatMap((item) => item.evidenceIds)), ids);
+                        if (kind === "security")
+                            assert.deepEqual(new Set(input.requiredSecurityEvidenceIds), ids);
 
-    return undefined;
+                        return synthesis(input, expected);
+                    }
+                }
+            );
+            const config = options({ cwd: repository(t), fetchResponse });
+            assert.deepEqual(await generateReleaseNotes(config), expected);
+            assert(discarded > 0 && synthesized);
+            const attempts = discarded;
+            assert.deepEqual(await generateReleaseNotes(config), expected);
+            assert.equal(discarded, attempts);
+        }
+    );
 }
 
 
 function invalidReviewFindings(result, mode) {
     if (mode === "unknown")
         return { ...result, findings: [{ ...result.findings[0], evidenceIds: ["invented"] }] };
-
-    if (mode === "uncertain")
-        return result;
 
     if (mode === "commit")
         return { ...result, findings: result.findings.map((finding) => ({ ...finding, commits: ["unknown"] })) };
