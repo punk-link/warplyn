@@ -58,7 +58,7 @@ Opacity-derived text color is reserved for established placeholder treatment. St
 | `workspace-scrollbar` | CSS scrollbar color | Quiet Article and Assistant scroll thumbs; lighter in light appearance, strong-border color in dark appearance |
 | `status-glow` | `shadow-status-glow` | Active work indicators |
 
-Article body text uses `text-editor-ink`. The dark theme pairs near-white Article text with a near-black editor surface for approximately 17.6:1 contrast. Shell surfaces, borders, and secondary text use neutral grays; teal identifies interactions and selection, while semantic status and diff colors retain their meaning.
+Article body text uses `text-editor-ink`. The dark theme pairs soft gray Article text (`#d4d4d4`) with a near-black editor surface (`#0b0b0b`) for approximately 13.3:1 contrast, reducing glare across long passages. Shell surfaces, borders, and secondary text use neutral grays; teal identifies interactions and selection, while semantic status and diff colors retain their meaning.
 
 Use each semantic status foreground with its matching `*-soft` background through `Status`, `Banner`, or the relevant control state.
 
