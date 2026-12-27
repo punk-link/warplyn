@@ -209,31 +209,33 @@ export function AssistantTimelineMessage(
 
     const responseRef = useResponseVisibility(trackRead ? message : undefined);
 
-    return <article ref={responseRef} className={authorMessage ? "group ml-6 mt-2" : "p-0"} aria-label={authorMessage ? label : undefined}>
+    return <article ref={responseRef} className={authorMessage ? "group ml-6 mt-6" : "mt-2 p-0"} aria-label={authorMessage ? label : undefined}>
         <TimelineMessageBody
             message={message}
             presentation={presentation}
             skillNames={skillNames}
             factCheckClaims={factCheckClaims} />
         {children}
-        <AssistantMessageActions
-            message={message}
-            skillId={skillId}
-            earlierSuggestion={earlierSuggestion}
-            view={view}
-            openView={openView}
-            openSkillFolder={openSkillFolder}
-            onRetry={onRetry}
-            applyEdit={applyEdit}
-            intl={intl} />
-        <AssistantMessageMetadata
-            compact={Boolean(children)}
-            message={message}
-            dateTime={dateTime}
-            skillId={skillId}
-            skillNames={skillNames}
-            intl={intl}
-            onCheckpoint={onCheckpoint} />
+        <div className={authorMessage ? undefined : "mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 [&>div]:mt-0"}>
+            <AssistantMessageMetadata
+                compact={Boolean(children)}
+                message={message}
+                dateTime={dateTime}
+                skillId={skillId}
+                skillNames={skillNames}
+                intl={intl}
+                onCheckpoint={onCheckpoint} />
+            <AssistantMessageActions
+                message={message}
+                skillId={skillId}
+                earlierSuggestion={earlierSuggestion}
+                view={view}
+                openView={openView}
+                openSkillFolder={openSkillFolder}
+                onRetry={onRetry}
+                applyEdit={applyEdit}
+                intl={intl} />
+        </div>
     </article>;
 }
 

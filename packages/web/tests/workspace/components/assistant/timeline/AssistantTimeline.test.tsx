@@ -140,7 +140,7 @@ describe(
                 const response = trail.closest("article")!;
                 expect(response).toBeTruthy();
                 expect(response.textContent).not.toContain("Completed");
-                expect(response.querySelector("time")).toBeNull();
+                expect(response.querySelector("time")?.dateTime).toBe(timestamp);
                 view.unmount();
             }
         );

@@ -14,6 +14,10 @@ Use these decisions for the desktop Editorial Assistant Panel and its collapsed 
 ## Skills and composer
 
 - Align inline Skill and Article selection chip labels to the surrounding text baseline in messages and the composer.
+- Place timestamps beside message actions in a wrapping footer row. Author metadata remains available on hover and keyboard focus; responses include timestamps even when completed without a Skill.
+- Place action buttons after the metadata. Add 24px above Author requests and 8px above Assistant responses, in addition to the timeline gap, to group each request with its response while separating the next exchange.
+- Keep response footer buttons 24px tall for fine pointers, matching checkpoint controls, with at least 36px targets for coarse pointers.
+- Start every response footer with its date, followed by status, Skill metadata and action buttons.
 - Place the composer in a fixed footer.
 - Keep one input border around the composer, without an additional footer separator. The expanded inline panel has no vertical divider from the Article; preserve the resize target. Article and conversation scrollbars appear immediately during scrolling, then fade out over 220 ms after 800 ms of inactivity. Reduced motion disables the fade. Preserve a stable gutter and native forced-colors visibility.
 - Reserve textarea space for an inline paper-plane Send icon at the lower right. Give the icon-only Send control an accessible name and never let it cover entered text.
