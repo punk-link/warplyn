@@ -30,6 +30,30 @@ function settingsBack() {
 }
 
 
+it(
+    "keeps the Library mounted while an uncached Article loads",
+    async () => {
+        const client = createFakeClient();
+        const first = createArticleFixture("first", "First Article");
+        const second = createArticleFixture("second", "Second Article");
+        const body = deferred<Article>();
+        client.listArticleSummaries = vi.fn().mockResolvedValue([summarizeArticle(first), summarizeArticle(second)]);
+        client.getArticle = vi.fn((id: string) => id === second.id ? body.promise : Promise.resolve(first));
+        const user = userEvent.setup();
+        render(<App client={client} />);
+        await screen.findByRole("heading", { name: "First Article" });
+        const library = screen.getByRole("complementary", { name: "Article Library Panel" });
+        const secondArticleName = /Second Article/;
+        await user.click(screen.getByRole("button", { name: secondArticleName }));
+        expect(screen.getByRole("complementary", { name: "Article Library Panel" })).toBe(library);
+        expect(screen.queryByText("No Articles yet")).toBeNull();
+        await act(async () => body.resolve(second));
+        await screen.findByRole("heading", { name: "Second Article" });
+        expect(screen.getByRole("complementary", { name: "Article Library Panel" })).toBe(library);
+    }
+);
+
+
 // Product scenarios: application.settings-independent-of-articles
 it(
     "opens Settings and backups while the Article list is unresolved",

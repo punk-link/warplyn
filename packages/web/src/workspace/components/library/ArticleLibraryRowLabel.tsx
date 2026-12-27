@@ -1,6 +1,6 @@
 import type { ArticleSummary } from "@skladno/shared";
 import { useIntl } from "react-intl";
-import { ArticleIcon, ChevronRightIcon } from "../../../ui/icons.js";
+import { ArchiveIcon, ArticleIcon, ChevronRightIcon } from "../../../ui/icons.js";
 import type { ArticleAttention } from "../../state/articles/attention/combine-article-attention.js";
 import { ArticleAttentionIndicator } from "../ArticleAttentionIndicator.js";
 
@@ -13,6 +13,18 @@ export function ArticleLibraryRowLabel(
     const intl = useIntl();
     const title = article.title.trim() || intl.formatMessage({ id: "article.defaultTitle" });
     const chevronClass = expanded ? "rotate-90" : "";
+
+    if (article.archived) {
+        const updatedAt = formatUpdatedAt(article.updatedAt, intl.formatMessage);
+        return <span className="flex min-w-0 items-center gap-2 text-muted" title={`${title} · ${updatedAt}`}>
+            {childCount > 0
+                ? <ChevronRightIcon className={`size-3 shrink-0 transition-transform duration-150 motion-reduce:transition-none ${chevronClass}`} />
+                : <ArchiveIcon className="size-3 shrink-0" />}
+            <span className="min-w-0 flex-1 truncate text-xs font-normal leading-4">{title}</span>
+            <ArticleAttentionIndicator attention={attention} />
+            <span className="shrink-0 text-xs leading-4">{article.language}</span>
+        </span>;
+    }
 
     return <span className="flex gap-2">
         {childCount > 0

@@ -7,7 +7,7 @@ import { useIntl } from "react-intl";
 import { publishingProfileMessageId } from "../../i18n/publishing.js";
 import { getShortcutHint } from "../../key-bindings/shortcut-hint.js";
 import { useNotifications } from "../../notifications/NotificationProvider.js";
-import { Banner, Button, EmptyState } from "../../ui/primitives.js";
+import { ActivityIndicator, Banner, Button, EmptyState } from "../../ui/primitives.js";
 import type { AssistantSelectionSnapshot } from "../editor/selection/contracts/assistant-selection-snapshot.js";
 import type { ArticleFilesState } from "../state/articles/files/article-files-state.js";
 import type { ArticleRevisionsState } from "../state/articles/history/article-revisions-state.js";
@@ -54,6 +54,11 @@ export function ArticleWorkspace({ state, actions }: { state: ArticleWorkspaceVi
     const { createBlank, shortcutOverrides } = actions;
     const intl = useIntl();
     const article = workspace.selectedArticle;
+
+    if (!article && workspace.state === "loading")
+        return <div role="status" className="flex h-full items-center justify-center gap-2 text-muted">
+            <ActivityIndicator />{intl.formatMessage({ id: "workspace.loadingArticles" })}
+        </div>;
 
     if (!article)
         return <EmptyState title={intl.formatMessage({ id: "navigation.noArticlesYet" })} className="h-full">
