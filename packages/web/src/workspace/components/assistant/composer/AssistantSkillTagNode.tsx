@@ -27,7 +27,7 @@ function SkillTag({ skill, nodeKey }: { skill: AssistantComposerSkill; nodeKey: 
         data-assistant-skill-tag
         data-assistant-skill-chip
         contentEditable={false}
-        className={("mx-1 inline-flex h-5 min-h-0 max-w-[calc(100%-0.5rem)] items-center gap-1 align-middle rounded-full border border-brand/45 bg-brand-soft " +
+        className={("mx-1 inline-flex h-5 min-h-0 max-w-[calc(100%-0.5rem)] items-center gap-1 align-baseline rounded-full border border-brand/45 bg-brand-soft " +
         "px-1.5 text-xs font-semibold text-brand")}
         aria-label={intl.formatMessage({ id: "assistant.selectedSkill" }, { skill: label })}>
         <span className="relative -top-px">{label}</span>

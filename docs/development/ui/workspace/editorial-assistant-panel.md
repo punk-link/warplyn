@@ -13,6 +13,7 @@ Use these decisions for the desktop Editorial Assistant Panel and its collapsed 
 
 ## Skills and composer
 
+- Align inline Skill and Article selection chip labels to the surrounding text baseline in messages and the composer.
 - Place the composer in a fixed footer.
 - Keep one input border around the composer, without an additional footer separator. The expanded inline panel has no vertical divider from the Article; preserve the resize target. Article and conversation scrollbars appear immediately during scrolling, then fade out over 220 ms after 800 ms of inactivity. Reduced motion disables the fade. Preserve a stable gutter and native forced-colors visibility.
 - Reserve textarea space for an inline paper-plane Send icon at the lower right. Give the icon-only Send control an accessible name and never let it cover entered text.
