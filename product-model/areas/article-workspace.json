@@ -309,7 +309,7 @@
         "packages/web/src/workspace/components/article-status/ArticleStatusBar.tsx",
         "packages/web/src/workspace/state/publishing/publishing-state.ts"
       ],
-      "contract": "The Status Bar language selector updates metadata without creating a Revision. Copy transfers Markdown by default and offers deterministic plain text. Built-in and custom profiles remain selectable; character limits are guidance only, and the application does not publish directly.",
+      "contract": "The Status Bar language selector updates metadata without creating a Revision. Copy transfers Markdown by default and offers deterministic plain text. Built-in and custom profiles remain selectable; character limits are guidance only, and the application does not publish directly. The character counter displays localized numbers without a visible unit label, using muted regular-weight text. Warning and over-limit icons retain semantic colors; accessible labels and tooltips retain character guidance.",
       "persistence": "Article language and publishing-profile metadata with persisted default fallbacks.",
       "relatedCapabilityIds": ["history-and-publishing.publishing-copy", "settings.publishing-profiles"]
     }

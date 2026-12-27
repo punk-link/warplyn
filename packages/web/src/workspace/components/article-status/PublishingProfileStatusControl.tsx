@@ -38,7 +38,7 @@ export function PublishingProfileStatusControl(
     const trigger = useRef<HTMLButtonElement>(null);
     const menuId = useId();
     const tone = publishingTone(length);
-    const toneClasses = { error: "font-semibold text-danger", warning: "font-semibold text-warning", info: "text-muted" };
+    const toneClasses = { error: "text-danger", warning: "text-warning", info: "text-muted" };
 
 
     async function selectProfile(profileId: PublishLimitProfileId) {
@@ -54,7 +54,7 @@ export function PublishingProfileStatusControl(
             className={[
                 "inline-flex h-6 items-center gap-1 rounded-control px-1.5 hover:bg-brand-soft ",
                 "hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ",
-                toneClasses[tone],
+                "text-muted",
             ].join("")}
             type="button"
             aria-controls={open ? menuId : undefined}
@@ -69,7 +69,7 @@ export function PublishingProfileStatusControl(
 
                 openStatusMenu(event, onOpen, menuId);
             }}>
-            {tone !== "info" && <StatusIcon tone={tone} className="size-3 shrink-0" />}
+            {tone !== "info" && <StatusIcon tone={tone} className={`size-3 shrink-0 translate-y-px ${toneClasses[tone]}`} />}
             <span>{publishingCountText(length, profile, intl)}</span>
             <ChevronDownIcon className={`size-3 transition-transform ${open ? "rotate-180" : ""}`} />
         </button>
@@ -98,12 +98,9 @@ function publishingCountLabel(length: PublishingLength, profile: PublishLimitPro
 
 function publishingCountText(length: PublishingLength, profile: PublishLimitProfile, intl: IntlShape): string {
     if (profile.characterLimit === undefined)
-        return intl.formatMessage({ id: "publishing.characterCount" }, { count: intl.formatNumber(length.count) });
+        return intl.formatNumber(length.count);
 
-    return intl.formatMessage(
-        { id: "status.characterCount" },
-        { characterCount: intl.formatNumber(length.count), characterLimit: intl.formatNumber(profile.characterLimit) }
-    );
+    return `${intl.formatNumber(length.count)} / ${intl.formatNumber(profile.characterLimit)}`;
 }
 
 
