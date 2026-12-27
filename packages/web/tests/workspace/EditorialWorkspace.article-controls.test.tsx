@@ -263,7 +263,7 @@ describe(
                 const statusBarScope = within(statusBar.container);
 
                 expect(statusBarScope.getByText("v2")).toBeTruthy();
-                const charactersPattern = /1,234 \/ 3,000 characters/;
+                const charactersPattern = /^1,234 \/ 3,000$/;
                 expect(statusBarScope.getByText(charactersPattern)).toBeTruthy();
                 const charactersRemainingPattern = /1,766 characters remaining/;
                 expect(statusBarScope.queryByText(charactersRemainingPattern)).toBeNull();
