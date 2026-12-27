@@ -253,6 +253,9 @@ function TimelineMessageBody(
 ) {
     const intl = useIntl();
     const { authorMessage, label, messageContent, selectionText, skillOffset, skillId, handoffOwnsContent } = presentation;
+    if (!authorMessage && message.appliedEdit)
+        return null;
+
     return <div className={authorMessage ? "rounded-panel border border-brand/45 bg-brand-soft p-2" : undefined}>
         {!authorMessage && <p className="text-xs font-semibold text-muted">{label}</p>}
         <AuthorMessageContent

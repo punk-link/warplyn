@@ -25,4 +25,5 @@ Use these decisions for the desktop Editorial Assistant Panel and its collapsed 
 
 - Use the default translation languages from General Settings. Translation requests may target every configured language other than the current Article language; completed targets are selected in the Translations View.
 - Keep generated output and request status in the conversation area distinct from the Article.
+- Once an edit has actually been applied, show one concise Revision confirmation with the usual metadata. Hide duplicate chat prose and original/replacement previews. Pending suggestions retain their preview and Apply control, regardless of the current direct-edit toggle.
 - Preserve explicit approval for proposals and retain clear streaming, error, and cancellation controls.

@@ -26,6 +26,34 @@ function renderMessage(message: AssistantMessage, props: Partial<ComponentProps<
 }
 
 
+it(
+    "shows only a Revision confirmation after a direct edit is applied",
+    () => {
+        const view = renderMessage(
+            {
+                id: "direct-edit",
+                articleId: "article",
+                role: "assistant",
+                kind: "response",
+                status: "completed",
+                responseKind: "edit_applied",
+                template: "edit_applied",
+                content: "Repeated generated prose",
+                editCandidate: { target: "article", replacement: "Generated replacement" },
+                appliedEdit: { revisionId: "revision" },
+                createdAt: "2026-01-01T00:00:00.000Z",
+                updatedAt: "2026-01-01T00:00:00.000Z",
+            }
+        );
+        expect(within(view.container).getByRole("status").textContent).toBe("Applied as a new Revision");
+        expect(within(view.container).queryByText("Requested edit applied")).toBeNull();
+        expect(within(view.container).queryByText("Generated replacement")).toBeNull();
+        expect(within(view.container).queryByText("Repeated generated prose")).toBeNull();
+        expect(within(view.container).queryByText("Suggested replacement")).toBeNull();
+    }
+);
+
+
 describe(
     "AssistantTimelineMessage",
     () => {
@@ -88,6 +116,9 @@ describe(
                 );
                 expect(within(view.container).queryByRole("button", { name: "Apply to selection" })).toBeNull();
                 expect(within(view.container).getByText("Applied as a new Revision")).toBeTruthy();
+                expect(within(view.container).queryByText("Exact replacement")).toBeNull();
+                expect(within(view.container).queryByText("Original text")).toBeNull();
+                expect(within(view.container).queryByText("Suggested replacement")).toBeNull();
             }
         );
 
