@@ -16,7 +16,8 @@ export function AssistantMessageMetadata(
     }
 ) {
     if (message.role === "author")
-        return <div className={("pointer-events-none mt-2 flex flex-wrap items-center justify-end gap-2 opacity-0 transition-opacity group-hover:pointer-events-auto " +
+        return <div className={("pointer-events-none mt-2 flex flex-wrap items-center justify-end gap-2 opacity-0 " +
+            "transition-opacity group-hover:pointer-events-auto " +
             "group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100")}>
             <time dateTime={message.createdAt} className="text-xs text-muted">{dateTime}</time>
             {message.requestId && (

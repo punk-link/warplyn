@@ -20,7 +20,8 @@ export function AssistantEditorNotes({ notes }: { notes: readonly EditorNote[] }
             onClick={() => setExpanded((open) => !open)}
             className={("flex min-h-9 w-full items-center gap-2 rounded-control text-left transition-colors hover:text-ink " +
                 "focus-visible:outline focus-visible:outline-brand motion-reduce:transition-none")}>
-            <ChevronRightIcon className={`size-3 shrink-0 translate-y-px transition-transform duration-200 motion-reduce:transition-none ${expanded ? "rotate-90" : ""}`} />
+            <ChevronRightIcon className={"size-3 shrink-0 translate-y-px transition-transform duration-200 " +
+                `motion-reduce:transition-none ${expanded ? "rotate-90" : ""}`} />
             {intl.formatMessage({ id: "notes.included" })}
             <span className="ml-auto tabular-nums">{intl.formatNumber(notes.length)}</span>
         </button>

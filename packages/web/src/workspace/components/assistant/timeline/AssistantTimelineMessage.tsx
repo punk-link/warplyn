@@ -111,7 +111,9 @@ function AuthorMessageContent(
             </span>
         )}
         {skillOffset === undefined ? content : <>{content.slice(0, skillOffset)}
-            <span className="mx-1 inline-flex h-5 items-center align-baseline rounded-full border border-brand/45 bg-surface-raised px-1.5 text-xs font-semibold text-brand">{skillId && getSkillLabel(skillId, skillNames)}</span>
+            <span className={"mx-1 inline-flex h-5 items-center align-baseline rounded-full border border-brand/45 " +
+                "bg-surface-raised px-1.5 text-xs font-semibold text-brand"}>{skillId && getSkillLabel(skillId, skillNames)}
+            </span>
             {skillId === BUILT_IN_SKILL.TRANSLATION && targetLanguage && <>{intl.formatMessage({ id: "assistant.translationTarget" }, { language: targetLanguage })}{content.slice(skillOffset) && " "}</>}
             {content.slice(skillOffset)}
         </>}
