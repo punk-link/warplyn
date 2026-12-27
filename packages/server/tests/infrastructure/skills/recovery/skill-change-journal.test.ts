@@ -10,10 +10,16 @@ import { SkillChangeJournal } from "../../../../src/infrastructure/skills/recove
 for (const [label, name, content] of [
     ["malformed JSON", "damaged.json", "{broken"],
     ["mismatched identity", "wrong.json", JSON.stringify({ requestId: "request", skillId: "author-review" })],
-    ["unsafe recovery files", `${createHash("sha256").update("request").digest("hex")}.json`,
-        JSON.stringify({ requestId: "request", skillId: "author-review", previousFiles: { "../outside.md": "unsafe" } })],
-    ["invalid snapshot", `${createHash("sha256").update("request").digest("hex")}.json`,
-        JSON.stringify({ requestId: "request", skillId: "author-review", previousFiles: { "SKILL.md": "not a valid Skill" } })],
+    [
+        "unsafe recovery files",
+        `${createHash("sha256").update("request").digest("hex")}.json`,
+        JSON.stringify({ requestId: "request", skillId: "author-review", previousFiles: { "../outside.md": "unsafe" } })
+    ],
+    [
+        "invalid snapshot",
+        `${createHash("sha256").update("request").digest("hex")}.json`,
+        JSON.stringify({ requestId: "request", skillId: "author-review", previousFiles: { "SKILL.md": "not a valid Skill" } })
+    ],
     ["oversized data", "oversized.json", "x".repeat(2 * 1024 * 1024 + 1)],
 ]) {
     test(

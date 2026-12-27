@@ -35,9 +35,7 @@ test(
             const { id, manifest } = await transfers.createExport();
             assert.deepEqual(
                 manifest.files.map((file) => file.path),
-                [
-                    "database.sqlite", "skill-history/deleted/revision-1/SKILL.md", "skills/current/SKILL.md",
-                ]
+                ["database.sqlite", "skill-history/deleted/revision-1/SKILL.md", "skills/current/SKILL.md",]
             );
 
             const imported = await transfers.beginImport(manifest);

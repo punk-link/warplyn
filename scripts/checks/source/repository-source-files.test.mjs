@@ -23,12 +23,21 @@ test(
         git("config", "commit.gpgsign", "false");
         write(".gitignore", "node_modules/\ndist/\n.tmp/\nsite/user-docs/.vitepress/.temp/\n");
         const sources = [
-            "eslint-rules/rule.mjs", "e2e/test-support/helper.ts", "site/build/plugin.mts", "scripts/build/helper.cjs",
-            "root.config.cts", "packages/future/src/index.ts", "site/user-docs/.vitepress/theme/index.ts", "site/example.test.ts",
+            "eslint-rules/rule.mjs",
+            "e2e/test-support/helper.ts",
+            "site/build/plugin.mts",
+            "scripts/build/helper.cjs",
+            "root.config.cts",
+            "packages/future/src/index.ts",
+            "site/user-docs/.vitepress/theme/index.ts",
+            "site/example.test.ts",
         ];
         sources.forEach((path) => write(path));
         for (const path of [
-            "node_modules/dependency/index.js", "site/dist/output.js", ".tmp/probe.ts", "site/public/image.svg",
+            "node_modules/dependency/index.js",
+            "site/dist/output.js",
+            ".tmp/probe.ts",
+            "site/public/image.svg",
             "site/user-docs/.vitepress/.temp/app.js"
         ])
             write(path);

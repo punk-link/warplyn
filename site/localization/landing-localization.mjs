@@ -80,9 +80,7 @@ function translateLandingAttributes(node, transform) {
 
         if (node.tagName === "meta" && attribute.name === "content" &&
             node.attrs.some(
-                (entry) => [
-                    "description", "og:title", "og:description", "og:image:alt", "twitter:title", "twitter:description",
-                ].includes(entry.value)
+                (entry) => ["description", "og:title", "og:description", "og:image:alt", "twitter:title", "twitter:description",].includes(entry.value)
             ))
             attribute.value = transform(attribute.value);
     }

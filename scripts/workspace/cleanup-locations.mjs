@@ -4,11 +4,21 @@ import { join } from "node:path";
 
 export function cleanupLocations(root) {
     const directories = [
-        ".e2e-data", ".tmp", "test-results", "playwright-report", "coverage",
-        ".codex/outputs", ".codex/typography-ui-dictionary-trace", ".impeccable/shots",
-        "site/dist", "site/user-docs/.vitepress/dist", "site/user-docs/.vitepress/cache",
-        "site/user-docs/.vitepress/.temp", "site/public/docs",
-        ".assistant-evaluations/promptfoo", ".assistant-evaluations/promptfoo-demo",
+        ".e2e-data",
+        ".tmp",
+        "test-results",
+        "playwright-report",
+        "coverage",
+        ".codex/outputs",
+        ".codex/typography-ui-dictionary-trace",
+        ".impeccable/shots",
+        "site/dist",
+        "site/user-docs/.vitepress/dist",
+        "site/user-docs/.vitepress/cache",
+        "site/user-docs/.vitepress/.temp",
+        "site/public/docs",
+        ".assistant-evaluations/promptfoo",
+        ".assistant-evaluations/promptfoo-demo",
     ];
     const packages = join(root, "packages");
     if (existsSync(packages))

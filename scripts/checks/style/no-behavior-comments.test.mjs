@@ -31,7 +31,8 @@ test(
                     {
                         code: "function saveArticle() { // Persist the Article before returning.\n}",
                         errors: [{ messageId: "behaviorComment" }],
-                    }],
+                    }
+                ],
             }
         );
     }

@@ -29,11 +29,13 @@ function completed(result) {
         JSON.stringify(
             {
                 status: "completed",
-                output: [{
-                    type: "message",
-                    status: "completed",
-                    content: [{ type: "output_text", text: JSON.stringify(result) }]
-                }]
+                output: [
+                    {
+                        type: "message",
+                        status: "completed",
+                        content: [{ type: "output_text", text: JSON.stringify(result) }]
+                    }
+                ]
             }
         )
     );

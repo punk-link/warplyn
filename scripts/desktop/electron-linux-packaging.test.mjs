@@ -9,12 +9,17 @@ test(
     "desktop packaging excludes test sources and outputs while retaining runtime and native assets",
     () => {
         const ignored = (path) => forgeConfig.packagerConfig.ignore.some((pattern) => pattern.test(path));
-        for (const path of ["/tests", "/tests/presentation/main.test.ts", "/dist-tests/tests/main.test.js",
-            "/test-support/fixture.ts", "/dist-test-support/fixture.js", "/tsconfig.test.json"])
+        for (const path of [
+            "/tests",
+            "/tests/presentation/main.test.ts",
+            "/dist-tests/tests/main.test.js",
+            "/test-support/fixture.ts",
+            "/dist-test-support/fixture.js",
+            "/tsconfig.test.json"
+        ])
             assert.equal(ignored(path), true, path);
 
-        for (const path of ["/dist/main.js", "/dist/preload.cjs", "/assets/icon.png", "/package.json",
-            "/node_modules/@napi-rs/keyring/index.js"])
+        for (const path of ["/dist/main.js", "/dist/preload.cjs", "/assets/icon.png", "/package.json", "/node_modules/@napi-rs/keyring/index.js"])
             assert.equal(ignored(path), false, path);
     }
 );

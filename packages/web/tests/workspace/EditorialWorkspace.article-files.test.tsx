@@ -136,9 +136,7 @@ describe(
                 fireEvent.contextMenu(row);
                 const menu = screen.getByRole("menu", { name: "Second Article" });
                 expect(within(menu).getAllByRole("menuitem").map((item) => item.textContent)).toEqual(
-                    [
-                        "Save to file…", "Load from file…", "Pin", "Archive", "Regenerate title", "Delete",
-                    ]
+                    ["Save to file…", "Load from file…", "Pin", "Archive", "Regenerate title", "Delete",]
                 );
                 expect(within(menu).getByRole("separator")).toBeTruthy();
                 await userEvent.click(screen.getByRole("menuitem", { name: "Save to file…" }));

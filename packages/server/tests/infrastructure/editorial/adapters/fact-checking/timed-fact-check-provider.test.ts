@@ -30,9 +30,7 @@ test(
         assert.equal(extracted.responseId, "private-response");
         assert.deepEqual(
             lines.map((line) => JSON.parse(line).stage),
-            [
-                "fact_check_extraction", "fact_check_matching", "fact_check_research", "fact_check_evaluation",
-            ]
+            ["fact_check_extraction", "fact_check_matching", "fact_check_research", "fact_check_evaluation",]
         );
         for (const line of lines) {
             const record = JSON.parse(line);

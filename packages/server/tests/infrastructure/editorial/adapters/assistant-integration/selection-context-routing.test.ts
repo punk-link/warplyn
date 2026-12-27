@@ -34,7 +34,9 @@ test(
     async () => {
         const usage = { inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 }, outputTokens: { total: 1, text: 1, reasoning: 0 } };
         const answerParts: LanguageModelV3StreamPart[] = [
-            { type: "text-start", id: "answer" }, { type: "text-delta", id: "answer", delta: "Answer" }, { type: "text-end", id: "answer" },
+            { type: "text-start", id: "answer" },
+            { type: "text-delta", id: "answer", delta: "Answer" },
+            { type: "text-end", id: "answer" },
             { type: "finish", finishReason: { unified: "stop", raw: undefined }, usage },
         ];
         for (const needsArticle of [true, false]) {
@@ -55,15 +57,17 @@ test(
                 history: [],
                 instructions: [],
                 skills: [],
-                tools: [{
-                    capability: "read_selection",
-                    input: "none" as const,
-                    description: "Read the selected writing only when needed.",
-                    execute: async () => {
-                        reads++;
-                        return { selectedSource: "selected-source", readOnlyContext: "neighbor-definition" };
-                    },
-                }],
+                tools: [
+                    {
+                        capability: "read_selection",
+                        input: "none" as const,
+                        description: "Read the selected writing only when needed.",
+                        execute: async () => {
+                            reads++;
+                            return { selectedSource: "selected-source", readOnlyContext: "neighbor-definition" };
+                        },
+                    }
+                ],
             };
             const prompt = JSON.stringify(createAssistantConversationPrompt(request));
             assert.ok(prompt.includes("available through read_selection"));
@@ -102,7 +106,9 @@ test(
             {
                 doStream: modelStream(
                     [
-                        { type: "text-start", id: "answer" }, { type: "text-delta", id: "answer", delta: "Answer" }, { type: "text-end", id: "answer" },
+                        { type: "text-start", id: "answer" },
+                        { type: "text-delta", id: "answer", delta: "Answer" },
+                        { type: "text-end", id: "answer" },
                         { type: "finish", finishReason: { unified: "stop", raw: undefined }, usage },
                     ]
                 )

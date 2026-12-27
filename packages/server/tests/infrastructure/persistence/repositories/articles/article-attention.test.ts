@@ -53,16 +53,18 @@ test(
         ) => {
             const article = articles.createArticle({ title: "Checked", content: "A claim." });
             const check = {
-                findings: [{
-                    factId: "fact",
-                    occurrenceId: "occurrence",
-                    checkedAt: article.createdAt,
-                    claim: "A claim.",
-                    status: FACT_CHECK_STATUS.SUPPORTED,
-                    rationale: "Evidence",
-                    uncertainty: "",
-                    sources: [],
-                }]
+                findings: [
+                    {
+                        factId: "fact",
+                        occurrenceId: "occurrence",
+                        checkedAt: article.createdAt,
+                        claim: "A claim.",
+                        status: FACT_CHECK_STATUS.SUPPORTED,
+                        rationale: "Evidence",
+                        uncertainty: "",
+                        sources: [],
+                    }
+                ]
             };
             const artifact = editorialArtifacts.createEditorialArtifact(
                 {

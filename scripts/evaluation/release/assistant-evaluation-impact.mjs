@@ -173,10 +173,35 @@ export function classifyAssistantImpact(paths, dependencies = [], baselineKnown 
         suiteMapVersion: evaluationSuiteMapVersion,
         suites: selectedSuites,
         checks: { core: matches.length > 0, browser: categories.has("presentation"), desktop: categories.has("presentation") },
-        scenarios: live ? ["discover-article", "prepared-translations", "no-tool", "clarify-language", "unavailable-publish", "typography-handoff",
-            "transient-read", "artifact-failure", "selection-context", "explicit-skill", "format-list",
-            "permanent-read", "malformed-completion", "cancelled-generation", "stale-revision", "paraphrased-read",
-            "ambiguous-improvement", "spanish-response", "russian-response", "format-numbered", "history-reference",
-            "selection-proposal", "conflicting-skill"] : []
+        scenarios: live ? liveEvaluationScenarios() : []
     };
+}
+
+
+function liveEvaluationScenarios() {
+    return [
+        "discover-article",
+        "prepared-translations",
+        "no-tool",
+        "clarify-language",
+        "unavailable-publish",
+        "typography-handoff",
+        "transient-read",
+        "artifact-failure",
+        "selection-context",
+        "explicit-skill",
+        "format-list",
+        "permanent-read",
+        "malformed-completion",
+        "cancelled-generation",
+        "stale-revision",
+        "paraphrased-read",
+        "ambiguous-improvement",
+        "spanish-response",
+        "russian-response",
+        "format-numbered",
+        "history-reference",
+        "selection-proposal",
+        "conflicting-skill"
+    ];
 }

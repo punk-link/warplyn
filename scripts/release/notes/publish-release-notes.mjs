@@ -15,8 +15,7 @@ export function github(args) {
 
 export function getRelease(tag, run = github) {
     const result = run(
-        ["api", "repos/punk-link/warplyn/releases", "--paginate", "--jq",
-            `.[] | select(.tag_name == ${JSON.stringify(tag)})`]
+        ["api", "repos/punk-link/warplyn/releases", "--paginate", "--jq", `.[] | select(.tag_name == ${JSON.stringify(tag)})`]
     );
     if (!result.trim())
         return undefined;

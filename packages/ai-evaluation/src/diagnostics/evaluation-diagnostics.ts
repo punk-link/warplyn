@@ -23,12 +23,14 @@ export function allowlistedStageDiagnostics(events: readonly TelemetryEvent[], s
             if (event.kind !== "ai_stage_finished")
                 return [];
 
-            return [{
-                stage: event.stage,
-                outcome: event.outcome,
-                elapsedMs: event.elapsedMs,
-                ...(event.failure ? { failure: event.failure } : {})
-            }];
+            return [
+                {
+                    stage: event.stage,
+                    outcome: event.outcome,
+                    elapsedMs: event.elapsedMs,
+                    ...(event.failure ? { failure: event.failure } : {})
+                }
+            ];
         }
     );
 }

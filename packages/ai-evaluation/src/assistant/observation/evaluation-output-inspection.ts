@@ -9,12 +9,14 @@ export function toEvaluationDiscovery(value: unknown): EvaluationDiscovery[] {
     const capability = getString(value, "capability");
     const destination = getString(value, "destination");
 
-    return [{
-        operationId: value.operationId,
-        classification: value.classification,
-        ...(capability ? { capability } : {}),
-        ...(destination ? { destination } : {})
-    }];
+    return [
+        {
+            operationId: value.operationId,
+            classification: value.classification,
+            ...(capability ? { capability } : {}),
+            ...(destination ? { destination } : {})
+        }
+    ];
 }
 
 
@@ -28,8 +30,7 @@ export function getSelectionArticleContext(value: unknown): string[] {
     if (!isSelectionPayload(value))
         return collectStringValues(value);
 
-    return [value.selectedSource, ...extractFormattedSelectionContext(value.readOnlyContext),
-        getString(value, "authorGuidance") ?? ""].filter(Boolean);
+    return [value.selectedSource, ...extractFormattedSelectionContext(value.readOnlyContext), getString(value, "authorGuidance") ?? ""].filter(Boolean);
 }
 
 

@@ -110,8 +110,7 @@ export function useAssistantStreamEvents({ articleId, workspace, store, onResult
                 }
             );
         },
-        [handleCompletedEvent, setActivityByArticle, setFactCheckClaimsByArticle, setActiveRequestIdByArticle,
-            setStreamedMessagesByArticle, streamBuffers]
+        [handleCompletedEvent, setActivityByArticle, setFactCheckClaimsByArticle, setActiveRequestIdByArticle, setStreamedMessagesByArticle, streamBuffers]
     );
 
 

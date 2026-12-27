@@ -70,6 +70,11 @@ Stay within the request. Plans and reviews alone authorize no edits. Follow AGEN
 
 ## Verify
 
+Normalize multiline array entries as well as call arguments, parameters and object properties.
+Use the configured ESLint autofix rather than manual partial wrapping. Keep compact short arrays or
+fully expanded entries; never join adjacent multiline calls on one line. Rule regressions must cover
+nested lists, comments, elisions, parenthesized expressions, typed destructuring and fix idempotence.
+
 Keep shared lint/core command definitions in `scripts/verification/verification-commands.mjs`.
 Preserve each runner's ordering, arguments and failure policy. When reorganizing CI, preserve job
 identities, platform acceptance steps, evidence retention and publication guards and permissions.

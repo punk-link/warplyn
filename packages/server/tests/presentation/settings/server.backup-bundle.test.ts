@@ -176,8 +176,13 @@ test(
             assert.deepEqual(
                 calls,
                 [
-                    "create-export", "read-export:fake-export:0", "remove:fake-export", "begin-import",
-                    "write-import:fake-import:0:3", "restore-import:fake-import", "read-export:fault:0",
+                    "create-export",
+                    "read-export:fake-export:0",
+                    "remove:fake-export",
+                    "begin-import",
+                    "write-import:fake-import:0:3",
+                    "restore-import:fake-import",
+                    "read-export:fault:0",
                 ]
             );
         } finally {

@@ -84,8 +84,11 @@ test(
             prerelease: false,
             draft: false
         };
-        for (const assets of [[{ name: "warplyn_0.9.0_amd64.deb" }], [{ name: "Warplyn-0.9.0-linux-arm64.AppImage" }],
-            [{ name: "Warplyn-0.8.0-linux-x64.AppImage" }, { name: "warplyn-appimage-x64.json" }]])
+        for (const assets of [
+            [{ name: "warplyn_0.9.0_amd64.deb" }],
+            [{ name: "Warplyn-0.9.0-linux-arm64.AppImage" }],
+            [{ name: "Warplyn-0.8.0-linux-x64.AppImage" }, { name: "warplyn-appimage-x64.json" }]
+        ])
             assert.equal(getNewestCompatibleRelease([{ ...release, assets }], "0.8.0", {}, "linux", true), undefined);
 
         const valid = { ...release, assets: [{ name: "Warplyn-0.9.0-linux-x64.AppImage" }, { name: "warplyn-appimage-x64.json" }] };

@@ -284,8 +284,10 @@ test(
     "unknown and incomplete outcomes stop without replay",
     async () => {
         const { runtime, sleeps } = createFakeRuntime();
-        const failures = [new Error("Synthetic ambiguous outcome"),
-            new ModelExecutionError(MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM, MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM)];
+        const failures = [
+            new Error("Synthetic ambiguous outcome"),
+            new ModelExecutionError(MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM, MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM)
+        ];
 
         for (const failure of failures) {
             const call = createFailingCall(failure);

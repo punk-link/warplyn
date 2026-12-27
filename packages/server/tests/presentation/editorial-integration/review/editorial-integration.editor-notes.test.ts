@@ -8,12 +8,14 @@ test(
     "translation receives attached notes, excludes detached guidance, and preserves clean proposed text",
     async () => {
         const engine = new CapabilityFixtureEngine(
-            [{
-                type: "completed",
-                responseId: "notes-translation",
-                text: "Texto traducido.",
-                translation: { targetLanguage: "Spanish", protectedSpans: [], title: "Traducción" },
-            }],
+            [
+                {
+                    type: "completed",
+                    responseId: "notes-translation",
+                    text: "Texto traducido.",
+                    translation: { targetLanguage: "Spanish", protectedSpans: [], title: "Traducción" },
+                }
+            ],
             "translate",
             { targetLanguage: "Spanish" }
         );

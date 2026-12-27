@@ -14,9 +14,7 @@ const fileFailureThreshold = 350;
 const fileLengthExclusions = new Set(["packages/web/src/i18n/messages.ts"]);
 const failuresOnly = process.argv.includes("--failures-only");
 const logicalOperatorKinds = new Set(
-    [
-        ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken
-    ]
+    [ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken]
 );
 
 

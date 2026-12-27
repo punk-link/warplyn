@@ -44,15 +44,18 @@ export function createRendererApplicationClient(host: Pick<Window, "skladno"> = 
         signal?.addEventListener("abort", abort, { once: true });
 
         return Promise.race(
-            [start(
-                streamId,
-                (event) => {
-                    if (event.type === "error")
-                        errorCode = event.errorCode;
+            [
+                start(
+                    streamId,
+                    (event) => {
+                        if (event.type === "error")
+                            errorCode = event.errorCode;
 
-                    onEvent(event);
-                }
-            ), aborted]
+                        onEvent(event);
+                    }
+                ),
+                aborted
+            ]
         ).catch(
             (error: unknown) => {
                 if (errorCode && !signal?.aborted)

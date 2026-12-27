@@ -82,8 +82,7 @@ export function useTypographyProposalRecovery(
                 active = false;
             };
         },
-        [articleId, client, setStyleReview, intl, recovery, recoveredDates, restoredArticleIds,
-            setBase, setDecisions, setMessage, setProposal]
+        [articleId, client, setStyleReview, intl, recovery, recoveredDates, restoredArticleIds, setBase, setDecisions, setMessage, setProposal]
     );
 
 

@@ -42,9 +42,7 @@ export function useWorkspaceAssistant(
                 setAlternativesByArticle(
                     (current) => ({
                         ...current,
-                        [articleId]: [
-                            ...(current[articleId] ?? []).filter((review) => review.requestId !== alternatives.requestId), alternatives,
-                        ]
+                        [articleId]: [...(current[articleId] ?? []).filter((review) => review.requestId !== alternatives.requestId), alternatives,]
                     })
                 );
         },

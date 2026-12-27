@@ -15,6 +15,132 @@ const config = {
 };
 
 
+function normalize(source) {
+    const linter = new Linter();
+    const result = linter.verifyAndFix(source, config);
+    assert.deepEqual(result.messages, []);
+    assert.equal(linter.verifyAndFix(result.output, config).fixed, false);
+
+    return result.output;
+}
+
+
+test(
+    "JSX text does not affect delimiter matching",
+    () => {
+        const jsxConfig = {
+            ...config,
+            languageOptions: { parser: tseslint.parser, parserOptions: { ecmaFeatures: { jsx: true } } },
+        };
+        const linter = new Linter();
+        const result = linter.verifyAndFix("const xs = [<span>[</span>,\n <span>]</span>];", jsxConfig);
+        assert.deepEqual(result.messages, []);
+        assert.equal(result.output, "const xs = [<span>[</span>, <span>]</span>];");
+        assert.equal(linter.verifyAndFix(result.output, jsxConfig).fixed, false);
+    }
+);
+
+
+test(
+    "adjacent multiline array calls start on separate lines",
+    () => {
+        const source = "const xs = [\n    first(\n        a\n    ), second(\n        b\n    )\n];";
+        assert.equal(normalize(source), source.replace("), second(", "),\n    second("));
+    }
+);
+
+
+test(
+    "partially wrapped short arrays become compact without changing their elements",
+    () => {
+        const source = 'const terms = ["history", "revision",\n    "versions"];';
+        assert.equal(normalize(source), 'const terms = ["history", "revision", "versions"];');
+        assert.equal(normalize("const values = [first,\n second,];"), "const values = [first, second,];");
+    }
+);
+
+
+test(
+    "already compact and fully expanded arrays retain their chosen layout",
+    () => {
+        for (const source of ["const xs = [one, two];", "const xs = [\n    one,\n    two\n];", "const xs = [];", "const xs = [,\n    ,];"])
+            assert.equal(normalize(source), source);
+    }
+);
+
+
+test(
+    "nested arrays normalize independently from enclosing calls and objects",
+    () => {
+        const result = normalize("const xs = [\n    call(a, {\n        x: [one,\n            two], y: 2\n    }), call(b, { z: 3 })\n];");
+        assert.ok(result.includes("x: [one, two]"));
+        assert.ok(result.includes("    ),\n    call(b, { z: 3 })"));
+    }
+);
+
+
+test(
+    "comments and sparse array elisions survive expansion",
+    () => {
+        const result = normalize("const xs = [first, /* keep */\n, second];");
+        assert.ok(result.includes("/* keep */"));
+        const values = Function("first", "second", `${result}\nreturn xs;`)(1, 2);
+        assert.equal(values.length, 3);
+        assert.equal(1 in values, false);
+        assert.equal(values[2], 2);
+        const commented = normalize("const xs = [first, // keep\nsecond];");
+        assert.ok(commented.includes("// keep"));
+    }
+);
+
+
+test(
+    "typed destructuring retains annotations, defaults, rest elements and holes",
+    () => {
+        const result = normalize("const [,\n    value = 2, ...rest]: number[] = values;");
+        assert.ok(result.includes("]: number[] = values;"));
+        assert.ok(result.includes("value = 2"));
+        assert.ok(result.includes("...rest"));
+        assert.equal(normalize("const [a,\n b = 2, ...rest]: number[] = values;"), "const [a, b = 2, ...rest]: number[] = values;");
+        assert.ok(normalize("declare function f([a,\n b]?: number[]): void;").includes("[a, b]?: number[]"));
+    }
+);
+
+
+test(
+    "parenthesized sequence expressions retain array semantics",
+    () => {
+        const result = normalize("const xs = [(one, two),\n    three];");
+        assert.equal(result, "const xs = [\n    (one, two),\n    three\n];");
+        assert.deepEqual(Function("one", "two", "three", `${result}\nreturn xs;`)(1, 2, 3), [2, 3]);
+    }
+);
+
+
+test(
+    "parenthesized multiline entries keep closing and opening boundaries separate",
+    () => {
+        const result = normalize("const xs = [(\n one\n), (\n two\n)];");
+        assert.ok(result.startsWith("const xs = [\n"));
+        assert.ok(result.includes("    ),\n    ("));
+        assert.ok(result.endsWith("    )\n];"));
+    }
+);
+
+
+test(
+    "expansion preserves CRLF and avoids creating long lines",
+    () => {
+        const word = '"' + "x".repeat(90) + '"';
+        const source = `const xs = [${word},\r\n${word}];`;
+        const result = normalize(source);
+        assert.ok(result.startsWith("const xs = [\r\n"));
+        assert.ok(!result.replaceAll("\r\n", "").includes("\n"));
+        assert.ok(result.split("\r\n").every((line) => line.length <= 160));
+    }
+);
+
+
 test(
     "multiline lists expand recursively and reach a stable result",
     () => {

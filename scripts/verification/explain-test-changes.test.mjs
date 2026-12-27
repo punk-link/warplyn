@@ -97,12 +97,15 @@ test(
 test(
     "incomplete and refused output cannot become a summary",
     async () => {
-        for (const payload of [{ status: "incomplete" }, {
-            status: "completed",
-            output: [
-                { type: "message", status: "completed", content: [{ type: "refusal" }] },
-            ]
-        }])
+        for (const payload of [
+            { status: "incomplete" },
+            {
+                status: "completed",
+                output: [
+                    { type: "message", status: "completed", content: [{ type: "refusal" }] },
+                ]
+            }
+        ])
             await assert.rejects(
                 explainTestChanges(
                     { changes: [{}] },

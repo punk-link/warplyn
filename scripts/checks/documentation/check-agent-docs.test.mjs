@@ -42,9 +42,7 @@ test(
         await writeFile(resolve(skill, "agents/openai.yaml"), 'default_prompt: "Use $unknown"');
         await writeFile(
             resolve(root, "AGENTS.md"),
-            [
-                "[Missing](missing.md)", "[Heading](docs/development/guide.md#unknown)", "`npm run missing`", "`scripts/missing.mjs`",
-            ].join("\n")
+            ["[Missing](missing.md)", "[Heading](docs/development/guide.md#unknown)", "`npm run missing`", "`scripts/missing.mjs`",].join("\n")
         );
         const invalid = check();
         assert.equal(invalid.status, 1);

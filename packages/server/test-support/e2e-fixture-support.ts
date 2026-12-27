@@ -67,18 +67,14 @@ export async function* streamSelectableFixtureClaims(request: EditorialEngineReq
         type: EDITORIAL_ENGINE_EVENT.TOOL_STATUS,
         tool: "claim_extraction",
         status: "completed",
-        claims: [
-            { claim: first, checked: false }, { claim: second, checked: false },
-        ]
+        claims: [{ claim: first, checked: false }, { claim: second, checked: false },]
     };
 
     yield {
         type: EDITORIAL_ENGINE_EVENT.TOOL_STATUS,
         tool: "claim_extraction",
         status: "completed",
-        claims: [
-            { claim: first, checked: false, checking: true }, { claim: second, checked: false, checking: true },
-        ]
+        claims: [{ claim: first, checked: false, checking: true }, { claim: second, checked: false, checking: true },]
     };
 
     await waitForFixtureSelection(request, signal, first);

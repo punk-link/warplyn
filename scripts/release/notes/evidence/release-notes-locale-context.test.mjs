@@ -21,9 +21,7 @@ test(
         assert.equal(summary.unchanged, 1);
         assert.deepEqual(
             summary.messages,
-            [
-                { key: "ui.b", before: "B", after: "Changed" }, { key: "ui.removed", before: "Gone" }, { key: "ui.c", after: "C" },
-            ]
+            [{ key: "ui.b", before: "B", after: "Changed" }, { key: "ui.removed", before: "Gone" }, { key: "ui.c", after: "C" },]
         );
     }
 );

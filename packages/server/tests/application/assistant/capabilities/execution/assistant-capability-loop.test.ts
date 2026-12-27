@@ -173,10 +173,12 @@ test(
                             type: EDITORIAL_ENGINE_EVENT.TOOL_STATUS,
                             tool: "claim_extraction",
                             status: "completed",
-                            claims: [{
-                                claim: "First claim",
-                                checked: false
-                            }]
+                            claims: [
+                                {
+                                    claim: "First claim",
+                                    checked: false
+                                }
+                            ]
                         } as const;
                         await research;
                         yield { type: EDITORIAL_ENGINE_EVENT.COMPLETED, responseId: "checked", text: "", factCheck: { findings: [] } } as const;
@@ -362,16 +364,18 @@ test(
                     generateAlternatives: async () => {
                         throw new Error("Unexpected alternatives generation");
                     },
-                    getDefinitions: () => [{
-                        id: "generate_proposal",
-                        execution: "artifact",
-                        allowedContext: "article",
-                        selectionCompatible: true,
-                        input: "proposal-operation",
-                        result: "proposal",
-                        retry: "never",
-                        activity: "prepareProposal"
-                    }],
+                    getDefinitions: () => [
+                        {
+                            id: "generate_proposal",
+                            execution: "artifact",
+                            allowedContext: "article",
+                            selectionCompatible: true,
+                            input: "proposal-operation",
+                            result: "proposal",
+                            retry: "never",
+                            activity: "prepareProposal"
+                        }
+                    ],
                     discover: () => [],
                     read: () => undefined,
                     executeAction: () => ({ items: [], rules: "", status: "empty" }),

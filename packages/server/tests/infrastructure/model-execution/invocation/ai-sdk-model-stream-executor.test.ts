@@ -92,12 +92,15 @@ for (const reason of ["stop", "length"] as const) {
 
             assert.deepEqual(
                 events,
-                [{ type: "text", text: "Synthetic writing" }, {
-                    type: "finished",
-                    finishReason: reason,
-                    continuation: "synthetic-response",
-                    usage: { inputTokens: 3, outputTokens: 2, totalTokens: 5 },
-                }]
+                [
+                    { type: "text", text: "Synthetic writing" },
+                    {
+                        type: "finished",
+                        finishReason: reason,
+                        continuation: "synthetic-response",
+                        usage: { inputTokens: 3, outputTokens: 2, totalTokens: 5 },
+                    }
+                ]
             );
         }
     );

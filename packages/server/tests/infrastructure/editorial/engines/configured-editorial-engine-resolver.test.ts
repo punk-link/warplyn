@@ -100,31 +100,37 @@ test(
     () => {
         const records = new Map<string, unknown>(
             [
-                ["application-ai-connections", {
-                    connections: [
-                        {
-                            id: "openai",
-                            provider: "openai",
-                            label: "OpenAI",
-                            credentialSource: { kind: "environment-variable", environmentVariableName: "OPENAI_API_KEY" },
-                            active: true,
-                            status: "connected",
-                        },
-                        {
-                            id: "zen",
-                            provider: "opencode",
-                            label: "OpenCode Zen",
-                            credentialSource: { kind: "environment-variable", environmentVariableName: "OPENCODE_API_KEY" },
-                            active: true,
-                            status: "connected",
-                        },
-                    ]
-                }],
+                [
+                    "application-ai-connections",
+                    {
+                        connections: [
+                            {
+                                id: "openai",
+                                provider: "openai",
+                                label: "OpenAI",
+                                credentialSource: { kind: "environment-variable", environmentVariableName: "OPENAI_API_KEY" },
+                                active: true,
+                                status: "connected",
+                            },
+                            {
+                                id: "zen",
+                                provider: "opencode",
+                                label: "OpenCode Zen",
+                                credentialSource: { kind: "environment-variable", environmentVariableName: "OPENCODE_API_KEY" },
+                                active: true,
+                                status: "connected",
+                            },
+                        ]
+                    }
+                ],
                 ["application-model-preferences", { defaultModel: getAiModelPreferenceId("zen", "claude-sonnet"), skillOverrides: {} }],
-                ["application-model-execution-policy", {
-                    defaults: { ...defaultModelExecutionPolicy, maxRetries: 1 },
-                    connectionOverrides: { openai: { maxRetries: 0 }, zen: { firstTokenTimeoutMs: null, maxRetries: 2 } },
-                }],
+                [
+                    "application-model-execution-policy",
+                    {
+                        defaults: { ...defaultModelExecutionPolicy, maxRetries: 1 },
+                        connectionOverrides: { openai: { maxRetries: 0 }, zen: { firstTokenTimeoutMs: null, maxRetries: 2 } },
+                    }
+                ],
             ]
         );
         const resolver = new ConfiguredModelResolver(

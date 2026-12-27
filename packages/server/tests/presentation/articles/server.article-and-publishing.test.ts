@@ -248,11 +248,13 @@ test(
                     body: JSON.stringify(
                         {
                             defaultProfileId: "custom-00000000-0000-0000-0000-000000000001",
-                            customProfiles: [{
-                                id: "custom-00000000-0000-0000-0000-000000000001",
-                                name: "Newsletter",
-                                characterLimit: 1200
-                            }]
+                            customProfiles: [
+                                {
+                                    id: "custom-00000000-0000-0000-0000-000000000001",
+                                    name: "Newsletter",
+                                    characterLimit: 1200
+                                }
+                            ]
                         }
                     ),
                 }
@@ -262,11 +264,13 @@ test(
                 await savedProfile.json(),
                 {
                     defaultProfileId: "custom-00000000-0000-0000-0000-000000000001",
-                    customProfiles: [{
-                        id: "custom-00000000-0000-0000-0000-000000000001",
-                        name: "Newsletter",
-                        characterLimit: 1200
-                    }]
+                    customProfiles: [
+                        {
+                            id: "custom-00000000-0000-0000-0000-000000000001",
+                            name: "Newsletter",
+                            characterLimit: 1200
+                        }
+                    ]
                 }
             );
 
@@ -275,11 +279,13 @@ test(
                 await reloadedProfile.json(),
                 {
                     defaultProfileId: "custom-00000000-0000-0000-0000-000000000001",
-                    customProfiles: [{
-                        id: "custom-00000000-0000-0000-0000-000000000001",
-                        name: "Newsletter",
-                        characterLimit: 1200
-                    }]
+                    customProfiles: [
+                        {
+                            id: "custom-00000000-0000-0000-0000-000000000001",
+                            name: "Newsletter",
+                            characterLimit: 1200
+                        }
+                    ]
                 }
             );
 

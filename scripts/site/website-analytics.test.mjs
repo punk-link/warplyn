@@ -69,9 +69,7 @@ test(
         click({ target: { closest: () => link } });
         assert.deepEqual(
             fixture.events[1],
-            [
-                "download_clicked", { buttonLocation: "hero" }, { transport: "sendBeacon", send_instantly: true },
-            ]
+            ["download_clicked", { buttonLocation: "hero" }, { transport: "sendBeacon", send_instantly: true },]
         );
         click({ target: { closest: () => ({ href: "https://github.com/punk-link/warplyn" }) } });
         click({ target: {} });

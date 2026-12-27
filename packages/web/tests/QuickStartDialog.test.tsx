@@ -77,14 +77,16 @@ describe(
                 client.getApplicationSettings = vi.fn().mockResolvedValue(
                     {
                         general: defaultGeneralSettings,
-                        connections: [{
-                            id: "connection",
-                            provider: "openai",
-                            label: "Personal AI",
-                            credentialSource: { kind: "environment-variable", environmentVariableName: "AI_API_KEY" },
-                            active: true,
-                            status: "connected",
-                        }],
+                        connections: [
+                            {
+                                id: "connection",
+                                provider: "openai",
+                                label: "Personal AI",
+                                credentialSource: { kind: "environment-variable", environmentVariableName: "AI_API_KEY" },
+                                active: true,
+                                status: "connected",
+                            }
+                        ],
                         modelPreferences: { defaultModel: "", skillOverrides: {} },
                         modelExecutionPolicy: defaultModelExecutionPolicySettings,
                         backupPolicy: { schedule: "off", retention: { mode: "count", count: 7 } },
@@ -117,14 +119,16 @@ describe(
                     (resolve) => resolve(
                         {
                             general: defaultGeneralSettings,
-                            connections: [{
-                                id: "connection",
-                                provider: "openai",
-                                label: "Personal AI",
-                                credentialSource: { kind: "environment-variable", environmentVariableName: "AI_API_KEY" },
-                                active: true,
-                                status: "connected",
-                            }],
+                            connections: [
+                                {
+                                    id: "connection",
+                                    provider: "openai",
+                                    label: "Personal AI",
+                                    credentialSource: { kind: "environment-variable", environmentVariableName: "AI_API_KEY" },
+                                    active: true,
+                                    status: "connected",
+                                }
+                            ],
                             modelPreferences: { defaultModel: "", skillOverrides: {} },
                             modelExecutionPolicy: defaultModelExecutionPolicySettings,
                             backupPolicy: { schedule: "off", retention: { mode: "count", count: 7 } },
@@ -165,14 +169,16 @@ describe(
                 await screen.findByRole("heading", { name: "First Article" });
                 settings = {
                     ...settings,
-                    connections: [{
-                        id: "connection",
-                        provider: "openai" as const,
-                        label: "Personal AI",
-                        credentialSource: { kind: "environment-variable" as const, environmentVariableName: "AI_API_KEY" },
-                        active: true,
-                        status: "connected" as const,
-                    }]
+                    connections: [
+                        {
+                            id: "connection",
+                            provider: "openai" as const,
+                            label: "Personal AI",
+                            credentialSource: { kind: "environment-variable" as const, environmentVariableName: "AI_API_KEY" },
+                            active: true,
+                            status: "connected" as const,
+                        }
+                    ]
                 };
                 await user.click((await screen.findAllByRole("button", { name: "Settings" })).at(-1)!);
                 await user.selectOptions(screen.getByRole("combobox", { name: "Settings Navigation" }), "about");

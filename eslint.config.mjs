@@ -57,24 +57,35 @@ export default defineConfig(
             "@stylistic/comma-spacing": "error",
             "@stylistic/comma-style": ["error", "last"],
             "@stylistic/eol-last": ["error", "always"],
-            "@stylistic/indent": ["error", 4, {
-                SwitchCase: 1,
-                ignoredNodes: ["JSXClosingElement", "JSXClosingFragment"],
-            }],
+            "@stylistic/indent": [
+                "error",
+                4,
+                {
+                    SwitchCase: 1,
+                    ignoredNodes: ["JSXClosingElement", "JSXClosingFragment"],
+                }
+            ],
             "@stylistic/keyword-spacing": "error",
             "@stylistic/lines-between-class-members": "off",
-            "@stylistic/max-statements-per-line": ["error", {
-                max: 1,
-            }],
+            "@stylistic/max-statements-per-line": [
+                "error",
+                {
+                    max: 1,
+                }
+            ],
             "@stylistic/no-trailing-spaces": "error",
             "@stylistic/nonblock-statement-body-position": ["error", "below"],
-            "@stylistic/operator-linebreak": ["error", "after", {
-                overrides: {
-                    "|": "before",
-                    "?": "before",
-                    ":": "before",
-                },
-            }],
+            "@stylistic/operator-linebreak": [
+                "error",
+                "after",
+                {
+                    overrides: {
+                        "|": "before",
+                        "?": "before",
+                        ":": "before",
+                    },
+                }
+            ],
             "@stylistic/padding-line-between-statements": [
                 "error",
                 {
@@ -83,17 +94,26 @@ export default defineConfig(
                     next: "*",
                 },
             ],
-            "@stylistic/quotes": ["error", "double", {
-                avoidEscape: true,
-            }],
+            "@stylistic/quotes": [
+                "error",
+                "double",
+                {
+                    avoidEscape: true,
+                }
+            ],
             "@stylistic/semi": ["error", "always"],
             "@stylistic/space-before-blocks": "error",
             "@stylistic/jsx-closing-tag-location": ["error", "line-aligned"],
         },
     },
     {
-        files: ["packages/server/**/*.{ts,tsx}", "packages/ai-evaluation/**/*.{ts,tsx}",
-            "packages/electron/**/*.{js,ts}", "packages/web/vite.config.ts", "scripts/**/*.{js,mjs,cjs}"],
+        files: [
+            "packages/server/**/*.{ts,tsx}",
+            "packages/ai-evaluation/**/*.{ts,tsx}",
+            "packages/electron/**/*.{js,ts}",
+            "packages/web/vite.config.ts",
+            "scripts/**/*.{js,mjs,cjs}"
+        ],
         languageOptions: {
             globals: globals.node,
         },
@@ -112,12 +132,15 @@ export default defineConfig(
         rules: {
             "project-style/no-accessible-label-selector": "error",
             "project-style/no-production-intl-provider": "error",
-            "project-style/no-untranslated-ui-copy": ["error", {
-                allowedLiterals: [
-                    "S",
-                    "Warplyn",
-                ],
-            }],
+            "project-style/no-untranslated-ui-copy": [
+                "error",
+                {
+                    allowedLiterals: [
+                        "S",
+                        "Warplyn",
+                    ],
+                }
+            ],
             "react-hooks/exhaustive-deps": "warn",
             "react-hooks/rules-of-hooks": "error",
         },

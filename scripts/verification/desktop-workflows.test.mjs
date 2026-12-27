@@ -62,8 +62,16 @@ test(
         assert.match(runs, requireNapiKeyringPattern);
         assert(runs.indexOf("npm test --workspace") < runs.indexOf("npm run make:electron:linux"));
         assert(runs.indexOf("npm run make:electron:linux") < runs.indexOf("sudo apt-get install"));
-        for (const command of ["desktop-file-validate", "root:root", "-perm /022", "ldd /usr/lib/warplyn/Warplyn",
-            "sha256sum", "dpkg-query -s warplyn", "node scripts/desktop/validate-appimage.mjs", "dpkg-deb --info"])
+        for (const command of [
+            "desktop-file-validate",
+            "root:root",
+            "-perm /022",
+            "ldd /usr/lib/warplyn/Warplyn",
+            "sha256sum",
+            "dpkg-query -s warplyn",
+            "node scripts/desktop/validate-appimage.mjs",
+            "dpkg-deb --info"
+        ])
             assert(runs.includes(command), command);
 
         const installed = job.steps.find((step) => step.name === "Verify desktop journeys");

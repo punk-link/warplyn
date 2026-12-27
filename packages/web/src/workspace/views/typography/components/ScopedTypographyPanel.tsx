@@ -156,12 +156,11 @@ function TypographyScopeChoice(
 
 
 function availableTypographyLanguages(corpus: StyleCorpus | undefined, articleLanguage: string | undefined) {
-    return [...new Set(
-        [
-            ...articleLanguages,
-            ...Object.keys(corpus?.typographyConfiguration?.languages ?? {}), ...(articleLanguage ? [articleLanguage] : []),
-        ]
-    )];
+    return [
+        ...new Set(
+            [...articleLanguages, ...Object.keys(corpus?.typographyConfiguration?.languages ?? {}), ...(articleLanguage ? [articleLanguage] : []),]
+        )
+    ];
 }
 
 

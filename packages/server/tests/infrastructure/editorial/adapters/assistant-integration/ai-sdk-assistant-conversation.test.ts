@@ -32,15 +32,17 @@ test(
                 scope: "article",
                 history: [],
                 message: "What does the writing here mean?",
-                tools: [{
-                    capability: "inspect_article",
-                    description: "Read current Article",
-                    input: "none",
-                    execute: async () => {
-                        reads++;
-                        return "PRIVATE_ARTICLE_CONTENT";
+                tools: [
+                    {
+                        capability: "inspect_article",
+                        description: "Read current Article",
+                        input: "none",
+                        execute: async () => {
+                            reads++;
+                            return "PRIVATE_ARTICLE_CONTENT";
+                        }
                     }
-                }]
+                ]
             }
         );
         const availablePattern = /current Article is available through inspect_article.*not been read yet/s;
@@ -93,18 +95,23 @@ test(
             {
                 doStream: [
                     stream(
-                        [{
-                            type: "tool-call",
-                            toolCallId: "discover",
-                            toolName: "find_capabilities",
-                            input: '{"query":"read the current writing"}'
-                        }],
+                        [
+                            {
+                                type: "tool-call",
+                                toolCallId: "discover",
+                                toolName: "find_capabilities",
+                                input: '{"query":"read the current writing"}'
+                            }
+                        ],
                         "tool-calls"
                     ),
                     stream([{ type: "tool-call", toolCallId: "read", toolName: "inspect_article", input: "{}" }], "tool-calls"),
                     stream(
-                        [{ type: "text-start", id: "answer" }, { type: "text-delta", id: "answer", delta: "A shared repair log." },
-                            { type: "text-end", id: "answer" }],
+                        [
+                            { type: "text-start", id: "answer" },
+                            { type: "text-delta", id: "answer", delta: "A shared repair log." },
+                            { type: "text-end", id: "answer" }
+                        ],
                         "stop"
                     ),
                 ]

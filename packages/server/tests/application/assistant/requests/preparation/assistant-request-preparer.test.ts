@@ -58,8 +58,7 @@ test(
         const fixtureState = fixture(context);
         const { preparation, request, stores, article } = fixtureState;
         const before = stores.articles.getArticle(article.id);
-        const scopes: AssistantRequestScope[] = [request.scope,
-            { kind: "selection", baseRevisionId: article.currentRevisionId, startOffset: 1, endOffset: 3 }];
+        const scopes: AssistantRequestScope[] = [request.scope, { kind: "selection", baseRevisionId: article.currentRevisionId, startOffset: 1, endOffset: 3 }];
         for (const scope of scopes) {
             const result = preparation.prepare({ ...request, scope });
             assert.ok(result.ok);

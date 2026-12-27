@@ -17,8 +17,9 @@ export function getCheckpointAnchor(database: SqliteDatabase, articleId: string,
 
 
 export function getCheckpointTail(database: SqliteDatabase, articleId: string, anchor: Row) {
-    const requests = database.prepare((
-        `SELECT id, retry_of_request_id, updated_at
+    const requests = database.prepare(
+        (
+            `SELECT id, retry_of_request_id, updated_at
         FROM assistant_requests
         WHERE article_id = ? AND (created_at > ? OR (created_at = ? AND id >= ?))
         ORDER BY created_at, id`)
@@ -46,21 +47,12 @@ export function createCheckpointPreview(
 ): AssistantCheckpointPreview {
     const current = database.prepare("SELECT current_revision_id FROM articles WHERE id = ?").get(String(anchor.article_id)) as Row | undefined;
     const draft = database.prepare("SELECT version, updated_at FROM article_drafts WHERE article_id = ?").get(String(anchor.article_id)) as Row | undefined;
-    const tokenState = {
-        requestIds: tail.requests.map((row) => [row.id, row.updated_at]),
-        messageIds: tail.messages.map(
-            (row) => [row.id, row
-                .updated_at]
-        ),
-        currentRevisionId: current?.current_revision_id,
-        draftVersion: draft?.version,
-        draftUpdatedAt: draft?.updated_at
-    };
-    const tailToken = createHash("sha256").update(JSON.stringify(tokenState)).digest("base64url");
+    const tailToken = checkpointTailToken(current, draft, tail);
     const responseKinds = tail.messages.map((row) => String(row.response_kind ?? ""));
     const revisionId = anchor.base_revision_id === null ? undefined : String(anchor.base_revision_id);
-    const revision = revisionId ? database.prepare((
-        `SELECT id, description, provenance_json, restored_from_revision_id, (
+    const revision = revisionId ? database.prepare(
+        (
+            `SELECT id, description, provenance_json, restored_from_revision_id, (
         SELECT COUNT(*)
         FROM article_revisions earlier
         WHERE earlier.article_id = r.article_id AND (earlier.created_at < r.created_at OR (earlier.created_at = r.created_at AND earlier.id <= r.id))) number
@@ -110,4 +102,22 @@ function checkpointRevision(revision: Row): NonNullable<AssistantCheckpointPrevi
         ...(typeof revision
             .restored_from_revision_id === "string" ? { restoredFromRevisionId: revision.restored_from_revision_id } : {})
     };
+}
+
+
+function checkpointTailToken(current: Row | undefined, draft: Row | undefined, tail: ReturnType<typeof getCheckpointTail>): string {
+    const tokenState = {
+        requestIds: tail.requests.map((row) => [row.id, row.updated_at]),
+        messageIds: tail.messages.map(
+            (row) => [
+                row.id,
+                row
+                    .updated_at
+            ]
+        ),
+        currentRevisionId: current?.current_revision_id,
+        draftVersion: draft?.version,
+        draftUpdatedAt: draft?.updated_at
+    };
+    return createHash("sha256").update(JSON.stringify(tokenState)).digest("base64url");
 }

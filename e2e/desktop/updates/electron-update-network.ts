@@ -46,8 +46,13 @@ export async function createUpdateNetwork() {
                             html_url: "https://github.com/punk-link/warplyn/releases/tag/v99.0.0",
                             prerelease: false,
                             draft: false,
-                            assets: [{ name: "RELEASES" }, { name: "com.warplyn.desktop-99.0.0-full.nupkg" }, { name: "warplyn_99.0.0_amd64.deb" },
-                                { name: "Warplyn-99.0.0-linux-x64.AppImage" }, { name: "warplyn-appimage-x64.json" }]
+                            assets: [
+                                { name: "RELEASES" },
+                                { name: "com.warplyn.desktop-99.0.0-full.nupkg" },
+                                { name: "warplyn_99.0.0_amd64.deb" },
+                                { name: "Warplyn-99.0.0-linux-x64.AppImage" },
+                                { name: "warplyn-appimage-x64.json" }
+                            ]
                         },
                     ]
                 )
@@ -61,9 +66,11 @@ export async function createUpdateNetwork() {
         throw new Error("Could not open the isolated update fixture.");
 
     return {
-        args: ["--no-proxy-server",
+        args: [
+            "--no-proxy-server",
             `--host-resolver-rules=MAP api.github.com 127.0.0.1:${address.port}, MAP github.com 127.0.0.1:${address.port}`,
-            `--ignore-certificate-errors-spki-list=${fingerprint}`],
+            `--ignore-certificate-errors-spki-list=${fingerprint}`
+        ],
         setBody: (value: string) => {
             body = value;
         },

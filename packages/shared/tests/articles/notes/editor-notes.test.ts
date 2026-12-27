@@ -36,9 +36,17 @@ test(
     () => {
         const change = { kind: "save", id: "note", expectedVersion: 0, text: "Guide", anchor: createEditorNoteAnchor("text", 0, 4, "text") };
         assert.equal(isEditorNoteChange(change), true);
-        for (const invalid of [null, {}, { ...change, expectedVersion: -1 }, { ...change, expectedVersion: 0.5 },
-            { ...change, text: " " }, { ...change, text: "x".repeat(10001) }, { ...change, anchor: { ...change.anchor, before: "x".repeat(65) } },
-            { ...change, anchor: { ...change.anchor, quote: "" } }, { kind: "remove", id: "note", expectedVersion: 0 }])
+        for (const invalid of [
+            null,
+            {},
+            { ...change, expectedVersion: -1 },
+            { ...change, expectedVersion: 0.5 },
+            { ...change, text: " " },
+            { ...change, text: "x".repeat(10001) },
+            { ...change, anchor: { ...change.anchor, before: "x".repeat(65) } },
+            { ...change, anchor: { ...change.anchor, quote: "" } },
+            { kind: "remove", id: "note", expectedVersion: 0 }
+        ])
             assert.equal(isEditorNoteChange(invalid), false);
 
         assert.equal(isEditorNoteChange({ kind: "remove", id: "note", expectedVersion: 1 }), true);

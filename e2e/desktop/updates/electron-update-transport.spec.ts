@@ -71,9 +71,13 @@ test(
             delete env.ELECTRON_RUN_AS_NODE;
             await promisify(execFile)(
                 electronExecutable,
-                [harness, `--user-data-dir=${join(root, "profile")}`,
-                    "--no-proxy-server", `--ignore-certificate-errors-spki-list=${fingerprint}`,
-                    `--host-resolver-rules=MAP github.com 127.0.0.1:${address.port}, MAP untrusted.invalid 127.0.0.1:${address.port}`],
+                [
+                    harness,
+                    `--user-data-dir=${join(root, "profile")}`,
+                    "--no-proxy-server",
+                    `--ignore-certificate-errors-spki-list=${fingerprint}`,
+                    `--host-resolver-rules=MAP github.com 127.0.0.1:${address.port}, MAP untrusted.invalid 127.0.0.1:${address.port}`
+                ],
                 { env, timeout: 30_000 }
             );
             assert.equal(payloadRequests, 1);

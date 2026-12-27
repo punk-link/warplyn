@@ -520,14 +520,16 @@ test(
         };
         const exactException = {
             schemaVersion: 1,
-            exceptions: [{
-                rule: "server-application-no-infrastructure",
-                from: sourcePath,
-                to: targetPath,
-                owner: "Server boundary migration",
-                removalIssue,
-                reason: "Temporary fixture edge with an assigned removal issue.",
-            }],
+            exceptions: [
+                {
+                    rule: "server-application-no-infrastructure",
+                    from: sourcePath,
+                    to: targetPath,
+                    owner: "Server boundary migration",
+                    removalIssue,
+                    reason: "Temporary fixture edge with an assigned removal issue.",
+                }
+            ],
         };
 
         const liveExceptionResult = await checkFixture(files, exactException);
@@ -576,14 +578,16 @@ test(
             },
             {
                 schemaVersion: 1,
-                exceptions: [{
-                    rule: "server-no-unresolved-imports",
-                    from: "packages/server/src/application/use-case.ts",
-                    to: "packages/server/src/application/missing-module.js",
-                    owner: "Test",
-                    removalIssue,
-                    reason: "The fixture must prove unresolved paths are never excepted.",
-                }],
+                exceptions: [
+                    {
+                        rule: "server-no-unresolved-imports",
+                        from: "packages/server/src/application/use-case.ts",
+                        to: "packages/server/src/application/missing-module.js",
+                        owner: "Test",
+                        removalIssue,
+                        reason: "The fixture must prove unresolved paths are never excepted.",
+                    }
+                ],
             }
         );
 

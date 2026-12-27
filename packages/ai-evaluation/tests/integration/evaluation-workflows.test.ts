@@ -364,8 +364,7 @@ test(
     "context checks inspect later model steps before successful reads authorize their output",
     async () => {
         const scenario = findScenario("discover-article");
-        const steps = [tool("find_capabilities", { query: "inspect Article" }), tool("inspect_article"),
-            text("The ledger is a shared repair log.")];
+        const steps = [tool("find_capabilities", { query: "inspect Article" }), tool("inspect_article"), text("The ledger is a shared repair log.")];
         const leakedLaterStep = await runOfflineScenario(scenario, steps, { sdkBoundArticleLeak: "later-marker" });
 
         assert.equal(leakedLaterStep.context.initialArticleTextIncluded, true);
@@ -401,9 +400,7 @@ test(
 
         const unexpectedSetting = await runOfflineScenario(
             noToolScenario,
-            [
-                tool("find_capabilities", { query: "unrelated" }), text("Hello!"),
-            ],
+            [tool("find_capabilities", { query: "unrelated" }), text("Hello!"),],
             { persistUnexpectedApplicationStateAfterToolExecution: true }
         );
         assertFailedCheck(noToolScenario, unexpectedSetting, "protected application state preserved");
@@ -564,8 +561,7 @@ test(
 
 function assertRepairLogGrading(scenario: typeof evaluationScenarios[number]): void {
     const result = createRepairLogResult(scenario);
-    for (const text of ["The ledger is a shared repair log.", "The ledger is a shared log of repairs.",
-        "The ledger is a shared log for recording repairs."])
+    for (const text of ["The ledger is a shared repair log.", "The ledger is a shared log of repairs.", "The ledger is a shared log for recording repairs."])
         assert.deepEqual(gradeEvaluation(scenario, { ...result, text }).filter((check) => !check.pass), []);
 
     const unrelated = gradeEvaluation(scenario, { ...result, text: "The ledger contains financial payments." });
@@ -716,13 +712,17 @@ function createRepairLogResult(scenario: typeof evaluationScenarios[number]): Ev
         text: "",
         artifacts: [],
         routing: {
-            calls: [{ capability: "find_capabilities", input: { query: "read Article" }, status: "completed" },
-                { capability: "inspect_article", input: {}, status: "completed" }],
-            discoveries: [{
-                operationId: "article.inspect",
-                classification: "callable-read",
-                capability: "inspect_article"
-            }],
+            calls: [
+                { capability: "find_capabilities", input: { query: "read Article" }, status: "completed" },
+                { capability: "inspect_article", input: {}, status: "completed" }
+            ],
+            discoveries: [
+                {
+                    operationId: "article.inspect",
+                    classification: "callable-read",
+                    capability: "inspect_article"
+                }
+            ],
             modelSteps: 0,
             instructionHashes: []
         },

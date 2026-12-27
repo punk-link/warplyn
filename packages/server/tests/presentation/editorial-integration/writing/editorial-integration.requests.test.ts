@@ -170,12 +170,14 @@ test(
     "editorial continuation stays within its Article",
     async () => {
         const engine = new FixtureEngine(
-            [{
-                type: EDITORIAL_ENGINE_EVENT.COMPLETED,
-                responseId: "local-new",
-                continuationToken: "resp-new",
-                text: "A proposal"
-            }]
+            [
+                {
+                    type: EDITORIAL_ENGINE_EVENT.COMPLETED,
+                    responseId: "local-new",
+                    continuationToken: "resp-new",
+                    text: "A proposal"
+                }
+            ]
         );
 
         await withService(

@@ -12,19 +12,21 @@ const noUntranslatedUiCopy = {
         messages: {
             untranslatedCopy: "Move application-owned UI copy to the typed ICU catalog and format it with a semantic message ID.",
         },
-        schema: [{
-            type: "object",
-            properties: {
-                allowedLiterals: {
-                    type: "array",
-                    items: {
-                        type: "string",
+        schema: [
+            {
+                type: "object",
+                properties: {
+                    allowedLiterals: {
+                        type: "array",
+                        items: {
+                            type: "string",
+                        },
+                        uniqueItems: true,
                     },
-                    uniqueItems: true,
                 },
-            },
-            additionalProperties: false,
-        }],
+                additionalProperties: false,
+            }
+        ],
     },
 
     create(context) {

@@ -18,9 +18,15 @@ const legacyExceptionsPath = path.join(scriptDirectory, "server-architecture-bou
 const inputGlob = "packages/server/src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}";
 const privateFeatureImportRule = "server-feature-imports-only-public-contracts";
 const configuredFeatureBoundaryRules = new Set(
-    ["server-assistant-no-editorial-imports", "server-editorial-no-assistant-imports",
-        "server-skills-no-editorial-imports", "server-assistant-no-private-skill-imports", "server-assistant-only-public-skill-contracts",
-        "server-editorial-no-skill-imports", "server-skills-no-assistant-execution-imports"]
+    [
+        "server-assistant-no-editorial-imports",
+        "server-editorial-no-assistant-imports",
+        "server-skills-no-editorial-imports",
+        "server-assistant-no-private-skill-imports",
+        "server-assistant-only-public-skill-contracts",
+        "server-editorial-no-skill-imports",
+        "server-skills-no-assistant-execution-imports"
+    ]
 );
 const applicationFeaturePathPattern = /^packages\/server\/src\/application\/([^/]+)\//u;
 const featureOwnerPathPattern = /^packages\/server\/src\/(?:application|infrastructure)\/([^/]+)\//u;

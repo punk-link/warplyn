@@ -1,3 +1,4 @@
+import { useComposerSend } from "./use-composer-send.js";
 import type { IntlShape } from "react-intl";
 import { useComposerDraft } from "./use-composer-draft.js";
 import { useComposerSkillCatalog } from "./use-composer-skill-catalog.js";
@@ -47,9 +48,9 @@ export function useAssistantComposer(
     }: AssistantComposerOptions
 ) {
     const draft = useComposerDraft({ articleId, intl, restoredComposer, authorSkills, clearSelection });
-    const { guidance, selectedSkill, skillOffset } = draft.value;
-    const { setGuidance, setSelectedSkill } = draft.update;
-    const { restoredTargetLanguage, setRestoredTargetLanguage } = draft.targetLanguage;
+
+
+
     const picker = useSlashSkillPicker();
     const {
         state: { quickActionsOpen, slashRange, slashQuery, activeSkillIndex },
@@ -74,27 +75,7 @@ export function useAssistantComposer(
 
     const { immediateSend, setImmediateSend, selectSkill } = useComposerSkillSelection(draft, picker, intl);
 
-    const send = useCallback(
-        () => {
-            if (!canSend)
-                return;
-
-            const authorMessage = guidance.trim();
-            const leadingWhitespace = guidance.length - guidance.trimStart().length;
-            const requestSkill = selectedSkill?.id;
-            const selectedSkillOffset = requestSkill ? Math.max(0, skillOffset - leadingWhitespace) : undefined;
-
-            rememberSkill(requestSkill);
-
-            setGuidance("");
-            setSelectedSkill(undefined);
-            clearSelection?.();
-            void onRequest(authorMessage, requestSkill, isTranslation ? restoredTargetLanguage ?? translationLanguages : undefined, selectedSkillOffset);
-            setRestoredTargetLanguage(undefined);
-        },
-        [canSend, clearSelection, guidance, isTranslation, onRequest, rememberSkill, restoredTargetLanguage,
-            selectedSkill, setGuidance, setSelectedSkill, setRestoredTargetLanguage, skillOffset, translationLanguages]
-    );
+    const send = useComposerSend({ onRequest, clearSelection, translationLanguages }, draft, { canSend, isTranslation, rememberSkill });
 
     useImmediateSkillSend(immediateSend, setImmediateSend, send);
 
@@ -234,8 +215,21 @@ function useComposerSkillSelection(draft: ReturnType<typeof useComposerDraft>, p
             setGuidance(nextGuidance);
             setImmediateSend(immediate);
         },
-        [caretOffset, guidance, selectedSkill, setCaretOffset, setGuidance, setSelectedSkill,
-            setSkillOffset, setRestoredTargetLanguage, setQuickActionsOpen, setSlashQuery, setSlashRange, skillOffset, slashRange]
+        [
+            caretOffset,
+            guidance,
+            selectedSkill,
+            setCaretOffset,
+            setGuidance,
+            setSelectedSkill,
+            setSkillOffset,
+            setRestoredTargetLanguage,
+            setQuickActionsOpen,
+            setSlashQuery,
+            setSlashRange,
+            skillOffset,
+            slashRange
+        ]
     );
 
     useEditorSkillPreparation(intl, selectSkill);
@@ -265,8 +259,7 @@ function useComposerDraftChanges(draft: ReturnType<typeof useComposerDraft>, pic
                 setSlashQuery("");
             }
         },
-        [setGuidance, setSelectedSkill, setSkillOffset, setCaretOffset, setActiveSkillIndex,
-            setQuickActionsOpen, setSlashQuery, setSlashRange, slashRange]
+        [setGuidance, setSelectedSkill, setSkillOffset, setCaretOffset, setActiveSkillIndex, setQuickActionsOpen, setSlashQuery, setSlashRange, slashRange]
     );
 
     return onChange;

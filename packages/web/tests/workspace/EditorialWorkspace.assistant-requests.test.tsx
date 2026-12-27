@@ -170,29 +170,35 @@ describe(
                 const user = userEvent.setup();
                 localStorage.setItem("skladno-workspace-layout", JSON.stringify({ version: 3, libraryWidth: 208, assistantWidth: 384, libraryCollapsed: false, assistantCollapsed: false, proposalWarningsDismissed: false, view: "translations", selectedArticleId: "one" }));
                 client.listAssistantMessages = vi.fn().mockResolvedValue(
-                    [{
-                        id: "spanish-translation-message",
-                        articleId: "one",
-                        role: "assistant",
-                        kind: "response",
-                        status: "completed",
-                        responseKind: "translation_proposal_prepared",
-                        baseRevisionId: "one-revision",
-                        translation: { content: "Borrador traducido", metadata: { targetLanguage: "Spanish", protectedSpans: [], title: "TÃ­tulo traducido" } },
-                        createdAt: "2026-01-01T00:00:00.000Z",
-                        updatedAt: "2026-01-01T00:00:00.000Z",
-                    }, {
-                        id: "german-translation-message",
-                        articleId: "one",
-                        role: "assistant",
-                        kind: "response",
-                        status: "completed",
-                        responseKind: "translation_proposal_prepared",
-                        baseRevisionId: "one-revision",
-                        translation: { content: "Deutscher Entwurf", metadata: { targetLanguage: "German", protectedSpans: [] } },
-                        createdAt: "2026-01-01T00:01:00.000Z",
-                        updatedAt: "2026-01-01T00:01:00.000Z",
-                    }]
+                    [
+                        {
+                            id: "spanish-translation-message",
+                            articleId: "one",
+                            role: "assistant",
+                            kind: "response",
+                            status: "completed",
+                            responseKind: "translation_proposal_prepared",
+                            baseRevisionId: "one-revision",
+                            translation: {
+                                content: "Borrador traducido",
+                                metadata: { targetLanguage: "Spanish", protectedSpans: [], title: "TÃ­tulo traducido" }
+                            },
+                            createdAt: "2026-01-01T00:00:00.000Z",
+                            updatedAt: "2026-01-01T00:00:00.000Z",
+                        },
+                        {
+                            id: "german-translation-message",
+                            articleId: "one",
+                            role: "assistant",
+                            kind: "response",
+                            status: "completed",
+                            responseKind: "translation_proposal_prepared",
+                            baseRevisionId: "one-revision",
+                            translation: { content: "Deutscher Entwurf", metadata: { targetLanguage: "German", protectedSpans: [] } },
+                            createdAt: "2026-01-01T00:01:00.000Z",
+                            updatedAt: "2026-01-01T00:01:00.000Z",
+                        }
+                    ]
                 );
 
                 const firstWorkspace = render(<App client={client} />);
@@ -246,16 +252,18 @@ describe(
                 );
                 client.listArticles = vi.fn().mockResolvedValue([createArticleFixture("one", "First Article"), createArticleFixture("two", "Second Article")]);
                 client.listAssistantMessages = vi.fn().mockImplementation(
-                    async (articleId: string) => [{
-                        id: `${articleId}-message`,
-                        articleId,
-                        role: "assistant" as const,
-                        kind: "response" as const,
-                        status: "completed" as const,
-                        content: articleId === "one" ? "First Article conversation" : "Second Article conversation",
-                        createdAt: "2026-01-01T00:00:00.000Z",
-                        updatedAt: "2026-01-01T00:00:00.000Z",
-                    }]
+                    async (articleId: string) => [
+                        {
+                            id: `${articleId}-message`,
+                            articleId,
+                            role: "assistant" as const,
+                            kind: "response" as const,
+                            status: "completed" as const,
+                            content: articleId === "one" ? "First Article conversation" : "Second Article conversation",
+                            createdAt: "2026-01-01T00:00:00.000Z",
+                            updatedAt: "2026-01-01T00:00:00.000Z",
+                        }
+                    ]
                 );
 
                 render(<App client={client} />);

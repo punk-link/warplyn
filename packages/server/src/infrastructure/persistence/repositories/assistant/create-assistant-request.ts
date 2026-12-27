@@ -15,8 +15,9 @@ export function createAssistantRequest(
     const timestamp = getCurrentTimestamp();
     database.exec("BEGIN IMMEDIATE;");
     try {
-        database.prepare((
-            `INSERT INTO assistant_requests (id, article_id, base_revision_id, scope_json, explicit_skill_id, target_language, status, retry_of_request_id,
+        database.prepare(
+            (
+                `INSERT INTO assistant_requests (id, article_id, base_revision_id, scope_json, explicit_skill_id, target_language, status, retry_of_request_id,
                     created_at, updated_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
         )
@@ -45,8 +46,9 @@ export function createAssistantRequest(
 
 
 function insertAuthorMessage(database: SqliteDatabase, input: Parameters<typeof createAssistantRequest>[1], timestamp: string): void {
-    database.prepare((
-        `INSERT INTO assistant_messages (id, article_id, request_id, role, kind, status, content, skill_offset, created_at, updated_at)
+    database.prepare(
+        (
+            `INSERT INTO assistant_messages (id, article_id, request_id, role, kind, status, content, skill_offset, created_at, updated_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     )
         .run(

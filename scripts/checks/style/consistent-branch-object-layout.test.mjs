@@ -35,12 +35,26 @@ tester.run(
             ...["\n", "\r\n"].map(
                 (newline) => ({
                     code: [
-                        "function* f(x) {", "    switch (x) {", "        case 1: yield { a: 1 }; break;",
-                        "        default: yield {", "            b: 2,", "        };", "    }", "}",
+                        "function* f(x) {",
+                        "    switch (x) {",
+                        "        case 1: yield { a: 1 }; break;",
+                        "        default: yield {",
+                        "            b: 2,",
+                        "        };",
+                        "    }",
+                        "}",
                     ].join(newline),
                     output: [
-                        "function* f(x) {", "    switch (x) {", "        case 1: yield {", "            a: 1",
-                        "        }; break;", "        default: yield {", "            b: 2,", "        };", "    }", "}",
+                        "function* f(x) {",
+                        "    switch (x) {",
+                        "        case 1: yield {",
+                        "            a: 1",
+                        "        }; break;",
+                        "        default: yield {",
+                        "            b: 2,",
+                        "        };",
+                        "    }",
+                        "}",
                     ].join(newline),
                     errors: [{ messageId: "multiline" }],
                 })

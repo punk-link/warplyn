@@ -27,13 +27,20 @@ export class StyleCorpusRepository {
     constructor(private readonly database: SqliteDatabase) { }
 
 
-    getStyleCorpus(): StyleCorpus {
-        const rows = this.database.prepare((
-            `SELECT author_materials.*, style_corpus_items.included, style_corpus_items.origin, style_corpus_items.article_id, style_corpus_items.revision_id
+    private readStyleCorpusItems(): Row[] {
+        return this.database.prepare(
+            (
+                `SELECT author_materials.*,
+            style_corpus_items.included, style_corpus_items.origin, style_corpus_items.article_id, style_corpus_items.revision_id
             FROM style_corpus_items
             JOIN author_materials ON author_materials.id = style_corpus_items.author_material_id
             ORDER BY style_corpus_items.created_at, author_materials.id`)
         ).all() as Row[];
+    }
+
+
+    getStyleCorpus(): StyleCorpus {
+        const rows = this.readStyleCorpusItems();
         const rules = String((this.database.prepare("SELECT rules FROM style_corpus_settings WHERE id = 1").get() as Row | undefined)?.rules ?? "");
         const typographyRules = this.getTypographyRules();
         const typographyConfiguration = new TypographySettingsRepository(this.database).get();
@@ -166,8 +173,9 @@ export class StyleCorpusRepository {
 
 
     rebuildStyleProfile(): StyleCorpus {
-        const rows = this.database.prepare((
-            `SELECT author_materials.id, author_materials.content
+        const rows = this.database.prepare(
+            (
+                `SELECT author_materials.id, author_materials.content
             FROM style_corpus_items
             JOIN author_materials ON author_materials.id = style_corpus_items.author_material_id
             WHERE style_corpus_items.included = 1
@@ -225,8 +233,9 @@ export class StyleCorpusRepository {
 
 
     setArticleStyleRules(articleId: string, rules: string): string {
-        this.database.prepare((
-            `INSERT INTO article_style_rules (article_id, rules, updated_at)
+        this.database.prepare(
+            (
+                `INSERT INTO article_style_rules (article_id, rules, updated_at)
             VALUES (?, ?, ?)
             ON CONFLICT(article_id) DO UPDATE
             SET rules = excluded.rules, updated_at = excluded.updated_at`)

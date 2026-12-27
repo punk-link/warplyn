@@ -160,12 +160,14 @@ test(
     () => {
         const result = summarizeEvaluationOutcomes(
             {
-                writingSamples: [{
-                    id: "selection-fidelity",
-                    sample: 2,
-                    checks: [{ dimension: "writing", name: "preserves links", pass: false }],
-                    usage: { providerCalls: 1, costDollars: null }
-                }]
+                writingSamples: [
+                    {
+                        id: "selection-fidelity",
+                        sample: 2,
+                        checks: [{ dimension: "writing", name: "preserves links", pass: false }],
+                        usage: { providerCalls: 1, costDollars: null }
+                    }
+                ]
             }
         );
 

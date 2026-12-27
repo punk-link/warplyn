@@ -42,8 +42,9 @@ export function validateProposalAcceptance(database: SqliteDatabase, articleId: 
     if (input.provenance.kind !== REVISION_PROVENANCE_KIND.ACCEPTED_PROPOSAL || typeof artifactId !== "string")
         invalidProposalEdit();
 
-    const row = database.prepare((
-        `SELECT content
+    const row = database.prepare(
+        (
+            `SELECT content
         FROM editorial_artifacts
         WHERE id = ? AND article_id = ? AND revision_id = ?
             AND kind IN ('editorial-proposal', 'assistant-proposal', 'style-review') AND rejected_at IS NULL`)

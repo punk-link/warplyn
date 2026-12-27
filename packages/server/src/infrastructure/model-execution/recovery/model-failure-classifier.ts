@@ -28,26 +28,43 @@ interface ModelFailureOptions {
 
 const providerCodeCategoryByCode = new Map<string, ModelFailureCategory>(
     [
-        ["previous_response_not_found", "session_expired"], ["continuation_expired", "session_expired"], ["session_expired", "session_expired"],
-        ["connection_error", "network"], ["overloaded_error", "network"], ["rate_limit_error", "network"], ["rate_limit_exceeded", "network"],
-        ["request_timeout", "network"], ["server_error", "network"], ["service_unavailable", "network"],
-        ["temporarily_unavailable", "network"], ["timeout", "network"],
-        ["invalid_json", "invalid_output"], ["invalid_output", "invalid_output"], ["invalid_response_format", "invalid_output"],
-        ["json_parse_error", "invalid_output"], ["output_validation_failed", "invalid_output"], ["type_validation_error", "invalid_output"],
-        ["validation_error", "invalid_output"], ["empty_response", "incomplete_stream"], ["incomplete_stream", "incomplete_stream"],
-        ["missing_completion", "incomplete_stream"], ["authentication_error", "provider"], ["forbidden", "provider"],
-        ["insufficient_quota", "provider"], ["invalid_api_key", "provider"], ["invalid_request_error", "provider"],
-        ["model_not_found", "provider"], ["permission_denied", "provider"], ["unsupported_parameter", "provider"],
+        ["previous_response_not_found", "session_expired"],
+        ["continuation_expired", "session_expired"],
+        ["session_expired", "session_expired"],
+        ["connection_error", "network"],
+        ["overloaded_error", "network"],
+        ["rate_limit_error", "network"],
+        ["rate_limit_exceeded", "network"],
+        ["request_timeout", "network"],
+        ["server_error", "network"],
+        ["service_unavailable", "network"],
+        ["temporarily_unavailable", "network"],
+        ["timeout", "network"],
+        ["invalid_json", "invalid_output"],
+        ["invalid_output", "invalid_output"],
+        ["invalid_response_format", "invalid_output"],
+        ["json_parse_error", "invalid_output"],
+        ["output_validation_failed", "invalid_output"],
+        ["type_validation_error", "invalid_output"],
+        ["validation_error", "invalid_output"],
+        ["empty_response", "incomplete_stream"],
+        ["incomplete_stream", "incomplete_stream"],
+        ["missing_completion", "incomplete_stream"],
+        ["authentication_error", "provider"],
+        ["forbidden", "provider"],
+        ["insufficient_quota", "provider"],
+        ["invalid_api_key", "provider"],
+        ["invalid_request_error", "provider"],
+        ["model_not_found", "provider"],
+        ["permission_denied", "provider"],
+        ["unsupported_parameter", "provider"],
     ]
 );
 const abortReasonNames = new Set(["abort", "aborted", "abort_err", "aborterror", "cancel", "canceled", "cancelled", "user_canceled", "user_cancelled"]);
 const normalizedSeparatorsPattern = /[\s-]+/g;
 const networkFailureMessagePattern = /\b(?:failed to fetch|fetch failed|network error|socket hang up|connection (?:refused|reset)|timed out)\b/i;
 const networkSystemCodes = new Set(
-    [
-        "ECONNABORTED", "ECONNREFUSED", "ECONNRESET", "EAI_AGAIN", "ENETDOWN", "ENETUNREACH", "ENOTFOUND",
-        "EPIPE", "ETIMEDOUT",
-    ]
+    ["ECONNABORTED", "ECONNREFUSED", "ECONNRESET", "EAI_AGAIN", "ENETDOWN", "ENETUNREACH", "ENOTFOUND", "EPIPE", "ETIMEDOUT",]
 );
 
 

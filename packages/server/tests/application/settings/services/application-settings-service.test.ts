@@ -43,13 +43,28 @@ test(
     async () => {
         const records = new Map<string, unknown>(
             [
-                ["application-ai-connections", {
-                    connections: [
-                        { id: "openai", provider: "openai", label: "OpenAI", credentialSource: { kind: "environment-variable", environmentVariableName: "OPENAI_API_KEY" }, status: "connected" },
-                        { id: "anthropic", provider: "anthropic", label: "Anthropic", credentialSource: { kind: "environment-variable", environmentVariableName: "ANTHROPIC_API_KEY" }, status: "connected" },
-                    ],
-                    activeConnectionId: "openai",
-                }],
+                [
+                    "application-ai-connections",
+                    {
+                        connections: [
+                            {
+                                id: "openai",
+                                provider: "openai",
+                                label: "OpenAI",
+                                credentialSource: { kind: "environment-variable", environmentVariableName: "OPENAI_API_KEY" },
+                                status: "connected"
+                            },
+                            {
+                                id: "anthropic",
+                                provider: "anthropic",
+                                label: "Anthropic",
+                                credentialSource: { kind: "environment-variable", environmentVariableName: "ANTHROPIC_API_KEY" },
+                                status: "connected"
+                            },
+                        ],
+                        activeConnectionId: "openai",
+                    }
+                ],
                 ["application-model-preferences", { defaultModel: "gpt-5.6", textGenerationModel: "gpt-5.6-mini", textGenerationReasoningEffort: "low", skillOverrides: { talking_points: "gpt-5.6-mini" } }],
             ]
         );
@@ -81,13 +96,39 @@ test(
     "returns models from every active connection and preserves their route",
     async () => {
         const records = new Map<string, unknown>(
-            [["application-ai-connections", {
-                connections: [
-                    { id: "openai", provider: "openai", label: "OpenAI", credentialSource: { kind: "environment-variable", environmentVariableName: "OPENAI_API_KEY" }, active: true, status: "connected" },
-                    { id: "zen", provider: "opencode", label: "OpenCode Zen", credentialSource: { kind: "environment-variable", environmentVariableName: "OPENCODE_API_KEY" }, active: true, status: "connected" },
-                    { id: "paused", provider: "anthropic", label: "Anthropic", credentialSource: { kind: "environment-variable", environmentVariableName: "ANTHROPIC_API_KEY" }, active: false, status: "connected" },
+            [
+                [
+                    "application-ai-connections",
+                    {
+                        connections: [
+                            {
+                                id: "openai",
+                                provider: "openai",
+                                label: "OpenAI",
+                                credentialSource: { kind: "environment-variable", environmentVariableName: "OPENAI_API_KEY" },
+                                active: true,
+                                status: "connected"
+                            },
+                            {
+                                id: "zen",
+                                provider: "opencode",
+                                label: "OpenCode Zen",
+                                credentialSource: { kind: "environment-variable", environmentVariableName: "OPENCODE_API_KEY" },
+                                active: true,
+                                status: "connected"
+                            },
+                            {
+                                id: "paused",
+                                provider: "anthropic",
+                                label: "Anthropic",
+                                credentialSource: { kind: "environment-variable", environmentVariableName: "ANTHROPIC_API_KEY" },
+                                active: false,
+                                status: "connected"
+                            },
+                        ]
+                    }
                 ]
-            }]]
+            ]
         );
         const settings = createSettingsService(records, async (connection: AiConnection) => connection.id === "openai" ? ["gpt-5.6"] : ["claude-sonnet"]);
 
@@ -107,17 +148,22 @@ test(
     "model execution policy persists defaults and connection overrides with inherit reset",
     async () => {
         const records = new Map<string, unknown>(
-            [["application-ai-connections", {
-                connections: [
+            [
+                [
+                    "application-ai-connections",
                     {
-                        id: "openai",
-                        provider: "openai",
-                        label: "OpenAI",
-                        credentialSource: { kind: "environment-variable", environmentVariableName: "OPENAI_API_KEY" },
-                        status: "connected",
-                    },
+                        connections: [
+                            {
+                                id: "openai",
+                                provider: "openai",
+                                label: "OpenAI",
+                                credentialSource: { kind: "environment-variable", environmentVariableName: "OPENAI_API_KEY" },
+                                status: "connected",
+                            },
+                        ]
+                    }
                 ]
-            }]]
+            ]
         );
         const settings = createSettingsService(records);
         const legacySnapshot = await settings.getSnapshot();
@@ -150,17 +196,22 @@ test(
     () => {
         const settings = createSettingsService(
             new Map(
-                [["application-ai-connections", {
-                    connections: [
+                [
+                    [
+                        "application-ai-connections",
                         {
-                            id: "openai",
-                            provider: "openai",
-                            label: "OpenAI",
-                            credentialSource: { kind: "environment-variable", environmentVariableName: "OPENAI_API_KEY" },
-                            status: "connected",
-                        },
+                            connections: [
+                                {
+                                    id: "openai",
+                                    provider: "openai",
+                                    label: "OpenAI",
+                                    credentialSource: { kind: "environment-variable", environmentVariableName: "OPENAI_API_KEY" },
+                                    status: "connected",
+                                },
+                            ]
+                        }
                     ]
-                }]]
+                ]
             )
         );
         const valid = defaultModelExecutionPolicySettings;
@@ -186,19 +237,27 @@ test(
     () => {
         const records = new Map<string, unknown>(
             [
-                ["application-ai-connections", {
-                    connections: [{
-                        id: "openai",
-                        provider: "openai",
-                        label: "OpenAI",
-                        credentialSource: { kind: "environment-variable", environmentVariableName: "OPENAI_API_KEY" },
-                        status: "connected",
-                    }]
-                }],
-                ["application-model-execution-policy", {
-                    ...defaultModelExecutionPolicySettings,
-                    connectionOverrides: { openai: { maxRetries: 0 } },
-                }],
+                [
+                    "application-ai-connections",
+                    {
+                        connections: [
+                            {
+                                id: "openai",
+                                provider: "openai",
+                                label: "OpenAI",
+                                credentialSource: { kind: "environment-variable", environmentVariableName: "OPENAI_API_KEY" },
+                                status: "connected",
+                            }
+                        ]
+                    }
+                ],
+                [
+                    "application-model-execution-policy",
+                    {
+                        ...defaultModelExecutionPolicySettings,
+                        connectionOverrides: { openai: { maxRetries: 0 } },
+                    }
+                ],
             ]
         );
         const settings = createSettingsService(records);

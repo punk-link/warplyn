@@ -16,7 +16,10 @@ test(
         mkdirSync(data);
         execFileSync(
             process.execPath,
-            ["--input-type=module", "--eval", `
+            [
+                "--input-type=module",
+                "--eval",
+                `
         import { createLocalApplication } from "@skladno/server/electron";
         import { join } from "node:path";
         const application = createLocalApplication({
@@ -32,7 +35,9 @@ test(
         } finally {
             application.database.close();
         }
-    `, data],
+    `,
+                data
+            ],
             {
                 stdio: "pipe",
                 env: {

@@ -71,7 +71,8 @@ export async function getEditorMenuEntries(
         ...formats.filter((format) => format.id === "link").map(formatItem),
         { label: label("paragraph"), submenu: blocks },
         { label: label("lists"), submenu: formats.filter((format) => ["bullet", "number"].includes(format.id)).map(formatItem) },
-        { type: "separator" }, { label: metadata.label, submenu: skillItems },
+        { type: "separator" },
+        { label: metadata.label, submenu: skillItems },
         ...formats.filter((format) => format.id === "note").map(
             (format): MenuItemConstructorOptions => ({
                 label: format.name,
@@ -93,13 +94,15 @@ function readEntries(value: unknown): { id: string; name: string; source: string
             !("name" in entry) || typeof entry.name !== "string")
                 return [];
 
-            return [{
-                id: entry.id,
-                name: entry.name,
-                source: "source" in entry && typeof entry.source === "string" ? entry.source : "",
-                enabled: "enabled" in entry && entry.enabled === true,
-                checked: "checked" in entry && entry.checked === true
-            }];
+            return [
+                {
+                    id: entry.id,
+                    name: entry.name,
+                    source: "source" in entry && typeof entry.source === "string" ? entry.source : "",
+                    enabled: "enabled" in entry && entry.enabled === true,
+                    checked: "checked" in entry && entry.checked === true
+                }
+            ];
         }
     );
 }

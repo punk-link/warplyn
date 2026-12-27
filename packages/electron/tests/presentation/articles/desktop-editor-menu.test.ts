@@ -14,11 +14,20 @@ test(
                         return {
                             label: "Skills",
                             owner: "editor-one",
-                            groups: [{ id: "text", name: "Formatting" }, { id: "paragraph", name: "Paragraph style" },
-                                { id: "lists", name: "Lists" }, { id: "link", name: "Link…" }, { id: "editLink", name: "Edit link…" }],
-                            formats: [{ id: "bold", name: "Bold", checked: true }, { id: "italic", name: "Italic" },
-                                { id: "link", name: "Link", checked: true }, { id: "code", name: "Inline code" },
-                                { id: "bullet", name: "Bulleted list", checked: true }],
+                            groups: [
+                                { id: "text", name: "Formatting" },
+                                { id: "paragraph", name: "Paragraph style" },
+                                { id: "lists", name: "Lists" },
+                                { id: "link", name: "Link…" },
+                                { id: "editLink", name: "Edit link…" }
+                            ],
+                            formats: [
+                                { id: "bold", name: "Bold", checked: true },
+                                { id: "italic", name: "Italic" },
+                                { id: "link", name: "Link", checked: true },
+                                { id: "code", name: "Inline code" },
+                                { id: "bullet", name: "Bulleted list", checked: true }
+                            ],
                             blocks: [{ id: "paragraph", name: "Paragraph", checked: true }, { id: "h1", name: "Heading 1" }],
                             skills: [
                                 { id: "z", name: "Zulu", source: "author", enabled: true },
@@ -34,8 +43,7 @@ test(
         );
         assert.deepEqual(
             entries.map((entry) => entry.label ?? entry.type),
-            ["separator", "Formatting",
-                "Edit link…", "Paragraph style", "Lists", "separator", "Skills"]
+            ["separator", "Formatting", "Edit link…", "Paragraph style", "Lists", "separator", "Skills"]
         );
         assert.ok(entries.every((entry) => entry.type !== "checkbox" && entry.type !== "radio"));
         assert.equal(entries[2]?.accelerator, "CmdOrCtrl+K");

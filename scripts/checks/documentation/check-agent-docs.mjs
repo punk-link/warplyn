@@ -4,11 +4,12 @@ import { error, log } from "node:console";
 
 
 const scripts = JSON.parse(readFileSync("package.json", "utf8")).scripts;
-const files = ["AGENTS.md", ...globSync(
-    [
-        ".codex/skills/**/*.md", ".codex/skills/*/agents/*.yaml", "docs/**/*.md", "product-model/*.md", "release-notes/*.md"
-    ]
-)];
+const files = [
+    "AGENTS.md",
+    ...globSync(
+        [".codex/skills/**/*.md", ".codex/skills/*/agents/*.yaml", "docs/**/*.md", "product-model/*.md", "release-notes/*.md"]
+    )
+];
 const failures = [];
 const headings = new Map();
 const linkPattern = /\]\(([^\s)]+)\)/g;

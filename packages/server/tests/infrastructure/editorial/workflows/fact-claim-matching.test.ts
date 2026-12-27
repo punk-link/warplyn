@@ -37,13 +37,15 @@ test(
             },
             evaluateClaims: async ([research]) => ({
                 responseId: "evaluated",
-                findings: [{
-                    claim: research!.claim,
-                    status: "supported",
-                    rationale: "Public evidence",
-                    uncertainty: "Low",
-                    sources: [],
-                }]
+                findings: [
+                    {
+                        claim: research!.claim,
+                        status: "supported",
+                        rationale: "Public evidence",
+                        uncertainty: "Low",
+                        sources: [],
+                    }
+                ]
             }),
         };
         const started = performance.now();
@@ -83,9 +85,7 @@ test(
             },
         };
         const matched = await matchFactCandidates(
-            [
-                { claim: "There were 20 participants." }, { claim: "10 people participated." },
-            ],
+            [{ claim: "There were 20 participants." }, { claim: "10 people participated." },],
             [previous],
             provider,
             new AbortController().signal

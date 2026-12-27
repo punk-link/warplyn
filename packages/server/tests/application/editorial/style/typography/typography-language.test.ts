@@ -39,9 +39,7 @@ test(
 test(
     "explicit pairs support low-opening, reversed, single, and Japanese quotes while preserving apostrophes",
     () => {
-        const pairs = [
-            { open: "„", close: "“" }, { open: "»", close: "«" }, { open: "‘", close: "’" }, { open: "「", close: "」" },
-        ];
+        const pairs = [{ open: "„", close: "“" }, { open: "»", close: "«" }, { open: "‘", close: "’" }, { open: "「", close: "」" },];
         for (const pair of pairs) {
             const settings = profile([{ id: "quotes", definition: { kind: "quotes", outer: pair, nested: { open: "『", close: "』" } } }]);
             const source = 'She said "I don\'t change 12′ or 中文 words".';

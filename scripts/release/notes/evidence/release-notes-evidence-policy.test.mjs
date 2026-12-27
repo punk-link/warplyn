@@ -9,20 +9,55 @@ import { git, resolveCommit } from "./release-notes-range.mjs";
 
 
 // Product scenarios: application.release-summary-evidence
-const noise = ["package-lock.json", "packages/web/package-lock.json", "packages/server/npm-shrinkwrap.json", "pnpm-lock.yaml", "yarn.lock",
-    "packages/web/src/pnpm-lock.yaml", "packages/web/src/packages.lock.json", "packages/web/src/project.assets.json",
-    "packages/web/src/generated/client.ts", "packages/shared/src/__generated__/types.ts", "packages/web/src/messages.generated.ts",
-    "packages/web/src/worker.min.js", "packages/web/src/worker.js.map", "packages/server/src/dist/index.js",
-    "packages/server/src/out/index.js", "packages/web/src/build/chunk.js", "packages/web/src/coverage/report.json",
-    "packages/web/src/.cache/state.json", "packages/web/src/test-results/state.json", "packages/web/src/playwright-report/state.json",
-    "packages/web/src/node_modules/library/index.js", "packages/web/src/__snapshots__/view.snap", "site/user-docs/.vitepress/cache/state.json",
-    "site/user-docs/report.log", "packages/web/tsconfig.tsbuildinfo", "docs/development/product/application-inventory.md",
-    "packages/web/src/feature.test.ts", "packages/web/tests/setup.ts", "packages/shared/tests/fixtures/data.json",
-    "packages/server/src/fixtures/data.json", ".env", "README.generated.md"];
-const meaningful = ["package.json", "packages/web/package.json", "packages/electron/src/infrastructure/config.ts",
-    "packages/server/src/infrastructure/configuration/config.ts", "packages/web/src/cache/index.ts", "packages/web/src/thread-lock.ts",
-    "packages/web/src/global.d.ts", "packages/web/src/i18n/locales/es/messages.ts", "product-model/areas/application.json",
-    "site/user-docs/getting-started.md", "scripts/desktop/make-appimage.mjs", ".github/workflows/electron-windows.yml", "README.md"];
+const noise = [
+    "package-lock.json",
+    "packages/web/package-lock.json",
+    "packages/server/npm-shrinkwrap.json",
+    "pnpm-lock.yaml",
+    "yarn.lock",
+    "packages/web/src/pnpm-lock.yaml",
+    "packages/web/src/packages.lock.json",
+    "packages/web/src/project.assets.json",
+    "packages/web/src/generated/client.ts",
+    "packages/shared/src/__generated__/types.ts",
+    "packages/web/src/messages.generated.ts",
+    "packages/web/src/worker.min.js",
+    "packages/web/src/worker.js.map",
+    "packages/server/src/dist/index.js",
+    "packages/server/src/out/index.js",
+    "packages/web/src/build/chunk.js",
+    "packages/web/src/coverage/report.json",
+    "packages/web/src/.cache/state.json",
+    "packages/web/src/test-results/state.json",
+    "packages/web/src/playwright-report/state.json",
+    "packages/web/src/node_modules/library/index.js",
+    "packages/web/src/__snapshots__/view.snap",
+    "site/user-docs/.vitepress/cache/state.json",
+    "site/user-docs/report.log",
+    "packages/web/tsconfig.tsbuildinfo",
+    "docs/development/product/application-inventory.md",
+    "packages/web/src/feature.test.ts",
+    "packages/web/tests/setup.ts",
+    "packages/shared/tests/fixtures/data.json",
+    "packages/server/src/fixtures/data.json",
+    ".env",
+    "README.generated.md"
+];
+const meaningful = [
+    "package.json",
+    "packages/web/package.json",
+    "packages/electron/src/infrastructure/config.ts",
+    "packages/server/src/infrastructure/configuration/config.ts",
+    "packages/web/src/cache/index.ts",
+    "packages/web/src/thread-lock.ts",
+    "packages/web/src/global.d.ts",
+    "packages/web/src/i18n/locales/es/messages.ts",
+    "product-model/areas/application.json",
+    "site/user-docs/getting-started.md",
+    "scripts/desktop/make-appimage.mjs",
+    ".github/workflows/electron-windows.yml",
+    "README.md"
+];
 
 
 test(

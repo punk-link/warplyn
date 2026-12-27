@@ -91,11 +91,13 @@ describe(
                             id: "export",
                             manifest: {
                                 format: 1,
-                                files: [{
-                                    path: "../private",
-                                    size: 1,
-                                    sha256: "a".repeat(64),
-                                }]
+                                files: [
+                                    {
+                                        path: "../private",
+                                        size: 1,
+                                        sha256: "a".repeat(64),
+                                    }
+                                ]
                             }
                         }),
                         readBackupExport: async () => new Blob(["content"]),

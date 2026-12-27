@@ -27,19 +27,22 @@ export function guideLocales(canonicalSidebar) {
                     const title = source.match(titlePattern)[1];
                     const sidebar = localizeSidebar(canonicalSidebar, lang);
 
-                    return [lang, {
-                        label,
+                    return [
                         lang,
-                        title,
-                        themeConfig: {
-                            ...localeUi[lang],
-                            nav: [
-                                { text: title, link: `/${lang}/` },
-                                { text: "Warplyn", link: `https://warplyn.com/${lang}/`, target: "_self" },
-                            ],
-                            sidebar,
-                        },
-                    }];
+                        {
+                            label,
+                            lang,
+                            title,
+                            themeConfig: {
+                                ...localeUi[lang],
+                                nav: [
+                                    { text: title, link: `/${lang}/` },
+                                    { text: "Warplyn", link: `https://warplyn.com/${lang}/`, target: "_self" },
+                                ],
+                                sidebar,
+                            },
+                        }
+                    ];
                 }
             ),
         ]

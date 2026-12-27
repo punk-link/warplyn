@@ -170,10 +170,12 @@ export class E2eFixtureEngine implements EditorialEngine {
             type: EDITORIAL_ENGINE_EVENT.TOOL_STATUS,
             tool: "claim_extraction",
             status: "completed",
-            claims: [{
-                claim: "The fixture claim is supported.",
-                checked: false
-            }]
+            claims: [
+                {
+                    claim: "The fixture claim is supported.",
+                    checked: false
+                }
+            ]
         };
         yield this.completedFactCheck();
     }
@@ -187,18 +189,22 @@ export class E2eFixtureEngine implements EditorialEngine {
             factCheck: {
                 reviewedRevisionId: "",
                 createdAt: "2026-01-01T00:00:00.000Z",
-                findings: [{
-                    claim: "The fixture claim is supported.",
-                    status: FACT_CHECK_STATUS.SUPPORTED,
-                    rationale: "Deterministic fixture evidence.",
-                    uncertainty: "low",
-                    sources: [{
-                        url: "https://example.test/source",
-                        title: "Fixture source",
-                        excerpt: "Fixture evidence",
-                        quality: "primary"
-                    }]
-                }],
+                findings: [
+                    {
+                        claim: "The fixture claim is supported.",
+                        status: FACT_CHECK_STATUS.SUPPORTED,
+                        rationale: "Deterministic fixture evidence.",
+                        uncertainty: "low",
+                        sources: [
+                            {
+                                url: "https://example.test/source",
+                                title: "Fixture source",
+                                excerpt: "Fixture evidence",
+                                quality: "primary"
+                            }
+                        ]
+                    }
+                ],
             },
         };
 

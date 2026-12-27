@@ -25,11 +25,13 @@ function areaImpact({ area, capabilities, scenarios }, paths, full) {
     if (full)
         return [{ area, capabilities: matched, scenarios: checks }];
 
-    return [{
-        area,
-        capabilities: matched.map(({ id, title, status }) => ({ id, title, status })),
-        scenarios: checks.map(({ id, title, capabilityIds }) => ({ id, title, capabilityIds })),
-    }];
+    return [
+        {
+            area,
+            capabilities: matched.map(({ id, title, status }) => ({ id, title, status })),
+            scenarios: checks.map(({ id, title, capabilityIds }) => ({ id, title, capabilityIds })),
+        }
+    ];
 }
 
 

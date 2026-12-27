@@ -140,9 +140,7 @@ test(
         const checking = events.filter((event) => event.type === "tool_status" && event.claims).at(-1);
         assert.deepEqual(
             checking?.type === "tool_status" ? checking.claims?.map(({ claim, checking: active }) => [claim, Boolean(active)]) : [],
-            [
-                ["first", true], ["second", true], ["third", true], ["fourth", false],
-            ]
+            [["first", true], ["second", true], ["third", true], ["fourth", false],]
         );
         finish.get("second")!();
         await new Promise<void>((resolve) => setImmediate(resolve));

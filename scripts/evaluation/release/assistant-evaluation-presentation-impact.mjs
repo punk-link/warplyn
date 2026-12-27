@@ -2,8 +2,7 @@ import ts from "typescript";
 
 
 const settingsPaths = new Set(
-    ["packages/shared/src/settings/settings.ts",
-        "packages/server/src/application/settings/application-settings-normalizers.ts"]
+    ["packages/shared/src/settings/settings.ts", "packages/server/src/application/settings/application-settings-normalizers.ts"]
 );
 const whitespacePattern = /\s+/gu;
 const normalizer = 'typeof candidate.showProposalDiffStripes === "boolean" ? candidate.showProposalDiffStripes : false';
@@ -72,24 +71,26 @@ function presentationNeutralSource(content) {
     const validationText = validation.replace(whitespacePattern, "");
     const result = ts.transform(
         source,
-        [(context) => {
-            const visit = (node) => {
-                if (isPresentationProperty(node, source, printer))
-                    return undefined;
+        [
+            (context) => {
+                const visit = (node) => {
+                    if (isPresentationProperty(node, source, printer))
+                        return undefined;
 
-                if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.BarBarToken &&
+                    if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.BarBarToken &&
                 owningFunction(node) === "hasInvalidGeneralPreferences") {
-                    if (expressionText(node.left, source, printer) === validationText)
-                        return ts.visitNode(node.right, visit);
+                        if (expressionText(node.left, source, printer) === validationText)
+                            return ts.visitNode(node.right, visit);
 
-                    if (expressionText(node.right, source, printer) === validationText)
-                        return ts.visitNode(node.left, visit);
-                }
+                        if (expressionText(node.right, source, printer) === validationText)
+                            return ts.visitNode(node.left, visit);
+                    }
 
-                return ts.visitEachChild(node, visit, context);
-            };
-            return (root) => ts.visitNode(root, visit);
-        }]
+                    return ts.visitEachChild(node, visit, context);
+                };
+                return (root) => ts.visitNode(root, visit);
+            }
+        ]
     );
     try {
         return sourceTokens(printer.printFile(result.transformed[0]));

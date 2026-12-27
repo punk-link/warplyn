@@ -83,11 +83,13 @@ test(
             candidate,
             profile([rule]),
             {
-                findings: [{
-                    divergence: "Opening",
-                    suggestion: "Clarify",
-                    traitIds: ["voice"]
-                }]
+                findings: [
+                    {
+                        divergence: "Opening",
+                        suggestion: "Clarify",
+                        traitIds: ["voice"]
+                    }
+                ]
             }
         );
         assert.equal(result.text, "A clearer paragraph.\n\nWait! 42!!");

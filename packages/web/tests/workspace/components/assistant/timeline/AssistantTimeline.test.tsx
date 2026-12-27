@@ -77,16 +77,18 @@ describe(
                     collapsed: false,
                     generalSettings: defaultGeneralSettings,
                     elapsedDuration: "",
-                    assistantMessages: [{
-                        id: "proposal",
-                        articleId: "article",
-                        role: "assistant" as const,
-                        kind: "response" as const,
-                        status: "completed" as const,
-                        responseKind: "proposal_prepared" as const,
-                        createdAt: "2026-01-01T00:00:00.000Z",
-                        updatedAt: "2026-01-01T00:00:00.000Z",
-                    }],
+                    assistantMessages: [
+                        {
+                            id: "proposal",
+                            articleId: "article",
+                            role: "assistant" as const,
+                            kind: "response" as const,
+                            status: "completed" as const,
+                            responseKind: "proposal_prepared" as const,
+                            createdAt: "2026-01-01T00:00:00.000Z",
+                            updatedAt: "2026-01-01T00:00:00.000Z",
+                        }
+                    ],
                 };
                 const actions = { openView: vi.fn() };
                 const view = render(
@@ -118,16 +120,18 @@ describe(
                             collapsed: false,
                             generalSettings: defaultGeneralSettings,
                             elapsedDuration: "1 second",
-                            assistantMessages: [{
-                                id: "response",
-                                articleId: "article",
-                                role: "assistant",
-                                kind: "response",
-                                status: "completed",
-                                responseKind: "proposal_prepared",
-                                createdAt: timestamp,
-                                updatedAt: timestamp
-                            }],
+                            assistantMessages: [
+                                {
+                                    id: "response",
+                                    articleId: "article",
+                                    role: "assistant",
+                                    kind: "response",
+                                    status: "completed",
+                                    responseKind: "proposal_prepared",
+                                    createdAt: timestamp,
+                                    updatedAt: timestamp
+                                }
+                            ],
                             activity: { id: "proposalReady", status: "completed", steps: [{ id: "proposalReady", status: "completed" }] },
                         }} actions={{}} />
                     </IntlProvider>
@@ -194,8 +198,7 @@ describe(
                     activity: {
                         id: "translate",
                         status: "started",
-                        steps: [{ id: "article", status: "completed" },
-                            { id: "translate", status: "started" }],
+                        steps: [{ id: "article", status: "completed" }, { id: "translate", status: "started" }],
                     },
                 } as const;
                 const view = render(
@@ -230,17 +233,19 @@ describe(
                         state="streaming"
                         message=""
                         collapsed={false}
-                        assistantMessages={[{
-                            id: "author",
-                            requestId: "request",
-                            articleId: "article",
-                            role: "author",
-                            kind: "message",
-                            status: "completed",
-                            content: "Check for clarity",
-                            createdAt: "2026-01-01T00:00:00.000Z",
-                            updatedAt: "2026-01-01T00:00:00.000Z",
-                        }]}
+                        assistantMessages={[
+                            {
+                                id: "author",
+                                requestId: "request",
+                                articleId: "article",
+                                role: "author",
+                                kind: "message",
+                                status: "completed",
+                                content: "Check for clarity",
+                                createdAt: "2026-01-01T00:00:00.000Z",
+                                updatedAt: "2026-01-01T00:00:00.000Z",
+                            }
+                        ]}
                         streamedMessage={{
                             id: "stream",
                             articleId: "article",

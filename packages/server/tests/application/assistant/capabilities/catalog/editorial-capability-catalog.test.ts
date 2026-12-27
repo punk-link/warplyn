@@ -201,8 +201,10 @@ test(
             const context = {
                 articleId: article.id,
                 baseRevisionId: article.currentRevisionId,
-                authorizedActions: [EDITORIAL_CAPABILITY
-                    .RENAME_ARTICLE] as const
+                authorizedActions: [
+                    EDITORIAL_CAPABILITY
+                        .RENAME_ARTICLE
+                ] as const
             };
             const renamed = catalog.executeAction(EDITORIAL_CAPABILITY.RENAME_ARTICLE, context, { title: "Renamed Catalog" });
 

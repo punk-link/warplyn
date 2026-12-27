@@ -30,8 +30,9 @@ function hashes(directory: string): Record<string, string> {
 function populateLegacySnapshot(path: string): void {
     const db = openDatabase(path);
     try {
-        db.exec((((
-            "\n            INSERT INTO articles (id,title,current_revision_id,created_at,updated_at)\n            VALUES ('article','Legacy " +
+        db.exec(
+            (((
+                "\n            INSERT INTO articles (id,title,current_revision_id,created_at,updated_at)\n            VALUES ('article','Legacy " +
             "Article',NULL,'2026-01-01','2026-01-01');\n            INSERT INTO article_revisions (id,article_id,content,provenance_json,created_at)\n            VALUES " +
             "('revision','article','Immutable Revision','{\"kind\":\"author-draft\"}','2026-01-01');\n            UPDATE articles\n            SET " +
             "current_revision_id='revision';\n            INSERT INTO article_drafts\n            VALUES ('article','Latest Draft','revision',1,'2026-01-02');\n          " +

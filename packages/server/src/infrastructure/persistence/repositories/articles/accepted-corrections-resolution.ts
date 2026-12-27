@@ -51,8 +51,9 @@ function recordCorrectionResolutions(
     occurrenceIds: string[],
     timestamp: string,
 ): void {
-    const resolve = database.prepare((
-        `INSERT INTO fact_check_resolutions (occurrence_id, resolution, updated_at)
+    const resolve = database.prepare(
+        (
+            `INSERT INTO fact_check_resolutions (occurrence_id, resolution, updated_at)
         SELECT o.id, 'corrected_or_removed', ?
         FROM fact_occurrences o
         JOIN facts f ON f.id = o.fact_id

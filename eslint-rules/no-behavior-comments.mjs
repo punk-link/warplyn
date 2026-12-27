@@ -2,10 +2,18 @@ const metadataCommentPattern = /^\s*(?:eslint(?:-|\s)|@vitest-environment\b|prod
 
 const documentationTargets = new Set(
     [
-        "FunctionDeclaration", "ClassDeclaration", "VariableDeclaration",
-        "ExportNamedDeclaration", "ExportDefaultDeclaration", "MethodDefinition",
-        "PropertyDefinition", "TSInterfaceDeclaration", "TSTypeAliasDeclaration",
-        "TSEnumDeclaration", "TSMethodSignature", "TSPropertySignature",
+        "FunctionDeclaration",
+        "ClassDeclaration",
+        "VariableDeclaration",
+        "ExportNamedDeclaration",
+        "ExportDefaultDeclaration",
+        "MethodDefinition",
+        "PropertyDefinition",
+        "TSInterfaceDeclaration",
+        "TSTypeAliasDeclaration",
+        "TSEnumDeclaration",
+        "TSMethodSignature",
+        "TSPropertySignature",
         "TSDeclareFunction",
     ]
 );

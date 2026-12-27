@@ -53,11 +53,13 @@ test(
         assert.equal(getAvailableUpdateState({ ...release, body }, "0.7.0", {}, true).summary, body.replaceAll("\r\n", "\n"));
         for (const value of [undefined, null, {}, 123, "   ", "x".repeat(8001)]) {
             const selected = getNewestCompatibleRelease(
-                [{
-                    ...release,
-                    body: value,
-                    assets: [{ name: "RELEASES" }, { name: "com.warplyn.desktop-0.8.0-full.nupkg" }]
-                }],
+                [
+                    {
+                        ...release,
+                        body: value,
+                        assets: [{ name: "RELEASES" }, { name: "com.warplyn.desktop-0.8.0-full.nupkg" }]
+                    }
+                ],
                 "0.7.0",
                 {},
                 "win32"

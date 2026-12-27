@@ -7,8 +7,21 @@ import { builtinModules } from "node:module";
 import ts from "typescript";
 
 const modelCallNames = new Set(
-    ["embed", "embedMany", "generateImage", "generateObject", "generateSpeech", "generateText",
-        "generateVideo", "rerank", "speak", "streamObject", "streamText", "transcribe", "transcribeMany"]
+    [
+        "embed",
+        "embedMany",
+        "generateImage",
+        "generateObject",
+        "generateSpeech",
+        "generateText",
+        "generateVideo",
+        "rerank",
+        "speak",
+        "streamObject",
+        "streamText",
+        "transcribe",
+        "transcribeMany"
+    ]
 );
 
 

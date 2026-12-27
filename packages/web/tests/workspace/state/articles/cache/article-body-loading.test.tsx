@@ -25,12 +25,14 @@ describe(
                 const client = createFakeClient();
                 const source = createArticleFixture("source", "Source");
                 source.currentRevision.content = "Original passage";
-                source.editorNotes = [{
-                    id: "note",
-                    text: "Check this",
-                    version: 1,
-                    anchor: createEditorNoteAnchor(source.currentRevision.content, 0, 16, "Original passage")
-                }];
+                source.editorNotes = [
+                    {
+                        id: "note",
+                        text: "Check this",
+                        version: 1,
+                        anchor: createEditorNoteAnchor(source.currentRevision.content, 0, 16, "Original passage")
+                    }
+                ];
                 client.listArticleSummaries = vi.fn().mockResolvedValue([summarizeArticle(source)]);
                 client.getArticle = vi.fn().mockResolvedValue(source);
                 const { result } = renderHook(() => useArticleWorkspace(client, source.id, vi.fn(), "en"), { wrapper: Wrapper });

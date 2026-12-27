@@ -73,28 +73,34 @@ function createStyleTraits(
         transitionCount: number;
     }
 ): StyleTrait[] {
-    return [{
-        id: "voice",
-        label: metrics.firstPerson > 0 ? "personal author presence" : "impersonal explanatory voice",
-        evidence: `${metrics.firstPerson} first-person references in the local corpus.`
-    }, {
-        id: "rhythm",
-        label: getRhythmLabel(metrics.averageSentenceWords),
-        evidence: `Average sentence length: ${Math.round(metrics.averageSentenceWords)} words across ${metrics.sentenceCount} sentences.`
-    }, {
-        id: "structure",
-        label: metrics.paragraphCount >= 4 && metrics.paragraphCount / Math.max(metrics.sentenceCount, 1) >= .2
-            ? "frequent paragraph breaks" : "developed paragraphs",
-        evidence: `${metrics.paragraphCount} paragraphs across ${metrics.sentenceCount} sentences.`
-    }, {
-        id: "vocabulary",
-        label: metrics.contractions > 0 ? "conversational contractions" : "formal, expanded phrasing",
-        evidence: `${metrics.contractions} contractions in the local corpus.`
-    }, {
-        id: "transitions",
-        label: metrics.transitionCount > 0 ? "uses explicit transitions" : "uses few explicit transitions",
-        evidence: `${metrics.transitionCount} transition markers in the local corpus.`
-    }];
+    return [
+        {
+            id: "voice",
+            label: metrics.firstPerson > 0 ? "personal author presence" : "impersonal explanatory voice",
+            evidence: `${metrics.firstPerson} first-person references in the local corpus.`
+        },
+        {
+            id: "rhythm",
+            label: getRhythmLabel(metrics.averageSentenceWords),
+            evidence: `Average sentence length: ${Math.round(metrics.averageSentenceWords)} words across ${metrics.sentenceCount} sentences.`
+        },
+        {
+            id: "structure",
+            label: metrics.paragraphCount >= 4 && metrics.paragraphCount / Math.max(metrics.sentenceCount, 1) >= .2
+                ? "frequent paragraph breaks" : "developed paragraphs",
+            evidence: `${metrics.paragraphCount} paragraphs across ${metrics.sentenceCount} sentences.`
+        },
+        {
+            id: "vocabulary",
+            label: metrics.contractions > 0 ? "conversational contractions" : "formal, expanded phrasing",
+            evidence: `${metrics.contractions} contractions in the local corpus.`
+        },
+        {
+            id: "transitions",
+            label: metrics.transitionCount > 0 ? "uses explicit transitions" : "uses few explicit transitions",
+            evidence: `${metrics.transitionCount} transition markers in the local corpus.`
+        }
+    ];
 }
 
 

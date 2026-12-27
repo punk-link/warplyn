@@ -219,16 +219,18 @@ test(
             {
                 message: "sentinel wrapper secret",
                 reason: "maxRetriesExceeded",
-                errors: [new APICallError(
-                    {
-                        message: "sentinel provider message",
-                        url: "https://provider.invalid/private-endpoint",
-                        requestBodyValues: { article: "sentinel Article" },
-                        responseBody: JSON.stringify({ error: { code: "sentinel-provider-code", message: "sentinel payload" } }),
-                        data: { error: { code: "sentinel-provider-code", message: "sentinel payload" } },
-                        statusCode: 503,
-                    }
-                )],
+                errors: [
+                    new APICallError(
+                        {
+                            message: "sentinel provider message",
+                            url: "https://provider.invalid/private-endpoint",
+                            requestBodyValues: { article: "sentinel Article" },
+                            responseBody: JSON.stringify({ error: { code: "sentinel-provider-code", message: "sentinel payload" } }),
+                            data: { error: { code: "sentinel-provider-code", message: "sentinel payload" } },
+                            statusCode: 503,
+                        }
+                    )
+                ],
             }
         );
         const callbacks = getAiStageDiagnostics("editorial_generation", { beginCapture: () => (event) => telemetry.push(event) });

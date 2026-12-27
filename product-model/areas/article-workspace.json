@@ -127,6 +127,7 @@
         "packages/web/src/workspace/components/EditorialAssistantPanel.tsx",
         "packages/web/src/workspace/components/assistant/composer/AssistantComposer.tsx",
         "packages/web/src/workspace/components/assistant/composer/hooks/use-assistant-composer.ts",
+        "packages/web/src/workspace/components/assistant/composer/hooks/use-composer-send.ts",
         "packages/web/src/workspace/EditorialWorkspace.tsx",
         "packages/web/src/workspace/state/assistant/history/assistant-messages-state.ts"
       ],

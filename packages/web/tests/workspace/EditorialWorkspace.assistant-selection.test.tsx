@@ -230,17 +230,19 @@ describe(
                         collapsed={false}
                         setCollapsed={vi.fn()}
                         language="Portuguese"
-                        assistantMessages={[{
-                            id: "author-selection",
-                            articleId: "one",
-                            role: "author",
-                            kind: "message",
-                            status: "completed",
-                            content: "Please review this.",
-                            selectionText: "Selected Article text",
-                            createdAt: "2026-01-01T00:00:00.000Z",
-                            updatedAt: "2026-01-01T00:00:00.000Z",
-                        }]} />
+                        assistantMessages={[
+                            {
+                                id: "author-selection",
+                                articleId: "one",
+                                role: "author",
+                                kind: "message",
+                                status: "completed",
+                                content: "Please review this.",
+                                selectionText: "Selected Article text",
+                                createdAt: "2026-01-01T00:00:00.000Z",
+                                updatedAt: "2026-01-01T00:00:00.000Z",
+                            }
+                        ]} />
                 );
 
                 const selection = screen.getByLabelText("Article selection");

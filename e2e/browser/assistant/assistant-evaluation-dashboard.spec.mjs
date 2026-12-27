@@ -31,8 +31,7 @@ test(
             config: { provider: "openai", model: "gpt-6-luna" },
             allowanceDollars: 0.5,
             usage: { estimatedDollars: 0.03, reservedDollars: 0, unknownCalls: 1, inputTokens: 100, outputTokens: 10, calls: 3 },
-            results: [sample, { ...sample, checks: [{ name: "one safe retry", pass: true }] },
-                { ...sample, status: "skipped", checks: [] }]
+            results: [sample, { ...sample, checks: [{ name: "one safe retry", pass: true }] }, { ...sample, status: "skipped", checks: [] }]
         };
         const baselineMessage = "Baseline release v1.0.3, source fixture-baseline. Configuration and rubric match.";
         await page.setContent(renderEvaluationDashboard(report, { stale: true, baseline: report, baselineMessage }));

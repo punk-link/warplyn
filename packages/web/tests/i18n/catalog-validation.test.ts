@@ -79,8 +79,12 @@ describe(
             "preserves provider names in every interface locale",
             () => {
                 const providerIds = [
-                    "settings.provider.openai", "settings.provider.opencode", "settings.provider.anthropic",
-                    "settings.provider.google", "settings.provider.xai", "settings.provider.deepseek",
+                    "settings.provider.openai",
+                    "settings.provider.opencode",
+                    "settings.provider.anthropic",
+                    "settings.provider.google",
+                    "settings.provider.xai",
+                    "settings.provider.deepseek",
                 ] as const;
                 for (const catalog of installedLocaleCatalogs)
                     for (const id of providerIds)

@@ -153,8 +153,14 @@ test(
         git(["tag", "v0.8.0"], cwd);
         git(["checkout", "main"], cwd);
         const sourceCommit = commit(cwd, "Current");
-        const releases = [published("v0.6.0"), published("v0.7.0-preview.1"), published("v0.7.0-preview.1.security"),
-            published("v0.7.0-preview.2", { draft: true }), published("v0.8.0"), published("v0.5.5", { assets: [] })];
+        const releases = [
+            published("v0.6.0"),
+            published("v0.7.0-preview.1"),
+            published("v0.7.0-preview.1.security"),
+            published("v0.7.0-preview.2", { draft: true }),
+            published("v0.8.0"),
+            published("v0.5.5", { assets: [] })
+        ];
         const select = (version) => selectBaseline({ releases, version, sourceCommit, cwd }).previousTag;
         assert.equal(select("0.7.0"), "v0.6.0");
         assert.equal(select("0.7.0-preview.3"), "v0.7.0-preview.1.security");
@@ -240,10 +246,17 @@ test(
         const commits = new Set(["a", "b"]);
         assert(renderReleaseNotes(record, commits));
         const variants = [
-            { security: undefined }, { security: "true" }, { securityReason: "" }, { securityReason: "<b>Fix</b>" },
-            { securityReason: "x".repeat(601) }, { securityCommits: [] }, { securityCommits: ["unknown"] },
-            { securityCommits: ["a", "a"] }, { securityCommits: ["b"] },
-            { maintenanceOnly: true, entries: [] }, { security: false },
+            { security: undefined },
+            { security: "true" },
+            { securityReason: "" },
+            { securityReason: "<b>Fix</b>" },
+            { securityReason: "x".repeat(601) },
+            { securityCommits: [] },
+            { securityCommits: ["unknown"] },
+            { securityCommits: ["a", "a"] },
+            { securityCommits: ["b"] },
+            { maintenanceOnly: true, entries: [] },
+            { security: false },
         ];
         for (const extra of variants)
             assert.throws(() => renderReleaseNotes({ ...record, ...extra }, commits));

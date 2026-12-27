@@ -46,8 +46,13 @@ test(
     "selection prompts keep helper text separate from protected replacement source",
     () => {
         const source = "12 of 30 may work: https://example.org/trial `pump --dry-run`.";
-        for (const skillId of [BUILT_IN_SKILL.CONCISE_REWRITE, BUILT_IN_SKILL.FLOW_AND_CLARITY, BUILT_IN_SKILL.NARRATIVE_DRAFT, BUILT_IN_SKILL
-            .TALKING_POINTS]) {
+        for (const skillId of [
+            BUILT_IN_SKILL.CONCISE_REWRITE,
+            BUILT_IN_SKILL.FLOW_AND_CLARITY,
+            BUILT_IN_SKILL.NARRATIVE_DRAFT,
+            BUILT_IN_SKILL
+                .TALKING_POINTS
+        ]) {
             const input = {
                 operation: EDITORIAL_OPERATION.FLOW_REVISION,
                 article: source,
@@ -348,9 +353,15 @@ test(
                 },
             }
         );
-        for (const text of ["keep my level of English; do not overcomplicate", "Use simple sentences.",
-            "Conversational", "Low-confidence learned traits are tentative", "current translation instructions take precedence",
-            "only when applicable to the target language", "Use formal language today."])
+        for (const text of [
+            "keep my level of English; do not overcomplicate",
+            "Use simple sentences.",
+            "Conversational",
+            "Low-confidence learned traits are tentative",
+            "current translation instructions take precedence",
+            "only when applicable to the target language",
+            "Use formal language today."
+        ])
             assert.ok(prompt.includes(text), text);
 
         assert.ok(!prompt.includes("private-sample-id"));

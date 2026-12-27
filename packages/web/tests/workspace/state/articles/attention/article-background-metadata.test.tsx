@@ -24,9 +24,7 @@ it(
         const source = createArticleFixture("source", "");
         const other = createArticleFixture("other", "Other");
         client.listArticleSummaries = vi.fn().mockResolvedValueOnce(
-            [
-                { ...summarizeArticle(source), titleGeneration: { status: "pending" } }, summarizeArticle(other),
-            ]
+            [{ ...summarizeArticle(source), titleGeneration: { status: "pending" } }, summarizeArticle(other),]
         ).mockResolvedValue([{ ...summarizeArticle(source), title: "Generated title" }, summarizeArticle(other)]);
         client.getArticle = vi.fn().mockResolvedValue(other);
         const { result } = renderHook(() => useArticleWorkspace(client, other.id, vi.fn(), "en"), { wrapper: Wrapper });

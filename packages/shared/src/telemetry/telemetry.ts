@@ -169,8 +169,17 @@ function isTelemetryIdentifier(value: unknown): value is string {
 function isAiStageFinished(candidate: Record<string, unknown>): boolean {
     return hasOnly(candidate, ["kind", "stage", "outcome", "elapsedMs", "failure", "httpStatus", "operationId"]) &&
         typeof candidate.stage === "string" &&
-        ["assistant_step", "editorial_generation", "action_intent_verification", "replacement_verification",
-            "request_preparation", "assistant_orchestration", "tool_execution", "output_validation", "completion"].includes(candidate.stage) &&
+        [
+            "assistant_step",
+            "editorial_generation",
+            "action_intent_verification",
+            "replacement_verification",
+            "request_preparation",
+            "assistant_orchestration",
+            "tool_execution",
+            "output_validation",
+            "completion"
+        ].includes(candidate.stage) &&
         (candidate.outcome === "completed" || candidate.outcome === "failed" || candidate.outcome === "cancelled") &&
         isDuration(candidate.elapsedMs) && isOperationId(candidate.operationId) &&
         (candidate.failure === undefined || isTelemetryAiFailure(candidate.failure)) &&

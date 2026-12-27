@@ -15,10 +15,30 @@ const whitespacePattern = /\s+/g;
 const letterPattern = /\p{L}/u;
 const technicalText = new Set(
     [
-        "Warplyn", "GitHub", "B", "I", "H₁", "H₂", "A",
-        "English", "Deutsch", "Español", "Français", "Italiano", "日本語", "한국어",
-        "Polski", "Português (Brasil)", "Русский", "简体中文",
-        "OpenAI", "Anthropic", "Google Gemini API", "xAI Grok", "DeepSeek", "OpenCode Zen",
+        "Warplyn",
+        "GitHub",
+        "B",
+        "I",
+        "H₁",
+        "H₂",
+        "A",
+        "English",
+        "Deutsch",
+        "Español",
+        "Français",
+        "Italiano",
+        "日本語",
+        "한국어",
+        "Polski",
+        "Português (Brasil)",
+        "Русский",
+        "简体中文",
+        "OpenAI",
+        "Anthropic",
+        "Google Gemini API",
+        "xAI Grok",
+        "DeepSeek",
+        "OpenCode Zen",
     ]
 );
 

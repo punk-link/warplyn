@@ -71,12 +71,14 @@ function readTranslations(artifacts: EditorialArtifactReader, articles: ArticleS
             try {
                 const content = JSON.parse(artifact.content) as { translation?: { targetLanguage?: unknown } };
                 return typeof content.translation?.targetLanguage === "string"
-                    ? [{
-                        artifactId: artifact.id,
-                        revisionId: artifact.revisionId,
-                        targetLanguage: content.translation.targetLanguage,
-                        fresh: artifact.revisionId === article.currentRevisionId
-                    }]
+                    ? [
+                        {
+                            artifactId: artifact.id,
+                            revisionId: artifact.revisionId,
+                            targetLanguage: content.translation.targetLanguage,
+                            fresh: artifact.revisionId === article.currentRevisionId
+                        }
+                    ]
                     : [];
             } catch {
                 return [];

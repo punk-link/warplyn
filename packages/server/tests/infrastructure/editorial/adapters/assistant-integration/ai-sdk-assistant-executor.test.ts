@@ -163,14 +163,16 @@ test(
                     skills: [],
                     initialActiveCapabilities: ["translate"],
 
-                    tools: [{
-                        capability: "translate",
-                        description: "Prepare translation",
-                        input: "target-language",
-                        execute: async () => {
-                            throw new Error("translation failed");
+                    tools: [
+                        {
+                            capability: "translate",
+                            description: "Prepare translation",
+                            input: "target-language",
+                            execute: async () => {
+                                throw new Error("translation failed");
+                            }
                         }
-                    }],
+                    ],
                 },
                 new AbortController().signal
             ))
@@ -225,29 +227,33 @@ test(
                 scope: "article",
                 instructions: [],
                 history: [],
-                skills: [{
-                    id: "skill_creator",
-                    name: "Skill Creator",
-                    description: "Creates local Skills.",
-                    instructions: "Use create_author_skill.",
-                    capabilities: ["create_author_skill"]
-                }],
-
-                tools: [{
-                    capability: "find_capabilities",
-                    description: "Discover capabilities",
-                    input: "capability-query",
-                    execute: async () => []
-                },
-                {
-                    capability: "create_author_skill",
-                    description: "Save a Skill",
-                    input: "author-skill",
-                    execute: async () => {
-                        created = true;
-                        return { skillId: "no-em-dashes" };
+                skills: [
+                    {
+                        id: "skill_creator",
+                        name: "Skill Creator",
+                        description: "Creates local Skills.",
+                        instructions: "Use create_author_skill.",
+                        capabilities: ["create_author_skill"]
                     }
-                }],
+                ],
+
+                tools: [
+                    {
+                        capability: "find_capabilities",
+                        description: "Discover capabilities",
+                        input: "capability-query",
+                        execute: async () => []
+                    },
+                    {
+                        capability: "create_author_skill",
+                        description: "Save a Skill",
+                        input: "author-skill",
+                        execute: async () => {
+                            created = true;
+                            return { skillId: "no-em-dashes" };
+                        }
+                    }
+                ],
             },
             new AbortController().signal
         ))
@@ -352,15 +358,17 @@ test(
                     skills: [],
                     initialActiveCapabilities: [candidate.capability],
 
-                    tools: [{
-                        ...candidate,
-                        execution: "artifact",
-                        description: "Prepare the artifact",
-                        execute: async () => {
-                            executed = true;
-                            return { status: "prepared" };
+                    tools: [
+                        {
+                            ...candidate,
+                            execution: "artifact",
+                            description: "Prepare the artifact",
+                            execute: async () => {
+                                executed = true;
+                                return { status: "prepared" };
+                            }
                         }
-                    }],
+                    ],
                 },
                 new AbortController().signal
             ))
@@ -432,13 +440,15 @@ test(
                         skills: [],
                         initialActiveCapabilities: ["generate_proposal"],
 
-                        tools: [{
-                            capability: "generate_proposal",
-                            execution: "artifact",
-                            input: "proposal-operation",
-                            description: "Prepare Proposal",
-                            execute: async () => ({ status: "prepared" })
-                        }],
+                        tools: [
+                            {
+                                capability: "generate_proposal",
+                                execution: "artifact",
+                                input: "proposal-operation",
+                                description: "Prepare Proposal",
+                                execute: async () => ({ status: "prepared" })
+                            }
+                        ],
 
                     },
                     new AbortController().signal
@@ -491,13 +501,15 @@ test(
                         history: [],
                         skills: [],
                         initialActiveCapabilities: ["fact_check"],
-                        tools: [{
-                            capability: "fact_check",
-                            execution: "artifact",
-                            input: "none",
-                            description: "Check facts",
-                            execute: async () => ({ status: "prepared" })
-                        }],
+                        tools: [
+                            {
+                                capability: "fact_check",
+                                execution: "artifact",
+                                input: "none",
+                                description: "Check facts",
+                                execute: async () => ({ status: "prepared" })
+                            }
+                        ],
 
                     },
                     new AbortController().signal

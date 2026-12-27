@@ -23,19 +23,21 @@ describe(
                 let finish: (() => void) | undefined;
                 let completed = false;
                 client.listAssistantMessages = vi.fn().mockImplementation(
-                    async () => completed ? [{
-                        editCandidate: { target: "article" as const, replacement: "Replacement owned by Proposal Review" },
-                        id: "proposal-message",
-                        articleId: "one",
-                        requestId: "request",
-                        role: "assistant" as const,
-                        kind: "response" as const,
-                        status: "completed" as const,
-                        responseKind: "proposal_prepared" as const,
-                        content: "Full Proposal",
-                        createdAt: "2026-01-01T00:00:00.000Z",
-                        updatedAt: "2026-01-01T00:00:00.000Z",
-                    }] : []
+                    async () => completed ? [
+                        {
+                            editCandidate: { target: "article" as const, replacement: "Replacement owned by Proposal Review" },
+                            id: "proposal-message",
+                            articleId: "one",
+                            requestId: "request",
+                            role: "assistant" as const,
+                            kind: "response" as const,
+                            status: "completed" as const,
+                            responseKind: "proposal_prepared" as const,
+                            content: "Full Proposal",
+                            createdAt: "2026-01-01T00:00:00.000Z",
+                            updatedAt: "2026-01-01T00:00:00.000Z",
+                        }
+                    ] : []
                 );
                 client.streamAssistantRequest = vi.fn(
                     async (_articleId, _input, onEvent) => new Promise<void>(
@@ -102,21 +104,23 @@ describe(
                 );
                 localStorage.setItem("skladno-workspace-layout", JSON.stringify({ version: 3, libraryWidth: 208, assistantWidth: 384, libraryCollapsed: false, assistantCollapsed: false, proposalWarningsDismissed: false, view: "proposal", selectedArticleId: "one" }));
                 client.listAssistantMessages = vi.fn().mockResolvedValue(
-                    [{
-                        id: "proposal-message",
-                        articleId: "one",
-                        requestId: "proposal-request",
-                        role: "assistant",
-                        kind: "response",
-                        status: "completed",
-                        responseKind: "proposal_prepared",
-                        editorialArtifactId: "proposal-artifact",
-                        baseRevisionId: "one-revision",
-                        baseRevisionContent: "Draft",
-                        proposalContent: "Improved Draft",
-                        createdAt: "2026-01-01T00:00:00.000Z",
-                        updatedAt: "2026-01-01T00:00:00.000Z",
-                    }]
+                    [
+                        {
+                            id: "proposal-message",
+                            articleId: "one",
+                            requestId: "proposal-request",
+                            role: "assistant",
+                            kind: "response",
+                            status: "completed",
+                            responseKind: "proposal_prepared",
+                            editorialArtifactId: "proposal-artifact",
+                            baseRevisionId: "one-revision",
+                            baseRevisionContent: "Draft",
+                            proposalContent: "Improved Draft",
+                            createdAt: "2026-01-01T00:00:00.000Z",
+                            updatedAt: "2026-01-01T00:00:00.000Z",
+                        }
+                    ]
                 );
 
                 render(<App client={client} />);
@@ -162,21 +166,23 @@ describe(
                 };
                 client.listArticles = vi.fn().mockResolvedValue([accepted]);
                 client.listAssistantMessages = vi.fn().mockResolvedValue(
-                    [{
-                        id: "proposal-message",
-                        articleId: accepted.id,
-                        requestId: "proposal-request",
-                        role: "assistant",
-                        kind: "response",
-                        status: "completed",
-                        responseKind: "proposal_prepared",
-                        editorialArtifactId: "proposal-artifact",
-                        baseRevisionId: "one-revision",
-                        baseRevisionContent: "First\nAnchor\nSecond",
-                        proposalContent: "Improved first\nAnchor\nImproved second",
-                        createdAt: "2026-01-01T00:00:00.000Z",
-                        updatedAt: "2026-01-01T00:00:00.000Z",
-                    }]
+                    [
+                        {
+                            id: "proposal-message",
+                            articleId: accepted.id,
+                            requestId: "proposal-request",
+                            role: "assistant",
+                            kind: "response",
+                            status: "completed",
+                            responseKind: "proposal_prepared",
+                            editorialArtifactId: "proposal-artifact",
+                            baseRevisionId: "one-revision",
+                            baseRevisionContent: "First\nAnchor\nSecond",
+                            proposalContent: "Improved first\nAnchor\nImproved second",
+                            createdAt: "2026-01-01T00:00:00.000Z",
+                            updatedAt: "2026-01-01T00:00:00.000Z",
+                        }
+                    ]
                 );
                 localStorage.setItem("skladno-workspace-layout", JSON.stringify({ version: 3, libraryWidth: 208, assistantWidth: 384, libraryCollapsed: false, assistantCollapsed: false, proposalWarningsDismissed: false, view: "proposal", selectedArticleId: accepted.id }));
 
@@ -207,21 +213,23 @@ describe(
                 };
                 client.listArticles = vi.fn().mockResolvedValue([articleWithDifferentAcceptance]);
                 client.listAssistantMessages = vi.fn().mockResolvedValue(
-                    [{
-                        id: "proposal-message",
-                        articleId: articleWithDifferentAcceptance.id,
-                        requestId: "proposal-request",
-                        role: "assistant",
-                        kind: "response",
-                        status: "completed",
-                        responseKind: "proposal_prepared",
-                        editorialArtifactId: "proposal-artifact",
-                        baseRevisionId: "one-revision",
-                        baseRevisionContent: "Draft",
-                        proposalContent: "Improved Draft",
-                        createdAt: "2026-01-01T00:00:00.000Z",
-                        updatedAt: "2026-01-01T00:00:00.000Z",
-                    }]
+                    [
+                        {
+                            id: "proposal-message",
+                            articleId: articleWithDifferentAcceptance.id,
+                            requestId: "proposal-request",
+                            role: "assistant",
+                            kind: "response",
+                            status: "completed",
+                            responseKind: "proposal_prepared",
+                            editorialArtifactId: "proposal-artifact",
+                            baseRevisionId: "one-revision",
+                            baseRevisionContent: "Draft",
+                            proposalContent: "Improved Draft",
+                            createdAt: "2026-01-01T00:00:00.000Z",
+                            updatedAt: "2026-01-01T00:00:00.000Z",
+                        }
+                    ]
                 );
                 localStorage.setItem("skladno-workspace-layout", JSON.stringify({ version: 3, libraryWidth: 208, assistantWidth: 384, libraryCollapsed: false, assistantCollapsed: false, proposalWarningsDismissed: false, view: "proposal", selectedArticleId: articleWithDifferentAcceptance.id }));
 

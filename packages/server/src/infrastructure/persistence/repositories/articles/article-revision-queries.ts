@@ -72,8 +72,9 @@ export function restoreTranslationSourceRevision(database: SqliteDatabase, histo
 
 
 function findFirstLaterLegacySourceRevision(database: SqliteDatabase, historical: ArticleRevision): unknown {
-    return database.prepare((
-        `SELECT json_extract(provenance_json, '$.previousSourceRevisionId') source_revision_id
+    return database.prepare(
+        (
+            `SELECT json_extract(provenance_json, '$.previousSourceRevisionId') source_revision_id
         FROM article_revisions
         WHERE article_id = ? AND rowid > (
         SELECT rowid

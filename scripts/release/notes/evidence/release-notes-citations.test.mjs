@@ -63,11 +63,13 @@ function config(override, extra = {}) {
                 JSON.stringify(
                     {
                         status: "completed",
-                        output: [{
-                            type: "message",
-                            status: "completed",
-                            content: [{ type: "output_text", text: JSON.stringify(result) }]
-                        }]
+                        output: [
+                            {
+                                type: "message",
+                                status: "completed",
+                                content: [{ type: "output_text", text: JSON.stringify(result) }]
+                            }
+                        ]
                     }
                 )
             );
@@ -154,12 +156,14 @@ test(
     () => {
         const value = {
             complete: true,
-            findings: [{
-                kind: "security",
-                uncertainty: "Needs confirmation",
-                commits: ["abc", "bad", "abc"],
-                evidenceIds: ["E2", "E1", "E2", "unknown", "unknown"]
-            }],
+            findings: [
+                {
+                    kind: "security",
+                    uncertainty: "Needs confirmation",
+                    commits: ["abc", "bad", "abc"],
+                    evidenceIds: ["E2", "E1", "E2", "unknown", "unknown"]
+                }
+            ],
             draft: {
                 security: true,
                 securityCommits: ["abc", "abc", "bad"],

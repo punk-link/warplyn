@@ -27,11 +27,20 @@ test(
     (context) => {
         const { root, write, run } = repository(context);
         const outputs = [
-            ".e2e-data/skladno.sqlite", ".tmp/check.log", "test-results/trace.zip", ".codex/check.log",
+            ".e2e-data/skladno.sqlite",
+            ".tmp/check.log",
+            "test-results/trace.zip",
+            ".codex/check.log",
             ".impeccable/shots/docs-audit/review.png",
-            "packages/server/dist/index.js", "packages/web/dist-tests/test.js", "packages/server/tsconfig.tsbuildinfo",
-            "site/dist/index.html", "site/user-docs/.vitepress/.temp/app.js", "site/tokens.css", ".assistant-evaluations/latest-offline.json",
-            ".assistant-evaluations/offline-2026-12-26T12-00-40.json", ".assistant-evaluations/promptfoo/report.db",
+            "packages/server/dist/index.js",
+            "packages/web/dist-tests/test.js",
+            "packages/server/tsconfig.tsbuildinfo",
+            "site/dist/index.html",
+            "site/user-docs/.vitepress/.temp/app.js",
+            "site/tokens.css",
+            ".assistant-evaluations/latest-offline.json",
+            ".assistant-evaluations/offline-2026-12-26T12-00-40.json",
+            ".assistant-evaluations/promptfoo/report.db",
         ];
         for (const path of outputs)
             write(path);
@@ -54,12 +63,20 @@ test(
     (context) => {
         const { root, write, run } = repository(context);
         const preserved = [
-            "site/dist/tracked.html", ".assistant-evaluations/budget-2026-12-26.json",
-            ".assistant-evaluations/custom-config.json", ".assistant-evaluations/review-2026-12-26.md",
-            ".assistant-evaluations/routing-targeted.json", ".assistant-evaluations/unknown.json",
-            "node_modules/dependency/index.js", ".tmp/node_modules/dependency/index.js",
-            ".codex/skills/example/SKILL.md", "artifacts/doc-copy-review/review.png", ".impeccable/config.json",
-            "packages/server/data/articles.sqlite", ".env.local", ".git/scratch.log",
+            "site/dist/tracked.html",
+            ".assistant-evaluations/budget-2026-12-26.json",
+            ".assistant-evaluations/custom-config.json",
+            ".assistant-evaluations/review-2026-12-26.md",
+            ".assistant-evaluations/routing-targeted.json",
+            ".assistant-evaluations/unknown.json",
+            "node_modules/dependency/index.js",
+            ".tmp/node_modules/dependency/index.js",
+            ".codex/skills/example/SKILL.md",
+            "artifacts/doc-copy-review/review.png",
+            ".impeccable/config.json",
+            "packages/server/data/articles.sqlite",
+            ".env.local",
+            ".git/scratch.log",
         ];
         for (const path of preserved)
             write(path);

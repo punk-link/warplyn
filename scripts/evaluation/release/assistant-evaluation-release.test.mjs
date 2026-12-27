@@ -196,30 +196,54 @@ test(
 
         const livePath = join(cwd, ".assistant-evaluations/latest.json");
         const invalidLiveVersionMetadata = [
-            ["stale suite map", (report) => {
-                report.suiteMapVersion = "0.9.0";
-            }],
-            ["missing suite map", (report) => {
-                delete report.suiteMapVersion;
-            }],
-            ["missing dataset version", (report) => {
-                delete report.datasetVersion;
-            }],
-            ["blank dataset version", (report) => {
-                report.datasetVersion = "  ";
-            }],
-            ["missing rubric version", (report) => {
-                delete report.rubric;
-            }],
-            ["blank rubric version", (report) => {
-                report.rubric = "  ";
-            }],
-            ["empty package versions", (report) => {
-                report.packageVersions = {};
-            }],
-            ["invalid package version", (report) => {
-                report.packageVersions = { ai: "  " };
-            }],
+            [
+                "stale suite map",
+                (report) => {
+                    report.suiteMapVersion = "0.9.0";
+                }
+            ],
+            [
+                "missing suite map",
+                (report) => {
+                    delete report.suiteMapVersion;
+                }
+            ],
+            [
+                "missing dataset version",
+                (report) => {
+                    delete report.datasetVersion;
+                }
+            ],
+            [
+                "blank dataset version",
+                (report) => {
+                    report.datasetVersion = "  ";
+                }
+            ],
+            [
+                "missing rubric version",
+                (report) => {
+                    delete report.rubric;
+                }
+            ],
+            [
+                "blank rubric version",
+                (report) => {
+                    report.rubric = "  ";
+                }
+            ],
+            [
+                "empty package versions",
+                (report) => {
+                    report.packageVersions = {};
+                }
+            ],
+            [
+                "invalid package version",
+                (report) => {
+                    report.packageVersions = { ai: "  " };
+                }
+            ],
         ];
         for (const [reason, invalidate] of invalidLiveVersionMetadata) {
             const invalidEvidence = structuredClone(evidence);
@@ -266,8 +290,7 @@ test(
 function createOfflineEvidence(source, cwd, liveScenarioIds) {
     const assistantScenarioIds = [...liveScenarioIds, "step-exhaustion"];
     const expectedFailureIds = new Set(
-        ["artifact-failure", "permanent-read", "malformed-completion", "cancelled-generation",
-            "stale-revision", "step-exhaustion"]
+        ["artifact-failure", "permanent-read", "malformed-completion", "cancelled-generation", "stale-revision", "step-exhaustion"]
     );
     const assistantPlan = createOfflinePlan(
         assistantScenarioIds,
@@ -353,24 +376,33 @@ function createOfflineSamples(scenarioIds, status, attempts) {
 function createReliabilitySamples(scenarioIds) {
     const scenarioDetails = new Map(
         [
-            ["replay-safe-transient", {
-                attempts: { providerAttempts: 2, recoveryRetries: 1 },
-                providerAttempts: [12, 12],
-                retryBackoff: [125],
-                total: 149
-            }],
-            ["non-replay-safe-transient", {
-                attempts: { providerAttempts: 1, recoveryRetries: 0 },
-                providerAttempts: [12],
-                retryBackoff: [],
-                total: 12
-            }],
-            ["retry-budget-exhausted", {
-                attempts: { providerAttempts: 2, recoveryRetries: 1 },
-                providerAttempts: [12, 12],
-                retryBackoff: [125],
-                total: 149
-            }],
+            [
+                "replay-safe-transient",
+                {
+                    attempts: { providerAttempts: 2, recoveryRetries: 1 },
+                    providerAttempts: [12, 12],
+                    retryBackoff: [125],
+                    total: 149
+                }
+            ],
+            [
+                "non-replay-safe-transient",
+                {
+                    attempts: { providerAttempts: 1, recoveryRetries: 0 },
+                    providerAttempts: [12],
+                    retryBackoff: [],
+                    total: 12
+                }
+            ],
+            [
+                "retry-budget-exhausted",
+                {
+                    attempts: { providerAttempts: 2, recoveryRetries: 1 },
+                    providerAttempts: [12, 12],
+                    retryBackoff: [125],
+                    total: 149
+                }
+            ],
         ]
     );
 

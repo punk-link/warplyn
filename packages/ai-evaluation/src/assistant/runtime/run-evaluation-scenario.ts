@@ -124,8 +124,7 @@ function getFailureOrigin(
 
 function countInstrumentedModelStages(diagnostics: readonly { stage: string }[]): number {
     return diagnostics.filter(
-        ({ stage }) => ["assistant_step", "editorial_generation", "action_intent_verification",
-            "replacement_verification"].includes(stage)
+        ({ stage }) => ["assistant_step", "editorial_generation", "action_intent_verification", "replacement_verification"].includes(stage)
     ).length;
 }
 

@@ -336,12 +336,14 @@ test(
     "the live Assistant routes a plain-language translation request through the Translation tool",
     async () => {
         const engine = new CapabilityFixtureEngine(
-            [{
-                type: EDITORIAL_ENGINE_EVENT.COMPLETED,
-                responseId: "catalog-translation",
-                text: "Artículo traducido",
-                translation: { targetLanguage: "Spanish", protectedSpans: [] },
-            }],
+            [
+                {
+                    type: EDITORIAL_ENGINE_EVENT.COMPLETED,
+                    responseId: "catalog-translation",
+                    text: "Artículo traducido",
+                    translation: { targetLanguage: "Spanish", protectedSpans: [] },
+                }
+            ],
             "translate",
             { targetLanguage: "Spanish" }
         );
@@ -378,12 +380,14 @@ test(
     "the live Assistant tool loop runs no-input artifact capabilities",
     async () => {
         const engine = new CapabilityFixtureEngine(
-            [{
-                type: EDITORIAL_ENGINE_EVENT.COMPLETED,
-                responseId: "catalog-fact-check",
-                text: "",
-                factCheck: { findings: [{ claim: "A claim", status: "unverifiable", rationale: "No source.", uncertainty: "Unknown.", sources: [] }] },
-            }],
+            [
+                {
+                    type: EDITORIAL_ENGINE_EVENT.COMPLETED,
+                    responseId: "catalog-fact-check",
+                    text: "",
+                    factCheck: { findings: [{ claim: "A claim", status: "unverifiable", rationale: "No source.", uncertainty: "Unknown.", sources: [] }] },
+                }
+            ],
             "fact_check"
         );
 

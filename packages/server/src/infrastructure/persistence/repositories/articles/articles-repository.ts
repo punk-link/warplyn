@@ -92,8 +92,9 @@ export class ArticlesRepository {
             revisionId: string; sourceArticleId: string | undefined; language: CreateArticleInput["language"]; timestamp: string }
     ): void {
         const archived = sourceArticleId ? Number(this.database.prepare("SELECT archived FROM articles WHERE id = ?").get(sourceArticleId)?.archived ?? 0) : 0;
-        this.database.prepare((
-            `INSERT INTO articles (id, title, language, audience, publishing_profile_id,
+        this.database.prepare(
+            (
+                `INSERT INTO articles (id, title, language, audience, publishing_profile_id,
             source_article_id, source_revision_id, archived, created_at, updated_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
         )

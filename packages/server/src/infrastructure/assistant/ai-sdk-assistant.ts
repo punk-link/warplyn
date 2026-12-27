@@ -228,8 +228,7 @@ function createSkillRestoreTool(candidate: AssistantTool, execute: AssistantTool
                     skillId: z.string().min(3).max(64),
                     revisionId: z.uuid(),
                     expectedHash: z.union(
-                        [z.string().length(64),
-                            z.literal("")]
+                        [z.string().length(64), z.literal("")]
                     )
                 }
             ),

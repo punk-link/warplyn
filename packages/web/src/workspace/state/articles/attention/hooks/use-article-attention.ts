@@ -116,8 +116,12 @@ function summarizeArticleAttention(
         const failed = states[article.id] === "error" || Boolean(attention?.failed);
         signatures[article.id] = JSON.stringify(
             [
-                article.currentRevisionId, Boolean(attention?.review), Boolean(attention?.translation), Boolean(attention?.findings),
-                failed, attention?.latestResponse,
+                article.currentRevisionId,
+                Boolean(attention?.review),
+                Boolean(attention?.translation),
+                Boolean(attention?.findings),
+                failed,
+                attention?.latestResponse,
             ]
         );
         const cleared = dismissed[article.id] === signatures[article.id];

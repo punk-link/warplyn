@@ -17,14 +17,17 @@ function capabilitySnapshots(area) {
     assert(Array.isArray(area.capabilities), "Product records must contain a capabilities array before generating release notes.");
     return new Map(
         area.capabilities.map(
-            (capability) => [capability.id, {
-                id: capability.id,
-                title: capability.title,
-                status: capability.status,
-                contract: capability.contract,
-                persistence: capability.persistence,
-                limitations: capability.limitations,
-            }]
+            (capability) => [
+                capability.id,
+                {
+                    id: capability.id,
+                    title: capability.title,
+                    status: capability.status,
+                    contract: capability.contract,
+                    persistence: capability.persistence,
+                    limitations: capability.limitations,
+                }
+            ]
         )
     );
 }

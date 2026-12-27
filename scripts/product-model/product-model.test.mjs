@@ -87,11 +87,13 @@ test(
 
         assert.deepEqual(
             impact(root, ...paths),
-            [{
-                area,
-                capabilities: [{ id: "example.capability", title: "Example capability", status: "implemented" }],
-                scenarios: [{ id: "example.scenario", title: "Example scenario", capabilityIds: ["example.capability"] }],
-            }]
+            [
+                {
+                    area,
+                    capabilities: [{ id: "example.capability", title: "Example capability", status: "implemented" }],
+                    scenarios: [{ id: "example.scenario", title: "Example scenario", capabilityIds: ["example.capability"] }],
+                }
+            ]
         );
         assert.deepEqual(impact(root, "packages/example/src-other"), []);
         assert.deepEqual(impact(root, "--full"), []);
@@ -191,24 +193,28 @@ function exampleProductArea(testDirectory) {
     return {
         schemaVersion: 2,
         area: "example",
-        capabilities: [{
-            id: "example.capability",
-            area: "Example",
-            title: "Example capability",
-            status: "implemented",
-            owners: ["packages/example/src"],
-            contract: "The example remains available.",
-            persistence: "No persistence.",
-        }],
-        scenarios: [{
-            id: "example.scenario",
-            title: "Example scenario",
-            capabilityIds: ["example.capability"],
-            preconditions: ["The example exists."],
-            event: "The example runs.",
-            expected: ["The example succeeds."],
-            forbidden: ["The example disappears."],
-            evidence: { kind: "automated", path: `packages/example/${testDirectory}/example.test.mjs` },
-        }],
+        capabilities: [
+            {
+                id: "example.capability",
+                area: "Example",
+                title: "Example capability",
+                status: "implemented",
+                owners: ["packages/example/src"],
+                contract: "The example remains available.",
+                persistence: "No persistence.",
+            }
+        ],
+        scenarios: [
+            {
+                id: "example.scenario",
+                title: "Example scenario",
+                capabilityIds: ["example.capability"],
+                preconditions: ["The example exists."],
+                event: "The example runs.",
+                expected: ["The example succeeds."],
+                forbidden: ["The example disappears."],
+                evidence: { kind: "automated", path: `packages/example/${testDirectory}/example.test.mjs` },
+            }
+        ],
     };
 }

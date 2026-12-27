@@ -19,11 +19,13 @@ export default {
     meta: {
         type: "suggestion",
         docs: { description: "Limit methods declared by an interface, counting overloads once." },
-        schema: [{
-            type: "object",
-            properties: { max: { type: "integer", minimum: 1 } },
-            additionalProperties: false,
-        }],
+        schema: [
+            {
+                type: "object",
+                properties: { max: { type: "integer", minimum: 1 } },
+                additionalProperties: false,
+            }
+        ],
         messages: { tooMany: "Interface declares {{count}} methods; maximum is {{max}}. Split coherent responsibilities." },
     },
 

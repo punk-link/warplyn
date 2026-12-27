@@ -21,8 +21,9 @@ describe(
                 const paragraph = (text: string, level: number) => `<w:p><w:pPr><w:numPr><w:ilvl w:val="${level}"/><w:numId w:val="7"/></w:numPr></w:pPr><w:r><w:rPr><w:b/></w:rPr><w:t>${text}</w:t></w:r></w:p>`;
                 const bytes = zipSync(
                     {
-                        "[Content_Types].xml": new TextEncoder().encode((
-                            "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Override PartName=\"/word/document.xml\" " +
+                        "[Content_Types].xml": new TextEncoder().encode(
+                            (
+                                "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Override PartName=\"/word/document.xml\" " +
                 "ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"/></Types>")
                         ),
                         "word/document.xml": new TextEncoder().encode(`<w:document xmlns:w="${namespace}"><w:body>${paragraph("Three", 0)}${paragraph("Nested", 1)}${paragraph("Four", 0)}</w:body></w:document>`),
@@ -34,8 +35,9 @@ describe(
                                 "<w:num w:numId=\"7\"><w:abstractNumId w:val=\"1\"/></w:num></w:numbering>",
                             ].join("")
                         ),
-                        "word/_rels/document.xml.rels": new TextEncoder().encode((
-                            "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"r1\" " +
+                        "word/_rels/document.xml.rels": new TextEncoder().encode(
+                            (
+                                "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"r1\" " +
                 "Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering\" Target=\"numbering.xml\"/></Relationships>")
                         ),
                     }

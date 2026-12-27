@@ -55,8 +55,18 @@ export function useAssistantProposalRecovery(
 
             applyResult(articleId, baseRevisionId, result, editorialArtifactId);
         },
-        [applyResult, restoredArticleIds, recoveredDates, setBase, setDecisions, setProposal,
-            setProposalSummaries, setProposalSummaryLocale, workspace.articles, workspace.content]
+        [
+            applyResult,
+            restoredArticleIds,
+            recoveredDates,
+            setBase,
+            setDecisions,
+            setProposal,
+            setProposalSummaries,
+            setProposalSummaryLocale,
+            workspace.articles,
+            workspace.content
+        ]
     );
 
     const restoreAssistantProposal = useCallback(
@@ -82,8 +92,19 @@ export function useAssistantProposalRecovery(
             setDecisions(acceptance ?? loadProposalDecisions(restoredProposalBase(article, message, false)));
 
         },
-        [replaceTranslations, restoredArticleIds, recoveredDates, recovery, base, setBase, setDecisions,
-            setProposal, setProposalSummaries, setProposalSummaryLocale, workspace.selectedArticle]
+        [
+            replaceTranslations,
+            restoredArticleIds,
+            recoveredDates,
+            recovery,
+            base,
+            setBase,
+            setDecisions,
+            setProposal,
+            setProposalSummaries,
+            setProposalSummaryLocale,
+            workspace.selectedArticle
+        ]
     );
 
     return { applyAssistantResult, restoreAssistantProposal };

@@ -262,14 +262,16 @@ test(
             {
                 fetchReleases: async () => new Response(
                     JSON.stringify(
-                        [{
-                            tag_name: "v0.1.1",
-                            body: summary,
-                            html_url: "https://example.test/release",
-                            prerelease: false,
-                            draft: false,
-                            assets: [{ name: "RELEASES" }, { name: "com.warplyn.desktop-0.2.0-full.nupkg" }]
-                        }]
+                        [
+                            {
+                                tag_name: "v0.1.1",
+                                body: summary,
+                                html_url: "https://example.test/release",
+                                prerelease: false,
+                                draft: false,
+                                assets: [{ name: "RELEASES" }, { name: "com.warplyn.desktop-0.2.0-full.nupkg" }]
+                            }
+                        ]
                     )
                 ),
                 openExternal: async () => undefined,

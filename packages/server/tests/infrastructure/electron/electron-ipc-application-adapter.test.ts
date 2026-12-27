@@ -251,11 +251,14 @@ test(
             const apply = (content: string) => adapter.ipcMain.invoke(
                 {
                     method: "acceptProposal",
-                    args: [article.id, {
-                        baseRevisionId: article.currentRevisionId,
-                        content,
-                        provenance,
-                    }]
+                    args: [
+                        article.id,
+                        {
+                            baseRevisionId: article.currentRevisionId,
+                            content,
+                            provenance,
+                        }
+                    ]
                 }
             );
             assert.deepEqual(await apply("Author 43"), { ok: false, error: { code: APPLICATION_ERROR.PROPOSAL_EDIT_INVALID, status: HTTP_STATUS.BAD_REQUEST } });
@@ -308,13 +311,15 @@ test(
             const accepted = await adapter.ipcMain.invoke(
                 {
                     method: "acceptProposal",
-                    args: [target.id,
+                    args: [
+                        target.id,
                         {
                             baseRevisionId: target.currentRevisionId,
                             content: "Actualizado",
                             provenance: {},
                             translationRefresh: { editorialArtifactId: artifact.id }
-                        }]
+                        }
+                    ]
                 }
             );
             assert.equal(accepted.ok, true);
@@ -337,14 +342,16 @@ test(
             const saved = await adapter.ipcMain.invoke(
                 {
                     method: "setTypographyConfiguration",
-                    args: [{
-                        language: "en",
-                        articleId: undefined,
-                        preferences: {
-                            rules: [{ id: "dots", definition: { kind: "ellipsis", form: "…" } }],
-                            disabled: [],
+                    args: [
+                        {
+                            language: "en",
+                            articleId: undefined,
+                            preferences: {
+                                rules: [{ id: "dots", definition: { kind: "ellipsis", form: "…" } }],
+                                disabled: [],
+                            }
                         }
-                    }]
+                    ]
                 }
             );
             assert.equal(saved.ok, true);
@@ -393,10 +400,7 @@ test(
             const invalidClaim = await adapter.ipcMain.invoke(
                 {
                     method: ELECTRON_APPLICATION_METHOD.setAssistantClaimSelected,
-                    args: ["article",
-                        "request",
-                        " ",
-                        false]
+                    args: ["article", "request", " ", false]
                 }
             );
             assert.deepEqual(invalidClaim, { ok: false, error: { code: APPLICATION_ERROR.INVALID_REQUEST, status: HTTP_STATUS.BAD_REQUEST } });
@@ -410,11 +414,13 @@ test(
             const draft = await adapter.ipcMain.invoke(
                 {
                     method: "saveArticleDraft",
-                    args: [article.id,
+                    args: [
+                        article.id,
                         {
                             content: "checkpoint",
                             baseRevisionId: article.currentRevisionId
-                        }]
+                        }
+                    ]
                 }
             );
             assert.equal(draft.ok, true);
@@ -424,12 +430,14 @@ test(
             const conflict = await adapter.ipcMain.invoke(
                 {
                     method: "saveArticleDraft",
-                    args: [article.id,
+                    args: [
+                        article.id,
                         {
                             content: "stale",
                             baseRevisionId: article.currentRevisionId,
                             expectedDraftVersion: 0
-                        }]
+                        }
+                    ]
                 }
             );
             assert.equal(conflict.ok, false);
@@ -552,10 +560,12 @@ test(
             const invalid = await adapter.ipcMain.invoke(
                 {
                     method: ELECTRON_APPLICATION_METHOD.setPublishingSettings,
-                    args: [{
-                        defaultProfileId: "custom-00000000-0000-0000-0000-000000000001",
-                        customProfiles: []
-                    } as never]
+                    args: [
+                        {
+                            defaultProfileId: "custom-00000000-0000-0000-0000-000000000001",
+                            customProfiles: []
+                        } as never
+                    ]
                 }
             );
             assert.equal(invalid.ok, false);

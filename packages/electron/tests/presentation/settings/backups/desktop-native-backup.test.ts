@@ -23,13 +23,15 @@ test(
             "application-ai-connections",
             JSON.stringify(
                 {
-                    connections: [{
-                        id: "fixture",
-                        provider: "openai",
-                        label: "Fixture",
-                        apiKey: secret,
-                        credentialSource: { kind: "environment-variable", environmentVariableName: "NATIVE_FIXTURE_KEY", value: secret }
-                    }]
+                    connections: [
+                        {
+                            id: "fixture",
+                            provider: "openai",
+                            label: "Fixture",
+                            apiKey: secret,
+                            credentialSource: { kind: "environment-variable", environmentVariableName: "NATIVE_FIXTURE_KEY", value: secret }
+                        }
+                    ]
                 }
             ),
             "2026-10-31"

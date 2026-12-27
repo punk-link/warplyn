@@ -2,14 +2,45 @@ const sourcePattern = /^(?:packages\/[^/]+\/src\/|product-model\/areas\/|site\/u
 const manifestPattern = /^(?:package\.json|packages\/[^/]+\/package\.json)$/;
 const textPattern = /\.(?:[cm]?[jt]sx?|json|md|html|css|ya?ml)$/;
 const derivedDirectories = new Set(
-    ["node_modules", "dist", "out", "build", "coverage", "generated", "__generated__", "__snapshots__",
-        "test-results", "playwright-report", ".cache", ".next", ".nuxt", ".turbo", ".vite", ".vitepress"]
+    [
+        "node_modules",
+        "dist",
+        "out",
+        "build",
+        "coverage",
+        "generated",
+        "__generated__",
+        "__snapshots__",
+        "test-results",
+        "playwright-report",
+        ".cache",
+        ".next",
+        ".nuxt",
+        ".turbo",
+        ".vite",
+        ".vitepress"
+    ]
 );
 const testDirectoryPattern = /(?:^|\/)(?:tests|test-support|fixtures)(?:\/|$)/;
 const derivedFilePattern = /(?:\.(?:test|spec)\.|\.(?:generated|g)\.[^/]+$|\.min\.(?:[cm]?js|css)$|\.(?:map|log|snap|tsbuildinfo)$)/;
 const lockfiles = new Set(
-    ["package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml", "bun.lock", "bun.lockb",
-        "Cargo.lock", "poetry.lock", "Pipfile.lock", "uv.lock", "composer.lock", "Gemfile.lock", "go.sum", "packages.lock.json", "project.assets.json"]
+    [
+        "package-lock.json",
+        "npm-shrinkwrap.json",
+        "yarn.lock",
+        "pnpm-lock.yaml",
+        "bun.lock",
+        "bun.lockb",
+        "Cargo.lock",
+        "poetry.lock",
+        "Pipfile.lock",
+        "uv.lock",
+        "composer.lock",
+        "Gemfile.lock",
+        "go.sum",
+        "packages.lock.json",
+        "project.assets.json"
+    ]
 );
 const commitStartPattern = /(?=^[a-f0-9]{40,64} )/m;
 const lineBreakPattern = /\r?\n/;

@@ -9,10 +9,23 @@ test(
         const checks = coreStaticChecks("npm-cli.js");
         assert.deepEqual(
             checks.map(({ name }) => name),
-            ["Locale topology", "Product model", "Agent documentation", "Complexity and file length",
-                "Function size", "Changed source line length", "Import boundaries", "Server architecture boundaries",
-                "Evaluation workspace boundaries", "Model call inventory", "Assistant instruction assets", "ESLint",
-                "Changed data properties", "Typecheck", "UI terminology table"]
+            [
+                "Locale topology",
+                "Product model",
+                "Agent documentation",
+                "Complexity and file length",
+                "Function size",
+                "Changed source line length",
+                "Import boundaries",
+                "Server architecture boundaries",
+                "Evaluation workspace boundaries",
+                "Model call inventory",
+                "Assistant instruction assets",
+                "ESLint",
+                "Changed data properties",
+                "Typecheck",
+                "UI terminology table"
+            ]
         );
         assert.deepEqual(checks.find(({ name }) => name === "Function size").args.slice(1), ["--failures-only"]);
         assert.deepEqual(checks.find(({ name }) => name === "ESLint").args.slice(1), [".", "--max-warnings", "0"]);
@@ -31,8 +44,16 @@ test(
 test(
     "lint selects its original ordered subset from the shared core commands",
     () => {
-        const names = ["Locale topology", "Changed source line length", "Import boundaries", "Server architecture boundaries",
-            "Evaluation workspace boundaries", "Model call inventory", "ESLint", "Changed data properties"];
+        const names = [
+            "Locale topology",
+            "Changed source line length",
+            "Import boundaries",
+            "Server architecture boundaries",
+            "Evaluation workspace boundaries",
+            "Model call inventory",
+            "ESLint",
+            "Changed data properties"
+        ];
         const core = coreStaticChecks("npm-cli.js");
         assert.deepEqual(lintVerificationChecks(), names.map((name) => core.find((check) => check.name === name)));
         const forwarded = lintVerificationChecks(["--all"]);

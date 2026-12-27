@@ -35,13 +35,15 @@ test(
                         created_at: 1,
                         model: "gpt-test",
                         status: "completed",
-                        output: [{
-                            id: "synthetic-message",
-                            type: "message",
-                            role: "assistant",
-                            status: "completed",
-                            content: [{ type: "output_text", text: JSON.stringify({ suggestions: ["First", "Second", "Third"] }), annotations: [] }]
-                        }],
+                        output: [
+                            {
+                                id: "synthetic-message",
+                                type: "message",
+                                role: "assistant",
+                                status: "completed",
+                                content: [{ type: "output_text", text: JSON.stringify({ suggestions: ["First", "Second", "Third"] }), annotations: [] }]
+                            }
+                        ],
                         usage: { input_tokens: 3, output_tokens: 2, total_tokens: 5 }
                     }
                 );

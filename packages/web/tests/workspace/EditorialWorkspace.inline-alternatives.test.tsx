@@ -31,14 +31,16 @@ function Harness({ client }: { client: EditorialWorkspaceClient }) {
     if (!workspace.selectedArticle)
         return null;
 
-    return <AssistantAlternativesProvider workspace={workspace} reviews={active ? [{
-        requestId: "request",
-        kind: "title",
-        title: "First Article",
-        content: "Draft",
-        baseRevisionId: "one-revision",
-        suggestions: ["Chat title"],
-    }] : []}>
+    return <AssistantAlternativesProvider workspace={workspace} reviews={active ? [
+        {
+            requestId: "request",
+            kind: "title",
+            title: "First Article",
+            content: "Draft",
+            baseRevisionId: "one-revision",
+            suggestions: ["Chat title"],
+        }
+    ] : []}>
         <button onClick={() => workspace.setContent("Newer writing")}>Edit source</button>
         <button onClick={() => setActive(false)}>Reject conversation</button>
         <AssistantTimelineMessage message={reply} generalSettings={defaultGeneralSettings} skillByRequest={new Map()} />

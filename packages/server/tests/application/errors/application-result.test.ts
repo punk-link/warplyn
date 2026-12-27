@@ -11,8 +11,10 @@ test(
     () => {
         assert.equal(unwrapApplicationResult(success(42)), 42);
         const cases = [
-            ["invalid", HTTP_STATUS.BAD_REQUEST], ["conflict", HTTP_STATUS.CONFLICT],
-            ["not-found", HTTP_STATUS.NOT_FOUND], ["unavailable", HTTP_STATUS.INTERNAL_SERVER_ERROR],
+            ["invalid", HTTP_STATUS.BAD_REQUEST],
+            ["conflict", HTTP_STATUS.CONFLICT],
+            ["not-found", HTTP_STATUS.NOT_FOUND],
+            ["unavailable", HTTP_STATUS.INTERNAL_SERVER_ERROR],
         ] as const;
         for (const [kind, status] of cases)
             assert.throws(

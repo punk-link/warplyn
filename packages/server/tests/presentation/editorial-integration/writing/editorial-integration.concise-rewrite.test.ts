@@ -181,7 +181,8 @@ test(
 test(
     "unsafe concise output fails without persisting an artifact or changing the Article",
     async () => {
-        for (const output of ["",
+        for (const output of [
+            "",
             source + " More.",
             source.replace(
                 "note",
@@ -206,7 +207,8 @@ test(
             shorter.replace(
                 "retry(42);",
                 "retry(43);"
-            )]) {
+            )
+        ]) {
             const engine = new CapabilityFixtureEngine([{ type: "completed", responseId: "unsafe", text: output }]);
             await withService(
                 engine,

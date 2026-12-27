@@ -116,8 +116,12 @@ test(
 test(
     "title generation validates confidence, structured output, language and cancellation",
     async () => {
-        for (const output of ['{"title":"Community gardens","confident":true}', '{"title":"Guess","confident":false}',
-            '{"title":"","confident":true}', "malformed"]) {
+        for (const output of [
+            '{"title":"Community gardens","confident":true}',
+            '{"title":"Guess","confident":false}',
+            '{"title":"","confident":true}',
+            "malformed"
+        ]) {
             const model = new MockLanguageModelV3({ doGenerate: generated(output, { unified: "stop", raw: undefined }) });
             const adapter = new ArticleTitleGenerator(new AiSdkStructuredModelExecutor(model));
             if (output.includes("Community")) {
@@ -154,13 +158,15 @@ test(
 
         await assert.rejects(
             adapter.summarize(
-                [{
-                    id: "change-1",
-                    baseStart: 0,
-                    baseEnd: 1,
-                    baseLines: ["Before"],
-                    proposalLines: ["After"]
-                }],
+                [
+                    {
+                        id: "change-1",
+                        baseStart: 0,
+                        baseEnd: 1,
+                        baseLines: ["Before"],
+                        proposalLines: ["After"]
+                    }
+                ],
                 "en",
                 new AbortController().signal
             ),

@@ -37,10 +37,12 @@ it(
             "navigator",
             {
                 clipboard: {
-                    read: async () => [{
-                        types: ["text/plain", "text/html", "image/png"],
-                        getType: async (type: string) => ({ text: async () => type === "text/html" ? "<b>Words</b>" : "Words" }),
-                    }]
+                    read: async () => [
+                        {
+                            types: ["text/plain", "text/html", "image/png"],
+                            getType: async (type: string) => ({ text: async () => type === "text/html" ? "<b>Words</b>" : "Words" }),
+                        }
+                    ]
                 }
             }
         );

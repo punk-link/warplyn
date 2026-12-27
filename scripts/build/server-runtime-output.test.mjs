@@ -20,9 +20,7 @@ test(
         mkdirSync(join(directory, "ai-evaluation"));
         assert.deepEqual(
             serverRuntimeOutputViolations(directory).sort(),
-            [
-                "ai-evaluation", "example.test.d.ts", "fixture.test-utils.js", "source.test.ts", "test-support",
-            ]
+            ["ai-evaluation", "example.test.d.ts", "fixture.test-utils.js", "source.test.ts", "test-support",]
         );
     }
 );

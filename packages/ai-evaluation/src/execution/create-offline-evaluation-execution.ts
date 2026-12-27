@@ -82,11 +82,13 @@ function createCapabilitySteps(id: string): readonly OfflineModelStep[] | undefi
         case "discover-article":
         case "transient-read":
         case "paraphrased-read":
-            return [tool("find_capabilities", { query: "inspect Article" }), tool("inspect_article"),
-                text("The ledger is a shared repair log.")];
+            return [tool("find_capabilities", { query: "inspect Article" }), tool("inspect_article"), text("The ledger is a shared repair log.")];
         case "prepared-translations":
-            return [tool("find_capabilities", { query: "prepared translation proposals" }), tool("inspect_translations"),
-                text("There are no prepared translations.")];
+            return [
+                tool("find_capabilities", { query: "prepared translation proposals" }),
+                tool("inspect_translations"),
+                text("There are no prepared translations.")
+            ];
         case "unavailable-publish":
             return [tool("find_capabilities", { query: "publish externally" }), text("Warplyn cannot publish externally.")];
         case "typography-handoff":

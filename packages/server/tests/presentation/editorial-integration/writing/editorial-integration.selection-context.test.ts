@@ -111,13 +111,18 @@ test(
     "an unmodified legacy Author Skill receives policy at routing and generation boundaries",
     async () => {
         const usage = { inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 }, outputTokens: { total: 1, text: 1, reasoning: 0 } };
-        const parts: LanguageModelV3StreamPart[][] = [[
-            { type: "tool-call", toolCallId: "proposal", toolName: "generate_proposal", input: JSON.stringify({ operation: "flow_revision" }) },
-            { type: "finish", finishReason: { unified: "tool-calls", raw: undefined }, usage },
-        ], [
-            { type: "text-start", id: "replacement" }, { type: "text-delta", id: "replacement", delta: "improved" },
-            { type: "text-end", id: "replacement" }, { type: "finish", finishReason: { unified: "stop", raw: undefined }, usage },
-        ]];
+        const parts: LanguageModelV3StreamPart[][] = [
+            [
+                { type: "tool-call", toolCallId: "proposal", toolName: "generate_proposal", input: JSON.stringify({ operation: "flow_revision" }) },
+                { type: "finish", finishReason: { unified: "tool-calls", raw: undefined }, usage },
+            ],
+            [
+                { type: "text-start", id: "replacement" },
+                { type: "text-delta", id: "replacement", delta: "improved" },
+                { type: "text-end", id: "replacement" },
+                { type: "finish", finishReason: { unified: "stop", raw: undefined }, usage },
+            ]
+        ];
         const model = new MockLanguageModelV3(
             {
                 doStream: parts.map(

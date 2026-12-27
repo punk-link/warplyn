@@ -77,25 +77,30 @@ test(
     "Assistant Fact Check results persist revision-bound findings for review",
     async () => {
         const engine = new FixtureEngine(
-            [{
-                type: EDITORIAL_ENGINE_EVENT.TOOL_STATUS,
-                tool: "claim_extraction",
-                status: "completed",
-                claims: [{ claim: "HTTP was standardized in 1999.", checked: false }],
-            }, {
-                type: EDITORIAL_ENGINE_EVENT.COMPLETED,
-                responseId: "assistant-fact-check-complete",
-                text: "",
-                factCheck: {
-                    findings: [{
-                        claim: "HTTP was standardized in 1999.",
-                        status: "disputed",
-                        rationale: "The RFC date differs from the claim.",
-                        uncertainty: "The cited source is primary.",
-                        sources: [{ url: "https://www.rfc-editor.org/rfc/rfc2616", title: "RFC 2616", quality: "primary", publishedAt: "1999-06" }],
-                    }]
+            [
+                {
+                    type: EDITORIAL_ENGINE_EVENT.TOOL_STATUS,
+                    tool: "claim_extraction",
+                    status: "completed",
+                    claims: [{ claim: "HTTP was standardized in 1999.", checked: false }],
                 },
-            }]
+                {
+                    type: EDITORIAL_ENGINE_EVENT.COMPLETED,
+                    responseId: "assistant-fact-check-complete",
+                    text: "",
+                    factCheck: {
+                        findings: [
+                            {
+                                claim: "HTTP was standardized in 1999.",
+                                status: "disputed",
+                                rationale: "The RFC date differs from the claim.",
+                                uncertainty: "The cited source is primary.",
+                                sources: [{ url: "https://www.rfc-editor.org/rfc/rfc2616", title: "RFC 2616", quality: "primary", publishedAt: "1999-06" }],
+                            }
+                        ]
+                    },
+                }
+            ]
         );
 
         await withService(
@@ -227,13 +232,15 @@ test(
             },
             evaluateClaims: async ([item]) => ({
                 responseId: "evaluated",
-                findings: [{
-                    claim: item!.claim,
-                    status: "supported",
-                    rationale: "Evidence",
-                    uncertainty: "Low",
-                    sources: []
-                }]
+                findings: [
+                    {
+                        claim: item!.claim,
+                        status: "supported",
+                        rationale: "Evidence",
+                        uncertainty: "Low",
+                        sources: []
+                    }
+                ]
             }),
 
         };

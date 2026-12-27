@@ -44,12 +44,14 @@ function normalizeTranslationLanguages(candidate: Partial<GeneralSettings>): str
     if (!Array.isArray(candidate.defaultTranslationLanguages))
         return [];
 
-    return [...new Set(
-        candidate.defaultTranslationLanguages.filter(
-            (language): language is string => typeof language === "string" &&
+    return [
+        ...new Set(
+            candidate.defaultTranslationLanguages.filter(
+                (language): language is string => typeof language === "string" &&
         language !== candidate.defaultArticleLanguage
+            )
         )
-    )];
+    ];
 }
 
 

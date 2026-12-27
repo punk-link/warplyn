@@ -120,8 +120,9 @@ export class AssistantRepository {
         const timestamp = getCurrentTimestamp();
         this.database.prepare("UPDATE assistant_requests SET capability_name = ?, updated_at = ? WHERE id = ?").run(capability, timestamp, requestId);
         if (status === "started") {
-            this.database.prepare((
-                `INSERT INTO assistant_capability_executions (request_id, capability_name, status, base_revision_id, started_at)
+            this.database.prepare(
+                (
+                    `INSERT INTO assistant_capability_executions (request_id, capability_name, status, base_revision_id, started_at)
                 SELECT id, ?, 'started', base_revision_id, ?
                 FROM assistant_requests
                 WHERE id = ?`)
@@ -130,8 +131,9 @@ export class AssistantRepository {
             return;
         }
 
-        this.database.prepare((
-            `UPDATE assistant_capability_executions
+        this.database.prepare(
+            (
+                `UPDATE assistant_capability_executions
             SET status = ?, completed_at = ?
             WHERE id = (
             SELECT id
@@ -172,8 +174,9 @@ export class AssistantRepository {
         const messageId = createId();
         return this.completeRun(
             () => {
-                this.database.prepare((
-                    `INSERT INTO assistant_messages (id, article_id, request_id, role, kind, status, content, proposal_content, skill_id, response_kind,
+                this.database.prepare(
+                    (
+                        `INSERT INTO assistant_messages (id, article_id, request_id, role, kind, status, content, proposal_content, skill_id, response_kind,
                     editorial_artifact_id, edit_candidate_json, created_at, updated_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
                 )
@@ -209,8 +212,9 @@ export class AssistantRepository {
         return this.completeRun(
             () => {
                 const timestamp = getCurrentTimestamp();
-                const changed = this.database.prepare((
-                    `UPDATE assistant_messages
+                const changed = this.database.prepare(
+                    (
+                        `UPDATE assistant_messages
                 SET status = 'rejected', updated_at = ?
                 WHERE article_id = ? AND editorial_artifact_id = ? AND response_kind = 'translation_proposal_prepared' AND status = 'completed'`)
                 )
@@ -263,8 +267,9 @@ export class AssistantRepository {
                 timestamp,
                 requestId
             );
-            this.database.prepare((
-                `INSERT INTO assistant_messages (id, article_id, request_id, role, kind, status, created_at, updated_at)
+            this.database.prepare(
+                (
+                    `INSERT INTO assistant_messages (id, article_id, request_id, role, kind, status, created_at, updated_at)
                 SELECT ?, article_id, id, 'assistant', 'status', ?, ?, ?
                 FROM assistant_requests
                 WHERE id = ? AND NOT EXISTS (

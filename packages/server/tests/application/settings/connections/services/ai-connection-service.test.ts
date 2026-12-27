@@ -103,9 +103,13 @@ test(
             operations.create({ provider: "invalid", environmentVariableName: "VALID_KEY" }),
             { ok: false, code: APPLICATION_ERROR.INVALID_REQUEST, kind: "invalid" }
         );
-        for (const result of [operations.update("missing", { environmentVariableName: "invalid-name" }),
-            operations.setActive("missing", false), operations.delete("missing"), operations.renameManaged("missing", "Name"),
-            await operations.test("missing")])
+        for (const result of [
+            operations.update("missing", { environmentVariableName: "invalid-name" }),
+            operations.setActive("missing", false),
+            operations.delete("missing"),
+            operations.renameManaged("missing", "Name"),
+            await operations.test("missing")
+        ])
             assert.deepEqual(result, { ok: false, code: APPLICATION_ERROR.AI_CONNECTION_NOT_FOUND, kind: "not-found" });
 
         assert.deepEqual(calls, { saves: 0, ids: 0, models: 0, credentialWrites: 0, credentialDeletes: 0 });

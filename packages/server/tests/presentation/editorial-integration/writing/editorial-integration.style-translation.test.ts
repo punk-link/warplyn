@@ -12,12 +12,14 @@ test(
     "translation applies target typography without source Article overrides",
     async () => {
         const engine = new FixtureEngine(
-            [{
-                type: EDITORIAL_ENGINE_EVENT.COMPLETED,
-                responseId: "dash-translation",
-                text: "An email—of course. `a—b`",
-                translation: { targetLanguage: "English", protectedSpans: ["`a—b`"], title: "Email" },
-            }]
+            [
+                {
+                    type: EDITORIAL_ENGINE_EVENT.COMPLETED,
+                    responseId: "dash-translation",
+                    text: "An email—of course. `a—b`",
+                    translation: { targetLanguage: "English", protectedSpans: ["`a—b`"], title: "Email" },
+                }
+            ]
         );
         await withService(
             engine,
@@ -73,11 +75,13 @@ test(
                     responseId: "resp-style-1",
                     text: "A concise proposal.",
                     styleReview: {
-                        findings: [{
-                            divergence: "The draft uses long paragraphs.",
-                            suggestion: "Split the opening paragraph.",
-                            traitIds: ["structure"],
-                        }],
+                        findings: [
+                            {
+                                divergence: "The draft uses long paragraphs.",
+                                suggestion: "Split the opening paragraph.",
+                                traitIds: ["structure"],
+                            }
+                        ],
                     },
                 },
             ]
@@ -108,11 +112,13 @@ test(
                 assert.equal(engine.requests[0]?.articleTitle, "Draft");
                 assert.deepEqual(
                     JSON.parse(artifact.content).findings,
-                    [{
-                        divergence: "The draft uses long paragraphs.",
-                        suggestion: "Split the opening paragraph.",
-                        traitIds: ["structure"],
-                    }]
+                    [
+                        {
+                            divergence: "The draft uses long paragraphs.",
+                            suggestion: "Split the opening paragraph.",
+                            traitIds: ["structure"],
+                        }
+                    ]
                 );
                 assert.equal(JSON.parse(artifact.content).articleStyleRules, "Use active voice.");
                 assert.equal(JSON.parse(artifact.content).styleProfile.version, 1);
@@ -127,16 +133,18 @@ test(
     "translation carries its target language, preserves the source, and records review metadata",
     async () => {
         const engine = new FixtureEngine(
-            [{
-                type: EDITORIAL_ENGINE_EVENT.COMPLETED,
-                responseId: "translation-1",
-                text: "Ejecuta `npm test` en https://example.com.",
-                translation: {
-                    targetLanguage: "Spanish",
-                    protectedSpans: ["`npm test`", "https://example.com"],
-                    title: "Fuente",
-                },
-            }]
+            [
+                {
+                    type: EDITORIAL_ENGINE_EVENT.COMPLETED,
+                    responseId: "translation-1",
+                    text: "Ejecuta `npm test` en https://example.com.",
+                    translation: {
+                        targetLanguage: "Spanish",
+                        protectedSpans: ["`npm test`", "https://example.com"],
+                        title: "Fuente",
+                    },
+                }
+            ]
         );
 
         await withService(
@@ -188,12 +196,14 @@ test(
     "a source change during translation generation discards the output without changing accepted translations",
     async () => {
         const engine = new FixtureEngine(
-            [{
-                type: EDITORIAL_ENGINE_EVENT.COMPLETED,
-                responseId: "translation",
-                text: "Nueva versión",
-                translation: { targetLanguage: "Spanish", protectedSpans: [] }
-            }]
+            [
+                {
+                    type: EDITORIAL_ENGINE_EVENT.COMPLETED,
+                    responseId: "translation",
+                    text: "Nueva versión",
+                    translation: { targetLanguage: "Spanish", protectedSpans: [] }
+                }
+            ]
         );
         let started: () => void = () => undefined;
         let release: () => void = () => undefined;

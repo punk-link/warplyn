@@ -88,13 +88,15 @@ function createResponsesResponse(model: string, lengthFinish = false): Record<st
         created_at: 1,
         status: "completed",
         model,
-        output: [{
-            type: "message",
-            id: "synthetic-message",
-            role: "assistant",
-            status: "completed",
-            content: [{ type: "output_text", text: scriptedStructuredOutput, annotations: [] }]
-        }],
+        output: [
+            {
+                type: "message",
+                id: "synthetic-message",
+                role: "assistant",
+                status: "completed",
+                content: [{ type: "output_text", text: scriptedStructuredOutput, annotations: [] }]
+            }
+        ],
         usage: {
             input_tokens: 2,
             output_tokens: 3,
@@ -130,10 +132,12 @@ function createAnthropicResponse(stopReason: string) {
 function createGoogleResponse(finishReason: string) {
     return {
         responseId: "synthetic-response",
-        candidates: [{
-            content: { role: "model", parts: [{ text: scriptedStructuredOutput }] },
-            finishReason
-        }],
+        candidates: [
+            {
+                content: { role: "model", parts: [{ text: scriptedStructuredOutput }] },
+                finishReason
+            }
+        ],
         usageMetadata: { promptTokenCount: 2, candidatesTokenCount: 3, totalTokenCount: 5 },
     };
 }
@@ -146,13 +150,15 @@ function createXaiLengthResponse(model: string) {
         created_at: 1,
         status: "length",
         model,
-        output: [{
-            type: "message",
-            id: "synthetic-message",
-            role: "assistant",
-            status: "completed",
-            content: [{ type: "output_text", text: scriptedStructuredOutput, annotations: [] }]
-        }],
+        output: [
+            {
+                type: "message",
+                id: "synthetic-message",
+                role: "assistant",
+                status: "completed",
+                content: [{ type: "output_text", text: scriptedStructuredOutput, annotations: [] }]
+            }
+        ],
         usage: { input_tokens: 2, output_tokens: 3, total_tokens: 5 },
     };
 }

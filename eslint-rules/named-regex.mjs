@@ -17,10 +17,7 @@ const statelessRegexMethods = new Set(["match", "matchAll", "replace", "search",
 
 
 const regexNameStopWords = new Set(
-    [
-        "http", "https", "and", "with", "from", "that", "this", "the", "for", "not", "only",
-        "match", "test", "replace", "true", "false"
-    ]
+    ["http", "https", "and", "with", "from", "that", "this", "the", "for", "not", "only", "match", "test", "replace", "true", "false"]
 );
 
 

@@ -27,17 +27,25 @@ export default defineConfig(
             return [
                 ["link", { rel: "canonical", href: url }],
                 ...languageAlternates.map(
-                    ([language, path]) => ["link", {
-                        rel: "alternate",
-                        hreflang: language,
-                        href: `https://warplyn.com/docs/${path.replace(markdownExtensionPattern, ".html")}`,
-                    }]
+                    ([language, path]) => [
+                        "link",
+                        {
+                            rel: "alternate",
+                            hreflang: language,
+                            href: `https://warplyn.com/docs/${path.replace(markdownExtensionPattern, ".html")}`,
+                        }
+                    ]
                 ),
-                ...(languageAlternates.length > 0 ? [["link", {
-                    rel: "alternate",
-                    hreflang: "x-default",
-                    href: `https://warplyn.com/docs/${languageAlternates[0][1].replace(markdownExtensionPattern, ".html")}`,
-                }]] : []),
+                ...(languageAlternates.length > 0 ? [
+                    [
+                        "link",
+                        {
+                            rel: "alternate",
+                            hreflang: "x-default",
+                            href: `https://warplyn.com/docs/${languageAlternates[0][1].replace(markdownExtensionPattern, ".html")}`,
+                        }
+                    ]
+                ] : []),
                 ["meta", { property: "og:type", content: "website" }],
                 ["meta", { property: "og:site_name", content: "Warplyn" }],
                 ["meta", { property: "og:url", content: url }],

@@ -39,8 +39,7 @@ function collectProductImpact(impact, cwd) {
         return JSON.parse(
             execFileSync(
                 process.execPath,
-                ["scripts/product-model/product-model.mjs", "impact", "--full",
-                    ...impact.matches.map((match) => match.path)],
+                ["scripts/product-model/product-model.mjs", "impact", "--full", ...impact.matches.map((match) => match.path)],
                 { cwd, encoding: "utf8", maxBuffer: 4_000_000 }
             )
         );
@@ -85,10 +84,13 @@ function suiteEvidenceSummary(impact, liveReadiness, offlineReport, offlineSourc
     );
     const required = Object.fromEntries(
         impact.suites.map(
-            (suite) => [suite, {
-                offline: offline[suite],
-                live: suite === "assistant" || suite === "integrated" ? impact.live ? liveReadiness : "not selected" : "not applicable",
-            }]
+            (suite) => [
+                suite,
+                {
+                    offline: offline[suite],
+                    live: suite === "assistant" || suite === "integrated" ? impact.live ? liveReadiness : "not selected" : "not applicable",
+                }
+            ]
         )
     );
     const missing = Object.entries(required).flatMap(

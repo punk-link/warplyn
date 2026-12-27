@@ -143,8 +143,7 @@ export class AssistantCapabilityLoop {
             ],
             history: this.dependencies.conversationHistory(request.articleId, 12),
             skills: skills.filter(
-                (skill) => (skill.scopes ?? ["article",
-                    "selection"]).includes(request.scope.kind)
+                (skill) => (skill.scopes ?? ["article", "selection"]).includes(request.scope.kind)
             ).map(
                 (skill) => ({
                     id: skill.reference.id,

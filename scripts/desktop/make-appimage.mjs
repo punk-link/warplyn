@@ -47,8 +47,16 @@ try {
     await writeFile(
         resolve(appDir, "warplyn.desktop"),
         [
-            "[Desktop Entry]", "Type=Application", "Name=Warplyn", "Exec=AppRun %U", "Icon=warplyn",
-            "Terminal=false", "Categories=Office;", "StartupWMClass=Warplyn", `X-AppImage-Version=${version}`, "",
+            "[Desktop Entry]",
+            "Type=Application",
+            "Name=Warplyn",
+            "Exec=AppRun %U",
+            "Icon=warplyn",
+            "Terminal=false",
+            "Categories=Office;",
+            "StartupWMClass=Warplyn",
+            `X-AppImage-Version=${version}`,
+            "",
         ].join("\n")
     );
     const result = await execute(

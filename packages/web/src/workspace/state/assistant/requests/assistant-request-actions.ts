@@ -152,21 +152,24 @@ function appendPendingMessage(
     store.conversation.setMessagesByArticle(
         (messages) => ({
             ...messages,
-            [articleId]: [...(messages[articleId] ?? []), {
-                id: `pending-${requestId}`,
-                articleId,
-                requestId,
-                role: "author",
-                kind: "message",
-                status: "completed",
-                content: authorMessage,
-                ...(explicitSkillId ? { skillId: explicitSkillId } : {}),
-                ...(skillOffset === undefined ? {} : { skillOffset }),
-                ...(selection ? { selectionText: selection.preview } : {}),
-                ...(targetLanguage ? { targetLanguage: getProviderLanguageName(targetLanguage) } : {}),
-                createdAt: timestamp,
-                updatedAt: timestamp,
-            }],
+            [articleId]: [
+                ...(messages[articleId] ?? []),
+                {
+                    id: `pending-${requestId}`,
+                    articleId,
+                    requestId,
+                    role: "author",
+                    kind: "message",
+                    status: "completed",
+                    content: authorMessage,
+                    ...(explicitSkillId ? { skillId: explicitSkillId } : {}),
+                    ...(skillOffset === undefined ? {} : { skillOffset }),
+                    ...(selection ? { selectionText: selection.preview } : {}),
+                    ...(targetLanguage ? { targetLanguage: getProviderLanguageName(targetLanguage) } : {}),
+                    createdAt: timestamp,
+                    updatedAt: timestamp,
+                }
+            ],
         })
     );
 }

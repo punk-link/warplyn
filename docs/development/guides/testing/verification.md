@@ -30,7 +30,11 @@ and changed-line checks keep their distinct comparison policies.
 `project-style/multiline-list-layout` requires each argument, parameter, or object property on its own line
 when its enclosing parentheses or braces span multiple lines. Opening and closing delimiters surround the items
 on separate lines. Nested lists are checked independently; single-line lists remain compact. The rule autofixes
-whitespace and works with the indentation rule.
+whitespace and works with the indentation rule. Arrays and destructuring follow the same item and
+delimiter boundaries. Already compact and fully expanded arrays retain their layout. Partially wrapped
+arrays compact when their elements are single-line, contain no comments or holes, require no preserved
+parentheses, and fit the 160-character line limit; otherwise they expand. Multiline calls in arrays
+always occupy separate entries. Comments, sparse-array holes, trailing commas and type annotations survive fixes.
 
 `project-style/no-inline-returned-constructor` warns about multiline constructors used directly as properties
 of a returned object. Prefer a named variable when it improves composition readability. Extraction has no autofix

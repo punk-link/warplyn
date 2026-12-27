@@ -49,8 +49,9 @@ test(
         expect(created.title).toBe("");
         await expect(page.getByRole("button", { name: "Rename article: Untitled article" })).toBeVisible();
         const editor = page.getByRole("textbox", { name: "Article draft" });
-        await editor.fill((
-            "Community gardens give neighbors a place to grow fresh vegetables together. Shared tools and weekly meetings help new gardeners learn " +
+        await editor.fill(
+            (
+                "Community gardens give neighbors a place to grow fresh vegetables together. Shared tools and weekly meetings help new gardeners learn " +
         "practical skills and build lasting friendships.")
         );
         await page.getByRole("button", { name: "Save revision" }).click();

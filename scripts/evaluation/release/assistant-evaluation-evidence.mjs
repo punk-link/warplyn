@@ -4,8 +4,16 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { evaluationSuiteMapVersion } from "./assistant-evaluation-impact.mjs";
 
-const evaluationSourcePaths = ["packages/server", "packages/ai-evaluation", "packages/shared/src", "scripts",
-    "tsconfig.json", "package.json", "package-lock.json", ".gitignore"];
+const evaluationSourcePaths = [
+    "packages/server",
+    "packages/ai-evaluation",
+    "packages/shared/src",
+    "scripts",
+    "tsconfig.json",
+    "package.json",
+    "package-lock.json",
+    ".gitignore"
+];
 
 
 export function evaluationGit(cwd, ...args) {
@@ -80,8 +88,12 @@ export function evaluationFingerprint(cwd, config) {
 export function evaluationRubric(cwd, config) {
     const hash = createHash("sha256");
     hash.update(JSON.stringify(config));
-    for (const name of ["assistant/evaluation-scenarios.ts", "assistant/evaluation-assertions.ts", "editorial/editorial-evaluation-scenarios.ts",
-        "editorial/editorial-evaluation-grading.ts"]) {
+    for (const name of [
+        "assistant/evaluation-scenarios.ts",
+        "assistant/evaluation-assertions.ts",
+        "editorial/editorial-evaluation-scenarios.ts",
+        "editorial/editorial-evaluation-grading.ts"
+    ]) {
         hash.update(readFileSync(join(cwd, "packages/ai-evaluation/src", name)));
     }
 
@@ -176,8 +188,17 @@ export function isValidEvaluationStageDiagnostics(diagnostics) {
         return false;
 
     const stages = new Set(
-        ["assistant_step", "editorial_generation", "action_intent_verification", "replacement_verification",
-            "request_preparation", "assistant_orchestration", "tool_execution", "output_validation", "completion"]
+        [
+            "assistant_step",
+            "editorial_generation",
+            "action_intent_verification",
+            "replacement_verification",
+            "request_preparation",
+            "assistant_orchestration",
+            "tool_execution",
+            "output_validation",
+            "completion"
+        ]
     );
     const outcomes = new Set(["completed", "failed", "cancelled"]);
     const failures = new Set(["provider", "network", "invalid_output", "incomplete_stream", "session_expired", "unknown"]);

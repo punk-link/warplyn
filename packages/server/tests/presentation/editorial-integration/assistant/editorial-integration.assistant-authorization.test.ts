@@ -48,16 +48,18 @@ test(
                         instructions: [],
                         history: [],
                         skills: [],
-                        tools: [{
-                            capability: "rename_article",
-                            description: "Rename",
-                            input: "title",
-                            execution: "action",
-                            execute: async () => {
-                                calls += 1;
-                                return {};
+                        tools: [
+                            {
+                                capability: "rename_article",
+                                description: "Rename",
+                                input: "title",
+                                execution: "action",
+                                execute: async () => {
+                                    calls += 1;
+                                    return {};
+                                }
                             }
-                        }],
+                        ],
                     },
                     new AbortController().signal
                 ))

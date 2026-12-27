@@ -125,8 +125,7 @@ export function ArticleLibraryPanel(
 
     function getRowAttention(article: ArticleSummary, expanded: boolean) {
         return combineArticleAttention(
-            [data.attention?.[article.id],
-                ...(!expanded ? tree.getChildArticles(article.id).map((item) => data.attention?.[item.id]) : [])]
+            [data.attention?.[article.id], ...(!expanded ? tree.getChildArticles(article.id).map((item) => data.attention?.[item.id]) : [])]
         );
     }
 
@@ -262,11 +261,12 @@ function createLibraryFrameData(data: ArticleLibraryData, collapsed: boolean, tr
         selectedArticleId: data.selectedArticleId,
         attention: Object.fromEntries(
             tree.roots.map(
-                (article) => [article.id, combineArticleAttention(
-                    [
-                        data.attention?.[article.id], ...tree.getChildArticles(article.id).map((item) => data.attention?.[item.id]),
-                    ]
-                )]
+                (article) => [
+                    article.id,
+                    combineArticleAttention(
+                        [data.attention?.[article.id], ...tree.getChildArticles(article.id).map((item) => data.attention?.[item.id]),]
+                    )
+                ]
             )
         )
     };

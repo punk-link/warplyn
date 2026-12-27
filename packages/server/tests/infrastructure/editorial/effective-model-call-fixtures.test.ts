@@ -54,18 +54,31 @@ test(
         const contracts = actual.assistantCapabilityContracts;
         assert.deepEqual(getToolNames(contracts["no-tool"][0]), ["find_capabilities", "load_skill"]);
         assert.deepEqual(getToolNames(contracts["discover-article"][0]), ["find_capabilities", "load_skill"]);
-        const articleCapabilities = ["inspect_article", "inspect_linked_articles",
-            "inspect_article_style_rules", "inspect_translations", "rename_article", "change_article_language",
-            "assign_publishing_profile", "find_capabilities", "load_skill"];
+        const articleCapabilities = [
+            "inspect_article",
+            "inspect_linked_articles",
+            "inspect_article_style_rules",
+            "inspect_translations",
+            "rename_article",
+            "change_article_language",
+            "assign_publishing_profile",
+            "find_capabilities",
+            "load_skill"
+        ];
         assert.deepEqual(contracts["discover-article"].slice(1).map(getToolNames), [articleCapabilities, articleCapabilities]);
         assert.deepEqual(getToolNames(contracts["prepared-translations"][0]), ["find_capabilities", "load_skill"]);
-        const translationCapabilities = ["inspect_linked_articles", "inspect_translations", "reject_translation", "translate",
-            "find_capabilities", "load_skill"];
+        const translationCapabilities = [
+            "inspect_linked_articles",
+            "inspect_translations",
+            "reject_translation",
+            "translate",
+            "find_capabilities",
+            "load_skill"
+        ];
         assert.deepEqual(contracts["prepared-translations"].slice(1).map(getToolNames), [translationCapabilities, translationCapabilities]);
         assert.deepEqual(
             getToolNames(contracts["selection-proposal"][0]),
-            ["generate_proposal", "find_capabilities",
-                "read_selection", "load_skill"]
+            ["generate_proposal", "find_capabilities", "read_selection", "load_skill"]
         );
 
         const availableCapabilities = new Set(Object.values(contracts).flatMap((calls) => calls.flatMap(getToolNames)));

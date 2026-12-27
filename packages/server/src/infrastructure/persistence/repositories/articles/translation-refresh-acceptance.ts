@@ -47,8 +47,9 @@ export function validateTranslationArtifact(
     if (typeof artifactId !== "string")
         throwInvalidRefresh();
 
-    const row = database.prepare((
-        `SELECT revision_id, content
+    const row = database.prepare(
+        (
+            `SELECT revision_id, content
         FROM editorial_artifacts
         WHERE id = ? AND article_id = ? AND kind IN ('assistant-proposal', 'editorial-proposal') AND rejected_at IS NULL AND NOT EXISTS (
         SELECT 1

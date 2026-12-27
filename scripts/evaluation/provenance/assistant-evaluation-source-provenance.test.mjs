@@ -121,9 +121,16 @@ test(
 test(
     "runtime, shared, SDK lockfile, execution and grading changes invalidate reuse",
     (t) => {
-        for (const path of ["packages/server/src/prompt.ts", "packages/shared/src/contract.ts", "package-lock.json",
-            "scripts/evaluation/live/assistant-evaluation.mjs", "scripts/evaluation/live/assistant-evaluation-grading.mjs", "assistant-evaluation.example.json",
-            "packages/server/package.json", "packages/shared/tsconfig.json"]) {
+        for (const path of [
+            "packages/server/src/prompt.ts",
+            "packages/shared/src/contract.ts",
+            "package-lock.json",
+            "scripts/evaluation/live/assistant-evaluation.mjs",
+            "scripts/evaluation/live/assistant-evaluation-grading.mjs",
+            "assistant-evaluation.example.json",
+            "packages/server/package.json",
+            "packages/shared/tsconfig.json"
+        ]) {
             const repo = repository(t);
             matchEvaluationEvidenceSource(repo.report, repo.report.source, repo.cwd);
             repo.write(path, "Changed evaluated input");
@@ -244,16 +251,18 @@ function evaluatedReadReport(cwd, source) {
         fingerprint: evaluationFingerprint(cwd, config),
         createdAt: "2026-12-13T00:00:00Z",
         usage: { unknownCalls: 0, reservedDollars: 0 },
-        results: [{
-            id: "read",
-            sample: 1,
-            status: "completed",
-            failureOrigin: "none",
-            failureCategory: null,
-            checks: [{ name: "read", pass: true }],
-            attempts: { assistantModelSteps: 1, generationAttempts: 0, instrumentedModelStages: 1 },
-            stageDiagnostics: []
-        }]
+        results: [
+            {
+                id: "read",
+                sample: 1,
+                status: "completed",
+                failureOrigin: "none",
+                failureCategory: null,
+                checks: [{ name: "read", pass: true }],
+                attempts: { assistantModelSteps: 1, generationAttempts: 0, instrumentedModelStages: 1 },
+                stageDiagnostics: []
+            }
+        ]
     };
     return report;
 }
