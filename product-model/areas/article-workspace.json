@@ -91,7 +91,7 @@
       "title": "Three-column desktop shell with independently collapsible and resizable supporting panels",
       "status": "implemented",
       "owners": ["packages/web/src/workspace/components/WorkspaceShell.tsx"],
-      "contract": "The Article remains the central column at viewport height. A responsively collapsed Assistant Panel can always be reopened; it overlays the workspace when the viewport cannot fit the minimum side-by-side layout.",
+      "contract": "The Article remains the central column at viewport height. A responsively collapsed Assistant Panel can always be reopened; it overlays the workspace when the viewport cannot fit the minimum side-by-side layout. Library and Assistant resize handles use a muted hover line with a 100 ms reveal delay and 300 ms color transition. Keyboard focus remains immediate and prominent; reduced motion disables the delay and transition.",
       "persistence": "Local workspace layout preferences only."
     },
     {
