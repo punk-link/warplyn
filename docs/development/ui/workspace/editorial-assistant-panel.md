@@ -25,6 +25,7 @@ Use these decisions for the desktop Editorial Assistant Panel and its collapsed 
 - Quick actions and `/` insert one structured skill tag at the composer caret. The visible tag can be removed without deleting the author’s remaining message.
 - Send submits a non-empty author message, with or without a skill tag, and is disabled while streaming. Ctrl-activation of a skill sends its prepared request immediately, including existing composer guidance, as described in the [Ctrl action shortcuts](../design-system.md#ctrl-action-shortcuts). Preserve the same prerequisites and validation for both triggers.
 - A non-empty Article Editor selection becomes the active request scope. Show a removable `Article selection` chip and only offer selection-compatible skills.
+- Accompanying Editor notes use the shared animated disclosure with a rotating chevron and note count. Keep entries inset along a quiet left rule, with a truncated passage preview above each note. Preserve whitespace, wrap long text, and disable motion under reduced motion.
 
 ## Shared state and safety
 
