@@ -1,5 +1,5 @@
 import { ELECTRON_APPLICATION_METHOD, type EditorialWorkspaceClient } from "@skladno/shared";
-import type { ElectronApplicationInvoke } from "./electron-application-invoke.js";
+import type { ElectronApplicationInvoke } from "./ports/electron-application-invoke.js";
 
 
 export function createSettingsClient(

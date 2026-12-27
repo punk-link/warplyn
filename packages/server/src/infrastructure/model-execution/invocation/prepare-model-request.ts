@@ -1,6 +1,6 @@
 import type { LanguageModel, ModelMessage as SdkMessage, SystemModelMessage } from "ai";
 import type { AiProvider, ModelExecutionPolicy, ReasoningEffort, TelemetryCaptureSource } from "@skladno/shared";
-import type { ModelMessage } from "../../../application/model-execution/model-message.js";
+import type { ModelMessage } from "../../../application/model-execution/contracts/model-message.js";
 import { createAiSdkGenerationOptions, getEditorialProviderOptions } from "../providers/ai-sdk-provider.js";
 
 

@@ -1,5 +1,5 @@
-import type { ArticleRevision, ArticleRevisionSummary } from "./revision.js";
-import { findSequenceMatches } from "../../cross-cutting/sequence-matches.js";
+import type { ArticleRevision, ArticleRevisionSummary } from "./contracts/revision.js";
+import { findSequenceMatches } from "../../cross-cutting/sequences/sequence-matches.js";
 
 
 export interface ProposalChange {

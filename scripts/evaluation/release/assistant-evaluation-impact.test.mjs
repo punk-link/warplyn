@@ -55,7 +55,7 @@ test(
         const runtime = classifyAssistantImpact(["packages/server/src/infrastructure/model-execution/recovery/model-call-recovery.ts"]).matches[0];
         const assistantRuntime = classifyAssistantImpact(["packages/server/src/infrastructure/assistant/ai-sdk-assistant-agent.ts"]).matches[0];
         const editorial = classifyAssistantImpact(["packages/server/src/application/editorial/streaming/prepare-editorial-stream.ts"]).matches[0];
-        const recovery = classifyAssistantImpact(["packages/server/src/application/skills/recovery/assistant-skill-recovery-service.ts"]).matches[0];
+        const recovery = classifyAssistantImpact(["packages/server/src/application/skills/recovery/services/assistant-skill-recovery-service.ts"]).matches[0];
 
         assert.equal(instruction.changeType, "instruction");
         for (const path of [

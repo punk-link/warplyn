@@ -2,7 +2,7 @@ import type { TestPersistence } from "../../../../../test-support/test-persisten
 import assert from "node:assert/strict";
 import test from "node:test";
 import { APPLICATION_ERROR } from "@skladno/shared";
-import { ArticleService } from "../../../../../src/application/articles/article-service.js";
+import { ArticleService } from "../../../../../src/application/articles/services/article-service.js";
 import { withRepository } from "../repositories.test-utils.js";
 // Product scenarios: history-and-publishing.revision-restore-creates-new, history-and-publishing.revision-descriptions
 test(

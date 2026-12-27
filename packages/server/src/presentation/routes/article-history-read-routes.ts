@@ -1,6 +1,6 @@
 import { APPLICATION_ERROR, HTTP_METHOD, HTTP_STATUS, articleSummariesPath, articlesPath } from "@skladno/shared";
-import type { AssistantService } from "../../application/assistant/assistant-service.js";
-import type { ArticleService } from "../../application/articles/article-service.js";
+import type { AssistantService } from "../../application/assistant/services/assistant-service.js";
+import type { ArticleService } from "../../application/articles/services/article-service.js";
 import { ApplicationServiceError } from "../errors/application-error.js";
 import type { HttpRouter } from "../http/http-router.js";
 import { writeJson } from "../transport/json.js";

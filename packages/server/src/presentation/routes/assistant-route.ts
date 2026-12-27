@@ -1,9 +1,9 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { APPLICATION_ERROR, HTTP_STATUS, type AssistantCheckpointDraftMode, type AssistantEditMode, type AssistantEvent, type AssistantRequestScope, type StartAssistantRequest } from "@skladno/shared";
 
-import { AssistantService } from "../../application/assistant/assistant-service.js";
+import { AssistantService } from "../../application/assistant/services/assistant-service.js";
 import type { PreparedAssistantRequest } from "../../application/assistant/requests/preparation/prepared-assistant-request.js";
-import { getAssistantRequestErrorCode } from "../../application/assistant/requests/preparation/assistant-request-error-code.js";
+import { getAssistantRequestErrorCode } from "../../application/assistant/requests/preparation/errors/assistant-request-error-code.js";
 import type { AssistantSkillCatalog } from "../../application/skills/catalog/assistant-skill-catalog.js";
 import { ApplicationServiceError } from "../errors/application-error.js";
 import type { DiagnosticsWriter } from "../../contracts/diagnostics-writer.js";

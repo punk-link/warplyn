@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { Translation } from "./translations-view-types.js";
+import type { Translation } from "./contracts/translations-view-types.js";
 
 
 export function translationResultId(result: Translation): string {

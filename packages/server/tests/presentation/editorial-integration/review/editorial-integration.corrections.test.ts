@@ -4,7 +4,7 @@ import { sendJson } from "../send-json.test-utils.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { EDITORIAL_OPERATION, HTTP_METHOD, REVISION_PROVENANCE_KIND } from "@skladno/shared";
-import { EDITORIAL_ENGINE_EVENT } from "../../../../src/application/editorial/engine/editorial-engine-events.js";
+import { EDITORIAL_ENGINE_EVENT } from "../../../../src/application/editorial/engine/events/editorial-engine-events.js";
 import { persistFactCheckArtifact } from "../../../../src/application/editorial/fact-checking/persist-fact-check-artifact.js";
 import { FixtureEngine, withService } from "../editorial-integration.test-utils.js";
 

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { TelemetryCaptureSource } from "@skladno/shared";
 import { createApplicationServices } from "#server/application/create-application-services";
 import type { ApplicationModelResolver } from "#server/application/application-model-resolver";
-import { EditorialService } from "#server/application/editorial/editorial-service";
+import { EditorialService } from "#server/application/editorial/services/editorial-service";
 import { createLocalSkills } from "#server/create-local-skills";
 import { ApplicationServiceError } from "#server/application/errors/application-service-error";
 import type { EvaluationPersistence } from "./evaluation-persistence.js";

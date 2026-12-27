@@ -11,7 +11,7 @@ import { ApplicationServiceError } from "../../../../../src/application/errors/a
 import { AssistantSkillCatalog } from "../../../../../src/application/skills/contracts/index.js";
 import type { AssistantSkillPackage } from "../../../../../src/application/skills/contracts/index.js";
 import { AssistantRequestPreparer } from "../../../../../src/application/assistant/requests/preparation/assistant-request-preparer.js";
-import { assistantPreparationError } from "../../../../../src/application/assistant/requests/preparation/assistant-preparation-error.js";
+import { assistantPreparationError } from "../../../../../src/application/assistant/requests/preparation/errors/assistant-preparation-error.js";
 import type { AssistantServiceRequest } from "../../../../../src/application/assistant/requests/assistant-service-request.js";
 
 

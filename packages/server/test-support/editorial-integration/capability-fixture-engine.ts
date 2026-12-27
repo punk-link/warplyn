@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { EDITORIAL_OPERATION } from "@skladno/shared";
-import type { AssistantAgentRequest } from "../../src/application/assistant/agent/assistant-agent-request.js";
-import type { EditorialEngineEvent } from "../../src/application/editorial/engine/editorial-engine-event.js";
-import { EDITORIAL_ENGINE_EVENT } from "../../src/application/editorial/engine/editorial-engine-events.js";
+import type { AssistantAgentRequest } from "../../src/application/assistant/agent/requests/assistant-agent-request.js";
+import type { EditorialEngineEvent } from "../../src/application/editorial/engine/events/editorial-engine-event.js";
+import { EDITORIAL_ENGINE_EVENT } from "../../src/application/editorial/engine/events/editorial-engine-events.js";
 import { FixtureEngine } from "./fixture-engine.js";
 
 

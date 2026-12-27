@@ -1,5 +1,5 @@
 import type { ModelPreferences } from "@skladno/shared";
-import type { ModelSelectProps } from "./model-select/model-select-props.js";
+import type { ModelSelectProps } from "./model-select/contracts/model-select-props.js";
 import { ModelSelect } from "./model-select/ModelSelect.js";
 import { ReasoningEffortSelect } from "./model-select/ReasoningEffortSelect.js";
 

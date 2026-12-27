@@ -1,9 +1,9 @@
 import { ArticleRevisionConflictError, type DesktopTelemetryClient, type TextProposal } from "@skladno/shared";
-import type { Notifications } from "../../../../notifications/notifications.js";
+import type { Notifications } from "../../../../notifications/contracts/notifications.js";
 import { beginBestEffortTelemetryCapture, captureBestEffortTelemetry } from "../../../telemetry.js";
 import { acceptanceProvenance, acceptedProposalContent } from "./accepted-proposal-content.js";
-import type { ProposalActionsInput } from "../proposal-actions-input.js";
-import type { ProposalBase } from "../proposal-base.js";
+import type { ProposalActionsInput } from "../contracts/proposal-actions-input.js";
+import type { ProposalBase } from "../contracts/proposal-base.js";
 
 
 type ProposalAcceptanceInput = Pick<ProposalActionsInput, "client" | "workspace" | "openWrite" | "intl" | "edits"> & {

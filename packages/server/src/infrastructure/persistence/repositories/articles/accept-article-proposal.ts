@@ -1,7 +1,7 @@
 import type { AcceptProposalInput, Article, ArticleRevision } from "@skladno/shared";
 
 import type { SqliteDatabase } from "../../database/database.js";
-import { ArticleRevisionConflictError } from "../../../../application/articles/article-revision-conflict-error.js";
+import { ArticleRevisionConflictError } from "../../../../application/articles/errors/article-revision-conflict-error.js";
 import { throwArticleNotFound } from "./article-repository-errors.js";
 import { insertArticleRevision } from "./article-revision-queries.js";
 import { acceptTranslationRefresh } from "./translation-refresh-acceptance.js";

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { ApplicationSettingsSnapshot } from "@skladno/shared";
 import type { useFocusAreaNavigation } from "../../ui/focus-area-navigation.js";
 import type { SettingsSection } from "../settings-sections.js";
-import type { useAiSettingsController } from "../use-ai-settings-controller.js";
+import type { useAiSettingsController } from "../hooks/use-ai-settings-controller.js";
 import { SettingsNavigation } from "./SettingsNavigation.js";
 import { SettingsContent } from "./SettingsContent.js";
 import { ConnectionRemovalDialog } from "./ai/ConnectionRemovalDialog.js";

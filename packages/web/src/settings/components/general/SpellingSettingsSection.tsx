@@ -3,7 +3,7 @@ import { useId, useState } from "react";
 import { useIntl, type IntlShape } from "react-intl";
 import { getDisplayLanguageName } from "../../../i18n/display-language-name.js";
 import { ActivityIndicator, Button } from "../../../ui/primitives.js";
-import { useSpellingSettings } from "../../use-spelling-settings.js";
+import { useSpellingSettings } from "../../hooks/use-spelling-settings.js";
 import { DictionarySettings } from "./spelling/DictionarySettings.js";
 import { PersonalDictionarySettings } from "./spelling/PersonalDictionarySettings.js";
 

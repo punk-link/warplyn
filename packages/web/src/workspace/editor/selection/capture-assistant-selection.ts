@@ -1,6 +1,6 @@
 import { $createRangeSelection, $setSelection, createEditor, type LexicalEditor, type RangeSelection } from "lexical";
 import { articleEditorNodes } from "../article-editor-config.js";
-import type { AssistantSelectionSnapshot } from "./assistant-selection-snapshot.js";
+import type { AssistantSelectionSnapshot } from "./contracts/assistant-selection-snapshot.js";
 import { exportArticleMarkdown } from "../markdown/markdown.js";
 
 

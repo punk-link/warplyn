@@ -4,9 +4,9 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { createAppImageUpdater } from "../../../src/presentation/updates/appimage-updater.js";
+import { createAppImageUpdater } from "../../../src/presentation/updates/adapters/appimage-updater.js";
 import { createDesktopUpdateCoordinator } from "../../../src/presentation/updates/desktop-update-coordinator.js";
-import { getNewestCompatibleRelease } from "../../../src/presentation/updates/desktop-update-releases.js";
+import { getNewestCompatibleRelease } from "../../../src/presentation/updates/network/desktop-update-releases.js";
 
 
 for (const cached of ["new", "bad", "missing"])

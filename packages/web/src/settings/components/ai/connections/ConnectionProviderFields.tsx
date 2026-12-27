@@ -2,7 +2,7 @@ import { AI_PROVIDER, isAiProvider, type AiProvider } from "@skladno/shared";
 import { useIntl } from "react-intl";
 import { Select } from "../../../../ui/primitives.js";
 import { Control } from "../../SettingRow.js";
-import type { ConnectionFieldValue } from "./connection-field-value.js";
+import type { ConnectionFieldValue } from "./contracts/connection-field-value.js";
 import { getConnectionProviderMessage } from "./connection-provider-message.js";
 
 

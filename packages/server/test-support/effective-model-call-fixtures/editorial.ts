@@ -1,7 +1,7 @@
 import { AI_PROVIDER, BUILT_IN_SKILL, EDITORIAL_OPERATION, type StyleProfile } from "@skladno/shared";
 import { MockLanguageModelV3 } from "ai/test";
 
-import type { EditorialEngineRequest } from "../../src/application/editorial/engine/editorial-engine-request.js";
+import type { EditorialEngineRequest } from "../../src/application/editorial/engine/requests/editorial-engine-request.js";
 import type { SkillGuidance } from "../../src/application/skills/guidance/skill-guidance.js";
 import { AiSdkEditorialEngine } from "../../src/infrastructure/editorial/engines/ai-sdk-editorial-engine.js";
 import { drain, generated, projectCall, textStream } from "../effective-model-call-fixture-utils.js";

@@ -1,6 +1,6 @@
 export const serverFeaturePublicApi = new Set(
     [
-        "packages/server/src/application/articles/article-service.ts",
+        "packages/server/src/application/articles/services/article-service.ts",
         "packages/server/src/application/articles/ports/article-revision-store.ts",
         "packages/server/src/application/articles/ports/article-store.ts",
         "packages/server/src/application/capabilities/contracts/capability-event.ts",
@@ -18,7 +18,7 @@ export const serverFeaturePublicApi = new Set(
         "packages/server/src/application/editorial/metadata/ports/revision-description-generator.ts",
         "packages/server/src/application/editorial/ports/editorial-instruction-renderer.ts",
         "packages/server/src/application/editorial/translation/translation.ts",
-        "packages/server/src/application/publishing/publishing-service.ts",
+        "packages/server/src/application/publishing/services/publishing-service.ts",
         "packages/server/src/application/settings/connections/ports/credential-store.ts",
         "packages/server/src/application/settings/contracts/application-settings-normalizers.ts",
         "packages/server/src/application/settings/contracts/general-settings-normalizer.ts",

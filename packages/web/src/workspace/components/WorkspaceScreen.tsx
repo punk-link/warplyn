@@ -1,10 +1,10 @@
 import { WorkspaceScreenArticle } from "./screen/WorkspaceScreenArticle.js";
 import { WorkspaceScreenAssistant } from "./screen/WorkspaceScreenAssistant.js";
 import { WorkspaceScreenLibrary } from "./screen/WorkspaceScreenLibrary.js";
-import type { WorkspaceScreenSelection } from "./screen/workspace-screen-selection.js";
-import type { WorkspaceScreenEnvironment } from "./screen/workspace-screen-environment.js";
-import type { WorkspaceScreenActions } from "./screen/workspace-screen-actions.js";
-import type { WorkspaceScreenContent } from "./screen/workspace-screen-content.js";
+import type { WorkspaceScreenSelection } from "./screen/contracts/workspace-screen-selection.js";
+import type { WorkspaceScreenEnvironment } from "./screen/contracts/workspace-screen-environment.js";
+import type { WorkspaceScreenActions } from "./screen/contracts/workspace-screen-actions.js";
+import type { WorkspaceScreenContent } from "./screen/contracts/workspace-screen-content.js";
 import type { AssistantSkillSummary } from "@skladno/shared";
 
 import { useState } from "react";

@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import type { RuntimeSettings } from "./runtime-settings.js";
+import type { RuntimeSettings } from "./contracts/runtime-settings.js";
 
 
 export function readRuntimeSettings(path: string): RuntimeSettings {
@@ -98,4 +98,4 @@ export function updateRuntimeSettings(path: string, update: (current: RuntimeSet
 }
 
 
-export type { RuntimeSettings } from "./runtime-settings.js";
+export type { RuntimeSettings } from "./contracts/runtime-settings.js";

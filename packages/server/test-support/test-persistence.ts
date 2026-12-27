@@ -1,4 +1,4 @@
-import type { ArticleService } from "#server/application/articles/article-service";
+import type { ArticleService } from "#server/application/articles/services/article-service";
 import type {
     AssistantRepository,
     ArticlesRepository,

@@ -1,8 +1,8 @@
 import type { TelemetryCaptureSource, TelemetryEvent } from "@skladno/shared";
-import type { EvaluationStageDiagnostic } from "./evaluation-stage-diagnostic.js";
+import type { EvaluationStageDiagnostic } from "./contracts/evaluation-stage-diagnostic.js";
 
 
-export type { EvaluationStageDiagnostic } from "./evaluation-stage-diagnostic.js";
+export type { EvaluationStageDiagnostic } from "./contracts/evaluation-stage-diagnostic.js";
 
 
 interface EvaluationTelemetry {

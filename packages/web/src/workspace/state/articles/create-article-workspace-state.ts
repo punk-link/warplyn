@@ -1,15 +1,15 @@
 import type { Article, ArticleSummary } from "@skladno/shared";
-import type { DraftLifecycleState } from "../../drafts/useDraftLifecycle.js";
+import type { DraftLifecycleState } from "../../drafts/hooks/useDraftLifecycle.js";
 import {
     getDraftPresentationState,
     hasUncommittedDraftChanges,
     type DraftPresentationState,
 } from "../../drafts/draft-lifecycle.js";
-import type { ArticleWorkspaceCache } from "./cache/use-article-workspace-cache.js";
-import type { ArticleWorkspaceCheckpoint } from "./drafts/use-article-workspace-checkpoint.js";
+import type { ArticleWorkspaceCache } from "./cache/hooks/use-article-workspace-cache.js";
+import type { ArticleWorkspaceCheckpoint } from "./drafts/hooks/use-article-workspace-checkpoint.js";
 import type { ArticleRevisionActions } from "./drafts/create-article-revision-actions.js";
 import type { ArticleWorkspaceCommands } from "./create-article-workspace-commands.js";
-import type { ArticleComparison } from "./selection/use-article-comparison.js";
+import type { ArticleComparison } from "./selection/hooks/use-article-comparison.js";
 import { getArticleContentForWorkspace } from "./cache/article-workspace-articles.js";
 
 

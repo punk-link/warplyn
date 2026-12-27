@@ -11,8 +11,8 @@ import { AssistantSkillCatalog } from "../../../../../src/application/skills/con
 import type { AssistantSkillSource } from "../../../../../src/application/skills/contracts/index.js";
 import { builtInSkillSource } from "../../../../../src/infrastructure/skills/built-in/built-in-skill-source.js";
 import type { PreparedAssistantRequest } from "../../../../../src/application/assistant/requests/preparation/prepared-assistant-request.js";
-import type { AssistantAgentRequest } from "../../../../../src/application/assistant/agent/assistant-agent-request.js";
-import { EDITORIAL_ENGINE_EVENT } from "../../../../../src/application/editorial/engine/editorial-engine-events.js";
+import type { AssistantAgentRequest } from "../../../../../src/application/assistant/agent/requests/assistant-agent-request.js";
+import { EDITORIAL_ENGINE_EVENT } from "../../../../../src/application/editorial/engine/events/editorial-engine-events.js";
 import { AuthorSkillService } from "../../../../../src/application/skills/contracts/index.js";
 import { FileAssistantSkillSource } from "../../../../../src/infrastructure/skills/packages/file-assistant-skill-source.js";
 import { SkillRevisionStore } from "../../../../../src/infrastructure/skills/recovery/skill-revision-store.js";

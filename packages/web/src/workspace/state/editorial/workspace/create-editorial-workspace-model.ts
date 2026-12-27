@@ -2,10 +2,10 @@ import type { KeyBindingOverrides } from "@skladno/shared";
 import type { KeyBindingDispatcher } from "../../../../key-bindings/dispatcher.js";
 import type { useArticleFiles } from "../../articles/files/article-files-state.js";
 import type { usePublishing } from "../../publishing/publishing-state.js";
-import type { useArticleAttention } from "../../articles/attention/use-article-attention.js";
-import type { useArticleWorkspaceSession } from "./use-article-workspace-session.js";
-import type { useWorkspaceAssistant } from "./use-workspace-assistant.js";
-import type { useWorkspaceActions } from "./use-workspace-actions.js";
+import type { useArticleAttention } from "../../articles/attention/hooks/use-article-attention.js";
+import type { useArticleWorkspaceSession } from "./hooks/use-article-workspace-session.js";
+import type { useWorkspaceAssistant } from "./hooks/use-workspace-assistant.js";
+import type { useWorkspaceActions } from "./hooks/use-workspace-actions.js";
 
 
 export function createEditorialWorkspaceModel(

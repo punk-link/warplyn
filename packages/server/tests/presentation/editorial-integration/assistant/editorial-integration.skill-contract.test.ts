@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { loadBuiltInSkillPackages } from "../../../../src/infrastructure/skills/built-in/built-in-skill-packages.js";
 import { CapabilityFixtureEngine, withService } from "../editorial-integration.test-utils.js";
-import type { AssistantAgentRequest } from "../../../../src/application/assistant/agent/assistant-agent-request.js";
+import type { AssistantAgentRequest } from "../../../../src/application/assistant/agent/requests/assistant-agent-request.js";
 
 // Product scenarios: editorial-workflows.skill-execution-contract
 

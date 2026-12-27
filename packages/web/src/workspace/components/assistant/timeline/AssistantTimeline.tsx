@@ -1,4 +1,4 @@
-import { useTimelineScroll } from "./use-timeline-scroll.js";
+import { useTimelineScroll } from "./hooks/use-timeline-scroll.js";
 import { AssistantTimelineStatus } from "./AssistantTimelineStatus.js";
 import type { AssistantMessage, AssistantSkillSummary, FactCheckClaimPreview, GeneralSettings } from "@skladno/shared";
 import { type KeyboardEvent, type ReactNode } from "react";
@@ -6,8 +6,8 @@ import { useIntl, type IntlShape } from "react-intl";
 import { getSkillPresentation } from "../../../../i18n/skill-presentation.js";
 import { ChevronDownIcon } from "../../../../ui/icons.js";
 import { IconButton } from "../../../../ui/primitives.js";
-import { useScrollbarActivity } from "../../../../ui/use-scrollbar-activity.js";
-import type { AssistantActivity } from "../../../state/assistant/streaming/assistant-activity.js";
+import { useScrollbarActivity } from "../../../../ui/hooks/use-scrollbar-activity.js";
+import type { AssistantActivity } from "../../../state/assistant/streaming/contracts/assistant-activity.js";
 import type { StreamedAssistantMessage } from "../../../state/assistant/history/assistant-messages-state.js";
 import { AssistantActivityTrail } from "./AssistantActivityTrail.js";
 import { AssistantMarkdown } from "../messages/AssistantMarkdown.js";

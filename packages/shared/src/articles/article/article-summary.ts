@@ -1,5 +1,5 @@
-import type { Article } from "./article.js";
-import type { ArticleDraft } from "../draft/draft.js";
+import type { Article } from "./contracts/article.js";
+import type { ArticleDraft } from "../draft/contracts/draft.js";
 
 
 export interface ArticleSummary extends Omit<Article, "currentRevision" | "draft" | "editorNotes"> {

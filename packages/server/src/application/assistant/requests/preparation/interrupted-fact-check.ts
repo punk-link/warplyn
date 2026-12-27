@@ -1,7 +1,7 @@
 import { APPLICATION_ERROR } from "@skladno/shared";
 
 import { ApplicationServiceError } from "../../../errors/application-service-error.js";
-import type { AssistantCompletionService } from "../../completion/assistant-completion-service.js";
+import type { AssistantCompletionService } from "../../completion/services/assistant-completion-service.js";
 import type { PreparedAssistantRequest } from "./prepared-assistant-request.js";
 
 

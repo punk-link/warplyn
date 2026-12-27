@@ -1,7 +1,7 @@
 import { APPLICATION_ERROR, defaultSkillExecution, type EditorialOperation, type SkillExecution } from "@skladno/shared";
 import { failure, success } from "../../errors/application-result.js";
 import { unwrapApplicationResult } from "../../errors/unwrap-application-result.js";
-import type { AssistantSkillPackage } from "../catalog/assistant-skill-package.js";
+import type { AssistantSkillPackage } from "../catalog/entities/assistant-skill-package.js";
 
 
 export function getSkillOperation(execution: SkillExecution): EditorialOperation | undefined {

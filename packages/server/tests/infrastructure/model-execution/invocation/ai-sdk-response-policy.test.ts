@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { AI_PROVIDER } from "@skladno/shared";
 import { createResponseProviderOptions, readResponseContinuation } from "../../../../src/infrastructure/model-execution/providers/ai-sdk-response-policy.js";
-import { acceptsModelCompletion } from "../../../../src/application/model-execution/model-execution-policy.js";
+import { acceptsModelCompletion } from "../../../../src/application/model-execution/policies/model-execution-policy.js";
 
 test(
     "storage gates continuation and preserves reasoning preferences",

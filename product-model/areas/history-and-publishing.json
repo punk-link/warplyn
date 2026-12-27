@@ -8,14 +8,14 @@
       "title": "Generate a missing title after Revision promotion",
       "status": "implemented",
       "owners": [
-        "packages/server/src/application/articles/article-title-service.ts",
-        "packages/server/src/application/articles/article-service.ts",
-        "packages/server/src/application/assistant/assistant-edit-service.ts",
+        "packages/server/src/application/articles/services/article-title-service.ts",
+        "packages/server/src/application/articles/services/article-service.ts",
+        "packages/server/src/application/assistant/services/assistant-edit-service.ts",
         "packages/server/src/application/assistant/completion/complete-promoted-edit.ts",
         "packages/server/src/infrastructure/editorial/adapters/metadata/article-title-generator.ts",
         "packages/server/src/infrastructure/persistence/repositories/articles/article-title-query.ts",
         "packages/web/src/workspace/state/articles/attention/article-title-notification.ts",
-        "packages/web/src/workspace/state/articles/attention/use-pending-article-titles.ts"
+        "packages/web/src/workspace/state/articles/attention/hooks/use-pending-article-titles.ts"
       ],
       "contract": "Store blank titles empty and show localized Untitled article. After committed save, Proposal acceptance, Assistant edit or content restore from Revision or chat checkpoint, generate only missing titles via Text Generation Model. Excluding protected spans, require 80 letters and 12 distinct words or 40 East Asian ideographs before sending up to 12,000 Unicode characters. Follow Article or source language and preserve included protected values. Require confident structured completion within 15 seconds. Preserve committed text on cancellation or timeout. Never automatically replace titles. Missing setup, insufficient context, failure or invalid output leaves titles blank with localized recovery guidance. Explicit Library regeneration uses the saved Revision and keeps the prior title until valid completion.",
       "persistence": "Promotion returns after local persistence while title generation runs in the background. The localized Untitled article fallback remains usable during generation. An atomic conditional metadata update requires the promoted Revision still to be current and the title still blank. Explicit regeneration atomically requires the captured title and Revision still to match; manual metadata edits cancel pending generation. Title generation creates no Revision. Pending and terminal outcomes are transient transport data exposed on Article reads and body-free summaries, never immutable history. The workspace refreshes pending titles without replacing Drafts or navigation. Failure or restart retains the fallback without resuming work. Failed attempts may retry on a later promotion.",
@@ -33,10 +33,10 @@
         "packages/web/src/workspace/state/articles/files/article-files-state.ts",
         "packages/web/src/workspace/article-files",
         "packages/web/src/workspace/components/article-status/ArticleHeader.tsx",
-        "packages/web/src/workspace/components/use-article-actions-menu.ts",
+        "packages/web/src/workspace/components/hooks/use-article-actions-menu.ts",
         "packages/web/src/workspace/components/library/ArticleLibraryPanel.tsx",
         "packages/web/src/workspace/components/library/ArticleLibraryRowMenu.tsx",
-        "packages/web/src/workspace/views/history/RevisionHistoryDetails.tsx",
+        "packages/web/src/workspace/views/history/components/RevisionHistoryDetails.tsx",
         "packages/electron/src/presentation/articles/desktop-article-files.ts",
         "packages/electron/src/infrastructure/articles/article-file-storage.ts"
       ],
@@ -49,7 +49,7 @@
       "title": "Immutable Revision timeline and read-only preview",
       "status": "implemented",
       "owners": [
-        "packages/web/src/workspace/views/history/RevisionHistoryView.tsx",
+        "packages/web/src/workspace/views/history/components/RevisionHistoryView.tsx",
         "packages/web/src/workspace/components/article-status/ArticleStatusBar.tsx",
         "packages/web/src/workspace/editor/RevisionArticlePreview.tsx",
         "packages/server/src/infrastructure/persistence/repositories/articles/articles-repository.ts"
@@ -63,7 +63,7 @@
       "title": "Restore a prior Revision",
       "status": "implemented",
       "owners": [
-        "packages/web/src/workspace/views/history/RevisionHistoryView.tsx",
+        "packages/web/src/workspace/views/history/components/RevisionHistoryView.tsx",
         "packages/server/src/infrastructure/persistence/repositories/articles/articles-repository.ts"
       ],
       "contract": "Restoring a prior Revision creates a new Revision and never rewrites history; uncommitted Drafts require an explicit choice, and stale revision conflicts remain application-owned.",
@@ -75,12 +75,12 @@
       "title": "Versioned local writing samples and explicit compact style profile rebuild",
       "status": "implemented",
       "owners": [
-        "packages/web/src/workspace/views/style-profile/StyleProfileView.tsx",
-        "packages/server/src/application/editorial/style/style-corpus-service.ts",
+        "packages/web/src/workspace/views/style-profile/components/StyleProfileView.tsx",
+        "packages/server/src/application/editorial/style/services/style-corpus-service.ts",
         "packages/server/src/infrastructure/persistence/repositories/style/style-corpus-repository.ts",
         "packages/shared/src/style",
-        "packages/web/src/workspace/views/typography/ScopedTypographyPanel.tsx",
-        "packages/web/src/workspace/views/typography/TypographyPresetPicker.tsx",
+        "packages/web/src/workspace/views/typography/components/ScopedTypographyPanel.tsx",
+        "packages/web/src/workspace/views/typography/components/TypographyPresetPicker.tsx",
         "packages/server/src/infrastructure/persistence/repositories/settings/typography-settings-repository.ts"
       ],
       "contract": "Standalone Style Profile offers Detected characteristics, Typography rules, Manual rules and Writing samples via sidebar or narrow selector. Use one scrolling pane per section, sentence-case headings larger than rule rows, and preserve inactive forms outside focus. Show recap and advisory Findings under characteristics. Manage global guidance, local samples and explicitly confirmed immutable Revision samples. Reject duplicates and confirm removal. For unnamed submitted text show Submit loading while the configured text model names it. Sample or guidance edits require explicit rebuild. Saving valid typography atomically rebuilds locally from included samples and saved guidance with an Assistant message. Explicit rules suffice without samples or inferred traits. Identify exact contributors and rebuild time. Keep summary, Saved/Unsaved badge, Edit and Remove inline. Expand one editor with readiness guidance for incomplete or conflicting drafts, then Close and Remove. Retain drafts on Close and language switches. Show save errors only after attempts. Scope by exact Article language independently of locale. Support explicit regional presets and per-Article slot overrides or disabling. Use one modular versioned catalog. Preview pending presets but require native review for activation. Allow manual copying of legacy unscoped rules into a language.",
@@ -92,8 +92,8 @@
       "title": "Revision-tied findings, citations, uncertainty, and stale indication",
       "status": "implemented",
       "owners": [
-        "packages/web/src/workspace/views/fact-check/FactCheckView.tsx",
-        "packages/server/src/application/assistant/assistant-service.ts",
+        "packages/web/src/workspace/views/fact-check/components/FactCheckView.tsx",
+        "packages/server/src/application/assistant/services/assistant-service.ts",
         "packages/server/src/infrastructure/editorial/engines/ai-sdk-editorial-engine.ts",
         "packages/server/src/infrastructure/persistence/repositories/fact-checking/fact-checks-repository.ts"
       ],
@@ -106,7 +106,7 @@
       "title": "Linked translation Articles with source freshness protection",
       "status": "implemented",
       "owners": [
-        "packages/web/src/workspace/views/translations/TranslationsView.tsx",
+        "packages/web/src/workspace/views/translations/components/TranslationsView.tsx",
         "packages/web/src/workspace/state/editorial/editorial-results-state.ts",
         "packages/server/src/application/editorial/translation/translation.ts",
         "packages/server/src/infrastructure/persistence/repositories/articles/articles-repository.ts",
@@ -221,7 +221,7 @@
         "Revisions bypassed by the current restore path are muted and labeled Inactive while remaining available to preview and restore."
       ],
       "forbidden": ["Selecting history alters the current Article or Draft."],
-      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/views/history/RevisionHistoryView.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/views/history/components/RevisionHistoryView.test.tsx" }
     },
     {
       "id": "history-and-publishing.revision-restore-creates-new",
@@ -271,7 +271,7 @@
       "event": "The style corpus or global rules change.",
       "expected": ["A submitted blank source name is generated with the configured text model; a confirmed Article Revision snapshot retains its source Revision; removing a sample requires confirmation; the current profile is marked outdated until an explicit rebuild creates the next compact version, and the rebuild is recorded in the selected Article's Assistant chat."],
       "forbidden": ["Treating raw style samples as remote application data outside the author-explicit name-generation request."],
-      "evidence": { "kind": "automated", "path": "packages/server/tests/application/editorial/style/style-corpus-service.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/server/tests/application/editorial/style/services/style-corpus-service.test.ts" }
     },
     {
       "id": "history-and-publishing.fact-findings-advisory",
@@ -294,7 +294,7 @@
         "Historical runs are read-only and rechecking is explicit."
       ],
       "forbidden": ["Historical findings creating corrections or modifying Article text."],
-      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/views/fact-check/FactCheckView.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/views/fact-check/components/FactCheckView.test.tsx" }
     },
     {
       "id": "history-and-publishing.translation-result-acceptance",
@@ -324,7 +324,7 @@
       "event": "The author opens Translations.",
       "expected": ["The stale-source warning is shown."],
       "forbidden": ["Creating a translation Article from stale source content."],
-      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/views/translations/TranslationsView.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/views/translations/components/TranslationsView.test.tsx" }
     },
     {
       "id": "history-and-publishing.translation-source-change",

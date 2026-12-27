@@ -18,7 +18,7 @@ import {
     type GeneralSettings,
 } from "@skladno/shared";
 import { createLocalService } from "../../../src/presentation/server.js";
-import { EditorialService } from "../../../src/application/editorial/editorial-service.js";
+import { EditorialService } from "../../../src/application/editorial/services/editorial-service.js";
 import { createApplicationServices } from "../../../src/application/create-application-services.js";
 import { openDatabase } from "../../../src/infrastructure/persistence/index.js";
 import { createTestPersistence } from "../../../test-support/create-test-persistence.js";

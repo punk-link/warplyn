@@ -4,7 +4,7 @@ import { AuthorSkillRecoveryManager } from "../recovery/author-skill-recovery-ma
 import type { AuthorSkillSource } from "./ports/author-skill-source.js";
 import { withNextSkillVersion, withSkillVersionAfterHistory } from "./author-skill-versioning.js";
 import { success } from "../../errors/application-result.js";
-import { skillWriteFailure, type SkillWriteResult } from "./skill-write-result.js";
+import { skillWriteFailure, type SkillWriteResult } from "./results/skill-write-result.js";
 
 
 export class AuthorSkillChangeValidator {

@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { createTelemetryDelivery } from "../../../src/infrastructure/telemetry/create-telemetry-delivery.js";
+import { createTelemetryDelivery } from "../../../src/infrastructure/telemetry/delivery/create-telemetry-delivery.js";
 import { createTelemetryOwner } from "../../../src/infrastructure/telemetry/telemetry-owner.js";
 import { registerDesktopTelemetryAdapter } from "../../../src/presentation/telemetry/desktop-telemetry.js";
 

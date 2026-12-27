@@ -4,10 +4,10 @@ import { ArticleDeletionDialog } from "../article-actions/ArticleDeletionDialog.
 import { type Article, type KeyBindingOverrides, type UpdateArticleInput } from "@skladno/shared";
 import { type KeyboardEvent, type ReactNode } from "react";
 import { useIntl } from "react-intl";
-import type { Notifications } from "../../../notifications/notifications.js";
+import type { Notifications } from "../../../notifications/contracts/notifications.js";
 import { Badge } from "../../../ui/primitives.js";
 import type { ArticleFilesState } from "../../state/articles/files/article-files-state.js";
-import { useArticleHeaderState } from "./use-article-header-state.js";
+import { useArticleHeaderState } from "./hooks/use-article-header-state.js";
 
 
 export function ArticleHeader(

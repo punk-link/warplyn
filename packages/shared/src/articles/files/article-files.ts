@@ -1,4 +1,4 @@
-import { ApplicationClientError, type ApplicationErrorCode } from "../../cross-cutting/errors.js";
+import { ApplicationClientError, type ApplicationErrorCode } from "../../cross-cutting/errors/errors.js";
 import { BYTE_ORDER_MARK, NULL_CHARACTER } from "../../text/unicode-characters.js";
 
 

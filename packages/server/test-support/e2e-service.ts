@@ -9,7 +9,7 @@ import { join } from "node:path";
 
 
 import { createApplicationServices } from "../src/application/create-application-services.js";
-import { EditorialService } from "../src/application/editorial/editorial-service.js";
+import { EditorialService } from "../src/application/editorial/services/editorial-service.js";
 
 
 import type { ApplicationModelResolver } from "../src/application/application-model-resolver.js";

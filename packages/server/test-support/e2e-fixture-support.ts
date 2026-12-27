@@ -1,9 +1,9 @@
 import { BUILT_IN_SKILL, EDITORIAL_OPERATION, FACT_CHECK_STATUS } from "@skladno/shared";
 
-import type { AssistantAgentRequest } from "../src/application/assistant/agent/assistant-agent-request.js";
-import type { EditorialEngineEvent } from "../src/application/editorial/engine/editorial-engine-event.js";
-import type { EditorialEngineRequest } from "../src/application/editorial/engine/editorial-engine-request.js";
-import { EDITORIAL_ENGINE_EVENT } from "../src/application/editorial/engine/editorial-engine-events.js";
+import type { AssistantAgentRequest } from "../src/application/assistant/agent/requests/assistant-agent-request.js";
+import type { EditorialEngineEvent } from "../src/application/editorial/engine/events/editorial-engine-event.js";
+import type { EditorialEngineRequest } from "../src/application/editorial/engine/requests/editorial-engine-request.js";
+import { EDITORIAL_ENGINE_EVENT } from "../src/application/editorial/engine/events/editorial-engine-events.js";
 
 
 export type EditorialFixtureKind = "editor-notes" | "selection" | "provider-error" | "wait" | "edit" | "concise" | "fact-check" | "translation" | "proposal";

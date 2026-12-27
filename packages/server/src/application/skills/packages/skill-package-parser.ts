@@ -5,7 +5,7 @@ import { createSkillPackage } from "./create-skill-package.js";
 import { normalizeSkillName } from "./normalize-skill-name.js";
 import { parseSkillBehavior } from "./skill-package-metadata.js";
 import type { SkillPackageIssue } from "./skill-package-issue.js";
-import type { SkillPackageParseResult } from "./skill-package-parse-result.js";
+import type { SkillPackageParseResult } from "./results/skill-package-parse-result.js";
 
 const maximumInstructionsBytes = 64 * 1024;
 const maximumReferenceCount = 8;

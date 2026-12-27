@@ -4,7 +4,7 @@ import { catalogByLocale, installedLocaleCatalogs } from "../../../../i18n/catal
 import { SwitchIndicator } from "../../../../ui/SwitchIndicator.js";
 import { Button, Select } from "../../../../ui/primitives.js";
 import { SettingRow } from "../../SettingRow.js";
-import type { GeneralSettingProps } from "../general-setting-props.js";
+import type { GeneralSettingProps } from "../contracts/general-setting-props.js";
 
 
 export function AppearanceSettings({ general, save, applyTheme }: GeneralSettingProps & { applyTheme?: (theme: GeneralSettings["theme"]) => void }) {

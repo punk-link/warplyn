@@ -12,8 +12,8 @@
         "packages/web/src/application/client.ts",
         "packages/server/src/presentation/server.ts",
         "packages/server/src/index.ts",
-        "packages/server/src/application/settings/application-settings-service.ts",
-        "packages/server/src/application/editorial/editorial-service.ts",
+        "packages/server/src/application/settings/services/application-settings-service.ts",
+        "packages/server/src/application/editorial/services/editorial-service.ts",
         "packages/shared/src",
         "packages/electron/src",
         "packages/server/src/infrastructure/electron/electron-ipc-application-adapter.ts"
@@ -46,7 +46,7 @@
         "packages/web/src/App.tsx",
         "packages/web/src/ApplicationScreens.tsx",
         "packages/web/src/workspace/EditorialWorkspace.tsx",
-        "packages/web/src/workspace/state/preferences/useWorkspaceGeneralSettings.ts",
+        "packages/web/src/workspace/state/preferences/hooks/useWorkspaceGeneralSettings.ts",
         "packages/web/src/workspace/components/StyleProfileScreen.tsx",
         "packages/web/src/workspace/components/StyleProfileNavigation.tsx",
         "packages/web/src/workspace/style-profile-sections.ts",
@@ -79,8 +79,8 @@
         "packages/server/src/infrastructure/persistence",
         "packages/server/src/presentation/server.ts",
         "packages/server/src/index.ts",
-        "packages/server/src/application/settings/application-settings-service.ts",
-        "packages/server/src/application/editorial/editorial-service.ts"
+        "packages/server/src/application/settings/services/application-settings-service.ts",
+        "packages/server/src/application/editorial/services/editorial-service.ts"
       ],
       "contract": "Articles, Draft checkpoints, materials, style samples, model preferences, and completed Proposal summaries persist in local SQLite storage through focused domain-specific repositories wired at local-service startup; no aggregate repository facade is required.",
       "persistence": "SQLite is the active data store; private author data is not delegated to a remote application database."
@@ -195,7 +195,7 @@
       "status": "implemented",
       "owners": [
         "packages/electron/src/presentation/updates",
-        "packages/electron/src/infrastructure/recovery/appimage-replacement.ts",
+        "packages/electron/src/infrastructure/recovery/restoration/appimage-replacement.ts",
         "scripts/desktop/make-appimage.mjs",
         "scripts/desktop/validate-appimage.mjs",
         ".github/workflows/electron-linux.yml",
@@ -213,7 +213,7 @@
       "owners": [
         "packages/web/src/workspace/components/WorkspaceShell.tsx",
         "packages/web/src/workspace/EditorialWorkspace.tsx",
-        "packages/web/src/workspace/state/preferences/useWorkspaceLayout.ts"
+        "packages/web/src/workspace/state/preferences/hooks/useWorkspaceLayout.ts"
       ],
       "contract": "The desktop shell supports collapsed panels, responsive workspace layout, and a prominent non-blocking warning with a direct Providers Settings action whenever no active connected AI connection is available.",
       "persistence": "Workspace layout and proposal-advisory dismissal preferences are persisted locally in browser storage; AI connection readiness is read from application settings.",

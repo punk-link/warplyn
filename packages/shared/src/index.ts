@@ -1,12 +1,12 @@
 export * from "./settings/public-api.js";
-export * from "./style/typography.js";
-export * from "./style/typography-configuration.js";
-export * from "./style/typography-configuration-validation.js";
-export * from "./style/typography-presets.js";
-export * from "./style/resolve-typography.js";
-export { normalizeWritingLanguage, normalizeArticleLanguage } from "./cross-cutting/writing-language.js";
-export { styleCorpusTypographyConfigurationPath, createArticleTypographyPath } from "./style/style.js";
-export * from "./style/typography-validation.js";
+export * from "./style/contracts/typography.js";
+export * from "./style/contracts/typography-configuration.js";
+export * from "./style/validation/typography-configuration-validation.js";
+export * from "./style/policies/typography-presets.js";
+export * from "./style/policies/resolve-typography.js";
+export { normalizeWritingLanguage, normalizeArticleLanguage } from "./cross-cutting/languages/writing-language.js";
+export { styleCorpusTypographyConfigurationPath, createArticleTypographyPath } from "./style/contracts/style.js";
+export * from "./style/validation/typography-validation.js";
 export * from "./text/unicode-characters.js";
 
 export {
@@ -41,16 +41,21 @@ export {
     type ElectronInvokeResult,
     type ElectronStreamEvent,
     type ElectronStreamRequest,
-} from "./application/desktop/electron-ipc.js";
+} from "./application/desktop/contracts/electron-ipc.js";
 export {
     ELECTRON_LIFECYCLE_CHANNEL,
     ELECTRON_LIFECYCLE_EVENT,
     type ElectronCheckpointResult,
     type ElectronPrepareCloseRequest,
-} from "./application/desktop/electron-lifecycle.js";
-export { getElectronMessagesFor, type ElectronMessages } from "./application/desktop/electron-messages.js";
-export { desktopShellCommands, isDesktopShellCommand, type DesktopShellClient, type DesktopShellCommand } from "./application/desktop/desktop-shell.js";
-export { isDesktopUpdateState, type DesktopUpdateClient, type DesktopUpdateState } from "./application/desktop/desktop-updates.js";
+} from "./application/desktop/contracts/electron-lifecycle.js";
+export { getElectronMessagesFor, type ElectronMessages } from "./application/desktop/contracts/electron-messages.js";
+export {
+    desktopShellCommands,
+    isDesktopShellCommand,
+    type DesktopShellClient,
+    type DesktopShellCommand,
+} from "./application/desktop/contracts/desktop-shell.js";
+export { isDesktopUpdateState, type DesktopUpdateClient, type DesktopUpdateState } from "./application/desktop/contracts/desktop-updates.js";
 export { HTTP_METHOD, HTTP_STATUS } from "./transport/http.js";
 export {
     beginTelemetryCapture,
@@ -87,8 +92,14 @@ export {
     type KeyBindingCommandId,
     type KeyBindingOverrides,
     type KeyBindingScope,
-} from "./cross-cutting/key-bindings.js";
-export { APPLICATION_ERROR, APPLICATION_ERROR_BY_AREA, ApplicationClientError, type ApplicationErrorCode, type ApplicationErrorPayload } from "./cross-cutting/errors.js";
+} from "./cross-cutting/keyboard/key-bindings.js";
+export {
+    APPLICATION_ERROR,
+    APPLICATION_ERROR_BY_AREA,
+    ApplicationClientError,
+    type ApplicationErrorCode,
+    type ApplicationErrorPayload,
+} from "./cross-cutting/errors/errors.js";
 export {
     EDITORIAL_OPERATION,
     EDITORIAL_ERROR_CATEGORY,
@@ -130,7 +141,7 @@ export {
     type StyleTrait,
     type ArticleStyleRulesClient,
     type ArticleStyleCorpusSnapshotClient,
-} from "./style/style.js";
+} from "./style/contracts/style.js";
 export {
     acceptProposalPath,
     applyProposalChanges,
@@ -146,29 +157,29 @@ export {
     type TextProposal,
     type SummarizeProposalInput,
 } from "./articles/revision/revisions.js";
-export { findSequenceMatches } from "./cross-cutting/sequence-matches.js";
+export { findSequenceMatches } from "./cross-cutting/sequences/sequence-matches.js";
 export { withProposalReplacements, parseProposalReplacements } from "./articles/revision/proposal-replacements.js";
 export type { ArticleSummary } from "./articles/article/article-summary.js";
 export { summarizeArticle } from "./articles/article/summarize-article.js";
-export type { ArticleRevisionSummary } from "./articles/revision/revision.js";
-export { articleSummariesPath, createArticlePath } from "./articles/workspace/workspace.js";
+export type { ArticleRevisionSummary } from "./articles/revision/contracts/revision.js";
+export { articleSummariesPath, createArticlePath } from "./articles/workspace/contracts/workspace.js";
 export { createRevisionSummariesPath, createRevisionPath } from "./articles/revision/revisions.js";
 export type {
     Article,
     CreateArticleInput,
     UpdateArticleInput,
-} from "./articles/article/article.js";
+} from "./articles/article/contracts/article.js";
 export type {
     ArticleDraft,
     SaveArticleDraftInput,
-} from "./articles/draft/draft.js";
+} from "./articles/draft/contracts/draft.js";
 export type {
     AcceptedChange,
     ArticleRevision,
     RevisionProvenanceKind,
     SaveArticleRevisionInput,
-} from "./articles/revision/revision.js";
-export { REVISION_PROVENANCE_KIND } from "./articles/revision/revision.js";
+} from "./articles/revision/contracts/revision.js";
+export { REVISION_PROVENANCE_KIND } from "./articles/revision/contracts/revision.js";
 export type {
     AppSetting,
     CreateMaterialInput,
@@ -179,7 +190,15 @@ export type {
     UpdateMaterialInput,
     EditorialArtifact,
 } from "./persistence/index.js";
-export { articlesPath, createArticleArchivePath, createArticlePinPath, pinnedArticleOrderPath, ArticleDraftConflictError, ArticleRevisionConflictError, type ArticleLibraryClient } from "./articles/workspace/workspace.js";
+export {
+    articlesPath,
+    createArticleArchivePath,
+    createArticlePinPath,
+    pinnedArticleOrderPath,
+    ArticleDraftConflictError,
+    ArticleRevisionConflictError,
+    type ArticleLibraryClient,
+} from "./articles/workspace/contracts/workspace.js";
 export {
     ASSISTANT_EVENT,
     BUILT_IN_SKILL,
@@ -234,8 +253,20 @@ export {
     type RetryAssistantRequest,
     type StartAssistantRequest
 } from "./assistant/assistant.js";
-export { ARTICLE_LANGUAGE, articleLanguages, isArticleLanguage, type ArticleLanguage } from "./cross-cutting/languages.js";
-export { desktopSpellingChannel, desktopSpellingLanguageChannel, isSpellingLanguage, isPersonalSpellingWord, isDesktopSpellingRequest, isDesktopSpellingResult, type DesktopSpellingClient, type DesktopSpellingRequest, type DesktopSpellingResult, type DesktopSpellingSnapshot, type DictionaryState } from "./application/desktop/desktop-spelling.js";
+export { ARTICLE_LANGUAGE, articleLanguages, isArticleLanguage, type ArticleLanguage } from "./cross-cutting/languages/languages.js";
+export {
+    desktopSpellingChannel,
+    desktopSpellingLanguageChannel,
+    isSpellingLanguage,
+    isPersonalSpellingWord,
+    isDesktopSpellingRequest,
+    isDesktopSpellingResult,
+    type DesktopSpellingClient,
+    type DesktopSpellingRequest,
+    type DesktopSpellingResult,
+    type DesktopSpellingSnapshot,
+    type DictionaryState,
+} from "./application/desktop/contracts/desktop-spelling.js";
 export {
     countPublishingCharacters,
     defaultPublishLimitProfileId,
@@ -256,11 +287,11 @@ export {
     type PublishingSettings,
 } from "./publishing/publishing.js";
 
-export { hydrateAssistantMessageHistory, type AssistantMessageHistory } from "./assistant/assistant-message-history.js";
+export { hydrateAssistantMessageHistory, type AssistantMessageHistory } from "./assistant/history/assistant-message-history.js";
 export { createAssistantMessageHistoryPath } from "./assistant/assistant.js";
 
-export { success, failure, type Result } from "./cross-cutting/result.js";
-export { assistantActivityIds, type AssistantActivityId } from "./assistant/assistant-activity-id.js";
+export { success, failure, type Result } from "./cross-cutting/results/result.js";
+export { assistantActivityIds, type AssistantActivityId } from "./assistant/events/assistant-activity-id.js";
 export * from "./articles/notes/editor-notes.js";
-export type { AssistantSkillRecoveryStatus } from "./assistant/assistant-skill-recovery.js";
+export type { AssistantSkillRecoveryStatus } from "./assistant/contracts/assistant-skill-recovery.js";
 export * from "./articles/article/article-alternatives.js";

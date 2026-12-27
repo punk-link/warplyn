@@ -1,5 +1,5 @@
 import type { CapabilityEvent } from "../../../capabilities/contracts/capability-event.js";
-import type { AssistantAgentEvent } from "../../agent/assistant-agent-event.js";
+import type { AssistantAgentEvent } from "../../agent/events/assistant-agent-event.js";
 
 
 export async function* mapCapabilityEvents(events: AsyncIterable<CapabilityEvent>): AsyncIterable<AssistantAgentEvent> {

@@ -1,9 +1,9 @@
-import { useEditorNotesDialog } from "./use-editor-notes-dialog.js";
+import { useEditorNotesDialog } from "./hooks/use-editor-notes-dialog.js";
 
 import { useIntl } from "react-intl";
 import { resolveEditorNoteAnchor, type EditorNote, type EditorNoteAnchor } from "@skladno/shared";
 import { Button, Dialog, TextareaField } from "../../../ui/primitives.js";
-import type { EditorNotesBinding } from "./editor-notes-binding.js";
+import type { EditorNotesBinding } from "./contracts/editor-notes-binding.js";
 
 
 export function EditorNotesDialog(

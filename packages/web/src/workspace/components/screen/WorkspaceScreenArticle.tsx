@@ -10,10 +10,10 @@ import { ArticleWorkspace } from "../ArticleWorkspace.js";
 import { TelemetryInvitation } from "../application/TelemetryInvitation.js";
 
 
-import type { WorkspaceScreenContent } from "./workspace-screen-content.js";
-import type { WorkspaceScreenActions } from "./workspace-screen-actions.js";
-import type { WorkspaceScreenEnvironment } from "./workspace-screen-environment.js";
-import type { WorkspaceScreenSelection } from "./workspace-screen-selection.js";
+import type { WorkspaceScreenContent } from "./contracts/workspace-screen-content.js";
+import type { WorkspaceScreenActions } from "./contracts/workspace-screen-actions.js";
+import type { WorkspaceScreenEnvironment } from "./contracts/workspace-screen-environment.js";
+import type { WorkspaceScreenSelection } from "./contracts/workspace-screen-selection.js";
 
 
 export function WorkspaceScreenArticle(

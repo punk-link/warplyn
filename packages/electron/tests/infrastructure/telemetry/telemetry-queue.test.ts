@@ -3,9 +3,9 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { createTelemetryDelivery } from "../../../src/infrastructure/telemetry/create-telemetry-delivery.js";
+import { createTelemetryDelivery } from "../../../src/infrastructure/telemetry/delivery/create-telemetry-delivery.js";
 import { createTelemetryOwner } from "../../../src/infrastructure/telemetry/telemetry-owner.js";
-import { createTelemetryQueueStore } from "../../../src/infrastructure/telemetry/telemetry-queue-store.js";
+import { createTelemetryQueueStore } from "../../../src/infrastructure/telemetry/storage/telemetry-queue-store.js";
 
 
 async function until(predicate: () => boolean): Promise<void> {

@@ -4,13 +4,13 @@
 import { ArticleEditorView } from "../views/ArticleEditorView.js";
 
 
-import { ProposalReviewView } from "../views/proposals/ProposalReviewView.js";
+import { ProposalReviewView } from "../views/proposals/components/ProposalReviewView.js";
 
 
 import type { RefObject } from "react";
-import type { WorkspaceViewContent } from "./workspace-view-content.js";
-import type { WorkspaceViewActions } from "./workspace-view-actions.js";
-import type { WorkspaceViewNavigation } from "./workspace-view-navigation.js";
+import type { WorkspaceViewContent } from "./contracts/workspace-view-content.js";
+import type { WorkspaceViewActions } from "./contracts/workspace-view-actions.js";
+import type { WorkspaceViewNavigation } from "./contracts/workspace-view-navigation.js";
 
 
 export function WorkspaceWritingPanel(

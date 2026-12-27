@@ -4,7 +4,7 @@ import {
     type AcceptProposalInput, type CreateArticleInput, type SaveArticleRevisionInput, type UpdateArticleInput,
 } from "@skladno/shared";
 
-import { ArticleService } from "../../application/articles/article-service.js";
+import { ArticleService } from "../../application/articles/services/article-service.js";
 import { ApplicationServiceError } from "../errors/application-error.js";
 import { parseObject, parseString, readJson, writeJson } from "../transport/json.js";
 

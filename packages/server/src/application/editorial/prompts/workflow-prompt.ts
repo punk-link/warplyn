@@ -1,4 +1,4 @@
-import type { ModelMessage } from "../../model-execution/model-message.js";
+import type { ModelMessage } from "../../model-execution/contracts/model-message.js";
 import {
     EDITORIAL_OPERATION,
     type EditorialOperation,

@@ -2,7 +2,7 @@ import { ArticleDraftConflictError, ArticleRevisionConflictError, type Article, 
 import type { MutableRefObject } from "react";
 import type { EditorialWorkspaceClient } from "../../../../application/client.js";
 import type { createDraftCheckpointTelemetry } from "../../../drafts/draft-checkpoint-telemetry.js";
-import type { useDraftLifecycle } from "../../../drafts/useDraftLifecycle.js";
+import type { useDraftLifecycle } from "../../../drafts/hooks/useDraftLifecycle.js";
 import { withoutDraft } from "../cache/article-workspace-articles.js";
 
 

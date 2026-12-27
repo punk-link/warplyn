@@ -7,8 +7,8 @@ import {
     type KeyBindingOverrides,
     type KeyBindingScope,
 } from "@skladno/shared";
-import type { KeyBindingEvent } from "./key-binding-event.js";
-import type { KeyBindingHandler } from "./key-binding-handler.js";
+import type { KeyBindingEvent } from "./contracts/key-binding-event.js";
+import type { KeyBindingHandler } from "./contracts/key-binding-handler.js";
 
 
 function isEditableTarget(target: EventTarget | null): boolean {
@@ -84,5 +84,5 @@ export class KeyBindingDispatcher {
 }
 
 
-export type { KeyBindingEvent } from "./key-binding-event.js";
-export type { KeyBindingHandler } from "./key-binding-handler.js";
+export type { KeyBindingEvent } from "./contracts/key-binding-event.js";
+export type { KeyBindingHandler } from "./contracts/key-binding-handler.js";

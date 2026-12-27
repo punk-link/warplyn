@@ -3,7 +3,7 @@ import { $applyNodeReplacement, $getNodeByKey, DecoratorNode, type LexicalNode, 
 import { useCallback } from "react";
 import { useIntl } from "react-intl";
 import { CloseIcon } from "../../../../ui/icons.js";
-import type { AssistantComposerSkill } from "./assistant-composer-skill.js";
+import type { AssistantComposerSkill } from "./contracts/assistant-composer-skill.js";
 
 
 type SerializedAssistantSkillTagNode = Spread<{

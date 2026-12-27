@@ -1,4 +1,4 @@
-import type { SettingsSection } from "./settings-section.js";
+import type { SettingsSection } from "./contracts/settings-section.js";
 export const settingsSections: {
     id: SettingsSection;
     label: "settings.general" | "settings.keyBindings" | "settings.providers" | "settings.ai"
@@ -15,4 +15,4 @@ export const settingsSections: {
     { id: "about", label: "settings.about" },
 ];
 
-export type { SettingsSection } from "./settings-section.js";
+export type { SettingsSection } from "./contracts/settings-section.js";

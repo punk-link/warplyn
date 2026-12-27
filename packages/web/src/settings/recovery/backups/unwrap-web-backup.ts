@@ -1,5 +1,5 @@
-import { WebBackupError } from "./web-backup-error.js";
-import type { WebBackupResult } from "./web-backup-result.js";
+import { WebBackupError } from "./errors/web-backup-error.js";
+import type { WebBackupResult } from "./results/web-backup-result.js";
 
 
 export function unwrapWebBackup<T>(result: WebBackupResult<T>): T {

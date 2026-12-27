@@ -1,9 +1,9 @@
 import { formattingEvaluationScenarios } from "./formatting-evaluation-scenarios.js";
-import type { EvaluationScenario } from "./evaluation-scenario.js";
+import type { EvaluationScenario } from "./contracts/evaluation-scenario.js";
 import { createScenario } from "./evaluation-scenario-context.js";
 export { evaluationSelection, evaluationArticleLeakMarker, evaluationArticle, evaluationReplacement } from "./evaluation-scenario-context.js";
 
-export type { EvaluationScenario } from "./evaluation-scenario.js";
+export type { EvaluationScenario } from "./contracts/evaluation-scenario.js";
 
 export const evaluationDatasetVersion = "1.2.0";
 

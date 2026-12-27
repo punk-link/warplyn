@@ -12,9 +12,9 @@ import {
     type LexicalNode,
 } from "lexical";
 import { useEffect, useLayoutEffect, useRef } from "react";
-import type { AssistantComposerValue } from "../assistant-composer-value.js";
+import type { AssistantComposerValue } from "../contracts/assistant-composer-value.js";
 import { $createAssistantSkillTagNode, $isAssistantSkillTagNode, type AssistantSkillTagNode } from "../AssistantSkillTagNode.js";
-import { type AssistantComposerSkill } from "../assistant-composer-skill.js";
+import { type AssistantComposerSkill } from "../contracts/assistant-composer-skill.js";
 
 
 function composerValue(): AssistantComposerValue {

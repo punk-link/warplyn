@@ -1,4 +1,4 @@
-import type { EvaluationDiscovery } from "./evaluation-discovery.js";
+import type { EvaluationDiscovery } from "./contracts/evaluation-discovery.js";
 
 
 export function toEvaluationDiscovery(value: unknown): EvaluationDiscovery[] {

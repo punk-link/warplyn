@@ -1,5 +1,5 @@
 import { type LanguageModel } from "ai";
-import type { ModelMessage } from "../../../application/model-execution/model-message.js";
+import type { ModelMessage } from "../../../application/model-execution/contracts/model-message.js";
 import { prepareModelRequest } from "../../model-execution/invocation/prepare-model-request.js";
 import { AiSdkStructuredRequestExecutor } from "../../model-execution/invocation/ai-sdk-structured-request-executor.js";
 import { AiSdkModelStreamExecutor } from "../../model-execution/invocation/ai-sdk-model-stream-executor.js";
@@ -7,11 +7,11 @@ import { randomUUID } from "node:crypto";
 import { BUILT_IN_SKILL, EDITORIAL_OPERATION, type AiProvider, type ModelExecutionPolicy, type TelemetryCaptureSource } from "@skladno/shared";
 
 import type { EditorialEngine } from "../../../application/editorial/engine/ports/editorial-engine.js";
-import type { EditorialEngineEvent } from "../../../application/editorial/engine/editorial-engine-event.js";
+import type { EditorialEngineEvent } from "../../../application/editorial/engine/events/editorial-engine-event.js";
 import { MODEL_EXECUTION_ERROR } from "../../../application/model-execution/errors/model-execution-errors.js";
-import { EDITORIAL_ENGINE_EVENT } from "../../../application/editorial/engine/editorial-engine-events.js";
+import { EDITORIAL_ENGINE_EVENT } from "../../../application/editorial/engine/events/editorial-engine-events.js";
 import { ModelExecutionError } from "../../../application/model-execution/errors/model-execution-error.js";
-import type { EditorialEngineRequest } from "../../../application/editorial/engine/editorial-engine-request.js";
+import type { EditorialEngineRequest } from "../../../application/editorial/engine/requests/editorial-engine-request.js";
 import { protectArticleSpans, restoreProtectedSpans } from "../../../application/editorial/translation/translation.js";
 import { createEditorialMessages } from "../../instructions/create-editorial-messages.js";
 import { getBuiltInSkillInstructions } from "../../instructions/built-in-skill-instructions.js";

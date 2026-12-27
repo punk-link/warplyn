@@ -6,10 +6,10 @@ import { createEvaluationApplicationError } from "@skladno/server/testing/applic
 import { type ReadCapability } from "@skladno/server/testing/application";
 import { type EditorialCapabilityContext } from "@skladno/server/testing/application";
 import { evaluationArticle, evaluationSelection } from "../scenarios/evaluation-scenario-context.js";
-import { type EvaluationScenario } from "../scenarios/evaluation-scenario.js";
-import type { EvaluationResult } from "../observation/evaluation-result.js";
-import type { EvaluationExecution } from "../../execution/evaluation-execution.js";
-import type { ScenarioRuntime } from "./scenario-runtime.js";
+import { type EvaluationScenario } from "../scenarios/contracts/evaluation-scenario.js";
+import type { EvaluationResult } from "../observation/results/evaluation-result.js";
+import type { EvaluationExecution } from "../../execution/contracts/evaluation-execution.js";
+import type { ScenarioRuntime } from "./contracts/scenario-runtime.js";
 import { EvaluationEngine } from "./evaluation-engine.js";
 import { type EvaluationPersistence } from "@skladno/server/testing/persistence";
 

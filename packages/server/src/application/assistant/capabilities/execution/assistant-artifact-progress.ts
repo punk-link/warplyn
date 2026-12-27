@@ -1,5 +1,5 @@
-import type { AssistantAgentEvent } from "../../agent/assistant-agent-event.js";
-import { ASSISTANT_AGENT_EVENT } from "../../agent/assistant-agent-events.js";
+import type { AssistantAgentEvent } from "../../agent/events/assistant-agent-event.js";
+import { ASSISTANT_AGENT_EVENT } from "../../agent/events/assistant-agent-events.js";
 import type { PreparedAssistantRequest } from "../../requests/preparation/prepared-assistant-request.js";
 import { EDITORIAL_CAPABILITY } from "../definitions/editorial-capability-id.js";
 import type { EditorialCapabilityDefinition } from "../definitions/editorial-capability-definition.js";

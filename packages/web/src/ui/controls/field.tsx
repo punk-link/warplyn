@@ -1,5 +1,5 @@
 import { forwardRef, type InputHTMLAttributes } from "react";
-import type { ControlState } from "../control-state.js";
+import type { ControlState } from "../contracts/control-state.js";
 import { joinClassNames } from "./join-class-names.js";
 import { controlStateClasses } from "./control-state-classes.js";
 

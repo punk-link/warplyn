@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { defaultSkillExecution } from "@skladno/shared";
 
-import type { AssistantSkillPackage } from "../catalog/assistant-skill-package.js";
+import type { AssistantSkillPackage } from "../catalog/entities/assistant-skill-package.js";
 
 
 export function createSkillPackage(input: Omit<AssistantSkillPackage, "contentHash">): AssistantSkillPackage {

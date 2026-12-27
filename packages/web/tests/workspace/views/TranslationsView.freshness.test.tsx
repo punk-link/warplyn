@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { IntlProvider } from "react-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { messages } from "../../../src/i18n/messages.js";
-import { TranslationsView } from "../../../src/workspace/views/translations/TranslationsView.js";
+import { TranslationsView } from "../../../src/workspace/views/translations/components/TranslationsView.js";
 import { createArticleFixture } from "../EditorialWorkspace.test-utils.js";
 
 

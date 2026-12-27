@@ -1,7 +1,7 @@
 import { APPLICATION_ERROR, type FactCheckFinding } from "@skladno/shared";
 import { failure, success, type ApplicationResult } from "../../../errors/application-result.js";
 import { unwrapApplicationResult } from "../../../errors/unwrap-application-result.js";
-import type { AssistantAgentEvent } from "../../agent/assistant-agent-event.js";
+import type { AssistantAgentEvent } from "../../agent/events/assistant-agent-event.js";
 import type { PreparedAssistantRequest } from "./prepared-assistant-request.js";
 
 

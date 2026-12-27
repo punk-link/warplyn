@@ -4,11 +4,11 @@ import type { EditorialWorkspaceClient } from "../application/client.js";
 import { getDesktopSettingsClient, getDesktopTelemetryClient } from "../application/desktop-client.js";
 import { settingsFocusAreas, useFocusAreaNavigation } from "../ui/focus-area-navigation.js";
 import type { SettingsSection } from "./settings-sections.js";
-import { useAiSettingsController } from "./use-ai-settings-controller.js";
-import type { useSkillRecovery } from "./recovery/skills/use-skill-recovery.js";
-import { useApplicationSettingsData } from "./state/use-application-settings-data.js";
-import { useLoadedApplicationSettings } from "./state/use-loaded-application-settings.js";
-import { useUpdateFocus } from "./state/use-update-focus.js";
+import { useAiSettingsController } from "./hooks/use-ai-settings-controller.js";
+import type { useSkillRecovery } from "./recovery/skills/hooks/use-skill-recovery.js";
+import { useApplicationSettingsData } from "./state/hooks/use-application-settings-data.js";
+import { useLoadedApplicationSettings } from "./state/hooks/use-loaded-application-settings.js";
+import { useUpdateFocus } from "./state/hooks/use-update-focus.js";
 import { createSettingsSectionRenderers } from "./create-settings-section-renderers.js";
 import { ApplicationSettingsSurface } from "./components/ApplicationSettingsSurface.js";
 

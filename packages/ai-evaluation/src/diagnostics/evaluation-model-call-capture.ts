@@ -1,6 +1,6 @@
 import { wrapLanguageModel, type LanguageModel } from "ai";
 import type { LanguageModelV4CallOptions } from "@ai-sdk/provider";
-import type { CapturedEvaluationModel } from "./captured-evaluation-model.js";
+import type { CapturedEvaluationModel } from "./contracts/captured-evaluation-model.js";
 
 
 export function captureEvaluationModelCalls(

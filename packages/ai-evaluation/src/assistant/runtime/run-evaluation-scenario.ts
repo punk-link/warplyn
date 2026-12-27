@@ -1,4 +1,4 @@
-import type { ScenarioFixture } from "./scenario-fixture.js";
+import type { ScenarioFixture } from "./contracts/scenario-fixture.js";
 import {
     seedProtectedArtifactForMutationFault, mutateProtectedArtifactFault, persistUnexpectedSettingFault,
     persistDuplicateArtifactFault, persistMalformedReplyFault,
@@ -12,13 +12,13 @@ import { EvaluationEngine } from "./evaluation-engine.js";
 import { gradeEvaluation } from "../grading/evaluation-assertions.js";
 import { captureProtectedStateSnapshot, getPersistedArtifactCount, hasProtectedStatePreserved } from "@skladno/server/testing/state";
 import { createForbiddenArticleReadTool, createScenarioArticle, createScenarioRuntime } from "./create-evaluation-scenario-runtime.js";
-import type { EvaluationExecution } from "../../execution/evaluation-execution.js";
-import type { EvaluationScenario } from "../scenarios/evaluation-scenario.js";
-import type { EvaluationResult } from "../observation/evaluation-result.js";
-import type { ScenarioRuntime } from "./scenario-runtime.js";
+import type { EvaluationExecution } from "../../execution/contracts/evaluation-execution.js";
+import type { EvaluationScenario } from "../scenarios/contracts/evaluation-scenario.js";
+import type { EvaluationResult } from "../observation/results/evaluation-result.js";
+import type { ScenarioRuntime } from "./contracts/scenario-runtime.js";
 import { type AssistantAgentTool } from "@skladno/server/testing/model-contracts";
 import { allowlistedStageDiagnostics } from "../../diagnostics/evaluation-diagnostics.js";
-import type { ScenarioBaseline } from "./scenario-baseline.js";
+import type { ScenarioBaseline } from "./contracts/scenario-baseline.js";
 
 
 export async function runEvaluationScenario(scenario: EvaluationScenario, execution: EvaluationExecution): Promise<EvaluationResult> {

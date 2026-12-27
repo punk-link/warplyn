@@ -3,8 +3,8 @@ import { useIntl } from "react-intl";
 import { StarIcon } from "../../../../ui/icons.js";
 import { providerMessages } from "./model-select-presentation.js";
 import { ProviderMark } from "./providers/ProviderMark.js";
-import type { ModelSelectState } from "./state/use-model-select-state.js";
-import type { ModelVendor } from "./state/model-vendor.js";
+import type { ModelSelectState } from "./state/hooks/use-model-select-state.js";
+import type { ModelVendor } from "./state/contracts/model-vendor.js";
 
 
 export function ModelVendorTabs(

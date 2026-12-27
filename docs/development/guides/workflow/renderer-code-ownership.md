@@ -1,5 +1,12 @@
 # Renderer editor and Assistant ownership
 
+Within each feature, separate hooks and contract declarations from components where roles mix.
+Feature views use `components/` for their visual surfaces and `hooks/` for stateful behavior; private
+presentation helpers remain with their view owner. Existing component collections retain their owner
+and separate hooks/contracts without adding redundant component directories. Browser backups likewise
+separate components, error types and operation results. Apply this across Settings, UI and Workspace,
+not just the editor or Assistant. See [package ownership](package-feature-ownership.md).
+
 Keep editor composition in [editor](../../../../packages/web/src/workspace/editor): the editable
 surface, read-only Revision preview and editor configuration. Group notes, clipboard conversion,
 Markdown conversion, selection contracts, toolbar controls and plugins under their named owners.

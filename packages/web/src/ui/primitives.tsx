@@ -19,5 +19,5 @@ export { Diff } from "./controls/diff.js";
 export { Dialog } from "./controls/dialog.js";
 export { Drawer } from "./controls/drawer.js";
 export { ActivityIndicator } from "./activity-indicator.js";
-export type { ControlState } from "./control-state.js";
-export type { Tone } from "./tone.js";
+export type { ControlState } from "./contracts/control-state.js";
+export type { Tone } from "./contracts/tone.js";

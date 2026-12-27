@@ -74,19 +74,19 @@ export interface StyleFinding {
     divergence: string;
     suggestion: string;
     traitIds: string[];
-    typographyOccurrence?: import("../style/typography.js").TypographyReview["occurrences"][number];
+    typographyOccurrence?: import("../style/contracts/typography.js").TypographyReview["occurrences"][number];
 }
 
 
 export interface StyleReview {
     findings: StyleFinding[];
-    profileVersion?: import("../style/style.js").StyleProfile["version"];
-    confidence?: import("../style/style.js").StyleProfile["confidence"];
+    profileVersion?: import("../style/contracts/style.js").StyleProfile["version"];
+    confidence?: import("../style/contracts/style.js").StyleProfile["confidence"];
     traitLabels?: Record<string, string>;
     globalRules?: string[];
     articleRules?: string[];
-    typography?: import("../style/typography.js").TypographyReview;
-    profileSnapshot?: import("../style/style.js").StyleProfile;
+    typography?: import("../style/contracts/typography.js").TypographyReview;
+    profileSnapshot?: import("../style/contracts/style.js").StyleProfile;
 }
 
 
@@ -152,7 +152,7 @@ export interface EditorialErrorEvent {
     type: "error";
     requestId: string;
     code: typeof EDITORIAL_ERROR_CATEGORY[keyof typeof EDITORIAL_ERROR_CATEGORY];
-    errorCode: import("../cross-cutting/errors.js").ApplicationErrorCode;
+    errorCode: import("../cross-cutting/errors/errors.js").ApplicationErrorCode;
     parameters?: Record<string, string | number>;
     retryable: boolean;
 }

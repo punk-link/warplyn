@@ -1,6 +1,6 @@
 import { useIntl } from "react-intl";
 import { Button } from "../../../../ui/primitives.js";
-import type { ConnectionMethod } from "./connection-method.js";
+import type { ConnectionMethod } from "./contracts/connection-method.js";
 
 
 export function ConnectionMethodChooser(

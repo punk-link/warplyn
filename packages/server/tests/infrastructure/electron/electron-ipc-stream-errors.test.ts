@@ -6,7 +6,7 @@ import type { ApplicationServices } from "../../../src/application/application-s
 import { ModelExecutionError } from "../../../src/application/model-execution/errors/model-execution-error.js";
 import { MODEL_EXECUTION_ERROR } from "../../../src/application/model-execution/errors/model-execution-errors.js";
 import { mapEditorialFailure } from "../../../src/application/editorial/streaming/editorial-failure-mapping.js";
-import type { EditorialService } from "../../../src/application/editorial/editorial-service.js";
+import type { EditorialService } from "../../../src/application/editorial/services/editorial-service.js";
 import { registerElectronStreamAdapters } from "../../../src/infrastructure/electron/electron-ipc-stream-adapter.js";
 import type { ElectronIpcMain, ElectronIpcMainEvent } from "../../../src/infrastructure/electron/electron-ipc-types.js";
 

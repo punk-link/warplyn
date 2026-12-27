@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useIntl } from "react-intl";
 import { SettingsGroup } from "../SettingRow.js";
-import type { AiSettingsSectionProps } from "./AiSettingsTypes.js";
-import type { ConnectionMethod } from "./connections/connection-method.js";
-import type { ConnectionActions } from "./connections/connection-actions.js";
+import type { AiSettingsSectionProps } from "./contracts/AiSettingsTypes.js";
+import type { ConnectionMethod } from "./connections/contracts/connection-method.js";
+import type { ConnectionActions } from "./connections/contracts/connection-actions.js";
 import { ConfiguredConnections } from "./connections/ConfiguredConnections.js";
 import { ConnectionMethodChooser } from "./connections/ConnectionMethodChooser.js";
 import { ManagedConnectionForm } from "./connections/ManagedConnectionForm.js";

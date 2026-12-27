@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { EDITORIAL_OPERATION } from "@skladno/shared";
 
-import type { EditorialEngineRequest } from "../../../src/application/editorial/engine/editorial-engine-request.js";
+import type { EditorialEngineRequest } from "../../../src/application/editorial/engine/requests/editorial-engine-request.js";
 import { captureEffectiveModelCallFixtures } from "../../../test-support/effective-model-call-fixtures.js";
 import { captureProposal } from "../../../test-support/effective-model-call-fixtures/editorial.js";
 import { evaluationScenarios } from "@skladno/ai-evaluation/assistant/evaluation-scenarios";

@@ -1,4 +1,4 @@
-import type { ControlState } from "../control-state.js";
+import type { ControlState } from "../contracts/control-state.js";
 
 export const controlStateClasses: Record<ControlState, string> = {
     default: "",

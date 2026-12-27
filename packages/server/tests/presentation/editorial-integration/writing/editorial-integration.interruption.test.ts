@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { EDITORIAL_OPERATION } from "@skladno/shared";
 import { FixtureEngine, withService } from "../editorial-integration.test-utils.js";
-import type { EditorialEngineEvent } from "../../../../src/application/editorial/engine/editorial-engine-event.js";
+import type { EditorialEngineEvent } from "../../../../src/application/editorial/engine/events/editorial-engine-event.js";
 import { ModelExecutionError } from "../../../../src/application/model-execution/errors/model-execution-error.js";
 import { MODEL_EXECUTION_ERROR } from "../../../../src/application/model-execution/errors/model-execution-errors.js";
 

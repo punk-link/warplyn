@@ -1,4 +1,4 @@
-import type { ModelStreamEvent } from "../model-stream-event.js";
+import type { ModelStreamEvent } from "../events/model-stream-event.js";
 
 
 export interface ModelStreamExecutor {

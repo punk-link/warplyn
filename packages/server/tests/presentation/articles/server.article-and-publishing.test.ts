@@ -10,7 +10,7 @@ import test from "node:test";
 
 import { backupsPath, HTTP_METHOD, HTTP_STATUS, PUBLISH_LIMIT_PROFILE, publishSettingsPath, type Article } from "@skladno/shared";
 import { createLocalService } from "../../../src/presentation/server.js";
-import { EditorialService } from "../../../src/application/editorial/editorial-service.js";
+import { EditorialService } from "../../../src/application/editorial/services/editorial-service.js";
 import { createApplicationServices } from "../../../src/application/create-application-services.js";
 import { openDatabase } from "../../../src/infrastructure/persistence/index.js";
 import { createLocalDiagnostics } from "../../../src/infrastructure/diagnostics/local-diagnostics.js";

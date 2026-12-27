@@ -11,8 +11,8 @@ import { createDesktopShellClient } from "./shell/desktop-shell.js";
 import { createDesktopUpdateClient, supportsReleaseDiscovery } from "./updates/desktop-updates.js";
 import { createDesktopTelemetryClient } from "./telemetry/desktop-telemetry.js";
 import { createDesktopArticleFilesClient } from "./articles/desktop-article-files-client.js";
-import { createDesktopSpellingClient } from "./settings/desktop-spelling-client.js";
-import { registerAutomaticBackupEvents } from "./settings/automatic-backup-events.js";
+import { createDesktopSpellingClient } from "./settings/spelling/desktop-spelling-client.js";
+import { registerAutomaticBackupEvents } from "./settings/backups/automatic-backup-events.js";
 
 
 function isPrepareCloseRequest(value: unknown): value is ElectronPrepareCloseRequest {

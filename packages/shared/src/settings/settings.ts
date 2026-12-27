@@ -1,5 +1,5 @@
 import type { AssistantEditMode } from "../assistant/assistant.js";
-import type { KeyBindingOverrides } from "../cross-cutting/key-bindings.js";
+import type { KeyBindingOverrides } from "../cross-cutting/keyboard/key-bindings.js";
 import type { ModelExecutionPolicySettings } from "./model-execution-policy.js";
 
 export const applicationSettingsPath = "/api/settings";

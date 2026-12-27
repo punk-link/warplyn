@@ -1,7 +1,7 @@
 import { type KeyboardEventHandler } from "react";
 import { KEY_BINDING_COMMAND, areKeyBindingsEqual, resolveKeyBindings, type GeneralSettings, type KeyBindingOverrides } from "@skladno/shared";
 import { getEventKeyBinding } from "../../../../key-bindings/dispatcher.js";
-import type { AssistantComposerSkill } from "./assistant-composer-skill.js";
+import type { AssistantComposerSkill } from "./contracts/assistant-composer-skill.js";
 
 
 export function handleComposerKeyDown(

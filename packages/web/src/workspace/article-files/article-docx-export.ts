@@ -1,6 +1,6 @@
 import { Document, ExternalHyperlink, HeadingLevel, LevelFormat, Packer, Paragraph, TextRun, type ILevelsOptions } from "docx";
 import { createSafeArticleHtml } from "./article-html.js";
-import type { InlineRunFormatting } from "./inline-run-formatting.js";
+import type { InlineRunFormatting } from "./contracts/inline-run-formatting.js";
 
 
 function inlineRuns(node: Node, formatting: InlineRunFormatting = {}): (TextRun | ExternalHyperlink)[] {

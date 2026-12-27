@@ -3,7 +3,7 @@ import { LibraryDeletionConfirmation } from "./LibraryDeletionConfirmation.js";
 import { type ArticleSummary, type KeyBindingOverrides } from "@skladno/shared";
 import { useState } from "react";
 import type { KeyBindingDispatcher } from "../../../key-bindings/dispatcher.js";
-import type { Notifications } from "../../../notifications/notifications.js";
+import type { Notifications } from "../../../notifications/contracts/notifications.js";
 import { DisclosureRegion } from "../../../ui/primitives.js";
 import type { ArticleFilesState } from "../../state/articles/files/article-files-state.js";
 import { combineArticleAttention, hasDismissibleArticleAttention, type ArticleAttention } from "../../state/articles/attention/combine-article-attention.js";
@@ -11,8 +11,8 @@ import { ArticleLibraryFrame } from "./ArticleLibraryFrame.js";
 import { ArticleLibraryNavigation } from "./ArticleLibraryNavigation.js";
 import { ArticleLibraryRowLabel } from "./ArticleLibraryRowLabel.js";
 import { ArticleLibraryRowMenu } from "./ArticleLibraryRowMenu.js";
-import { useArticleLibraryMenu } from "./use-article-library-menu.js";
-import { useArticleLibraryTree, type ArticleLibraryTree } from "./use-article-library-tree.js";
+import { useArticleLibraryMenu } from "./hooks/use-article-library-menu.js";
+import { useArticleLibraryTree, type ArticleLibraryTree } from "./hooks/use-article-library-tree.js";
 
 
 interface ArticleLibraryData {

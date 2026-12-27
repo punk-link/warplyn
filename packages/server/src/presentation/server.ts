@@ -2,9 +2,9 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { APPLICATION_ERROR, HTTP_METHOD, HTTP_STATUS } from "@skladno/shared";
 
 import type { ApplicationServices } from "../application/application-services.js";
-import { ArticleDraftConflictError } from "../application/articles/article-draft-conflict-error.js";
-import { ArticleRevisionConflictError } from "../application/articles/article-revision-conflict-error.js";
-import type { EditorialService } from "../application/editorial/editorial-service.js";
+import { ArticleDraftConflictError } from "../application/articles/errors/article-draft-conflict-error.js";
+import { ArticleRevisionConflictError } from "../application/articles/errors/article-revision-conflict-error.js";
+import type { EditorialService } from "../application/editorial/services/editorial-service.js";
 import type { BackupBundleTransfers } from "../contracts/backup-bundle-transfers.js";
 import type { DiagnosticsWriter } from "../contracts/diagnostics-writer.js";
 import type { ServerConfig } from "../contracts/server-config.js";

@@ -1,10 +1,10 @@
 import { createAssistantCapabilityTools } from "./create-assistant-capability-tools.js";
 import { defaultSkillExecution } from "@skladno/shared";
 
-import { ASSISTANT_AGENT_EVENT } from "../../agent/assistant-agent-events.js";
+import { ASSISTANT_AGENT_EVENT } from "../../agent/events/assistant-agent-events.js";
 import { MODEL_EXECUTION_ERROR } from "../../../model-execution/errors/model-execution-errors.js";
 import { ModelExecutionError } from "../../../model-execution/errors/model-execution-error.js";
-import type { AssistantAgentEvent } from "../../agent/assistant-agent-event.js";
+import type { AssistantAgentEvent } from "../../agent/events/assistant-agent-event.js";
 import { EDITORIAL_CAPABILITY } from "../catalog/editorial-capability-catalog.js";
 import type { CompletionEvent } from "../../completion/completion-event.js";
 import type { PreparedAssistantRequest } from "../../requests/preparation/prepared-assistant-request.js";
@@ -15,7 +15,7 @@ import { createAuthorSkillIntentAuthorizer } from "../../actions/create-author-s
 import { getExactCharacterReplacement } from "./assistant-character-replacement.js";
 import { resolveRequestSkill } from "../../actions/resolve-request-skill.js";
 import { getSkillCapabilities, getSkillOrchestrationInstructions } from "../../../skills/contracts/index.js";
-import { getAssistantArticleExcerpt } from "../../assistant-engine-request.js";
+import { getAssistantArticleExcerpt } from "../../requests/execution/assistant-engine-request.js";
 import { getAssistantEditModeInstructions } from "./assistant-edit-mode-instructions.js";
 import { AssistantCapabilityExecutor, type AssistantCapabilityExecutorDependencies } from "./assistant-capability-executor.js";
 
@@ -128,9 +128,9 @@ export class AssistantCapabilityLoop {
         request: PreparedAssistantRequest,
         skills: ReturnType<AssistantCapabilityLoop["loadRequestSkills"]>,
         selectedSkills: ReturnType<AssistantCapabilityLoop["loadRequestSkills"]>,
-        tools: import("../../agent/assistant-agent-request.js").AssistantAgentRequest["tools"],
+        tools: import("../../agent/requests/assistant-agent-request.js").AssistantAgentRequest["tools"],
         initialActiveCapabilities: readonly string[] | undefined,
-    ): import("../../agent/assistant-agent-request.js").AssistantAgentRequest {
+    ): import("../../agent/requests/assistant-agent-request.js").AssistantAgentRequest {
         return {
             message: request.authorMessage,
             interfaceLocale: request.interfaceLocale,

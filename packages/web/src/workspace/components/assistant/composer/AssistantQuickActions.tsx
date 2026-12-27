@@ -4,9 +4,9 @@ import { useIntl } from "react-intl";
 import { AssistantIcon, ChevronDownIcon, InfoIcon, UserIcon } from "../../../../ui/icons.js";
 import { Button } from "../../../../ui/primitives.js";
 
-import type { AssistantSkillPickerControls } from "./assistant-skill-picker-controls.js";
+import type { AssistantSkillPickerControls } from "./contracts/assistant-skill-picker-controls.js";
 
-import type { AssistantComposerSkill } from "./assistant-composer-skill.js";
+import type { AssistantComposerSkill } from "./contracts/assistant-composer-skill.js";
 
 
 interface AssistantQuickActionsPicker extends AssistantSkillPickerControls {

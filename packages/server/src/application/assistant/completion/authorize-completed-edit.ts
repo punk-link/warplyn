@@ -2,9 +2,9 @@ import { APPLICATION_ERROR } from "@skladno/shared";
 import { failure, success, type ApplicationResult } from "../../errors/application-result.js";
 import type { AssistantArtifactPolicy } from "./ports/assistant-artifact-policy.js";
 import type { AssistantCapabilityLoop } from "../capabilities/execution/assistant-capability-loop.js";
-import { getAssistantArticleExcerpt } from "../assistant-engine-request.js";
+import { getAssistantArticleExcerpt } from "../requests/execution/assistant-engine-request.js";
 import type { PreparedAssistantRequest } from "../requests/preparation/prepared-assistant-request.js";
-import { getEditCandidate } from "./assistant-completion-service.js";
+import { getEditCandidate } from "./services/assistant-completion-service.js";
 import type { CompletionEvent } from "./completion-event.js";
 
 

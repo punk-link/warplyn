@@ -5,7 +5,7 @@ import {
     type TimeFormatPreference,
     type TimeZonePreference,
 } from "@skladno/shared";
-import type { TimeZoneOption } from "./time-zone-option.js";
+import type { TimeZoneOption } from "./contracts/time-zone-option.js";
 
 let configuredSystemDateTimeFormat: SystemDateTimeFormat | undefined;
 
@@ -254,4 +254,4 @@ export function formatDateTime(
 }
 
 
-export type { TimeZoneOption } from "./time-zone-option.js";
+export type { TimeZoneOption } from "./contracts/time-zone-option.js";

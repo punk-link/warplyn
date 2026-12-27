@@ -1,4 +1,4 @@
-import type { Article } from "./article.js";
+import type { Article } from "./contracts/article.js";
 import type { ArticleSummary } from "./article-summary.js";
 
 

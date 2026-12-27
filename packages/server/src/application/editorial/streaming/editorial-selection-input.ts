@@ -1,4 +1,4 @@
-import type { EditorialServiceRequest } from "../editorial-service-request.js";
+import type { EditorialServiceRequest } from "../requests/editorial-service-request.js";
 
 
 export function selectionContext(request: EditorialServiceRequest) {

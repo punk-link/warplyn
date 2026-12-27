@@ -1,7 +1,7 @@
-import { useElapsedDuration } from "./use-elapsed-duration.js";
-import type { EditorialAssistantLayout } from "./editorial-assistant-layout.js";
-import type { EditorialAssistantActions } from "./editorial-assistant-actions.js";
-import type { EditorialAssistantData } from "./editorial-assistant-data.js";
+import { useElapsedDuration } from "./hooks/use-elapsed-duration.js";
+import type { EditorialAssistantLayout } from "./contracts/editorial-assistant-layout.js";
+import type { EditorialAssistantActions } from "./contracts/editorial-assistant-actions.js";
+import type { EditorialAssistantData } from "./contracts/editorial-assistant-data.js";
 import { KEY_BINDING_COMMAND, defaultGeneralSettings, type KeyBindingOverrides } from "@skladno/shared";
 import { useCallback, useRef } from "react";
 import { useIntl } from "react-intl";
@@ -13,7 +13,7 @@ import { Button } from "../../ui/primitives.js";
 import { AssistantCheckpointDialog } from "./assistant/messages/AssistantCheckpointDialog.js";
 import { AssistantComposer } from "./assistant/composer/AssistantComposer.js";
 import { AssistantTimeline } from "./assistant/timeline/AssistantTimeline.js";
-import { useAssistantComposer } from "./assistant/composer/use-assistant-composer.js";
+import { useAssistantComposer } from "./assistant/composer/hooks/use-assistant-composer.js";
 
 
 export function EditorialAssistantPanel(

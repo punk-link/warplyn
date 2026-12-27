@@ -1,4 +1,4 @@
-import type { TypographyPreset } from "../typography-configuration.js";
+import type { TypographyPreset } from "../contracts/typography-configuration.js";
 
 export const ruRuTypographyV1: TypographyPreset = {
     id: "ru-RU",

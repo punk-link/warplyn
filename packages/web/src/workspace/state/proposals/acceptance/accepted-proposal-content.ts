@@ -1,5 +1,5 @@
 import { applyProposalChanges, REVISION_PROVENANCE_KIND, type TextProposal } from "@skladno/shared";
-import { type ProposalBase } from "../proposal-base.js";
+import { type ProposalBase } from "../contracts/proposal-base.js";
 
 
 export function acceptanceProvenance(base: ProposalBase, ids: ReadonlySet<string>, whole: boolean, replacements: Record<string, string>) {

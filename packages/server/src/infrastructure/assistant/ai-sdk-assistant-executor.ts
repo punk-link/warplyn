@@ -2,10 +2,10 @@ import { isStepCount, ToolLoopAgent, type LanguageModel, type TextStreamPart, ty
 import { randomUUID } from "node:crypto";
 import type { AiProvider, ModelExecutionPolicy, ReasoningEffort, TelemetryCaptureSource } from "@skladno/shared";
 
-import type { AssistantAgentRequest } from "../../application/assistant/agent/assistant-agent-request.js";
-import type { AssistantAgentEvent } from "../../application/assistant/agent/assistant-agent-event.js";
+import type { AssistantAgentRequest } from "../../application/assistant/agent/requests/assistant-agent-request.js";
+import type { AssistantAgentEvent } from "../../application/assistant/agent/events/assistant-agent-event.js";
 import { MODEL_EXECUTION_ERROR } from "../../application/model-execution/errors/model-execution-errors.js";
-import { ASSISTANT_AGENT_EVENT } from "../../application/assistant/agent/assistant-agent-events.js";
+import { ASSISTANT_AGENT_EVENT } from "../../application/assistant/agent/events/assistant-agent-events.js";
 import { ModelExecutionError } from "../../application/model-execution/errors/model-execution-error.js";
 import { createAssistantConversationPrompt, getAssistantStepOptions, createAssistantTools } from "./ai-sdk-assistant.js";
 import { createAiSdkGenerationOptions,

@@ -1,4 +1,4 @@
-import type { Tone } from "../tone.js";
+import type { Tone } from "../contracts/tone.js";
 
 export const toneClasses: Record<Tone, string> = {
     info: "bg-info-soft text-info",

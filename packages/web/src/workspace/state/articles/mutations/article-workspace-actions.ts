@@ -1,9 +1,9 @@
 import { ArticleDraftConflictError, ArticleRevisionConflictError, type Article, type ArticleSummary, type UpdateArticleInput } from "@skladno/shared";
 import type { Dispatch, MutableRefObject, SetStateAction } from "react";
 import type { EditorialWorkspaceClient } from "../../../../application/client.js";
-import type { Notifications } from "../../../../notifications/notifications.js";
+import type { Notifications } from "../../../../notifications/contracts/notifications.js";
 import { hydrateDraftLifecycle } from "../../../drafts/draft-lifecycle.js";
-import { type useDraftLifecycle } from "../../../drafts/useDraftLifecycle.js";
+import { type useDraftLifecycle } from "../../../drafts/hooks/useDraftLifecycle.js";
 import { sortArticlesByActivity, withoutDraft } from "../cache/article-workspace-articles.js";
 
 

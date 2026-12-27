@@ -1,8 +1,8 @@
 import { REVISION_PROVENANCE_KIND, type ArticleRevision } from "@skladno/shared";
 import type { ComponentType } from "react";
 import { ArticleIcon, RevisionAiIcon, RevisionManualIcon, RevisionRestoreIcon } from "../../../ui/icons.js";
-import type { RevisionHistoryEntry } from "./revision-history-entry.js";
-import type { RevisionTimelineKind } from "./revision-timeline-kind.js";
+import type { RevisionHistoryEntry } from "./contracts/revision-history-entry.js";
+import type { RevisionTimelineKind } from "./contracts/revision-timeline-kind.js";
 
 
 export function getRevisionCharacterCount(revision: RevisionHistoryEntry): number {
@@ -118,5 +118,5 @@ export const timelineIcons: Record<RevisionTimelineKind, ComponentType<{ classNa
     restored: RevisionRestoreIcon,
 };
 
-export type { RevisionHistoryEntry } from "./revision-history-entry.js";
-export type { RevisionTimelineKind } from "./revision-timeline-kind.js";
+export type { RevisionHistoryEntry } from "./contracts/revision-history-entry.js";
+export type { RevisionTimelineKind } from "./contracts/revision-timeline-kind.js";

@@ -1,6 +1,6 @@
 import { Button, Field, TextareaField } from "../../../../ui/primitives.js";
 import { useIntl } from "react-intl";
-import type { useSpellingSettings } from "../../../use-spelling-settings.js";
+import type { useSpellingSettings } from "../../../hooks/use-spelling-settings.js";
 import { SettingRow, SettingsGroup } from "../../SettingRow.js";
 
 

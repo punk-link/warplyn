@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createEditorialCapabilityStreamer } from "../../src/application/create-editorial-capability-streamer.js";
-import type { EditorialEngineEvent } from "../../src/application/editorial/engine/editorial-engine-event.js";
-import type { EditorialServiceRequest } from "../../src/application/editorial/editorial-service-request.js";
+import type { EditorialEngineEvent } from "../../src/application/editorial/engine/events/editorial-engine-event.js";
+import type { EditorialServiceRequest } from "../../src/application/editorial/requests/editorial-service-request.js";
 import { mapCapabilityEvents } from "../../src/application/assistant/capabilities/catalog/map-capability-events.js";
 
 test(

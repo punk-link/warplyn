@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useIntl } from "react-intl";
 import { Banner, Button } from "../../../ui/primitives.js";
-import type { useSkillRecovery } from "../../recovery/skills/use-skill-recovery.js";
+import type { useSkillRecovery } from "../../recovery/skills/hooks/use-skill-recovery.js";
 
 
 export function SkillRecoverySettings(

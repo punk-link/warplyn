@@ -1,11 +1,11 @@
-import type { AssistantMessagePresentation } from "../messages/assistant-message-presentation.js";
+import type { AssistantMessagePresentation } from "../messages/contracts/assistant-message-presentation.js";
 import { BUILT_IN_SKILL, type AssistantMessage, type FactCheckClaimPreview, type GeneralSettings } from "@skladno/shared";
 import { useContext, type ReactNode } from "react";
 import { useIntl } from "react-intl";
 import { formatDateTime } from "../../../../i18n/formatting.js";
 import { AssistantMessageMetadata } from "../messages/AssistantMessageMetadata.js";
 import { AssistantAlternativesContext } from "../../../state/assistant/edits/assistant-alternatives-context.js";
-import { useResponseVisibility } from "../../../state/assistant/history/use-response-visibility.js";
+import { useResponseVisibility } from "../../../state/assistant/history/hooks/use-response-visibility.js";
 import { getSelectionPreview, responseMessages } from "../messages/assistant-messages.js";
 import { AssistantAlternativeChoices } from "../messages/AssistantAlternativeChoices.js";
 import { AssistantMarkdown } from "../messages/AssistantMarkdown.js";

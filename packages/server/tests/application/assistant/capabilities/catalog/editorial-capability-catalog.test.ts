@@ -4,9 +4,9 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { EditorialService } from "../../../../../src/application/editorial/editorial-service.js";
-import { PublishingService } from "../../../../../src/application/publishing/publishing-service.js";
-import { StyleCorpusService } from "../../../../../src/application/editorial/style/style-corpus-service.js";
+import { EditorialService } from "../../../../../src/application/editorial/services/editorial-service.js";
+import { PublishingService } from "../../../../../src/application/publishing/services/publishing-service.js";
+import { StyleCorpusService } from "../../../../../src/application/editorial/style/services/style-corpus-service.js";
 import { openDatabase } from "../../../../../src/infrastructure/persistence/database/database.js";
 import { createTestPersistence } from "../../../../../test-support/create-test-persistence.js";
 import { EDITORIAL_CAPABILITY, EditorialCapabilityCatalog, editorialCapabilityDefinitions, isValidatedEditorialCapabilityCall,

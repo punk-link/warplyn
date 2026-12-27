@@ -1,7 +1,7 @@
 import { readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
-import type { AssistantSkillPackage } from "../../../application/skills/catalog/assistant-skill-package.js";
+import type { AssistantSkillPackage } from "../../../application/skills/catalog/entities/assistant-skill-package.js";
 import { loadSkillPackage } from "../packages/load-skill-package.js";
 
 

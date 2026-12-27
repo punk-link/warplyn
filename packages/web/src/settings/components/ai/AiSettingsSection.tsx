@@ -1,7 +1,7 @@
 import { defaultModelExecutionPolicySettings } from "@skladno/shared";
 import { AiConnectionsSection } from "./AiConnectionsSection.js";
 import { AiModelsSection } from "./AiModelsSection.js";
-import type { AiSettingsSectionProps } from "./AiSettingsTypes.js";
+import type { AiSettingsSectionProps } from "./contracts/AiSettingsTypes.js";
 import { ModelExecutionPolicySettings } from "./ModelExecutionPolicySettings.js";
 
 

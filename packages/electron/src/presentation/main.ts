@@ -5,7 +5,7 @@ import squirrelStartup from "electron-squirrel-startup";
 import { dirname, join } from "node:path";
 import { backup } from "node:sqlite";
 import { requestDraftCheckpoint } from "../application/lifecycle/close-coordinator.js";
-import { waitForBackups } from "../infrastructure/recovery/backup-lifecycle.js";
+import { waitForBackups } from "../infrastructure/recovery/backups/backup-lifecycle.js";
 import { createTelemetryOwner } from "../infrastructure/telemetry/telemetry-owner.js";
 import { createWindowOptions, focusWindow } from "../infrastructure/window/window-policy.js";
 import { readWindowBounds } from "../infrastructure/window/window-state.js";
@@ -13,15 +13,15 @@ import { registerDesktopArticleFilesAdapter } from "./articles/desktop-article-f
 import { handleStartupFailure } from "./handle-startup-failure.js";
 import { loadRenderer, rendererUrl } from "./load-renderer.js";
 import { openRuntimeApplication } from "./open-runtime-application.js";
-import { createDesktopBackupScheduler } from "./settings/desktop-backup-scheduler.js";
+import { createDesktopBackupScheduler } from "./settings/backups/desktop-backup-scheduler.js";
 import { registerDesktopSettingsAdapter } from "./settings/desktop-settings.js";
-import { registerDesktopSpelling } from "./settings/desktop-spelling-settings.js";
+import { registerDesktopSpelling } from "./settings/spelling/desktop-spelling-settings.js";
 import { registerDesktopShellAdapter } from "./shell/desktop-shell.js";
 import { registerMainWindowNavigation, registerMainWindowLifecycle } from "./register-main-window-events.js";
 import { registerDesktopTelemetryAdapter } from "./telemetry/desktop-telemetry.js";
 import { registerChildProcessTelemetry } from "./telemetry/register-child-process-telemetry.js";
-import { createAppImageUpdater, getInstalledAppImage } from "./updates/appimage-updater.js";
-import { createDesktopUpdateFetch } from "./updates/create-desktop-update-fetch.js";
+import { createAppImageUpdater, getInstalledAppImage } from "./updates/adapters/appimage-updater.js";
+import { createDesktopUpdateFetch } from "./updates/network/create-desktop-update-fetch.js";
 import {
     createDesktopUpdateCoordinator,
     desktopUpdatesEvent,
@@ -29,7 +29,7 @@ import {
     supportsNativeUpdates,
     supportsReleaseDiscovery,
 } from "./updates/desktop-updates.js";
-import { restartAppImage } from "./updates/restart-appimage.js";
+import { restartAppImage } from "./updates/recovery/restart-appimage.js";
 
 const hiddenTestWindow = process.env.WARPLYN_ELECTRON_TEST_HIDDEN === "true";
 let mainWindow: BrowserWindow | undefined;

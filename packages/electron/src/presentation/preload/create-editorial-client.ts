@@ -1,6 +1,6 @@
 import { ELECTRON_APPLICATION_METHOD, type EditorialWorkspaceClient } from "@skladno/shared";
-import type { ElectronApplicationInvoke } from "./electron-application-invoke.js";
-import type { ElectronApplicationStream } from "./electron-application-stream.js";
+import type { ElectronApplicationInvoke } from "./ports/electron-application-invoke.js";
+import type { ElectronApplicationStream } from "./ports/electron-application-stream.js";
 
 
 export function createEditorialClient(

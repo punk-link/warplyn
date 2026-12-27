@@ -1,5 +1,5 @@
 import type { ProposalDecision } from "../editorial-proposal-actions.js";
-import type { ProposalBase } from "../proposal-base.js";
+import type { ProposalBase } from "../contracts/proposal-base.js";
 
 
 function storageKey(base: ProposalBase): string | undefined {

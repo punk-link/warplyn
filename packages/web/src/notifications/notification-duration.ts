@@ -1,4 +1,4 @@
-import type { Notifications } from "./notifications.js";
+import type { Notifications } from "./contracts/notifications.js";
 
 type NotificationTone = Parameters<Notifications["notify"]>[0]["tone"];
 

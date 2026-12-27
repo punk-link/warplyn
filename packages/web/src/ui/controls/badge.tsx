@@ -1,5 +1,5 @@
 import { type HTMLAttributes, type PropsWithChildren } from "react";
-import type { Tone } from "../tone.js";
+import type { Tone } from "../contracts/tone.js";
 import { toneClasses } from "./tone-classes.js";
 import { joinClassNames } from "./join-class-names.js";
 

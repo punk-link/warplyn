@@ -1,5 +1,5 @@
 import { KEY_BINDING_COMMAND } from "@skladno/shared";
-import type { WorkspaceViewDefinition } from "./workspace-view-definition.js";
+import type { WorkspaceViewDefinition } from "./contracts/workspace-view-definition.js";
 
 
 export const workspaceViews = [
@@ -24,6 +24,6 @@ export function isWorkspaceView(value: unknown): value is WorkspaceView {
 }
 
 
-export type { WorkspaceViewDefinition } from "./workspace-view-definition.js";
+export type { WorkspaceViewDefinition } from "./contracts/workspace-view-definition.js";
 
 export type WorkspaceView = typeof workspaceViews[number];

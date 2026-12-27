@@ -1,6 +1,6 @@
 import { LibraryFrameHeader } from "./LibraryFrameHeader.js";
-import type { LibraryView } from "./library-view.js";
-import { useLibraryFrameNavigation } from "./use-library-frame-navigation.js";
+import type { LibraryView } from "./contracts/library-view.js";
+import { useLibraryFrameNavigation } from "./hooks/use-library-frame-navigation.js";
 import { KEY_BINDING_COMMAND, type ArticleSummary, type KeyBindingOverrides } from "@skladno/shared";
 import { useId, type ReactNode, type RefObject } from "react";
 import { useIntl } from "react-intl";

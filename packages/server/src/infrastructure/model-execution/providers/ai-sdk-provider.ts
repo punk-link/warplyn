@@ -4,7 +4,7 @@ import { defaultModelExecutionPolicy, type AiProvider, type ModelExecutionPolicy
 
 import { type OpenAiResponsesProviderOptions } from "./openai-responses.js";
 import { getAiStageDiagnostics } from "../diagnostics/ai-stage-diagnostics.js";
-import { acceptsModelCompletion } from "../../../application/model-execution/model-execution-policy.js";
+import { acceptsModelCompletion } from "../../../application/model-execution/policies/model-execution-policy.js";
 import { createResponseProviderOptions, readResponseContinuation } from "./ai-sdk-response-policy.js";
 
 

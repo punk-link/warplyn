@@ -1,7 +1,7 @@
 import type { Article, ArticleDraft, SaveArticleDraftInput } from "@skladno/shared";
 
-import { ArticleDraftConflictError } from "../../../../application/articles/article-draft-conflict-error.js";
-import { ArticleRevisionConflictError } from "../../../../application/articles/article-revision-conflict-error.js";
+import { ArticleDraftConflictError } from "../../../../application/articles/errors/article-draft-conflict-error.js";
+import { ArticleRevisionConflictError } from "../../../../application/articles/errors/article-revision-conflict-error.js";
 import { throwArticleNotFound } from "./article-repository-errors.js";
 import { getCurrentTimestamp } from "../repository-utils.js";
 import type { SqliteDatabase } from "../../database/database.js";

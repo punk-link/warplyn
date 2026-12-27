@@ -1,7 +1,7 @@
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { OnChangePlugin } from "@lexical/react/LexicalOnChangePlugin";
 import { $getSelection, $isRangeSelection, type RangeSelection } from "lexical";
-import type { AssistantSelectionSnapshot } from "../selection/assistant-selection-snapshot.js";
+import type { AssistantSelectionSnapshot } from "../selection/contracts/assistant-selection-snapshot.js";
 import { captureAssistantSelection } from "../selection/capture-assistant-selection.js";
 
 

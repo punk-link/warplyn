@@ -1,5 +1,5 @@
 import type { AssistantCapabilityActivity } from "@skladno/shared";
-import type { AssistantActivity } from "./assistant-activity.js";
+import type { AssistantActivity } from "./contracts/assistant-activity.js";
 
 
 export function appendAssistantActivity(previous: AssistantActivity | undefined, activity: AssistantCapabilityActivity): AssistantActivity {

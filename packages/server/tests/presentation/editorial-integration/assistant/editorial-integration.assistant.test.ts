@@ -9,10 +9,10 @@ import type { EditorialEngine as GenerationEngine } from "../../../../src/applic
 import type { AssistantAgent } from "../../../../src/application/assistant/agent/ports/assistant-agent.js";
 
 type EditorialEngine = GenerationEngine & AssistantAgent;
-import type { EditorialEngineEvent } from "../../../../src/application/editorial/engine/editorial-engine-event.js";
-import type { AssistantAgentRequest } from "../../../../src/application/assistant/agent/assistant-agent-request.js";
+import type { EditorialEngineEvent } from "../../../../src/application/editorial/engine/events/editorial-engine-event.js";
+import type { AssistantAgentRequest } from "../../../../src/application/assistant/agent/requests/assistant-agent-request.js";
 import type { RevisionDescriptionGenerator } from "../../../../src/application/editorial/metadata/ports/revision-description-generator.js";
-import { EDITORIAL_ENGINE_EVENT } from "../../../../src/application/editorial/engine/editorial-engine-events.js";
+import { EDITORIAL_ENGINE_EVENT } from "../../../../src/application/editorial/engine/events/editorial-engine-events.js";
 import { ModelExecutionError } from "../../../../src/application/model-execution/errors/model-execution-error.js";
 import { CapabilityFixtureEngine, FixtureEngine, createEmptyConversationStream, withService } from "../editorial-integration.test-utils.js";
 

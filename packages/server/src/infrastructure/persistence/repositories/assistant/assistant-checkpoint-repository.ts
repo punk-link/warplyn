@@ -7,7 +7,7 @@ import type { SqliteDatabase } from "../../database/database.js";
 import { createId, getCurrentTimestamp, type Row } from "../repository-utils.js";
 import { articleSelect, mapArticleFromRow } from "../articles/article-record-mappers.js";
 import { insertArticleRevision } from "../articles/article-revision-queries.js";
-import { AssistantCheckpointError } from "../../../../application/assistant/assistant-checkpoint-error.js";
+import { AssistantCheckpointError } from "../../../../application/assistant/errors/assistant-checkpoint-error.js";
 import { createCheckpointPreview, getCheckpointAnchor, getCheckpointTail } from "./assistant-checkpoint-queries.js";
 
 

@@ -3,10 +3,10 @@ import { randomUUID } from "node:crypto";
 import { prepareAssistantAlternatives } from "./prepare-assistant-alternatives.js";
 import { unwrapApplicationResult } from "../../../errors/unwrap-application-result.js";
 import { authorizeAssistantAction, validateArtifactCapability } from "./assistant-action-authorization.js";
-import { ASSISTANT_AGENT_EVENT } from "../../agent/assistant-agent-events.js";
+import { ASSISTANT_AGENT_EVENT } from "../../agent/events/assistant-agent-events.js";
 import { MODEL_EXECUTION_ERROR } from "../../../model-execution/errors/model-execution-errors.js";
 import { ModelExecutionError } from "../../../model-execution/errors/model-execution-error.js";
-import type { AssistantAgentEvent } from "../../agent/assistant-agent-event.js";
+import type { AssistantAgentEvent } from "../../agent/events/assistant-agent-event.js";
 import {
     EDITORIAL_CAPABILITY, isValidatedEditorialCapabilityCall, type EditorialCapabilityCatalog,
 } from "../catalog/editorial-capability-catalog.js";

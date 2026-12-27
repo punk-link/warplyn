@@ -3,7 +3,7 @@ import test from "node:test";
 import type { AssistantEvent } from "@skladno/shared";
 import { MockLanguageModelV3 } from "ai/test";
 import type { LanguageModelV3StreamPart } from "@ai-sdk/provider";
-import type { AssistantAgentRequest } from "../../../../src/application/assistant/agent/assistant-agent-request.js";
+import type { AssistantAgentRequest } from "../../../../src/application/assistant/agent/requests/assistant-agent-request.js";
 import { AiSdkAssistantExecutor } from "../../../../src/infrastructure/assistant/ai-sdk-assistant-executor.js";
 import { CapabilityFixtureEngine, FixtureEngine, withService } from "../editorial-integration.test-utils.js";
 

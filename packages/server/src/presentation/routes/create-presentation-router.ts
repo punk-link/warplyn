@@ -1,6 +1,6 @@
 import { HTTP_METHOD, healthPath, keyBindingsPath, publishSettingsPath } from "@skladno/shared";
 import type { ApplicationServices } from "../../application/application-services.js";
-import type { EditorialService } from "../../application/editorial/editorial-service.js";
+import type { EditorialService } from "../../application/editorial/services/editorial-service.js";
 import type { BackupBundleTransfers } from "../../contracts/backup-bundle-transfers.js";
 import type { DiagnosticsWriter } from "../../contracts/diagnostics-writer.js";
 import { HttpRouter } from "../http/http-router.js";

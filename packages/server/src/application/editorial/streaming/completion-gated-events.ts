@@ -1,5 +1,5 @@
-import type { EditorialEngineEvent } from "../engine/editorial-engine-event.js";
-import { EDITORIAL_ENGINE_EVENT } from "../engine/editorial-engine-events.js";
+import type { EditorialEngineEvent } from "../engine/events/editorial-engine-event.js";
+import { EDITORIAL_ENGINE_EVENT } from "../engine/events/editorial-engine-events.js";
 import { ModelExecutionError } from "../../model-execution/errors/model-execution-error.js";
 import { MODEL_EXECUTION_ERROR } from "../../model-execution/errors/model-execution-errors.js";
 

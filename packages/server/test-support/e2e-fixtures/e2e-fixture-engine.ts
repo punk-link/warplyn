@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { EDITORIAL_OPERATION, FACT_CHECK_STATUS } from "@skladno/shared";
 import { ModelExecutionError } from "../../src/application/model-execution/errors/model-execution-error.js";
-import type { AssistantConversationRequest } from "../../src/application/assistant/agent/assistant-conversation-request.js";
-import type { AssistantAgentRequest } from "../../src/application/assistant/agent/assistant-agent-request.js";
+import type { AssistantConversationRequest } from "../../src/application/assistant/agent/requests/assistant-conversation-request.js";
+import type { AssistantAgentRequest } from "../../src/application/assistant/agent/requests/assistant-agent-request.js";
 import type { EditorialEngine } from "../../src/application/editorial/engine/ports/editorial-engine.js";
-import type { EditorialEngineEvent } from "../../src/application/editorial/engine/editorial-engine-event.js";
-import type { EditorialEngineRequest } from "../../src/application/editorial/engine/editorial-engine-request.js";
-import { EDITORIAL_ENGINE_EVENT } from "../../src/application/editorial/engine/editorial-engine-events.js";
+import type { EditorialEngineEvent } from "../../src/application/editorial/engine/events/editorial-engine-event.js";
+import type { EditorialEngineRequest } from "../../src/application/editorial/engine/requests/editorial-engine-request.js";
+import { EDITORIAL_ENGINE_EVENT } from "../../src/application/editorial/engine/events/editorial-engine-events.js";
 import { createTranslationFixture } from "../e2e-translation-fixture.js";
 import {
     completedFixture,

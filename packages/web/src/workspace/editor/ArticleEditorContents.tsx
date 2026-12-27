@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useScrollbarActivity } from "../../ui/use-scrollbar-activity.js";
+import { useScrollbarActivity } from "../../ui/hooks/use-scrollbar-activity.js";
 import { useIntl } from "react-intl";
 import { ContentEditable } from "@lexical/react/LexicalContentEditable";
 import { HistoryPlugin } from "@lexical/react/LexicalHistoryPlugin";
@@ -14,7 +14,7 @@ import { AssistantSelectionHighlight } from "./plugins/AssistantSelectionHighlig
 import { EditorBridge } from "./plugins/EditorBridge.js";
 import { EditorSelectionBridge } from "./plugins/EditorSelectionBridge.js";
 import { SupportedPastePlugin } from "./plugins/SupportedPastePlugin.js";
-import type { AssistantSelectionSnapshot } from "./selection/assistant-selection-snapshot.js";
+import type { AssistantSelectionSnapshot } from "./selection/contracts/assistant-selection-snapshot.js";
 
 
 export function ArticleEditorContents({ content, onChange, onSelectionChange, assistantSelection, language }: { content: string; onChange: (value: string) => void; onSelectionChange?: (value: AssistantSelectionSnapshot | undefined) => void; assistantSelection?: string; language?: string }) {

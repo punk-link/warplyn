@@ -13,9 +13,9 @@ import { notifyTitleGeneration } from "../../state/articles/attention/article-ti
 import { ArticleLibraryPanel } from "../library/ArticleLibraryPanel.js";
 
 
-import type { WorkspaceScreenContent } from "./workspace-screen-content.js";
-import type { WorkspaceScreenActions } from "./workspace-screen-actions.js";
-import type { WorkspaceScreenEnvironment } from "./workspace-screen-environment.js";
+import type { WorkspaceScreenContent } from "./contracts/workspace-screen-content.js";
+import type { WorkspaceScreenActions } from "./contracts/workspace-screen-actions.js";
+import type { WorkspaceScreenEnvironment } from "./contracts/workspace-screen-environment.js";
 
 
 export function WorkspaceScreenLibrary(

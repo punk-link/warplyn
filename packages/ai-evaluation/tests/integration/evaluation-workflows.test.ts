@@ -6,13 +6,20 @@ import { MockLanguageModelV3 } from "ai/test";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { gradeEvaluation } from "../../src/assistant/grading/evaluation-assertions.js";
-import type { EvaluationFaultInjection } from "../../src/assistant/faults/evaluation-fault-injection.js";
-import type { EvaluationResult } from "../../src/assistant/observation/evaluation-result.js";
+import type { EvaluationFaultInjection } from "../../src/assistant/faults/contracts/evaluation-fault-injection.js";
+import type { EvaluationResult } from "../../src/assistant/observation/results/evaluation-result.js";
 import { evaluationArticleLeakMarker, evaluationScenarios } from "../../src/assistant/scenarios/evaluation-scenarios.js";
 import { runEvaluationScenario } from "../../src/assistant/runtime/run-evaluation-scenario.js";
-import type { EditorialEvaluationExecutionBoundary } from "../../src/editorial/editorial-evaluation-execution-boundary.js";
-import { editorialEvaluationScenarios, editorialEvaluationSkillGuidance, editorialHumanRubrics } from "../../src/editorial/editorial-evaluation-scenarios.js";
-import { runEditorialEvaluationScenario, runEditorialEvaluationThroughProductionEngine } from "../../src/editorial/run-editorial-evaluation-scenario.js";
+import type { EditorialEvaluationExecutionBoundary } from "../../src/editorial/execution/editorial-evaluation-execution-boundary.js";
+import {
+    editorialEvaluationScenarios,
+    editorialEvaluationSkillGuidance,
+    editorialHumanRubrics,
+} from "../../src/editorial/scenarios/editorial-evaluation-scenarios.js";
+import {
+    runEditorialEvaluationScenario,
+    runEditorialEvaluationThroughProductionEngine,
+} from "../../src/editorial/execution/run-editorial-evaluation-scenario.js";
 import { createEvaluationExecution } from "../../src/execution/create-evaluation-execution.js";
 import { createOfflineEvaluationExecution, type OfflineModelStep } from "../../src/execution/create-offline-evaluation-execution.js";
 import { EvaluationBudget } from "../../src/execution/evaluation-budget.js";

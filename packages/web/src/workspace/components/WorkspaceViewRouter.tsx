@@ -1,16 +1,16 @@
 import { WorkspaceWritingPanel } from "./WorkspaceWritingPanel.js";
-import type { WorkspaceViewNavigation } from "./workspace-view-navigation.js";
-import type { WorkspaceViewActions } from "./workspace-view-actions.js";
-import type { WorkspaceViewContent } from "./workspace-view-content.js";
+import type { WorkspaceViewNavigation } from "./contracts/workspace-view-navigation.js";
+import type { WorkspaceViewActions } from "./contracts/workspace-view-actions.js";
+import type { WorkspaceViewContent } from "./contracts/workspace-view-content.js";
 import type { ArticleRevisionSummary } from "@skladno/shared";
 import { useEffect, useRef, type ReactNode } from "react";
 
 
-import { FactCheckView } from "../views/fact-check/FactCheckView.js";
-import { RevisionHistoryView } from "../views/history/RevisionHistoryView.js";
+import { FactCheckView } from "../views/fact-check/components/FactCheckView.js";
+import { RevisionHistoryView } from "../views/history/components/RevisionHistoryView.js";
 
 
-import { TranslationsView } from "../views/translations/TranslationsView.js";
+import { TranslationsView } from "../views/translations/components/TranslationsView.js";
 import type { WorkspaceView } from "../workspace-views.js";
 
 

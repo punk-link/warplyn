@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { HTTP_STATUS, type CreateStyleCorpusItemInput } from "@skladno/shared";
 
-import { StyleCorpusService } from "../../application/editorial/style/style-corpus-service.js";
+import { StyleCorpusService } from "../../application/editorial/style/services/style-corpus-service.js";
 import { parseObject, parseString, readJson, writeJson } from "../transport/json.js";
 
 

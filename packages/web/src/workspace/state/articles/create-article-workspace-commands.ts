@@ -1,9 +1,9 @@
 import type { EditorialWorkspaceClient } from "../../../application/client.js";
-import type { DraftLifecycleState } from "../../drafts/useDraftLifecycle.js";
-import type { ArticleWorkspaceCache } from "./cache/use-article-workspace-cache.js";
-import type { ArticleWorkspaceCheckpoint } from "./drafts/use-article-workspace-checkpoint.js";
-import type { ArticleComparison } from "./selection/use-article-comparison.js";
-import type { ArticleWorkspaceFeedback } from "./article-workspace-feedback.js";
+import type { DraftLifecycleState } from "../../drafts/hooks/useDraftLifecycle.js";
+import type { ArticleWorkspaceCache } from "./cache/hooks/use-article-workspace-cache.js";
+import type { ArticleWorkspaceCheckpoint } from "./drafts/hooks/use-article-workspace-checkpoint.js";
+import type { ArticleComparison } from "./selection/hooks/use-article-comparison.js";
+import type { ArticleWorkspaceFeedback } from "./contracts/article-workspace-feedback.js";
 import { createArticleWorkspaceActions } from "./mutations/article-workspace-actions.js";
 
 

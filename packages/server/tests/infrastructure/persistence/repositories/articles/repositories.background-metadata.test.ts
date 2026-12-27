@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { setImmediate, setTimeout } from "node:timers/promises";
-import { ArticleService } from "../../../../../src/application/articles/article-service.js";
+import { ArticleService } from "../../../../../src/application/articles/services/article-service.js";
 import { withRepository } from "../repositories.test-utils.js";
 
 

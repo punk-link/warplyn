@@ -1,5 +1,5 @@
-import type { EditorialEngineEvent } from "../editorial-engine-event.js";
-import type { EditorialEngineRequest } from "../editorial-engine-request.js";
+import type { EditorialEngineEvent } from "../events/editorial-engine-event.js";
+import type { EditorialEngineRequest } from "../requests/editorial-engine-request.js";
 
 
 export interface EditorialEngine {

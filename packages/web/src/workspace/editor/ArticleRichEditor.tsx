@@ -2,11 +2,11 @@ import { useMemo } from "react";
 import { LexicalComposer } from "@lexical/react/LexicalComposer";
 import { ArticleEditorContents } from "./ArticleEditorContents.js";
 import { articleEditorNodes, articleEditorTheme } from "./article-editor-config.js";
-import type { AssistantSelectionSnapshot } from "./selection/assistant-selection-snapshot.js";
+import type { AssistantSelectionSnapshot } from "./selection/contracts/assistant-selection-snapshot.js";
 import { ArticleSpellingPlugin } from "./plugins/ArticleSpellingPlugin.js";
 import { isSpellingLanguage } from "@skladno/shared";
 import { EditorNotesProvider } from "./notes/EditorNotesProvider.js";
-import type { EditorNotesBinding } from "./notes/editor-notes-binding.js";
+import type { EditorNotesBinding } from "./notes/contracts/editor-notes-binding.js";
 
 
 export { articleEditorNodes, articleEditorTheme } from "./article-editor-config.js";

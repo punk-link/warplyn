@@ -1,7 +1,7 @@
 # Settings inventory
 
 [Contracts, persistence and scenarios](../../../product-model/areas/settings.json) · Regenerate with `npm run product:docs -- settings`.
-<!-- Generated from model SHA-256 ef1e9f3c7d9fd1ec56f3d50c76673e8a725160b71b885f32c2c02eacbb213867 -->
+<!-- Generated from model SHA-256 ce195596540b2a194db7085d693a89d8157408869025cb6b175222212ccb8cdb -->
 
 | ID | Feature | Status | Related capabilities |
 |---|---|---|---|

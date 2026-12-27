@@ -1,9 +1,9 @@
 import { createLocalApplication, loadServerConfig, loadServerEnvironment, validateDatabaseSnapshot } from "@skladno/server/electron";
 import { app, session } from "electron";
 import { join } from "node:path";
-import { PendingRestoreError } from "../infrastructure/recovery/pending-restore-error.js";
-import { applyPendingRestore } from "../infrastructure/recovery/pending-restore.js";
-import { createTelemetryDelivery, readTelemetryDelivery } from "../infrastructure/telemetry/create-telemetry-delivery.js";
+import { PendingRestoreError } from "../infrastructure/recovery/errors/pending-restore-error.js";
+import { applyPendingRestore } from "../infrastructure/recovery/restoration/pending-restore.js";
+import { createTelemetryDelivery, readTelemetryDelivery } from "../infrastructure/telemetry/delivery/create-telemetry-delivery.js";
 import { createTelemetryOwner } from "../infrastructure/telemetry/telemetry-owner.js";
 import { getAssistantInstructionRoot } from "./desktop-instruction-path.js";
 import { getBuiltInSkillRoot } from "./desktop-skill-path.js";

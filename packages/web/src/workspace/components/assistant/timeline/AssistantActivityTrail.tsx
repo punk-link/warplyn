@@ -2,7 +2,7 @@ import { useIntl } from "react-intl";
 import { formatAssistantActivity } from "../../../../i18n/assistant-activity.js";
 import { ChevronRightIcon, StatusIcon } from "../../../../ui/icons.js";
 import { ActivityIndicator } from "../../../../ui/primitives.js";
-import type { AssistantActivity } from "../../../state/assistant/streaming/assistant-activity.js";
+import type { AssistantActivity } from "../../../state/assistant/streaming/contracts/assistant-activity.js";
 
 
 export function AssistantActivityTrail(

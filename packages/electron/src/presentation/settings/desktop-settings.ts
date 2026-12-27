@@ -1,12 +1,12 @@
-import type { DesktopSettingsAdapterOptions } from "./desktop-settings-adapter-options.js";
+import type { DesktopSettingsAdapterOptions } from "./contracts/desktop-settings-adapter-options.js";
 
 import { type DesktopSettingsLocations } from "@skladno/shared";
 
 import { basename, join, relative, resolve } from "node:path";
 import { readRuntimeSettings, updateRuntimeSettings } from "../../infrastructure/runtime/read-runtime-settings.js";
-import { createNativeBackup } from "./desktop-native-backup.js";
+import { createNativeBackup } from "./backups/desktop-native-backup.js";
 import { desktopSettingsChannel } from "./desktop-settings-client.js";
-import { createLocalDataDeletion, createNativeBackupRestoration } from "./desktop-settings-recovery.js";
+import { createLocalDataDeletion, createNativeBackupRestoration } from "./recovery/desktop-settings-recovery.js";
 
 
 function areSettingsKeysOverlapping(first: string, second: string): boolean {

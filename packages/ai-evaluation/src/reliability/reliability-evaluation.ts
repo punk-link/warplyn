@@ -2,7 +2,7 @@ import { defaultModelExecutionPolicy } from "@skladno/shared";
 import { classifyModelFailure } from "@skladno/server/testing/recovery";
 import { runWithModelRecovery } from "@skladno/server/testing/recovery";
 import { type ModelCallRecoveryRuntime } from "@skladno/server/testing/recovery";
-import type { ReliabilityEvaluationResult } from "./reliability-evaluation-result.js";
+import type { ReliabilityEvaluationResult } from "./results/reliability-evaluation-result.js";
 
 
 export const reliabilityEvaluationFixtureVersion = "1.0.0";

@@ -3,7 +3,7 @@ import type { AuthorSkillSource } from "../authoring/ports/author-skill-source.j
 import type { AuthorSkillRevisionStore } from "../authoring/ports/author-skill-revision-store.js";
 import type { AuthorSkillChangeJournal } from "./ports/author-skill-change-journal.js";
 import type { PendingSkillChange } from "./pending-skill-change.js";
-import { unwrapSkillWrite, skillWriteFailure } from "../authoring/skill-write-result.js";
+import { unwrapSkillWrite, skillWriteFailure } from "../authoring/results/skill-write-result.js";
 
 
 export class AuthorSkillRecoveryManager {

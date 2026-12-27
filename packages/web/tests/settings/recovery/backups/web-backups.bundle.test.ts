@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 
 import { writeBackupBundle } from "../../../../src/settings/recovery/backups/web-backup-bundles.js";
-import { WEB_BACKUP_ERROR } from "../../../../src/settings/recovery/backups/web-backup-error.js";
+import { WEB_BACKUP_ERROR } from "../../../../src/settings/recovery/backups/errors/web-backup-error.js";
 import {
     chooseBackupFolder, listWebBackups, restoreWebBackup, saveScheduledWebBackup, saveWebBackup
 } from "../../../../src/settings/recovery/backups/web-backups.js";

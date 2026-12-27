@@ -5,7 +5,7 @@ import { createEditorNoteAnchor, type EditorNote } from "@skladno/shared";
 import { captureAssistantSelection } from "../selection/capture-assistant-selection.js";
 import { EditorNotesContext } from "./editor-notes-context.js";
 import { EditorNotesDialog } from "./EditorNotesDialog.js";
-import type { EditorNotesBinding } from "./editor-notes-binding.js";
+import type { EditorNotesBinding } from "./contracts/editor-notes-binding.js";
 import { getEditorNoteRange } from "./editor-note-range.js";
 
 

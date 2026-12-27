@@ -1,7 +1,7 @@
 import type { ArticleAlternativeKind } from "@skladno/shared";
 import { useIntl } from "react-intl";
 import { ActivityIndicator, Button, Dialog } from "../../../ui/primitives.js";
-import type { AlternativeReview } from "./alternative-review.js";
+import type { AlternativeReview } from "./contracts/alternative-review.js";
 
 
 export function ArticleAlternativesDialog(

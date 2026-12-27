@@ -3,7 +3,7 @@ import { useIntl } from "react-intl";
 import { formatDate, formatDateTime, formatTime, formatTimeZoneLabel, getSystemTimeZone, getTimeZoneOptions } from "../../../../i18n/formatting.js";
 import { Button, Select } from "../../../../ui/primitives.js";
 import { SettingRow } from "../../SettingRow.js";
-import type { GeneralSettingProps } from "../general-setting-props.js";
+import type { GeneralSettingProps } from "../contracts/general-setting-props.js";
 
 
 export function DateTimeSettings({ general, save }: GeneralSettingProps) {

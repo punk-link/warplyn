@@ -4,7 +4,7 @@ import { useIntl } from "react-intl";
 import { getShortcutHint } from "../../key-bindings/shortcut-hint.js";
 import { Tab, TabList } from "../../ui/primitives.js";
 import { workspaceViewDefinitions, type WorkspaceView } from "../workspace-views.js";
-import type { WorkspaceTabBadgeDescriptor } from "./workspace-tab-badge-descriptor.js";
+import type { WorkspaceTabBadgeDescriptor } from "./contracts/workspace-tab-badge-descriptor.js";
 
 
 export function WorkspaceTabBar(
@@ -92,4 +92,4 @@ export function WorkspaceTabBar(
 }
 
 
-export type { WorkspaceTabBadgeDescriptor } from "./workspace-tab-badge-descriptor.js";
+export type { WorkspaceTabBadgeDescriptor } from "./contracts/workspace-tab-badge-descriptor.js";

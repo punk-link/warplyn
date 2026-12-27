@@ -5,7 +5,7 @@ import { APPLICATION_ERROR } from "@skladno/shared";
 import type { StyleCorpusStore } from "../../../capabilities/ports/style-corpus-store.js";
 import { prepareStyleTypography } from "../../../capabilities/contracts/capture-style-typography.js";
 import type { PreparedAssistantRequest } from "./prepared-assistant-request.js";
-import type { AssistantPreparationResult } from "./assistant-preparation-result.js";
+import type { AssistantPreparationResult } from "./results/assistant-preparation-result.js";
 import { preparationStep } from "./assistant-preparation-step.js";
 
 

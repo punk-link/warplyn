@@ -3,7 +3,7 @@ import type { DictionaryState } from "@skladno/shared";
 import type { MessageId } from "../../../../i18n/messages.js";
 import { ActivityIndicator, Button, Field } from "../../../../ui/primitives.js";
 import { useIntl } from "react-intl";
-import type { useSpellingSettings } from "../../../use-spelling-settings.js";
+import type { useSpellingSettings } from "../../../hooks/use-spelling-settings.js";
 import { SettingRow, SettingsGroup } from "../../SettingRow.js";
 
 const stateMessages: Record<DictionaryState, MessageId> = {

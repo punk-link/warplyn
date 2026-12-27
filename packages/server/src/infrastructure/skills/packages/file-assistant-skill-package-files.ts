@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
-import type { AssistantSkillPackage } from "../../../application/skills/catalog/assistant-skill-package.js";
+import type { AssistantSkillPackage } from "../../../application/skills/catalog/entities/assistant-skill-package.js";
 import { normalizeSkillName } from "../../../application/skills/packages/normalize-skill-name.js";
 import { loadSkillPackage } from "./load-skill-package.js";
 

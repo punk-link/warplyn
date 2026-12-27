@@ -5,7 +5,7 @@ import type { LanguageModelV3StreamPart } from "@ai-sdk/provider";
 import { AI_PROVIDER, defaultModelExecutionPolicy, type AiProvider } from "@skladno/shared";
 import { z } from "zod";
 
-import { ArticleService } from "../../../../src/application/articles/article-service.js";
+import { ArticleService } from "../../../../src/application/articles/services/article-service.js";
 import {
     AiSdkRevisionDescriptionGeneratorAdapter,
 } from "../../../../src/infrastructure/editorial/adapters/metadata/ai-sdk-revision-description-generator-adapter.js";

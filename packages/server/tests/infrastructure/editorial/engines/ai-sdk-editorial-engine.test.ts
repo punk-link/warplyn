@@ -4,7 +4,7 @@ import type { LanguageModelV3StreamPart } from "@ai-sdk/provider";
 import { AI_PROVIDER, BUILT_IN_SKILL, EDITORIAL_OPERATION, type TelemetryEvent } from "@skladno/shared";
 import { MockLanguageModelV3 } from "ai/test";
 
-import { EDITORIAL_ENGINE_EVENT } from "../../../../src/application/editorial/engine/editorial-engine-events.js";
+import { EDITORIAL_ENGINE_EVENT } from "../../../../src/application/editorial/engine/events/editorial-engine-events.js";
 import { AiSdkEditorialEngine } from "../../../../src/infrastructure/editorial/engines/ai-sdk-editorial-engine.js";
 import { createAssistantConversationPrompt, getAssistantStepOptions } from "../../../../src/infrastructure/assistant/ai-sdk-assistant.js";
 import { getSupportingTextProviderOptions } from "../../../../src/infrastructure/model-execution/providers/ai-sdk-provider.js";

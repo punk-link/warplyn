@@ -1,7 +1,7 @@
 import type { AuthorSkillChange } from "../authoring/author-skill-change.js";
 import type { CommittedAuthorSkillChange } from "../authoring/committed-author-skill-change.js";
-import type { AuthorSkillRevision } from "../authoring/author-skill-revision.js";
-import type { SkillWriteResult } from "../authoring/skill-write-result.js";
+import type { AuthorSkillRevision } from "../authoring/entities/author-skill-revision.js";
+import type { SkillWriteResult } from "../authoring/results/skill-write-result.js";
 
 
 export interface AuthorSkillManagement {

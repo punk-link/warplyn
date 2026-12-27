@@ -7,7 +7,7 @@ import type { ArticleWorkspaceState } from "../state/articles/article-workspace-
 import type { StyleCorpusState } from "../state/editorial/style-corpus-state.js";
 import type { EditorialProposalState } from "../state/proposals/editorial-proposal-state.js";
 import type { StyleProfileSection } from "../style-profile-sections.js";
-import { StyleProfileView } from "../views/style-profile/StyleProfileView.js";
+import { StyleProfileView } from "../views/style-profile/components/StyleProfileView.js";
 import { StyleProfileNavigation } from "./StyleProfileNavigation.js";
 
 

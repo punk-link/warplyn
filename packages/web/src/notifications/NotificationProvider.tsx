@@ -1,5 +1,5 @@
-import { useNotificationTiming } from "./use-notification-timing.js";
-import type { NotificationPauseReason as PauseReason } from "./notification-pause-reason.js";
+import { useNotificationTiming } from "./hooks/use-notification-timing.js";
+import type { NotificationPauseReason as PauseReason } from "./contracts/notification-pause-reason.js";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useIntl, type IntlShape } from "react-intl";
 import { ApplicationClientError, NULL_CHARACTER } from "@skladno/shared";
@@ -7,8 +7,8 @@ import { getErrorMessageId } from "../i18n/errors.js";
 import { NotificationViewport } from "./NotificationViewport.js";
 import { MAX_VISIBLE_NOTIFICATIONS } from "./notification-limit.js";
 import { getNotificationDuration } from "./notification-duration.js";
-import type { StoredNotification } from "./notification-state.js";
-import type { Notifications } from "./notifications.js";
+import type { StoredNotification } from "./contracts/notification-state.js";
+import type { Notifications } from "./contracts/notifications.js";
 
 type NotificationInput = Parameters<Notifications["notify"]>[0];
 type NotifyErrorOptions = NonNullable<Parameters<Notifications["notifyError"]>[1]>;

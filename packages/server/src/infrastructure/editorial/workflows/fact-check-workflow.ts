@@ -1,7 +1,7 @@
 import type { FactCheck, FactCheckClaimPreview, FactCheckFinding } from "@skladno/shared";
 
-import type { EditorialEngineEvent } from "../../../application/editorial/engine/editorial-engine-event.js";
-import { EDITORIAL_ENGINE_EVENT } from "../../../application/editorial/engine/editorial-engine-events.js";
+import type { EditorialEngineEvent } from "../../../application/editorial/engine/events/editorial-engine-event.js";
+import { EDITORIAL_ENGINE_EVENT } from "../../../application/editorial/engine/events/editorial-engine-events.js";
 import { MODEL_EXECUTION_ERROR } from "../../../application/model-execution/errors/model-execution-errors.js";
 import { ModelExecutionError } from "../../../application/model-execution/errors/model-execution-error.js";
 import type { FactCheckRequest } from "../adapters/fact-checking/fact-check-request.js";

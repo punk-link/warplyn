@@ -1,6 +1,6 @@
 import { createEditorialPath, createFactCheckResolutionPath, createFactChecksPath, HTTP_METHOD } from "@skladno/shared";
 import type { ApplicationServices } from "../../../application/application-services.js";
-import type { EditorialService } from "../../../application/editorial/editorial-service.js";
+import type { EditorialService } from "../../../application/editorial/services/editorial-service.js";
 import { HttpRouter } from "../../http/http-router.js";
 import { handleEditorialRoute } from "../editorial-route.js";
 import { listFactChecksRoute, resolveFactCheckRoute } from "../fact-check-route.js";

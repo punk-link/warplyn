@@ -1,5 +1,5 @@
 import { defaultSkillExecution } from "@skladno/shared";
-import type { AssistantSkillPackage } from "../catalog/assistant-skill-package.js";
+import type { AssistantSkillPackage } from "../catalog/entities/assistant-skill-package.js";
 import type { SkillGuidance } from "./skill-guidance.js";
 import { getSkillInstructions } from "./skill-execution.js";
 

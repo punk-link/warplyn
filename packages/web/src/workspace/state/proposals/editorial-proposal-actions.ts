@@ -1,5 +1,5 @@
-import { useAssistantProposalRecovery } from "./recovery/use-assistant-proposal-recovery.js";
-import { useProposalReviewDecisions } from "./review/use-proposal-review-decisions.js";
+import { useAssistantProposalRecovery } from "./recovery/hooks/use-assistant-proposal-recovery.js";
+import { useProposalReviewDecisions } from "./review/hooks/use-proposal-review-decisions.js";
 import { ApplicationClientError, type EditorialOperation, type FactCheck } from "@skladno/shared";
 
 import { getDesktopTelemetryClient } from "../../../application/desktop-client.js";
@@ -10,13 +10,13 @@ import { getProviderLanguageName } from "../editorial/editorial-language.js";
 import { acceptEditorialProposal } from "./acceptance/accept-editorial-proposal.js";
 import { handleEditorialEvent } from "./streaming/handle-editorial-event.js";
 import { isProposalOperation } from "./proposal-operation.js";
-import { type ProposalBase } from "./proposal-base.js";
+import { type ProposalBase } from "./contracts/proposal-base.js";
 
 
-import { ProposalActionsInput, ProposalSetters } from "./proposal-actions-input.js";
+import { ProposalActionsInput, ProposalSetters } from "./contracts/proposal-actions-input.js";
 
 
-export type { ProposalDecision } from "./proposal-actions-input.js";
+export type { ProposalDecision } from "./contracts/proposal-actions-input.js";
 
 
 function correctionSelection(revisionId: string, occurrenceIds?: string[]) {

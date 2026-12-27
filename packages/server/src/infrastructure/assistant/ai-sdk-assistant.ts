@@ -3,7 +3,7 @@ import { z } from "zod";
 import { editorialCapabilitySchemas } from "../../application/capabilities/contracts/editorial-capability-schemas.js";
 
 import { EDITORIAL_CAPABILITY } from "../../application/assistant/capabilities/definitions/editorial-capability-id.js";
-import type { AssistantAgentRequest } from "../../application/assistant/agent/assistant-agent-request.js";
+import type { AssistantAgentRequest } from "../../application/assistant/agent/requests/assistant-agent-request.js";
 import { getBoundedArticleContext } from "../model-execution/budgets/bounded-model-context.js";
 import { formatSelectionContext } from "../../application/capabilities/contracts/selection-context.js";
 import { AssistantInstructionSource } from "../instructions/assistant-instruction-source.js";

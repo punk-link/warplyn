@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { createTelemetryDelivery, readTelemetryDelivery } from "../../../src/infrastructure/telemetry/create-telemetry-delivery.js";
+import { createTelemetryDelivery, readTelemetryDelivery } from "../../../src/infrastructure/telemetry/delivery/create-telemetry-delivery.js";
 import { createTelemetryOwner } from "../../../src/infrastructure/telemetry/telemetry-owner.js";
 
 type DeliveryEnvironment = NonNullable<Parameters<typeof createTelemetryDelivery>[0]["environment"]>;

@@ -6,8 +6,8 @@ import test from "node:test";
 import { MockLanguageModelV3 } from "ai/test";
 import type { LanguageModelV3StreamPart } from "@ai-sdk/provider";
 import { BUILT_IN_SKILL, HTTP_METHOD, type AssistantEvent } from "@skladno/shared";
-import type { AssistantAgentRequest } from "../../../../src/application/assistant/agent/assistant-agent-request.js";
-import type { EditorialEngineEvent } from "../../../../src/application/editorial/engine/editorial-engine-event.js";
+import type { AssistantAgentRequest } from "../../../../src/application/assistant/agent/requests/assistant-agent-request.js";
+import type { EditorialEngineEvent } from "../../../../src/application/editorial/engine/events/editorial-engine-event.js";
 import { AiSdkAssistantExecutor, createAssistantInstructions } from "../../../../src/infrastructure/assistant/ai-sdk-assistant-executor.js";
 import { CapabilityFixtureEngine, FixtureEngine, withService } from "../editorial-integration.test-utils.js";
 

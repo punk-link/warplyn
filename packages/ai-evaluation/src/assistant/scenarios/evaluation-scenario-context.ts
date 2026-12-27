@@ -1,6 +1,6 @@
-import type { EvaluationContextExpectation } from "./evaluation-context-expectation.js";
-import type { EvaluationScenarioInput } from "./evaluation-scenario-input.js";
-import type { EvaluationScenario } from "./evaluation-scenario.js";
+import type { EvaluationContextExpectation } from "./contracts/evaluation-context-expectation.js";
+import type { EvaluationScenarioInput } from "./contracts/evaluation-scenario-input.js";
+import type { EvaluationScenario } from "./contracts/evaluation-scenario.js";
 
 export const evaluationSelection = "The record was useful.";
 
@@ -57,5 +57,5 @@ export function getGenerationExpectation(input: EvaluationScenarioInput): Partia
 }
 
 
-export type { EvaluationContextExpectation } from "./evaluation-context-expectation.js";
-export type { EvaluationScenarioInput } from "./evaluation-scenario-input.js";
+export type { EvaluationContextExpectation } from "./contracts/evaluation-context-expectation.js";
+export type { EvaluationScenarioInput } from "./contracts/evaluation-scenario-input.js";

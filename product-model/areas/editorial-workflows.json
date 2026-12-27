@@ -12,7 +12,7 @@
         "packages/web/src/workspace/components/assistant/messages/AssistantAlternativeChoices.tsx",
         "packages/web/src/workspace/state/articles/mutations/article-alternative-application.ts",
         "packages/server/src/application/assistant/capabilities/execution/prepare-assistant-alternatives.ts",
-        "packages/server/src/application/articles/article-service.ts",
+        "packages/server/src/application/articles/services/article-service.ts",
         "packages/server/src/infrastructure/editorial/adapters/metadata/article-title-generator.ts"
       ],
       "contract": "Whole-Article chat uses generate_alternatives with validated title, opening or discussion type. Exclude selections. Each completed reply keeps independent session-local cards and one Use selected action above activity, status and time. The secondary Article action with a distinct writing icon opens a separate compact dialog of stable viewport-bounded height with scrolling body, activity dot, type-specific placement guidance, type buttons, muted current title and selectable rows. Explicit generation sends current title and text to the App Model provider for three reviewable suggestions within 30 seconds without blocking navigation or editing. Omit duplicate and unchanged titles. Retain choices per type while open. Keep three footer nodes and widths stable without color transitions. Disable Use selected without a fresh choice. Make regeneration secondary after results. Dismissal changes nothing. Titles update metadata. Openings replace the first prose paragraph or precede structural openings. Append discussion prompts. Checkpoint prior writing before saving accepted body changes as another immutable Revision.",
@@ -26,7 +26,7 @@
       "status": "implemented",
       "owners": [
         "packages/server/src/application/skills/built-in/technical-terminology/SKILL.md",
-        "packages/shared/src/assistant/assistant-skills.ts",
+        "packages/shared/src/assistant/contracts/assistant-skills.ts",
         "packages/web/src/i18n/messages.ts"
       ],
       "contract": "An explicit technical terminology review uses the existing Fact Check capability on an Article or selection. Skill guidance targets contextual technical usage and inconsistent names with primary, version-specific sources, evidence-only citations, and explicit uncertainty. Unsupported evidence is unverifiable. Findings remain advisory and Revision-bound; Authors can accept usage as written or request a separate correction Proposal. Code and identifiers are preserved. Existing Fact Check provider prerequisites, safe errors, cancellation, and completion rules apply. Accuracy and false positives require Author review.",
@@ -69,7 +69,7 @@
         "packages/electron/src/presentation/preload-bridge.ts",
         "packages/server/src/infrastructure/electron/electron-ipc-application-adapter.ts",
         "packages/server/src/infrastructure/model-execution",
-        "packages/server/src/application/assistant/assistant-service.ts",
+        "packages/server/src/application/assistant/services/assistant-service.ts",
         "packages/server/src/presentation/routes/assistant-route.ts"
       ],
       "contract": "Message actions appear above the final metadata and timestamp. Assistant requests stream typed status, renderer-safe capability activity, and response events. Conversational output reveals completed Markdown blocks without rewriting earlier blocks; review artifacts transition directly from the temporary stream to a short result card with a distinct raised action to their owning Workspace View, and the current View stays unchanged until the Author follows that action. Completed messages identify a used Skill and expose its localized name through a native title. Streaming follows only when the Author is already near the latest output; scrolling away exposes a return-to-end control, while completion brings the outcome control into view unless focus remains in the Assistant. Failed and cancelled requests expose a Retry action that replays only the local persisted input; an unavailable AI connection also offers Application Settings. Incomplete streams do not modify an Article. A replay-safe provider call can retry once before output, while partial output, tool execution, continuations, stale targets and uncertain effects stop without replay.",
@@ -82,7 +82,7 @@
       "status": "implemented",
       "owners": [
         "packages/server/src/application/assistant/capabilities/execution/assistant-capability-loop.ts",
-        "packages/server/src/application/skills/authoring/author-skill-service.ts",
+        "packages/server/src/application/skills/authoring/services/author-skill-service.ts",
         "packages/server/src/application/assistant/actions",
         "packages/server/src/infrastructure/assistant/ai-sdk-assistant.ts",
         "packages/server/src/infrastructure/skills/recovery/skill-revision-store.ts"
@@ -124,7 +124,7 @@
       "title": "Shorten text",
       "status": "implemented",
       "owners": [
-        "packages/shared/src/assistant/assistant-skills.ts",
+        "packages/shared/src/assistant/contracts/assistant-skills.ts",
         "packages/server/src/application/assistant",
         "packages/server/src/application/editorial/prompts/workflow-prompt.ts",
         "packages/server/src/infrastructure/assistant/ai-sdk-assistant-executor.ts",
@@ -159,7 +159,7 @@
         "packages/server/src/infrastructure/persistence/repositories/style/style-corpus-repository.ts",
         "packages/shared/src/style",
         "packages/server/src/application/editorial/style",
-        "packages/server/src/application/assistant/assistant-engine-request.ts"
+        "packages/server/src/application/assistant/requests/execution/assistant-engine-request.ts"
       ],
       "contract": "Capture ready compact profile and Article guidance. Combine local mechanical checks on safe prose with contextual model output in one full-body Proposal excluding title. Keep raw samples local. Check typography runs locally on a saved Revision without AI setup, provider context, summaries or automatic Draft promotion. Require explicit save for changes. Resolve saved Article language and scoped rules once across Editorial, Assistant and bounded reviews. Missing or unconfigured languages neither fall back to English nor pass local checks. Apply explicit quotation pairs and punctuation spacing conservatively, leaving ambiguous quotes unchanged. Require full contextual review and explicit acceptance with Revision and Draft guards. Recover local Proposals, Findings and changed ranges with rule IDs, definitions, language, preset/profile versions and provenance. Prompt rerun after profile or convention changes.",
       "persistence": "Raw style corpus and derived review artifacts stay local; completion stores the captured profile and typography provenance, never a profile reread after generation. Completed typography artifacts retain a deterministic effective-configuration fingerprint; unrelated language preferences stay out of provider context."
@@ -187,7 +187,7 @@
       "status": "implemented",
       "owners": [
         "packages/shared/src/articles/revision/revisions.ts",
-        "packages/web/src/workspace/views/proposals/ProposalDecisionMenu.tsx",
+        "packages/web/src/workspace/views/proposals/components/ProposalDecisionMenu.tsx",
         "packages/web/src/workspace/views/proposals/present-proposal-review.ts",
         "packages/server/src/infrastructure/persistence/repositories/articles/articles-repository.ts"
       ],
@@ -233,7 +233,7 @@
       "status": "implemented",
       "owners": [
         "packages/server/src/infrastructure/composition/configured-model-resolver.ts",
-        "packages/server/src/application/editorial/proposals/proposal-summary-service.ts"
+        "packages/server/src/application/editorial/proposals/services/proposal-summary-service.ts"
       ],
       "contract": "Connection-bound default models and built-in-skill overrides determine editorial requests. A separate optional app model handles Skladno features such as Proposal summaries, titles, and action-intent checks and falls back to the default. Each adapter receives only model options it supports. Structured and sourced operations are capability-gated before the Article is sent.",
       "persistence": "Connection-bound editorial preferences and the independent app model persist globally; refreshed provider model lists are not persisted.",
@@ -578,7 +578,7 @@
       "event": "The author opens Proposal Review.",
       "expected": ["The stale warning and recovery actions appear in the review header, acceptance actions are absent, and proposal dismissal remains available."],
       "forbidden": ["Creating a Revision from a stale Proposal."],
-      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/views/proposals/ProposalReviewView.test.tsx" }
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/views/proposals/components/ProposalReviewView.test.tsx" }
     },
     {
       "id": "editorial-workflows.fresh-translation",

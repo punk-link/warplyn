@@ -1,6 +1,6 @@
 import { articleLanguages } from "@skladno/shared";
 import { getProviderLanguageName } from "../../editorial/editorial-language.js";
-import type { AssistantSelectionScope } from "./assistant-selection-scope.js";
+import type { AssistantSelectionScope } from "./contracts/assistant-selection-scope.js";
 
 
 export function requestedTranslationLanguages(authorMessage: string, languages: readonly string[]): readonly string[] {
@@ -34,4 +34,4 @@ export async function getAssistantSelectionScope(
 }
 
 
-export type { AssistantSelectionScope } from "./assistant-selection-scope.js";
+export type { AssistantSelectionScope } from "./contracts/assistant-selection-scope.js";

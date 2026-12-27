@@ -1,4 +1,4 @@
-import type { ArticleAttention } from "./article-attention.js";
+import type { ArticleAttention } from "./contracts/article-attention.js";
 
 
 export function combineArticleAttention(items: (ArticleAttention | undefined)[]): ArticleAttention {
@@ -18,4 +18,4 @@ export function hasDismissibleArticleAttention(attention: ArticleAttention | und
 }
 
 
-export type { ArticleAttention } from "./article-attention.js";
+export type { ArticleAttention } from "./contracts/article-attention.js";

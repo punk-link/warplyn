@@ -32,6 +32,22 @@ Stay within the request. Plans and reviews alone authorize no edits. Follow AGEN
   result and configuration data beside their workflow; do not classify a type as a port just because it
   is an interface. Keep composition dependency groups at composition. Adapter-local protocols remain
   with their infrastructure owner, and transport-neutral runtime contracts remain in `src/contracts`.
+- Subdivide features and substantial workflows across packages by role: `services/` for use-case implementations,
+  `ports/` for injected interfaces, `entities/` for domain objects with identity, `errors/` for failures
+  and their mapping, `results/` for operation outcomes, and `requests/` or `events/` for those contracts.
+  Keep feature roots for navigation and composition rather than mixing these roles. Apply role groups
+  under the narrowest meaningful workflow, not in package-wide buckets. Keep service-private helpers
+  with the implementation and workflow support with its owner; do not create a generic helpers folder.
+  Do not label every interface an entity. Preserve canonical entities in `shared` instead of copying
+  them into server features. Shared error/result utilities may remain together under application errors.
+  Mirror moved implementation owners in tests and preserve explicit public API declarations.
+- Apply the [package ownership guide](../../../docs/development/guides/workflow/package-feature-ownership.md)
+  to every package during structural audits. Renderer features separate components, hooks and contracts;
+  Electron separates ports, adapters, contracts, validation and recovery; evaluation separates scenarios,
+  execution, grading and results; shared separates canonical entities, protocols and pure policies.
+  Classify actual declarations and behavior, not filenames alone. A file named configuration or manifest
+  may perform filesystem work and belongs with its runtime owner. Keep public facades and framework entry
+  points stable, and preserve cohesive shared protocols without copying entities or adding wrapper barrels.
 - Port placement and public visibility are independent. Declare cross-feature entry points in
   `scripts/checks/architecture/server-feature-public-api.mjs`; neither `ports/`, `contracts/` nor
   `index.ts` automatically grants access. Keep private ports private, preserve existing public facades

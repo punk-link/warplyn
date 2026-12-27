@@ -1,4 +1,4 @@
-import type { EditorialService } from "./editorial/editorial-service.js";
+import type { EditorialService } from "./editorial/services/editorial-service.js";
 import type { TelemetryObserver } from "./telemetry/ports/telemetry-observer.js";
 
 

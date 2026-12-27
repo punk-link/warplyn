@@ -1,8 +1,8 @@
 import { useRef } from "react";
 import { useIntl } from "react-intl";
 import { Banner, Button, DisclosureRegion, Field, TextareaField } from "../../../../ui/primitives.js";
-import type { StyleProfileSourcesData } from "./style-profile-sources-data.js";
-import type { StyleProfileSourcesActions } from "./style-profile-sources-actions.js";
+import type { StyleProfileSourcesData } from "./contracts/style-profile-sources-data.js";
+import type { StyleProfileSourcesActions } from "./contracts/style-profile-sources-actions.js";
 
 
 export function StyleSampleForm({ data, actions }: { data: StyleProfileSourcesData; actions: StyleProfileSourcesActions }) {

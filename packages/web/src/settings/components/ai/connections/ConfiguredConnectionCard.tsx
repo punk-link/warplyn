@@ -1,5 +1,5 @@
 import { type AiConnection } from "@skladno/shared";
-import type { ConnectionActions } from "./connection-actions.js";
+import type { ConnectionActions } from "./contracts/connection-actions.js";
 import { ConfiguredConnectionIdentity } from "./ConfiguredConnectionIdentity.js";
 import { ConfiguredConnectionActions } from "./ConfiguredConnectionActions.js";
 

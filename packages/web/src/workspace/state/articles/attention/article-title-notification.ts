@@ -1,6 +1,6 @@
 import type { ArticleRevision } from "@skladno/shared";
 import type { IntlShape } from "react-intl";
-import type { Notifications } from "../../../../notifications/notifications.js";
+import type { Notifications } from "../../../../notifications/contracts/notifications.js";
 
 
 export function notifyTitleGeneration(result: ArticleRevision["titleGeneration"], intl: IntlShape, notify: Notifications["notify"]) {

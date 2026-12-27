@@ -5,7 +5,7 @@ import { unwrapApplicationResult } from "../../../errors/unwrap-application-resu
 import type { ArticleCatalog as ArticleService } from "./article-catalog.js";
 import type { CatalogEventStreamer } from "../../../capabilities/ports/catalog-event-streamer.js";
 import type { PublishingSettingsReader as PublishingService } from "./publishing-settings-reader.js";
-import type { AssistantAgentEvent } from "../../agent/assistant-agent-event.js";
+import type { AssistantAgentEvent } from "../../agent/events/assistant-agent-event.js";
 import type { CapabilityEvent } from "../../../capabilities/contracts/capability-event.js";
 import { mapCapabilityEvents } from "./map-capability-events.js";
 import type { StyleCorpusManager as StyleCorpusService } from "./style-corpus-manager.js";
@@ -14,7 +14,7 @@ import { EDITORIAL_CAPABILITY } from "../definitions/editorial-capability-id.js"
 import { EDITORIAL_CAPABILITY_INPUT } from "../definitions/editorial-capability-input.js";
 import type { EditorialCapabilityContext } from "../definitions/editorial-capability-context.js";
 import type { EditorialCapabilityDefinition } from "../definitions/editorial-capability-definition.js";
-import type { EditorialCapabilityDiscoveryResult } from "../definitions/editorial-capability-discovery-result.js";
+import type { EditorialCapabilityDiscoveryResult } from "../definitions/results/editorial-capability-discovery-result.js";
 import type { EditorialCapabilityId } from "../definitions/editorial-capability-id.js";
 import type { ReadCapability } from "../definitions/read-capability.js";
 import type { ActionCapability } from "../definitions/action-capability.js";

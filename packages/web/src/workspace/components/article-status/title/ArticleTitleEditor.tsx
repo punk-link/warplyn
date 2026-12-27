@@ -1,6 +1,6 @@
 import { useIntl } from "react-intl";
 import { Field } from "../../../../ui/primitives.js";
-import type { ArticleTitleEditing } from "./use-article-title-editing.js";
+import type { ArticleTitleEditing } from "./hooks/use-article-title-editing.js";
 
 
 export function ArticleTitleEditor({ editing }: { editing: ArticleTitleEditing }) {

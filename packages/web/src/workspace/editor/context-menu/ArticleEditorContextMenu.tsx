@@ -1,4 +1,4 @@
-import { useArticleContextMenu } from "./use-article-context-menu.js";
+import { useArticleContextMenu } from "./hooks/use-article-context-menu.js";
 import { handleEditorContextMenuKeyDown } from "./handle-editor-context-menu-key-down.js";
 
 

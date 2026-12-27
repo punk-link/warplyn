@@ -4,7 +4,7 @@ import type { FactCheck, FactCheckFinding } from "@skladno/shared";
 
 import { streamFactCheck } from "../../../../src/infrastructure/editorial/workflows/fact-check-workflow.js";
 import type { FactCheckProvider } from "../../../../src/infrastructure/editorial/adapters/fact-checking/fact-check-provider.js";
-import type { EditorialEngineEvent } from "../../../../src/application/editorial/engine/editorial-engine-event.js";
+import type { EditorialEngineEvent } from "../../../../src/application/editorial/engine/events/editorial-engine-event.js";
 
 
 async function run(claim: string, prior: FactCheckFinding, matches: { claimIndex: number; factId: string }[] = []) {

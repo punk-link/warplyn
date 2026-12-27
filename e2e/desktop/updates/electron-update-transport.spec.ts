@@ -47,7 +47,7 @@ test(
                         contents: `
             import {app} from 'electron';
             import assert from 'node:assert/strict';
-            import {createDesktopUpdateFetch} from './packages/electron/src/presentation/updates/create-desktop-update-fetch.ts';
+            import {createDesktopUpdateFetch} from './packages/electron/src/presentation/updates/network/create-desktop-update-fetch.ts';
             app.whenReady().then(async () => {
                 const fetchUpdate = createDesktopUpdateFetch();
                 const response = await fetchUpdate('https://github.com/redirect');

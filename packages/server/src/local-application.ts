@@ -4,7 +4,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { createApplicationServices } from "./application/create-application-services.js";
 import type { ApplicationServices } from "./application/application-services.js";
 import type { CreateApplicationServicesOptions } from "./application/create-application-services-options.js";
-import { EditorialService } from "./application/editorial/editorial-service.js";
+import { EditorialService } from "./application/editorial/services/editorial-service.js";
 import { loadServerConfig } from "./infrastructure/configuration/config.js";
 import type { ServerConfig } from "./contracts/server-config.js";
 import { readSystemDateTimeFormat } from "./infrastructure/configuration/system-date-time-format.js";

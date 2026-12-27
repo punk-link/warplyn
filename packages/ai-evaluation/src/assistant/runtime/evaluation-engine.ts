@@ -9,11 +9,11 @@ import { type EditorialEngineRequest } from "@skladno/server/testing/model-contr
 import { type AssistantConversationRequest } from "@skladno/server/testing/model-contracts";
 import { type EditorialEngineEvent } from "@skladno/server/testing/model-contracts";
 import { createEvaluationModelError } from "@skladno/server/testing/models";
-import type { EvaluationResult } from "../observation/evaluation-result.js";
-import type { EvaluationToolCall } from "../observation/evaluation-tool-call.js";
-import type { EvaluationEngineFaultInjection } from "../faults/evaluation-engine-fault-injection.js";
+import type { EvaluationResult } from "../observation/results/evaluation-result.js";
+import type { EvaluationToolCall } from "../observation/contracts/evaluation-tool-call.js";
+import type { EvaluationEngineFaultInjection } from "../faults/contracts/evaluation-engine-fault-injection.js";
 import { evaluationArticle, evaluationReplacement } from "../scenarios/evaluation-scenario-context.js";
-import { type EvaluationScenario } from "../scenarios/evaluation-scenario.js";
+import { type EvaluationScenario } from "../scenarios/contracts/evaluation-scenario.js";
 import { isSelectionPayload, toEvaluationDiscovery } from "../observation/evaluation-output-inspection.js";
 
 

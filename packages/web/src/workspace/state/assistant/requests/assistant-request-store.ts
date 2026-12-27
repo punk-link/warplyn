@@ -1,6 +1,6 @@
 import { type AssistantMessage, type FactCheckClaimPreview } from "@skladno/shared";
 import { type MutableRefObject } from "react";
-import type { AssistantActivity } from "../streaming/assistant-activity.js";
+import type { AssistantActivity } from "../streaming/contracts/assistant-activity.js";
 import type { StreamBuffer, StreamedAssistantMessage } from "../streaming/assistant-streaming.js";
 import type { AssistantRequestStatus } from "./assistant-request-status.js";
 import type { AssistantStateSetter } from "./assistant-state-setter.js";

@@ -1,5 +1,5 @@
 import { AI_PROVIDER, type AiProvider } from "@skladno/shared";
-import type { ModelVendor } from "./state/model-vendor.js";
+import type { ModelVendor } from "./state/contracts/model-vendor.js";
 
 export const providerMessages: Record<
     AiProvider,

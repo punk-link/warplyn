@@ -1,11 +1,11 @@
 import { success, failure } from "@skladno/shared";
 import type { BackupBundleManifest } from "@skladno/shared";
-import type { BackupBundleClient } from "./backup-bundle-client.js";
-import type { BackupDirectoryHandle } from "./backup-directory-handle.js";
+import type { BackupBundleClient } from "./contracts/backup-bundle-client.js";
+import type { BackupDirectoryHandle } from "./contracts/backup-directory-handle.js";
 
 
-import { WEB_BACKUP_ERROR } from "./web-backup-error.js";
-import type { WebBackupResult } from "./web-backup-result.js";
+import { WEB_BACKUP_ERROR } from "./errors/web-backup-error.js";
+import type { WebBackupResult } from "./results/web-backup-result.js";
 import { unwrapWebBackup } from "./unwrap-web-backup.js";
 
 

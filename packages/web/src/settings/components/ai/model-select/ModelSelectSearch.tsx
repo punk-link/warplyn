@@ -1,7 +1,7 @@
 import { useIntl } from "react-intl";
 import { SearchIcon, CloseIcon } from "../../../../ui/icons.js";
 import { Field } from "../../../../ui/primitives.js";
-import type { ModelSelectState } from "./state/use-model-select-state.js";
+import type { ModelSelectState } from "./state/hooks/use-model-select-state.js";
 
 
 export function ModelSelectSearch({ state }: { state: ModelSelectState["search"] }) {

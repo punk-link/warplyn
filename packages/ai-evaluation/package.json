@@ -25,14 +25,14 @@
             "default": "./dist/execution/create-evaluation-execution.js"
         },
         "./editorial/editorial-evaluation-scenarios": {
-            "types": "./src/editorial/editorial-evaluation-scenarios.ts",
-            "development": "./src/editorial/editorial-evaluation-scenarios.ts",
-            "default": "./dist/editorial/editorial-evaluation-scenarios.js"
+            "types": "./src/editorial/scenarios/editorial-evaluation-scenarios.ts",
+            "development": "./src/editorial/scenarios/editorial-evaluation-scenarios.ts",
+            "default": "./dist/editorial/scenarios/editorial-evaluation-scenarios.js"
         },
         "./editorial/run-editorial-evaluation-scenario": {
-            "types": "./src/editorial/run-editorial-evaluation-scenario.ts",
-            "development": "./src/editorial/run-editorial-evaluation-scenario.ts",
-            "default": "./dist/editorial/run-editorial-evaluation-scenario.js"
+            "types": "./src/editorial/execution/run-editorial-evaluation-scenario.ts",
+            "development": "./src/editorial/execution/run-editorial-evaluation-scenario.ts",
+            "default": "./dist/editorial/execution/run-editorial-evaluation-scenario.js"
         },
         "./reliability/reliability-evaluation": {
             "types": "./src/reliability/reliability-evaluation.ts",

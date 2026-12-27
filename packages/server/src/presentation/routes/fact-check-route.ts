@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { APPLICATION_ERROR, HTTP_STATUS } from "@skladno/shared";
-import type { FactCheckService } from "../../application/editorial/fact-checking/fact-check-service.js";
+import type { FactCheckService } from "../../application/editorial/fact-checking/services/fact-check-service.js";
 import { ApplicationServiceError } from "../errors/application-error.js";
 import { parseObject, parseString, readJson, writeJson } from "../transport/json.js";
 

@@ -5,7 +5,7 @@ import {
 } from "@skladno/shared";
 
 import type { SqliteDatabase } from "../../database/database.js";
-import { ArticleRevisionConflictError } from "../../../../application/articles/article-revision-conflict-error.js";
+import { ArticleRevisionConflictError } from "../../../../application/articles/errors/article-revision-conflict-error.js";
 import { deleteArticle, reorderPinnedArticles, setArticleArchived, setArticlePinned } from "./article-library-operations.js";
 import { throwArticleNotFound, throwInvalidArticleRequest, throwUnsupportedPublishingProfile } from "./article-repository-errors.js";
 import { mapArticleFromRow, articleSelect } from "./article-record-mappers.js";

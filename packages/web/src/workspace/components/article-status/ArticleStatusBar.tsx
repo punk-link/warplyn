@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useIntl } from "react-intl";
-import type { ArticleStatusBarProps } from "./article-status-bar-props.js";
+import type { ArticleStatusBarProps } from "./contracts/article-status-bar-props.js";
 import { CopyStatusControl } from "./CopyStatusControl.js";
 import { LanguageStatusControl } from "./LanguageStatusControl.js";
 import { PublishingProfileStatusControl } from "./PublishingProfileStatusControl.js";
@@ -76,8 +76,8 @@ function LocalizedArticleStatusBar(
 }
 
 
-export type { ArticleStatusBarProps } from "./article-status-bar-props.js";
-export type { RevisionSelector } from "./revision-selector.js";
+export type { ArticleStatusBarProps } from "./contracts/article-status-bar-props.js";
+export type { RevisionSelector } from "./contracts/revision-selector.js";
 
 
 function useStatusMenus() {

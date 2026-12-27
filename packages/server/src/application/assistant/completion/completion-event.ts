@@ -1,3 +1,3 @@
-import type { AssistantAgentEvent } from "../agent/assistant-agent-event.js";
+import type { AssistantAgentEvent } from "../agent/events/assistant-agent-event.js";
 
 export type CompletionEvent = Extract<AssistantAgentEvent, { type: "completed" }>;

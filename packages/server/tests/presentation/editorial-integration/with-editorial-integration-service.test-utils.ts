@@ -8,7 +8,7 @@ import type { ApplicationModelResolver } from "../../../src/application/applicat
 import type { AssistantActionIntentVerifier } from "../../../src/application/assistant/agent/ports/assistant-action-intent-verifier.js";
 import type { RevisionDescriptionGenerator } from "../../../src/application/editorial/metadata/ports/revision-description-generator.js";
 import type { TelemetryObserver } from "../../../src/application/telemetry/ports/telemetry-observer.js";
-import { EditorialService } from "../../../src/application/editorial/editorial-service.js";
+import { EditorialService } from "../../../src/application/editorial/services/editorial-service.js";
 import { createLocalService } from "../../../src/presentation/server.js";
 import { createApplicationServices } from "../../../src/application/create-application-services.js";
 import type { ApplicationServices } from "../../../src/application/application-services.js";

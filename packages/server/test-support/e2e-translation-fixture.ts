@@ -1,6 +1,6 @@
-import { EDITORIAL_ENGINE_EVENT } from "../src/application/editorial/engine/editorial-engine-events.js";
-import type { EditorialEngineEvent } from "../src/application/editorial/engine/editorial-engine-event.js";
-import type { EditorialEngineRequest } from "../src/application/editorial/engine/editorial-engine-request.js";
+import { EDITORIAL_ENGINE_EVENT } from "../src/application/editorial/engine/events/editorial-engine-events.js";
+import type { EditorialEngineEvent } from "../src/application/editorial/engine/events/editorial-engine-event.js";
+import type { EditorialEngineRequest } from "../src/application/editorial/engine/requests/editorial-engine-request.js";
 
 
 export function createTranslationFixture(request: EditorialEngineRequest): EditorialEngineEvent {

@@ -1,6 +1,6 @@
 import { ASSISTANT_EVENT, type AssistantEvent, type AssistantResponseKind } from "@skladno/shared";
-import type { StreamBuffer } from "./stream-buffer.js";
-import type { StreamedAssistantMessage } from "./streamed-assistant-message.js";
+import type { StreamBuffer } from "./contracts/stream-buffer.js";
+import type { StreamedAssistantMessage } from "./contracts/streamed-assistant-message.js";
 
 
 interface MarkdownBlockState {
@@ -182,5 +182,5 @@ export function updateStreamedMessage(
 }
 
 
-export type { StreamBuffer } from "./stream-buffer.js";
-export type { StreamedAssistantMessage } from "./streamed-assistant-message.js";
+export type { StreamBuffer } from "./contracts/stream-buffer.js";
+export type { StreamedAssistantMessage } from "./contracts/streamed-assistant-message.js";

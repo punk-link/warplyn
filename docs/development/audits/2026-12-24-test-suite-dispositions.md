@@ -118,15 +118,15 @@ Contract-specific dispositions are recorded above. Preserve schema branches, Uni
 - [packages/shared/tests/articles/notes/editor-notes.test.ts](../../../packages/shared/tests/articles/notes/editor-notes.test.ts)
 - [packages/shared/tests/articles/revision/proposal-replacements.test.ts](../../../packages/shared/tests/articles/revision/proposal-replacements.test.ts)
 - [packages/shared/tests/articles/revision/revisions.test.ts](../../../packages/shared/tests/articles/revision/revisions.test.ts)
-- [packages/shared/tests/assistant/assistant.test.ts](../../../packages/shared/tests/assistant/assistant.test.ts)
-- [packages/shared/tests/cross-cutting/key-bindings.test.ts](../../../packages/shared/tests/cross-cutting/key-bindings.test.ts)
-- [packages/shared/tests/cross-cutting/result.test.ts](../../../packages/shared/tests/cross-cutting/result.test.ts)
-- [packages/shared/tests/cross-cutting/sequence-matches.test.ts](../../../packages/shared/tests/cross-cutting/sequence-matches.test.ts)
-- [packages/shared/tests/cross-cutting/writing-language.test.ts](../../../packages/shared/tests/cross-cutting/writing-language.test.ts)
+- [packages/shared/tests/assistant/contracts/assistant.test.ts](../../../packages/shared/tests/assistant/contracts/assistant.test.ts)
+- [packages/shared/tests/cross-cutting/keyboard/key-bindings.test.ts](../../../packages/shared/tests/cross-cutting/keyboard/key-bindings.test.ts)
+- [packages/shared/tests/cross-cutting/results/result.test.ts](../../../packages/shared/tests/cross-cutting/results/result.test.ts)
+- [packages/shared/tests/cross-cutting/sequences/sequence-matches.test.ts](../../../packages/shared/tests/cross-cutting/sequences/sequence-matches.test.ts)
+- [packages/shared/tests/cross-cutting/languages/writing-language.test.ts](../../../packages/shared/tests/cross-cutting/languages/writing-language.test.ts)
 - [packages/shared/tests/publishing/publishing.test.ts](../../../packages/shared/tests/publishing/publishing.test.ts)
 - [packages/shared/tests/settings/settings.test.ts](../../../packages/shared/tests/settings/settings.test.ts)
-- [packages/shared/tests/style/resolve-typography.test.ts](../../../packages/shared/tests/style/resolve-typography.test.ts)
-- [packages/shared/tests/style/typography-validation.test.ts](../../../packages/shared/tests/style/typography-validation.test.ts)
+- [packages/shared/tests/style/policies/resolve-typography.test.ts](../../../packages/shared/tests/style/policies/resolve-typography.test.ts)
+- [packages/shared/tests/style/validation/typography-validation.test.ts](../../../packages/shared/tests/style/validation/typography-validation.test.ts)
 - [packages/shared/tests/telemetry/telemetry.test.ts](../../../packages/shared/tests/telemetry/telemetry.test.ts)
 
 ### Script lint-rule fixtures (7 suites)
@@ -273,11 +273,11 @@ Keep packaged preload/IPC, native dialogs and cancellation/errors, restart recov
 
 Keep restore complete versus rollback, interrupted startup, source integrity, legacy inputs, personal-word additions/rollback, immutable Skill history and AppImage replacement recovery. Final restored bytes alone do not cover the independent filesystem phases or native dictionary mutations.
 
-- [packages/electron/tests/infrastructure/recovery/appimage-replacement.test.ts](../../../packages/electron/tests/infrastructure/recovery/appimage-replacement.test.ts)
-- [packages/electron/tests/infrastructure/recovery/author-skill-backup.test.ts](../../../packages/electron/tests/infrastructure/recovery/author-skill-backup.test.ts)
+- [packages/electron/tests/infrastructure/recovery/restoration/appimage-replacement.test.ts](../../../packages/electron/tests/infrastructure/recovery/restoration/appimage-replacement.test.ts)
+- [packages/electron/tests/infrastructure/recovery/backups/author-skill-backup.test.ts](../../../packages/electron/tests/infrastructure/recovery/backups/author-skill-backup.test.ts)
 - [packages/electron/tests/infrastructure/recovery/legacy-migration.test.ts](../../../packages/electron/tests/infrastructure/recovery/legacy-migration.test.ts)
-- [packages/electron/tests/infrastructure/recovery/pending-restore.test.ts](../../../packages/electron/tests/infrastructure/recovery/pending-restore.test.ts)
-- [packages/electron/tests/infrastructure/recovery/personal-dictionary-backup.test.ts](../../../packages/electron/tests/infrastructure/recovery/personal-dictionary-backup.test.ts)
+- [packages/electron/tests/infrastructure/recovery/restoration/pending-restore.test.ts](../../../packages/electron/tests/infrastructure/recovery/restoration/pending-restore.test.ts)
+- [packages/electron/tests/infrastructure/recovery/backups/personal-dictionary-backup.test.ts](../../../packages/electron/tests/infrastructure/recovery/backups/personal-dictionary-backup.test.ts)
 
 ### Electron telemetry and window policy (5 suites)
 
@@ -294,9 +294,9 @@ Keep context isolation/sandbox/navigation policy, window restoration, dictionary
 Keep native confirmation/cancel, overlap and root rejection, failed backup preventing deletion, event-loop yielding, periodic backup retention, dictionary/Skill bundles and matching renderer close checkpoints. Similar untouched-data assertions guard different destructive preconditions.
 
 - [packages/electron/tests/application/lifecycle/close-coordinator.test.ts](../../../packages/electron/tests/application/lifecycle/close-coordinator.test.ts)
-- [packages/electron/tests/presentation/settings/automatic-backup-events.test.ts](../../../packages/electron/tests/presentation/settings/automatic-backup-events.test.ts)
-- [packages/electron/tests/presentation/settings/desktop-backup-scheduler.test.ts](../../../packages/electron/tests/presentation/settings/desktop-backup-scheduler.test.ts)
-- [packages/electron/tests/presentation/settings/desktop-native-backup.test.ts](../../../packages/electron/tests/presentation/settings/desktop-native-backup.test.ts)
+- [packages/electron/tests/presentation/settings/backups/automatic-backup-events.test.ts](../../../packages/electron/tests/presentation/settings/backups/automatic-backup-events.test.ts)
+- [packages/electron/tests/presentation/settings/backups/desktop-backup-scheduler.test.ts](../../../packages/electron/tests/presentation/settings/backups/desktop-backup-scheduler.test.ts)
+- [packages/electron/tests/presentation/settings/backups/desktop-native-backup.test.ts](../../../packages/electron/tests/presentation/settings/backups/desktop-native-backup.test.ts)
 - [packages/electron/tests/presentation/settings/desktop-settings.backups.test.ts](../../../packages/electron/tests/presentation/settings/desktop-settings.backups.test.ts)
 - [packages/electron/tests/presentation/settings/desktop-settings.delete.test.ts](../../../packages/electron/tests/presentation/settings/desktop-settings.delete.test.ts)
 
@@ -305,11 +305,11 @@ Keep native confirmation/cancel, overlap and root rejection, failed backup preve
 Keep release channel/version/product selection, downloaded bytes and digest verification, explicit prepare/apply, instance-lock restart ordering and consent-bound discovery. Discovery, download, filesystem replacement and relaunch are separate owners.
 
 - [packages/electron/tests/presentation/updates/appimage-update-coordinator.test.ts](../../../packages/electron/tests/presentation/updates/appimage-update-coordinator.test.ts)
-- [packages/electron/tests/presentation/updates/appimage-update-metadata.test.ts](../../../packages/electron/tests/presentation/updates/appimage-update-metadata.test.ts)
-- [packages/electron/tests/presentation/updates/appimage-updater.test.ts](../../../packages/electron/tests/presentation/updates/appimage-updater.test.ts)
-- [packages/electron/tests/presentation/updates/desktop-update-releases.test.ts](../../../packages/electron/tests/presentation/updates/desktop-update-releases.test.ts)
+- [packages/electron/tests/presentation/updates/contracts/appimage-update-metadata.test.ts](../../../packages/electron/tests/presentation/updates/contracts/appimage-update-metadata.test.ts)
+- [packages/electron/tests/presentation/updates/adapters/appimage-updater.test.ts](../../../packages/electron/tests/presentation/updates/adapters/appimage-updater.test.ts)
+- [packages/electron/tests/presentation/updates/network/desktop-update-releases.test.ts](../../../packages/electron/tests/presentation/updates/network/desktop-update-releases.test.ts)
 - [packages/electron/tests/presentation/updates/desktop-updates.test.ts](../../../packages/electron/tests/presentation/updates/desktop-updates.test.ts)
-- [packages/electron/tests/presentation/updates/restart-appimage.test.ts](../../../packages/electron/tests/presentation/updates/restart-appimage.test.ts)
+- [packages/electron/tests/presentation/updates/recovery/restart-appimage.test.ts](../../../packages/electron/tests/presentation/updates/recovery/restart-appimage.test.ts)
 
 ### Electron bridges, menus and native messages (8 suites)
 
@@ -386,8 +386,8 @@ Keep credential namespace isolation and safe failures, legacy-directory/junction
 Keep parser metadata/reference bounds, reserved identities, immutable package snapshots, request-bound journals, explicit rollback versus startup recovery and quarantined evidence while Articles remain available. Filesystem, application authority and composition have different failure inputs.
 
 - [packages/server/tests/application/skills/catalog/assistant-skill-catalog.test.ts](../../../packages/server/tests/application/skills/catalog/assistant-skill-catalog.test.ts)
-- [packages/server/tests/application/skills/recovery/assistant-skill-recovery-service.test.ts](../../../packages/server/tests/application/skills/recovery/assistant-skill-recovery-service.test.ts)
-- [packages/server/tests/application/skills/authoring/author-skill-service.test.ts](../../../packages/server/tests/application/skills/authoring/author-skill-service.test.ts)
+- [packages/server/tests/application/skills/recovery/services/assistant-skill-recovery-service.test.ts](../../../packages/server/tests/application/skills/recovery/services/assistant-skill-recovery-service.test.ts)
+- [packages/server/tests/application/skills/authoring/services/author-skill-service.test.ts](../../../packages/server/tests/application/skills/authoring/services/author-skill-service.test.ts)
 - [packages/server/tests/application/skills/packages/create-skill-package.test.ts](../../../packages/server/tests/application/skills/packages/create-skill-package.test.ts)
 - [packages/server/tests/application/skills/packages/skill-package-metadata.test.ts](../../../packages/server/tests/application/skills/packages/skill-package-metadata.test.ts)
 - [packages/server/tests/application/skills/packages/skill-package-parser.test.ts](../../../packages/server/tests/application/skills/packages/skill-package-parser.test.ts)
@@ -401,7 +401,7 @@ Keep parser metadata/reference bounds, reserved identities, immutable package sn
 
 Keep prerequisite precedence, captured selection/retry scope, exact translation target, tool/schema authority parity, bounded discovery and staged mutation authorization. Edit/checkpoint conflicts must stop promotion and metadata generation before writes.
 
-- [packages/server/tests/application/assistant/assistant-edit-service.test.ts](../../../packages/server/tests/application/assistant/assistant-edit-service.test.ts)
+- [packages/server/tests/application/assistant/services/assistant-edit-service.test.ts](../../../packages/server/tests/application/assistant/services/assistant-edit-service.test.ts)
 - [packages/server/tests/application/assistant/capabilities/execution/assistant-capability-loop.test.ts](../../../packages/server/tests/application/assistant/capabilities/execution/assistant-capability-loop.test.ts)
 - [packages/server/tests/application/assistant/capabilities/execution/assistant-translation-target.test.ts](../../../packages/server/tests/application/assistant/capabilities/execution/assistant-translation-target.test.ts)
 - [packages/server/tests/application/assistant/capabilities/catalog/editorial-capability-catalog.test.ts](../../../packages/server/tests/application/assistant/capabilities/catalog/editorial-capability-catalog.test.ts)
@@ -412,16 +412,16 @@ Keep prerequisite precedence, captured selection/retry scope, exact translation 
 
 Keep bounded selection neighbors and UTF-16 offsets, prompt/Skill guidance order, protected body/title rules, translation token identity, typography mechanics/scope, Fact evidence identity and Result/service failure safeguards. Equal safe failures do not replace no-write or recovery-payload identity checks.
 
-- [packages/server/tests/application/articles/article-operation-result.test.ts](../../../packages/server/tests/application/articles/article-operation-result.test.ts)
+- [packages/server/tests/application/articles/results/article-operation-result.test.ts](../../../packages/server/tests/application/articles/results/article-operation-result.test.ts)
 - [packages/server/tests/application/create-editorial-capability-streamer.test.ts](../../../packages/server/tests/application/create-editorial-capability-streamer.test.ts)
 - [packages/server/tests/application/editorial/prompts/alternative-style-guidance.test.ts](../../../packages/server/tests/application/editorial/prompts/alternative-style-guidance.test.ts)
 - [packages/server/tests/application/editorial/prompts/editor-note-guidance.test.ts](../../../packages/server/tests/application/editorial/prompts/editor-note-guidance.test.ts)
 - [packages/server/tests/application/editorial/streaming/editorial-failure-mapping.test.ts](../../../packages/server/tests/application/editorial/streaming/editorial-failure-mapping.test.ts)
 - [packages/server/tests/application/editorial/fact-checking/fact-check-persistence.test.ts](../../../packages/server/tests/application/editorial/fact-checking/fact-check-persistence.test.ts)
 - [packages/server/tests/application/editorial/proposals/proposal-result-policy.test.ts](../../../packages/server/tests/application/editorial/proposals/proposal-result-policy.test.ts)
-- [packages/server/tests/application/editorial/proposals/proposal-summary-service.test.ts](../../../packages/server/tests/application/editorial/proposals/proposal-summary-service.test.ts)
+- [packages/server/tests/application/editorial/proposals/services/proposal-summary-service.test.ts](../../../packages/server/tests/application/editorial/proposals/services/proposal-summary-service.test.ts)
 - [packages/server/tests/application/editorial/prompts/selection-context.test.ts](../../../packages/server/tests/application/editorial/prompts/selection-context.test.ts)
-- [packages/server/tests/application/editorial/style/style-corpus-service.test.ts](../../../packages/server/tests/application/editorial/style/style-corpus-service.test.ts)
+- [packages/server/tests/application/editorial/style/services/style-corpus-service.test.ts](../../../packages/server/tests/application/editorial/style/services/style-corpus-service.test.ts)
 - [packages/server/tests/application/editorial/style/typography/typography-language.test.ts](../../../packages/server/tests/application/editorial/style/typography/typography-language.test.ts)
 - [packages/server/tests/application/editorial/style/typography/typography-review-scope.test.ts](../../../packages/server/tests/application/editorial/style/typography/typography-review-scope.test.ts)
 - [packages/server/tests/application/editorial/style/typography/typography-review.test.ts](../../../packages/server/tests/application/editorial/style/typography/typography-review.test.ts)
@@ -433,9 +433,9 @@ Keep bounded selection neighbors and UTF-16 offsets, prompt/Skill guidance order
 
 Keep tolerant legacy reads versus strict writes, per-connection model routing and policy overrides, connection persistence precedence and safe errors, locale registry support and concurrent operation telemetry identity. Distinct provider or consent paths remain independent.
 
-- [packages/server/tests/application/settings/connections/ai-connection-service.test.ts](../../../packages/server/tests/application/settings/connections/ai-connection-service.test.ts)
+- [packages/server/tests/application/settings/connections/services/ai-connection-service.test.ts](../../../packages/server/tests/application/settings/connections/services/ai-connection-service.test.ts)
 - [packages/server/tests/application/settings/application-settings-locales.test.ts](../../../packages/server/tests/application/settings/application-settings-locales.test.ts)
-- [packages/server/tests/application/settings/application-settings-service.test.ts](../../../packages/server/tests/application/settings/application-settings-service.test.ts)
+- [packages/server/tests/application/settings/services/application-settings-service.test.ts](../../../packages/server/tests/application/settings/services/application-settings-service.test.ts)
 - [packages/server/tests/application/telemetry/ai-operation-context.test.ts](../../../packages/server/tests/application/telemetry/ai-operation-context.test.ts)
 - [packages/server/tests/application/telemetry/model-usage.test.ts](../../../packages/server/tests/application/telemetry/model-usage.test.ts)
 
@@ -553,7 +553,7 @@ Keep explicit consent and credential handling, connection add/rename/activate/re
 - [packages/web/tests/settings/ApplicationSettings.publishing.test.tsx](../../../packages/web/tests/settings/ApplicationSettings.publishing.test.tsx)
 - [packages/web/tests/settings/ApplicationSettings.spelling.test.tsx](../../../packages/web/tests/settings/ApplicationSettings.spelling.test.tsx)
 - [packages/web/tests/settings/ApplicationSettings.updates.test.tsx](../../../packages/web/tests/settings/ApplicationSettings.updates.test.tsx)
-- [packages/web/tests/settings/recovery/backups/AutomaticBackups.test.tsx](../../../packages/web/tests/settings/recovery/backups/AutomaticBackups.test.tsx)
+- [packages/web/tests/settings/recovery/backups/components/AutomaticBackups.test.tsx](../../../packages/web/tests/settings/recovery/backups/components/AutomaticBackups.test.tsx)
 - [packages/web/tests/settings/FirstRunUpdatePermission.test.tsx](../../../packages/web/tests/settings/FirstRunUpdatePermission.test.tsx)
 - [packages/web/tests/settings/components/SettingsNavigation.test.tsx](../../../packages/web/tests/settings/components/SettingsNavigation.test.tsx)
 - [packages/web/tests/settings/recovery/backups/web-backups.bundle.test.ts](../../../packages/web/tests/settings/recovery/backups/web-backups.bundle.test.ts)
@@ -583,7 +583,7 @@ Keep checkpoint generations/conflicts, response identity and visibility, attenti
 - [packages/web/tests/workspace/state/articles/attention/article-background-metadata.test.tsx](../../../packages/web/tests/workspace/state/articles/attention/article-background-metadata.test.tsx)
 - [packages/web/tests/workspace/state/articles/cache/article-body-loading.test.tsx](../../../packages/web/tests/workspace/state/articles/cache/article-body-loading.test.tsx)
 - [packages/web/tests/workspace/state/articles/history/article-revisions-state.test.tsx](../../../packages/web/tests/workspace/state/articles/history/article-revisions-state.test.tsx)
-- [packages/web/tests/workspace/state/assistant/streaming/assistant-activity.test.ts](../../../packages/web/tests/workspace/state/assistant/streaming/assistant-activity.test.ts)
+- [packages/web/tests/workspace/state/assistant/streaming/contracts/assistant-activity.test.ts](../../../packages/web/tests/workspace/state/assistant/streaming/contracts/assistant-activity.test.ts)
 - [packages/web/tests/workspace/state/assistant/history/assistant-message-history-state.test.tsx](../../../packages/web/tests/workspace/state/assistant/history/assistant-message-history-state.test.tsx)
 - [packages/web/tests/workspace/state/assistant/streaming/assistant-streaming.test.ts](../../../packages/web/tests/workspace/state/assistant/streaming/assistant-streaming.test.ts)
 - [packages/web/tests/workspace/state/proposals/editorial-proposal-state.test.ts](../../../packages/web/tests/workspace/state/proposals/editorial-proposal-state.test.ts)
@@ -591,27 +591,27 @@ Keep checkpoint generations/conflicts, response identity and visibility, attenti
 - [packages/web/tests/workspace/state/proposals/review/proposal-edit-state.test.tsx](../../../packages/web/tests/workspace/state/proposals/review/proposal-edit-state.test.tsx)
 - [packages/web/tests/workspace/state/proposals/recovery/proposal-recovery.test.ts](../../../packages/web/tests/workspace/state/proposals/recovery/proposal-recovery.test.ts)
 - [packages/web/tests/workspace/state/translations/translation-request-batch.test.ts](../../../packages/web/tests/workspace/state/translations/translation-request-batch.test.ts)
-- [packages/web/tests/workspace/state/articles/attention/use-article-attention.test.tsx](../../../packages/web/tests/workspace/state/articles/attention/use-article-attention.test.tsx)
-- [packages/web/tests/workspace/state/assistant/history/use-response-visibility.test.tsx](../../../packages/web/tests/workspace/state/assistant/history/use-response-visibility.test.tsx)
-- [packages/web/tests/workspace/state/preferences/useViewPreference.test.tsx](../../../packages/web/tests/workspace/state/preferences/useViewPreference.test.tsx)
+- [packages/web/tests/workspace/state/articles/attention/hooks/use-article-attention.test.tsx](../../../packages/web/tests/workspace/state/articles/attention/hooks/use-article-attention.test.tsx)
+- [packages/web/tests/workspace/state/assistant/history/hooks/use-response-visibility.test.tsx](../../../packages/web/tests/workspace/state/assistant/history/hooks/use-response-visibility.test.tsx)
+- [packages/web/tests/workspace/state/preferences/hooks/useViewPreference.test.tsx](../../../packages/web/tests/workspace/state/preferences/hooks/useViewPreference.test.tsx)
 
 ### Renderer review views (13 suites)
 
 Keep cached versus lazy historical export, review decisions/edited text and stale acceptance blocking, same-language result identity versus language freshness, protected spans, incomplete Fact results, scoped typography drafts and visual/keyboard layouts. Each owner receives different authoritative state even when a button becomes disabled.
 
-- [packages/web/tests/workspace/views/fact-check/FactCheckView.test.tsx](../../../packages/web/tests/workspace/views/fact-check/FactCheckView.test.tsx)
-- [packages/web/tests/workspace/views/proposals/ProposalChangeDiff.test.tsx](../../../packages/web/tests/workspace/views/proposals/ProposalChangeDiff.test.tsx)
-- [packages/web/tests/workspace/views/proposals/ProposalDecisionMenu.test.tsx](../../../packages/web/tests/workspace/views/proposals/ProposalDecisionMenu.test.tsx)
-- [packages/web/tests/workspace/views/proposals/ProposalReviewView.test.tsx](../../../packages/web/tests/workspace/views/proposals/ProposalReviewView.test.tsx)
-- [packages/web/tests/workspace/views/history/RevisionHistoryView.test.tsx](../../../packages/web/tests/workspace/views/history/RevisionHistoryView.test.tsx)
-- [packages/web/tests/workspace/views/typography/ScopedTypographyPanel.test.tsx](../../../packages/web/tests/workspace/views/typography/ScopedTypographyPanel.test.tsx)
-- [packages/web/tests/workspace/views/style-profile/StyleProfileView.test.tsx](../../../packages/web/tests/workspace/views/style-profile/StyleProfileView.test.tsx)
-- [packages/web/tests/workspace/views/translations/TranslationBody.test.tsx](../../../packages/web/tests/workspace/views/translations/TranslationBody.test.tsx)
+- [packages/web/tests/workspace/views/fact-check/components/FactCheckView.test.tsx](../../../packages/web/tests/workspace/views/fact-check/components/FactCheckView.test.tsx)
+- [packages/web/tests/workspace/views/proposals/components/ProposalChangeDiff.test.tsx](../../../packages/web/tests/workspace/views/proposals/components/ProposalChangeDiff.test.tsx)
+- [packages/web/tests/workspace/views/proposals/components/ProposalDecisionMenu.test.tsx](../../../packages/web/tests/workspace/views/proposals/components/ProposalDecisionMenu.test.tsx)
+- [packages/web/tests/workspace/views/proposals/components/ProposalReviewView.test.tsx](../../../packages/web/tests/workspace/views/proposals/components/ProposalReviewView.test.tsx)
+- [packages/web/tests/workspace/views/history/components/RevisionHistoryView.test.tsx](../../../packages/web/tests/workspace/views/history/components/RevisionHistoryView.test.tsx)
+- [packages/web/tests/workspace/views/typography/components/ScopedTypographyPanel.test.tsx](../../../packages/web/tests/workspace/views/typography/components/ScopedTypographyPanel.test.tsx)
+- [packages/web/tests/workspace/views/style-profile/components/StyleProfileView.test.tsx](../../../packages/web/tests/workspace/views/style-profile/components/StyleProfileView.test.tsx)
+- [packages/web/tests/workspace/views/translations/components/TranslationBody.test.tsx](../../../packages/web/tests/workspace/views/translations/components/TranslationBody.test.tsx)
 - [packages/web/tests/workspace/views/TranslationsView.freshness.test.tsx](../../../packages/web/tests/workspace/views/TranslationsView.freshness.test.tsx)
 - [packages/web/tests/workspace/views/TranslationsView.results.test.tsx](../../../packages/web/tests/workspace/views/TranslationsView.results.test.tsx)
-- [packages/web/tests/workspace/views/translations/TranslationsView.test.tsx](../../../packages/web/tests/workspace/views/translations/TranslationsView.test.tsx)
-- [packages/web/tests/workspace/views/typography/TypographyRulesBlock.test.tsx](../../../packages/web/tests/workspace/views/typography/TypographyRulesBlock.test.tsx)
-- [packages/web/tests/workspace/views/proposals/proposal-review-presentation.test.ts](../../../packages/web/tests/workspace/views/proposals/proposal-review-presentation.test.ts)
+- [packages/web/tests/workspace/views/translations/components/TranslationsView.test.tsx](../../../packages/web/tests/workspace/views/translations/components/TranslationsView.test.tsx)
+- [packages/web/tests/workspace/views/typography/components/TypographyRulesBlock.test.tsx](../../../packages/web/tests/workspace/views/typography/components/TypographyRulesBlock.test.tsx)
+- [packages/web/tests/workspace/views/proposals/contracts/proposal-review-presentation.test.ts](../../../packages/web/tests/workspace/views/proposals/contracts/proposal-review-presentation.test.ts)
 
 ### Renderer workspace composition and components (32 suites)
 
@@ -647,5 +647,5 @@ Keep mounted Author navigation/persistence and component keyboard/focus behavior
 - [packages/web/tests/workspace/components/assistant/messages/AssistantCheckpointDialog.test.tsx](../../../packages/web/tests/workspace/components/assistant/messages/AssistantCheckpointDialog.test.tsx)
 - [packages/web/tests/workspace/components/assistant/timeline/AssistantTimeline.test.tsx](../../../packages/web/tests/workspace/components/assistant/timeline/AssistantTimeline.test.tsx)
 - [packages/web/tests/workspace/components/assistant/timeline/AssistantTimelineMessage.test.tsx](../../../packages/web/tests/workspace/components/assistant/timeline/AssistantTimelineMessage.test.tsx)
-- [packages/web/tests/workspace/components/assistant/composer/use-assistant-composer.test.tsx](../../../packages/web/tests/workspace/components/assistant/composer/use-assistant-composer.test.tsx)
+- [packages/web/tests/workspace/components/assistant/composer/hooks/use-assistant-composer.test.tsx](../../../packages/web/tests/workspace/components/assistant/composer/hooks/use-assistant-composer.test.tsx)
 - [packages/web/tests/workspace/telemetry.test.ts](../../../packages/web/tests/workspace/telemetry.test.ts)

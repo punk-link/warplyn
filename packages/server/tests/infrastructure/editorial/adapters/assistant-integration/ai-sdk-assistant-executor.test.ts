@@ -5,7 +5,7 @@ import type { LanguageModelV3StreamPart } from "@ai-sdk/provider";
 import { AI_PROVIDER, type TelemetryEvent } from "@skladno/shared";
 
 import { MODEL_EXECUTION_ERROR } from "../../../../../src/application/model-execution/errors/model-execution-errors.js";
-import { EDITORIAL_ENGINE_EVENT } from "../../../../../src/application/editorial/engine/editorial-engine-events.js";
+import { EDITORIAL_ENGINE_EVENT } from "../../../../../src/application/editorial/engine/events/editorial-engine-events.js";
 import { createAssistantInstructions } from "../../../../../src/infrastructure/assistant/ai-sdk-assistant-executor.js";
 import { AiSdkAssistantAgent as AiSdkAssistantExecutor } from "../../../../../src/infrastructure/assistant/ai-sdk-assistant-agent.js";
 

@@ -1,6 +1,6 @@
 import { ArticleRichEditor } from "../editor/ArticleRichEditor.js";
-import type { AssistantSelectionSnapshot } from "../editor/selection/assistant-selection-snapshot.js";
-import type { EditorNotesBinding } from "../editor/notes/editor-notes-binding.js";
+import type { AssistantSelectionSnapshot } from "../editor/selection/contracts/assistant-selection-snapshot.js";
+import type { EditorNotesBinding } from "../editor/notes/contracts/editor-notes-binding.js";
 
 
 export function ArticleEditorView(

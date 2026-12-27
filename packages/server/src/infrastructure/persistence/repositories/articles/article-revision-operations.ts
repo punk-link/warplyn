@@ -1,7 +1,7 @@
 import { REVISION_PROVENANCE_KIND, type Article, type ArticleRevision, type SaveArticleRevisionInput } from "@skladno/shared";
 import type { SqliteDatabase } from "../../database/database.js";
-import { ArticleDraftConflictError } from "../../../../application/articles/article-draft-conflict-error.js";
-import { ArticleRevisionConflictError } from "../../../../application/articles/article-revision-conflict-error.js";
+import { ArticleDraftConflictError } from "../../../../application/articles/errors/article-draft-conflict-error.js";
+import { ArticleRevisionConflictError } from "../../../../application/articles/errors/article-revision-conflict-error.js";
 import { throwArticleNotFound, throwRevisionNotFound } from "./article-repository-errors.js";
 import { createId, getCurrentTimestamp } from "../repository-utils.js";
 import { getArticleRevision, insertArticleRevision } from "./article-revision-queries.js";

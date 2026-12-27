@@ -1,7 +1,7 @@
 import { failure } from "@skladno/shared";
 import type { ApplicationResult } from "../../../errors/application-result.js";
 import { applicationFailureError } from "../../../errors/unwrap-application-result.js";
-import type { AssistantPreparationResult } from "./assistant-preparation-result.js";
+import type { AssistantPreparationResult } from "./results/assistant-preparation-result.js";
 
 
 export function preparationStep<T>(

@@ -2,8 +2,8 @@ import type { EditorialEvent, EditorialOperation, FactCheck, StyleReview, Transl
 import { type Dispatch, type SetStateAction } from "react";
 import type { IntlShape } from "react-intl";
 import { getErrorMessageId } from "../../../../i18n/errors.js";
-import type { ProposalBase } from "../proposal-base.js";
-import type { EditorialRequestStatus } from "../editorial-request-status.js";
+import type { ProposalBase } from "../contracts/proposal-base.js";
+import type { EditorialRequestStatus } from "../contracts/editorial-request-status.js";
 import { isProposalOperation } from "../proposal-operation.js";
 
 

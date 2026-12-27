@@ -14,8 +14,8 @@ import {
 } from "@skladno/shared";
 
 import { createApplicationServices } from "../../../src/application/create-application-services.js";
-import { EditorialService } from "../../../src/application/editorial/editorial-service.js";
-import { EDITORIAL_ENGINE_EVENT } from "../../../src/application/editorial/engine/editorial-engine-events.js";
+import { EditorialService } from "../../../src/application/editorial/services/editorial-service.js";
+import { EDITORIAL_ENGINE_EVENT } from "../../../src/application/editorial/engine/events/editorial-engine-events.js";
 import type { EditorialEngine as GenerationEngine } from "../../../src/application/editorial/engine/ports/editorial-engine.js";
 import type { AssistantAgent } from "../../../src/application/assistant/agent/ports/assistant-agent.js";
 

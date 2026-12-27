@@ -4,7 +4,7 @@ import {
     typographyRuleLabel,
     type StyleProfile,
 } from "@skladno/shared";
-import type { ModelMessage } from "../../model-execution/model-message.js";
+import type { ModelMessage } from "../../model-execution/contracts/model-message.js";
 
 import { failure, success, type ApplicationResult } from "../../errors/application-result.js";
 import type { EditorialInstructionRenderer } from "../ports/editorial-instruction-renderer.js";

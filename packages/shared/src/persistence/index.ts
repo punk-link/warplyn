@@ -2,19 +2,19 @@ export type {
     CreateMaterialInput,
     Material,
     UpdateMaterialInput,
-} from "./materials.js";
+} from "./contracts/materials.js";
 
 
 export type {
     CreateEditorialArtifactInput,
     EditorialArtifact,
-} from "./editorial-artifacts.js";
+} from "./contracts/editorial-artifacts.js";
 
 
 export type {
     CreateSourceCitationInput,
     SourceCitation,
-} from "./source-citations.js";
+} from "./contracts/source-citations.js";
 
 
-export type { AppSetting } from "./app-settings.js";
+export type { AppSetting } from "./contracts/app-settings.js";

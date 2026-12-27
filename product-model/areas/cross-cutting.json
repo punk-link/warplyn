@@ -56,7 +56,7 @@
       "title": "Typed, validated interface catalogs in eleven languages",
       "status": "implemented",
       "owners": [
-        "packages/shared/src/application/desktop/electron-messages.ts",
+        "packages/shared/src/application/desktop/contracts/electron-messages.ts",
         "packages/web/src/i18n",
         "packages/electron/src/presentation/main.ts",
         "site/localization/landing-localization.mjs",
@@ -86,7 +86,7 @@
       "area": "Keyboard control",
       "title": "Shortcut hints, normalization, conflict detection, and command registration",
       "status": "partial",
-      "owners": ["packages/shared/src/cross-cutting/key-bindings.ts", "packages/web/src/key-bindings"],
+      "owners": ["packages/shared/src/cross-cutting/keyboard/key-bindings.ts", "packages/web/src/key-bindings"],
       "contract": "Key bindings normalize, resolve defaults, identify conflicts, and register commands.",
       "persistence": "Author-selected overrides persist in Application Settings.",
       "limitations": ["Complete workspace-action wiring remains follow-up work."]
@@ -113,7 +113,7 @@
         "packages/server/src/application/assistant",
         "packages/server/src/application/capabilities/contracts/editorial-capability-schemas.ts",
         "packages/server/src/application/skills",
-        "packages/server/src/application/settings/application-settings-service.ts",
+        "packages/server/src/application/settings/services/application-settings-service.ts",
         "packages/electron/src"
       ],
       "contract": "Shared validation and transport constants reject malformed data before it reaches application behavior, including bounded Proposal-change summary inputs; application-owned conflicts are mapped at each transport boundary, and provider-specific prompt roles are normalized at the provider boundary. Electron IPC uses a typed allowlist and renderer-safe error payloads.",
@@ -151,7 +151,7 @@
       "status": "implemented",
       "owners": [
         "packages/server/src/infrastructure/persistence/repositories/assistant/assistant-repository.ts",
-        "packages/server/src/application/assistant/assistant-service.ts",
+        "packages/server/src/application/assistant/services/assistant-service.ts",
         "packages/server/src/application/assistant/ports/assistant-store.ts",
         "packages/server/src/presentation/routes/assistant-route.ts"
       ],
@@ -258,7 +258,7 @@
       "event": "The binding resolver normalizes and compares key chords.",
       "expected": ["Defaults, explicit unassignment, and duplicate chords are resolved deterministically."],
       "forbidden": ["Silent acceptance of conflicting effective chords."],
-      "evidence": { "kind": "automated", "path": "packages/shared/tests/cross-cutting/key-bindings.test.ts" }
+      "evidence": { "kind": "automated", "path": "packages/shared/tests/cross-cutting/keyboard/key-bindings.test.ts" }
     },
     {
       "id": "cross-cutting.redacted-notification-errors",

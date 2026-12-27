@@ -1,4 +1,4 @@
-import type { AuthorSkillRevision } from "./author-skill-revision.js";
+import type { AuthorSkillRevision } from "./entities/author-skill-revision.js";
 
 
 export type CommittedAuthorSkillChange = { kind: "create"; revision: AuthorSkillRevision; }

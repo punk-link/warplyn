@@ -1,11 +1,11 @@
 import { useIntl } from "react-intl";
 import type { EditorialWorkspaceClient } from "../../../application/client.js";
 import { useNotifications } from "../../../notifications/NotificationProvider.js";
-import { useDraftLifecycle } from "../../drafts/useDraftLifecycle.js";
-import { useArticleWorkspaceCache } from "./cache/use-article-workspace-cache.js";
-import { useArticleWorkspaceCheckpoint } from "./drafts/use-article-workspace-checkpoint.js";
+import { useDraftLifecycle } from "../../drafts/hooks/useDraftLifecycle.js";
+import { useArticleWorkspaceCache } from "./cache/hooks/use-article-workspace-cache.js";
+import { useArticleWorkspaceCheckpoint } from "./drafts/hooks/use-article-workspace-checkpoint.js";
 import { createArticleRevisionActions } from "./drafts/create-article-revision-actions.js";
-import { useArticleComparison } from "./selection/use-article-comparison.js";
+import { useArticleComparison } from "./selection/hooks/use-article-comparison.js";
 import { createArticleWorkspaceCommands } from "./create-article-workspace-commands.js";
 import { createArticleWorkspaceState } from "./create-article-workspace-state.js";
 

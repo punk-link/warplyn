@@ -4,7 +4,7 @@ import { AI_PROVIDER } from "@skladno/shared";
 import { type AssistantActionIntentVerifier } from "@skladno/server/testing/model-contracts";
 import { createEditorialEngine } from "@skladno/server/testing/models";
 import { createAssistantAgent } from "@skladno/server/testing/models";
-import type { EvaluationScenario } from "../assistant/scenarios/evaluation-scenario.js";
+import type { EvaluationScenario } from "../assistant/scenarios/contracts/evaluation-scenario.js";
 import { captureEvaluationModelCalls } from "../diagnostics/evaluation-model-call-capture.js";
 import { createEvaluationTelemetry } from "../diagnostics/evaluation-diagnostics.js";
 

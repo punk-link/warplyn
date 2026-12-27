@@ -1,7 +1,7 @@
-import type { EditorialResult } from "./editorial-result.js";
-import { useFactCheckResults } from "./use-fact-check-results.js";
-import { useTranslationResults } from "./use-translation-results.js";
-export { withFindingFreshness } from "./use-fact-check-results.js";
+import type { EditorialResult } from "./contracts/editorial-result.js";
+import { useFactCheckResults } from "./hooks/use-fact-check-results.js";
+import { useTranslationResults } from "./hooks/use-translation-results.js";
+export { withFindingFreshness } from "./hooks/use-fact-check-results.js";
 import { type AssistantEditorialResult, type FactCheck, type StyleReview } from "@skladno/shared";
 import { useCallback, useState } from "react";
 

@@ -1,5 +1,5 @@
 import { ArticleEditorToolbarControls } from "./ArticleEditorToolbarControls.js";
-import type { BlockType } from "../formatting/editor-block-type.js";
+import type { BlockType } from "../formatting/contracts/editor-block-type.js";
 import { $setBlockType, getCurrentBlock, getCurrentListType } from "../formatting/editor-block-format.js";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { $isLinkNode } from "@lexical/link";

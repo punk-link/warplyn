@@ -1,10 +1,10 @@
-import type { NativeUpdater } from "./native-updater.js";
+import type { NativeUpdater } from "./ports/native-updater.js";
 import { type DesktopUpdateState, type TelemetryCaptureSource } from "@skladno/shared";
-import { createUpdateSnapshot } from "./create-update-snapshot.js";
+import { createUpdateSnapshot } from "./recovery/create-update-snapshot.js";
 import { join } from "node:path";
-import { runBackup } from "../../infrastructure/recovery/backup-lifecycle.js";
+import { runBackup } from "../../infrastructure/recovery/backups/backup-lifecycle.js";
 import { readRuntimeSettings, updateRuntimeSettings, writeRuntimeSettings, type RuntimeSettings } from "../../infrastructure/runtime/read-runtime-settings.js";
-import { getAvailableUpdateState, getNewestCompatibleRelease, updatePreferences, type Release } from "./desktop-update-releases.js";
+import { getAvailableUpdateState, getNewestCompatibleRelease, updatePreferences, type Release } from "./network/desktop-update-releases.js";
 
 const releasesUrl = "https://api.github.com/repos/punk-link/warplyn/releases";
 const releasesDownloadUrl = "https://github.com/punk-link/warplyn/releases/download";

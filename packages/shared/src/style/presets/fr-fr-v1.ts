@@ -1,5 +1,5 @@
 import { NARROW_NO_BREAK_SPACE, NO_BREAK_SPACE } from "../../text/unicode-characters.js";
-import type { TypographyPreset } from "../typography-configuration.js";
+import type { TypographyPreset } from "../contracts/typography-configuration.js";
 
 export const frFrTypographyV1: TypographyPreset = {
     id: "fr-FR",

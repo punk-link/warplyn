@@ -4,7 +4,7 @@ import { StarIcon } from "../../../../../ui/icons.js";
 import { IconButton } from "../../../../../ui/primitives.js";
 import { getModelLabel, getModelProvider } from "../model-select-presentation.js";
 import { ProviderIcon } from "../providers/ProviderIcon.js";
-import type { ModelSelectProps } from "../model-select-props.js";
+import type { ModelSelectProps } from "../contracts/model-select-props.js";
 
 
 export function ModelSelectOption(

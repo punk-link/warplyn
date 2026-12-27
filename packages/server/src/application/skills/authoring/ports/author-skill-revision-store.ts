@@ -1,4 +1,4 @@
-import { AuthorSkillRevision } from "../author-skill-revision.js";
+import { AuthorSkillRevision } from "../entities/author-skill-revision.js";
 import { CreateAuthorSkillRevisionInput } from "../create-author-skill-revision-input.js";
 
 

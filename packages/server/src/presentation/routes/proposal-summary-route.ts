@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { HTTP_STATUS } from "@skladno/shared";
 
-import type { ProposalSummaryService } from "../../application/editorial/proposals/proposal-summary-service.js";
+import type { ProposalSummaryService } from "../../application/editorial/proposals/services/proposal-summary-service.js";
 import { parseObject, readJson, writeJson } from "../transport/json.js";
 
 

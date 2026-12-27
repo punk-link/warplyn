@@ -1,5 +1,10 @@
 # Assistant evaluation ownership
 
+Separate pure scenario/runtime contract declarations from execution and fixture implementations.
+Editorial evaluation uses scenario, execution, grading and result owners; Assistant observation and
+reliability outcomes have explicit result owners. Preserve existing package export keys when changing
+their internal paths, and keep development and built import conditions aligned.
+
 The [Assistant evaluation feature](../../../../packages/ai-evaluation/src/assistant) separates scenario
 definitions and catalogs (`scenarios`), isolated execution and fixture state (`runtime`), deliberate
 failure injection (`faults`), captured calls and results (`observation`), and verdict rules (`grading`).

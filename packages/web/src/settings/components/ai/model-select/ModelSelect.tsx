@@ -1,8 +1,8 @@
 import { ChevronDownIcon } from "../../../../ui/icons.js";
 import { ProviderIcon } from "./providers/ProviderIcon.js";
 import { getModelProvider } from "./model-select-presentation.js";
-import type { ModelSelectProps } from "./model-select-props.js";
-import { useModelSelectState, type ModelSelectState } from "./state/use-model-select-state.js";
+import type { ModelSelectProps } from "./contracts/model-select-props.js";
+import { useModelSelectState, type ModelSelectState } from "./state/hooks/use-model-select-state.js";
 import { ModelSelectSummary } from "./ModelSelectSummary.js";
 import { ModelSelectPopup } from "./ModelSelectPopup.js";
 

@@ -1,6 +1,6 @@
 import { app, dialog } from "electron";
 import type { ElectronMessages } from "@skladno/shared";
-import { PendingRestoreError } from "../infrastructure/recovery/pending-restore-error.js";
+import { PendingRestoreError } from "../infrastructure/recovery/errors/pending-restore-error.js";
 import type { createTelemetryOwner } from "../infrastructure/telemetry/telemetry-owner.js";
 
 

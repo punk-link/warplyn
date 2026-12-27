@@ -3,8 +3,8 @@ import { failure, success, type ApplicationResult } from "../../errors/applicati
 import type { EditorialEngine } from "../engine/ports/editorial-engine.js";
 import type { EditorialEngineResolver } from "../engine/ports/editorial-engine-resolver.js";
 import type { EditorialStreamContext } from "./editorial-stream-context.js";
-import type { EditorialServiceStores } from "../editorial-service-stores.js";
-import type { EditorialServiceRequest } from "../editorial-service-request.js";
+import type { EditorialServiceStores } from "../composition/editorial-service-stores.js";
+import type { EditorialServiceRequest } from "../requests/editorial-service-request.js";
 import { correctionContext, prepareCorrectionSelection } from "../fact-checking/verified-correction-selection.js";
 import { TypographyLocalEngine } from "../style/typography/typography-local-engine.js";
 import { prepareStyleContext } from "../style/prepare-style-review-profile.js";

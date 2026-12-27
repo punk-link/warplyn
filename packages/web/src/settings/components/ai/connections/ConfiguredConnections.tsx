@@ -1,6 +1,6 @@
 import { type AiConnection } from "@skladno/shared";
 import { useIntl } from "react-intl";
-import type { ConnectionActions } from "./connection-actions.js";
+import type { ConnectionActions } from "./contracts/connection-actions.js";
 import { ConfiguredConnectionCard } from "./ConfiguredConnectionCard.js";
 
 

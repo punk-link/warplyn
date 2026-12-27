@@ -16,12 +16,12 @@ import { AssistantQuickActions } from "./AssistantQuickActions.js";
 import { SelectionChip } from "./SelectionChip.js";
 import { AssistantEditorNotes } from "./AssistantEditorNotes.js";
 import { AssistantSkillTagNode } from "./AssistantSkillTagNode.js";
-import { type AssistantComposerSkill } from "./assistant-composer-skill.js";
+import { type AssistantComposerSkill } from "./contracts/assistant-composer-skill.js";
 import { ComposerBridge } from "./plugins/ComposerBridge.js";
 import { PickerKeyboard } from "./plugins/PickerKeyboard.js";
 import { PlainTextPaste } from "./plugins/PlainTextPaste.js";
-import { type AssistantComposerValue } from "./assistant-composer-value.js";
-import { type AssistantSkillPickerControls } from "./assistant-skill-picker-controls.js";
+import { type AssistantComposerValue } from "./contracts/assistant-composer-value.js";
+import { type AssistantSkillPickerControls } from "./contracts/assistant-skill-picker-controls.js";
 
 
 

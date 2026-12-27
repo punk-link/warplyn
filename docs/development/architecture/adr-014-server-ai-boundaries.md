@@ -25,6 +25,14 @@ agents, generators, providers and execution interfaces follow the same rule. Req
 and configuration data stay beside their workflow. Composition dependency groups stay at composition;
 infrastructure adapter protocols and transport-neutral runtime contracts retain their existing owners.
 
+Responsibilities are subdivided within each feature and substantial workflow: `services/` contains
+use-case implementations, `ports/` injected behavior, `entities/` domain objects with identity,
+`errors/` failure types and mappings, `results/` operation outcomes, and `requests/` and `events/`
+their respective contracts. Keep roots for navigation and composition, and helpers with their owning
+implementation or workflow. Canonical Article, Draft and Revision entities remain in `shared`;
+server-owned Skill entities stay under their Skill workflow. Shared application error/result utilities
+remain a cohesive error-handling owner.
+
 Public visibility is declared in
 `scripts/checks/architecture/server-feature-public-api.mjs`, independently of file placement.
 New files in `ports/` or `contracts/`, and new `index.ts` files, remain private until explicitly declared.

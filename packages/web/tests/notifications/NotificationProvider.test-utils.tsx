@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { IntlProvider } from "react-intl";
 import { messages } from "../../src/i18n/messages.js";
 import { NotificationProvider, useNotifications } from "../../src/notifications/NotificationProvider.js";
-import type { Notifications } from "../../src/notifications/notifications.js";
+import type { Notifications } from "../../src/notifications/contracts/notifications.js";
 
 
 function NotificationHarness({ onReady }: { onReady: (notifications: Notifications) => void }) {

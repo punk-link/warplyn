@@ -10,8 +10,8 @@ import {
 } from "@skladno/shared";
 
 import type { ApplicationServices } from "../../application/application-services.js";
-import { ArticleDraftConflictError } from "../../application/articles/article-draft-conflict-error.js";
-import { ArticleRevisionConflictError } from "../../application/articles/article-revision-conflict-error.js";
+import { ArticleDraftConflictError } from "../../application/articles/errors/article-draft-conflict-error.js";
+import { ArticleRevisionConflictError } from "../../application/articles/errors/article-revision-conflict-error.js";
 import { ApplicationServiceError } from "../../application/errors/application-service-error.js";
 
 

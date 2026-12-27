@@ -2,7 +2,7 @@ import { $createCodeNode, CodeNode } from "@lexical/code";
 import { $isListNode, type ListType } from "@lexical/list";
 import { $createParagraphNode, $getSelection, $isElementNode, $isRangeSelection, type ElementNode, type LexicalEditor } from "lexical";
 import { $createHeadingNode, $createQuoteNode, $isHeadingNode, $isQuoteNode } from "@lexical/rich-text";
-import type { BlockType } from "./editor-block-type.js";
+import type { BlockType } from "./contracts/editor-block-type.js";
 
 
 export function $setBlockType(type: BlockType) {

@@ -1,6 +1,6 @@
 import { applyProposalChanges, type TextProposal } from "@skladno/shared";
-import type { ProposalChangeKind } from "./proposal-change-kind.js";
-import type { ProposalReviewPresentation } from "./proposal-review-presentation.js";
+import type { ProposalChangeKind } from "./contracts/proposal-change-kind.js";
+import type { ProposalReviewPresentation } from "./contracts/proposal-review-presentation.js";
 
 
 export function presentProposalReview(review: TextProposal): ProposalReviewPresentation {
@@ -36,6 +36,6 @@ export function presentProposalReview(review: TextProposal): ProposalReviewPrese
 }
 
 
-export type { ProposalChangeKind } from "./proposal-change-kind.js";
-export type { ProposalDecision } from "./proposal-decision.js";
-export type { ProposalReviewPresentation } from "./proposal-review-presentation.js";
+export type { ProposalChangeKind } from "./contracts/proposal-change-kind.js";
+export type { ProposalDecision } from "./contracts/proposal-decision.js";
+export type { ProposalReviewPresentation } from "./contracts/proposal-review-presentation.js";

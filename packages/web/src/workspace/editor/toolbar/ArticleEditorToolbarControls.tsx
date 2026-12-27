@@ -5,7 +5,7 @@ import { useIntl } from "react-intl";
 import { formatKeyBinding } from "@skladno/shared";
 import { BoldIcon, CodeIcon, ItalicIcon, LinkIcon, ListIcon, NumberedListIcon, StrikeIcon } from "../../../ui/icons.js";
 import { IconButton } from "../../../ui/primitives.js";
-import type { BlockType } from "../formatting/editor-block-type.js";
+import type { BlockType } from "../formatting/contracts/editor-block-type.js";
 
 
 function getToolbarHint(label: string, shortcut?: string): string {

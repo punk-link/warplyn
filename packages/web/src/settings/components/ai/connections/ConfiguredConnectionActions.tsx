@@ -1,7 +1,7 @@
 import { type AiConnection } from "@skladno/shared";
 import { useIntl } from "react-intl";
 import { Button } from "../../../../ui/primitives.js";
-import type { ConnectionActions } from "./connection-actions.js";
+import type { ConnectionActions } from "./contracts/connection-actions.js";
 import { getCredentialSource } from "./connection-credential-source.js";
 
 

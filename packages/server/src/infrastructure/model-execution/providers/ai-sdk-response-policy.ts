@@ -1,5 +1,5 @@
 import { AI_PROVIDER } from "@skladno/shared";
-import type { ModelExecutionPolicy } from "../../../application/model-execution/model-execution-policy.js";
+import type { ModelExecutionPolicy } from "../../../application/model-execution/policies/model-execution-policy.js";
 
 
 export function createResponseProviderOptions(policy: ModelExecutionPolicy) {

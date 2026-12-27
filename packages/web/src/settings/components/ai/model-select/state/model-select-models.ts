@@ -1,6 +1,6 @@
 import { AI_PROVIDER, type AvailableAiModel } from "@skladno/shared";
 import { getModelLabel, getModelVendor } from "../model-select-presentation.js";
-import type { ModelVendor } from "./model-vendor.js";
+import type { ModelVendor } from "./contracts/model-vendor.js";
 
 
 export function getModelSelectModels(

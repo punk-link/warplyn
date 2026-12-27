@@ -7,7 +7,7 @@ import test from "node:test";
 
 import { openDatabase } from "../../../../../src/infrastructure/persistence/database/database.js";
 import { createTestPersistence } from "../../../../../test-support/create-test-persistence.js";
-import { StyleCorpusService } from "../../../../../src/application/editorial/style/style-corpus-service.js";
+import { StyleCorpusService } from "../../../../../src/application/editorial/style/services/style-corpus-service.js";
 import { APPLICATION_ERROR } from "@skladno/shared";
 import { withRepository } from "../repositories.test-utils.js";
 // Product scenarios: application.local-persistence-reopens, cross-cutting.database-reopens, history-and-publishing.style-corpus-local

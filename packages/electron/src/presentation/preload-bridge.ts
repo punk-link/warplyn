@@ -14,14 +14,14 @@ import {
     type ElectronIpcError,
     type ElectronStreamEvent,
 } from "@skladno/shared";
-import type { ElectronContextBridge } from "./electron-context-bridge.js";
-import type { ElectronIpcRenderer } from "./electron-ipc-renderer.js";
+import type { ElectronContextBridge } from "./ports/electron-context-bridge.js";
+import type { ElectronIpcRenderer } from "./ports/electron-ipc-renderer.js";
 import { createSettingsClient } from "./preload/create-settings-client.js";
 import { createAssistantClient } from "./preload/create-assistant-client.js";
 import { createArticleClient } from "./preload/create-article-client.js";
 import { createEditorialClient } from "./preload/create-editorial-client.js";
-import type { ElectronStreamSubscription } from "./preload/electron-stream-subscription.js";
-import type { ElectronApplicationStream } from "./preload/electron-application-stream.js";
+import type { ElectronStreamSubscription } from "./preload/contracts/electron-stream-subscription.js";
+import type { ElectronApplicationStream } from "./preload/ports/electron-application-stream.js";
 
 
 function createClientError(error: ElectronIpcError): Error {
@@ -197,6 +197,6 @@ export function exposeElectronApplicationClient(
 }
 
 
-export type { ElectronContextBridge } from "./electron-context-bridge.js";
+export type { ElectronContextBridge } from "./ports/electron-context-bridge.js";
 
-export type { ElectronIpcRenderer } from "./electron-ipc-renderer.js";
+export type { ElectronIpcRenderer } from "./ports/electron-ipc-renderer.js";

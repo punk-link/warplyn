@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ArticleService } from "../../../../../src/application/articles/article-service.js";
+import { ArticleService } from "../../../../../src/application/articles/services/article-service.js";
 import { withRepository } from "../repositories.test-utils.js";
 
 // Product scenarios: editorial-workflows.article-alternatives

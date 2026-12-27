@@ -6,10 +6,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { backup } from "node:sqlite";
 import test from "node:test";
-import { createAuthorSkillBackup } from "../../../src/infrastructure/recovery/author-skill-backup.js";
-import { applyPendingRestore } from "../../../src/infrastructure/recovery/pending-restore.js";
+import { createAuthorSkillBackup } from "../../../src/infrastructure/recovery/backups/author-skill-backup.js";
+import { applyPendingRestore } from "../../../src/infrastructure/recovery/restoration/pending-restore.js";
 import { readRuntimeSettings } from "../../../src/infrastructure/runtime/read-runtime-settings.js";
-import { createNativeBackupRestoration } from "../../../src/presentation/settings/desktop-settings-recovery.js";
+import { createNativeBackupRestoration } from "../../../src/presentation/settings/recovery/desktop-settings-recovery.js";
 
 
 function hashes(directory: string): Record<string, string> {

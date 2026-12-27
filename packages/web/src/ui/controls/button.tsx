@@ -1,7 +1,7 @@
 import { forwardRef, type ButtonHTMLAttributes, type PropsWithChildren } from "react";
 import { useIntl } from "react-intl";
 import { ActivityIndicator } from "../activity-indicator.js";
-import type { ControlState } from "../control-state.js";
+import type { ControlState } from "../contracts/control-state.js";
 import { joinClassNames } from "./join-class-names.js";
 import { controlStateClasses } from "./control-state-classes.js";
 import { buttonVariantClasses } from "./button-variant-classes.js";

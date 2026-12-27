@@ -1,8 +1,8 @@
 import { APPLICATION_ERROR, HTTP_STATUS, type AcceptProposalInput, type Article } from "@skladno/shared";
 import type { SqliteDatabase } from "../../database/database.js";
 import { ApplicationServiceError } from "../../../../application/errors/application-service-error.js";
-import { ArticleDraftConflictError } from "../../../../application/articles/article-draft-conflict-error.js";
-import { ArticleRevisionConflictError } from "../../../../application/articles/article-revision-conflict-error.js";
+import { ArticleDraftConflictError } from "../../../../application/articles/errors/article-draft-conflict-error.js";
+import { ArticleRevisionConflictError } from "../../../../application/articles/errors/article-revision-conflict-error.js";
 
 
 export function acceptTranslationRefresh(

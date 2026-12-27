@@ -1,9 +1,9 @@
 import type { Article } from "@skladno/shared";
 import { reduceDraftLifecycle } from "./draft-lifecycle-reducer.js";
-import type { DraftLifecycleSessionsAction } from "./draft-lifecycle-sessions-action.js";
-import type { DraftLifecycleSessions } from "./draft-lifecycle-sessions.js";
-import type { DraftLifecycleState } from "./draft-lifecycle-state.js";
-import type { DraftPresentationState } from "./draft-presentation-state.js";
+import type { DraftLifecycleSessionsAction } from "./contracts/draft-lifecycle-sessions-action.js";
+import type { DraftLifecycleSessions } from "./contracts/draft-lifecycle-sessions.js";
+import type { DraftLifecycleState } from "./contracts/draft-lifecycle-state.js";
+import type { DraftPresentationState } from "./contracts/draft-presentation-state.js";
 
 
 export function hydrateDraftLifecycle(article: Article): DraftLifecycleState {
@@ -67,12 +67,12 @@ export function reduceDraftLifecycleSessions(sessions: DraftLifecycleSessions, a
 }
 
 
-export type { DraftConflict } from "./draft-conflict.js";
-export type { DraftFailureOperation } from "./draft-failure-operation.js";
-export type { DraftLifecycleEvent } from "./draft-lifecycle-event.js";
-export type { DraftLifecyclePhase } from "./draft-lifecycle-phase.js";
-export type { DraftLifecycleSessionEvent } from "./draft-lifecycle-session-event.js";
-export type { DraftLifecycleSessionsAction } from "./draft-lifecycle-sessions-action.js";
-export type { DraftLifecycleSessions } from "./draft-lifecycle-sessions.js";
-export type { DraftLifecycleState } from "./draft-lifecycle-state.js";
-export type { DraftPresentationState } from "./draft-presentation-state.js";
+export type { DraftConflict } from "./contracts/draft-conflict.js";
+export type { DraftFailureOperation } from "./contracts/draft-failure-operation.js";
+export type { DraftLifecycleEvent } from "./contracts/draft-lifecycle-event.js";
+export type { DraftLifecyclePhase } from "./contracts/draft-lifecycle-phase.js";
+export type { DraftLifecycleSessionEvent } from "./contracts/draft-lifecycle-session-event.js";
+export type { DraftLifecycleSessionsAction } from "./contracts/draft-lifecycle-sessions-action.js";
+export type { DraftLifecycleSessions } from "./contracts/draft-lifecycle-sessions.js";
+export type { DraftLifecycleState } from "./contracts/draft-lifecycle-state.js";
+export type { DraftPresentationState } from "./contracts/draft-presentation-state.js";

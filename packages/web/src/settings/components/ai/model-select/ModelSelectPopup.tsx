@@ -1,8 +1,8 @@
 import { ModelSelectSearch } from "./ModelSelectSearch.js";
 import { ModelVendorTabs } from "./ModelVendorTabs.js";
 import { ModelSelectResults } from "./options/ModelSelectResults.js";
-import type { ModelSelectProps } from "./model-select-props.js";
-import type { ModelSelectState } from "./state/use-model-select-state.js";
+import type { ModelSelectProps } from "./contracts/model-select-props.js";
+import type { ModelSelectState } from "./state/hooks/use-model-select-state.js";
 
 
 export function ModelSelectPopup({ props, state }: { props: ModelSelectProps; state: ModelSelectState }) {

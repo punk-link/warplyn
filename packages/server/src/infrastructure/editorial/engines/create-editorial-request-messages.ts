@@ -1,5 +1,5 @@
-import type { ModelMessage } from "../../../application/model-execution/model-message.js";
-import type { EditorialEngineRequest } from "../../../application/editorial/engine/editorial-engine-request.js";
+import type { ModelMessage } from "../../../application/model-execution/contracts/model-message.js";
+import type { EditorialEngineRequest } from "../../../application/editorial/engine/requests/editorial-engine-request.js";
 import type { AssistantInstructionSource } from "../../instructions/assistant-instruction-source.js";
 import { createEditorialMessages } from "../../instructions/create-editorial-messages.js";
 import { getBoundedArticleContext } from "../../model-execution/budgets/bounded-model-context.js";

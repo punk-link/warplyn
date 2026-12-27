@@ -1,9 +1,9 @@
 export type { EditorialEngine } from "#server/application/editorial/engine/ports/editorial-engine";
-export type { EditorialEngineRequest } from "#server/application/editorial/engine/editorial-engine-request";
-export type { EditorialEngineEvent } from "#server/application/editorial/engine/editorial-engine-event";
+export type { EditorialEngineRequest } from "#server/application/editorial/engine/requests/editorial-engine-request";
+export type { EditorialEngineEvent } from "#server/application/editorial/engine/events/editorial-engine-event";
 export type { AssistantAgent } from "#server/application/assistant/agent/ports/assistant-agent";
-export type { AssistantAgentRequest } from "#server/application/assistant/agent/assistant-agent-request";
-export type { AssistantAgentEvent } from "#server/application/assistant/agent/assistant-agent-event";
+export type { AssistantAgentRequest } from "#server/application/assistant/agent/requests/assistant-agent-request";
+export type { AssistantAgentEvent } from "#server/application/assistant/agent/events/assistant-agent-event";
 export type { AssistantAgentTool } from "#server/application/assistant/agent/assistant-agent-tool";
-export type { AssistantConversationRequest } from "#server/application/assistant/agent/assistant-conversation-request";
+export type { AssistantConversationRequest } from "#server/application/assistant/agent/requests/assistant-conversation-request";
 export type { AssistantActionIntentVerifier } from "#server/application/assistant/agent/ports/assistant-action-intent-verifier";

@@ -1,5 +1,5 @@
 import { ArticleAlternativesDialog } from "./ArticleAlternativesDialog.js";
-import type { AlternativeReview } from "./alternative-review.js";
+import type { AlternativeReview } from "./contracts/alternative-review.js";
 import type { ArticleAlternativeKind } from "@skladno/shared";
 import { useEffect, useRef, useState } from "react";
 import { useIntl } from "react-intl";

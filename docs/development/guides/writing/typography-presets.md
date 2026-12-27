@@ -1,6 +1,6 @@
 # Typography presets
 
-Add one versioned module in `packages/shared/src/style/presets`. Register only in [typography-presets.ts](../../../../packages/shared/src/style/typography-presets.ts). Existing rule kinds need no resolver, validation, UI or review changes. Regional presets share the app language list. Independent Article language validation allows custom conventions without a preset.
+Add one versioned module in `packages/shared/src/style/presets`. Register only in [typography-presets.ts](../../../../packages/shared/src/style/policies/typography-presets.ts). Existing rule kinds need no resolver, validation, UI or review changes. Regional presets share the app language list. Independent Article language validation allows custom conventions without a preset.
 
 Export a `TypographyPreset` with a stable ID and version, BCP 47 language tag, concrete preview, stable rule-slot IDs, sources, omissions, and source/expected examples. Rule IDs identify conventions that Authors can override or disable. Reuse an existing slot ID when replacing that convention; use separate IDs for disjoint punctuation classes.
 

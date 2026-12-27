@@ -1,9 +1,9 @@
-export { BUILT_IN_SKILL, editorialOperationSkillMap } from "./assistant-skills.js";
-export type { BuiltInSkillId } from "./assistant-skills.js";
-export { defaultSkillExecution, isSkillExecution, type SkillExecution } from "./skill-execution.js";
-import type { AssistantEvent } from "./assistant-events.js";
-import type { Article } from "../articles/article/article.js";
-import type { AssistantSkillRecoveryStatus } from "./assistant-skill-recovery.js";
+export { BUILT_IN_SKILL, editorialOperationSkillMap } from "./contracts/assistant-skills.js";
+export type { BuiltInSkillId } from "./contracts/assistant-skills.js";
+export { defaultSkillExecution, isSkillExecution, type SkillExecution } from "./contracts/skill-execution.js";
+import type { AssistantEvent } from "./events/assistant-events.js";
+import type { Article } from "../articles/article/contracts/article.js";
+import type { AssistantSkillRecoveryStatus } from "./contracts/assistant-skill-recovery.js";
 
 
 export type AssistantRequestScope =
@@ -43,7 +43,7 @@ export interface AssistantSkillSummary {
     reference: AssistantSkillReference;
     name: string;
     description: string;
-    execution?: import("./skill-execution.js").SkillExecution;
+    execution?: import("./contracts/skill-execution.js").SkillExecution;
     scopes?: readonly ("article" | "selection")[];
     presentation?: { order: number; label?: string; hint?: string; speedHint?: string };
 }
@@ -51,7 +51,7 @@ export interface AssistantSkillSummary {
 
 /** Renderer-safe progress for a validated capability, never a tool name or input. */
 export interface AssistantCapabilityActivity {
-    id: import("./assistant-activity-id.js").AssistantActivityId;
+    id: import("./events/assistant-activity-id.js").AssistantActivityId;
     status: "started" | "completed";
 }
 
@@ -167,7 +167,7 @@ export interface AssistantMessage {
 
 export interface AssistantEditorialResult {
     alternatives?: import("../articles/article/article-alternatives.js").ArticleAlternativeReview;
-    titleGeneration?: import("../articles/revision/revision.js").ArticleRevision["titleGeneration"];
+    titleGeneration?: import("../articles/revision/contracts/revision.js").ArticleRevision["titleGeneration"];
     metadataChanged?: boolean;
     articleChanged?: boolean;
     proposal?: string;
@@ -261,15 +261,15 @@ export interface RetryAssistantRequest {
 export type StartAssistantRequest = NewAssistantRequest | RetryAssistantRequest;
 
 
-export { ASSISTANT_EVENT, isAssistantEvent } from "./assistant-events.js";
-export type { AssistantEvent, FactCheckClaimPreview } from "./assistant-events.js";
+export { ASSISTANT_EVENT, isAssistantEvent } from "./events/assistant-events.js";
+export type { AssistantEvent, FactCheckClaimPreview } from "./events/assistant-events.js";
 
 
 export interface AssistantClient {
     setAssistantClaimSelected(articleId: string, requestId: string, claim: string, selected: boolean): Promise<void>;
     getAssistantEditMode(articleId: string): Promise<AssistantEditMode>;
     setAssistantEditMode(articleId: string, mode: AssistantEditMode): Promise<AssistantEditMode>;
-    applyAssistantEdit(articleId: string, messageId: string): Promise<import("../articles/revision/revision.js").ArticleRevision>;
+    applyAssistantEdit(articleId: string, messageId: string): Promise<import("../articles/revision/contracts/revision.js").ArticleRevision>;
     listAssistantSkills(): Promise<AssistantSkillSummary[]>;
     getAssistantSkillRecovery(): Promise<AssistantSkillRecoveryStatus>;
     retryAssistantSkillRecovery(): Promise<AssistantSkillRecoveryStatus>;

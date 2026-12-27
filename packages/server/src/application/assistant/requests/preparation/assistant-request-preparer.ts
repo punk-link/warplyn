@@ -17,7 +17,7 @@ import { prepareSkillExecution } from "../../../skills/contracts/index.js";
 import { captureAssistantArticleContext } from "./capture-assistant-article-context.js";
 import { preparationStep } from "./assistant-preparation-step.js";
 import { checkSelectionOffsets } from "../../../capabilities/contracts/selection-context.js";
-import type { AssistantPreparationResult } from "./assistant-preparation-result.js";
+import type { AssistantPreparationResult } from "./results/assistant-preparation-result.js";
 import { failure as applicationFailure, type ApplicationResult } from "../../../errors/application-result.js";
 import { unwrapApplicationResult } from "../../../errors/unwrap-application-result.js";
 

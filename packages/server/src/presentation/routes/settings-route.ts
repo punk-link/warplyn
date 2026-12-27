@@ -2,7 +2,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { readFile } from "node:fs/promises";
 import { APPLICATION_ERROR, HTTP_STATUS } from "@skladno/shared";
 
-import { ApplicationSettingsService } from "../../application/settings/application-settings-service.js";
+import { ApplicationSettingsService } from "../../application/settings/services/application-settings-service.js";
 import type { DiagnosticsWriter } from "../../contracts/diagnostics-writer.js";
 import { parseObject, readBinary, readJson, writeJson } from "../transport/json.js";
 

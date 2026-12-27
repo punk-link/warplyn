@@ -1,7 +1,7 @@
 import { useIntl } from "react-intl";
 import { ModelSelectOption } from "./ModelSelectOption.js";
-import type { ModelSelectProps } from "../model-select-props.js";
-import type { ModelSelectState } from "../state/use-model-select-state.js";
+import type { ModelSelectProps } from "../contracts/model-select-props.js";
+import type { ModelSelectState } from "../state/hooks/use-model-select-state.js";
 
 
 export function ModelSelectResults({ props, state }: { props: ModelSelectProps; state: ModelSelectState }) {

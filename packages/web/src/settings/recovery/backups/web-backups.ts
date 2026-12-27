@@ -1,11 +1,11 @@
 import { success, failure } from "@skladno/shared";
 import type { BackupPolicy } from "@skladno/shared";
 import { importBackupBundle, writeBackupBundle } from "./web-backup-bundles.js";
-import { WEB_BACKUP_ERROR, WebBackupError } from "./web-backup-error.js";
+import { WEB_BACKUP_ERROR, WebBackupError } from "./errors/web-backup-error.js";
 import { unwrapWebBackup } from "./unwrap-web-backup.js";
-import type { WebBackupResult } from "./web-backup-result.js";
-import { type BackupDirectoryHandle as BackupBundleDirectoryHandle } from "./backup-directory-handle.js";
-import { type BackupBundleClient } from "./backup-bundle-client.js";
+import type { WebBackupResult } from "./results/web-backup-result.js";
+import { type BackupDirectoryHandle as BackupBundleDirectoryHandle } from "./contracts/backup-directory-handle.js";
+import { type BackupBundleClient } from "./contracts/backup-bundle-client.js";
 
 
 interface BackupDirectoryHandle extends BackupBundleDirectoryHandle {

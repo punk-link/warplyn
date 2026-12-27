@@ -1,8 +1,8 @@
 import { APPLICATION_ERROR, HTTP_STATUS } from "@skladno/shared";
 import { ApplicationServiceError } from "../../errors/application-service-error.js";
-import { AssistantEditError } from "../assistant-edit-error.js";
+import { AssistantEditError } from "../errors/assistant-edit-error.js";
 import type { AssistantCapabilityLoop } from "../capabilities/execution/assistant-capability-loop.js";
-import type { AssistantCompletionService } from "./assistant-completion-service.js";
+import type { AssistantCompletionService } from "./services/assistant-completion-service.js";
 import type { PreparedAssistantRequest } from "../requests/preparation/prepared-assistant-request.js";
 import type { CompletionEvent } from "./completion-event.js";
 
