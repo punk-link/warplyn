@@ -3,6 +3,7 @@ import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext
 import { useIntl } from "react-intl";
 import { EditorNotesContext } from "./editor-notes-context.js";
 import { getEditorNoteRange } from "./editor-note-range.js";
+import { editorNoteSpacingTag, updateEditorNoteSpacing } from "./editor-note-spacing.js";
 
 const highlightName = "warplyn-editor-note";
 
@@ -54,6 +55,7 @@ export function EditorNoteMarkers({ content }: { content: string }) {
     useLayoutEffect(
         () => {
             if (!context?.notes.length) {
+                updateEditorNoteSpacing(editor, content, []);
                 setMarkers([]);
                 return;
             }
@@ -67,6 +69,7 @@ export function EditorNoteMarkers({ content }: { content: string }) {
                     () => {
                         frame = requestAnimationFrame(
                             () => {
+                                updateEditorNoteSpacing(editor, content, context?.notes ?? []);
                                 const bounds = container.current?.getBoundingClientRect();
                                 if (!bounds)
                                     return;
@@ -94,7 +97,10 @@ export function EditorNoteMarkers({ content }: { content: string }) {
             update();
 
             const unregister = editor.registerUpdateListener(
-                ({ dirtyElements, dirtyLeaves }) => {
+                ({ dirtyElements, dirtyLeaves, tags }) => {
+                    if (tags.has(editorNoteSpacingTag))
+                        return;
+
                     if (dirtyElements.size || dirtyLeaves.size)
                         update();
                 }

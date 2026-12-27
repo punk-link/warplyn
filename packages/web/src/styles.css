@@ -64,6 +64,10 @@
 }
 
 @layer base {
+    [data-article-spelling] [style*="--editor-note-gap"] {
+        padding-inline-end: var(--editor-note-gap);
+    }
+
     .workspace-scroll {
         scrollbar-width: thin;
         scrollbar-color: transparent transparent;
