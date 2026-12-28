@@ -93,6 +93,9 @@ test(
                 selected
             );
             const note = entries.find((entry) => entry.label === "Add editor note…");
+            const noteIndex = entries.indexOf(note!);
+            assert.equal(entries[noteIndex - 1]?.label, "Skills");
+            assert.equal(entries[noteIndex + 1]?.label, note?.label);
             assert.equal(note?.enabled, selected);
             assert.ok(note?.click);
             Reflect.apply(note.click, undefined, []);

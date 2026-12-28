@@ -60,6 +60,12 @@ export async function getEditorMenuEntries(
 
     return [
         { type: "separator" },
+        { label: label("text"), submenu: formats.filter((format) => ["bold", "italic", "strikethrough", "code"].includes(format.id)).map(formatItem) },
+        ...formats.filter((format) => format.id === "link").map(formatItem),
+        { label: label("paragraph"), submenu: blocks },
+        { label: label("lists"), submenu: formats.filter((format) => ["bullet", "number"].includes(format.id)).map(formatItem) },
+        { type: "separator" },
+        { label: metadata.label, submenu: skillItems },
         ...formats.filter((format) => format.id === "note").map(
             (format): MenuItemConstructorOptions => ({
                 label: label("note") || format.name,
@@ -67,12 +73,6 @@ export async function getEditorMenuEntries(
                 click: () => dispatch("format", format.id),
             })
         ),
-        { label: label("text"), submenu: formats.filter((format) => ["bold", "italic", "strikethrough", "code"].includes(format.id)).map(formatItem) },
-        ...formats.filter((format) => format.id === "link").map(formatItem),
-        { label: label("paragraph"), submenu: blocks },
-        { label: label("lists"), submenu: formats.filter((format) => ["bullet", "number"].includes(format.id)).map(formatItem) },
-        { type: "separator" },
-        { label: metadata.label, submenu: skillItems },
         ...formats.filter((format) => format.id === "note").map(
             (format): MenuItemConstructorOptions => ({
                 label: format.name,
