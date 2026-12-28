@@ -11,10 +11,12 @@ import { matchEvaluationEvidenceSource } from "../provenance/assistant-evaluatio
 
 function collectImpact(record, cwd) {
     try {
-        const paths = evaluationGit(cwd, "diff", "--name-only", "--no-renames", "-z", record.previousCommit, record.sourceCommit)
+        const fields = evaluationGit(cwd, "diff", "--name-status", "--no-renames", "-z", record.previousCommit, record.sourceCommit)
             .split(String.fromCharCode(0)).filter(Boolean);
+        const paths = fields.filter((_, index) => index % 2 === 1);
+        const modified = paths.filter((_, index) => fields[index * 2] === "M");
         const lock = (commit) => JSON.parse(evaluationGit(cwd, "show", `${commit}:package-lock.json`));
-        const presentationOnly = paths.filter(
+        const presentationOnly = modified.filter(
             (path) => isPresentationOnlySettingsChange(
                 path,
                 {
@@ -115,11 +117,14 @@ export function reviewAssistantEvaluation(record, { cwd = process.cwd(), manual 
     const report = createReleaseEvaluationReport(record, context, acceptedOverride ? override.reason : null, cwd);
     const path = resolve(cwd, evaluationGit(cwd, "rev-parse", "--git-path", "release-assistant-evaluation.json"));
     writeFileSync(path, `${JSON.stringify(report, null, 2)}\n`);
-    print(`Assistant evaluation: ${readiness}. Impact: ${impact.matches.map((match) => `${match.category}: ${match.path}`).join(", ") || "none"}.`);
+    print(`Assistant evaluation: ${readiness}. ${impact.matches.length} impact matches, ${impact.scenarios.length} selected scenarios.`);
     if (suiteEvidence.missing.length)
         print(`Evaluation evidence gaps: ${suiteEvidence.missing.join("; ")}.`);
 
-    print(`Saved ${path}. ${report.command}`);
+    print(`Saved ${path}.`);
+    if (impact.live && readiness !== "ready")
+        print(report.command);
+
     assert(
         acceptedOverride || !impact.uncertain && (!impact.live || readiness === "ready"),
         "Assistant evidence needs review. Run the selected evaluations, or record a source-bound reason in the Git metadata " +
@@ -166,7 +171,7 @@ function createReleaseEvaluationReport(record, { impact, evidence, sourceMatch, 
             usage: evidence.usage
         } : null,
         override: overrideReason,
-        command: "npm run assistant:eval -- --live --config <local-config.json> --budget <USD>",
+        command: "npm run assistant:eval -- --live --config assistant-evaluation.example.json --budget 0.50",
         note: "Detection makes no provider calls. Core, browser, desktop, and manual quality checks remain separate."
     };
 }

@@ -17,7 +17,14 @@ const unexpectedOfflineScenarioPattern = /unexpected offline scenario/u;
 const incompleteOfflineSamplesPattern = /incomplete offline samples/u;
 const incompatibleVersionMetadataPattern = /missing or incompatible version metadata/u;
 import { classifyAssistantImpact } from "./assistant-evaluation-impact.mjs";
-import { evaluationFingerprint } from "./assistant-evaluation-evidence.mjs";
+import { evaluationFingerprint, evaluationRubric } from "./assistant-evaluation-evidence.mjs";
+
+test(
+    "the evaluation rubric resolves the production scenario and grading files",
+    () => {
+        assert.equal(evaluationRubric(process.cwd(), {}).length, 64);
+    }
+);
 
 test(
     "release impact uses both range endpoints, includes deleted owners, and binds manual gaps to the source",

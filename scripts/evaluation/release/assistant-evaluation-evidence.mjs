@@ -89,10 +89,11 @@ export function evaluationRubric(cwd, config) {
     const hash = createHash("sha256");
     hash.update(JSON.stringify(config));
     for (const name of [
-        "assistant/evaluation-scenarios.ts",
-        "assistant/evaluation-assertions.ts",
-        "editorial/editorial-evaluation-scenarios.ts",
-        "editorial/editorial-evaluation-grading.ts"
+        "assistant/scenarios/evaluation-scenarios.ts",
+        "assistant/scenarios/formatting-evaluation-scenarios.ts",
+        "assistant/grading/evaluation-assertions.ts",
+        "editorial/scenarios/editorial-evaluation-scenarios.ts",
+        "editorial/grading/editorial-evaluation-grading.ts"
     ]) {
         hash.update(readFileSync(join(cwd, "packages/ai-evaluation/src", name)));
     }
