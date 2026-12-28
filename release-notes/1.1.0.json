@@ -1,0 +1,44 @@
+{
+    "version": "1.1.0",
+    "previousTag": "v1.0.5",
+    "previousCommit": "050a7cb265164eab21ff95327c2b667b508d04ef",
+    "baseline": "published",
+    "sourceCommit": "0f525e2beeb540be5d3a808f6140fe4081f8a2da",
+    "reviewed": true,
+    "maintenanceOnly": false,
+    "entries": [
+        {
+            "bugFix": false,
+            "text": "Fixes vulnerabilities in HTML import and HTTPS desktop updates.",
+            "commits": [
+                "ab5b5ac5584f30a04dd77ee09590d7f618b12f55",
+                "e2abd3bd83f2da3ff0e0422121f68140fdd6429a"
+            ]
+        },
+        {
+            "bugFix": false,
+            "text": "AI settings now let you set first-response and stream-inactivity limits, retry counts, and maximum provider retry delays, with per-connection overrides.",
+            "commits": [
+                "30c89292d38635fbb3735e62b6030416f2aff88e",
+                "bd3c2c8bc8a4ef83f1511f34da16291aff285d7a",
+                "8ae32f9353b42148b96c297e6a586c4e7a2b2ebf",
+                "e35bbf820c78fce8ffca18edb9d70cacb9cf42e7"
+            ]
+        },
+        {
+            "bugFix": false,
+            "text": "The overall assistant request limit now also applies to standalone editorial operations, bounding their streaming requests.",
+            "commits": [
+                "e992047f583ce47f6794c17ed8e366f36ae83ec3",
+                "aea7dd399cc34ef70a1112019e895ffff99ab588",
+                "30c89292d38635fbb3735e62b6030416f2aff88e"
+            ]
+        }
+    ],
+    "security": true,
+    "securityReason": "Fixes vulnerabilities affecting HTML import and HTTPS desktop updates.",
+    "securityCommits": [
+        "ab5b5ac5584f30a04dd77ee09590d7f618b12f55",
+        "e2abd3bd83f2da3ff0e0422121f68140fdd6429a"
+    ]
+}

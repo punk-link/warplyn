@@ -4,7 +4,7 @@ const presentationPaths = /packages\/web\/src\/.*(?:assistant|Assistant)|package
 const sharedPaths = /packages\/(?:shared|server)\//u;
 const testPaths = /(?:\.(?:test|spec)\.[cm]?[jt]sx?$|\/(?:tests|test-support)\/)/u;
 const aiDependency = /(?:^|\/node_modules\/|^node_modules\/)(?:ai|zod|yaml|@ai-sdk\/[^/]+)$/u;
-const evaluationRuntimePaths = /^(?:scripts\/(?:evaluation\/live\/)?assistant-evaluation(?:-grading)?\.mjs|assistant-evaluation\.example\.json)$/u;
+const evaluationRuntimePaths = /^(?:scripts\/(?:evaluation\/live\/)?assistant-evaluation(?:-grading|-live-provider)?\.mjs|assistant-evaluation\.example\.json)$/u;
 const evaluationWorkspacePaths = /^packages\/ai-evaluation\/(?:src\/.+\.ts|(?:package|tsconfig)\.json)$/u;
 const evaluationFixturePaths =
     /^packages\/server\/(?:src\/test-support\/assistant-evaluation\/|test-support\/evaluation-api\/).+\.ts$/u;
@@ -161,8 +161,13 @@ export function classifyAssistantImpact(paths, dependencies = [], baselineKnown 
     if (!baselineKnown)
         matches.push({ path: "comparison", category: "uncertain", changeType: "uncertain", suites });
 
+    return summarizeImpact(matches);
+}
+
+
+export function summarizeImpact(matches) {
     const categories = new Set(matches.map((match) => match.category));
-    const live = ["decisions", "execution", "dependencies", "evaluation"].some((category) => categories.has(category));
+    const live = ["decisions", "execution", "dependencies", "evaluation", "cross-cutting"].some((category) => categories.has(category));
     const selectedSuites = [...new Set(matches.flatMap((match) => match.suites))];
 
     return {

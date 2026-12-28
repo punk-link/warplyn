@@ -104,7 +104,8 @@ test(
                     )
                 }
             );
-            assert.deepEqual(events.slice(1, 6), ["generate", "review tests", "approve", "run verify:core", "run verify:browser"]);
+            assert.equal(events[1], "run audit:shipped");
+            assert.deepEqual(events.slice(2, 7), ["generate", "review tests", "approve", "run verify:core", "run verify:browser"]);
             assert.equal(events.at(-1), `push --atomic origin HEAD:refs/heads/main refs/tags/v${expected}`);
             const record = readTaggedNotes(expected, `v${expected}`, cwd);
             assert.equal(record.reviewed, true);
@@ -197,7 +198,7 @@ test(
         const cancelledPattern = /Release cancelled/;
         await assert.rejects(() => run(false), cancelledPattern);
         assert.equal(JSON.parse(readFileSync(join(cwd, "release-notes/0.5.6.json"))).reviewed, false);
-        assert.equal(events.length, 1);
+        assert.deepEqual(events, ["fetch origin --tags --quiet", "run audit:shipped"]);
         assert.equal(JSON.parse(readFileSync(join(cwd, "package.json"))).version, "0.5.5");
         await run(true);
         assert.equal(generations, 1);
@@ -207,9 +208,9 @@ test(
 
 
 test(
-    "generation and verification failures cannot version, tag, or push a release",
+    "audit, generation and verification failures cannot version, tag, or push a release",
     async (t) => {
-        for (const stage of ["generation", "verification"]) {
+        for (const stage of ["audit", "generation", "verification"]) {
             const cwd = repository(t);
             const events = [];
             const processes = releaseProcesses(cwd, events);
@@ -220,7 +221,10 @@ test(
                     {
                         cwd,
                         ...processes,
-                        npm: () => {
+                        npm: (args) => {
+                            if (args[1] === "audit:shipped" && stage !== "audit")
+                                return;
+
                             throw new Error("Failed verification");
                         },
                         reviewNotes: (options) => reviewReleaseNotes(
@@ -230,6 +234,7 @@ test(
                                 print: () => undefined,
                                 approve: async () => true,
                                 generate: async () => {
+                                    assert.notEqual(stage, "audit");
                                     if (stage === "generation")
                                         throw new Error("Failed generation");
 
@@ -420,6 +425,9 @@ test(
                         ...processes,
                         npm: (args) => {
                             assert.equal(args[0], "run");
+                            if (args[1] === "audit:shipped")
+                                return;
+
                             if (stage === "during")
                                 writeFileSync(join(cwd, "feature.txt"), "Changed while verifying");
                             else

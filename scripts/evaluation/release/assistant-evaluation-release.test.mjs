@@ -17,7 +17,14 @@ const unexpectedOfflineScenarioPattern = /unexpected offline scenario/u;
 const incompleteOfflineSamplesPattern = /incomplete offline samples/u;
 const incompatibleVersionMetadataPattern = /missing or incompatible version metadata/u;
 import { classifyAssistantImpact } from "./assistant-evaluation-impact.mjs";
-import { evaluationFingerprint } from "./assistant-evaluation-evidence.mjs";
+import { evaluationFingerprint, evaluationRubric } from "./assistant-evaluation-evidence.mjs";
+
+test(
+    "the evaluation rubric resolves the production scenario and grading files",
+    () => {
+        assert.equal(evaluationRubric(process.cwd(), {}).length, 64);
+    }
+);
 
 test(
     "release impact uses both range endpoints, includes deleted owners, and binds manual gaps to the source",
@@ -58,7 +65,15 @@ test(
         );
         assert.throws(() => reviewAssistantEvaluation(record, options), needsReviewPattern);
         assert.ok(reviewAssistantEvaluation(record, { ...options, manual: true }).override);
-        assert.throws(() => reviewAssistantEvaluation({ ...record, sourceCommit: "unknown" }, { ...options, manual: true }), needsReviewPattern);
+        const comparisonUnavailable = /release comparison is unavailable/u;
+        assert.throws(() => reviewAssistantEvaluation({ ...record, sourceCommit: "unknown" }, { ...options, manual: true }), comparisonUnavailable);
+        const shared = join(cwd, "packages/shared/src");
+        mkdirSync(shared, { recursive: true });
+        writeFileSync(join(shared, "unknown.ts"), "export {};");
+        git("add", "packages/shared");
+        git("commit", "-m", "unclassified change");
+        const unclassified = /Unclassified changes \(1\).*Rerunning evaluations cannot classify/u;
+        assert.throws(() => reviewAssistantEvaluation({ previousCommit, sourceCommit: git("rev-parse", "HEAD") }, options), unclassified);
     }
 );
 
@@ -82,6 +97,9 @@ test(
         writeFileSync(join(cwd, ".gitignore"), ".assistant-evaluations/\n");
         writeFileSync(join(cwd, "package-lock.json"), '{"packages":{}}');
         const owner = "packages/server/src/infrastructure/model-execution/recovery/model-call-recovery.ts";
+        const beforeMetadata = commit("Before shared package configuration");
+        mkdirSync(join(cwd, "packages/shared"), { recursive: true });
+        writeFileSync(join(cwd, "packages/shared/package.json"), "{}");
         mkdirSync(dirname(join(cwd, owner)), { recursive: true });
         writeFileSync(join(cwd, owner), "before");
         const previousCommit = commit("Baseline");
@@ -132,12 +150,18 @@ test(
         assert.doesNotMatch(readFileSync(join(cwd, ".git/release-assistant-evaluation.json"), "utf8"), privateArticleSentinelPattern);
 
         const offlineEvidence = createOfflineEvidence(sourceCommit, cwd, scenarios);
+        const reviewCrossCutting = () => reviewAssistantEvaluation({ previousCommit: beforeMetadata, sourceCommit }, options);
+        assert.throws(reviewCrossCutting, evidenceReviewRequiredPattern);
         const offlinePath = join(cwd, ".assistant-evaluations/latest-offline.json");
         const reviewOffline = (updatedEvidence = offlineEvidence) => {
             writeFileSync(offlinePath, JSON.stringify(updatedEvidence));
             return reviewAssistantEvaluation({ previousCommit, sourceCommit }, options);
         };
         const healthyOfflineReport = reviewOffline();
+        const automatic = reviewCrossCutting();
+        assert.equal(automatic.override, null);
+        assert.equal(automatic.impact.uncertain, false);
+        assert.equal(automatic.impact.matches.find((match) => match.category === "cross-cutting").owner, "package configuration");
         assert.equal(healthyOfflineReport.readiness, "ready", "offline evidence must remain advisory");
         assert.equal(healthyOfflineReport.suiteEvidence.required.assistant.offline, "ready");
         assert.equal(healthyOfflineReport.suiteEvidence.required.editorial.offline, "ready");

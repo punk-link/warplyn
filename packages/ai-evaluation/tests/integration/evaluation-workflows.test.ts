@@ -6,6 +6,7 @@ import { MockLanguageModelV3 } from "ai/test";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { gradeEvaluation } from "../../src/assistant/grading/evaluation-assertions.js";
+import { EvaluationModelCallObserver } from "../../src/assistant/observation/evaluation-model-call-observer.js";
 import type { EvaluationFaultInjection } from "../../src/assistant/faults/contracts/evaluation-fault-injection.js";
 import type { EvaluationResult } from "../../src/assistant/observation/results/evaluation-result.js";
 import { evaluationArticleLeakMarker, evaluationScenarios } from "../../src/assistant/scenarios/evaluation-scenarios.js";
@@ -44,6 +45,19 @@ for (const scenario of evaluationScenarios) {
         }
     );
 }
+
+
+test(
+    "a later live sample subtracts earlier model calls exactly once",
+    async () => {
+        const result = await runOfflineScenario(findScenario("discover-article"));
+        const observer = new EvaluationModelCallObserver({ result, modelStepCount: () => 11 });
+        observer.beginAssistantStepTracking(8);
+        observer.recordArtifactCompletion("generate_proposal", result.routing.calls[0]);
+        assert.equal(observer.captureRoutingModelSteps(), 3);
+        assert.equal(result.routing.artifactModelStep, 3);
+    }
+);
 
 
 test(

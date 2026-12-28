@@ -9,6 +9,7 @@ const runtimePaths = [
     "packages/ai-evaluation",
     "packages/shared",
     "scripts/evaluation/live/assistant-evaluation.mjs",
+    "scripts/evaluation/live/assistant-evaluation-live-provider.mjs",
     "scripts/evaluation/live/assistant-evaluation-grading.mjs",
     "assistant-evaluation.example.json",
     "tsconfig.json",

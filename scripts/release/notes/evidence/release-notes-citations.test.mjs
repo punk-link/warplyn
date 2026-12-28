@@ -193,6 +193,11 @@ test(
             await generateReleaseNotes(
                 config(
                     (input, request) => {
+                        if (input.stage === "review") {
+                            const [first] = model(input).findings;
+                            return { complete: true, findings: [{ ...first, evidenceIds: input.allowedEvidenceIds }] };
+                        }
+
                         if (input.stage === "synthesize") {
                             checked = true;
                             assert(input.allowedEvidenceIds.includes("E262"));
@@ -263,6 +268,89 @@ test(
             draft
         );
         assert.equal(attempts, 2);
+    }
+);
+
+
+function pairedEvidence(cwd) {
+    const changes = [...context.changes, { path: "import.ts", patch: "validateImport()" }];
+    return { cwd, context: { ...context, changes }, commits: ["abc", "def"] };
+}
+
+
+function pairedFindings(input) {
+    const result = model(input);
+    result.findings[1].commits = ["def"];
+    result.findings[1].kind = "security";
+
+    return result;
+}
+
+
+const secureDraft = {
+    ...draft,
+    security: true,
+    securityReason: "Validate imports.",
+    securityCommits: ["def"],
+    entries: [...draft.entries, { text: "Validate imports.", commits: ["def"], bugFix: true }]
+};
+
+
+test(
+    "a mismatched entry after wording correction gets a separate citation retry before verification",
+    async (t) => {
+        const stages = [];
+        const override = (input) => {
+            stages.push(input.stage);
+            if (input.stage === "review")
+                return pairedFindings(input);
+
+            if (input.stage === "verify")
+                return { ...model(input), securityFix: true };
+
+            if (input.stage !== "synthesize")
+                return undefined;
+
+            const result = { draft: secureDraft, entryEvidence: [["E1"], ["E2"]], securityEvidenceIds: ["E2"] };
+            if (!input.claimFeedback)
+                return { ...result, entryEvidence: [] };
+
+            if (!input.citationCorrection)
+                return { ...result, entryEvidence: [["E2"], ["E2"]] };
+
+            assert(input.citationCorrection.includes("Each entry commit"));
+
+            return result;
+        };
+        const settings = config(override, pairedEvidence(repository(t)));
+        assert.deepEqual(await generateReleaseNotes(settings), secureDraft);
+        assert.deepEqual(stages, ["review", "synthesize", "synthesize", "synthesize", "verify", "verify", "verify"]);
+    }
+);
+
+
+test(
+    "a mismatched security commit cannot be checkpointed or verified even if a visible entry supports it",
+    async (t) => {
+        const cwd = repository(t);
+        let attempts = 0;
+        const override = (input) => {
+            if (input.stage === "review")
+                return pairedFindings(input);
+
+            if (input.stage !== "synthesize")
+                return undefined;
+
+            attempts++;
+
+            return { draft: { ...secureDraft, securityCommits: ["abc"] }, entryEvidence: [["E1"], ["E2"]], securityEvidenceIds: ["E2"] };
+        };
+        const invalid = /invalid source or commit citations/;
+        await assert.rejects(() => generateReleaseNotes(config(override, pairedEvidence(cwd))), invalid);
+        assert.equal(attempts, 2);
+        const directory = join(cwd, ".git/release-notes-cascade");
+        for (const name of readdirSync(directory))
+            assert(!JSON.parse(readFileSync(join(directory, name), "utf8")).draft);
     }
 );
 

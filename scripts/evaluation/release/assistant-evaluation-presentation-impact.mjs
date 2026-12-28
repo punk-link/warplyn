@@ -2,7 +2,11 @@ import ts from "typescript";
 
 
 const settingsPaths = new Set(
-    ["packages/shared/src/settings/settings.ts", "packages/server/src/application/settings/application-settings-normalizers.ts"]
+    [
+        "packages/shared/src/settings/settings.ts",
+        "packages/server/src/application/settings/application-settings-normalizers.ts",
+        "packages/server/src/application/settings/contracts/general-settings-normalizer.ts"
+    ]
 );
 const whitespacePattern = /\s+/gu;
 const normalizer = 'typeof candidate.showProposalDiffStripes === "boolean" ? candidate.showProposalDiffStripes : false';

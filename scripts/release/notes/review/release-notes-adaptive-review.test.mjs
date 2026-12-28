@@ -210,7 +210,7 @@ test(
 
 
 test(
-    "incomplete consolidation reviews smaller groups without dropping existing findings",
+    "eight reviewed highlights reach wording without intermediate requests",
     async () => {
         const changes = Array.from({ length: 8 }, (_, index) => ({ path: `source-${index}.ts`, patch: "small source" }));
         let splits = 0;
@@ -229,7 +229,7 @@ test(
             )
         );
         assert.deepEqual(result, draft);
-        assert.equal(splits, 3);
+        assert.equal(splits, 0);
     }
 );
 

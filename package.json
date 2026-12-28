@@ -9,7 +9,7 @@
             "yauzl": "^3.4.0"
         }
     },
-    "version": "1.0.5",
+    "version": "1.1.0",
     "workspaces": [
         "packages/*"
     ],
@@ -49,6 +49,7 @@
         "docs:check": "node scripts/checks/documentation/check-agent-docs.mjs",
         "release": "node scripts/release/release.mjs stable",
         "release:preview": "node scripts/release/release.mjs preview",
+        "audit:shipped": "npm audit --omit=dev --audit-level=high && node scripts/release/audit-electron.mjs",
         "verify:core": "node scripts/verification/verify-core.mjs",
         "verify:pr": "node scripts/verification/verify-pr.mjs",
         "verify:browser": "playwright test",
@@ -56,6 +57,9 @@
         "build": "npm run build --workspaces --if-present && npm run lint",
         "test": "node --test scripts/**/*.test.mjs && npm run test --workspaces --if-present",
         "evaluation:boundaries:check": "node scripts/checks/architecture/evaluation-boundaries.mjs"
+    },
+    "dependencies": {
+        "posthog-js": "^1.438.12"
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
@@ -70,7 +74,6 @@
         "eslint-plugin-react-hooks": "^7.1.1",
         "globals": "^17.3.0",
         "parse5": "8.1.1",
-        "posthog-js": "^1.438.12",
         "promptfoo": "0.126.0",
         "typescript": "^5.7.2",
         "typescript-eslint": "^8.65.0",

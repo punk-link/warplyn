@@ -56,7 +56,12 @@ async function executeLiveSample(execution, scenario, sampleNumber, runEvaluatio
         scenario,
         {
             engine: execution.engine,
+            agent: execution.agent,
             verifier: execution.verifier,
+            telemetry: execution.telemetry,
+            telemetryEvents: execution.telemetryEvents,
+            modelCalls: execution.modelCalls,
+            modelStepCount: execution.modelStepCount,
             liveWorkflow: execution.config.liveWorkflow,
             signal: AbortSignal.timeout(120_000)
         }

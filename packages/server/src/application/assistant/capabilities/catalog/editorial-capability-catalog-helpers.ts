@@ -45,10 +45,15 @@ export function getEditorialOperationFor(input: EditorialCapabilityStreamContext
 export function calculateClassificationRank(query: string, entry: EditorialOperationClassification): number {
     const letterPattern = /[^\p{L}\p{N}]+/u;
     const splitIntoWords = (value: string): readonly string[] => value.toLowerCase().split(letterPattern).filter((word) => word.length > 1);
-    const queryWords = new Set(splitIntoWords(query));
+    const words = splitIntoWords(query);
+    const queryWords = new Set(words);
+    const phrase = ` ${words.join(" ")} `;
+    const explicitExclusion = entry.kind === "excluded" &&
+        entry.aliases.some((alias) => phrase.includes(` ${splitIntoWords(alias).join(" ")} `));
+    const score = splitIntoWords([entry.id, entry.outcome, ...entry.aliases, entry.reason ?? ""].join(" "))
+        .reduce((total, word) => total + (queryWords.has(word) ? 1 : 0), 0);
 
-    return splitIntoWords([entry.id, entry.outcome, ...entry.aliases, entry.reason ?? ""].join(" "))
-        .reduce((score, word) => score + (queryWords.has(word) ? 1 : 0), 0);
+    return explicitExclusion ? Number.MAX_SAFE_INTEGER : score;
 }
 
 
