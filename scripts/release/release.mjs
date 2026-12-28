@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { classifiedReleaseVersion, validateReleaseRecord } from "./notes/release-notes-record.mjs";
+import { classifiedReleaseVersion, readTaggedNotes, validateReleaseRecord } from "./notes/release-notes-record.mjs";
+import { githubRepository, requireReleaseCI } from "./release-ci.mjs";
 import { assertReleaseWorktree, reviewReleaseNotes } from "./notes/review/release-notes-review.mjs";
 import { previewComparison } from "./notes/release-notes.mjs";
 import { runReleaseStep } from "./release-progress.mjs";
@@ -97,6 +98,9 @@ export async function release(
     const { mode, requestedVersion, values } = parseReleaseArguments(args);
     const execute = (command, commandArgs, options = {}) => runCommand(command, commandArgs, { cwd, ...options });
     await runReleaseStep("Fetching release tags", () => execute("git", ["fetch", "origin", "--tags", "--quiet"]));
+    if (values.resume)
+        return resumeRelease(mode, cwd, execute);
+
     const draftVersion = await readNextReleaseVersion(cwd, mode, requestedVersion, execute);
     if (values.compare) {
         await runReleaseStep("Generating release comparison", (progress) => compareNotes(draftVersion, values.compare, cwd, progress));
@@ -105,14 +109,13 @@ export async function release(
 
     await assertReleaseTagAvailable(`v${draftVersion}`, execute);
 
-    const branch = (await execute("git", ["rev-parse", "--abbrev-ref", "HEAD"], { stdio: "pipe" })).trim();
-
-    assert(branch && branch !== "HEAD", "Release requires a checked-out branch. Switch to the intended release branch and rerun release.");
+    const target = await releaseTarget(execute);
 
     await runReleaseStep("Auditing shipped dependencies", () => npm(["run", "audit:shipped"], { cwd }));
     const record = await reviewNotes({ version: draftVersion, previousTag: values["previous-tag"], manual: values.manual, cwd });
-    const candidate = await verifyReleaseCandidate(record, draftVersion, { cwd, npm, execute });
-    await commitReviewedRelease({ ...candidate, branch }, { cwd, npm, execute });
+    const candidate = await verifyReleaseCandidate(record, draftVersion, { cwd, npm, execute, base: target.base });
+    await commitReviewedRelease(candidate, { cwd, npm, execute });
+    await publishCandidate(candidate.tag, target, execute);
 }
 
 
@@ -130,7 +133,7 @@ function parseReleaseArguments(args) {
         {
             args,
             allowPositionals: true,
-            options: { "previous-tag": { type: "string" }, compare: { type: "string" }, manual: { type: "boolean" } }
+            options: { "previous-tag": { type: "string" }, compare: { type: "string" }, manual: { type: "boolean" }, resume: { type: "boolean" } }
         }
     );
 
@@ -142,6 +145,7 @@ function parseReleaseArguments(args) {
     );
 
     assert(!values.compare || (!values.manual && !values["previous-tag"]), "Comparison mode cannot use --manual or --previous-tag.");
+    assert(!values.resume || !requestedVersion && Object.keys(values).length === 1, "Use --resume alone on the reviewed release commit.");
 
     return { mode, requestedVersion, values };
 }
@@ -162,7 +166,7 @@ async function readNextReleaseVersion(cwd, mode, requestedVersion, execute) {
 }
 
 
-async function verifyReleaseCandidate(record, draftVersion, { cwd, npm, execute }) {
+async function verifyReleaseCandidate(record, draftVersion, { cwd, npm, execute, base }) {
     const version = classifiedReleaseVersion(record);
 
     const tag = `v${version}`;
@@ -173,7 +177,8 @@ async function verifyReleaseCandidate(record, draftVersion, { cwd, npm, execute 
 
     const source = (await execute("git", ["rev-parse", "HEAD"], { stdio: "pipe" })).trim();
 
-    await runReleaseStep("Running core verification", () => npm(["run", "verify:core"], { cwd }));
+    const env = { ...process.env, BASE_SHA: base, HEAD_SHA: "" };
+    await runReleaseStep("Running core verification", () => npm(["run", "verify:core"], { cwd, env }));
 
     await runReleaseStep("Running browser verification", () => npm(["run", "verify:browser"], { cwd }));
 
@@ -193,7 +198,7 @@ async function verifyReleaseCandidate(record, draftVersion, { cwd, npm, execute 
 }
 
 
-async function commitReviewedRelease({ version, tag, notesPath, branch }, { cwd, npm, execute }) {
+async function commitReviewedRelease({ version, tag, notesPath }, { cwd, npm, execute }) {
     await assertReleaseTagAvailable(tag, execute);
 
     await npm(["pkg", "set", `version=${version}`], { cwd });
@@ -207,12 +212,56 @@ async function commitReviewedRelease({ version, tag, notesPath, branch }, { cwd,
     await execute("git", ["add", notesPath, "package.json", "package-lock.json", "packages/electron/package.json"]);
 
     await runReleaseStep("Committing reviewed release", () => execute("git", ["commit", "-m", `Release ${tag}`]));
+    await execute("git", ["update-ref", "refs/warplyn/release-candidate", "HEAD"]);
+}
 
-    await execute("git", ["tag", tag]);
 
-    await runReleaseStep(
-        "Pushing the release commit and tag",
-        () =>
-            execute("git", ["push", "--atomic", "origin", `HEAD:refs/heads/${branch}`, `refs/tags/${tag}`])
-    );
+async function releaseTarget(execute) {
+    const git = async (...args) => (await execute("git", args, { stdio: "pipe" })).trim();
+    const branch = await git("rev-parse", "--abbrev-ref", "HEAD");
+    assert(branch !== "HEAD", "Release requires a checked-out branch. Switch to main and rerun release.");
+    assert.equal(branch, "main", "Release CI runs on main. Switch to main before releasing.");
+    const base = await git("rev-parse", "--verify", "refs/remotes/origin/main");
+    await git("merge-base", "--is-ancestor", base, "HEAD");
+    const repository = githubRepository(await git("remote", "get-url", "origin"));
+    assert.equal(githubRepository(await git("remote", "get-url", "--push", "origin")), repository);
+
+    return { base, repository };
+}
+
+
+async function resumeRelease(mode, cwd, execute) {
+    const target = await releaseTarget(execute);
+    const { version } = JSON.parse(readFileSync(join(cwd, "package.json"), "utf8"));
+    assert.equal(PREVIEW_VERSION.test(version), mode === "preview", "Resume with the matching release channel.");
+    const record = readTaggedNotes(version, "HEAD", cwd);
+    validateReleaseRecord(record, version, "HEAD", cwd);
+    const tag = `v${version}`;
+    await assertReleaseTagAvailable(tag, execute);
+    await execute("node", ["scripts/release/check-electron-release-tag.mjs", tag]);
+    await publishCandidate(tag, target, execute);
+}
+
+
+async function publishCandidate(tag, { base, repository }, execute) {
+    const git = async (...args) => (await execute("git", args, { stdio: "pipe" })).trim();
+    const sha = await git("rev-parse", "HEAD");
+    const candidate = await git("rev-parse", "--verify", "refs/warplyn/release-candidate");
+    assert.equal(sha, candidate, "Resume on the release commit prepared by this checkout.");
+    assert.equal(await git("log", "-1", "--format=%s"), `Release ${tag}`, "Expected the reviewed release commit.");
+    assert.equal(await git("status", "--porcelain"), "", "Release requires a clean checkout.");
+    await git("merge-base", "--is-ancestor", base, sha);
+    try {
+        const lease = `--force-with-lease=refs/heads/main:${base}`;
+        await runReleaseStep("Pushing release commit", () => git("push", "--no-follow-tags", lease, "origin", `${sha}:refs/heads/main`));
+        await runReleaseStep("Waiting for Quality and Site", () => requireReleaseCI(sha, repository, execute));
+        assert.equal(await git("rev-parse", "HEAD"), sha, "Local release commit changed.");
+        assert.equal((await git("ls-remote", "origin", "refs/heads/main")).split("\t")[0], sha, "Remote main changed.");
+        await runReleaseStep("Pushing verified release tag", () => git("push", "--no-follow-tags", "origin", `${sha}:refs/tags/${tag}`));
+    } catch (error) {
+        throw new Error(`${error.message} After resolving the failure, use --resume on the same release commit.`, { cause: error });
+    }
+
+    await git("tag", tag, sha);
+    await git("update-ref", "-d", "refs/warplyn/release-candidate", sha);
 }

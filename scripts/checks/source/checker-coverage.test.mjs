@@ -27,7 +27,8 @@ function fixture(context) {
         mkdirSync(dirname(join(root, path)), { recursive: true });
         writeFileSync(join(root, path), source);
     };
-    const run = (checker) => spawnSync(process.execPath, [checker, "--failures-only"], { cwd: root, encoding: "utf8" });
+    const env = { ...process.env, BASE_SHA: "", HEAD_SHA: "" };
+    const run = (checker, args = ["--failures-only"]) => spawnSync(process.execPath, [checker, ...args], { cwd: root, encoding: "utf8", env });
 
     return { root, write, run, git };
 }
@@ -36,12 +37,12 @@ function fixture(context) {
 test(
     "line-length gate covers every source extension for untracked and tracked changes",
     (context) => {
-        const { root, write, git } = fixture(context);
+        const { run: runChecker, write, git } = fixture(context);
         const paths = ["js", "jsx", "mjs", "cjs", "ts", "tsx", "mts", "cts"].map((extension) => `tool.${extension}`);
         paths.forEach((path) => write(path, "// " + "x".repeat(161) + "\n"));
         write("dist/generated.mts", "// " + "x".repeat(200) + "\n");
         write("notes.md", "x".repeat(200));
-        const run = () => spawnSync(process.execPath, [lineChecker], { cwd: root, encoding: "utf8" });
+        const run = () => runChecker(lineChecker, []);
         const untracked = run();
         assert.equal(untracked.status, 1, untracked.stdout + untracked.stderr);
         paths.forEach((path) => assert.ok(untracked.stderr.includes(path), untracked.stderr));

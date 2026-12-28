@@ -29,6 +29,8 @@ function repository(t) {
     git(["add", "."], cwd);
     git(["commit", "-m", "Baseline"], cwd);
     git(["tag", "v0.5.5"], cwd);
+    git(["remote", "add", "origin", "https://github.com/example/warplyn.git"], cwd);
+    git(["update-ref", "refs/remotes/origin/main", "HEAD"], cwd);
     writeFileSync(join(cwd, "feature.txt"), "Article import fix");
     git(["add", "."], cwd);
     git(["commit", "-m", "Fix Article import"], cwd);
@@ -49,9 +51,24 @@ function generation(cwd, security = false) {
 }
 
 
-function releaseProcesses(cwd, events) {
+function releaseProcesses(cwd, events, conclusion = "success") {
     return {
         runCommand(command, args, options) {
+            if (command === "gh") {
+                const path = args[1];
+                events.push("ci");
+                if (path.includes("/jobs?"))
+                    return JSON.stringify({ jobs: ["core", "browser", "verify", "build"].map((name) => ({ name, conclusion })) });
+
+                const head = resolveCommit("HEAD", cwd);
+                assert(path.includes(`head_sha=${head}`));
+
+                return JSON.stringify({ workflow_runs: [{ id: 1, head_sha: head, head_branch: "main", event: "push", status: "completed", conclusion }] });
+            }
+
+            if (args[0] === "ls-remote")
+                return `${resolveCommit("HEAD", cwd)}\trefs/heads/main`;
+
             if (command === "git" && ["fetch", "push"].includes(args[0])) {
                 events.push(args.join(" "));
                 return "";
@@ -59,7 +76,12 @@ function releaseProcesses(cwd, events) {
 
             return execFileSync(command, args, { ...options, encoding: "utf8", stdio: "pipe" });
         },
-        npm(args) {
+        npm(args, options) {
+            if (args[1] === "verify:core") {
+                assert.equal(options.env.BASE_SHA, resolveCommit("origin/main", cwd));
+                assert.equal(options.env.HEAD_SHA, "");
+            }
+
             events.push(args.join(" "));
             if (args[0] === "pkg") {
                 const path = args.includes("--workspace") ? "packages/electron/package.json" : "package.json";
@@ -106,7 +128,10 @@ test(
             );
             assert.equal(events[1], "run audit:shipped");
             assert.deepEqual(events.slice(2, 7), ["generate", "review tests", "approve", "run verify:core", "run verify:browser"]);
-            assert.equal(events.at(-1), `push --atomic origin HEAD:refs/heads/main refs/tags/v${expected}`);
+            const sha = resolveCommit("HEAD", cwd);
+            assert(events.at(-6).endsWith(`${sha}:refs/heads/main`));
+            assert.deepEqual(events.slice(-5, -1), ["ci", "ci", "ci", "ci"]);
+            assert.equal(events.at(-1), `push --no-follow-tags origin ${sha}:refs/tags/v${expected}`);
             const record = readTaggedNotes(expected, `v${expected}`, cwd);
             assert.equal(record.reviewed, true);
             assert.equal(record.security, security);
@@ -114,6 +139,37 @@ test(
             assert.equal(validateReleaseRecord(record, expected, `v${expected}`, cwd), `${heading}- Fix an Article import vulnerability.`);
             assert.equal(git(["status", "--porcelain"], cwd), "");
         }
+    }
+);
+
+
+test(
+    "red CI leaves the reviewed commit untagged and resume checks the same commit without a version bump",
+    async (t) => {
+        const cwd = repository(t);
+        const events = [];
+        const options = {
+            cwd,
+            ...releaseProcesses(cwd, events, "failure"),
+            reviewNotes: (input) => reviewReleaseNotes(
+                input,
+                {
+                    releases: () => [],
+                    print: () => undefined,
+                    generate: async () => generation(cwd),
+                    approve: async () => true
+                }
+            )
+        };
+        const failed = /ended with failure.*--resume/u;
+        await assert.rejects(() => release(["stable", "--previous-tag", "v0.5.5"], options), failed);
+        const sha = resolveCommit("HEAD", cwd);
+        assert.equal(git(["tag", "--list", "v0.5.6"], cwd), "");
+        assert.equal(events.filter((event) => event.startsWith("push ")).length, 1);
+        git(["update-ref", "refs/remotes/origin/main", sha], cwd);
+        await release(["stable", "--resume"], { cwd, ...releaseProcesses(cwd, events) });
+        assert.equal(resolveCommit("v0.5.6", cwd), sha);
+        assert.equal(resolveCommit("HEAD", cwd), sha);
     }
 );
 
@@ -202,7 +258,7 @@ test(
         assert.equal(JSON.parse(readFileSync(join(cwd, "package.json"))).version, "0.5.5");
         await run(true);
         assert.equal(generations, 1);
-        assert(events.at(-1).startsWith("push --atomic"));
+        assert(events.at(-1).endsWith(":refs/tags/v0.5.6"));
     }
 );
 

@@ -18,6 +18,23 @@ concurrency:
     cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+    release-ci:
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            actions: read
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  ref: main
+                  fetch-depth: 0
+            - name: Require successful main checks for the release tag
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+              run: node scripts/release/release-ci.mjs
+
     release-linux:
         needs: release-windows
         if: github.event_name != 'pull_request'
@@ -32,8 +49,16 @@ jobs:
         runs-on: ubuntu-22.04
         permissions:
             contents: write
+            actions: read
         steps:
             - uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+            - name: Recheck release CI before publication
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+              run: node scripts/release/release-ci.mjs
             - name: Publish complete release
               env:
                   GH_TOKEN: ${{ github.token }}
@@ -49,6 +74,7 @@ jobs:
               run: node scripts/release/notify-release-discord.mjs "$RELEASE_TAG"
 
     release-windows:
+        needs: release-ci
         if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
         runs-on: windows-latest
         environment: Production

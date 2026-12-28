@@ -96,6 +96,12 @@ test(
         assert.deepEqual(windows.on.push.tags, ["v*"]);
         assert.deepEqual(Object.keys(linux.on), ["workflow_call"]);
         assert.equal(windows.jobs["verify-windows"], undefined);
+        assert.equal(windows.jobs["release-windows"].needs, "release-ci");
+        for (const job of [windows.jobs["release-ci"], windows.jobs.publish]) {
+            assert.equal(job.permissions.actions, "read");
+            assert(runText(job).includes("node scripts/release/release-ci.mjs"));
+        }
+
         assert.equal(linux.jobs["verify-linux"], undefined);
         assert.deepEqual(windows.jobs.publish.needs, ["release-windows", "release-linux"]);
         assert.equal(windows.jobs["release-linux"].needs, "release-windows");

@@ -70,7 +70,11 @@ Set GitHub Production `WARPLYN_POSTHOG_PROJECT_KEY` to the approved public captu
 
 ## Prepare and publish
 
-**Approval starts verification, versioning, commit, tag and atomic push.** Use comparison mode for a nonpublishing review.
+**Approval starts verification and can publish a release.** Use comparison mode for a nonpublishing review.
+
+Local core verification compares the checkout with the fetched `origin/main`, including unpushed commits and pending edits. The script pushes the reviewed version commit to `main` first and waits up to 30 minutes for the Quality and Site push runs on that exact commit. Core, Browser, Verify and Site build must all succeed. The script checks that local and remote tips still match before pushing the tag. GitHub checks the tag's commit again before packaging and publication, including manual dispatches.
+
+If CI fails or times out, the version commit can already be on `main` without a tag. Inspect the run. After a transient failure, rerun the affected GitHub jobs and use `npm run release -- --resume` or `npm run release:preview -- --resume` from the same clean checkout and commit. This rechecks CI without another version bump. If the code needs changes, prepare a new reviewed release after fixing them. Never move a published tag.
 
 | Purpose | Command |
 | --- | --- |
