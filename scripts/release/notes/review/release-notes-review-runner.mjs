@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { compactReviewInput } from "../evidence/release-notes-mechanical.mjs";
 import Ajv from "ajv";
 import { releaseReviewCheckpoint } from "../generation/release-notes-checkpoints.mjs";
 import { requestReleaseReview } from "../generation/release-notes-request.mjs";
@@ -64,10 +65,11 @@ function retryCitations(input, contract, validate, policy, session) {
 
 async function runReviewRequest(input, contract, validate, policy, session) {
     const allowedCommitIds = reviewCommitIds(input, session.commits, session.historyIndex);
-    const request = releaseCitationContract({ ...input, allowedCommitIds }, contract);
+    const original = releaseCitationContract({ ...input, allowedCommitIds }, contract);
+    const request = { ...original, input: compactReviewInput(original.input, session.renameDiff) };
     assert(JSON.stringify(request.input).length <= 200_000, "Release review request exceeds its input limit.");
     const validateResult = (result) => validateScopedResult(result, allowedCommitIds, validate);
-    const prior = session.checkpoint.read(request);
+    const prior = session.checkpoint.read(request) ?? session.checkpoint.read(original);
     if (prior?.checkpoint === "correct-citations-v1" && !input.citationCorrection)
         return retryCitations(input, contract, validate, policy, session);
 
@@ -116,7 +118,8 @@ export function createReleaseReviewRunner(options, history) {
         commits,
         print,
         report,
-        checkpoint: releaseReviewCheckpoint(cwd, options.model),
+        checkpoint: releaseReviewCheckpoint(cwd, options.model, commits),
+        renameDiff: options.renameDiff,
         historyIndex: releaseHistoryIndex(history),
         execute: async (request) => {
             assert(

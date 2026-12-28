@@ -144,7 +144,7 @@ test(
         );
         assert.deepEqual(result, draft);
         assert.deepEqual([...seen], releaseContextBatches(context).flatMap((batch) => batch.changes.map((chunk) => chunk.id)));
-        assert(stages.includes("consolidate") && stages.includes("synthesize") && stages.includes("verify"));
+        assert(!stages.includes("consolidate") && stages.includes("synthesize") && stages.includes("verify"));
     }
 );
 
@@ -191,16 +191,16 @@ test(
             }
         );
         assert.deepEqual(await generateReleaseNotes(options({ fetchResponse })), draft);
-        assert.deepEqual([...stages], ["review", "consolidate", "synthesize", "verify"]);
+        assert.deepEqual([...stages], ["review", "synthesize", "verify"]);
     }
 );
 
 
 test(
-    "recursive consolidation accepts more than two million characters without losing evidence",
+    "large reviews shortlist highlights in one bounded synthesis without recursive consolidation",
     async () => {
         const large = { ...context, changes: [{ path: "source", patch: "x".repeat(2_100_000) }] };
-        const levels = new Set();
+        let drafts = 0;
         const value = await generateReleaseNotes(
             options(
                 {
@@ -218,12 +218,11 @@ test(
                                 };
                             }
 
-                            if (input.stage === "consolidate") {
-                                levels.add(input.level);
-                                if (input.level === 1) {
-                                    const merged = findings(input);
-                                    return { ...merged, findings: Array.from({ length: 4 }, () => merged.findings[0]) };
-                                }
+                            assert.notEqual(input.stage, "consolidate");
+                            if (input.stage === "synthesize") {
+                                drafts++;
+                                assert(JSON.stringify(input.findings).length <= 120_000);
+                                assert.equal(new Set(input.findings.flatMap((item) => item.evidenceIds)).size, input.findings.length);
                             }
                         }
                     )
@@ -231,7 +230,7 @@ test(
             )
         );
         assert.deepEqual(value, draft);
-        assert(levels.has(1) && levels.has(2));
+        assert.equal(drafts, 1);
     }
 );
 
@@ -305,7 +304,7 @@ test(
         );
         const changes = [{ path: "links.ts", patch: "moved" }, { path: "draft.ts", patch: "fixed" }];
         assert.deepEqual(await generateReleaseNotes(options({ context: { ...context, changes }, fetchResponse })), draft);
-        assert.deepEqual(stages, ["review", "consolidate", "verify", "synthesize", "verify"]);
+        assert.deepEqual(stages, ["review", "verify", "synthesize", "verify"]);
     }
 );
 
@@ -508,7 +507,7 @@ test(
 
 for (const kind of ["security", "uncertain"]) {
     test(
-        `consolidation that loses ${kind} evidence is discarded and subdivided before synthesis`,
+        `${kind} evidence reaches synthesis directly without lossy consolidation`,
         async (t) => {
             const expected = kind === "security"
                 ? { ...draft, security: true, securityReason: "Fixes an Article import vulnerability.", securityCommits: ["abc"] }
@@ -541,7 +540,7 @@ for (const kind of ["security", "uncertain"]) {
             );
             const config = options({ cwd: repository(t), fetchResponse });
             assert.deepEqual(await generateReleaseNotes(config), expected);
-            assert(discarded > 0 && synthesized);
+            assert(discarded === 0 && synthesized);
             const attempts = discarded;
             assert.deepEqual(await generateReleaseNotes(config), expected);
             assert.equal(discarded, attempts);
@@ -683,8 +682,10 @@ test(
         await generateReleaseNotes({ ...config, model: "other-model", maxRequests: 100 });
         assert(calls > completedCalls);
         const modelCalls = calls;
-        await generateReleaseNotes({ ...config, context: { ...context, sourceCommit: "changed" }, maxRequests: 100 });
+        const reused = [];
+        await generateReleaseNotes({ ...config, print: (line) => reused.push(line), context: { ...context, sourceCommit: "changed" }, maxRequests: 100 });
         assert(calls > modelCalls);
+        assert.equal(reused.filter((line) => line.includes("reused review")).length, releaseContextBatches(context).length);
         const sourceCalls = calls;
         await generateReleaseNotes(
             {

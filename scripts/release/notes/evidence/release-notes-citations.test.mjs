@@ -193,6 +193,11 @@ test(
             await generateReleaseNotes(
                 config(
                     (input, request) => {
+                        if (input.stage === "review") {
+                            const [first] = model(input).findings;
+                            return { complete: true, findings: [{ ...first, evidenceIds: input.allowedEvidenceIds }] };
+                        }
+
                         if (input.stage === "synthesize") {
                             checked = true;
                             assert(input.allowedEvidenceIds.includes("E262"));
@@ -319,7 +324,7 @@ test(
         };
         const settings = config(override, pairedEvidence(repository(t)));
         assert.deepEqual(await generateReleaseNotes(settings), secureDraft);
-        assert.deepEqual(stages, ["review", "consolidate", "synthesize", "synthesize", "synthesize", "verify", "verify", "verify"]);
+        assert.deepEqual(stages, ["review", "synthesize", "synthesize", "synthesize", "verify", "verify", "verify"]);
     }
 );
 

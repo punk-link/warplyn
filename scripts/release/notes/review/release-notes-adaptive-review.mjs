@@ -1,5 +1,5 @@
 import { ReleaseReviewIncompleteError } from "../generation/release-notes-incomplete-error.mjs";
-import { findingsEvidence, findingsRequest, validateFindings } from "./release-notes-findings.mjs";
+import { findingsRequest, validateFindings } from "./release-notes-findings.mjs";
 
 
 function splitChunk(chunk) {
@@ -31,14 +31,13 @@ function smallerGroups(group, depth) {
     if (depth >= 12)
         return [];
 
-    const key = group.changes ? "changes" : "findings";
-    const items = group[key];
+    const items = group.changes;
     if (items.length > 1) {
         const middle = Math.ceil(items.length / 2);
-        return [items.slice(0, middle), items.slice(middle)].map((half) => ({ ...group, [key]: half }));
+        return [items.slice(0, middle), items.slice(middle)].map((half) => ({ ...group, changes: half }));
     }
 
-    if (key === "changes" && items.length === 1)
+    if (items.length === 1)
         return splitChunk(items[0]).map((chunk) => ({ ...group, changes: [chunk] }));
 
     return [];
@@ -46,17 +45,11 @@ function smallerGroups(group, depth) {
 
 
 function validateGroup(result, group, commits) {
-    const evidenceIds = group.changes ? group.changes.map((change) => change.id) : findingsEvidence(group.findings);
-    const securityEvidenceIds = findingsEvidence(group.findings ?? [], "security");
-    const uncertain = (group.findings ?? []).filter((finding) => finding.kind === "uncertain" || finding.uncertainty);
-    validateFindings(result, { evidenceIds, commits, securityEvidenceIds, uncertainEvidenceIds: findingsEvidence(uncertain) });
+    validateFindings(result, { evidenceIds: group.changes.map((change) => change.id), commits });
 }
 
 
 export async function reviewReleaseGroup(group, options, depth = 0) {
-    if (group.findings?.length === 1)
-        return { complete: true, findings: group.findings };
-
     const children = smallerGroups(group, depth);
     try {
         return await options.run(

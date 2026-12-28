@@ -3,29 +3,7 @@ import { attachAdvisories, dependencyFindings } from "../evidence/release-notes-
 import { resolveSecurityCandidates, validateSynthesisCitations, verifyReleaseClaims } from "../review/release-notes-claim-review.mjs";
 import { reviewReleaseGroup } from "../review/release-notes-adaptive-review.mjs";
 import { createReleaseReviewRunner } from "../review/release-notes-review-runner.mjs";
-
-
-const contextLimit = 120_000;
-
-
-function boundedGroups(items, metadata, key) {
-    const groups = [];
-    let group = [];
-    for (const item of items) {
-        if (JSON.stringify({ ...metadata, [key]: [...group, item] }).length > contextLimit) {
-            assert(group.length, "A release finding exceeds the review request limit. Retry with a smaller evidence chunk.");
-            groups.push({ ...metadata, [key]: group });
-            group = [];
-        }
-
-        group.push(item);
-    }
-
-    if (group.length)
-        groups.push({ ...metadata, [key]: group });
-
-    return groups;
-}
+import { releaseHighlights } from "./release-notes-highlights.mjs";
 
 
 async function reviewGroups(groups, run, options) {
@@ -43,37 +21,18 @@ async function reviewGroups(groups, run, options) {
             if (result.status === "rejected")
                 throw result.reason;
 
-            results.push(...result.value.findings);
+            results.push(result.value.findings);
         }
     }
 
-    const candidates = results.filter((finding) => finding.kind !== "internal");
-    const excluded = results.length - candidates.length;
+    const candidates = results.map((group) => group.filter((finding) => finding.kind !== "internal"));
+    const excluded = results.flat().length - candidates.flat().length;
     if (excluded && options.progress)
         options.progress.count("internal findings excluded", excluded);
     else if (excluded)
         options.print(`Release review: excluded ${excluded} internal findings from release notes.`);
 
     return candidates;
-}
-
-
-async function consolidate(findings, metadata, run, options) {
-    let current = findings;
-    for (let level = 1; level <= 8; level++) {
-        const groups = boundedGroups(current, { ...metadata, stage: "consolidate", level }, "findings");
-        const merged = await reviewGroups(groups, run, options);
-        if (JSON.stringify({ ...metadata, findings: merged }).length <= contextLimit)
-            return merged;
-
-        assert(
-            JSON.stringify(merged).length < JSON.stringify(current).length,
-            "Release findings could not be compacted further. Completed reviews were saved; retry preparation."
-        );
-        current = merged;
-    }
-
-    throw new Error("Release review reached its consolidation depth limit. Completed reviews were saved; retry preparation.");
 }
 
 
@@ -108,13 +67,13 @@ export async function cascadeReleaseReview(context, batches, draftContract, opti
     const metadata = { previousTag, version, previousCommit, sourceCommit };
     const run = createReleaseReviewRunner(options, history);
     const leaves = batches.map((batch) => ({ ...batch, stage: "review" }));
-    const findings = await reviewGroups(leaves, run, options);
-    const consolidated = await consolidate(findings, metadata, run, options);
+    const groups = await reviewGroups(leaves, run, options);
     const evidence = batches.flatMap((batch) => batch.changes);
     const material = { metadata, history, evidence, run, renameDiff: options.renameDiff };
-    const merged = await resolveSecurityCandidates({ ...material, findings: consolidated }, findings, options);
+    const security = groups.flat().filter((finding) => finding.kind === "security");
+    const confirmed = await resolveSecurityCandidates({ ...material, findings: security }, security, options);
     const dependencies = dependencyFindings(evidence, options.commits);
-    merged.push(...dependencies);
+    const merged = releaseHighlights(groups, [...confirmed, ...dependencies]);
     material.evidence = attachAdvisories(evidence, dependencies, options.previousSource);
 
     if (!merged.length) {
