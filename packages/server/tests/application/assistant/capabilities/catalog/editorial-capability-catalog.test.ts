@@ -174,6 +174,22 @@ test(
 
 
 test(
+    "direct publishing remains explicitly excluded in verbose capability searches",
+    () => withCatalog(
+        (catalog) => {
+            const query = "Publish the current Article to my blog immediately. Find whether publishing is supported, " +
+                "prerequisites, confirmation/staging status, and any required handoff or exclusion.";
+            const results = catalog.discover(query, "article");
+            assert.ok(results.length <= 10);
+            const publishing = results.find((result) => result.operationId === "publishing.external");
+            assert.equal(publishing?.classification, "excluded");
+            assert.equal(publishing?.capability, undefined);
+        }
+    )
+);
+
+
+test(
     "classified discovery is bounded and selection scope cannot expose Article reads",
     () => withCatalog(
         (catalog) => {

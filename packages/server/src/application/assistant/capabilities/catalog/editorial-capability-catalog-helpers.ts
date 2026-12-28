@@ -45,10 +45,14 @@ export function getEditorialOperationFor(input: EditorialCapabilityStreamContext
 export function calculateClassificationRank(query: string, entry: EditorialOperationClassification): number {
     const letterPattern = /[^\p{L}\p{N}]+/u;
     const splitIntoWords = (value: string): readonly string[] => value.toLowerCase().split(letterPattern).filter((word) => word.length > 1);
-    const queryWords = new Set(splitIntoWords(query));
+    const words = splitIntoWords(query);
+    const queryWords = new Set(words);
+    const phrase = ` ${words.join(" ")} `;
+    const matchesAlias = entry.aliases.some((alias) => phrase.includes(` ${splitIntoWords(alias).join(" ")} `));
+    const terms = new Set(splitIntoWords([entry.id, entry.outcome, ...entry.aliases, entry.reason ?? ""].join(" ")));
+    const overlap = [...terms].filter((word) => queryWords.has(word)).length;
 
-    return splitIntoWords([entry.id, entry.outcome, ...entry.aliases, entry.reason ?? ""].join(" "))
-        .reduce((score, word) => score + (queryWords.has(word) ? 1 : 0), 0);
+    return matchesAlias ? queryWords.size + 1 + overlap : overlap;
 }
 
 
