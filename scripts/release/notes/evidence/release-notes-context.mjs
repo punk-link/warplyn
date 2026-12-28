@@ -89,7 +89,40 @@ export function collectReleaseContext(record, { workingTree = false, cwd = proce
     };
     reportReleaseContext(context, commits, workingTree);
 
-    return { context, commits, cwd };
+    const previousSource = (path) => historical(record.previousCommit, path);
+
+    return { context, commits, cwd, renameDiff: renameDiffReader(comparison, cwd), previousSource };
+}
+
+
+function renameDiffReader(comparison, cwd) {
+    const fields = git(["diff", "--find-renames", "--name-status", "-z", ...comparison, "--"], cwd).split(nullSeparator);
+    const originals = new Map();
+    for (let index = 0; index < fields.length - 1;) {
+        const status = fields[index++];
+        const before = fields[index++];
+        if (!status.startsWith("R"))
+            continue;
+
+        const after = fields[index++];
+        if (isReleaseEvidencePath(before) && isReleaseEvidencePath(after))
+            originals.set(after, before);
+    }
+
+    const cache = new Map();
+
+    return (path) => {
+        if (!originals.has(path))
+            return undefined;
+
+        if (!cache.has(path)) {
+            const args = ["diff", "--no-ext-diff", "--no-textconv", "--find-renames", "--unified=2", ...comparison, "--", originals.get(path), path];
+            const patch = releaseGitEvidence(args, cwd);
+            cache.set(path, JSON.stringify(patch).length <= 48_000 ? patch : { previousPath: originals.get(path) });
+        }
+
+        return cache.get(path);
+    };
 }
 
 

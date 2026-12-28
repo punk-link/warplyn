@@ -29,6 +29,24 @@ function commit(cwd, message) {
 
 
 test(
+    "verification distinguishes relocated source from newly introduced behavior without exposing excluded originals",
+    (t) => {
+        const cwd = repository(t);
+        mkdirSync(join(cwd, "packages/web/src"), { recursive: true });
+        writeFileSync(join(cwd, "packages/web/src/links.ts"), "export const protocols = ['https'];\n");
+        writeFileSync(join(cwd, "excluded.ts"), "export const enabled = true;\n");
+        const previousCommit = commit(cwd, "Baseline");
+        git(["mv", "packages/web/src/links.ts", "packages/web/src/renderer.ts"], cwd);
+        git(["mv", "excluded.ts", "packages/web/src/enabled.ts"], cwd);
+        const sourceCommit = commit(cwd, "Move modules");
+        const { renameDiff } = collectReleaseContext({ previousCommit, sourceCommit }, { cwd });
+        assert(renameDiff("packages/web/src/renderer.ts").includes("rename from packages/web/src/links.ts"));
+        assert.equal(renameDiff("packages/web/src/enabled.ts"), undefined);
+    }
+);
+
+
+test(
     "large lockfiles are excluded from committed and working-tree evidence rather than compacted",
     (t) => {
         const cwd = repository(t);

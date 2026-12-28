@@ -69,15 +69,15 @@ function outputSchema() {
 
 
 export async function generateReleaseNotes(
-    { context, commits, apiKey = process.env.OPENAI_COMMIT_GENERATION_KEY,
-        model = process.env.OPENAI_COMMIT_GENERATION_MODEL || "gpt-6-luna", fetchResponse = fetch, cwd, print = console.log,
+    { context, commits, previousSource, apiKey = process.env.OPENAI_COMMIT_GENERATION_KEY,
+        model = process.env.OPENAI_COMMIT_GENERATION_MODEL || "gpt-6-luna", fetchResponse = fetch, cwd, renameDiff, print = console.log,
         maxRequests = Number(process.env.WARPLYN_RELEASE_REVIEW_MAX_REQUESTS || 100) }
 ) {
     assert(typeof apiKey === "string" && apiKey.trim(), "Set OPENAI_COMMIT_GENERATION_KEY before preparing notes, or use --manual.");
     const batches = releaseContextBatches(context);
     const contract = { instructions, schema: outputSchema() };
     const validateDraft = (draft) => renderReleaseDraft(draft, new Set(commits));
-    const options = { commits, apiKey, model, fetchResponse, cwd, print, maxRequests, validateDraft };
+    const options = { commits, apiKey, model, fetchResponse, cwd, renameDiff, previousSource, print, maxRequests, validateDraft };
 
     return cascadeReleaseReview(context, batches, contract, options);
 }

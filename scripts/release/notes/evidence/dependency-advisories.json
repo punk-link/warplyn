@@ -1,0 +1,28 @@
+[
+    {
+        "advisory": "https://github.com/advisories/GHSA-wp8c-jm64-5g84",
+        "manifest": "package.json",
+        "dependency": "parse5",
+        "before": "8.0.1",
+        "after": "8.1.1",
+        "commit": "ab5b5ac5584f30a04dd77ee09590d7f618b12f55",
+        "usage": {
+            "packages/web/src/workspace/article-files/article-html.ts": ["parse5", "parse(html)", "createSafeArticleHtml(html", "articleHtmlToMarkdown("],
+            "packages/web/src/workspace/article-files/article-file-codecs.ts": ["articleHtmlToMarkdown(", "html"]
+        },
+        "impact": "Warplyn's HTML import uses parse5. Versions from 7.0.0 up to 8.1.1 exclusive could throw on malformed Unicode. The update fixes this denial of service in the parser."
+    },
+    {
+        "advisory": "https://github.com/advisories/GHSA-jr5w-w6x2-84p9",
+        "manifest": "packages/electron/package.json",
+        "dependency": "electron",
+        "before": "^43.4.1",
+        "after": "^43.10.1",
+        "commit": "e2abd3bd83f2da3ff0e0422121f68140fdd6429a",
+        "usage": {
+            "packages/electron/src/presentation/main.ts": ["fetchUpdateAsset", "createDesktopUpdateFetch"],
+            "packages/electron/src/presentation/updates/create-desktop-update-fetch.ts": ["electron", "createDesktopUpdateFetch", "updateSession"]
+        },
+        "impact": "The desktop app shipped Electron 43.4.1 and uses HTTPS for updates. Electron 43.8.1 and later in the 43 series block compromised eMudhra intermediate certificates that could enable server impersonation on intercepted connections."
+    }
+]

@@ -237,6 +237,136 @@ test(
 
 
 test(
+    "a documented dependency fix survives internal classification and is checked against its manifest and advisory",
+    async () => {
+        const commit = "ab5b5ac5584f30a04dd77ee09590d7f618b12f55";
+        const changes = [
+            { path: "package.json", patch: '-    "parse5": "8.0.1",\n+    "parse5": "8.1.1",' },
+            { path: "product-model/areas/settings.json", patch: '[{"before":null,"after":{"title":"Settings"}}]' }
+        ];
+        const secure = {
+            ...draft,
+            entries: [{ text: "Fixed HTML imports.", commits: [commit], bugFix: true }],
+            security: true,
+            securityCommits: [commit],
+            securityReason: "Fixed a parser denial of service."
+        };
+        const fetchResponse = transport(
+            (input) => {
+                if (input.stage === "review")
+                    return findings(input, "internal");
+
+                if (input.stage === "synthesize") {
+                    assert.deepEqual(input.requiredSecurityEvidenceIds, ["E1"]);
+                    assert.deepEqual(input.productChanges, [changes[1].patch]);
+                    return synthesis(input, secure);
+                }
+
+                assert(input.changes[0].advisory.includes("GHSA-wp8c-jm64-5g84"));
+                assert(Object.values(input.changes[0].previousUsage[0]).includes("parse5"));
+            }
+        );
+        const previousSource = () => "parse5\nnot relevant";
+        const config = options({ context: { ...context, changes }, commits: ["abc", commit], fetchResponse, previousSource });
+        assert.deepEqual(await generateReleaseNotes(config), secure);
+        assert((await generateReleaseNotes({ ...config, commits: ["abc"] })).maintenanceOnly);
+        changes[0].patch = changes[0].patch.replace("8.1.1", "8.0.2");
+        assert((await generateReleaseNotes(config)).maintenanceOnly);
+    }
+);
+
+
+test(
+    "tentative hardening is checked against source before wording and cannot force a false security release",
+    async () => {
+        const stages = [];
+        const fetchResponse = transport(
+            (input) => {
+                stages.push(input.stage);
+                if (input.stage === "review") {
+                    const result = findings(input);
+                    result.findings[0].kind = "security";
+                    result.findings[0].uncertainty = "Previous behavior is unknown.";
+
+                    return result;
+                }
+
+                if (input.stage === "consolidate")
+                    return { complete: true, findings: input.findings };
+
+                if (input.claim?.uncertainty)
+                    return { ...supported, securityFix: false };
+
+                if (input.stage === "synthesize") {
+                    assert.deepEqual(input.requiredSecurityEvidenceIds, []);
+                    assert(input.findings.every((finding) => finding.kind === "bugFix"));
+                }
+            }
+        );
+        const changes = [{ path: "links.ts", patch: "moved" }, { path: "draft.ts", patch: "fixed" }];
+        assert.deepEqual(await generateReleaseNotes(options({ context: { ...context, changes }, fetchResponse })), draft);
+        assert.deepEqual(stages, ["review", "consolidate", "verify", "synthesize", "verify"]);
+    }
+);
+
+
+test(
+    "consolidation cannot turn firm security evidence into an optional candidate by adding uncertainty",
+    async () => {
+        const fetchResponse = transport(
+            (input) => {
+                if (input.stage === "review")
+                    return findings(input, "security");
+
+                if (input.stage === "consolidate") {
+                    const result = findings(input);
+                    result.findings[0].uncertainty = "Some context is missing.";
+                    return result;
+                }
+
+                assert.equal(input.stage, "synthesize");
+                assert(input.requiredSecurityEvidenceIds.length > 0);
+            }
+        );
+        const dropped = /Release synthesis dropped security findings/;
+        await assert.rejects(() => generateReleaseNotes(options({ fetchResponse })), dropped);
+    }
+);
+
+
+test(
+    "a tentative vulnerability confirmed by source remains mandatory and history never gets a standalone vote",
+    async () => {
+        const secure = { ...draft, security: true, securityReason: "Fixes unsafe imports.", securityCommits: ["abc"] };
+        let checks = 0;
+        const fetchResponse = transport(
+            (input) => {
+                if (input.stage === "review" || input.stage === "consolidate") {
+                    const result = findings(input, "security");
+                    for (const item of result.findings)
+                        item.uncertainty = "Check the previous version.";
+
+                    return result;
+                }
+
+                if (input.stage === "synthesize") {
+                    assert(input.requiredSecurityEvidenceIds.includes("E1"));
+                    return synthesis(input, secure);
+                }
+
+                assert(input.changes.every((item) => item.path !== "(commit history)"));
+                checks++;
+            }
+        );
+        const changes = [{ path: "import.ts", patch: "source" }];
+        const history = "abc Fix\n" + "import.ts\n".repeat(20_000);
+        assert.deepEqual(await generateReleaseNotes(options({ context: { ...context, changes, history }, fetchResponse })), secure);
+        assert.equal(checks, 3);
+    }
+);
+
+
+test(
     "cascade preserves vulnerability evidence and verifies the security reason separately",
     async () => {
         const secure = { ...draft, security: true, securityReason: "Fixes an Article import vulnerability.", securityCommits: ["abc"] };
@@ -429,6 +559,49 @@ function invalidReviewFindings(result, mode) {
 
     return undefined;
 }
+
+
+test(
+    "only unsupported ordinary suggestions may be omitted after correction and a verified entry must remain",
+    async () => {
+        const suggestion = { text: "Use the editor toolbar.", commits: ["abc"], bugFix: false };
+        for (const mode of ["optional", "bugFix", "security", "contradicted", "empty"]) {
+            let attempts = 0;
+            const candidate = { ...draft, entries: [{ ...suggestion, bugFix: mode === "bugFix" }, ...draft.entries] };
+            if (mode === "security")
+                Object.assign(candidate, { security: true, securityReason: "Protect imported files.", securityCommits: ["abc"] });
+
+            if (mode === "empty")
+                candidate.entries[1] = { ...suggestion, text: "Open the menu." };
+
+            const fetchResponse = transport(
+                (input) => {
+                    if (input.stage === "synthesize") {
+                        attempts++;
+                        if (attempts === 2)
+                            assert.deepEqual(input.previousDraft.draft, candidate);
+
+                        return synthesis(input, candidate);
+                    }
+
+                    if (input.stage === "verify" && (input.claim.text === suggestion.text || mode === "empty"))
+                        return { ...supported, supported: false, contradicted: mode === "contradicted" };
+                }
+            );
+            const result = generateReleaseNotes(options({ fetchResponse }));
+            if (mode === "optional")
+                assert.deepEqual(await result, draft);
+            else
+                await assert.rejects(result, mode === "empty" ? noVerifiedEntries : rejectedClaim);
+
+            assert.equal(attempts, 2);
+        }
+    }
+);
+
+
+const noVerifiedEntries = /No release entries could be verified/;
+const rejectedClaim = /Release claim needs targeted review/;
 
 
 test(
