@@ -25,6 +25,9 @@ function ResizeHandle(
         onChange: (value: number) => void;
     }
 ) {
+    const [captured, setCaptured] = useState(false);
+
+
     function adjust(value: number) {
         onChange(clamp(value, minimum, maximum));
     }
@@ -58,6 +61,7 @@ function ResizeHandle(
         const startValue = value;
 
         event.currentTarget.setPointerCapture?.(event.pointerId);
+        setCaptured(true);
 
 
         function resize(moveEvent: PointerEvent) {
@@ -86,6 +90,9 @@ function ResizeHandle(
         tabIndex={0}
         onKeyDown={handleKeyDown}
         onPointerDown={startResize}
+        onGotPointerCapture={() => setCaptured(true)}
+        onLostPointerCapture={() => setCaptured(false)}
+        data-captured={captured}
         className={[
             "absolute inset-y-0 z-10 w-4 cursor-col-resize touch-none before:absolute before:inset-y-0 before:left-1/2 before:w-px ",
             "resize-handle ",

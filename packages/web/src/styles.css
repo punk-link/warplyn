@@ -16,6 +16,7 @@
 
 @utility resize-handle {
     @apply before:transition-colors before:duration-300 hover:before:delay-100 hover:before:bg-border-strong;
+    @apply data-[captured=true]:before:bg-brand data-[captured=true]:before:transition-none;
     @apply focus-visible:outline-none focus-visible:before:w-0.5 focus-visible:before:bg-brand focus-visible:before:transition-none;
     @apply motion-reduce:before:transition-none motion-reduce:hover:before:delay-0;
 }

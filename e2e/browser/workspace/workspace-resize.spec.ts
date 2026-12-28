@@ -2,6 +2,42 @@ import { expect, test } from "@playwright/test";
 
 
 test(
+    "panel dividers distinguish idle, hover and pointer capture",
+    async ({ page }) => {
+        await page.addInitScript(() => localStorage.setItem("skladno.quick-start.v1", "complete"));
+        await page.setViewportSize({ width: 1600, height: 900 });
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.goto("/");
+
+        for (const name of ["Resize Article Library Panel", "Resize Editorial Assistant Panel"]) {
+            const handle = page.getByRole("separator", { name, exact: true });
+            const color = () => handle.evaluate(element => getComputedStyle(element, "::before").backgroundColor);
+            await page.mouse.move(800, 10);
+            const idle = await color();
+            await handle.hover();
+            const hover = await color();
+            expect(hover).not.toBe(idle);
+            await page.mouse.down();
+            const bounds = await handle.boundingBox();
+            if (!bounds)
+                throw new Error("Resize handle has no bounds");
+
+            await page.mouse.move(bounds.x + bounds.width / 2 + 1, bounds.y + bounds.height / 2);
+            await expect(handle).toHaveAttribute("data-captured", "true");
+            const captured = await color();
+            expect(captured).not.toBe(hover);
+            await page.mouse.move(800, 400);
+            expect(await color()).toBe(captured);
+            await page.mouse.up();
+            await expect(handle).toHaveAttribute("data-captured", "false");
+            await page.mouse.move(800, 10);
+            expect(await color()).toBe(idle);
+        }
+    }
+);
+
+
+test(
     "widening restores the Library once after explicitly opening the Assistant",
     async ({ page }) => {
         await page.addInitScript(
