@@ -39,7 +39,7 @@ async function recoverReviewFailure(error, attempt, session) {
     if (error instanceof ReleaseNotesCitationError && !input.citationCorrection) {
         session.checkpoint.write(request, { checkpoint: "correct-citations-v1" });
         session.print(`Release review: correcting invalid ${input.stage} citations.`);
-        return runReviewRequest({ ...input, citationCorrection }, contract, validate, policy, session);
+        return retryCitations(input, contract, validate, policy, session);
     }
 
     const incomplete = error instanceof ReleaseReviewIncompleteError || error instanceof ReleaseNotesCitationError;
@@ -52,6 +52,16 @@ async function recoverReviewFailure(error, attempt, session) {
 }
 
 
+function retryCitations(input, contract, validate, policy, session) {
+    const guidance = input.stage === "synthesize"
+        ? citationCorrection + " Each entry commit must appear in a finding citing that entry's evidence IDs. " +
+            "Apply the same rule to securityCommits and securityEvidenceIds. Check each claim separately."
+        : citationCorrection;
+
+    return runReviewRequest({ ...input, citationCorrection: guidance }, contract, validate, policy, session);
+}
+
+
 async function runReviewRequest(input, contract, validate, policy, session) {
     const allowedCommitIds = reviewCommitIds(input, session.commits, session.historyIndex);
     const request = releaseCitationContract({ ...input, allowedCommitIds }, contract);
@@ -59,7 +69,7 @@ async function runReviewRequest(input, contract, validate, policy, session) {
     const validateResult = (result) => validateScopedResult(result, allowedCommitIds, validate);
     const prior = session.checkpoint.read(request);
     if (prior?.checkpoint === "correct-citations-v1" && !input.citationCorrection)
-        return runReviewRequest({ ...input, citationCorrection }, contract, validate, policy, session);
+        return retryCitations(input, contract, validate, policy, session);
 
     if (policy.subdivide && prior?.checkpoint === "subdivide-v1")
         throw new ReleaseReviewIncompleteError();

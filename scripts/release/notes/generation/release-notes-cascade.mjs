@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { verifyReleaseClaims } from "../review/release-notes-claim-review.mjs";
+import { validateSynthesisCitations, verifyReleaseClaims } from "../review/release-notes-claim-review.mjs";
 import { reviewReleaseGroup } from "../review/release-notes-adaptive-review.mjs";
 import { createReleaseReviewRunner } from "../review/release-notes-review-runner.mjs";
 
@@ -136,6 +136,8 @@ async function synthesizeVerifiedDraft(material, { run, draftContract, options }
                     assert(!visible || !result.draft.maintenanceOnly, "Release synthesis discarded visible findings as maintenance-only.");
                     if (requiredSecurityFindings.length)
                         assert(result.draft.security, "Release synthesis dropped security findings.");
+
+                    validateSynthesisCitations(result, findings);
                 }
             );
             await verifyReleaseClaims(synthesis, { ...material, run });

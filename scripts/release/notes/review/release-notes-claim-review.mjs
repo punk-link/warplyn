@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { releaseContextBatches } from "../generation/release-notes-batches.mjs";
 import { findingsEvidence } from "./release-notes-findings.mjs";
+import { ReleaseNotesCitationError } from "../evidence/release-notes-citation-error.mjs";
 
 
 const verificationContract = {
@@ -31,7 +32,30 @@ const verificationContract = {
 const commitStartPattern = /(?=^[a-f0-9]{40,64} )/m;
 
 
-function supportingSources(claim, ids, evidence, findings) {
+function validateClaimCommits(commits, ids, findings) {
+    const selected = new Set(ids);
+    const support = findings.filter((finding) => finding.kind !== "internal" && finding.evidenceIds.some((id) => selected.has(id)));
+    if (!commits.every((commit) => support.some((finding) => finding.commits.includes(commit))))
+        throw new ReleaseNotesCitationError();
+}
+
+
+export function validateSynthesisCitations({ draft, entryEvidence, securityEvidenceIds }, findings) {
+    for (const [index, entry] of draft.entries.entries())
+        validateClaimCommits(entry.commits, entryEvidence[index], findings);
+
+    if (draft.security) {
+        const securitySources = findingsEvidence(findings, "security");
+        const covered = securityEvidenceIds.length > 0 && securitySources.every((id) => securityEvidenceIds.includes(id));
+        assert(covered, "Release synthesis omitted vulnerability evidence.");
+        validateClaimCommits(draft.securityCommits, securityEvidenceIds, findings);
+    } else {
+        assert(securityEvidenceIds.length === 0, "Ordinary release synthesis contains security evidence.");
+    }
+}
+
+
+function supportingSources(claim, ids, evidence) {
     assert(ids.length > 0, "Release claim has no source evidence.");
     const allowed = new Set(evidence.map((item) => item.id));
     assert(ids.every((id) => allowed.has(id)), "Release claim cited unknown source evidence.");
@@ -39,11 +63,6 @@ function supportingSources(claim, ids, evidence, findings) {
     assert(
         evidence.some((item) => selected.has(item.id) && item.path !== "(commit history)"),
         `Release claim needs targeted review: ${claim.text} Commit history alone cannot establish shipped behavior.`
-    );
-    const support = findings.filter((finding) => finding.kind !== "internal" && finding.evidenceIds.some((id) => selected.has(id)));
-    assert(
-        claim.commits.every((commit) => support.some((finding) => finding.commits.includes(commit))),
-        "Release claim cited commits absent from its supporting findings."
     );
 
     return evidence.filter((item) => selected.has(item.id) || item.path.startsWith("product-model/areas/"));
@@ -74,8 +93,8 @@ function verificationBatches(claim, sources, metadata, history = "") {
 }
 
 
-async function verifyClaim(claim, ids, { evidence, findings, metadata, history, run }) {
-    const sources = supportingSources(claim, ids, evidence, findings);
+async function verifyClaim(claim, ids, { evidence, metadata, history, run }) {
+    const sources = supportingSources(claim, ids, evidence);
     const checks = [];
     for (const batch of verificationBatches(claim, sources, metadata, history))
         checks.push(await run(batch, verificationContract));
@@ -95,17 +114,12 @@ async function verifyClaim(claim, ids, { evidence, findings, metadata, history, 
 
 export async function verifyReleaseClaims(synthesis, options) {
     const { draft, entryEvidence, securityEvidenceIds } = synthesis;
-    const securitySources = findingsEvidence(options.findings, "security");
-    if (draft.security) {
-        assert(securitySources.every((id) => securityEvidenceIds.includes(id)), "Release synthesis omitted vulnerability evidence.");
+    if (draft.security)
         await verifyClaim(
             { text: draft.securityReason, commits: draft.securityCommits, bugFix: false, security: true },
             securityEvidenceIds,
             options
         );
-    } else {
-        assert(securityEvidenceIds.length === 0, "Ordinary release synthesis contains security evidence.");
-    }
 
     for (let index = 0; index < draft.entries.length; index++)
         await verifyClaim({ ...draft.entries[index], security: false }, entryEvidence[index], options);
