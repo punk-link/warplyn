@@ -4,7 +4,7 @@ const presentationPaths = /packages\/web\/src\/.*(?:assistant|Assistant)|package
 const sharedPaths = /packages\/(?:shared|server)\//u;
 const testPaths = /(?:\.(?:test|spec)\.[cm]?[jt]sx?$|\/(?:tests|test-support)\/)/u;
 const aiDependency = /(?:^|\/node_modules\/|^node_modules\/)(?:ai|zod|yaml|@ai-sdk\/[^/]+)$/u;
-const evaluationRuntimePaths = /^(?:scripts\/(?:evaluation\/live\/)?assistant-evaluation(?:-grading)?\.mjs|assistant-evaluation\.example\.json)$/u;
+const evaluationRuntimePaths = /^(?:scripts\/(?:evaluation\/live\/)?assistant-evaluation(?:-grading|-live-provider)?\.mjs|assistant-evaluation\.example\.json)$/u;
 const evaluationWorkspacePaths = /^packages\/ai-evaluation\/(?:src\/.+\.ts|(?:package|tsconfig)\.json)$/u;
 const evaluationFixturePaths =
     /^packages\/server\/(?:src\/test-support\/assistant-evaluation\/|test-support\/evaluation-api\/).+\.ts$/u;
