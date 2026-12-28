@@ -65,7 +65,15 @@ test(
         );
         assert.throws(() => reviewAssistantEvaluation(record, options), needsReviewPattern);
         assert.ok(reviewAssistantEvaluation(record, { ...options, manual: true }).override);
-        assert.throws(() => reviewAssistantEvaluation({ ...record, sourceCommit: "unknown" }, { ...options, manual: true }), needsReviewPattern);
+        const comparisonUnavailable = /release comparison is unavailable/u;
+        assert.throws(() => reviewAssistantEvaluation({ ...record, sourceCommit: "unknown" }, { ...options, manual: true }), comparisonUnavailable);
+        const shared = join(cwd, "packages/shared/src");
+        mkdirSync(shared, { recursive: true });
+        writeFileSync(join(shared, "unknown.ts"), "export {};");
+        git("add", "packages/shared");
+        git("commit", "-m", "unclassified change");
+        const unclassified = /Unclassified changes \(1\).*Rerunning evaluations cannot classify/u;
+        assert.throws(() => reviewAssistantEvaluation({ previousCommit, sourceCommit: git("rev-parse", "HEAD") }, options), unclassified);
     }
 );
 

@@ -125,8 +125,17 @@ export function reviewAssistantEvaluation(record, { cwd = process.cwd(), manual 
     if (impact.live && readiness !== "ready")
         print(report.command);
 
+    if (!acceptedOverride && impact.uncertain) {
+        const uncertain = impact.matches.filter((match) => match.category === "uncertain");
+        const reason = uncertain.some((match) => match.path === "comparison")
+            ? "The release comparison is unavailable. Check both Git revisions."
+            : `Unclassified changes (${uncertain.length}). Review impact.matches with category "uncertain" in ${path}. ` +
+                "Rerunning evaluations cannot classify these paths.";
+        throw new Error(`Assistant evidence needs review. ${reason}`);
+    }
+
     assert(
-        acceptedOverride || !impact.uncertain && (!impact.live || readiness === "ready"),
+        acceptedOverride || !impact.live || readiness === "ready",
         "Assistant evidence needs review. Run the selected evaluations, or record a source-bound reason in the Git metadata " +
         "assistant-evaluation-override.json and use the explicit --manual release flow."
     );
