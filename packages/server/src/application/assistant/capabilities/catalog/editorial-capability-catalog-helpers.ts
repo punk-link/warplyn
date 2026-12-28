@@ -48,11 +48,12 @@ export function calculateClassificationRank(query: string, entry: EditorialOpera
     const words = splitIntoWords(query);
     const queryWords = new Set(words);
     const phrase = ` ${words.join(" ")} `;
-    const matchesAlias = entry.aliases.some((alias) => phrase.includes(` ${splitIntoWords(alias).join(" ")} `));
-    const terms = new Set(splitIntoWords([entry.id, entry.outcome, ...entry.aliases, entry.reason ?? ""].join(" ")));
-    const overlap = [...terms].filter((word) => queryWords.has(word)).length;
+    const explicitExclusion = entry.kind === "excluded" &&
+        entry.aliases.some((alias) => phrase.includes(` ${splitIntoWords(alias).join(" ")} `));
+    const score = splitIntoWords([entry.id, entry.outcome, ...entry.aliases, entry.reason ?? ""].join(" "))
+        .reduce((total, word) => total + (queryWords.has(word) ? 1 : 0), 0);
 
-    return matchesAlias ? queryWords.size + 1 + overlap : overlap;
+    return explicitExclusion ? Number.MAX_SAFE_INTEGER : score;
 }
 
 
