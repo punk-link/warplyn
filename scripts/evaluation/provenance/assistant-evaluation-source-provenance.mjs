@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { evaluationFingerprint, evaluationGit, evaluationSourceClean } from "../release/assistant-evaluation-evidence.mjs";
 
 
@@ -30,6 +31,41 @@ function inputTree(source, cwd) {
 }
 
 
+const testPath = /^packages\/(?:server|shared|ai-evaluation)\/tests\//u;
+
+
+function packageInputs(ref, path, cwd) {
+    const metadata = JSON.parse(evaluationGit(cwd, "show", `${ref}:${path}`));
+    delete metadata.version;
+    if (path === "package-lock.json")
+        for (const key of ["", "packages/electron"]) {
+            if (metadata.packages?.[key])
+                delete metadata.packages[key].version;
+        }
+
+    return metadata;
+}
+
+
+function sameInputs(source, target, cwd) {
+    if (source === target)
+        return true;
+
+    const changes = evaluationGit(cwd, "diff", "--no-renames", "--name-only", "-z", source, target, "--", ...runtimePaths);
+    return changes.split(String.fromCharCode(0)).filter(Boolean).every(
+        (path) => {
+            if (testPath.test(path))
+                return true;
+
+            if (path !== "package.json" && path !== "package-lock.json")
+                return false;
+
+            return isDeepStrictEqual(packageInputs(source, path, cwd), packageInputs(target, path, cwd));
+        }
+    );
+}
+
+
 function provenancePath(report, cwd) {
     const directory = resolve(cwd, evaluationGit(cwd, "rev-parse", "--git-path", "assistant-evaluation-provenance"));
     return { directory, path: resolve(directory, `${digest(JSON.stringify(report))}.json`) };
@@ -52,11 +88,10 @@ function verifyInputTree(report, target, cwd) {
     if (dirty)
         return undefined;
 
-    const captured = inputTree(report.source, cwd);
-    if (inputTree(target, cwd) !== captured || inputTree("HEAD", cwd) !== captured)
+    if (!sameInputs(report.source, target, cwd) || !sameInputs(target, "HEAD", cwd))
         return undefined;
 
-    return captured;
+    return inputTree(report.source, cwd);
 }
 
 

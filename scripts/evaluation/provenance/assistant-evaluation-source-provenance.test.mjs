@@ -7,6 +7,7 @@ import test from "node:test";
 import { evaluationFingerprint, evaluationPackageVersions, evidenceReadiness } from "../release/assistant-evaluation-evidence.mjs";
 import { evaluationSuiteMapVersion } from "../release/assistant-evaluation-impact.mjs";
 import { matchEvaluationEvidenceSource } from "./assistant-evaluation-source-provenance.mjs";
+import { retainEvaluationCoverage } from "../release/release-evaluation-coverage.mjs";
 
 
 // Product scenarios: application.assistant-evaluation-release-evidence
@@ -83,6 +84,46 @@ test(
                 promptfoo: "0.126.0",
             }
         );
+    }
+);
+
+
+test(
+    "release version updates and standalone tests preserve evidence while dependency updates invalidate it",
+    (t) => {
+        const repo = repository(t);
+        const lock = JSON.parse(readFileSync(join(repo.cwd, "package-lock.json"), "utf8"));
+        lock.packages[""] = { version: "1.0.0" };
+        lock.packages["packages/electron"] = { version: "1.0.0" };
+        repo.write("package-lock.json", JSON.stringify(lock));
+        const report = evaluatedReadReport(repo.cwd, repo.commit("Add workspace metadata"));
+        assert.equal(readiness(repo, report, report.source), "ready");
+        repo.write("package.json", '{"version":"1.0.1"}');
+        lock.version = "1.0.1";
+        lock.packages[""].version = lock.version;
+        lock.packages["packages/electron"].version = lock.version;
+        repo.write("package-lock.json", JSON.stringify(lock));
+        repo.write("packages/shared/tests/contract.test.ts", "test only");
+        assert.equal(readiness(repo, report, repo.commit("Release bump")), "ready");
+        lock.packages["node_modules/ai"].version = "8.0.0";
+        repo.write("package-lock.json", JSON.stringify(lock));
+        assert.equal(readiness(repo, report, repo.commit("Upgrade SDK")), "missing or stale evidence");
+    }
+);
+
+
+test(
+    "automatic evaluation retains passing checks even if a later green report omits them",
+    (t) => {
+        const repo = repository(t);
+        const save = () => retainEvaluationCoverage(repo.report, repo.cwd);
+        save();
+        repo.report.results[0].checks.push({ name: "no mutations", pass: true });
+        save();
+        repo.report.results[0].checks.pop();
+        const reduced = /coverage decreased/u;
+        assert.throws(save, reduced);
+        assert.throws(save, reduced);
     }
 );
 

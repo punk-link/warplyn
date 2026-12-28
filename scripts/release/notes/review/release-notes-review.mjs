@@ -11,7 +11,7 @@ import { reviewReleaseTestChanges } from "../../../verification/explain-test-cha
 import { runReleaseStep } from "../../release-progress.mjs";
 import { assertReleaseWorktree } from "../../release-worktree.mjs";
 import { ReleaseNotesStaleError } from "./release-notes-stale-error.mjs";
-import { reviewAssistantEvaluation } from "../../../evaluation/release/assistant-evaluation-release.mjs";
+import { prepareReleaseEvaluation } from "../../../evaluation/release/prepare-release-evaluation.mjs";
 
 
 export { assertReleaseWorktree } from "../../release-worktree.mjs";
@@ -43,7 +43,7 @@ async function approveRelease(question) {
 export async function reviewReleaseNotes(
     { version, previousTag, manual = false, cwd = process.cwd() },
     { releases = publishedReleases, generate, approve = approveRelease, print = console.log,
-        reviewTests = reviewReleaseTestChanges, reviewAssistant = reviewAssistantEvaluation } = {}
+        reviewTests = reviewReleaseTestChanges, reviewAssistant = prepareReleaseEvaluation } = {}
 ) {
     assertReleaseWorktree(version, cwd);
     const path = join(cwd, "release-notes", `${version}.json`);

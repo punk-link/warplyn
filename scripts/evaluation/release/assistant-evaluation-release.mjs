@@ -161,7 +161,7 @@ function requireEvaluationEvidence({ impact, readiness, suiteEvidence }, reviewe
 }
 
 
-function readReleaseEvaluation(record, cwd) {
+export function readReleaseEvaluation(record, cwd) {
     const impact = collectImpact(record, cwd);
     const evidencePath = join(cwd, ".assistant-evaluations", "latest.json");
     let evidence;

@@ -96,6 +96,8 @@
         "scripts/evaluation/release/assistant-evaluation-impact-review.mjs",
         "scripts/evaluation/release/assistant-evaluation-presentation-impact.mjs",
         "scripts/evaluation/release/assistant-evaluation-release.mjs",
+        "scripts/evaluation/release/prepare-release-evaluation.mjs",
+        "scripts/evaluation/release/release-evaluation-coverage.mjs",
         "scripts/evaluation/provenance/assistant-evaluation-source-provenance.mjs",
         "scripts/evaluation/release/assistant-evaluation-evidence.mjs",
         "scripts/evaluation/reporting/assistant-evaluation-dashboard.mjs",
@@ -107,7 +109,7 @@
         "packages/server/test-support/model-call-fixture-normalization.ts",
         "assistant-evaluation.example.json"
       ],
-      "contract": "Maintainers explicitly run synthetic Assistant scenarios through production orchestration with isolated persistence, bounded model calls, and a monetary allowance. Deterministic checks remain offline. Direct Editorial fixtures capture actual SDK-bound source, selection, Skill and instruction inputs, derive their hashes from captured prompts, and measure Assistant and Editorial calls separately. The local read-only dashboard preserves failures across repeats, unknown costs, stale evidence, and fixture versus live execution distinctions. It defaults to the previous eligible locally tagged release and a compatible clean-source evaluation archive, preserves an explicit baseline override, and explains unavailable evidence without paid calls or silent fallback to older releases. Release review classifies the exact source and baseline range without paid calls. Selected live checks require matching complete evidence; uncertain impact, stale or failed evidence, and skipped cases require correction or an explicit source-bound manual release reason. Existing release gates and approval remain required.",
+      "contract": "Maintainers run synthetic Assistant scenarios through production orchestration with isolated persistence, bounded model calls, and a monetary allowance. Deterministic checks remain offline. Direct Editorial fixtures capture actual SDK-bound source, selection, Skill and instruction inputs, derive their hashes from captured prompts, and measure Assistant and Editorial calls separately. The local read-only dashboard preserves failures across repeats, unknown costs, stale evidence, and fixture versus live execution distinctions. It defaults to the previous eligible locally tagged release and a compatible clean-source evaluation archive, preserves an explicit baseline override, and explains unavailable evidence without paid calls or silent fallback to older releases. Local release preparation refreshes missing or stale evidence after classifying the exact comparison. Run offline first, then at most one budgeted live suite when selected. Preserve prior passing checks by scenario and repeat. Selected live checks require matching complete evidence; uncertain impact, stale or failed evidence, and skipped cases require correction or an explicit source-bound manual release reason. Existing release gates and approval remain required.",
       "persistence": "Synthetic evaluation results, generated Proposal text, generation source/scope, and Promptfoo reports stay in ignored local files. Full-suite reports and targeted retests use separate files and dashboard pages; a targeted run never replaces the full-suite report. Selected scenarios can repeat independently; missing configured samples block release readiness. Release impact and manual gap evidence stay in Git metadata. No production Articles, application credentials, or provider error payloads are collected."
     },
     {
@@ -250,7 +252,7 @@
         "Exclude documentation, reporting/selection tooling, offline tests and exclusively development-only AI dependency changes from live selection. Preserve production dependency changes, unknown dependency scope, evaluation execution/rubric/configuration changes and real Assistant behavior coverage.",
         "Recognize the diff-stripe Settings flag as presentation-only only when parsed snapshots differ solely in its boolean contract/default and known pure validation/normalization. Preserve presentation journeys and classify mixed, unfamiliar or unavailable Settings changes conservatively."
       ],
-      "forbidden": ["Automatic paid release evaluations, silently passing missing evidence, or an override for a different source."],
+      "forbidden": ["Paid evaluation in ordinary CI, automatic retries of failed samples, reduced check coverage, silent evidence gaps or mismatched overrides."],
       "evidence": { "kind": "human-reviewed", "path": "docs/development/guides/ai/assistant-evaluation.md" }
     },
     {
