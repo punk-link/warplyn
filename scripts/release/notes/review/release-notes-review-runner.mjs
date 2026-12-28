@@ -76,7 +76,7 @@ async function runReviewRequest(input, contract, validate, policy, session) {
 
     const saved = validatedCheckpoint(prior, request, validateResult);
     if (saved) {
-        session.print(`Release review: reused ${input.stage} checkpoint.`);
+        session.report(input.stage, true);
         return saved;
     }
 
@@ -98,12 +98,24 @@ async function executeReviewRequest(session, request, validateResult) {
 
 
 export function createReleaseReviewRunner(options, history) {
-    const { commits, cwd, print = console.log, maxRequests = 100 } = options;
+    const { commits, cwd, print = console.log, progress, maxRequests = 100 } = options;
     assert(Number.isSafeInteger(maxRequests) && maxRequests > 0, "Release review request budget must be a positive integer.");
     let requests = 0;
+    let reused = 0;
+    const report = (stage, saved) => {
+        if (saved)
+            reused++;
+
+        const counts = `${requests}/${maxRequests} requests | ${reused} reused`;
+        if (progress)
+            progress.update(stage, counts);
+        else
+            print(saved ? `Release review: reused ${stage} checkpoint.` : `Release review: ${stage} (${requests}/${maxRequests} requests this run).`);
+    };
     const session = {
         commits,
         print,
+        report,
         checkpoint: releaseReviewCheckpoint(cwd, options.model),
         historyIndex: releaseHistoryIndex(history),
         execute: async (request) => {
@@ -112,7 +124,7 @@ export function createReleaseReviewRunner(options, history) {
                 "Release review request budget reached. Completed reviews were saved; rerun the same command to continue automatically."
             );
             requests++;
-            print(`Release review: ${request.input.stage} (${requests}/${maxRequests} requests this run).`);
+            report(request.input.stage, false);
 
             return requestReleaseReview(request.input, request.contract, options);
         }

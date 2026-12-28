@@ -29,12 +29,13 @@ jobs:
                   ref: ${{ inputs.tag || github.ref }}
                   fetch-depth: 0
             - name: Use publication tooling from the workflow commit
-              run: git restore --source=${{ github.sha }} -- scripts/release/notes/publish-release-notes.mjs
+              run: git restore --source=${{ github.sha }} -- scripts/release/notes/publish-release-notes.mjs scripts/release/audit-electron.mjs
             - uses: actions/setup-node@v4
               with:
                   node-version-file: .nvmrc
                   cache: npm
             - run: npm ci
+            - run: npm audit --omit=dev --audit-level=high && node scripts/release/audit-electron.mjs
             - name: Verify release version
               env:
                   RELEASE_TAG: ${{ inputs.tag || github.ref_name }}

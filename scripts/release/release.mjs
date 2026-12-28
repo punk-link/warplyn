@@ -99,7 +99,7 @@ export async function release(
     await runReleaseStep("Fetching release tags", () => execute("git", ["fetch", "origin", "--tags", "--quiet"]));
     const draftVersion = await readNextReleaseVersion(cwd, mode, requestedVersion, execute);
     if (values.compare) {
-        await runReleaseStep("Generating release comparison", () => compareNotes(draftVersion, values.compare, cwd));
+        await runReleaseStep("Generating release comparison", (progress) => compareNotes(draftVersion, values.compare, cwd, progress));
         return;
     }
 
@@ -109,6 +109,7 @@ export async function release(
 
     assert(branch && branch !== "HEAD", "Release requires a checked-out branch. Switch to the intended release branch and rerun release.");
 
+    await runReleaseStep("Auditing shipped dependencies", () => npm(["run", "audit:shipped"], { cwd }));
     const record = await reviewNotes({ version: draftVersion, previousTag: values["previous-tag"], manual: values.manual, cwd });
     const candidate = await verifyReleaseCandidate(record, draftVersion, { cwd, npm, execute });
     await commitReviewedRelease({ ...candidate, branch }, { cwd, npm, execute });

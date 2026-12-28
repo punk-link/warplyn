@@ -9,7 +9,9 @@ import { renderReleaseDraft } from "./release-notes-record.mjs";
 import { assertReleaseWorktree } from "../release-worktree.mjs";
 
 
-export async function prepareReleaseNotes({ version, releases, previousTag, cwd = process.cwd(), generate = generateReleaseNotes, replace = false }) {
+export async function prepareReleaseNotes(
+    { version, releases, previousTag, cwd = process.cwd(), generate = generateReleaseNotes, replace = false, progress }
+) {
     if (replace)
         assertReleaseWorktree(version, cwd);
     else
@@ -33,7 +35,7 @@ export async function prepareReleaseNotes({ version, releases, previousTag, cwd 
     const original = replace ? readFileSync(destination, "utf8") : undefined;
     assert(replace || !existsSync(destination), "Notes already exist for this version. Review them or remove the unfinished record before retrying.");
     if (generate)
-        Object.assign(record, await generateDraftEntries(record, generate, cwd));
+        Object.assign(record, await generateDraftEntries(record, generate, cwd, progress));
 
     assert.equal(resolveCommit("HEAD", cwd), sourceCommit, "The source changed during generation. Rerun release.");
     const backupPath = saveReleaseDraft(destination, record, original, cwd);
@@ -46,9 +48,9 @@ export async function prepareReleaseNotes({ version, releases, previousTag, cwd 
 }
 
 
-async function generateDraftEntries(record, generate, cwd) {
+async function generateDraftEntries(record, generate, cwd, progress) {
     const evidence = collectReleaseContext(record, { cwd });
-    const draft = await generate(evidence);
+    const draft = await generate({ ...evidence, progress });
     renderReleaseDraft(draft, new Set(evidence.commits));
 
     return {
@@ -77,15 +79,16 @@ function saveReleaseDraft(destination, record, original, cwd) {
 }
 
 
-export async function previewComparison(version, tag, cwd = process.cwd()) {
+export async function previewComparison(version, tag, cwd = process.cwd(), progress) {
     versionParts(tag);
     const record = { version, previousTag: tag, previousCommit: resolveCommit(`refs/tags/${tag}`, cwd), sourceCommit: resolveCommit("HEAD", cwd) };
     const evidence = collectReleaseContext(record, { workingTree: true, cwd });
-    const draft = await generateReleaseNotes(evidence);
+    const draft = await generateReleaseNotes({ ...evidence, progress });
     const body = renderReleaseDraft(draft, new Set(evidence.commits));
     const path = git(["rev-parse", "--git-path", "release-notes-preview.json"], cwd);
     writeFileSync(resolve(cwd, path), `${JSON.stringify({ ...record, ...draft, reviewed: false, preview: true }, null, 4)}\n`, "utf8");
-    console.log(body);
-    console.log(`\nSuggested security classification: ${draft.security ? draft.securityReason : "ordinary release"}`);
-    console.log(`\nGenerated preview including uncommitted work. Evidence: ${path}. This preview cannot be published.`);
+    const print = progress?.print ?? console.log;
+    print(body);
+    print(`\nSuggested security classification: ${draft.security ? draft.securityReason : "ordinary release"}`);
+    print(`\nGenerated preview including uncommitted work. Evidence: ${path}. This preview cannot be published.`);
 }

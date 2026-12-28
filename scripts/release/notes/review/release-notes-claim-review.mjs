@@ -104,7 +104,7 @@ async function checkSources(claim, sources, material) {
 }
 
 
-export async function resolveSecurityCandidates(material, original, print) {
+export async function resolveSecurityCandidates(material, original, { print, progress }) {
     const required = new Set(findingsEvidence(original.filter((item) => !item.uncertainty), "security"));
     const findings = [];
     for (const finding of material.findings) {
@@ -120,6 +120,8 @@ export async function resolveSecurityCandidates(material, original, print) {
         const confirmed = checks.some((check) => check.supported && check.securityFix) && !checks.some((check) => check.contradicted);
         if (confirmed)
             findings.push(finding);
+        else if (progress)
+            progress.count("tentative findings without evidence of a shipped vulnerability fix");
         else
             print("Release review: source did not establish a shipped vulnerability fix for a tentative finding.");
     }

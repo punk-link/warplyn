@@ -148,8 +148,8 @@ async function prepareReviewNotes({ version, previousTag, cwd, manual, replace }
     const published = await runReleaseStep("Reading published releases", releases, print);
     const result = await runReleaseStep(
         "Preparing release notes",
-        () =>
-            prepareReleaseNotes({ version, previousTag, cwd, replace, releases: published, generate: manual ? null : generate }),
+        (progress) =>
+            prepareReleaseNotes({ version, previousTag, cwd, replace, releases: published, generate: manual ? null : generate, progress }),
         print
     );
     print(`Generated release-notes/${version}.json. Review evidence: ${result.reviewPath}`);

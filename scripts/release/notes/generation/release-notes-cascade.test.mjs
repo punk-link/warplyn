@@ -3,7 +3,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "n
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { generateReleaseNotes } from "./generate-release-notes.mjs";
+import { defaultReviewBudget, generateReleaseNotes } from "./generate-release-notes.mjs";
 import { releaseContextBatches } from "./release-notes-batches.mjs";
 import { git } from "../evidence/release-notes-range.mjs";
 
@@ -633,6 +633,27 @@ test(
             );
             assert.equal(attempts, 2);
         }
+    }
+);
+
+
+test(
+    "large comparisons can finish past 100 calls while the default budget stays bounded",
+    async () => {
+        assert.equal(defaultReviewBudget(1), 100);
+        assert.equal(defaultReviewBudget(50), 240);
+        assert.equal(defaultReviewBudget(1000), 500);
+        const changes = Array.from({ length: 105 }, (_, index) => ({ path: `file-${index}.ts`, patch: "x".repeat(65_000) }));
+        let calls = 0;
+        const fetchResponse = transport(
+            (input) => {
+                calls++;
+                return findings(input, "internal");
+            }
+        );
+        const result = await generateReleaseNotes(options({ context: { ...context, changes }, fetchResponse }));
+        assert(result.maintenanceOnly);
+        assert(calls > 100);
     }
 );
 

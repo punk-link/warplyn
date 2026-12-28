@@ -35,7 +35,7 @@ async function reviewGroups(groups, run, options) {
             groups.slice(index, index + 3).map(
                 (group) => reviewReleaseGroup(
                     group,
-                    { run, commits: options.commits, print: options.print }
+                    { run, commits: options.commits, print: options.print, progress: options.progress }
                 )
             )
         );
@@ -49,7 +49,9 @@ async function reviewGroups(groups, run, options) {
 
     const candidates = results.filter((finding) => finding.kind !== "internal");
     const excluded = results.length - candidates.length;
-    if (excluded)
+    if (excluded && options.progress)
+        options.progress.count("internal findings excluded", excluded);
+    else if (excluded)
         options.print(`Release review: excluded ${excluded} internal findings from release notes.`);
 
     return candidates;
@@ -110,7 +112,7 @@ export async function cascadeReleaseReview(context, batches, draftContract, opti
     const consolidated = await consolidate(findings, metadata, run, options);
     const evidence = batches.flatMap((batch) => batch.changes);
     const material = { metadata, history, evidence, run, renameDiff: options.renameDiff };
-    const merged = await resolveSecurityCandidates({ ...material, findings: consolidated }, findings, options.print);
+    const merged = await resolveSecurityCandidates({ ...material, findings: consolidated }, findings, options);
     const dependencies = dependencyFindings(evidence, options.commits);
     merged.push(...dependencies);
     material.evidence = attachAdvisories(evidence, dependencies, options.previousSource);

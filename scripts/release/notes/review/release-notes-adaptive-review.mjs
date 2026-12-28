@@ -79,7 +79,11 @@ export async function reviewReleaseGroup(group, options, depth = 0) {
         }
     }
 
-    options.print(`Release review: subdividing incomplete ${group.stage} batch at depth ${depth + 1}.`);
+    if (options.progress)
+        options.progress.split();
+    else
+        options.print(`Release review: subdividing incomplete ${group.stage} batch at depth ${depth + 1}.`);
+
     const findings = [];
     for (const child of children) {
         const result = await reviewReleaseGroup(child, options, depth + 1);

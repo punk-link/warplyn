@@ -69,15 +69,23 @@ function outputSchema() {
 
 
 export async function generateReleaseNotes(
-    { context, commits, previousSource, apiKey = process.env.OPENAI_COMMIT_GENERATION_KEY,
-        model = process.env.OPENAI_COMMIT_GENERATION_MODEL || "gpt-6-luna", fetchResponse = fetch, cwd, renameDiff, print = console.log,
-        maxRequests = Number(process.env.WARPLYN_RELEASE_REVIEW_MAX_REQUESTS || 100) }
+    { context, commits, previousSource, progress, apiKey = process.env.OPENAI_COMMIT_GENERATION_KEY,
+        model = process.env.OPENAI_COMMIT_GENERATION_MODEL || "gpt-6-luna", fetchResponse = fetch, cwd, renameDiff, print = progress?.print ?? console.log,
+        maxRequests = process.env.WARPLYN_RELEASE_REVIEW_MAX_REQUESTS }
 ) {
     assert(typeof apiKey === "string" && apiKey.trim(), "Set OPENAI_COMMIT_GENERATION_KEY before preparing notes, or use --manual.");
     const batches = releaseContextBatches(context);
     const contract = { instructions, schema: outputSchema() };
     const validateDraft = (draft) => renderReleaseDraft(draft, new Set(commits));
-    const options = { commits, apiKey, model, fetchResponse, cwd, renameDiff, previousSource, print, maxRequests, validateDraft };
+    const budget = maxRequests === undefined ? defaultReviewBudget(batches.length) : Number(maxRequests);
+    const options = { commits, apiKey, model, fetchResponse, cwd, renameDiff, previousSource, print, progress, maxRequests: budget, validateDraft };
 
     return cascadeReleaseReview(context, batches, contract, options);
+}
+
+
+export function defaultReviewBudget(batchCount) {
+    const reviewAndConsolidation = 4 * batchCount;
+    const finalChecks = 40;
+    return Math.max(100, Math.min(500, reviewAndConsolidation + finalChecks));
 }

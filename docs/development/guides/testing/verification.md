@@ -76,7 +76,7 @@ On Windows `verify:pr` packages Electron for `--desktop`. On Linux first install
 
 Check both changed-code tools’ printed scope. Without refs they compare against HEAD, missing earlier branch commits. `BASE_SHA` alone compares the working tree against the merge base. To reproduce CI, read the failed step and set both `BASE_SHA` and `HEAD_SHA` to its exact commits.
 
-CI Quality audits production dependencies. Required `verify` needs separate core and browser jobs to pass.
+CI Quality runs `npm run audit:shipped` for production dependencies including site analytics and the separately audited Electron runtime. High and critical vulnerabilities block the gate. Electron packaging tools are outside this runtime check. Required `verify` needs separate core and browser jobs to pass.
 Browser builds shared contracts before service startup. `desktop-verification.yml` owns PR desktop checks,
 retaining the `verify-windows` and `verify-linux` job identities. Both run Electron unit tests and build
 platform packages; Linux also installs and validates Debian output and exercises AppImage journeys.
