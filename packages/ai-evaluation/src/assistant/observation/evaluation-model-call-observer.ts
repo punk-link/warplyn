@@ -47,23 +47,22 @@ export class EvaluationModelCallObserver {
             return;
 
         const modelStepCount = this.getAssistantStepCount();
-        if (modelStepCount === undefined || this.assistantModelStepStart === undefined)
+        if (modelStepCount === undefined)
             return;
 
-        this.options.result.routing.artifactModelStep = modelStepCount - this.assistantModelStepStart;
+        this.options.result.routing.artifactModelStep = modelStepCount;
         this.options.result.routing.artifactCallIndex = this.options.result.routing.calls.indexOf(call);
     }
 
 
     captureRoutingModelSteps(): number | undefined {
         const modelStepCount = this.getAssistantStepCount();
-        if (modelStepCount === undefined || this.assistantModelStepStart === undefined)
+        if (modelStepCount === undefined)
             return undefined;
 
-        const steps = modelStepCount - this.assistantModelStepStart;
-        this.options.result.routing.modelSteps = steps;
+        this.options.result.routing.modelSteps = modelStepCount;
 
-        return steps;
+        return modelStepCount;
     }
 
 
