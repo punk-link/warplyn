@@ -1,0 +1,57 @@
+{
+    "version": "1.1.1",
+    "previousTag": "v1.1.0",
+    "previousCommit": "6dc2ed5e183967cd0679c8e333548c299f8898a2",
+    "baseline": "published",
+    "sourceCommit": "144384ddca99eb4bf46508636769d7d482f8f780",
+    "reviewed": true,
+    "maintenanceOnly": false,
+    "entries": [
+        {
+            "bugFix": false,
+            "text": "Editor-note markers reserve visual space after the attached passage without adding characters to the Article. Removing a note also removes that space.",
+            "commits": [
+                "c5b7032fd0411094e48f3ebd1bb2c3f1061811e9"
+            ]
+        },
+        {
+            "bugFix": false,
+            "text": "Editor notes open in a disclosure that shows a localized note count when collapsed, and the quoted passage and note text when expanded.",
+            "commits": [
+                "2dd1cd45816c44f3f6a8457c9fc7e72006133a9a",
+                "a7d0bb6b60792339891b19290cc09f40eaa13689"
+            ]
+        },
+        {
+            "bugFix": false,
+            "text": "Resize handles reveal a muted hover line after a short delay, while keyboard focus stays immediate and reduced-motion settings disable the delay and transition.",
+            "commits": [
+                "6346182750966e39db2c89886a4800d7090a35e5"
+            ]
+        },
+        {
+            "bugFix": false,
+            "text": "The publishing character counter shows a localized count, with the limit after a slash when one applies. Warning and over-limit icons retain their semantic colors.",
+            "commits": [
+                "e026e6ff4deaac7ca6b39aea26a4cd11023d31bd"
+            ]
+        },
+        {
+            "bugFix": false,
+            "text": "In dark theme, editor text now uses a dimmer gray instead of the brighter general text color.",
+            "commits": [
+                "0d70313c2529b94176755fdc9b1b5b439a5efcc2"
+            ]
+        },
+        {
+            "bugFix": true,
+            "text": "Editor notes stay attached when a quoted passage appears only once, even if nearby text changes. Repeated quotes still need matching context to identify the passage.",
+            "commits": [
+                "dbe47340daa0f87208856d9beed5e71591a6d2ad"
+            ]
+        }
+    ],
+    "security": false,
+    "securityReason": "",
+    "securityCommits": []
+}
