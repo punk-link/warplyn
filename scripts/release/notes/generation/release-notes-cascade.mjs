@@ -46,7 +46,12 @@ async function reviewGroups(groups, run, options) {
         }
     }
 
-    return results;
+    const candidates = results.filter((finding) => finding.kind !== "internal");
+    const excluded = results.length - candidates.length;
+    if (excluded)
+        options.print(`Release review: excluded ${excluded} internal findings from release notes.`);
+
+    return candidates;
 }
 
 
@@ -99,6 +104,12 @@ export async function cascadeReleaseReview(context, batches, draftContract, opti
     const leaves = batches.map((batch) => ({ ...batch, stage: "review" }));
     const findings = await reviewGroups(leaves, run, options);
     const merged = await consolidate(findings, metadata, run, options);
+    if (!merged.length) {
+        const draft = { maintenanceOnly: true, entries: [], security: false, securityReason: "", securityCommits: [] };
+        options.validateDraft(draft);
+        return draft;
+    }
+
     const evidence = batches.flatMap((batch) => batch.changes);
 
     return synthesizeVerifiedDraft({ metadata, history, evidence, findings: merged }, { run, draftContract, options });

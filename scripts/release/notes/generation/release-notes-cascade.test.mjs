@@ -150,6 +150,53 @@ test(
 
 
 test(
+    "refactoring alone needs only validated source reviews and produces no changelist entries",
+    async () => {
+        const reviewed = [];
+        const fetchResponse = transport(
+            (input) => {
+                assert.equal(input.stage, "review");
+                reviewed.push(...input.changes.map((change) => change.id));
+                return findings(input, "internal");
+            }
+        );
+        const result = await generateReleaseNotes(options({ fetchResponse }));
+        assert.deepEqual(reviewed, releaseContextBatches(context).flatMap((batch) => batch.changes.map((chunk) => chunk.id)));
+        assert.deepEqual(result, { ...draft, maintenanceOnly: true, entries: [] });
+    }
+);
+
+
+test(
+    "internal findings cannot enter consolidation or wording alongside fixes in the same commit",
+    async () => {
+        const stages = new Set();
+        const fetchResponse = transport(
+            (input) => {
+                stages.add(input.stage);
+                if (input.stage === "review") {
+                    const result = findings(input);
+                    result.findings.push({ ...result.findings[0], kind: "internal", text: "Moved modules." });
+                    return result;
+                }
+
+                if (input.findings)
+                    assert(input.findings.every((finding) => finding.kind === "bugFix"));
+
+                if (input.stage === "consolidate") {
+                    const result = findings(input);
+                    result.findings.push({ ...result.findings[0], kind: "internal", text: "Renamed files." });
+                    return result;
+                }
+            }
+        );
+        assert.deepEqual(await generateReleaseNotes(options({ fetchResponse })), draft);
+        assert.deepEqual([...stages], ["review", "consolidate", "synthesize", "verify"]);
+    }
+);
+
+
+test(
     "recursive consolidation accepts more than two million characters without losing evidence",
     async () => {
         const large = { ...context, changes: [{ path: "source", patch: "x".repeat(2_100_000) }] };
