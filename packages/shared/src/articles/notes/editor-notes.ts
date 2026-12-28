@@ -27,13 +27,15 @@ export function createEditorNoteAnchor(content: string, start: number, end: numb
 }
 
 
-/** Require a unique exact passage and its neighboring context, never a guessed replacement. */
+/** Resolve an unchanged passage, using neighboring context to disambiguate repeated quotes. */
 export function resolveEditorNoteAnchor(content: string, anchor: EditorNoteAnchor): { startOffset: number; endOffset: number } | undefined {
     if (!anchor.quote)
         return undefined;
 
     let found: number | undefined;
     let offset = content.indexOf(anchor.quote);
+    const uniqueOffset = offset;
+    const uniqueQuote = offset !== -1 && content.indexOf(anchor.quote, offset + 1) === -1;
     while (offset !== -1) {
         const end = offset + anchor.quote.length;
         if (content.slice(Math.max(0, offset - anchor.before.length), offset) === anchor.before &&
@@ -47,7 +49,9 @@ export function resolveEditorNoteAnchor(content: string, anchor: EditorNoteAncho
         offset = content.indexOf(anchor.quote, offset + 1);
     }
 
-    return found === undefined ? undefined : { startOffset: found, endOffset: found + anchor.quote.length };
+    const resolved = found ?? (uniqueQuote ? uniqueOffset : undefined);
+
+    return resolved === undefined ? undefined : { startOffset: resolved, endOffset: resolved + anchor.quote.length };
 }
 
 

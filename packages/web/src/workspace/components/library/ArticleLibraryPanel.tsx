@@ -63,7 +63,11 @@ export function ArticleLibraryPanel(
     const [query, setQuery] = useState("");
     const menu = useArticleLibraryMenu(notifyError);
     const tree = useArticleLibraryTree(articles, selectedArticleId, query);
-    const [archivedOpen, setArchivedOpen] = useState(false);
+    const [archiveDisclosure, setArchiveDisclosure] = useState<{ rootId: string | undefined; open: boolean }>();
+    const archivedSelected = tree.archivedRoots.some((article) => article.id === tree.expandedRootId);
+    const archivedOpen = archiveDisclosure?.rootId === tree.expandedRootId
+        ? archiveDisclosure?.open ?? archivedSelected
+        : archivedSelected;
 
 
     const [draggedArticleId, setDraggedArticleId] = useState<string>();
@@ -177,7 +181,7 @@ export function ArticleLibraryPanel(
                         menu.selection.setId(article.id);
                     }
                 }}
-                className={getArticleLibraryRowClassName(child, selectedRow)}
+                className={getArticleLibraryRowClassName(child, selectedRow, Boolean(article.archived))}
                 aria-current={selectedRow ? "page" : undefined}
                 aria-expanded={childCount > 0 ? expanded : undefined}
                 tabIndex={hidden ? -1 : undefined}>
@@ -234,8 +238,8 @@ export function ArticleLibraryPanel(
                     pinnedRoots={visiblePinned}
                     recentRoots={visibleRecent}
                     archivedRoots={visibleArchived}
-                    archivedOpen={archivedOpen || tree.archivedRoots.some((article) => article.id === tree.expandedRootId)}
-                    setArchivedOpen={setArchivedOpen}
+                    archivedOpen={archivedOpen}
+                    setArchivedOpen={(update) => setArchiveDisclosure({ rootId: tree.expandedRootId, open: update(archivedOpen) })}
                     query={query}
                     archivedContent={archivedContent}
                     empty={empty}
@@ -273,12 +277,14 @@ function createLibraryFrameData(data: ArticleLibraryData, collapsed: boolean, tr
 }
 
 
-function getArticleLibraryRowClassName(child: boolean, selectedRow: boolean): string {
+function getArticleLibraryRowClassName(child: boolean, selectedRow: boolean, archived: boolean): string {
     let tone = child ? "text-muted hover:bg-surface-raised" : "text-ink/85 hover:bg-surface-raised";
     if (selectedRow)
         tone = "bg-brand-soft text-ink";
 
-    return `${child ? "ml-4 w-[calc(100%-1rem)] border-l border-border py-1" : "w-full py-1.5"} ` +
+    const compact = archived ? "min-h-9 " : "";
+
+    return compact + `${child ? "ml-4 w-[calc(100%-1rem)] border-l border-border py-1" : "w-full py-1.5"} ` +
                     "rounded-panel px-2 text-left transition-colors focus-visible:outline-2 " +
                     `focus-visible:outline-focus focus-visible:-outline-offset-2 ${tone}`;
 }

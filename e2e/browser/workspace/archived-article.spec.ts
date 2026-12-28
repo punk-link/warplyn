@@ -30,6 +30,9 @@ test(
         await expect(row).toBeVisible();
         await expect(row).toHaveAttribute("aria-current", "page");
         await archive.click();
+        await expect(archive).toHaveAttribute("aria-expanded", "false");
+        await expect(row).not.toBeVisible();
+        await archive.click();
         await expect(row).toBeVisible();
         await page.getByRole("button", { name: "More Article actions" }).click();
         await page.getByRole("menuitem", { name: "Unarchive Article", exact: true }).click();

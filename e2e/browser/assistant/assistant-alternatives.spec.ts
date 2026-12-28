@@ -29,7 +29,8 @@ test(
         await choice.check();
         const use = assistant.getByRole("button", { name: "Use selected", exact: true }).first();
         const reply = use.locator("xpath=ancestor::article");
-        expect(await use.evaluate((button) => button.closest("article")?.querySelector("time"))).toBeNull();
+        await expect(reply.locator("time")).toBeVisible();
+        await expect(reply.locator("time")).toHaveAttribute("datetime");
         await use.click();
         await expect(reply).toBeVisible();
         await expect(editor).toContainText("A grounded alternative");

@@ -13,6 +13,11 @@ Use these decisions for the desktop Editorial Assistant Panel and its collapsed 
 
 ## Skills and composer
 
+- Align inline Skill and Article selection chip labels to the surrounding text baseline in messages and the composer.
+- Place timestamps beside message actions in a wrapping footer row. Author metadata remains available on hover and keyboard focus; responses include timestamps even when completed without a Skill.
+- Place action buttons after the metadata. Add 24px above Author requests and 8px above Assistant responses, in addition to the timeline gap, to group each request with its response while separating the next exchange.
+- Keep response footer buttons 24px tall for fine pointers, matching checkpoint controls, with at least 36px targets for coarse pointers.
+- Start every response footer with its date, followed by status, Skill metadata and action buttons.
 - Place the composer in a fixed footer.
 - Keep one input border around the composer, without an additional footer separator. The expanded inline panel has no vertical divider from the Article; preserve the resize target. Article and conversation scrollbars appear immediately during scrolling, then fade out over 220 ms after 800 ms of inactivity. Reduced motion disables the fade. Preserve a stable gutter and native forced-colors visibility.
 - Reserve textarea space for an inline paper-plane Send icon at the lower right. Give the icon-only Send control an accessible name and never let it cover entered text.
@@ -20,9 +25,11 @@ Use these decisions for the desktop Editorial Assistant Panel and its collapsed 
 - Quick actions and `/` insert one structured skill tag at the composer caret. The visible tag can be removed without deleting the author’s remaining message.
 - Send submits a non-empty author message, with or without a skill tag, and is disabled while streaming. Ctrl-activation of a skill sends its prepared request immediately, including existing composer guidance, as described in the [Ctrl action shortcuts](../design-system.md#ctrl-action-shortcuts). Preserve the same prerequisites and validation for both triggers.
 - A non-empty Article Editor selection becomes the active request scope. Show a removable `Article selection` chip and only offer selection-compatible skills.
+- Accompanying Editor notes use the shared animated disclosure with a rotating chevron and note count. Keep entries inset along a quiet left rule, with a truncated passage preview above each note. Preserve whitespace, wrap long text, and disable motion under reduced motion.
 
 ## Shared state and safety
 
 - Use the default translation languages from General Settings. Translation requests may target every configured language other than the current Article language; completed targets are selected in the Translations View.
 - Keep generated output and request status in the conversation area distinct from the Article.
+- Once an edit has actually been applied, show one concise Revision confirmation with the usual metadata. Hide duplicate chat prose and original/replacement previews. Pending suggestions retain their preview and Apply control, regardless of the current direct-edit toggle.
 - Preserve explicit approval for proposals and retain clear streaming, error, and cancellation controls.

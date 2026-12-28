@@ -1,5 +1,6 @@
 import type { KeyBindingOverrides, ThemePreference } from "@skladno/shared";
 import { useIntl } from "react-intl";
+import { useRef } from "react";
 import type { ApplicationScreen } from "./contracts/application-screen.js";
 import type { EditorialWorkspaceClient } from "./application/client.js";
 import type { KeyBindingDispatcher } from "./key-bindings/dispatcher.js";
@@ -55,6 +56,9 @@ export function ApplicationScreens(
     const model = useEditorialWorkspace({ client, active: screen === "editorial-workspace", navigation, bindings });
     const skillRecovery = useSkillRecovery(client, navigation.openSkillRecovery, model.environment.loadAuthorSkills);
     const { workspace, editorial, revisions, generalSettings, assistant, layout } = model.content;
+    const workspaceReady = useRef(false);
+    if (workspace.state === "ready")
+        workspaceReady.current = true;
 
     if (screen === "application-settings")
         return <ApplicationSettings
@@ -77,7 +81,8 @@ export function ApplicationScreens(
                 navigation.backToWorkspace();
             }} />;
 
-    if (workspace.state !== "ready")
+    const loadingArticle = workspace.state === "loading" && workspaceReady.current;
+    if (workspace.state !== "ready" && !loadingArticle)
         return <WorkspaceAvailability state={workspace.state} message={workspace.message} openSettings={model.actions.openSettings} />;
 
     return <EditorialWorkspace model={model} />;

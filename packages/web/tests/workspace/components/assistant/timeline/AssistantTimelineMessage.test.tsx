@@ -26,6 +26,34 @@ function renderMessage(message: AssistantMessage, props: Partial<ComponentProps<
 }
 
 
+it(
+    "shows only a Revision confirmation after a direct edit is applied",
+    () => {
+        const view = renderMessage(
+            {
+                id: "direct-edit",
+                articleId: "article",
+                role: "assistant",
+                kind: "response",
+                status: "completed",
+                responseKind: "edit_applied",
+                template: "edit_applied",
+                content: "Repeated generated prose",
+                editCandidate: { target: "article", replacement: "Generated replacement" },
+                appliedEdit: { revisionId: "revision" },
+                createdAt: "2026-01-01T00:00:00.000Z",
+                updatedAt: "2026-01-01T00:00:00.000Z",
+            }
+        );
+        expect(within(view.container).getByRole("status").textContent).toBe("Applied as a new Revision");
+        expect(within(view.container).queryByText("Requested edit applied")).toBeNull();
+        expect(within(view.container).queryByText("Generated replacement")).toBeNull();
+        expect(within(view.container).queryByText("Repeated generated prose")).toBeNull();
+        expect(within(view.container).queryByText("Suggested replacement")).toBeNull();
+    }
+);
+
+
 describe(
     "AssistantTimelineMessage",
     () => {
@@ -88,6 +116,9 @@ describe(
                 );
                 expect(within(view.container).queryByRole("button", { name: "Apply to selection" })).toBeNull();
                 expect(within(view.container).getByText("Applied as a new Revision")).toBeTruthy();
+                expect(within(view.container).queryByText("Exact replacement")).toBeNull();
+                expect(within(view.container).queryByText("Original text")).toBeNull();
+                expect(within(view.container).queryByText("Suggested replacement")).toBeNull();
             }
         );
 
@@ -194,10 +225,10 @@ describe(
                 const review = scope.getByRole("button", { name: "Review Proposal" });
                 expect(review.classList.contains("!size-6")).toBe(false);
                 expect(review.parentElement?.classList.contains("ml-auto")).toBe(false);
-                expect(review.parentElement?.parentElement?.querySelector("time")).toBeNull();
+                expect(review.parentElement?.parentElement?.querySelector("time")?.dateTime).toBe("2026-01-01T00:00:00.000Z");
                 await userEvent.setup().click(review);
                 expect(openView).toHaveBeenCalledWith("proposal");
-                expect(scope.queryByText("2026-01-01, 00:00")).toBeNull();
+                expect(scope.getByText("2026-01-01, 00:00")).toBeTruthy();
             }
         );
 
@@ -238,16 +269,17 @@ describe(
 
 
         it(
-            "places the checkpoint edit action above the final Author message date",
+            "places the checkpoint edit action alongside the Author message date",
             async () => {
                 const onCheckpoint = vi.fn();
                 const view = renderMessage({ id: "author-message", articleId: "article", requestId: "request", role: "author", kind: "message", status: "completed", content: "Author message", createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" }, { onCheckpoint });
 
                 const editAuthorMessagePattern = /Edit from Author message at/;
                 const action = within(view.container).getByRole("button", { name: editAuthorMessagePattern });
-                expect(action.nextElementSibling?.tagName).toBe("TIME");
-                expect(action.nextElementSibling?.textContent).toBe("2026-01-01, 00:00");
-                expect(action.parentElement?.classList.contains("flex-col")).toBe(true);
+                expect(action.previousElementSibling?.tagName).toBe("TIME");
+                expect(action.previousElementSibling?.textContent).toBe("2026-01-01, 00:00");
+                expect(action.parentElement?.classList.contains("flex-col")).toBe(false);
+                expect(action.parentElement?.classList.contains("items-center")).toBe(true);
                 const bubble = screen.getByText("Author message").closest("div.rounded-panel");
                 expect(bubble?.classList.contains("p-2")).toBe(true);
                 expect(screen.getByText("Author message").classList.contains("mt-1")).toBe(false);

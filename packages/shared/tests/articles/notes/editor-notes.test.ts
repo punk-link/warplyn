@@ -10,9 +10,30 @@ test(
         assert.deepEqual(resolveEditorNoteAnchor(source, anchor), { startOffset: 7, endOffset: 15 });
         assert.deepEqual(resolveEditorNoteAnchor("New paragraph. " + source, anchor), { startOffset: 22, endOffset: 30 });
         assert.equal(resolveEditorNoteAnchor("before changed after", anchor), undefined);
-        assert.equal(resolveEditorNoteAnchor("unrelated selected passage", anchor), undefined);
+        assert.deepEqual(resolveEditorNoteAnchor("unrelated selected passage", anchor), { startOffset: 10, endOffset: 18 });
         assert.equal(resolveEditorNoteAnchor(source + " " + source, anchor), undefined);
         assert.equal(resolveEditorNoteAnchor("", anchor), undefined);
+    }
+);
+
+test(
+    "nearby edits preserve a unique exact word and repeated quotes still require unique context",
+    () => {
+        const source = "Original introduction. волчизм. Original conclusion.";
+        const start = source.indexOf("волчизм");
+        const anchor = createEditorNoteAnchor(source, start, start + 7, "волчизм");
+        for (const content of [
+            source.replace("Original introduction", "Revised introduction"),
+            source.replace("Original conclusion", "Revised conclusion"),
+            "Completely revised before волчизм and after.",
+        ]) {
+            const offset = content.indexOf(anchor.quote);
+            assert.deepEqual(resolveEditorNoteAnchor(content, anchor), { startOffset: offset, endOffset: offset + 7 });
+        }
+
+        assert.equal(resolveEditorNoteAnchor("Revised волчизм and another волчизм.", anchor), undefined);
+        const repeated = source + " Other волчизм elsewhere.";
+        assert.deepEqual(resolveEditorNoteAnchor(repeated, anchor), { startOffset: start, endOffset: start + 7 });
     }
 );
 

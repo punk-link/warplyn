@@ -6,6 +6,7 @@ import { Button } from "../../../../ui/primitives.js";
 type AssistantView = "proposal" | "fact-check" | "style-profile" | "translations";
 type AssistantViewHandler = (view: AssistantView) => void;
 type Intl = ReturnType<typeof useIntl>;
+const messageActionClassName = "!min-h-6 h-6 !py-0 pointer-coarse:!min-h-9 pointer-coarse:h-auto";
 
 
 function getViewLabel(view: AssistantView, intl: Intl): string {
@@ -24,6 +25,7 @@ function AssistantApplyButton({ message, applyEdit, intl }: { message: Assistant
 
     return <Button
         compact
+        className={messageActionClassName}
         variant="secondary"
         disabled={applying}
         onClick={() => {
@@ -77,26 +79,37 @@ export function AssistantMessageActions(
     }
 ) {
     const available = getAvailableMessageActions(message, skillId, view, openSkillFolder, onRetry, applyEdit);
-    if (!Object.values(available).some(Boolean) && !message.appliedEdit)
+    if (!Object.values(available).some(Boolean))
         return null;
 
     return <div className="mt-2 flex shrink-0 flex-wrap gap-1">
         {available.review && view && openView && (
-            <Button compact variant="secondary" onClick={() => openView?.(view)}>
+            <Button
+                compact
+                className={messageActionClassName}
+                variant="secondary"
+                onClick={() => openView?.(view)}>
                 {earlierSuggestion && view === "proposal" ? intl.formatMessage({ id: "views.earlierSuggestion" }) : getViewLabel(view, intl)}
             </Button>
         )}
         {available.folder && message.requestId && (
-            <Button compact variant="quiet" onClick={() => openSkillFolder?.(message.requestId!)}>
+            <Button
+                compact
+                className={messageActionClassName}
+                variant="quiet"
+                onClick={() => openSkillFolder?.(message.requestId!)}>
                 {intl.formatMessage({ id: "assistant.openSkillFolder" })}
             </Button>
         )}
         {available.retry && message.requestId && (
-            <Button compact variant="quiet" onClick={() => onRetry?.(message.requestId!)}>
+            <Button
+                compact
+                className={messageActionClassName}
+                variant="quiet"
+                onClick={() => onRetry?.(message.requestId!)}>
                 {intl.formatMessage({ id: "assistant.retry" })}
             </Button>
         )}
         {available.apply && applyEdit && <AssistantApplyButton message={message} applyEdit={applyEdit} intl={intl} />}
-        {message.appliedEdit && <span className="text-xs text-muted" role="status">{intl.formatMessage({ id: "assistant.appliedEdit" })}</span>}
     </div>;
 }

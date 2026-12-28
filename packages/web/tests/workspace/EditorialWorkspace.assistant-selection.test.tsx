@@ -198,7 +198,7 @@ describe(
 
 
         it(
-            "keeps completed Assistant messages free of status and timestamp receipts",
+            "shows localized timestamps on completed Assistant messages",
             () => {
                 const panel = renderLocalized(
                     <EditorialAssistantPanel
@@ -213,7 +213,7 @@ describe(
                         assistantMessages={[{ id: "greeting", articleId: "one", role: "assistant", kind: "greeting", status: "completed", template: "greeting", createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" }]} />
                 );
 
-                expect(within(panel.container).queryByText("2025-12-31, 19:00")).toBeNull();
+                expect(within(panel.container).getByText("2025-12-31, 19:00").getAttribute("datetime")).toBe("2026-01-01T00:00:00.000Z");
             }
         );
 

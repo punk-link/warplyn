@@ -149,7 +149,8 @@ test(
 
         await selectPassage(editor, "The record was useful.");
         await page.getByRole("combobox", { name: "Editorial guidance" }).fill("E2E edit with editor notes");
-        await expect(page.getByText("Notes accompanying this request", { exact: true })).toBeVisible();
+        const accompanyingNotesPattern = /^Notes accompanying this request/;
+        await expect(page.getByRole("button", { name: accompanyingNotesPattern })).toBeVisible();
         await page.getByRole("button", { name: "Send editorial request" }).click();
         await expect(page.getByRole("button", { name: "Review Proposal", exact: true })).toBeVisible();
         const saved = await (await page.request.get(`http://127.0.0.1:8787/api/articles/${article.id}`)).json();

@@ -104,14 +104,16 @@ function AuthorMessageContent(
     return <p className="whitespace-pre-wrap text-sm leading-6 text-ink">
         {selectionText && (
             <span
-                className={(("mx-1 inline-flex h-5 max-w-[calc(100%-0.5rem)] items-center align-middle rounded-full border " +
+                className={(("mx-1 inline-flex h-5 max-w-[calc(100%-0.5rem)] items-center align-baseline rounded-full border " +
                 "border-border bg-surface-raised px-1.5 text-xs ") +
             "font-semibold text-muted")} aria-label={intl.formatMessage({ id: "assistant.articleSelection" })} title={selectionText}>
-                <span className="relative -top-px max-w-48 truncate">{getSelectionPreview(selectionText)}</span>
+                <span className="max-w-48 truncate">{getSelectionPreview(selectionText)}</span>
             </span>
         )}
         {skillOffset === undefined ? content : <>{content.slice(0, skillOffset)}
-            <span className="mx-1 inline-flex h-5 items-center align-middle rounded-full border border-brand/45 bg-surface-raised px-1.5 text-xs font-semibold text-brand">{skillId && getSkillLabel(skillId, skillNames)}</span>
+            <span className={"mx-1 inline-flex h-5 items-center align-baseline rounded-full border border-brand/45 " +
+                "bg-surface-raised px-1.5 text-xs font-semibold text-brand"}>{skillId && getSkillLabel(skillId, skillNames)}
+            </span>
             {skillId === BUILT_IN_SKILL.TRANSLATION && targetLanguage && <>{intl.formatMessage({ id: "assistant.translationTarget" }, { language: targetLanguage })}{content.slice(skillOffset) && " "}</>}
             {content.slice(skillOffset)}
         </>}
@@ -209,31 +211,33 @@ export function AssistantTimelineMessage(
 
     const responseRef = useResponseVisibility(trackRead ? message : undefined);
 
-    return <article ref={responseRef} className={authorMessage ? "group ml-6 mt-2" : "p-0"} aria-label={authorMessage ? label : undefined}>
+    return <article ref={responseRef} className={authorMessage ? "group ml-6 mt-6" : "mt-2 p-0"} aria-label={authorMessage ? label : undefined}>
         <TimelineMessageBody
             message={message}
             presentation={presentation}
             skillNames={skillNames}
             factCheckClaims={factCheckClaims} />
         {children}
-        <AssistantMessageActions
-            message={message}
-            skillId={skillId}
-            earlierSuggestion={earlierSuggestion}
-            view={view}
-            openView={openView}
-            openSkillFolder={openSkillFolder}
-            onRetry={onRetry}
-            applyEdit={applyEdit}
-            intl={intl} />
-        <AssistantMessageMetadata
-            compact={Boolean(children)}
-            message={message}
-            dateTime={dateTime}
-            skillId={skillId}
-            skillNames={skillNames}
-            intl={intl}
-            onCheckpoint={onCheckpoint} />
+        <div className={authorMessage ? undefined : "mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 [&>div]:mt-0"}>
+            <AssistantMessageMetadata
+                compact={Boolean(children)}
+                message={message}
+                dateTime={dateTime}
+                skillId={skillId}
+                skillNames={skillNames}
+                intl={intl}
+                onCheckpoint={onCheckpoint} />
+            <AssistantMessageActions
+                message={message}
+                skillId={skillId}
+                earlierSuggestion={earlierSuggestion}
+                view={view}
+                openView={openView}
+                openSkillFolder={openSkillFolder}
+                onRetry={onRetry}
+                applyEdit={applyEdit}
+                intl={intl} />
+        </div>
     </article>;
 }
 
@@ -253,6 +257,9 @@ function TimelineMessageBody(
 ) {
     const intl = useIntl();
     const { authorMessage, label, messageContent, selectionText, skillOffset, skillId, handoffOwnsContent } = presentation;
+    if (!authorMessage && message.appliedEdit)
+        return null;
+
     return <div className={authorMessage ? "rounded-panel border border-brand/45 bg-brand-soft p-2" : undefined}>
         {!authorMessage && <p className="text-xs font-semibold text-muted">{label}</p>}
         <AuthorMessageContent

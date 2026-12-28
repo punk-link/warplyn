@@ -11,6 +11,9 @@ Use these decisions for the desktop Article Library Panel.
 - Represent each Article with the document icon, title, detail line, and selected-state card.
 - Use compact two-line Article cards with `py-1.5` for originals, `py-1` for translations, and `space-y-0.5` between rows. Library context-menu rows use `min-h-7 py-1`, with `pointer-coarse:min-h-9` preserving larger touch targets.
 - Draw Article row keyboard-focus outlines inside the row so they stay visible within translation disclosure and scrolling containers without overlapping adjacent rows.
+- Separate Archive with a top divider and archive icon. Archived Articles use compact single-line rows with regular-weight muted titles, language and attention indicators; show the update age with the full title in a tooltip. Preserve translation disclosure, selection, context menus and 36px minimum targets.
+- Keep the Library mounted when selecting an uncached Article so translation disclosure animations and scroll position survive body loading. Show loading feedback in the Article area after the workspace has first become ready.
+- Automatically reveal Archive for a selected archived group, but allow the Author to collapse it explicitly while that group remains selected. Selecting a different archived group reveals it again.
 - Keep the bottom utility area in this order: Settings, Style Profile, then language/local and save-state indicators. Settings is always the far-left utility button. Use compact buttons with 6px vertical padding and a 36px minimum height. Keep captions and icons left-aligned.
 
 ## Collapsed Navigation Rail

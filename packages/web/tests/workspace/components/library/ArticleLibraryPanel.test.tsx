@@ -217,7 +217,7 @@ describe(
 
 
         it.each(["source", "translation"])(
-            "keeps the archive expanded for selected archived Article %s",
+            "opens Archive for selected archived Article %s and permits explicit collapse",
             (selectedArticleId) => {
                 const archived = { ...source, archived: true };
                 const translation: Article = { ...archived, id: "translation", title: "Spanish edition", sourceArticleId: source.id };
@@ -242,6 +242,9 @@ describe(
                 const spanishEditionPattern = /Spanish edition/;
                 expect(screen.getByRole("button", { name: selectedArticleId === "source" ? motherArticlePattern : spanishEditionPattern }).getAttribute("aria-current")).toBe("page");
                 fireEvent.click(archive);
+                expect(archive.getAttribute("aria-expanded")).toBe("false");
+                rerender(panel(selectedArticleId));
+                expect(archive.getAttribute("aria-expanded")).toBe("false");
                 fireEvent.click(archive);
                 expect(archive.getAttribute("aria-expanded")).toBe("true");
 

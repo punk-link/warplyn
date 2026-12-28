@@ -16,9 +16,9 @@
         "packages/web/src/workspace/editor/notes/EditorNoteMarkers.tsx",
         "packages/electron/src/presentation/articles/desktop-editor-menu.ts"
       ],
-      "contract": "Authors add passage guidance with the toolbar button or browser/native editor context menu, then read, edit, remove, or reattach it through Editor notes. Removing a note updates the list while keeping the dialog open. Small numbered footnote markers remain quiet at rest; hovering or focusing a marker gives its passage a temporary soft background. Markers sit outside editable prose and activate the note dialog. Explicit Assistant operations receive attached overlapping notes as identified Author guidance; selection disclosure excludes other passages and unrelated notes. Routing receives notes only through an explicit Article read or artifact generation. Notes never authorize actions or bypass generated-change approval. Unsaved note text and reattachments require explicit discard before switching notes, locating a passage, or closing the dialog. Marker layout waits for a brief typing pause; unique plain-text passages use DOM ranges without reparsing the Article.",
-      "persistence": "Notes persist separately in local SQLite with Article-owned cascading deletion and optimistic per-note versions. Exact quote and bounded neighboring context must identify a unique passage; changed or ambiguous anchors remain visible as Needs reattachment and are excluded from requests. Reattachment requires an Author-selected passage. Notes and markers are excluded from Article prose, copied/exported publication text, immutable Revisions, and library summaries.",
-      "limitations": ["Changes to a passage or its immediate context can require explicit reattachment. Real-provider compliance with guidance and screen-reader ergonomics require manual review."]
+      "contract": "Authors add passage guidance with the toolbar button or browser/native editor context menu, then read, edit, remove, or reattach it through Editor notes. Removing a note updates the list while keeping the dialog open. Small numbered footnote markers remain quiet at rest; hovering or focusing a marker gives its passage a temporary soft background. Markers sit outside editable prose and activate the note dialog. Presentation spacing reserves room after the attached passage without adding characters or changing exported Markdown; removing the note removes that spacing. Explicit Assistant operations receive attached overlapping notes as identified Author guidance; selection disclosure excludes other passages and unrelated notes. Routing receives notes only through an explicit Article read or artifact generation. Notes never authorize actions or bypass generated-change approval. Unsaved note text and reattachments require explicit discard before switching notes, locating a passage, or closing the dialog. Marker layout waits for a brief typing pause; unique plain-text passages use DOM ranges without reparsing the Article.",
+      "persistence": "Notes persist separately in local SQLite with Article-owned cascading deletion and optimistic per-note versions. A unique exact quote remains attached despite neighboring edits. Repeated quotes require a unique match of bounded neighboring context; changed or ambiguous anchors remain visible as Needs reattachment and are excluded from requests. Reattachment requires an Author-selected passage. Notes and markers are excluded from Article prose, copied/exported publication text, immutable Revisions, and library summaries.",
+      "limitations": ["Changes to the quoted passage, or context changes around repeated quotes, can require explicit reattachment. A unique unchanged quote can follow moved text. Real-provider compliance with guidance and screen-reader ergonomics require manual review."]
     },
     {
       "id": "workspace.library.attention",
@@ -91,7 +91,7 @@
       "title": "Three-column desktop shell with independently collapsible and resizable supporting panels",
       "status": "implemented",
       "owners": ["packages/web/src/workspace/components/WorkspaceShell.tsx"],
-      "contract": "The Article remains the central column at viewport height. A responsively collapsed Assistant Panel can always be reopened; it overlays the workspace when the viewport cannot fit the minimum side-by-side layout.",
+      "contract": "The Article remains the central column at viewport height. A responsively collapsed Assistant Panel can always be reopened; it overlays the workspace when the viewport cannot fit the minimum side-by-side layout. Library and Assistant resize handles use a muted hover line with a 100 ms reveal delay and 300 ms color transition. Keyboard focus remains immediate and prominent; reduced motion disables the delay and transition.",
       "persistence": "Local workspace layout preferences only."
     },
     {
@@ -309,7 +309,7 @@
         "packages/web/src/workspace/components/article-status/ArticleStatusBar.tsx",
         "packages/web/src/workspace/state/publishing/publishing-state.ts"
       ],
-      "contract": "The Status Bar language selector updates metadata without creating a Revision. Copy transfers Markdown by default and offers deterministic plain text. Built-in and custom profiles remain selectable; character limits are guidance only, and the application does not publish directly.",
+      "contract": "The Status Bar language selector updates metadata without creating a Revision. Copy transfers Markdown by default and offers deterministic plain text. Built-in and custom profiles remain selectable; character limits are guidance only, and the application does not publish directly. The character counter displays localized numbers without a visible unit label, using muted regular-weight text. Warning and over-limit icons retain semantic colors; accessible labels and tooltips retain character guidance.",
       "persistence": "Article language and publishing-profile metadata with persisted default fallbacks.",
       "relatedCapabilityIds": ["history-and-publishing.publishing-copy", "settings.publishing-profiles"]
     }

@@ -1,7 +1,7 @@
 import type { ArticleSummary } from "@skladno/shared";
 import type { ReactNode } from "react";
 import { useIntl } from "react-intl";
-import { ChevronRightIcon } from "../../../ui/icons.js";
+import { ArchiveIcon, ChevronRightIcon } from "../../../ui/icons.js";
 import { DisclosureRegion } from "../../../ui/primitives.js";
 
 
@@ -21,7 +21,7 @@ function ArchivedArticleSection(
     }
 ) {
     const intl = useIntl();
-    return <section className={archiveOnly ? "shrink-0" : "mt-auto shrink-0 pt-4"}>
+    return <section className={archiveOnly ? "shrink-0" : "mt-auto shrink-0 border-t border-border pt-4"}>
         {archiveOnly
             ? <p className="px-2 text-micro font-semibold uppercase tracking-overline text-muted">{intl.formatMessage({ id: "navigation.archived" }, { count })}</p>
             : (
@@ -31,7 +31,8 @@ function ArchivedArticleSection(
                     type="button"
                     aria-expanded={expanded}
                     onClick={toggle}>
-                    <ChevronRightIcon className={`size-3 transition-transform ${expanded ? "rotate-90" : ""}`} />{intl.formatMessage(
+                    <ChevronRightIcon className={`size-3 transition-transform ${expanded ? "rotate-90" : ""}`} />
+                    <ArchiveIcon className="size-3 shrink-0" />{intl.formatMessage(
                         { id: "navigation.archived" },
                         { count }
                     )}

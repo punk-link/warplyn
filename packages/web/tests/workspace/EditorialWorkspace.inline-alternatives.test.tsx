@@ -63,7 +63,7 @@ it(
 );
 
 it(
-    "selects and applies inside the reply without a completion timestamp",
+    "selects and applies inside the reply with a completion timestamp",
     async () => {
         const client = createFakeClient();
         vi.mocked(client.updateArticle).mockResolvedValue(createArticleFixture("one", "Chat title"));
@@ -72,7 +72,7 @@ it(
         const use = screen.getByRole("button", { name: "Use selected" });
         expect(use.hasAttribute("disabled")).toBe(true);
         expect(screen.getAllByText("Chat title")).toHaveLength(1);
-        expect(use.closest("article")?.querySelector("time")).toBeNull();
+        expect(use.closest("article")?.querySelector("time")?.dateTime).toBe("2026-01-01T00:00:00.000Z");
         fireEvent.click(radio);
         expect(client.updateArticle).not.toHaveBeenCalled();
         fireEvent.click(use);
