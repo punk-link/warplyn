@@ -1,10 +1,11 @@
 import { offlineSuiteReadiness } from "../offline/assistant-evaluation-offline-readiness.mjs";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { changedAiDependencies, classifyAssistantImpact } from "./assistant-evaluation-impact.mjs";
 import { evaluationGit, evidenceReadiness } from "./assistant-evaluation-evidence.mjs";
-import { execFileSync } from "node:child_process";
+import { productImpact } from "../../product-model/product-queries.mjs";
+import { reviewAssistantImpact } from "./assistant-evaluation-impact-review.mjs";
 import { isPresentationOnlySettingsChange } from "./assistant-evaluation-presentation-impact.mjs";
 import { matchEvaluationEvidenceSource } from "../provenance/assistant-evaluation-source-provenance.mjs";
 
@@ -26,7 +27,9 @@ function collectImpact(record, cwd) {
             )
         );
 
-        return classifyAssistantImpact(paths, changedAiDependencies(lock(record.previousCommit), lock(record.sourceCommit)), true, presentationOnly);
+        const dependencies = changedAiDependencies(lock(record.previousCommit), lock(record.sourceCommit));
+
+        return reviewAssistantImpact(classifyAssistantImpact(paths, dependencies, true, presentationOnly));
     } catch {
         return classifyAssistantImpact([], [], false);
     }
@@ -34,17 +37,11 @@ function collectImpact(record, cwd) {
 
 
 function collectProductImpact(impact, cwd) {
-    if (!existsSync(join(cwd, "scripts/product-model/product-model.mjs")))
-        return { unavailable: "Product impact command is unavailable in this checkout." };
-
     try {
-        return JSON.parse(
-            execFileSync(
-                process.execPath,
-                ["scripts/product-model/product-model.mjs", "impact", "--full", ...impact.matches.map((match) => match.path)],
-                { cwd, encoding: "utf8", maxBuffer: 4_000_000 }
-            )
-        );
+        const directory = join(cwd, "product-model/areas");
+        const areas = readdirSync(directory).filter((file) => file.endsWith(".json"))
+            .map((file) => JSON.parse(readFileSync(join(directory, file), "utf8")));
+        return productImpact(areas, ["--full", ...impact.matches.map((match) => match.path)]);
     } catch {
         return { unavailable: "Product impact could not be collected. Review matched owners manually." };
     }
@@ -109,7 +106,6 @@ function suiteEvidenceSummary(impact, liveReadiness, offlineReport, offlineSourc
 
 export function reviewAssistantEvaluation(record, { cwd = process.cwd(), manual = false, print = console.log } = {}) {
     const context = readReleaseEvaluation(record, cwd);
-    const { impact, readiness, suiteEvidence } = context;
     const overridePath = resolve(cwd, evaluationGit(cwd, "rev-parse", "--git-path", "assistant-evaluation-override.json"));
     const override = existsSync(overridePath) ? JSON.parse(readFileSync(overridePath, "utf8")) : undefined;
     const acceptedOverride = manual && override?.source === record.sourceCommit &&
@@ -117,15 +113,35 @@ export function reviewAssistantEvaluation(record, { cwd = process.cwd(), manual 
     const report = createReleaseEvaluationReport(record, context, acceptedOverride ? override.reason : null, cwd);
     const path = resolve(cwd, evaluationGit(cwd, "rev-parse", "--git-path", "release-assistant-evaluation.json"));
     writeFileSync(path, `${JSON.stringify(report, null, 2)}\n`);
+    const reviewed = report.impact.matches.filter((match) => match.category === "cross-cutting");
+    printEvaluationReview(report, reviewed.length, path, print);
+    if (!acceptedOverride)
+        requireEvaluationEvidence(report, reviewed.length, path);
+
+    return report;
+}
+
+
+function printEvaluationReview(report, reviewedCount, path, print) {
+    const { impact, readiness, suiteEvidence } = report;
     print(`Assistant evaluation: ${readiness}. ${impact.matches.length} impact matches, ${impact.scenarios.length} selected scenarios.`);
     if (suiteEvidence.missing.length)
         print(`Evaluation evidence gaps: ${suiteEvidence.missing.join("; ")}.`);
 
     print(`Saved ${path}.`);
+    if (reviewedCount)
+        print(`Automatic impact review mapped ${reviewedCount} changes to all four suites and full live evaluation.`);
+
+    if (reviewedCount && Object.values(suiteEvidence.required).some((status) => status.offline !== "ready"))
+        print("npm run assistant:eval:offline");
+
     if (impact.live && readiness !== "ready")
         print(report.command);
+}
 
-    if (!acceptedOverride && impact.uncertain) {
+
+function requireEvaluationEvidence({ impact, readiness, suiteEvidence }, reviewedCount, path) {
+    if (impact.uncertain) {
         const uncertain = impact.matches.filter((match) => match.category === "uncertain");
         const reason = uncertain.some((match) => match.path === "comparison")
             ? "The release comparison is unavailable. Check both Git revisions."
@@ -134,13 +150,14 @@ export function reviewAssistantEvaluation(record, { cwd = process.cwd(), manual 
         throw new Error(`Assistant evidence needs review. ${reason}`);
     }
 
+    if (reviewedCount && suiteEvidence.missing.length)
+        throw new Error("Assistant evidence needs review. Resolve the listed evidence gaps for automatic impact review.");
+
     assert(
-        acceptedOverride || !impact.live || readiness === "ready",
+        !impact.live || readiness === "ready",
         "Assistant evidence needs review. Run the selected evaluations, or record a source-bound reason in the Git metadata " +
         "assistant-evaluation-override.json and use the explicit --manual release flow."
     );
-
-    return report;
 }
 
 

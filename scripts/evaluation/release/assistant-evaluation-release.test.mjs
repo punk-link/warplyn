@@ -97,6 +97,9 @@ test(
         writeFileSync(join(cwd, ".gitignore"), ".assistant-evaluations/\n");
         writeFileSync(join(cwd, "package-lock.json"), '{"packages":{}}');
         const owner = "packages/server/src/infrastructure/model-execution/recovery/model-call-recovery.ts";
+        const beforeMetadata = commit("Before shared package configuration");
+        mkdirSync(join(cwd, "packages/shared"), { recursive: true });
+        writeFileSync(join(cwd, "packages/shared/package.json"), "{}");
         mkdirSync(dirname(join(cwd, owner)), { recursive: true });
         writeFileSync(join(cwd, owner), "before");
         const previousCommit = commit("Baseline");
@@ -147,12 +150,18 @@ test(
         assert.doesNotMatch(readFileSync(join(cwd, ".git/release-assistant-evaluation.json"), "utf8"), privateArticleSentinelPattern);
 
         const offlineEvidence = createOfflineEvidence(sourceCommit, cwd, scenarios);
+        const reviewCrossCutting = () => reviewAssistantEvaluation({ previousCommit: beforeMetadata, sourceCommit }, options);
+        assert.throws(reviewCrossCutting, evidenceReviewRequiredPattern);
         const offlinePath = join(cwd, ".assistant-evaluations/latest-offline.json");
         const reviewOffline = (updatedEvidence = offlineEvidence) => {
             writeFileSync(offlinePath, JSON.stringify(updatedEvidence));
             return reviewAssistantEvaluation({ previousCommit, sourceCommit }, options);
         };
         const healthyOfflineReport = reviewOffline();
+        const automatic = reviewCrossCutting();
+        assert.equal(automatic.override, null);
+        assert.equal(automatic.impact.uncertain, false);
+        assert.equal(automatic.impact.matches.find((match) => match.category === "cross-cutting").owner, "package configuration");
         assert.equal(healthyOfflineReport.readiness, "ready", "offline evidence must remain advisory");
         assert.equal(healthyOfflineReport.suiteEvidence.required.assistant.offline, "ready");
         assert.equal(healthyOfflineReport.suiteEvidence.required.editorial.offline, "ready");

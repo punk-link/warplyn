@@ -5,6 +5,23 @@ import { changedAiDependencies, classifyAssistantImpact, evaluationSuiteMapVersi
 import { evidenceReadiness, evaluationPackageVersions } from "./assistant-evaluation-evidence.mjs";
 import { summarizeEvaluationOutcomes } from "../reporting/assistant-evaluation-outcomes.mjs";
 import { createLiveSamplePlan } from "../live/assistant-evaluation.mjs";
+import { reviewAssistantImpact } from "./assistant-evaluation-impact-review.mjs";
+
+
+test(
+    "known shared owners require full coverage while unknown paths and missing comparisons still block",
+    () => {
+        const settings = "packages/shared/src/settings/settings.ts";
+        const review = reviewAssistantImpact(classifyAssistantImpact([settings]));
+        assert.equal(review.live, true);
+        assert.deepEqual(review.suites, ["assistant", "editorial", "reliability", "integrated"]);
+        assert.equal(review.uncertain, false);
+        assert.equal(review.matches[0].owner, "settings");
+        assert.equal(reviewAssistantImpact(classifyAssistantImpact([settings, "packages/server/src/new-area/x.ts"])).uncertain, true);
+        assert.equal(reviewAssistantImpact(classifyAssistantImpact([settings], [], false)).uncertain, true);
+        assert.equal(reviewAssistantImpact(classifyAssistantImpact([settings], [], true, [settings])).live, false);
+    }
+);
 
 
 test(
