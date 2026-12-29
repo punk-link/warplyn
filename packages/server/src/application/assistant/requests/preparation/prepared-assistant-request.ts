@@ -25,6 +25,7 @@ export interface PreparedAssistantRequest extends ReplayedAssistantRequest {
     resolvedSkill?: AssistantSkillPackage;
     loadedSkills?: AssistantSkillPackage[];
     execution: {
+        observeOutcome?: import("../../outcomes/assistant-outcome-observation.js").AssistantOutcomeObserver;
         operation?: EditorialOperation;
         streamGeneration?: (request: PreparedAssistantRequest, signal: AbortSignal) => AsyncIterable<AssistantAgentEvent>;
         agent: AssistantAgent;

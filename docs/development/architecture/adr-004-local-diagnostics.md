@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-08-19
-- Updated: 2026-12-13
+- Updated: 2026-12-29
 - Scope: `packages/server`
 
 ## Context
@@ -20,6 +20,8 @@ Remote telemetry is a separate, finite contract. It never forwards local diagnos
 For [model recovery](adr-016-model-recovery.md), classify failures inside the adapter. Allowlist stage, failure category, attempt count, elapsed time and terminal outcome individually. Preserve unknown values. Exclude tool arguments, validation excerpts, provider messages, continuation tokens and hashes of private instructions. Use synthetic fixtures for [quality evaluation](adr-017-ai-evaluation.md). This decision adds no collection, storage or export.
 
 ## Consequences
+
+Assistant additionally exposes [bounded local outcome aggregates](../guides/ai/assistant-local-outcomes.md) in application-instance memory. Only aggregate reports are readable through finite local HTTP/IPC read and clear operations. Retain at most 256 terminal measurements, with no identifiers or private context. Clear invalidates in-flight measurements; restart and application replacement reset the store. Nothing enters SQLite, backups, process streams or remote telemetry. Recorder failures cannot change editorial execution. This adds no persistent diagnostic store or renderer Settings control.
 
 Operators can collect local diagnostics through process tooling without another application data store. Restricted metadata limits diagnostic detail in exchange for protecting Author privacy.
 

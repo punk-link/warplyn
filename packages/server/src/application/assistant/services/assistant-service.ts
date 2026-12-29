@@ -31,6 +31,10 @@ import { getAssistantInitialEvents } from "../requests/preparation/assistant-ini
 import { AssistantEditService } from "./assistant-edit-service.js";
 import { initializeAssistantRequest } from "../requests/preparation/initialize-assistant-request.js";
 import { completePromotedEdit } from "../completion/complete-promoted-edit.js";
+import { AssistantOutcomeAggregates } from "../outcomes/assistant-outcome-aggregates.js";
+import { AssistantOutcomeRun } from "../outcomes/assistant-outcome-run.js";
+import { observeAssistantRun, recordAssistantOutcome } from "../outcomes/observe-assistant-run.js";
+import { observeAssistantOutcome } from "../outcomes/assistant-outcome-observation.js";
 
 
 interface AssistantServiceStores {
@@ -42,6 +46,9 @@ interface AssistantServiceStores {
 
 
 export class AssistantService {
+    readonly outcomes = new AssistantOutcomeAggregates();
+
+
     private readonly startedAt = new Map<string, ReturnType<typeof beginAiOperation>>();
 
 
@@ -135,6 +142,7 @@ export class AssistantService {
 
             return prepared;
         } catch (error) {
+            recordAssistantOutcome(() => new AssistantOutcomeRun(this.outcomes, observed.elapsedMs()).finish("validation_failure"));
             capturePreparationFailure(observed, error);
 
             throw error;
@@ -145,7 +153,7 @@ export class AssistantService {
     async *stream(request: PreparedAssistantRequest, signal: AbortSignal): AsyncIterable<AssistantEvent> {
         const observed = this.startedAt.get(request.requestId) ?? beginAiOperation(this.telemetry);
         this.startedAt.delete(request.requestId);
-        yield* withAiOperation(observed.operationId, this.streamObserved(request, signal, observed));
+        yield* observeAssistantRun(this.outcomes, request, signal, withAiOperation(observed.operationId, this.streamObserved(request, signal, observed)));
     }
 
 
@@ -170,6 +178,10 @@ export class AssistantService {
 
             this.captureRequestCompletion(request, signal, observed);
         } catch (error) {
+            observeAssistantOutcome(request.execution.observeOutcome, "interrupted");
+            if (error instanceof ModelExecutionError && (error.code === "invalid_output" || error.code === "incomplete_stream"))
+                observeAssistantOutcome(request.execution.observeOutcome, "validation_failed");
+
             const partial = this.persistInterruptedRequest(request, signal, observed, initialized, error);
 
             if (partial) {
@@ -207,6 +219,7 @@ export class AssistantService {
 
             return undefined;
         } catch (persistenceError) {
+            observeAssistantOutcome(request.execution.observeOutcome, "completion_started");
             this.handleStreamFailure(request, signal, observed, initialized, persistenceError);
             throw persistenceError;
         }
@@ -224,6 +237,7 @@ export class AssistantService {
         if (!completedEvent)
             throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM, MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM);
 
+        observeAssistantOutcome(request.execution.observeOutcome, "completion_started");
         yield* withAiFailureStage(this.telemetry, "completion", signal, this.completionEvents.stream(request, completedEvent, signal));
     }
 

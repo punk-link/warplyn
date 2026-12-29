@@ -1,4 +1,6 @@
 import { createAssistantMessageHistoryPath,
+    assistantOutcomeReportPath,
+    type AssistantOutcomeReport,
     acceptProposalPath,
     assistantSkillsPath,
     assistantSkillRecoveryPath,
@@ -86,6 +88,16 @@ export abstract class HttpArticleClient extends HttpSettingsClient {
 
     async getAssistantSkillRecovery(): Promise<AssistantSkillRecoveryStatus> {
         return this.request<AssistantSkillRecoveryStatus>(assistantSkillRecoveryPath);
+    }
+
+
+    async getAssistantOutcomeReport(): Promise<AssistantOutcomeReport> {
+        return this.request<AssistantOutcomeReport>(assistantOutcomeReportPath);
+    }
+
+
+    async clearAssistantOutcomeReport(): Promise<void> {
+        await this.request(assistantOutcomeReportPath, { method: HTTP_METHOD.DELETE });
     }
 
 

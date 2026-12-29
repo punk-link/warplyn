@@ -150,6 +150,8 @@ function assistantRequestsFixture() {
     return {
         listAssistantSkills: vi.fn().mockResolvedValue(skillCatalogFixture),
         getAssistantSkillRecovery: vi.fn().mockResolvedValue({ kind: "ready" }),
+        getAssistantOutcomeReport: vi.fn(),
+        clearAssistantOutcomeReport: vi.fn(),
         retryAssistantSkillRecovery: vi.fn().mockResolvedValue({ kind: "ready" }),
         listAssistantMessages: vi.fn().mockResolvedValue([]),
         getAssistantEditMode: vi.fn().mockResolvedValue("review"),

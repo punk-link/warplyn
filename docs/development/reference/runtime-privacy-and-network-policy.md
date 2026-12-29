@@ -29,6 +29,8 @@ Settings explains internet access before preloading. Native initialization confi
 
 ## Local diagnostics
 
+[Assistant outcome reports](../guides/ai/assistant-local-outcomes.md) retain at most 256 content-free terminal measurements in application-instance memory. Only fixed outcome/artifact categories and bounded run/step counts and durations enter the aggregate report. Local HTTP/IPC read and clear operations add no external recipient, telemetry field, persistent log or backup data. Explicit clear excludes existing in-flight runs; restart, restore and application replacement reset reports. Reports never contain identifiers, capability/Skill names, prompts, outputs, tool arguments, provider data, credentials or raw errors.
+
 Write JSON Lines for startup to stdout and failures to stderr. Allow only stable event context and safe error metadata. Exclude raw messages and stacks, request URLs and identifiers, request bodies, Article and model bodies, secrets, and environment values. Catch writer failures and create no application-owned log file or retention store.
 
 Provider-stage records allow only fixed stage names, elapsed milliseconds, allowlisted finish reasons and failure categories, and validated HTTP failure status codes. They contain no request identifiers or provider payloads. Do not scrub these fixed public values against arbitrary environment substrings, which can corrupt stage names and timestamps. SDK stream-error callbacks use these records instead of default raw-error logging.

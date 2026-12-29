@@ -294,4 +294,11 @@ export { success, failure, type Result } from "./cross-cutting/results/result.js
 export { assistantActivityIds, type AssistantActivityId } from "./assistant/events/assistant-activity-id.js";
 export * from "./articles/notes/editor-notes.js";
 export type { AssistantSkillRecoveryStatus } from "./assistant/contracts/assistant-skill-recovery.js";
+export { assistantOutcomeReportPath } from "./assistant/contracts/assistant-outcome-report.js";
+export type {
+    AssistantOutcomeReport,
+    AssistantOutcomeClient,
+    AssistantRunOutcome,
+    AssistantCompletedArtifact,
+} from "./assistant/contracts/assistant-outcome-report.js";
 export * from "./articles/article/article-alternatives.js";

@@ -6,6 +6,7 @@ import { EDITORIAL_CAPABILITY } from "../definitions/editorial-capability-id.js"
 import { AssistantArtifactExecutor } from "./assistant-artifact-executor.js";
 import { createAssistantSelectionReader } from "./assistant-selection-reader.js";
 import { ASSISTANT_FIND_CAPABILITIES_DESCRIPTION } from "./assistant-capability-descriptions.js";
+import { observeAssistantOutcome } from "../../outcomes/assistant-outcome-observation.js";
 
 
 export function createAssistantCapabilityTools(
@@ -39,7 +40,13 @@ export function createAssistantCapabilityTools(
             capability: "find_capabilities",
             description: ASSISTANT_FIND_CAPABILITIES_DESCRIPTION,
             input: "capability-query",
-            execute: async (input) => capabilities.discover(input.query ?? "", request.scope.kind),
+            execute: async (input) => {
+                const results = capabilities.discover(input.query ?? "", request.scope.kind);
+                if (!results.some((result) => result.capability || result.destination))
+                    observeAssistantOutcome(request.execution.observeOutcome, "discovery_miss");
+
+                return results;
+            },
         }
     );
 

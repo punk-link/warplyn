@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-08-30
-- Updated: 2026-12-13
+- Updated: 2026-12-29
 - Scope: Assistant skills, application capabilities, tool execution, Workspace handoffs, and generated artifact completion
 - Depends on: [ADR-002](adr-002-shared-contract-organization.md), [ADR-003](adr-003-web-feature-oriented-react-architecture.md), [ADR-005](adr-005-article-state-and-consistency.md), [ADR-007](adr-007-completion-gated-editorial-engine.md), [ADR-008](adr-008-loopback-service-trust-boundary.md)
 
@@ -45,6 +45,8 @@ The supporting selection-context study and its limitations are recorded in [issu
 Under [ADR-014](adr-014-server-ai-boundaries.md), Assistant owns conversation and routing through its own agent port. Bind capabilities to the same application operations used by Workspace. Resolve Skills independently of chat and compose [reviewable instructions](adr-015-instruction-assets.md). Evaluate routing with controlled artifact outcomes under [ADR-017](adr-017-ai-evaluation.md). Any [recovery](adr-016-model-recovery.md) repeats authorization and target checks.
 
 ## Consequences
+
+[Local orchestration outcomes](../guides/ai/assistant-local-outcomes.md) count bounded discovery misses, step exhaustion, cancellation, validation/completion failures and persisted artifact categories separately from minimal capability activity. Reports contain only local aggregates with explicit memory retention and clear/reset semantics. Completed execution alone never establishes routing correctness; wrong-capability findings require evaluation evidence or explicit feedback.
 
 Authors can combine approved editorial work in conversation without losing deliberate review. Capability coverage and authorization require contract tests. Internal capabilities need no MCP wrapper; third-party tools, background runs, direct publishing, arbitrary discovery, and Skill import or sharing remain outside this decision.
 

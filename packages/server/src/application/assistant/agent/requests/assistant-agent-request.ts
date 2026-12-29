@@ -13,4 +13,5 @@ export interface AssistantAgentRequest {
     tools: readonly AssistantAgentTool[];
     initialActiveCapabilities?: readonly string[];
     onSkillLoaded?: (id: string) => void;
+    observeOutcome?: import("../../outcomes/assistant-outcome-observation.js").AssistantOutcomeObserver;
 }
