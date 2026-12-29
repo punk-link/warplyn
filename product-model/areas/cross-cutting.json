@@ -16,7 +16,7 @@
         "packages/server/src/infrastructure/electron/electron-assistant-invocations.ts",
         "packages/shared/src/assistant/contracts/assistant-outcome-report.ts"
       ],
-      "contract": "Expose only local aggregate run outcomes, bounded SDK step counts and elapsed durations, discovery misses and persisted artifact categories. Distinguish cancellation, six-step exhaustion, validation failure, completion failure and other failure. A discovery miss means no callable capability or Workspace handoff; it is independent of the terminal outcome. Successful execution never establishes routing correctness. Recording is synchronous bounded memory work with no I/O or awaits; failures cannot alter editorial results. Exclude all identifiers, Article data, prompts, outputs, tool arguments, provider data, credentials and raw errors. HTTP read/clear uses existing origin checks; Electron read/clear uses finite zero-argument IPC through the trusted preload. No telemetry, consent, token accounting, external export, dashboard or evaluation changes.",
+      "contract": "Expose only local aggregate run outcomes, bounded SDK step counts and elapsed durations, discovery misses and persisted artifact categories. Distinguish cancellation, six-step exhaustion, validation failure, completion failure and other failure. A discovery miss means no callable capability or Workspace handoff; it is independent of the terminal outcome. Successful execution never establishes routing correctness. Recording is synchronous bounded memory work with no I/O or awaits; failures cannot alter editorial results. Exclude all identifiers, Article data, prompts, outputs, tool arguments, provider data, credentials and raw errors. HTTP read/clear uses existing origin checks; Electron read/clear uses finite zero-argument IPC through the trusted preload. Optional desktop telemetry reuses bounded metrics for the current run only. Never upload local history or change consent, token accounting, dashboards or evaluations.",
       "persistence": "Retain only the latest 256 terminal measurements in application-instance memory, with at most six steps and discovery misses per run and 600000 ms per run or summed step duration. Reports contain totals only. Explicit clear drops retained measurements and excludes already-started runs. Restart, restore or data-directory replacement creates a fresh application instance. No database schema or migration, backup payload, restore staging, disk file or process-stream record is added."
     },
     {
@@ -209,7 +209,7 @@
         "Counts, durations and retention are bounded; clear excludes old in-flight runs and a new application starts empty.",
         "Recording failures preserve successful persistence and the original failure result."
       ],
-      "forbidden": ["Private content or identifiers in reports or retained measurements.", "Inferring routing correctness from completed execution.", "External export or telemetry-consent changes."],
+      "forbidden": ["Private content or identifiers in reports or retained measurements.", "Inferring routing correctness from completed execution.", "Uploading report history or changing telemetry consent."],
       "evidence": { "kind": "automated", "path": "packages/server/tests/presentation/editorial-integration/assistant/editorial-integration.assistant-outcomes.test.ts" }
     },
     {

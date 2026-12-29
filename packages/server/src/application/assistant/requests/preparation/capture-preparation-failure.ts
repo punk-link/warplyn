@@ -1,8 +1,9 @@
+import type { AssistantRunMetrics } from "@skladno/shared";
 import type { beginAiOperation } from "../../../telemetry/contracts/ai-operation-context.js";
-import { getAiFailureCategory } from "../../../telemetry/contracts/ai-failure-category.js";
+import { captureAssistantOutcome, getAiFailureCategory } from "../../../telemetry/contracts/ai-failure-category.js";
 
 
-export function capturePreparationFailure(observed: ReturnType<typeof beginAiOperation>, error: unknown): void {
+export function capturePreparationFailure(observed: ReturnType<typeof beginAiOperation>, error: unknown, metrics?: AssistantRunMetrics): void {
     observed.capture(
         {
             kind: "ai_stage_finished",
@@ -13,13 +14,5 @@ export function capturePreparationFailure(observed: ReturnType<typeof beginAiOpe
             operationId: observed.operationId
         }
     );
-    observed.capture(
-        {
-            kind: "ai_operation_finished",
-            operation: "assistant",
-            outcome: "failed",
-            elapsedMs: observed.elapsedMs(),
-            failure: getAiFailureCategory(error)
-        }
-    );
+    captureAssistantOutcome(observed, "failed", metrics, getAiFailureCategory(error));
 }
