@@ -4,11 +4,20 @@ Local-first writing workspace. Electron is primary. Web supports development.
 
 ## Workflow
 
-1. Scope work to the request. Inspect the implementation and read matching references below. For broad discovery, multi-step coding, durable plans or delegation, use the [agent guide](docs/development/guides/workflow/context-efficient-agent-work.md). For code structure, use [refactoring](.codex/skills/refactoring/SKILL.md).
+1. Scope work to the request. Plans and reviews alone authorize no edits. Inspect the implementation and read matching references below. For broad discovery, multi-step coding, durable plans or delegation, use the [agent guide](docs/development/guides/workflow/context-efficient-agent-work.md). Use [refactoring](.codex/skills/refactoring/SKILL.md) for structural audits, file moves and reorganizations.
 2. Changing behavior or moving its owner? Run `npm run product:impact -- <affected paths>`, then `npm run product:lookup -- <IDs>` for relevant records or repeat impact with `--full`. Preserve implemented behavior unless explicitly changed. Update `product-model/areas` for capability, status, contract, persistence or visible changes. Regenerate inventories, never hand-edit them.
 3. Before push or handoff, run applicable [testing gates](docs/development/guides/testing/verification.md). UI requires browser journeys and Electron integration requires desktop journeys after packaging. Report each gate separately, including failures, skips and remaining manual checks.
 
 Keep lint and static checks enforced on changed code despite legacy violations. Removing, weakening, disabling or bypassing checks requires direct user approval.
+
+## Code structure
+
+- Give each function one responsibility. Keep orchestration at one abstraction level. Extract distinct phases into named operations with focused inputs. Avoid large mutable contexts.
+- Group properties and dependencies by domain concept. Aim for about ten top-level members in exported object contracts and returned records.
+- Follow the [static analysis rules](docs/development/guides/testing/verification.md#commands). Resolve violations without sacrificing cohesion or hiding dependencies.
+- Match kebab-case filenames to class and interface names unless tooling dictates otherwise. Keep one major export per source file. Cohesive functions may share a file. In `packages/shared`, related contracts and synchronous primitives may stay together. Preserve public entry points. Keep derived return types with their functions and private helpers with their callers.
+- Under `packages/`, mirror `src/` in the owning package’s `tests/`. Keep local helpers beside tests and reusable fixtures in `test-support/`. Tests may import implementations directly.
+- Use ESLint autofix for multiline lists. Review changed functions, file sizes, names and exports. Run `npm run complexity:check` for code changes and `npm run server:architecture:check` for server import or ownership changes. Report unresolved violations.
 
 ## Product safeguards
 

@@ -20,6 +20,11 @@ Direct test-registration callbacks are exempt from function measurements, but ne
 checked. Test/spec suite files retain the focused-suite file-length policy; their helpers still have
 function limits. Review file size at 300 lines and fail at 350 for other source files.
 
+Formatting-only changes and recognized moves preserve the function-size baseline. Review long
+declarative mappings for separate responsibilities even when they pass. If cognitive complexity
+cannot be measured, inspect nesting and control flow manually and disclose the missing measurement.
+Cyclomatic complexity cannot verify the cognitive limit.
+
 Line-length and architecture checks recognize `.js`, `.jsx`, `.mjs`, `.cjs`, `.ts`, `.tsx`, `.mts`
 and `.cts`. Architecture checks retain their owning package and production/test boundaries. The
 type-aware data-property check intentionally covers TypeScript under package `src`, `tests` and
@@ -35,6 +40,8 @@ delimiter boundaries. Already compact and fully expanded arrays retain their lay
 arrays compact when their elements are single-line, contain no comments or holes, require no preserved
 parentheses, and fit the 160-character line limit; otherwise they expand. Multiline calls in arrays
 always occupy separate entries. Comments, sparse-array holes, trailing commas and type annotations survive fixes.
+When changing the rule, test nested lists, comments, elisions, parenthesized expressions, typed
+destructuring and fix idempotence.
 
 `project-style/no-inline-returned-constructor` warns about multiline constructors used directly as properties
 of a returned object. Prefer a named variable when it improves composition readability. Extraction has no autofix
