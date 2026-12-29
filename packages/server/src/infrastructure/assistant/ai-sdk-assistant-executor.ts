@@ -15,6 +15,7 @@ import { createAiSdkGenerationOptions,
     createProviderError } from "../model-execution/providers/ai-sdk-provider.js";
 import { beginAiStageFailureCapture } from "../../application/telemetry/contracts/ai-failure-category.js";
 import { AssistantInstructionSource } from "../instructions/assistant-instruction-source.js";
+import { observeAssistantOutcome } from "../../application/assistant/outcomes/assistant-outcome-observation.js";
 
 
 interface AiSdkAssistantExecutorOptions {
@@ -80,6 +81,9 @@ export class AiSdkAssistantExecutor {
         const steps = await result.steps;
         const finalStep = await result.finalStep;
         const exhausted = !state.completedArtifact && steps.length >= 6 && finalStep.finishReason === "tool-calls";
+        if (exhausted)
+            observeAssistantOutcome(request.observeOutcome, "step_exhaustion");
+
         if (exhausted || !isAcceptedFinish(finalStep.finishReason) || !text.trim() && !state.completedArtifact) {
             const error = new ModelExecutionError(MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM, MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM);
             captureValidationFailure(error);
@@ -183,29 +187,35 @@ export class AiSdkAssistantExecutor {
         };
 
         const providerOptions = getEditorialProviderOptions(this.options);
+        const generationOptions = createAiSdkGenerationOptions(
+            {
+                model: this.options.languageModel,
+                signal,
+                providerOptions,
+                stage: "assistant_step",
+                telemetry: this.options.telemetry,
+                executionPolicy: this.options.executionPolicy,
+            }
+        );
 
         return new ToolLoopAgent<never, ToolSet>(
             {
-                ...createAiSdkGenerationOptions(
-                    {
-                        model: this.options.languageModel,
-                        signal,
-                        providerOptions,
-                        stage: "assistant_step",
-                        telemetry: this.options.telemetry,
-                        executionPolicy: this.options.executionPolicy,
-                    }
-                ),
+                ...generationOptions,
                 instructions: createAssistantInstructions(request, this.instructionSource),
                 tools,
                 activeTools: getActiveTools(),
                 prepareStep: ({ stepNumber }) => {
+                    observeAssistantOutcome(request.observeOutcome, "step_started");
                     if (stepNumber === 0 && request.instructions.length === 0)
                         return { activeTools: getActiveTools() };
 
                     return getAssistantStepOptions(stepNumber, state.activeCapabilities, request.tools.some((tool) => tool.capability === "read_selection"));
                 },
                 stopWhen: [isStepCount(6), () => Boolean(state.failure || state.completedArtifact)],
+                onStepEnd: (event) => {
+                    observeAssistantOutcome(request.observeOutcome, "step_finished");
+                    generationOptions.onStepEnd(event);
+                },
             }
         );
     }

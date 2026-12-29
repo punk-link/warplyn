@@ -59,6 +59,14 @@ function restoreAssistantCheckpoint(args: readonly unknown[], services: Applicat
 
 
 export const assistantInvocations = {
+    [ELECTRON_APPLICATION_METHOD.getAssistantOutcomeReport]: (args, services) => {
+        requireNoArguments(args);
+        return services.assistant.outcomes.snapshot();
+    },
+    [ELECTRON_APPLICATION_METHOD.clearAssistantOutcomeReport]: (args, services) => {
+        requireNoArguments(args);
+        services.assistant.outcomes.clear();
+    },
     [ELECTRON_APPLICATION_METHOD.listAssistantSkills]: (_args, services) => services.skills.discover(),
     [ELECTRON_APPLICATION_METHOD.getAssistantSkillRecovery]: (args, services) =>
         invokeSkillRecovery(ELECTRON_APPLICATION_METHOD.getAssistantSkillRecovery, args, services.skillRecovery),
@@ -82,3 +90,9 @@ export const assistantInvocations = {
     [ELECTRON_APPLICATION_METHOD.rejectTranslation]: (args, services) =>
         services.assistant.rejectTranslation(String(args[0]), String(args[1])),
 } satisfies Partial<Record<ElectronApplicationMethod, ElectronApplicationInvocation>>;
+
+
+function requireNoArguments(args: readonly unknown[]): void {
+    if (args.length !== 0)
+        throw new ApplicationServiceError(APPLICATION_ERROR.INVALID_REQUEST, HTTP_STATUS.BAD_REQUEST);
+}

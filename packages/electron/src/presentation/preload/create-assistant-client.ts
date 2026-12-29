@@ -12,6 +12,8 @@ export function createAssistantClient(
     | "rejectTranslation"
     | "listAssistantSkills"
     | "getAssistantSkillRecovery"
+    | "getAssistantOutcomeReport"
+    | "clearAssistantOutcomeReport"
     | "retryAssistantSkillRecovery"
     | "listAssistantMessageHistory"
     | "listAssistantMessages"
@@ -28,6 +30,8 @@ export function createAssistantClient(
             invoke(ELECTRON_APPLICATION_METHOD.rejectTranslation, articleId, editorialArtifactId),
         listAssistantSkills: () => invoke(ELECTRON_APPLICATION_METHOD.listAssistantSkills),
         getAssistantSkillRecovery: () => invoke(ELECTRON_APPLICATION_METHOD.getAssistantSkillRecovery),
+        getAssistantOutcomeReport: () => invoke(ELECTRON_APPLICATION_METHOD.getAssistantOutcomeReport),
+        clearAssistantOutcomeReport: () => invoke(ELECTRON_APPLICATION_METHOD.clearAssistantOutcomeReport),
         retryAssistantSkillRecovery: () => invoke(ELECTRON_APPLICATION_METHOD.retryAssistantSkillRecovery),
         listAssistantMessageHistory: (articleId) =>
             invoke(ELECTRON_APPLICATION_METHOD.listAssistantMessageHistory, articleId),

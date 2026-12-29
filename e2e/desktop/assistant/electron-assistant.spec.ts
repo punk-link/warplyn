@@ -70,6 +70,15 @@ test(
             await page.getByRole("button", { name: "Send editorial request" }).click();
             await expect(page.getByRole("alert")).toBeVisible();
             await expect(editor).toContainText("Electron fixture Article.");
+            const outcomes = await page.evaluate(() => window.skladno.getAssistantOutcomeReport());
+            expect(outcomes.runs.count).toBe(1);
+            expect(outcomes.runs.outcomes.validation_failure).toBe(1);
+            expect(JSON.stringify(outcomes)).not.toContain("Electron fixture Article");
+            await page.evaluate(() => window.skladno.clearAssistantOutcomeReport());
+            expect(await page.evaluate(async () => (await window.skladno.getAssistantOutcomeReport()).runs.count)).toBe(0);
+            await page.getByRole("combobox", { name: "Editorial guidance" }).fill("Improve flow again");
+            await page.getByRole("button", { name: "Send editorial request" }).click();
+            await expect.poll(() => page.evaluate(async () => (await window.skladno.getAssistantOutcomeReport()).runs.count)).toBe(1);
 
             await page.getByRole("button", { name: "Settings", exact: true }).click();
             await page.getByRole("button", { name: "AI assistant", exact: true }).click();
@@ -82,6 +91,7 @@ test(
             app = undefined;
             app = await launchPackaged(root, ["--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost"]);
             page = app.page;
+            expect(await page.evaluate(async () => (await window.skladno.getAssistantOutcomeReport()).runs.count)).toBe(0);
             await expect(page.getByRole("textbox", { name: "Article draft" })).toContainText("Electron fixture Article.");
             await page.getByRole("tab", { name: "Revisions" }).click();
             await expect(page.getByRole("navigation", { name: "Revision history" })).toContainText("Initial Revision");

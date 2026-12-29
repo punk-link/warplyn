@@ -4,6 +4,7 @@ export { defaultSkillExecution, isSkillExecution, type SkillExecution } from "./
 import type { AssistantEvent } from "./events/assistant-events.js";
 import type { Article } from "../articles/article/contracts/article.js";
 import type { AssistantSkillRecoveryStatus } from "./contracts/assistant-skill-recovery.js";
+import type { AssistantOutcomeClient } from "./contracts/assistant-outcome-report.js";
 
 
 export type AssistantRequestScope =
@@ -265,7 +266,7 @@ export { ASSISTANT_EVENT, isAssistantEvent } from "./events/assistant-events.js"
 export type { AssistantEvent, FactCheckClaimPreview } from "./events/assistant-events.js";
 
 
-export interface AssistantClient {
+export interface AssistantClient extends AssistantOutcomeClient {
     setAssistantClaimSelected(articleId: string, requestId: string, claim: string, selected: boolean): Promise<void>;
     getAssistantEditMode(articleId: string): Promise<AssistantEditMode>;
     setAssistantEditMode(articleId: string, mode: AssistantEditMode): Promise<AssistantEditMode>;

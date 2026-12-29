@@ -342,6 +342,8 @@ test(
                     events.push(event);
 
                 assert.equal(events.find((event) => event.type === "completed")?.responseKind, "findings_prepared");
+                assert.equal(services.assistant.outcomes.snapshot().runs.outcomes.failed, 1);
+                assert.equal(services.assistant.outcomes.snapshot().artifacts.findings, 1);
                 assert.equal(persistence.factChecks.listFactChecks(article.id)[0]?.findings.length, 1);
             }
         );
@@ -416,6 +418,8 @@ function assertPartialFactCheck(
 ) {
     const completed = events.find((event) => event.type === "completed");
     assert.equal(completed?.responseKind, "findings_partial");
+    assert.equal(services.assistant.outcomes.snapshot().runs.outcomes.failed, 1);
+    assert.equal(services.assistant.outcomes.snapshot().artifacts.partial_findings, 1);
     assert.equal(completed?.result?.factCheck?.incomplete, true);
     assert.deepEqual(completed?.result?.factCheck?.findings.map(({ claim }) => claim), [expected.claim]);
     assert.equal(persistence.assistant.getRequest(expected.requestId)?.status, "completed");

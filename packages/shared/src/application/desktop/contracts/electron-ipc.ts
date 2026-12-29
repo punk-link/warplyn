@@ -50,6 +50,8 @@ export const ELECTRON_APPLICATION_METHOD = {
     restoreRevision: "restoreRevision",
     listAssistantSkills: "listAssistantSkills",
     getAssistantSkillRecovery: "getAssistantSkillRecovery",
+    getAssistantOutcomeReport: "getAssistantOutcomeReport",
+    clearAssistantOutcomeReport: "clearAssistantOutcomeReport",
     retryAssistantSkillRecovery: "retryAssistantSkillRecovery",
     listAssistantMessageHistory: "listAssistantMessageHistory",
     listAssistantMessages: "listAssistantMessages",
