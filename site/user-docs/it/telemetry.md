@@ -22,6 +22,7 @@ Gli eventi riguardano:
 - verifiche di connessione completate o non riuscite, senza nomi delle connessioni o dettagli sui provider
 - avvii dell’app e categorie sicure di errori di avvio, del renderer o dei processi secondari
 - operazioni di IA e fasi completate, non riuscite o annullate, con una categoria di errore e, se disponibile, lo stato HTTP
+- esito di ogni esecuzione dell’Assistente, tipo di risultato salvato, numero di ricerche senza azioni disponibili, numero di passaggi e durata dell’esecuzione e dei passaggi
 - revisioni esplicite delle *proposte* e checkpoint aggregati delle *bozze*
 - esiti di copie di sicurezza e ripristini
 

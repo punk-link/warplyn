@@ -1,4 +1,4 @@
-import type { AssistantCompletedArtifact, AssistantRunOutcome } from "@skladno/shared";
+import type { AssistantCompletedArtifact, AssistantRunMetrics, AssistantRunOutcome } from "@skladno/shared";
 import { AssistantOutcomeAggregates, boundedMeasurement, MAX_OUTCOME_DURATION_MS, MAX_OUTCOME_STEPS } from "./assistant-outcome-aggregates.js";
 import type { AssistantOutcomeObservation } from "./assistant-outcome-observation.js";
 
@@ -88,27 +88,37 @@ export class AssistantOutcomeRun {
     }
 
 
-    complete(artifact: AssistantCompletedArtifact, cancelled: boolean): void {
-        this.finish(this.interrupted ? this.failure(cancelled, false) : "completed", artifact);
+    complete(artifact: AssistantCompletedArtifact, cancelled: boolean): AssistantRunMetrics | undefined {
+        return this.finish(this.interrupted ? this.failure(cancelled, false) : "completed", artifact);
     }
 
 
-    finish(outcome: AssistantRunOutcome, artifact: AssistantCompletedArtifact = "none"): void {
+    finish(outcome: AssistantRunOutcome, artifact: AssistantCompletedArtifact = "none"): AssistantRunMetrics | undefined {
         if (this.finished)
             return;
 
         this.finished = true;
         this.finishStep();
+        const durationMs = boundedMeasurement(performance.now() - this.startedAt + this.preparationDurationMs, MAX_OUTCOME_DURATION_MS);
         this.aggregates.record(
             this.epoch,
             {
                 outcome,
                 artifact,
-                durationMs: performance.now() - this.startedAt + this.preparationDurationMs,
+                durationMs,
                 steps: this.steps,
                 discoveryMisses: this.discoveryMisses,
             }
         );
+
+        return {
+            outcome,
+            artifact,
+            durationMs,
+            stepCount: this.steps.count,
+            stepDurationMs: this.steps.durationMs,
+            discoveryMisses: this.discoveryMisses,
+        };
     }
 
 

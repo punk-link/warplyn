@@ -1,6 +1,6 @@
 # Local Assistant outcome reports
 
-Assistant orchestration retains content-free measurements to help find failure points without collecting Author writing. Reports describe execution, never routing correctness. Wrong-capability selection still requires explicit feedback or controlled evaluation evidence. This facility does not change telemetry consent or delivery, model token accounting, or evaluations.
+Assistant orchestration retains content-free measurements to help find failure points without collecting Author writing. Reports describe execution, never routing correctness. Wrong-capability selection still requires explicit feedback or controlled evaluation evidence. The local report stays on the device. Optional desktop telemetry uses the current run only.
 
 ## Read and clear
 
@@ -9,6 +9,12 @@ In the desktop renderer's developer console, use `await window.skladno.getAssist
 For a packaged diagnostic session, close the app and launch its installed executable with `--remote-debugging-address=127.0.0.1 --remote-debugging-port=9222`. In Chromium's `chrome://inspect/#devices`, configure `localhost:9222`, inspect the Warplyn renderer target, and run the methods above in its console. This uses Electron's existing operator-enabled debugging path; the reporting API itself has only the finite local read and clear operations.
 
 For the browser development service, `GET /api/assistant/outcomes` returns the same aggregate JSON and `DELETE /api/assistant/outcomes` clears it (204, no body). For example, use `Invoke-RestMethod http://127.0.0.1:8787/api/assistant/outcomes` with the configured local port. Reads set `Cache-Control: no-store`; existing configured-origin checks protect both methods. This is local reporting, with no export command or external recipient. Another process running as the same OS user can access loopback, as with the existing service.
+
+## Analyze shared outcomes
+
+In PostHog, filter `ai_operation_finished` to `operation = assistant` and events with `assistant.outcome`. Count events for the run total. Break down by `assistant.outcome` or `assistant.artifact`. For the discovery miss rate, divide runs with `assistant.discoveryMisses > 0` by all runs in that filtered sample. Compare `assistant.stepCount`, `assistant.stepDurationMs` and `assistant.durationMs` by app version. The outer elapsed time includes preparation. A completed partial save can have a failed orchestration outcome.
+
+Only operations begun and completed under the same enabled consent generation qualify. Delivery is best effort. Local clear affects only the in-memory report. Turning off sharing clears queued events. No report history is sent when sharing starts.
 
 ## Meaning and bounds
 
@@ -23,7 +29,7 @@ For the browser development service, `GET /api/assistant/outcomes` returns the s
 
 Retention belongs to one application-service instance in RAM. Explicit clear removes all measurements and invalidates already-started runs so late completions cannot repopulate the cleared report. New requests can immediately record again. Restart, backup restoration and data-directory/database replacement construct a new application with an empty report. Closing a database does not serialize these measurements; disposal of its application instance releases them. Deleting an Article does not affect anonymous aggregate totals.
 
-Creating a backup leaves the current in-memory report unchanged and includes none of it in SQLite or Skill bundles. Restoring a backup never restores reports. There is no schema, migration, file, queue, telemetry event or process-stream addition. No historical reconstruction from conversation records takes place. Rejected restores before application replacement keep the current report; replacement/recovery instances start empty.
+Creating a backup leaves the current in-memory report unchanged and includes none of it in SQLite or Skill bundles. Restoring a backup never restores reports. Local retention adds no database schema, migration, file, queue or process-stream output. No historical reconstruction from conversation records takes place. Rejected restores before application replacement keep the current report; replacement/recovery instances start empty.
 
 Recording receives only finite observation categories and numeric durations, never Article identity/content, request IDs, prompts, outputs, tool arguments, credentials, provider payloads or errors. Scalar fields are reconstructed and validated at retention; extra properties and unknown outcome/artifact categories are discarded. Recording uses bounded memory operations without I/O, promises, retries or awaits. Every recording call is failure-isolated from editorial execution, including final persistence and error propagation.
 

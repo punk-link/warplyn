@@ -298,6 +298,7 @@ export { assistantOutcomeReportPath } from "./assistant/contracts/assistant-outc
 export type {
     AssistantOutcomeReport,
     AssistantOutcomeClient,
+    AssistantRunMetrics,
     AssistantRunOutcome,
     AssistantCompletedArtifact,
 } from "./assistant/contracts/assistant-outcome-report.js";

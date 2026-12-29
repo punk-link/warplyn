@@ -22,6 +22,7 @@ Os eventos abrangem:
 - verificações de conexão concluídas ou com falha, sem nomes de conexão nem detalhes do provedor
 - inicializações do aplicativo e categorias seguras de falha na inicialização, no renderer ou em processos filhos
 - operações e etapas de IA concluídas, com falha ou canceladas, incluindo a categoria da falha e o status HTTP quando disponível
+- o resultado de cada execução do Assistente, o tipo de resultado salvo, o número de buscas sem ações disponíveis, a quantidade de etapas e a duração da execução e de suas etapas
 - revisões explícitas de *propostas* e pontos de verificação de *rascunhos* agregados
 - resultados de cópias de segurança e recuperações
 

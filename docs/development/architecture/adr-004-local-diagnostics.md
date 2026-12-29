@@ -21,7 +21,7 @@ For [model recovery](adr-016-model-recovery.md), classify failures inside the ad
 
 ## Consequences
 
-Assistant additionally exposes [bounded local outcome aggregates](../guides/ai/assistant-local-outcomes.md) in application-instance memory. Only aggregate reports are readable through finite local HTTP/IPC read and clear operations. Retain at most 256 terminal measurements, with no identifiers or private context. Clear invalidates in-flight measurements; restart and application replacement reset the store. Nothing enters SQLite, backups, process streams or remote telemetry. Recorder failures cannot change editorial execution. This adds no persistent diagnostic store or renderer Settings control.
+Assistant additionally exposes [bounded local outcome aggregates](../guides/ai/assistant-local-outcomes.md) in application-instance memory. Only aggregate reports are readable through finite local HTTP/IPC read and clear operations. Retain at most 256 terminal measurements, with no identifiers or private context. Clear invalidates in-flight measurements; restart and application replacement reset the store. The report never enters SQLite, backups, process streams or remote telemetry. With desktop consent the current run also supplies bounded fields to the existing operation event. Recorder failures cannot change editorial execution. This adds no persistent diagnostic store or renderer Settings control.
 
 Operators can collect local diagnostics through process tooling without another application data store. Restricted metadata limits diagnostic detail in exchange for protecting Author privacy.
 

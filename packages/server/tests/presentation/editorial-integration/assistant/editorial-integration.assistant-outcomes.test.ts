@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { assistantOutcomeReportPath, type AssistantOutcomeReport } from "@skladno/shared";
+import { type TelemetryEvent, assistantOutcomeReportPath, type AssistantOutcomeReport } from "@skladno/shared";
 import { ModelExecutionError } from "../../../../src/application/model-execution/errors/model-execution-error.js";
 import { withService } from "../editorial-integration.test-utils.js";
 import { consumeOutcomes, discoveryLoopEngine, outcomeEngine, prepareOutcomeRequest } from "./assistant-outcomes.test-utils.js";
@@ -43,6 +43,7 @@ test(
     "production discovery misses and six-step exhaustion aggregate through the real SDK loop",
     async () => {
         const { engine, model } = discoveryLoopEngine();
+        const events: TelemetryEvent[] = [];
         await withService(
             engine,
             async (url, persistence, services) => {
@@ -68,8 +69,17 @@ test(
                 const cleared = await fetch(`${url}${assistantOutcomeReportPath}`, { method: "DELETE" });
                 assert.equal(cleared.status, 204);
                 assert.equal(services.assistant.outcomes.snapshot().runs.count, 0);
-            }
+            },
+            true,
+            undefined,
+            { beginCapture: () => (event) => events.push(event) }
         );
+        const terminals = events.filter((event) => event.kind === "ai_operation_finished");
+        assert.equal(terminals.length, 1);
+        assert.equal(terminals[0]?.assistant?.outcome, "step_exhaustion");
+        assert.equal(terminals[0]?.assistant?.stepCount, 6);
+        assert.equal(terminals[0]?.assistant?.discoveryMisses, 6);
+        assert.ok(!JSON.stringify(terminals).includes("PRIVATE"));
     }
 );
 
@@ -195,7 +205,41 @@ test(
                     }
                 );
                 await assert.rejects(consumeOutcomes(services, failed, controller.signal), (error) => error === original);
+            },
+            true,
+            undefined,
+            {
+                beginCapture: () => (event) => {
+                    if (event.kind === "ai_operation_finished")
+                        throw new Error("PRIVATE-telemetry-failure");
+                }
             }
         );
+    }
+);
+
+test(
+    "closing an aborted stream before generation reports one cancellation",
+    async () => {
+        const events: TelemetryEvent[] = [];
+        await withService(
+            discoveryLoopEngine(true).engine,
+            async (_url, _persistence, services) => {
+                const controller = new AbortController();
+                const request = prepareOutcomeRequest(services);
+                for await (const event of services.assistant.stream(request, controller.signal)) {
+                    assert.equal(event.type, "accepted");
+                    controller.abort();
+                    break;
+                }
+            },
+            true,
+            undefined,
+            { beginCapture: () => (event) => events.push(event) }
+        );
+        const terminals = events.filter((event) => event.kind === "ai_operation_finished");
+        assert.equal(terminals.length, 1);
+        assert.equal(terminals[0]?.assistant?.outcome, "cancelled");
+        assert.equal(terminals[0]?.assistant?.stepCount, 0);
     }
 );

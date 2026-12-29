@@ -1,5 +1,5 @@
 import {
-    beginTelemetryCapture, type EditorialOperation, type TelemetryAiFailure, type TelemetryAiStage,
+    beginTelemetryCapture, type AssistantRunMetrics, type EditorialOperation, type TelemetryAiFailure, type TelemetryAiStage,
     type TelemetryCaptureSource, type TimedTelemetryCapture
 } from "@skladno/shared";
 import { ModelExecutionError } from "../../model-execution/errors/model-execution-error.js";
@@ -67,17 +67,23 @@ export function runAiFailureStage<T>(source: TelemetryCaptureSource | undefined,
 export function captureAssistantOutcome(
     observed: TimedTelemetryCapture,
     outcome: "completed" | "cancelled" | "failed",
+    assistant: AssistantRunMetrics | undefined,
     failure?: "cancelled" | TelemetryAiFailure
 ): void {
-    observed.capture(
-        {
-            kind: "ai_operation_finished",
-            operation: "assistant",
-            outcome,
-            elapsedMs: observed.elapsedMs(),
-            ...(failure ? { failure } : {})
-        }
-    );
+    try {
+        observed.capture(
+            {
+                kind: "ai_operation_finished",
+                operation: "assistant",
+                ...(assistant ? { assistant } : {}),
+                outcome,
+                elapsedMs: observed.elapsedMs(),
+                ...(failure ? { failure } : {})
+            }
+        );
+    } catch {
+        return;
+    }
 }
 
 

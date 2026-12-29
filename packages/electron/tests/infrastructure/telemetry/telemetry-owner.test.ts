@@ -161,8 +161,12 @@ test(
             capture(event);
             const modelEvent = { kind: "model_used", operation: "assistant", provider: "openai", model: "gpt-5.6" } as const;
             capture(modelEvent);
+            const assistant = { outcome: "step_exhaustion", artifact: "none", durationMs: 300, stepCount: 6, stepDurationMs: 250, discoveryMisses: 6 } as const;
+            const operation = { kind: "ai_operation_finished", operation: "assistant", outcome: "failed", elapsedMs: 310, assistant } as const;
+            capture(operation);
             await tasks.run();
             const payload = JSON.parse(bodies[0]!);
+            assert.deepEqual(payload.batch[2].properties.assistant, assistant);
             assert.equal(payload.batch[1].event, "model_used");
             assert.equal(payload.batch[1].properties.model, "gpt-5.6");
             assert.equal(payload.batch[1].properties.operation, "assistant");
@@ -172,7 +176,7 @@ test(
             assert.equal(payload.batch[0].properties.failure, "provider");
             assert.equal(payload.batch[0].properties.httpStatus, 503);
             assert.equal(payload.batch[0].properties.appVersion, "0.1.0");
-            assert.equal(payload.batch[0].properties.schemaVersion, 5);
+            assert.equal(payload.batch[0].properties.schemaVersion, 6);
             owner.setConsent(false);
             const disabledCapture = owner.beginCapture();
             owner.setConsent(true);
@@ -180,8 +184,11 @@ test(
             disabledCapture(event);
             capture(modelEvent);
             disabledCapture(modelEvent);
+            capture(operation);
+            disabledCapture(operation);
             await tasks.run();
             assert.equal(bodies.length, 2);
+            assert.ok(!bodies[1]!.includes("ai_operation_finished"));
             assert.ok(JSON.parse(bodies[1]!).batch.every((item: { event: string }) => item.event !== "model_used"));
             assert.ok(JSON.parse(bodies[1]!).batch.every((item: { event: string }) => item.event !== "ai_stage_finished"));
         } finally {

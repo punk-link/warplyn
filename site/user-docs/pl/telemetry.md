@@ -22,6 +22,7 @@ Zdarzenia obejmują:
 - zakończoną powodzeniem lub nieudaną weryfikację połączenia, bez nazw połączeń i szczegółów dostawcy
 - uruchomienia aplikacji oraz kategorie bezpiecznych awarii podczas startu, w rendererze lub procesie potomnym
 - ukończone, nieudane lub anulowane działania i etapy AI, w tym kategorię awarii i — jeśli jest dostępny — status HTTP
+- wynik działania Asystenta, typ zapisanego wyniku, liczbę wyszukiwań bez dostępnej akcji, liczbę kroków oraz czas całego działania i łączny czas kroków
 - jawne przeglądy *propozycji* i zagregowane punkty kontrolne *szkiców*
 - wyniki tworzenia kopii zapasowych i odzyskiwania danych
 

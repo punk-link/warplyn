@@ -66,6 +66,7 @@ for (const reason of ["invalid_output", "incomplete_stream", "missing_completion
                         throw new ModelExecutionError(reason, "PRIVATE-error");
                 }
             );
+            const telemetry: TelemetryEvent[] = [];
             await withService(
                 engine,
                 async (_url, persistence, services) => {
@@ -77,8 +78,16 @@ for (const reason of ["invalid_output", "incomplete_stream", "missing_completion
                     assert.equal(report.artifacts.partial_findings, 1);
                     assert.equal(report.runs.outcomes[reason === "generic" ? "failed" : "validation_failure"], 1);
                     assert.ok(!JSON.stringify(report).includes("PRIVATE"));
-                }
+                },
+                true,
+                undefined,
+                { beginCapture: () => (event) => telemetry.push(event) }
             );
+            const terminals = telemetry.filter((event) => event.kind === "ai_operation_finished");
+            assert.equal(terminals.length, 1);
+            assert.equal(terminals[0]?.outcome, "completed");
+            assert.equal(terminals[0]?.assistant?.artifact, "partial_findings");
+            assert.equal(terminals[0]?.assistant?.outcome, reason === "generic" ? "failed" : "validation_failure");
         }
     );
 }

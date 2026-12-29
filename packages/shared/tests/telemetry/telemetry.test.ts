@@ -21,6 +21,29 @@ test(
 
 
 test(
+    "Assistant metrics reject private fields, invalid categories, out-of-range counts and unrelated operations",
+    () => {
+        const assistant = { outcome: "step_exhaustion", artifact: "none", durationMs: 300, stepCount: 6, stepDurationMs: 250, discoveryMisses: 6 };
+        const event = { kind: "ai_operation_finished", operation: "assistant", outcome: "failed", elapsedMs: 310 };
+        assert.ok(isTelemetryEvent(event));
+        assert.ok(isTelemetryEvent({ ...event, assistant }));
+        assert.ok(!isTelemetryEvent({ ...event, operation: "translation", assistant }));
+        for (const invalid of [
+            { prompt: "PRIVATE" },
+            { artifact: "PRIVATE" },
+            { outcome: ["completed"] },
+            { stepCount: 7 },
+            { discoveryMisses: -1 },
+            { durationMs: 600001 },
+            { stepDurationMs: NaN },
+            { stepCount: 1.5 },
+        ])
+            assert.ok(!isTelemetryEvent({ ...event, assistant: { ...assistant, ...invalid } }));
+    }
+);
+
+
+test(
     "telemetry captures retain their start time and safely no-op without an observer",
     () => {
         const events: TelemetryEvent[] = [];

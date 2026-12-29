@@ -192,6 +192,8 @@ test(
         assert.equal(stage.stage, "request_preparation");
         assert.equal(stage.outcome, "failed");
         assert.equal(terminal.operation, "assistant");
+        assert.equal(terminal.assistant?.outcome, "validation_failure");
+        assert.equal(terminal.assistant?.stepCount, 0);
         assert.equal(terminal.outcome, "failed");
         assert.equal(stage.operationId, terminal.operationId);
         const privatePreparationContextPattern = /Private|private-request|stale/;

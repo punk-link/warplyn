@@ -1,5 +1,16 @@
 export const assistantOutcomeReportPath = "/api/assistant/outcomes";
 
+
+export interface AssistantRunMetrics {
+    outcome: AssistantRunOutcome;
+    artifact: AssistantCompletedArtifact;
+    durationMs: number;
+    stepCount: number;
+    stepDurationMs: number;
+    discoveryMisses: number;
+}
+
+
 export type AssistantRunOutcome = "completed" | "cancelled" | "step_exhaustion" | "validation_failure" | "completion_failure" | "failed";
 export type AssistantCompletedArtifact = "none" | "proposal" | "translation" | "findings" | "partial_findings" | "alternatives" | "edit";
 
