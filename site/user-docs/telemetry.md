@@ -22,6 +22,7 @@ Events cover:
 - completed or failed connection verification, without connection names or provider details
 - app starts and safe startup, renderer, or child-process failure categories
 - completed, failed, or cancelled AI operations and stages, including a failure category and HTTP status when available
+- Assistant run outcomes, the type of result saved, the number of searches that found no available action, the step count, and the time spent on the run and its steps
 - explicit *Proposal* reviews and aggregated *Draft* checkpoints
 - backup and recovery outcomes
 

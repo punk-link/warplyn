@@ -1,4 +1,7 @@
-export const telemetrySchemaVersion = 5;
+import type { AssistantRunMetrics } from "../assistant/contracts/assistant-outcome-report.js";
+
+
+export const telemetrySchemaVersion = 6;
 
 export type TelemetryFailureCategory = "configuration" | "network" | "persistence" | "cancelled" | "unknown";
 export type TelemetryOperation = "assistant" | "thesis_to_narrative" | "flow_revision" | "fact_check" | "style_review" | "translation";
@@ -12,7 +15,7 @@ export type TelemetryEvent =
     | { kind: "app_session_started" }
     | { kind: "connection_verification_finished"; outcome: "completed" | "failed" }
     | { kind: "ai_operation_finished"; operation: TelemetryOperation; outcome: "completed" | "failed" | "cancelled";
-        elapsedMs: number; failure?: TelemetryFailureCategory | TelemetryAiFailure; operationId?: string }
+        elapsedMs: number; failure?: TelemetryFailureCategory | TelemetryAiFailure; operationId?: string; assistant?: AssistantRunMetrics }
     | { kind: "ai_stage_finished"; stage: TelemetryAiStage; outcome: "completed" | "failed" | "cancelled";
         elapsedMs: number; failure?: TelemetryAiFailure; httpStatus?: number; operationId?: string }
     | { kind: "proposal_reviewed"; decision: "accepted" | "rejected" }
@@ -117,10 +120,25 @@ function isAppFailure(candidate: Record<string, unknown>): boolean {
 }
 
 
+function isAssistantMetrics(value: unknown): boolean {
+    const metrics = parseTelemetryRecord(value);
+    return !!metrics && hasOnly(metrics, ["outcome", "artifact", "durationMs", "stepCount", "stepDurationMs", "discoveryMisses"]) &&
+        typeof metrics.outcome === "string" &&
+        ["completed", "cancelled", "step_exhaustion", "validation_failure", "completion_failure", "failed"].includes(metrics.outcome) &&
+        typeof metrics.artifact === "string" &&
+        ["none", "proposal", "translation", "findings", "partial_findings", "alternatives", "edit"].includes(metrics.artifact) &&
+        isCount(metrics.durationMs) && metrics.durationMs <= 600_000 &&
+        isCount(metrics.stepDurationMs) && metrics.stepDurationMs <= 600_000 &&
+        isCount(metrics.stepCount) && metrics.stepCount <= 6 &&
+        isCount(metrics.discoveryMisses) && metrics.discoveryMisses <= 6;
+}
+
+
 function isAiOperationFinished(candidate: Record<string, unknown>): boolean {
     const operation = ["assistant", "thesis_to_narrative", "flow_revision", "fact_check", "style_review", "translation"];
-    return hasOnly(candidate, ["kind", "operation", "outcome", "elapsedMs", "failure", "operationId"]) &&
-        operation.includes(String(candidate.operation)) &&
+    return hasOnly(candidate, ["kind", "operation", "outcome", "elapsedMs", "failure", "operationId", "assistant"]) &&
+        typeof candidate.operation === "string" && operation.includes(candidate.operation) &&
+        (candidate.assistant === undefined || candidate.operation === "assistant" && isAssistantMetrics(candidate.assistant)) &&
         (candidate.outcome === "completed" || candidate.outcome === "failed" || candidate.outcome === "cancelled") &&
         isDuration(candidate.elapsedMs) && isOperationId(candidate.operationId) &&
         (candidate.failure === undefined || isTelemetryFailureCategory(candidate.failure) || isTelemetryAiFailure(candidate.failure));

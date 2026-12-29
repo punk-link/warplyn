@@ -163,6 +163,7 @@ export class AssistantCapabilityLoop {
                     resolveRequestSkill(request, skill, this.dependencies.assistant);
             },
             tools,
+            observeOutcome: request.execution.observeOutcome,
             ...(initialActiveCapabilities ? { initialActiveCapabilities } : {}),
         };
     }

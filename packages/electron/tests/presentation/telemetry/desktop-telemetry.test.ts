@@ -50,6 +50,9 @@ test(
             );
             assert.equal((await handler?.({ sender: "trusted" }, { method: "beginCapture" }) as { value: unknown }).value, undefined);
             const result = await handler?.({ sender: "trusted" }, { method: "setConsent", enabled: true }) as { ok: boolean; value: { enabled: boolean; supported: boolean; installationId?: string } };
+            const assistant = { outcome: "step_exhaustion", artifact: "none", durationMs: 300, stepCount: 6, stepDurationMs: 250, discoveryMisses: 6 };
+            const event = { kind: "ai_operation_finished", operation: "assistant", outcome: "failed", elapsedMs: 310, assistant };
+            assert.deepEqual(await handler?.({ sender: "trusted" }, { method: "capture", event }), { ok: false, error: "invalid_request" });
             assert.equal(result.ok, true);
             assert.equal(result.value.enabled, true);
             assert.equal(result.value.supported, true);

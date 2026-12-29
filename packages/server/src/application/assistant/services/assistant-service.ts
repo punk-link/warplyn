@@ -16,7 +16,7 @@ import { ModelExecutionError } from "../../model-execution/errors/model-executio
 import type { AssistantAgentEvent } from "../agent/events/assistant-agent-event.js";
 import type { StyleCorpusStore } from "../../capabilities/ports/style-corpus-store.js";
 import type { TelemetryObserver } from "../../telemetry/ports/telemetry-observer.js";
-import { captureAssistantOutcome, getAiFailureCategory, withAiFailureStage } from "../../telemetry/contracts/ai-failure-category.js";
+import { withAiFailureStage } from "../../telemetry/contracts/ai-failure-category.js";
 import { beginAiOperation, withAiOperation } from "../../telemetry/contracts/ai-operation-context.js";
 import { captureModelUsage } from "../../telemetry/model-usage.js";
 import { getAssistantRequestTimeoutMs, streamWithAssistantDeadline } from "../requests/assistant-request-deadline.js";
@@ -31,6 +31,10 @@ import { getAssistantInitialEvents } from "../requests/preparation/assistant-ini
 import { AssistantEditService } from "./assistant-edit-service.js";
 import { initializeAssistantRequest } from "../requests/preparation/initialize-assistant-request.js";
 import { completePromotedEdit } from "../completion/complete-promoted-edit.js";
+import { AssistantOutcomeAggregates } from "../outcomes/assistant-outcome-aggregates.js";
+import { AssistantOutcomeRun } from "../outcomes/assistant-outcome-run.js";
+import { observeAssistantRun, recordAssistantOutcome } from "../outcomes/observe-assistant-run.js";
+import { observeAssistantOutcome } from "../outcomes/assistant-outcome-observation.js";
 
 
 interface AssistantServiceStores {
@@ -42,6 +46,9 @@ interface AssistantServiceStores {
 
 
 export class AssistantService {
+    readonly outcomes = new AssistantOutcomeAggregates();
+
+
     private readonly startedAt = new Map<string, ReturnType<typeof beginAiOperation>>();
 
 
@@ -135,7 +142,8 @@ export class AssistantService {
 
             return prepared;
         } catch (error) {
-            capturePreparationFailure(observed, error);
+            const metrics = recordAssistantOutcome(() => new AssistantOutcomeRun(this.outcomes, observed.elapsedMs()).finish("validation_failure"));
+            capturePreparationFailure(observed, error, metrics);
 
             throw error;
         }
@@ -145,7 +153,8 @@ export class AssistantService {
     async *stream(request: PreparedAssistantRequest, signal: AbortSignal): AsyncIterable<AssistantEvent> {
         const observed = this.startedAt.get(request.requestId) ?? beginAiOperation(this.telemetry);
         this.startedAt.delete(request.requestId);
-        yield* withAiOperation(observed.operationId, this.streamObserved(request, signal, observed));
+        const source = withAiOperation(observed.operationId, this.streamObserved(request, signal, observed));
+        yield* observeAssistantRun(this.outcomes, request, signal, observed, source);
     }
 
 
@@ -168,17 +177,21 @@ export class AssistantService {
                 yield completePromotedEdit(event, request, this.articles);
             }
 
-            this.captureRequestCompletion(request, signal, observed);
+            if (!signal.aborted)
+                captureModelUsage(observed, request.execution.agent, "assistant");
         } catch (error) {
-            const partial = this.persistInterruptedRequest(request, signal, observed, initialized, error);
+            observeAssistantOutcome(request.execution.observeOutcome, "interrupted");
+            if (error instanceof ModelExecutionError && (error.code === "invalid_output" || error.code === "incomplete_stream"))
+                observeAssistantOutcome(request.execution.observeOutcome, "validation_failed");
+
+            const partial = this.persistInterruptedRequest(request, signal, initialized, error);
 
             if (partial) {
-                captureAssistantOutcome(observed, "completed");
                 yield { type: ASSISTANT_EVENT.COMPLETED, requestId: request.requestId, ...partial };
                 return;
             }
 
-            this.handleStreamFailure(request, signal, observed, initialized, error);
+            this.handleStreamFailure(request, signal, initialized, error);
             throw error;
         } finally {
             this.claimSelection.finish(request.requestId);
@@ -186,17 +199,9 @@ export class AssistantService {
     }
 
 
-    private captureRequestCompletion(request: PreparedAssistantRequest, signal: AbortSignal, observed: TimedTelemetryCapture): void {
-        captureAssistantOutcome(observed, "completed");
-        if (!signal.aborted)
-            captureModelUsage(observed, request.execution.agent, "assistant");
-    }
-
-
     private persistInterruptedRequest(
         request: PreparedAssistantRequest,
         signal: AbortSignal,
-        observed: TimedTelemetryCapture,
         initialized: boolean,
         error: unknown
     ): ReturnType<AssistantCompletionService["persistPartialFactCheck"]> | undefined {
@@ -207,7 +212,8 @@ export class AssistantService {
 
             return undefined;
         } catch (persistenceError) {
-            this.handleStreamFailure(request, signal, observed, initialized, persistenceError);
+            observeAssistantOutcome(request.execution.observeOutcome, "completion_started");
+            this.handleStreamFailure(request, signal, initialized, persistenceError);
             throw persistenceError;
         }
     }
@@ -224,6 +230,7 @@ export class AssistantService {
         if (!completedEvent)
             throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM, MODEL_EXECUTION_ERROR.INCOMPLETE_STREAM);
 
+        observeAssistantOutcome(request.execution.observeOutcome, "completion_started");
         yield* withAiFailureStage(this.telemetry, "completion", signal, this.completionEvents.stream(request, completedEvent, signal));
     }
 
@@ -253,7 +260,6 @@ export class AssistantService {
     private handleStreamFailure(
         request: PreparedAssistantRequest,
         signal: AbortSignal,
-        observed: TimedTelemetryCapture,
         initialized: boolean,
         error: unknown
     ): void {
@@ -264,8 +270,6 @@ export class AssistantService {
                 cancelled ? "cancelled" : "failed",
                 cancelled ? "request_cancelled" : getAssistantRequestErrorCode(error)
             );
-
-        captureAssistantOutcome(observed, cancelled ? "cancelled" : "failed", cancelled ? "cancelled" : getAiFailureCategory(error));
     }
 
 

@@ -29,6 +29,8 @@ Settings explains internet access before preloading. Native initialization confi
 
 ## Local diagnostics
 
+[Assistant outcome reports](../guides/ai/assistant-local-outcomes.md) retain at most 256 content-free terminal measurements in application-instance memory. Only fixed outcome/artifact categories and bounded run/step counts and durations enter the aggregate report. Local HTTP/IPC read and clear operations add no external recipient, telemetry field, persistent log or backup data. Explicit clear excludes existing in-flight runs; restart, restore and application replacement reset reports. Reports never contain identifiers, capability/Skill names, prompts, outputs, tool arguments, provider data, credentials or raw errors.
+
 Write JSON Lines for startup to stdout and failures to stderr. Allow only stable event context and safe error metadata. Exclude raw messages and stacks, request URLs and identifiers, request bodies, Article and model bodies, secrets, and environment values. Catch writer failures and create no application-owned log file or retention store.
 
 Provider-stage records allow only fixed stage names, elapsed milliseconds, allowlisted finish reasons and failure categories, and validated HTTP failure status codes. They contain no request identifiers or provider payloads. Do not scrub these fixed public values against arbitrary environment substrings, which can corrupt stage names and timestamps. SDK stream-error callbacks use these records instead of default raw-error logging.
@@ -45,6 +47,8 @@ Use synthetic/public input and an already approved connection for live measureme
 4. Optimize only after timings identify the cost. Preserve source quality, uncertainty, citation validation, cancellation, and partial findings. Record before/after evidence; synthetic timings alone do not establish live-provider speedups.
 
 ## Packaged desktop telemetry
+
+Schema version 6 extends the existing `ai_operation_finished` event for Assistant operations with an optional server-generated `assistant` object. It contains only outcome and persisted artifact categories, step count and discovery misses (0–6 each), and run and cumulative step durations (0–600,000 ms each). Renderer submissions cannot set this object. The original consent generation, installation identity, operation correlation, queue and opt-out rules apply. No local report history is uploaded. Older queued events without these fields remain valid.
 
 Schema version 5 adds `model_used` after successful explicit Assistant or direct Editorial completion. Its finite operation category distinguishes `assistant` from `text_generation`, including when both use the same model. It contains the exact configured provider and model. Both identifiers must be nonempty strings of at most 256 characters; telemetry imposes no provider list or model naming format. No connection, Article, request, operation, or user identifier, content, token usage, or raw provider payload enters this event. At most 32 distinct operation/provider/model combinations are reported per consent generation in the desktop main process. Captures retain the operation's initial consent generation; existing opt-out clearing, packaged-only delivery, queue bounds, and best-effort failure isolation apply. Local-only engines emit no model event.
 

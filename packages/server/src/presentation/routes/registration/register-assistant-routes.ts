@@ -24,6 +24,7 @@ import {
     setAssistantClaimSelectedRoute,
 } from "../assistant-route.js";
 import { createRoutePattern, ROUTE_PARAMETER } from "../create-route-pattern.js";
+import { registerAssistantOutcomeRoutes } from "./register-assistant-outcome-routes.js";
 
 const ASSISTANT_MESSAGES_PATH = createRoutePattern(createAssistantMessagesPath(ROUTE_PARAMETER));
 const ASSISTANT_REQUESTS_PATH = createRoutePattern(createAssistantRequestsPath(ROUTE_PARAMETER));
@@ -63,6 +64,7 @@ export function registerAssistantRoutes(
             rejectAssistantTranslationRoute(response, parameters[0]!, parameters[1]!, assistant),
     );
     registerAssistantCheckpointRoutes(router, assistant);
+    registerAssistantOutcomeRoutes(router, assistant);
 }
 
 

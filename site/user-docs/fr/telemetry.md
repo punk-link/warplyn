@@ -22,6 +22,7 @@ Les événements concernent :
 - la vérification réussie ou échouée d’une connexion, sans nom de connexion ni détail sur le fournisseur ;
 - les démarrages de l’application et des catégories sûres d’échec au démarrage, dans le moteur de rendu ou dans un processus enfant ;
 - les opérations d’IA et leurs étapes, qu’elles soient terminées, échouées ou annulées, avec une catégorie d’échec et, si disponible, le statut HTTP ;
+- le bilan de chaque exécution de l’Assistant, le type de résultat enregistré, le nombre de recherches sans action disponible, le nombre d’étapes et la durée de l’exécution et de ses étapes ;
 - les vérifications explicites de *propositions* et les points de contrôle de *brouillons* agrégés ;
 - les résultats de sauvegarde et de récupération.
 

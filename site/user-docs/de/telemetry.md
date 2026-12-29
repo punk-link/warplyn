@@ -22,6 +22,7 @@ Die Ereignisse umfassen:
 - erfolgreiche oder fehlgeschlagene Verbindungsprüfungen, jedoch keine Verbindungsnamen oder Anbieterangaben
 - App-Starts sowie sichere Kategorien von Start-, Renderer- oder Kindprozessfehlern
 - abgeschlossene, fehlgeschlagene oder abgebrochene KI-Vorgänge und deren Phasen, einschließlich Fehlerkategorie und, falls verfügbar, HTTP-Status
+- Ergebnis eines Assistentenlaufs, Art des gespeicherten Ergebnisses, Anzahl der Suchen ohne verfügbare Aktion, Anzahl der Schritte sowie Dauer des Laufs und seiner Schritte
 - ausdrücklich durchgeführte *Vorschlagsprüfungen* und aggregierte Prüfpunkte
 - Ergebnisse von Sicherungen und Wiederherstellungen
 
