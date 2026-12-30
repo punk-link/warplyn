@@ -2,6 +2,8 @@ import type { MessageId } from "../../messages.js";
 
 
 export const assistantMessages = {
+    "assistant.inspectArticleSelection": "선택한 구절 확인",
+    "assistant.closeSelectionInspection": "닫기",
     "assistant.activity.addCorpus": "저장된 버전을 문체 자료 모음에 추가하는 중",
     "assistant.activity.article": "글 읽는 중",
     "assistant.activity.assignPublishing": "게시 권장 기준 지정 중",

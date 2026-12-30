@@ -58,7 +58,7 @@ export function WorkspaceScreenArticle(
             rejectTranslation,
             shortcutOverrides,
             onSelectionChange,
-            assistantSelection: assistantSelection?.preview,
+            assistantSelection: assistantSelection?.invalidated ? undefined : assistantSelection?.preview,
             updateSuggestion: () => {
                 if (editorial.base?.typography?.local)
                     void editorial.checkTypography();

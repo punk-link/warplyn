@@ -128,10 +128,15 @@
         "packages/web/src/workspace/components/assistant/composer/AssistantComposer.tsx",
         "packages/web/src/workspace/components/assistant/composer/hooks/use-assistant-composer.ts",
         "packages/web/src/workspace/components/assistant/composer/hooks/use-composer-send.ts",
+        "packages/web/src/workspace/components/assistant/composer/SelectionChip.tsx",
+        "packages/web/src/workspace/components/assistant/composer/selection-inspection-dialog.tsx",
+        "packages/web/src/workspace/editor/plugins/EditorSelectionBridge.tsx",
+        "packages/web/src/workspace/state/assistant/selection/hooks/use-assistant-selection.ts",
+        "packages/web/src/workspace/state/assistant/requests/assistant-request-actions.ts",
         "packages/web/src/workspace/EditorialWorkspace.tsx",
         "packages/web/src/workspace/state/assistant/history/assistant-messages-state.ts"
       ],
-      "contract": "Lexical separates plain Author text from one Skill tag. Tag selection alone never sends a request. A tag alone can target the whole Article. Empty composer space focuses editing without intercepting controls. Capture selection Markdown offsets and fingerprint. Require the same promoted Revision at send. Deselecting clears scope and indicator. Discover only classified current-Article capabilities and validate actions against the exact request. Develop key points and Turn ideas into a draft prioritize selected text with optional Author guidance or extension. Generated edits require Proposal acceptance except explicitly requested, validated single conversational replacements.",
+      "contract": "Lexical separates plain Author text from one Skill tag. Tag selection alone never sends a request; Ctrl activation sends with the same safeguards. Whole Article scope is implicit. A selected passage chip opens a keyboard-accessible full-text dialog; dismissal restores focus without clearing scope. Focus changes and caret collapse preserve selection. Explicit clearing removes scope. Edits and Article switches remove stale chips without interrupting guidance. The next explicit send uses implicit Article scope unless the Author selects another passage. Capture Markdown offsets and fingerprint; validate nonempty Unicode-safe ranges against the promoted Revision. Skills must support displayed scope. Discover only classified current-Article capabilities and validate actions against the exact request. Develop key points and Turn ideas into a draft prioritize selected text with optional guidance. Generated edits require Proposal acceptance except explicitly requested, validated single conversational replacements.",
       "persistence": "Per-Article Assistant records, minimal capability execution history, explicit Editorial Requests, and a device-local unsent composer draft per Article. Sending or clearing the composer removes its draft."
     },
     {
@@ -513,13 +518,27 @@
     },
     {
       "id": "workspace.assistant.selection-deselection",
-      "title": "Deselecting Article text clears the Assistant request scope",
+      "title": "Selected request scope requires deliberate clearing or recovery",
       "capabilityIds": ["workspace.assistant.explicit-request"],
       "preconditions": ["An Article area is selected and shown in the Assistant composer"],
-      "event": "The author clears the editor selection with the mouse, keyboard, or a focus-changing panel control.",
-      "expected": ["The selection indicator disappears", "The next request uses whole-Article scope"],
-      "forbidden": ["Sending stale selected text or triggering a request during deselection"],
-      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/EditorialWorkspace.assistant-selection.test.tsx" }
+      "event": "The Author inspects the passage, changes focus, edits content, switches Articles, reselects or explicitly clears scope.",
+      "expected": [
+        "Focus and caret changes preserve scope; edits remove the chip without a warning and keep guidance ready to send",
+        "Scopes never transfer between Articles; returning restores guidance without a stale passage",
+        "Explicit clearing removes the chip and allows the next request to use implicit whole-Article scope"
+      ],
+      "forbidden": ["Sending stale or empty selected text", "Sending Article scope while the passage chip is visible", "Sending while inspecting or dismissing scope"],
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/state/assistant/selection/hooks/use-assistant-selection.test.tsx" }
+    },
+    {
+      "id": "workspace.assistant.selection-inspection",
+      "title": "Full selected passage inspection is accessible without hover",
+      "capabilityIds": ["workspace.assistant.explicit-request"],
+      "preconditions": ["The composer displays a selected passage chip"],
+      "event": "The Author opens the chip by keyboard or pointer and dismisses its dialog.",
+      "expected": ["The complete passage is inspectable with preserved whitespace", "Escape and Close dismiss without clearing and restore trigger focus", "Explicit clearing remains a separate action"],
+      "forbidden": ["Sending or clearing scope while inspecting or dismissing"],
+      "evidence": { "kind": "automated", "path": "packages/web/tests/workspace/components/assistant/composer/SelectionChip.test.tsx" }
     },
     {
       "id": "workspace.assistant.checkpoint-keyboard",

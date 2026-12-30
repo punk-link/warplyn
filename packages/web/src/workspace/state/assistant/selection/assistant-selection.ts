@@ -29,8 +29,24 @@ export async function getAssistantSelectionScope(
         fingerprint: await fingerprintArticleContent(snapshot.markdown),
         preview: snapshot.preview,
         startOffset: snapshot.startOffset,
-        endOffset: snapshot.endOffset
+        endOffset: snapshot.endOffset,
+        invalidated: !isUsableSelectionRange(snapshot.markdown, snapshot)
     };
+}
+
+
+export function isUsableSelectionRange(content: string, selection: { startOffset: number; endOffset: number }): boolean {
+    const { startOffset, endOffset } = selection;
+    return Number.isInteger(startOffset) && Number.isInteger(endOffset) && startOffset >= 0 && endOffset > startOffset &&
+        endOffset <= content.length && Boolean(content.slice(startOffset, endOffset).trim()) &&
+        !splitsSurrogatePair(content, startOffset) && !splitsSurrogatePair(content, endOffset);
+}
+
+
+function splitsSurrogatePair(content: string, offset: number): boolean {
+    const before = content.charCodeAt(offset - 1);
+    const after = content.charCodeAt(offset);
+    return before >= 0xD800 && before <= 0xDBFF && after >= 0xDC00 && after <= 0xDFFF;
 }
 
 
