@@ -2,6 +2,8 @@ import type { MessageId } from "../../messages.js";
 
 
 export const assistantMessages = {
+    "assistant.inspectArticleSelection": "查看所选段落",
+    "assistant.closeSelectionInspection": "关闭",
     "assistant.activity.addCorpus": "正在将版本添加到风格语料库",
     "assistant.activity.article": "正在读取文章",
     "assistant.activity.assignPublishing": "正在设置发布建议",

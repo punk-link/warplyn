@@ -7,4 +7,5 @@ export interface AssistantSelectionScope {
     preview: string;
     startOffset: number;
     endOffset: number;
+    invalidated?: boolean;
 }

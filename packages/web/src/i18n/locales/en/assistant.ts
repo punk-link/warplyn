@@ -1,6 +1,8 @@
 
 
 export const assistantMessages = {
+    "assistant.inspectArticleSelection": "Inspect selected passage",
+    "assistant.closeSelectionInspection": "Close",
     "assistant.activity.addCorpus": "Adding the Revision to the Style Corpus",
     "assistant.activity.article": "Reading the Article",
     "assistant.activity.assignPublishing": "Assigning publishing guidance",

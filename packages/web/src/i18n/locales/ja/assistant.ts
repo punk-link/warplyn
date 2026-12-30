@@ -2,6 +2,8 @@ import type { MessageId } from "../../messages.js";
 
 
 export const assistantMessages = {
+    "assistant.inspectArticleSelection": "選択した文章を確認",
+    "assistant.closeSelectionInspection": "閉じる",
     "assistant.activity.addCorpus": "保存済みバージョンを文体コーパスに追加中",
     "assistant.activity.article": "記事を読み取り中",
     "assistant.activity.assignPublishing": "公開用の目安を設定中",

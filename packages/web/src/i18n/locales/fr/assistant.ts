@@ -2,6 +2,8 @@ import type { MessageId } from "../../messages.js";
 
 
 export const assistantMessages = {
+    "assistant.inspectArticleSelection": "Inspecter le passage sélectionné",
+    "assistant.closeSelectionInspection": "Fermer",
     "assistant.activity.addCorpus": "Ajout de la version enregistrée au corpus de style",
     "assistant.activity.article": "Lecture de l’article",
     "assistant.activity.assignPublishing": "Attribution des indications de publication",

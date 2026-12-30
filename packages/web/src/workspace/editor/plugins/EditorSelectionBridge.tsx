@@ -1,31 +1,79 @@
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
-import { OnChangePlugin } from "@lexical/react/LexicalOnChangePlugin";
-import { $getSelection, $isRangeSelection, type RangeSelection } from "lexical";
+import { useLayoutEffect, useRef } from "react";
+import { $getSelection, $isRangeSelection, type LexicalEditor, type RangeSelection, type UpdateListenerPayload } from "lexical";
 import type { AssistantSelectionSnapshot } from "../selection/contracts/assistant-selection-snapshot.js";
 import { captureAssistantSelection } from "../selection/capture-assistant-selection.js";
 
 
-export function EditorSelectionBridge({ onSelectionChange }: { onSelectionChange?: (value: AssistantSelectionSnapshot | undefined) => void }) {
+type SelectionHandler = (snapshot: AssistantSelectionSnapshot | undefined) => void;
+
+
+export function EditorSelectionBridge({ onSelectionChange }: { onSelectionChange?: SelectionHandler }) {
     const [editor] = useLexicalComposerContext();
-    return <OnChangePlugin ignoreHistoryMergeTagChange ignoreSelectionChange={false} onChange={(state, _editor, tags) => {
-        if (tags.has("assistant-selection-capture") || tags.has("assistant-selection-restore"))
+    const previousSelection = useRef<RangeSelection>();
+
+    useLayoutEffect(
+        () => {
+            const capture = (selection: RangeSelection | undefined) => {
+                if (selection)
+                    onSelectionChange?.(captureAssistantSelection(editor, selection));
+            };
+
+            const unregisterRoot = listenForSelectAll(editor, capture);
+            const unregisterUpdate = editor.registerUpdateListener((update) => capture(readChangedSelection(update, previousSelection)));
+
+            return () => {
+                unregisterUpdate();
+                unregisterRoot();
+            };
+        },
+        [editor, onSelectionChange]
+    );
+
+    return null;
+}
+
+
+function readChangedSelection(update: UpdateListenerPayload, previous: { current: RangeSelection | undefined }) {
+    const { editorState, dirtyElements, dirtyLeaves, tags } = update;
+    if (tags.has("assistant-selection-capture") || tags.has("assistant-selection-restore"))
+        return;
+
+    return editorState.read(
+        () => {
+            const selection = $getSelection();
+            if (!$isRangeSelection(selection))
+                return;
+
+            const unchanged = previous.current?.is(selection);
+            previous.current = selection.clone();
+            if (dirtyElements.size || dirtyLeaves.size || unchanged || selection.isCollapsed() || !selection.getTextContent())
+                return;
+
+            return selection.clone();
+        }
+    );
+}
+
+
+function listenForSelectAll(editor: LexicalEditor, capture: (selection: RangeSelection | undefined) => void) {
+    const handleKeyUp = (event: KeyboardEvent) => {
+        if (event.altKey || event.shiftKey || !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "a")
             return;
 
-        let selected: RangeSelection | undefined;
-        state.read(
-            () => {
-                const selection = $getSelection();
-                if ($isRangeSelection(selection) && !selection.isCollapsed() && selection.getTextContent()) {
-                    selected = selection.clone();
-                    return;
-                }
+        capture(editor.getEditorState().read($readSelectedRange));
+    };
 
-                if ($isRangeSelection(selection))
-                    onSelectionChange?.(undefined);
-            }
-        );
+    return editor.registerRootListener(
+        (root) => {
+            root?.addEventListener("keyup", handleKeyUp);
+            return () => root?.removeEventListener("keyup", handleKeyUp);
+        }
+    );
+}
 
-        if (selected)
-            onSelectionChange?.(captureAssistantSelection(editor, selected));
-    }} />;
+
+function $readSelectedRange() {
+    const selection = $getSelection();
+    return $isRangeSelection(selection) && !selection.isCollapsed() ? selection.clone() : undefined;
 }

@@ -130,7 +130,9 @@ function composerAvailability(
         state !== "streaming" &&
         Boolean(guidance.trim() || selectedSkill) &&
         (!isTranslation || translationLanguages.length > 0) &&
-        !incompatibleSelectionSkill;
+        !incompatibleSelectionSkill &&
+        !selection?.invalidated &&
+        (!selection || Boolean(selection.fingerprint));
 
     return { isTranslation, incompatibleSelectionSkill, canSend };
 }

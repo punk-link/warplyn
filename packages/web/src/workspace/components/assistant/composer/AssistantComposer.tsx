@@ -113,7 +113,7 @@ export function AssistantComposer(
     const intl = useIntl();
     const composer = useRef<HTMLDivElement>(null);
 
-    return <footer data-focus-area="assistant-composer" className="shrink-0 px-4 pt-2 pb-3">
+    return <footer data-focus-area="assistant-composer" data-focus-area-native-tab className="shrink-0 px-4 pt-2 pb-3">
         <AssistantEditorNotes notes={editorNotes} />
         {incompatibleSelectionSkill && <p className="mb-2 text-xs text-muted" role="status">{intl.formatMessage({ id: "assistant.selectionSkillUnavailable" })}</p>}
         <div className="flex min-h-25 flex-col rounded-control border border-border bg-assistant-surface px-2 py-1" onClick={(event) => {
@@ -121,7 +121,10 @@ export function AssistantComposer(
                 composer.current?.focus();
         }}>
             <div className="min-h-11 flex-1">
-                <SelectionChip selection={selection} clearSelection={clearSelection} />
+                <SelectionChip selection={selection} clearSelection={() => {
+                    clearSelection?.();
+                    composer.current?.focus();
+                }} />
                 <ComposerTextEditor
                     state={state}
                     picker={picker}

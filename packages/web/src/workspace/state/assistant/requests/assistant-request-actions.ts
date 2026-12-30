@@ -14,7 +14,12 @@ import { useCallback } from "react";
 import type { ArticleWorkspaceState } from "../../articles/article-workspace-state.js";
 import { getProviderLanguageName } from "../../editorial/editorial-language.js";
 import { runTranslationBatch } from "../../translations/translation-request-batch.js";
-import { fingerprintArticleContent, requestedTranslationLanguages, type AssistantSelectionScope } from "../selection/assistant-selection.js";
+import {
+    fingerprintArticleContent,
+    isUsableSelectionRange,
+    requestedTranslationLanguages,
+    type AssistantSelectionScope,
+} from "../selection/assistant-selection.js";
 import { AssistantRequestStore } from "./use-assistant-request-store.js";
 export { useAssistantRequestStore, type AssistantRequestStore, type AssistantRequestStatus } from "./use-assistant-request-store.js";
 
@@ -103,10 +108,11 @@ async function validateRequestSelection(
     articleId: string,
     content: string,
 ): Promise<Result<AssistantRequestActionsOptions["selection"], { code: "assistant_selection_invalid" }>> {
-    if (creatorRequest || !selection)
+    if (!selection)
         return success(undefined);
 
-    if (selection.articleId !== articleId || selection.fingerprint !== await fingerprintArticleContent(content))
+    if (creatorRequest || selection.invalidated || selection.articleId !== articleId || !isUsableSelectionRange(content, selection) ||
+        selection.fingerprint !== await fingerprintArticleContent(content))
         return failure({ code: "assistant_selection_invalid" });
 
     return success(selection);
