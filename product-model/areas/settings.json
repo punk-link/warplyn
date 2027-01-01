@@ -11,6 +11,7 @@
         "packages/web/src/settings/components/general/SpellingSettingsSection.tsx",
         "packages/web/src/settings/hooks/use-spelling-settings.ts",
         "packages/shared/src/application/desktop/contracts/desktop-spelling.ts",
+        "packages/shared/src/application/desktop/contracts/desktop-spelling-limits.ts",
         "packages/electron/src/presentation/settings/spelling/desktop-spelling-settings.ts",
         "packages/electron/src/infrastructure/window/spelling-session.ts"
       ],
@@ -30,6 +31,7 @@
         "packages/web/src/settings/components/general/SpellingSettingsSection.tsx",
         "packages/web/src/settings/hooks/use-spelling-settings.ts",
         "packages/shared/src/application/desktop/contracts/desktop-spelling.ts",
+        "packages/shared/src/application/desktop/contracts/desktop-spelling-limits.ts",
         "packages/electron/src/infrastructure/window/spelling-session.ts",
         "packages/electron/src/presentation/articles/desktop-article-spelling.ts",
         "packages/electron/src/infrastructure/recovery/backups/personal-dictionary-backup.ts",

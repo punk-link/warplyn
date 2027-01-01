@@ -10,6 +10,7 @@ import { isAcceptedFinish, type SupportingTextProviderOptions } from "../../../m
 import type { StructuredModelExecutor } from "../../../../application/model-execution/ports/structured-model-executor.js";
 import { AiSdkStructuredModelExecutor } from "../../../model-execution/invocation/ai-sdk-structured-model-executor.js";
 import { AssistantInstructionSource } from "../../../instructions/assistant-instruction-source.js";
+import { proposalSummaryLimits } from "../../../../application/editorial/proposals/proposal-summary-limits.js";
 
 
 const summariesSchema = z.object(
@@ -18,7 +19,7 @@ const summariesSchema = z.object(
             z.object(
                 {
                     changeId: z.string().min(1),
-                    summary: z.string().min(1).max(240),
+                    summary: z.string().min(1).max(proposalSummaryLimits.maxSummaryLength),
                 }
             )
         ),
@@ -53,8 +54,8 @@ export class AiSdkProposalSummaryGeneratorAdapter implements ProposalSummaryGene
                     changes.map(
                         (change) => ({
                             changeId: change.id,
-                            original: change.baseLines.join("\n").slice(0, 6000),
-                            proposed: change.proposalLines.join("\n").slice(0, 6000),
+                            original: change.baseLines.join("\n").slice(0, proposalSummaryLimits.maxExcerptLength),
+                            proposed: change.proposalLines.join("\n").slice(0, proposalSummaryLimits.maxExcerptLength),
                         })
                     )
                 ),

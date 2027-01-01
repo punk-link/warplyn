@@ -3,6 +3,7 @@ import { APPLICATION_ERROR, type ProposalChange, type ProposalChangeSummary } fr
 import { failure, success, type ApplicationResult } from "../../../errors/application-result.js";
 import { unwrapApplicationResult } from "../../../errors/unwrap-application-result.js";
 import type { EditorialEngineResolver } from "../../engine/ports/editorial-engine-resolver.js";
+import { proposalSummaryLimits } from "../proposal-summary-limits.js";
 
 
 interface ProposalSummaryArtifactStore {
@@ -12,7 +13,7 @@ interface ProposalSummaryArtifactStore {
 
 
 function parseProposalChanges(value: unknown): ApplicationResult<ProposalChange[]> {
-    if (!Array.isArray(value) || value.length > 50)
+    if (!Array.isArray(value) || value.length > proposalSummaryLimits.maxChanges)
         return failure(APPLICATION_ERROR.INVALID_REQUEST);
 
     const result = value.filter(

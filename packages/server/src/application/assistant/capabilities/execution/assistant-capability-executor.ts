@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { assistantConversationLimits } from "../../agent/assistant-conversation-limits.js";
 
 import { prepareAssistantAlternatives } from "./prepare-assistant-alternatives.js";
 import { unwrapApplicationResult } from "../../../errors/unwrap-application-result.js";
@@ -62,7 +63,7 @@ export class AssistantCapabilityExecutor {
                 definition.id,
                 input,
                 signal,
-                this.dependencies.conversationHistory(request.articleId, 12),
+                this.dependencies.conversationHistory(request.articleId, assistantConversationLimits.maxHistoryMessages),
             );
 
         request.execution.capabilityActivities.push({ id: definition.activity, status: "started" });
@@ -101,7 +102,7 @@ export class AssistantCapabilityExecutor {
         signal: AbortSignal
     ): Promise<{ status: "staged" }> {
         const action = definition.id as ActionCapability;
-        const history = this.dependencies.conversationHistory(request.articleId, 12);
+        const history = this.dependencies.conversationHistory(request.articleId, assistantConversationLimits.maxHistoryMessages);
         unwrapApplicationResult(await authorizeAssistantAction(this.dependencies.engines, request, action, input, signal, history));
         request.execution.authorizedActions = [...request.execution.authorizedActions, action];
         request.execution.pendingActions.push({ capability: action, input });

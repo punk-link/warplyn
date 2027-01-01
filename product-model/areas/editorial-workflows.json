@@ -12,6 +12,7 @@
         "packages/web/src/workspace/components/assistant/messages/AssistantAlternativeChoices.tsx",
         "packages/web/src/workspace/state/articles/mutations/article-alternative-application.ts",
         "packages/server/src/application/assistant/capabilities/execution/prepare-assistant-alternatives.ts",
+        "packages/server/src/application/editorial/metadata/article-title-limits.ts",
         "packages/server/src/application/articles/services/article-service.ts",
         "packages/server/src/infrastructure/editorial/adapters/metadata/article-title-generator.ts"
       ],

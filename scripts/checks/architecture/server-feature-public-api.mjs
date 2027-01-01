@@ -15,6 +15,7 @@ export const serverFeaturePublicApi = new Set(
         "packages/server/src/application/editorial/contracts/prompt.ts",
         "packages/server/src/application/editorial/engine/ports/editorial-engine.ts",
         "packages/server/src/application/editorial/metadata/ports/article-title-generator.ts",
+        "packages/server/src/application/editorial/metadata/article-title-limits.ts",
         "packages/server/src/application/editorial/metadata/ports/revision-description-generator.ts",
         "packages/server/src/application/editorial/ports/editorial-instruction-renderer.ts",
         "packages/server/src/application/editorial/translation/translation.ts",

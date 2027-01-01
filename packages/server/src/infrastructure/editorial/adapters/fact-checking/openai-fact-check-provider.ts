@@ -15,6 +15,7 @@ import type { FactCheckFindingDraft } from "./fact-check-finding-draft.js";
 import type { FactCheckProvider } from "./fact-check-provider.js";
 import { claimSchema, findingSchema } from "./fact-check-schemas.js";
 import { AssistantInstructionSource } from "../../../instructions/assistant-instruction-source.js";
+import { factCheckLimits } from "../../../../application/editorial/fact-checking/fact-check-limits.js";
 
 
 interface OpenAIFactCheckProviderOptions {
@@ -83,7 +84,7 @@ async function extractClaims(
             signal,
             system: instructions,
             prompt: createFactCheckClaimPrompt(article, previousFindings, instructionSource),
-            schema: z.object({ claims: z.array(claimSchema).max(12 + previousFindings.length) }),
+            schema: z.object({ claims: z.array(claimSchema).max(factCheckLimits.maxNewClaims + previousFindings.length) }),
         }
     );
     if (!result.output || !isAcceptedFinish(result.finishReason))

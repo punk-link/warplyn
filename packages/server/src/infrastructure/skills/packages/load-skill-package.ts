@@ -4,8 +4,9 @@ import { failure } from "@skladno/shared";
 import { parseSkillPackage } from "../../../application/skills/packages/skill-package-parser.js";
 import type { SkillPackageParseResult } from "../../../application/skills/packages/results/skill-package-parse-result.js";
 import type { SkillPackageIssue } from "../../../application/skills/packages/skill-package-issue.js";
+import { skillAuthoringLimits } from "../../../application/skills/contracts/skill-authoring-limits.js";
 
-const maximumPackageBytes = 96 * 1024;
+const maximumPackageBytes = skillAuthoringLimits.maxPackageBytes;
 const maximumReferenceBytes = 16 * 1024;
 
 

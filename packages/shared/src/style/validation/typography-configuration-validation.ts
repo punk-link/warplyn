@@ -2,6 +2,7 @@ import {
     normalizeTypographyLanguage, type ArticleTypography, type TypographyConfiguration, type TypographyConfigurationUpdate, type TypographyPreferences,
 } from "../contracts/typography-configuration.js";
 import { findTypographyPreset } from "../policies/typography-presets.js";
+import { typographyLimits } from "../contracts/typography-limits.js";
 import { isTypographyRules } from "./typography-validation.js";
 import { resolveTypography } from "../policies/resolve-typography.js";
 
@@ -21,11 +22,12 @@ function isSelection(value: unknown, language: string): boolean {
 
 
 export function isTypographyPreferences(value: unknown, language: string): value is TypographyPreferences {
-    if (!isRecord(value) || !isTypographyRules(value.rules) || !Array.isArray(value.disabled) || value.disabled.length > 30)
+    if (!isRecord(value) || !isTypographyRules(value.rules) || !Array.isArray(value.disabled) ||
+        value.disabled.length > typographyLimits.maxDisabledRuleIds)
         return false;
 
     const ids = value.disabled;
-    const ruleId = /^[\w-]{1,80}$/u;
+    const ruleId = new RegExp(`^[\\w-]{1,${typographyLimits.maxRuleIdLength}}$`, "u");
 
     return ids.every((id: unknown) => typeof id === "string" && ruleId.test(id)) &&
         new Set(ids).size === ids.length && !value.rules.some((rule) => ids.includes(rule.id)) &&
@@ -38,7 +40,7 @@ export function isTypographyConfiguration(value: unknown): value is TypographyCo
         return false;
 
     const entries = Object.entries(value.languages);
-    return entries.length <= 50 && entries.every(
+    return entries.length <= typographyLimits.maxLanguages && entries.every(
         ([language, preferences]) =>
             normalizeTypographyLanguage(language) === language && isTypographyPreferences(preferences, language) &&
         isTypographyRules(resolveTypography(language, { version: 1, languages: { [language]: preferences } }).rules),
@@ -54,5 +56,5 @@ export function isArticleTypography(value: unknown): value is ArticleTypography 
 
 export function isTypographyConfigurationUpdate(value: unknown): value is TypographyConfigurationUpdate {
     return isArticleTypography(value) && (!("articleId" in value) || value.articleId === undefined ||
-        (typeof value.articleId === "string" && value.articleId.trim().length > 0 && value.articleId.length <= 200));
+        (typeof value.articleId === "string" && value.articleId.trim().length > 0 && value.articleId.length <= typographyLimits.maxArticleIdLength));
 }

@@ -5,6 +5,7 @@ import type { AuthorSkillChangeJournal } from "../../../application/skills/recov
 import type { PendingSkillChange } from "../../../application/skills/recovery/pending-skill-change.js";
 import type { AuthorSkillJournalEntry } from "../../../application/skills/recovery/author-skill-journal-entry.js";
 import { parseSkillPackage } from "../../../application/skills/packages/skill-package-parser.js";
+import { skillAuthoringLimits } from "../../../application/skills/contracts/skill-authoring-limits.js";
 
 
 const maximumJournalBytes = 2 * 1024 * 1024;
@@ -55,7 +56,7 @@ function validatePendingFiles(files: unknown, skillId: string): void {
                 references.every((path) => typeof snapshot[path] === "string" && Buffer.byteLength(snapshot[path]!, "utf8") <= 16 * 1024);
                 const contents = references.map((path) => snapshot[path]!);
                 const total = [snapshot["SKILL.md"]!, ...contents].reduce((sum, content) => sum + Buffer.byteLength(content ?? "", "utf8"), 0);
-                if (!valid || total > 96 * 1024)
+                if (!valid || total > skillAuthoringLimits.maxPackageBytes)
                     return { ok: false, issues: [{ code: "unsafe_package", messageId: "skills.validation.unsafe_package" }] };
 
                 return contents;

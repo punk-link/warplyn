@@ -54,9 +54,9 @@ export function prepareModelExecutionPolicySettings(value: unknown): Application
         return failure(APPLICATION_ERROR.INVALID_REQUEST);
 
     const entries = Object.entries(value.connectionOverrides);
-    if (entries.length > 100 || entries.some(
+    if (entries.length > modelExecutionPolicyLimits.maxConnectionOverrides || entries.some(
         ([connectionId, override]) =>
-            !connectionId || connectionId.length > 200 || hasInvalidPolicy(override, true)
+            !connectionId || connectionId.length > modelExecutionPolicyLimits.maxConnectionIdLength || hasInvalidPolicy(override, true)
     ))
         return failure(APPLICATION_ERROR.INVALID_REQUEST);
 

@@ -8,6 +8,7 @@ import { isAcceptedFinish, type SupportingTextProviderOptions } from "../../../m
 import type { TextModelExecutor } from "../../../../application/model-execution/ports/text-model-executor.js";
 import { AiSdkTextModelExecutor } from "../../../model-execution/invocation/ai-sdk-text-model-executor.js";
 import { AssistantInstructionSource } from "../../../instructions/assistant-instruction-source.js";
+import { revisionDescriptionLimits } from "../../../../application/editorial/metadata/revision-description-limits.js";
 
 
 export class AiSdkRevisionDescriptionGeneratorAdapter implements RevisionDescriptionGenerator {
@@ -44,7 +45,8 @@ export class AiSdkRevisionDescriptionGeneratorAdapter implements RevisionDescrip
         );
         const punctuationPattern = /^['"“”]+|['"“”]+$/g;
         const whitespacePattern = /\s+/g;
-        const description = result.text.trim().replace(punctuationPattern, "").replace(whitespacePattern, " ").slice(0, 120);
+        const description = result.text.trim().replace(punctuationPattern, "").replace(whitespacePattern, " ")
+            .slice(0, revisionDescriptionLimits.maxDescriptionLength);
         if (!isAcceptedFinish(result.finishReason) || !description)
             throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
 
@@ -77,7 +79,7 @@ function changeExcerpt(text: string, start: number, end: number): string {
         if (sentence.index + sentence.segment.length <= start)
             continue;
 
-        if (length + sentence.segment.length > 12000)
+        if (length + sentence.segment.length > revisionDescriptionLimits.maxExcerptCodeUnits)
             break;
 
         excerpt.push(sentence.segment);

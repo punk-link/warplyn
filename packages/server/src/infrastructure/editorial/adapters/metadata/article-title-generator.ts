@@ -6,6 +6,7 @@ import { ModelExecutionError } from "../../../../application/model-execution/err
 import { acceptsModelCompletion } from "../../../../application/model-execution/policies/model-execution-policy.js";
 import type { StructuredModelExecutor } from "../../../../application/model-execution/ports/structured-model-executor.js";
 import { AssistantInstructionSource } from "../../../instructions/assistant-instruction-source.js";
+import { articleTitleLimits } from "../../../../application/editorial/metadata/article-title-limits.js";
 
 
 export class ArticleTitleGenerator implements ArticleTitleGeneratorPort {
@@ -34,7 +35,15 @@ export class ArticleTitleGenerator implements ArticleTitleGeneratorPort {
                         authorInstructions: input.authorInstructions
                     }
                 ),
-                schema: z.object({ suggestions: z.array(z.string().trim().min(1).max(input.kind === "title" ? 120 : 2000)).length(3) }),
+                schema: z.object(
+                    {
+                        suggestions: z.array(
+                            z.string().trim().min(1).max(
+                                input.kind === "title" ? articleTitleLimits.maxTitleLength : articleTitleLimits.maxAlternativePassageLength
+                            )
+                        ).length(articleTitleLimits.alternativeCount)
+                    }
+                ),
             }
         );
         signal.throwIfAborted();
@@ -50,8 +59,8 @@ export class ArticleTitleGenerator implements ArticleTitleGeneratorPort {
             {
                 signal,
                 system: this.instructionSource.render("supporting.generated-title", {}).text,
-                prompt: JSON.stringify({ language, writing: Array.from(content).slice(0, 12000).join("") }),
-                schema: z.object({ title: z.string().max(120), confident: z.boolean() }),
+                prompt: JSON.stringify({ language, writing: Array.from(content).slice(0, articleTitleLimits.maxContextCodePoints).join("") }),
+                schema: z.object({ title: z.string().max(articleTitleLimits.maxTitleLength), confident: z.boolean() }),
             }
         );
 

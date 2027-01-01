@@ -1,5 +1,6 @@
 import { failure } from "@skladno/shared";
 import { parseDocument } from "yaml";
+import { skillAuthoringLimits } from "../contracts/skill-authoring-limits.js";
 
 import { createSkillPackage } from "./create-skill-package.js";
 import { normalizeSkillName } from "./normalize-skill-name.js";
@@ -9,7 +10,7 @@ import type { SkillPackageParseResult } from "./results/skill-package-parse-resu
 
 const maximumInstructionsBytes = 64 * 1024;
 const maximumReferenceCount = 8;
-const skillId = /^[a-z][a-z0-9_-]{2,63}$/;
+const skillId = new RegExp(`^[a-z][a-z0-9_-]{${skillAuthoringLimits.minIdLength - 1},${skillAuthoringLimits.maxIdLength - 1}}$`);
 const supportedMetadata = new Set(["id", "name", "description", "version", "references", "execution", "scopes", "presentation"]);
 const messageIds: Record<SkillPackageIssue["code"], SkillPackageIssue["messageId"]> = {
     invalid_frontmatter: "skills.validation.invalid_frontmatter",
@@ -99,10 +100,10 @@ function validateSkillIdentity(
         !skillId.test(id) ||
         typeof name !== "string" ||
         !name.trim() ||
-        name.length > 80 ||
+        name.length > skillAuthoringLimits.maxNameLength ||
         typeof description !== "string" ||
         !description.trim() ||
-        description.length > 280 ||
+        description.length > skillAuthoringLimits.maxDescriptionLength ||
         !versionText ||
         !numberPattern.test(versionText)
     )

@@ -15,5 +15,9 @@ regression. See the [instruction lifecycle](../docs/development/guides/ai/instru
 for allowed data, trust boundaries and heuristic limits. The rule has no autofix or suppression options.
 Static fragments belong in strict versioned YAML entries; substantial independent policies remain Markdown.
 
+`no-inline-policy-limits` guards audited production model/validation boundaries against inline numeric
+policy bounds. See the [policy limit audit](../docs/development/guides/testing/policy-limit-audit.md)
+for scope, ownership decisions, structural exceptions and remaining AST limits.
+
 Size and complexity gates discover Git-tracked and nonignored untracked JavaScript/TypeScript across
 the repository, including these modules. Test-registration callbacks are exempt; their helpers are not.

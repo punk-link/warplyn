@@ -4,6 +4,9 @@ import { failure, success, type ApplicationResult } from "../../../errors/applic
 import { unwrapApplicationResult } from "../../../errors/unwrap-application-result.js";
 
 
+const maxSelectableClaimLength = 2_000;
+
+
 export class AssistantClaimSelector {
     private readonly active = new Map<string, { articleId: string; skipped: Set<string>; pending: Set<string> }>();
 
@@ -29,7 +32,7 @@ export class AssistantClaimSelector {
 
     private updateSelectedClaim(articleId: string, requestId: string, claim: string, selected: boolean): ApplicationResult<void> {
         const selection = this.active.get(requestId);
-        if (!selection || selection.articleId !== articleId || !selection.pending.has(claim) || !claim.trim() || claim.length > 2000)
+        if (!selection || selection.articleId !== articleId || !selection.pending.has(claim) || !claim.trim() || claim.length > maxSelectableClaimLength)
             return failure(APPLICATION_ERROR.INVALID_REQUEST);
 
         if (selected)

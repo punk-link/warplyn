@@ -1,5 +1,6 @@
 import { isStepCount, ToolLoopAgent, type LanguageModel, type TextStreamPart, type ToolSet } from "ai";
 import { randomUUID } from "node:crypto";
+import { assistantConversationLimits } from "../../application/assistant/agent/assistant-conversation-limits.js";
 import { renderAssistantGuidance } from "./render-assistant-guidance.js";
 import type { AiProvider, ModelExecutionPolicy, ReasoningEffort, TelemetryCaptureSource } from "@skladno/shared";
 
@@ -83,7 +84,7 @@ export class AiSdkAssistantExecutor {
         signal.throwIfAborted();
         const steps = await result.steps;
         const finalStep = await result.finalStep;
-        const exhausted = !state.completedArtifact && steps.length >= 6 && finalStep.finishReason === "tool-calls";
+        const exhausted = !state.completedArtifact && steps.length >= assistantConversationLimits.maxToolSteps && finalStep.finishReason === "tool-calls";
         if (exhausted)
             observeAssistantOutcome(request.observeOutcome, "step_exhaustion");
 
@@ -214,7 +215,7 @@ export class AiSdkAssistantExecutor {
 
                     return getAssistantStepOptions(stepNumber, state.activeCapabilities, request.tools.some((tool) => tool.capability === "read_selection"));
                 },
-                stopWhen: [isStepCount(6), () => Boolean(state.failure || state.completedArtifact)],
+                stopWhen: [isStepCount(assistantConversationLimits.maxToolSteps), () => Boolean(state.failure || state.completedArtifact)],
                 onStepEnd: (event) => {
                     observeAssistantOutcome(request.observeOutcome, "step_finished");
                     generationOptions.onStepEnd(event);
