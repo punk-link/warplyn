@@ -71,7 +71,7 @@ export function createScenarioArticle(
     runtime: ScenarioRuntime,
     persistence: EvaluationPersistence
 ): { article: Article; requestId: string; scope: AssistantRequestScope } {
-    const article = runtime.services.articles.createArticle({ title: "Repair ledger", content: evaluationArticle });
+    const article = runtime.services.articles.createArticle({ title: "Repair ledger", content: scenario.material?.article ?? evaluationArticle });
     const requestId = randomUUID();
     const scope = createScenarioScope(scenario, article.currentRevisionId);
     if (scenario.history) {

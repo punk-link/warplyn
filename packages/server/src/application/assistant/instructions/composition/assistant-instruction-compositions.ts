@@ -15,6 +15,13 @@ interface InstructionComposition {
 
 
 export const assistantInstructionCompositions = {
+    modelSystemRules: {
+        version: 1,
+        sections: [
+            { kind: "asset", id: "assistant.source-authority" },
+            { kind: "asset", id: "assistant.writing-fidelity" },
+        ],
+    },
     routing: {
         version: 1,
         sections: [

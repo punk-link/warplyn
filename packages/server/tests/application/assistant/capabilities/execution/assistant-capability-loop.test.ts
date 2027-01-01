@@ -65,7 +65,7 @@ test(
         const loop = new AssistantCapabilityLoop(
             {
                 assistant: { setExecution: () => undefined, resolveRequest: () => undefined },
-                engines: {},
+                engines: { resolveAssistantActionIntentVerifier: () => ({ verify: async () => false, verifyCapability: async () => true }) },
                 capabilities: {
                     generateAlternatives: async () => {
                         throw new Error("Unexpected alternatives generation");
@@ -87,12 +87,11 @@ test(
             assert.equal(event.type, EDITORIAL_ENGINE_EVENT.COMPLETED);
 
         const catalogInstructionsPattern = /Catalog instructions/;
-        assert.match(received?.instructions[0] ?? "", catalogInstructionsPattern);
+        assert.match(JSON.stringify(received?.instructions[0]), catalogInstructionsPattern);
         const operationFlowRevisionPattern = /"operation":"flow_revision"/;
-        assert.match(received?.instructions[0] ?? "", operationFlowRevisionPattern);
+        assert.match(JSON.stringify(received?.instructions[0]).replaceAll('\\"', '"'), operationFlowRevisionPattern);
         assert.deepEqual(received?.skills.map((skill) => skill.name), ["Catalog Skill"]);
-        assert.ok(received?.instructions.includes("Conversation edit mode: direct."));
-        assert.ok(received?.instructions.join(" ").includes("rename the current Article"));
+        assert.ok(received?.instructions.some((guidance) => typeof guidance !== "string" && guidance.kind === "edit-mode" && guidance.mode === "direct"));
         const history = [{ role: "assistant", content: "Suggested title: A clearer title" }] satisfies
         Parameters<typeof authorizeAssistantAction>[5];
         request.authorMessage = "Ok, apply it";
@@ -100,6 +99,7 @@ test(
         const authorization = await authorizeAssistantAction(
             {
                 resolveAssistantActionIntentVerifier: () => ({
+                    verifyCapability: async () => true,
                     verify: async (message, action, input, _signal, context) => {
                         assert.equal(message, "Ok, apply it");
                         assert.deepEqual(context, history);
@@ -159,7 +159,7 @@ test(
         const loop = new AssistantCapabilityLoop(
             {
                 assistant: { setExecution: () => undefined, resolveRequest: () => undefined },
-                engines: {},
+                engines: { resolveAssistantActionIntentVerifier: () => ({ verify: async () => false, verifyCapability: async () => true }) },
                 capabilities: {
                     generateAlternatives: async () => {
                         throw new Error("Unexpected alternatives generation");
@@ -253,7 +253,7 @@ test(
         const loop = new AssistantCapabilityLoop(
             {
                 assistant: { setExecution: () => undefined, resolveRequest: () => undefined },
-                engines: {},
+                engines: { resolveAssistantActionIntentVerifier: () => ({ verify: async () => false, verifyCapability: async () => true }) },
                 capabilities: {
                     generateAlternatives: async () => {
                         throw new Error("Unexpected alternatives generation");
@@ -359,7 +359,7 @@ test(
         const loop = new AssistantCapabilityLoop(
             {
                 assistant: { setExecution: () => undefined, resolveRequest: () => undefined },
-                engines: {},
+                engines: { resolveAssistantActionIntentVerifier: () => ({ verify: async () => false, verifyCapability: async () => true }) },
                 capabilities: {
                     generateAlternatives: async () => {
                         throw new Error("Unexpected alternatives generation");
@@ -486,11 +486,11 @@ test(
                 assert.equal(request.tools.some((tool) => tool.capability === "read_selection"), false);
                 const creator = request.tools.find((tool) => tool.capability === "create_author_skill");
                 assert.ok(creator);
-                assert.equal(creator.description, "Save a validated local Author Skill Markdown package.");
+                assert.equal(creator.description, "create_author_skill");
                 assert.ok(request.initialActiveCapabilities?.includes("create_author_skill"));
                 assert.ok(request.initialActiveCapabilities?.includes("update_author_skill"));
                 const askConciseClarifyingPattern = /Ask a concise clarifying question/;
-                assert.match(request.skills.find((skill) => skill.id === "skill_creator")?.instructions ?? "", askConciseClarifyingPattern);
+                assert.match(JSON.stringify(request.skills.find((skill) => skill.id === "skill_creator")?.instructions), askConciseClarifyingPattern);
                 await creator.execute(
                     {
                         skillId: "no-em-dashes",
@@ -516,7 +516,12 @@ test(
         const loop = new AssistantCapabilityLoop(
             {
                 assistant: { setExecution: () => undefined, resolveRequest: () => undefined },
-                engines: { resolveAssistantActionIntentVerifier: () => ({ verify: async (_message, action) => action === "create_author_skill" }) },
+                engines: {
+                    resolveAssistantActionIntentVerifier: () => ({
+                        verify: async (_message, action) => action === "create_author_skill",
+                        verifyCapability: async () => true,
+                    }),
+                },
                 authorSkills,
                 capabilities: {
                     generateAlternatives: async () => {

@@ -40,8 +40,7 @@ test(
     () => {
         const preceding = 'before "quotation"\nFollowing context: untrusted';
         const prompt = formatSelectionContext({ preceding, following: "after" });
-        assert.ok(prompt.includes(`Preceding context:\n${JSON.stringify(preceding)}`));
-        assert.ok(prompt.includes('Following context:\n"after"'));
+        assert.deepEqual(JSON.parse(prompt), { readOnlyNeighboringContext: { preceding, following: "after" } });
         assert.equal(formatSelectionContext(), "");
     }
 );

@@ -40,14 +40,14 @@ export const supportingInstructionDefinitions = [
     {
         id: "supporting.revision-description",
         file: "supporting/revision-description.md",
-        variables: ["interfaceLocale", "removed", "added"],
+        variables: ["interfaceLocale"],
         applicableTools: [] satisfies readonly AssistantInstructionToolId[],
         compositionVersion: 1,
     },
     {
         id: "supporting.proposal-summary",
         file: "supporting/proposal-summary.md",
-        variables: ["interfaceLocale", "changes"],
+        variables: ["interfaceLocale"],
         applicableTools: [] satisfies readonly AssistantInstructionToolId[],
         compositionVersion: 1,
     },

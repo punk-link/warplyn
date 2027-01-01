@@ -46,8 +46,13 @@ function getSkillInstructions(input: EditorialPromptInput): string {
 }
 
 
-function createAuthorGuidance(authorContext: string): string {
-    return authorContext.trim() || "No additional author guidance was provided.";
+function createAuthorGuidance(input: EditorialPromptInput, instructions: EditorialInstructionRenderer): string {
+    const execution = input.skill?.execution;
+    const composerIsSource = !input.articleSelection && execution?.capability === "generate_proposal" && execution.source === "author_or_article";
+    if (composerIsSource)
+        return instructions.render("editorial.no-author-guidance", {}).text;
+
+    return input.authorContext.trim() || instructions.render("editorial.no-author-guidance", {}).text;
 }
 
 
@@ -59,16 +64,12 @@ export function isEditorialOperation(value: string): value is EditorialOperation
 function createTalkingPointsPrompt(input: EditorialPromptInput, instructions: EditorialInstructionRenderer): ModelMessage[] {
     const authorMessage = input.authorContext.trim();
     const source = input.articleSelection ? input.article.trim() : authorMessage || input.article.trim();
-    let sourceLabel = "Article content";
+    let sourceLabel = instructions.render("editorial.article-content-label", {}).text;
     if (authorMessage)
-        sourceLabel = "Author's message";
+        sourceLabel = instructions.render("editorial.author-message-label", {}).text;
 
     if (input.articleSelection)
-        sourceLabel = "Article selection";
-
-    const authorGuidance = input.articleSelection && authorMessage
-        ? `\n\n${instructions.render("editorial.talking-points-author-guidance", { authorMessage }).text}`
-        : "";
+        sourceLabel = instructions.render("editorial.article-selection-label", {}).text;
 
     return [
         {
@@ -81,8 +82,7 @@ function createTalkingPointsPrompt(input: EditorialPromptInput, instructions: Ed
                 "editorial.talking-points-user",
                 {
                     sourceLabel,
-                    source: source || "No source content was provided.",
-                    authorGuidance,
+                    source: source || instructions.render("editorial.no-source", {}).text,
                 }
             ).text,
         },
@@ -99,11 +99,9 @@ function createArticleTitleContext(input: EditorialPromptInput, instructions: Ed
 
 
 function createNarrativeDraftPrompt(input: EditorialPromptInput, instructions: EditorialInstructionRenderer): ModelMessage[] {
-    const authorMessage = input.authorContext.trim();
-    const sourceLabel = input.articleSelection ? "Article selection" : "Article content";
-    const authorDirection = authorMessage
-        ? `\n\n${instructions.render("editorial.narrative-author-direction", { authorMessage }).text}`
-        : "";
+    const sourceLabel = input.articleSelection
+        ? instructions.render("editorial.article-selection-label", {}).text
+        : instructions.render("editorial.article-content-label", {}).text;
     const lengthHint = createNarrativeLengthHint(input, instructions);
     const outputFormat = input.articleSelection
         ? instructions.render("editorial.output-selected-passage", {}).text
@@ -123,8 +121,7 @@ function createNarrativeDraftPrompt(input: EditorialPromptInput, instructions: E
                     outputFormat,
                     titleContext,
                     sourceLabel,
-                    article: input.article.trim() || "No Article content was provided.",
-                    authorDirection,
+                    article: input.article.trim() || instructions.render("editorial.no-article", {}).text,
                     lengthHint,
                 }
             ).text,
@@ -155,7 +152,9 @@ function createNarrativeLengthHint(input: EditorialPromptInput, instructions: Ed
 
 
 function createFlowRevisionPrompt(input: EditorialPromptInput, instructions: EditorialInstructionRenderer): ModelMessage[] {
-    const sourceLabel = input.articleSelection ? "Article selection" : "Current article";
+    const sourceLabel = input.articleSelection
+        ? instructions.render("editorial.article-selection-label", {}).text
+        : instructions.render("editorial.current-article-label", {}).text;
     return [
         {
             role: "system",
@@ -174,7 +173,6 @@ function createFlowRevisionPrompt(input: EditorialPromptInput, instructions: Edi
                     articleTitleContext: createArticleTitleContext(input, instructions),
                     sourceLabel,
                     article: input.article,
-                    authorGuidance: createAuthorGuidance(input.authorContext),
                 }
             ).text,
         },
@@ -183,7 +181,9 @@ function createFlowRevisionPrompt(input: EditorialPromptInput, instructions: Edi
 
 
 function createReplacementPrompt(input: EditorialPromptInput, instructions: EditorialInstructionRenderer): ModelMessage[] {
-    const sourceLabel = input.articleSelection ? "Article selection" : "Current article";
+    const sourceLabel = input.articleSelection
+        ? instructions.render("editorial.article-selection-label", {}).text
+        : instructions.render("editorial.current-article-label", {}).text;
     const outputFormat = input.articleSelection
         ? instructions.render("editorial.output-selected-passage", {}).text
         : instructions.render("editorial.replacement-output-article", {}).text;
@@ -198,7 +198,6 @@ function createReplacementPrompt(input: EditorialPromptInput, instructions: Edit
                     articleTitleContext: createArticleTitleContext(input, instructions),
                     sourceLabel,
                     article: input.article,
-                    authorGuidance: createAuthorGuidance(input.authorContext),
                 }
             ).text,
         },
@@ -211,7 +210,6 @@ function createStylePrompts(input: EditorialPromptInput, instructions: Editorial
         input,
         instructions,
         createArticleTitleContext(input, instructions),
-        createAuthorGuidance(input.authorContext),
     );
 }
 
@@ -220,6 +218,7 @@ export function createEditorialMessages(input: EditorialPromptInput, instruction
     assertValidSelectionContextPolicy(input);
 
     const messages = unwrapApplicationResult(createSourceMessages(input, instructions));
+    messages.push({ role: "system", content: instructions.render("editorial.guidance-authority", {}).text });
     if (input.operation !== EDITORIAL_OPERATION.TRANSLATION && input.operation !== EDITORIAL_OPERATION.FACT_CHECK)
         messages.push(
             {
@@ -230,6 +229,10 @@ export function createEditorialMessages(input: EditorialPromptInput, instruction
 
     if (input.articleSelection && input.selectionContext)
         messages.push({ role: "user", content: formatSelectionContext(input.selectionContext) });
+
+    messages.push(
+        { role: "user", content: instructions.render("editorial.author-guidance", { guidance: createAuthorGuidance(input, instructions) }).text },
+    );
 
     if (input.articleSelection)
         return messages.map(

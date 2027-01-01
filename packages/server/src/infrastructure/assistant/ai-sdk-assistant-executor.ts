@@ -1,5 +1,6 @@
 import { isStepCount, ToolLoopAgent, type LanguageModel, type TextStreamPart, type ToolSet } from "ai";
 import { randomUUID } from "node:crypto";
+import { renderAssistantGuidance } from "./render-assistant-guidance.js";
 import type { AiProvider, ModelExecutionPolicy, ReasoningEffort, TelemetryCaptureSource } from "@skladno/shared";
 
 import type { AssistantAgentRequest } from "../../application/assistant/agent/requests/assistant-agent-request.js";
@@ -16,6 +17,7 @@ import { createAiSdkGenerationOptions,
 import { beginAiStageFailureCapture } from "../../application/telemetry/contracts/ai-failure-category.js";
 import { AssistantInstructionSource } from "../instructions/assistant-instruction-source.js";
 import { observeAssistantOutcome } from "../../application/assistant/outcomes/assistant-outcome-observation.js";
+import { composeModelSystemRules } from "../instructions/compose-model-system-rules.js";
 
 
 interface AiSdkAssistantExecutorOptions {
@@ -42,15 +44,16 @@ export function createAssistantInstructions(
     instructionSource = new AssistantInstructionSource(),
 ): string {
     const availableSkills = request.skills.map((skill) => `${skill.id}: ${skill.name}. ${skill.description}`).join("\n");
-    return instructionSource.renderComposition(
+    const rendered = instructionSource.renderComposition(
         {
             name: "routing",
             interfaceLocale: request.interfaceLocale ?? "en",
             availableSkills,
-            resolvedSkillInstructions: request.instructions,
+            resolvedSkillInstructions: request.instructions.map((guidance) => renderAssistantGuidance(guidance, instructionSource)),
             scope: request.scope,
         }
     ).text;
+    return composeModelSystemRules(rendered, instructionSource).map((message) => message.content).join("\n\n");
 }
 
 

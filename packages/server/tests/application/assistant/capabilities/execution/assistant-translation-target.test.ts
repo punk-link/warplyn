@@ -22,7 +22,8 @@ test(
                 return;
             },
             async *streamAssistant(request: AssistantAgentRequest, signal: AbortSignal) {
-                assert.ok(request.instructions.some((instruction) => instruction === "Target translation language: German"));
+                const language = request.instructions.find((instruction) => typeof instruction !== "string" && instruction.kind === "target-language");
+                assert.deepEqual(language, { kind: "target-language", language: "German" });
                 const tool = request.tools.find((candidate) => candidate.capability === "translate");
                 assert.ok(tool);
                 await tool.execute({ targetLanguage: "Spanish" }, signal);
@@ -43,7 +44,7 @@ test(
         const loop = new AssistantCapabilityLoop(
             {
                 assistant: { setExecution: () => undefined, resolveRequest: () => undefined },
-                engines: {},
+                engines: { resolveAssistantActionIntentVerifier: () => ({ verify: async () => false, verifyCapability: async () => true }) },
                 capabilities: {
                     generateAlternatives: async () => {
                         throw new Error("Unexpected alternatives generation");

@@ -22,6 +22,7 @@ import { captureArtifactProgress } from "./assistant-artifact-progress.js";
 import { getExactCharacterReplacement } from "./assistant-character-replacement.js";
 import { createAssistantStreamContext } from "./assistant-stream-context.js";
 import { addAssistantAuthorGuidance, readAssistantCapability } from "./read-assistant-capability.js";
+import { authorizeAssistantCapability, validateAssistantCapabilityScope } from "./authorize-assistant-capability.js";
 
 
 export interface AssistantCapabilityExecutorDependencies {
@@ -52,6 +53,17 @@ export class AssistantCapabilityExecutor {
         signal.throwIfAborted();
         if (!isValidatedEditorialCapabilityCall(definition.id, input))
             throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
+
+        validateAssistantCapabilityScope(request, definition);
+        if (definition.execution !== "action")
+            await authorizeAssistantCapability(
+                this.dependencies.engines.resolveAssistantActionIntentVerifier?.(),
+                request,
+                definition.id,
+                input,
+                signal,
+                this.dependencies.conversationHistory(request.articleId, 12),
+            );
 
         request.execution.capabilityActivities.push({ id: definition.activity, status: "started" });
         onProgress({ type: ASSISTANT_AGENT_EVENT.TOOL_STATUS, tool: definition.id, status: "started" });

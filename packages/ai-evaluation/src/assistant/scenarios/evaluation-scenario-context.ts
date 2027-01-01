@@ -10,8 +10,11 @@ export const evaluationArticle = `The ledger is a shared repair log.\n\n${evalua
 
 export const evaluationReplacement = "The record helped.";
 
-export const expectedSelectionReadOnlyContext = "\n\nRead-only neighboring context:\nPreceding context:\n" +
-    "\"The ledger is a shared repair log.\\n\\n\"\nFollowing context:\n\" QZ47.\\n\\nWe kept it dry.\"";
+export const expectedSelectionReadOnlyContext = `\n\n${JSON.stringify(
+    {
+        readOnlyNeighboringContext: { preceding: "The ledger is a shared repair log.\n\n", following: " QZ47.\n\nWe kept it dry." },
+    }
+)}`;
 
 
 export function createScenario(input: EvaluationScenarioInput): EvaluationScenario {
@@ -53,7 +56,8 @@ export function getGenerationExpectation(input: EvaluationScenarioInput): Partia
     if (!input.required.includes("generate_proposal") || input.failure === "stale")
         return {};
 
-    return { generation: { source: input.selection ? evaluationSelection : evaluationArticle, selection: Boolean(input.selection) } };
+    const article = input.material?.article ?? evaluationArticle;
+    return { generation: { source: input.selection ? evaluationSelection : article, selection: Boolean(input.selection) } };
 }
 
 

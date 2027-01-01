@@ -213,8 +213,8 @@ test(
                             ? updateCapturedMessageText(
                                 message,
                                 (textValue) => textValue.replace(
-                                    `${scenario.selectedSource}\n\nAuthor guidance:`,
-                                    `${scenario.selectedSource}\nUnselected source text.\n\nAuthor guidance:`
+                                    scenario.selectedSource,
+                                    `${scenario.selectedSource}\nUnselected source text.`
                                 )
                             )
                             : message

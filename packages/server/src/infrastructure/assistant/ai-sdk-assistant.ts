@@ -1,3 +1,5 @@
+import { renderAssistantToolDescription } from "./assistant-tool-description.js";
+import { renderAssistantGuidance } from "./render-assistant-guidance.js";
 import { tool, type ModelMessage, type ToolSet } from "ai";
 import { z } from "zod";
 import { editorialCapabilitySchemas } from "../../application/capabilities/contracts/editorial-capability-schemas.js";
@@ -12,7 +14,8 @@ type AssistantToolExecutor = (capability: string, input: Readonly<Record<string,
 type AssistantTool = AssistantAgentRequest["tools"][number];
 
 
-function createAssistantTool(candidate: AssistantTool, execute: AssistantToolExecutor) {
+function createAssistantTool(input: AssistantTool, execute: AssistantToolExecutor) {
+    const candidate = { ...input, description: renderAssistantToolDescription(input.capability, input.description) };
     if (candidate.input in editorialCapabilitySchemas)
         return createEditorialTool(candidate, execute);
 
@@ -49,17 +52,17 @@ export function createAssistantTools(
         ...Object.fromEntries(request.tools.map((candidate) => [candidate.capability, createAssistantTool(candidate, execute)])),
         load_skill: tool(
             {
-                description: "Load the full instructions for one relevant Warplyn Skill.",
+                description: new AssistantInstructionSource().render("assistant.tool.load-skill", {}).text,
                 inputSchema: z.object({ id: z.string().min(1) }),
                 execute: ({ id }) => {
                     const skill = request.skills.find((candidate) => candidate.id === id);
                     if (!skill)
-                        return "Unknown Skill.";
+                        return new AssistantInstructionSource().render("assistant.unknown-skill", {}).text;
 
                     onSkillLoaded?.(skill.capabilities ?? []);
                     request.onSkillLoaded?.(id);
 
-                    return skill.instructions;
+                    return renderAssistantGuidance(skill.instructions);
                 },
             }
         ),
@@ -123,7 +126,10 @@ export function createAssistantConversationPrompt(
     instructionSource = new AssistantInstructionSource(),
 ): ModelMessage[] {
     const context = request.article
-        ? `${request.scope === "selection" ? "Selected Article context" : "Current Article context"}:\n${getBoundedArticleContext(request.article)}` +
+        ? instructionSource.render(
+            request.scope === "selection" ? "assistant.selected-context" : "assistant.article-context",
+            { article: getBoundedArticleContext(request.article) }
+        ).text +
         formatSelectionContext(request.selectionContext)
         : getUnreadAssistantContext(request, instructionSource);
 
@@ -131,7 +137,7 @@ export function createAssistantConversationPrompt(
         ...request.history.map((turn): ModelMessage => ({ role: turn.role === "author" ? "user" : "assistant", content: turn.content })),
         {
             role: "user",
-            content: `Author request:\n${request.message}\n\n${context}`,
+            content: instructionSource.render("assistant.request", { message: request.message, context }).text,
         },
     ];
 }
@@ -154,10 +160,7 @@ function getUnreadAssistantContext(
 function createEditorialTool(candidate: AssistantTool, execute: AssistantToolExecutor) {
     const inputSchema: z.ZodType<Readonly<Record<string, string>>> =
         editorialCapabilitySchemas[candidate.input as keyof typeof editorialCapabilitySchemas];
-    const description = candidate.input === "alternative-kind"
-        ? "Generate three alternative titles, opening paragraphs, or closing discussion prompts for the current Article. " +
-            "Use for explicit requests for alternatives. Chat presents choices for explicit Author approval; never apply or rename automatically."
-        : candidate.description;
+    const description = candidate.description;
     return tool(
         {
             description,

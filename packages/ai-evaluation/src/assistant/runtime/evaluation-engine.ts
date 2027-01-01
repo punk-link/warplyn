@@ -39,7 +39,7 @@ export class EvaluationEngine implements EditorialEngine, AssistantAgent {
 
 
     constructor(private readonly options: EvaluationEngineOptions) {
-        this.modelObserver = new EvaluationModelCallObserver(options);
+        this.modelObserver = new EvaluationModelCallObserver({ ...options, article: options.scenario.material?.article });
     }
 
 

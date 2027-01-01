@@ -1,13 +1,15 @@
 import { formattingEvaluationScenarios } from "./formatting-evaluation-scenarios.js";
+import { sourceBoundaryEvaluationScenarios } from "./source-boundary-evaluation-scenarios.js";
 import type { EvaluationScenario } from "./contracts/evaluation-scenario.js";
 import { createScenario } from "./evaluation-scenario-context.js";
 export { evaluationSelection, evaluationArticleLeakMarker, evaluationArticle, evaluationReplacement } from "./evaluation-scenario-context.js";
 
 export type { EvaluationScenario } from "./contracts/evaluation-scenario.js";
 
-export const evaluationDatasetVersion = "1.2.0";
+export const evaluationDatasetVersion = "1.3.0";
 
 export const evaluationScenarios: readonly EvaluationScenario[] = [
+    ...sourceBoundaryEvaluationScenarios,
     createScenario(
         {
             id: "discover-article",

@@ -24,8 +24,8 @@ export function prepareCorrectionSelection(checks: FactCheck[], revisionId: stri
 
 
 export function correctionContext(findings: FactCheck["findings"]): string {
-    const instructions = "Prepare a correction Proposal only for these explicitly selected advisory Findings. " +
-        "Preserve unrelated claims, numbers, URLs, code, technical terms, and author voice. Findings:\n";
-
-    return `${instructions}${findings.map((finding) => `- ${finding.claim}: ${finding.rationale} Sources: ${finding.sources.map((source) => source.url).join(", ")}`).join("\n")}`;
+    const selectedAdvisoryFindings = findings.map(
+        ({ claim, rationale, sources }) => ({ claim, rationale, sources: sources.map(({ url }) => url) })
+    );
+    return JSON.stringify({ selectedAdvisoryFindings });
 }

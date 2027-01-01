@@ -32,6 +32,9 @@ Every static model instruction is registered by ID and mapped to at least one sy
 
 <!-- model-instruction-assets:start -->
 `assistant.routing` => `assistantRouting`
+`assistant.source-authority` => `assistantRouting, assistantChat, editorial, factCheck, intent, supporting`
+`assistant.writing-fidelity` => `assistantRouting, assistantChat, editorial, factCheck, intent, supporting`
+`assistant.capability-intent` => `intent`
 `assistant.chat.selection-context` => `assistantChat`
 `assistant.chat.article-unread` => `assistantChat`
 `assistant.chat.no-article` => `assistantChat`
@@ -40,13 +43,12 @@ Every static model instruction is registered by ID and mapped to at least one sy
 `assistant.replacement-intent` => `intent`
 `assistant.selection-context-policy` => `assistantRouting, assistantChat, editorial`
 `editorial.output-contract` => `editorial`
+`editorial.guidance-authority` => `editorial`
 `editorial.output-selected-passage` => `editorial`
 `editorial.narrative-output-article` => `editorial`
 `editorial.replacement-output-article` => `editorial`
 `editorial.talking-points-user` => `editorial`
-`editorial.talking-points-author-guidance` => `editorial`
 `editorial.narrative-draft-user` => `editorial`
-`editorial.narrative-author-direction` => `editorial`
 `editorial.narrative-size-guidance` => `editorial`
 `editorial.narrative-selection-size-guidance` => `editorial`
 `editorial.article-title-context` => `editorial`
@@ -74,6 +76,40 @@ Every static model instruction is registered by ID and mapped to at least one sy
 `supporting.generated-title` => `supporting`
 `supporting.revision-description` => `supporting`
 `supporting.proposal-summary` => `supporting`
+`assistant.request` => `assistantRouting, assistantChat`
+`assistant.selected-context` => `assistantRouting, assistantChat`
+`assistant.article-context` => `assistantRouting, assistantChat`
+`assistant.unknown-skill` => `assistantRouting`
+`editorial.schema-proposal` => `editorial`
+`editorial.schema-translation` => `editorial`
+`editorial.schema-title` => `editorial`
+`assistant.skill-execution` => `assistantRouting`
+`assistant.target-language` => `assistantRouting`
+`assistant.edit-mode` => `assistantRouting`
+`assistant.edit-context` => `assistantRouting, assistantChat`
+`assistant.direct-edit` => `assistantRouting`
+`assistant.tool.get-author-skill` => `assistantRouting`
+`assistant.tool.list-author-skill-revisions` => `assistantRouting`
+`assistant.tool.read-author-skill-revision` => `assistantRouting`
+`assistant.tool.create-author-skill` => `assistantRouting`
+`assistant.tool.update-author-skill` => `assistantRouting`
+`assistant.tool.restore-author-skill` => `assistantRouting`
+`assistant.tool.delete-author-skill` => `assistantRouting`
+`assistant.tool.read-selection` => `assistantRouting`
+`assistant.tool.find-capabilities` => `assistantRouting`
+`assistant.tool.load-skill` => `assistantRouting`
+`assistant.tool.generate-alternatives` => `assistantRouting`
+`editorial.unspecified` => `editorial`
+`editorial.no-contextual-rules` => `editorial`
+`editorial.no-rules` => `editorial`
+`editorial.author-guidance` => `editorial`
+`editorial.no-author-guidance` => `editorial`
+`editorial.no-source` => `editorial`
+`editorial.no-article` => `editorial`
+`editorial.article-content-label` => `editorial`
+`editorial.article-selection-label` => `editorial`
+`editorial.author-message-label` => `editorial`
+`editorial.current-article-label` => `editorial`
 <!-- model-instruction-assets:end -->
 
 ### Model invocation fixture coverage
@@ -122,7 +158,7 @@ Timeouts and cancellation are caller-owned. Assistant streams use the configurab
 | Editorial proposal | Editorial; `application/editorial/workflow-prompt.ts` via `infrastructure/editorial/engines/ai-sdk-editorial-engine.ts#streamProposal` | Resolved Skill, Article or selection, title when relevant, Author guidance, optional character limit and neighboring context. Selection policy is appended after Skill guidance. No tools. Uses `getEditorialProviderOptions`. | Accepted finish reason and nonempty streamed text; Article scope and proposal policy are checked in application code. | Absolute `assistantRequestTimeoutMinutes` deadline across attempts, backoff and stream, plus HTTP request or Electron IPC cancellation. |
 | Style review | Editorial; `infrastructure/editorial/engines/ai-sdk-editorial-engine.ts#streamStyleReview` | Bounded Article, required style profile, Article rules, Author guidance and Skill instructions. No tools. Uses `getEditorialProviderOptions`. | `styleReviewSchema`, accepted finish reason, and trait IDs mapped against supplied profile and rules. | Absolute `assistantRequestTimeoutMinutes` deadline across attempts, backoff and validation, plus HTTP request or Electron IPC cancellation. |
 | Translation | Editorial; `infrastructure/editorial/engines/ai-sdk-editorial-engine.ts#streamTranslation` | Bounded Article and title, target language, optional profile, Skill and Author guidance. Protected spans are represented in the request and restored after generation. No tools. Uses `getEditorialProviderOptions`. | `translationSchema(targetLanguage)`, accepted finish reason, exact target-language match, and protected-span restoration. | Absolute `assistantRequestTimeoutMinutes` deadline across attempts, backoff and protected-span validation, plus HTTP request or Electron IPC cancellation. |
-| Intent verification | Assistant; `infrastructure/assistant/ai-sdk-assistant-action-intent-verifier.ts` through `infrastructure/model-execution/ai-sdk-structured-model-executor.ts` | Action verification includes current message, history, proposed capability and arguments. Replacement verification includes message, source, replacement and target. No tools. Uses `getSupportingTextProviderOptions`. | `{ authorized: boolean }`, accepted finish reason, and explicit `authorized === true`; false or invalid output stops the dependent action. | Inherits the absolute Assistant request deadline and cancellation signal, including for action and replacement verification. |
+| Intent verification | Assistant; `infrastructure/assistant/ai-sdk-assistant-action-intent-verifier.ts` through `infrastructure/model-execution/invocation/ai-sdk-structured-model-executor.ts` | Action verification includes current message, reference history, proposed action and arguments. Capability verification receives current message, reference history and capability ID; independently derives allowed arguments without proposed values or current source data. Replacement verification includes message, source, replacement and target as data. No tools. Uses `getSupportingTextProviderOptions`. | Accepted finish and `authorized === true`; capability arguments also match locally, with language alias normalization. Opaque resource IDs pass local Article/Revision checks. False, invalid or mismatched output stops dependent execution. | Inherits the absolute Assistant request deadline and cancellation signal. |
 | Alternative suggestions | Editorial metadata; `infrastructure/editorial/adapters/article-title-generator.ts` | Title, opening paragraph, or discussion prompt; Article language and text, optional profile guidance and Author instructions. No tools. Uses `getSupportingTextProviderOptions`. | Three typed suggestions, accepted finish reason, and per-type character limits. | Article operation's 30-second signal. |
 | Generated title | Editorial metadata; `infrastructure/editorial/adapters/article-title-generator.ts` | Article language and up to 12,000 code points of text. No tools. Uses `getSupportingTextProviderOptions`. | `{ title, confident }`, accepted finish, confidence and nonempty title. | Background title generation's 15-second signal and Revision-cancellation signal. |
 | Revision description | Editorial metadata; `infrastructure/editorial/adapters/ai-sdk-revision-description-generator-adapter.ts` | Interface locale and changed sentence context from before/after text, each bounded to 12,000 characters. No tools. Uses `getSupportingTextProviderOptions`. | Accepted finish, punctuation and whitespace cleanup, nonempty result, 120-character cap. | Background description's 15-second signal. |

@@ -18,6 +18,7 @@ import { getSkillCapabilities, getSkillOrchestrationInstructions } from "../../.
 import { getAssistantArticleExcerpt } from "../../requests/execution/assistant-engine-request.js";
 import { getAssistantEditModeInstructions } from "./assistant-edit-mode-instructions.js";
 import { AssistantCapabilityExecutor, type AssistantCapabilityExecutorDependencies } from "./assistant-capability-executor.js";
+import { authorizeAssistantSkillTool } from "./authorize-assistant-skill-tool.js";
 
 
 export class AssistantCapabilityLoop {
@@ -101,7 +102,16 @@ export class AssistantCapabilityLoop {
                 },
                 (event) => progress.push(event),
             ),
-            this.authorSkillActions?.tools(request) ?? []
+            this.authorSkillActions?.tools(request) ?? [],
+            (capability, input, readSignal) => authorizeAssistantSkillTool(
+                this.dependencies.engines.resolveAssistantActionIntentVerifier?.(),
+                this.dependencies.skills,
+                request,
+                capability,
+                input,
+                readSignal,
+                this.dependencies.conversationHistory(request.articleId, 12),
+            ),
         );
 
         const editorialRequest = this.createAgentRequest(request, skills, selectedSkills, tools, initialActiveCapabilities);
@@ -138,7 +148,7 @@ export class AssistantCapabilityLoop {
             scope: request.scope.kind,
             instructions: [
                 ...selectedSkills.map(getSkillOrchestrationInstructions),
-                ...(request.targetLanguage ? [`Target translation language: ${request.targetLanguage}`] : []),
+                ...(request.targetLanguage ? [{ kind: "target-language" as const, language: request.targetLanguage }] : []),
                 ...getAssistantEditModeInstructions(request.editMode),
             ],
             history: this.dependencies.conversationHistory(request.articleId, 12),

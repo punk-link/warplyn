@@ -11,7 +11,7 @@ test(
         const guidance = getEditorNoteGuidance(notes, content, { kind: "selection", startOffset: 8, endOffset: 16 });
         assert.ok(guidance.includes('"passage":"selected"'));
         assert.ok(guidance.includes("Check this verb."));
-        assert.ok(guidance.includes("Do not reproduce"));
+        assert.deepEqual(JSON.parse(guidance), { authorEditorNotes: [{ passage: "selected", guidance: "Check this verb." }] });
         assert.ok(!guidance.includes("PRIVATE"));
         assert.ok(!guidance.includes("SECRET"));
         assert.equal(getEditorNoteGuidance(notes, "unrelated", { kind: "article" }), "");

@@ -15,7 +15,7 @@ import { generated, projectCall } from "../effective-model-call-fixture-utils.js
 export async function captureIntentCalls() {
     const model = new MockLanguageModelV3(
         {
-            doGenerate: [generated('{"authorized":true}'), generated('{"authorized":true}')],
+            doGenerate: [generated('{"authorized":true}'), generated('{"authorized":true}'), generated('{"authorized":true,"arguments":[]}')],
         }
     );
     const providerOptions = getSupportingTextProviderOptions(AI_PROVIDER.OPENAI, "medium");
@@ -29,6 +29,7 @@ export async function captureIntentCalls() {
         [{ role: "assistant", content: "I can simplify the selected sentence." }]
     );
     await verifier.verifyReplacement("Apply that edit.", "Synthetic original sentence.", "Synthetic replacement sentence.", "selection", signal);
+    await verifier.verifyCapability("Summarize the current Article.", "inspect_article", {}, signal);
 
     return model.doGenerateCalls.map(projectCall);
 }

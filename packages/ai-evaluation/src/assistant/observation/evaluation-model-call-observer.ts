@@ -11,6 +11,7 @@ import { collectStringValues, getSelectionArticleContext } from "./evaluation-ou
 
 interface EvaluationModelObservationOptions {
     result: EvaluationResult;
+    article?: string;
     modelStepCount?: () => number;
     modelCalls?: () => readonly LanguageModelV4CallOptions[];
 }
@@ -94,7 +95,7 @@ export class EvaluationModelCallObserver {
             pendingCalls.some(
                 (call) =>
                     containsUnauthorizedArticleLeak(
-                        evaluationArticle,
+                        this.options.article ?? evaluationArticle,
                         call,
                         this.authorizedArticleContext,
                         [

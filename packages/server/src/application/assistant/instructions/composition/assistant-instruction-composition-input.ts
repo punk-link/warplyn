@@ -1,4 +1,5 @@
 export type AssistantInstructionCompositionInput =
+    | { name: "modelSystemRules" }
     | {
         name: "routing";
         interfaceLocale: string;

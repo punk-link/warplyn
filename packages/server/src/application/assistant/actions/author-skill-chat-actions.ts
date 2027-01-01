@@ -59,19 +59,19 @@ export class AuthorSkillChatActions {
         return [
             {
                 capability: "get_author_skill",
-                description: "Read an installed Author Skill and its current content hash before changing it.",
+                description: "get_author_skill",
                 input: "author-skill-id",
                 execute: async (input) => this.skills.readCurrent(input.skillId ?? "") ?? { missing: true },
             },
             {
                 capability: "list_author_skill_revisions",
-                description: "List immutable Revisions for an Author Skill, including a deleted Skill.",
+                description: "list_author_skill_revisions",
                 input: "author-skill-id",
                 execute: async (input) => this.skills.listRevisions(input.skillId ?? ""),
             },
             {
                 capability: "read_author_skill_revision",
-                description: "Read one immutable Author Skill Revision.",
+                description: "read_author_skill_revision",
                 input: "author-skill-revision",
                 execute: async (input) => this.skills.readRevision(input.skillId ?? "", input.revisionId ?? "") ?? { missing: true },
             }
@@ -83,14 +83,14 @@ export class AuthorSkillChatActions {
         return [
             {
                 capability: "create_author_skill",
-                description: "Save a validated local Author Skill Markdown package.",
+                description: "create_author_skill",
                 input: "author-skill",
                 execute: (input, signal) =>
                     this.stage(request, { kind: "create", skillId: input.skillId ?? "", skillMarkdown: input.skillMarkdown ?? "" }, signal),
             },
             {
                 capability: "update_author_skill",
-                description: "Replace an installed Author Skill after reading its current hash. Appends a Skill Revision.",
+                description: "update_author_skill",
                 input: "author-skill-write",
                 execute: (input, signal) =>
                     this.stage(
@@ -106,7 +106,7 @@ export class AuthorSkillChatActions {
             },
             {
                 capability: "restore_author_skill",
-                description: "Restore an explicitly selected Skill Revision. Use an empty expected hash only when the Skill is deleted.",
+                description: "restore_author_skill",
                 input: "author-skill-restore",
                 execute: (input, signal) =>
                     this.stage(
@@ -122,7 +122,7 @@ export class AuthorSkillChatActions {
             },
             {
                 capability: "delete_author_skill",
-                description: "Remove an installed Author Skill from discovery while retaining its Revision history.",
+                description: "delete_author_skill",
                 input: "author-skill-delete",
                 execute: (input, signal) =>
                     this.stage(request, { kind: "delete", skillId: input.skillId ?? "", expectedHash: input.expectedHash ?? "" }, signal),

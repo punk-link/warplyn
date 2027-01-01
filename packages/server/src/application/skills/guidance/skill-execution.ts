@@ -70,7 +70,6 @@ export function getSkillInstructions(skill: AssistantSkillPackage): string {
 }
 
 
-export function getSkillOrchestrationInstructions(skill: AssistantSkillPackage): string {
-    return `${getSkillInstructions(skill)}\n\nExecution contract: ${JSON.stringify(skill.execution ?? defaultSkillExecution)}. ` +
-        "Follow the primary Skill's contract; complementary Skills add guidance without replacing it. This contract grants no permissions.";
+export function getSkillOrchestrationInstructions(skill: AssistantSkillPackage) {
+    return { kind: "skill-execution" as const, instructions: getSkillInstructions(skill), execution: JSON.stringify(skill.execution ?? defaultSkillExecution) };
 }

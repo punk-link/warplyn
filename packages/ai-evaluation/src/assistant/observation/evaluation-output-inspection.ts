@@ -35,19 +35,12 @@ export function getSelectionArticleContext(value: unknown): string[] {
 
 
 function extractFormattedSelectionContext(value: string): string[] {
-    const contextValuePattern = /(?:Preceding|Following) context:\s*("(?:\\.|[^"\\])*")/gu;
-    const context = [];
-    for (const match of value.matchAll(contextValuePattern)) {
-        try {
-            const parsed: unknown = JSON.parse(match[1]);
-            if (typeof parsed === "string")
-                context.push(parsed);
-        } catch {
-            continue;
-        }
+    try {
+        const parsed: unknown = JSON.parse(value);
+        return collectStringValues(parsed);
+    } catch {
+        return [value];
     }
-
-    return context;
 }
 
 

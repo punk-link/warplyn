@@ -62,9 +62,9 @@ test(
                 authorContext: "Shorten it.",
             };
             const messages = getMessages({ ...input, selectionContext: { preceding: "LOCAL DEFINITION", following: "CONTINUITY" } });
-            const last = messages.at(-1)!;
+            const last = messages.find((message) => String(message.content).includes("readOnlyNeighboringContext"))!;
             assert.equal(last.role, "user");
-            const readNeighboringContextPattern = /Read-only neighboring context/;
+            const readNeighboringContextPattern = /readOnlyNeighboringContext/;
             assert.match(String(last.content), readNeighboringContextPattern);
             const localDefinitionPattern = /LOCAL DEFINITION/;
             assert.match(String(last.content), localDefinitionPattern);
@@ -224,7 +224,7 @@ test(
 
         const lineEndingPattern = /Article selection:\nSelected evidence with two concrete claims/;
         assert.match(prompt, lineEndingPattern);
-        const authorMessageSupplementaryPattern = /Author message \(supplementary direction or material that may extend the selection\)/;
+        const authorMessageSupplementaryPattern = /Current Author guidance \(separate from source material\)/;
         assert.match(prompt, authorMessageSupplementaryPattern);
         const treatSelectionAnyPattern = /treat only the selection and any material explicitly supplied in the Author's message as source material/;
         assert.match(prompt, treatSelectionAnyPattern);
@@ -252,7 +252,7 @@ test(
             }
         );
 
-        const authorDirectionSectionPattern = /Author message \(highest-priority direction and supplementary material\):\nAdd one simple example/;
+        const authorDirectionSectionPattern = /Current Author guidance \(separate from source material\):\nAdd one simple example/;
         assert.match(prompt, authorDirectionSectionPattern);
         const selectedThesesSectionPattern = /Article selection:\nSelected theses/;
         assert.match(prompt, selectedThesesSectionPattern);

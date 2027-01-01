@@ -6,6 +6,3 @@ Current Article title:
 
 Current article:
 {{article}}
-
-Author guidance:
-{{authorGuidance}}

@@ -14,6 +14,7 @@ export function createAssistantCapabilityTools(
     capabilities: Pick<EditorialCapabilityCatalog, "getDefinitions" | "discover" | "read">,
     execute: (definition: EditorialCapabilityDefinition, input: Readonly<Record<string, string>>, signal: AbortSignal) => Promise<unknown>,
     authorSkillTools: AssistantAgentTool[],
+    authorizeContextAccess: (capability: string, input: Readonly<Record<string, string>>, signal: AbortSignal) => Promise<void>,
 ): AssistantAgentTool[] {
     const definitions = request.scope.kind === "selection"
         ? capabilities.getDefinitions().filter((definition) => definition.execution === "artifact" && definition.selectionCompatible)
@@ -50,17 +51,30 @@ export function createAssistantCapabilityTools(
         }
     );
 
-    tools.push(...authorSkillTools);
+    tools.push(
+        ...authorSkillTools.map(
+            (tool) => ({
+                ...tool,
+                execute: async (input: Readonly<Record<string, string>>, signal: AbortSignal) => {
+                    await authorizeContextAccess(tool.capability, input, signal);
+                    return tool.execute(input, signal);
+                },
+            })
+        )
+    );
 
     tools.push(
         ...createAssistantSelectionReader(
             request,
-            () => capabilities.read(
-                {
-                    capability: EDITORIAL_CAPABILITY.INSPECT_ARTICLE,
-                    context: { articleId: request.articleId, baseRevisionId: request.scope.baseRevisionId },
-                }
-            )
+            async (signal) => {
+                await authorizeContextAccess("read_selection", {}, signal);
+                capabilities.read(
+                    {
+                        capability: EDITORIAL_CAPABILITY.INSPECT_ARTICLE,
+                        context: { articleId: request.articleId, baseRevisionId: request.scope.baseRevisionId },
+                    }
+                );
+            }
         )
     );
 

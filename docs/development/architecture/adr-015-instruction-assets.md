@@ -26,4 +26,10 @@ Run the first two in ordinary CI before release. Use Git diffs for review. Map c
 
 ## Consequences
 
+The registered `modelSystemRules` composition contains two generic canonical assets: `assistant.source-authority` and `assistant.writing-fidelity`. Shared infrastructure automatically composes this block once in the system role across Assistant, Editorial, Fact Check and supporting model calls. Feature templates retain task-specific constraints; adapters do not append generic warnings. The application-owned `load_skill` exception belongs only to Assistant routing, where the tool exists; Editorial keeps its application-resolved writing guidance constraints locally. Supplied Skill guidance and source data are preserved, with no authorization or model-call-count changes.
+
+Editorial source and current Author guidance occupy separate messages. Supporting summaries and Revision descriptions keep application instructions in system messages and source excerpts in serialized user data. Delimiters and prompt roles aid interpretation; server capability checks enforce captured scope and access. The [source boundary audit](../guides/ai/source-instruction-boundaries.md) records coverage and limits.
+
 Reviewers can see why an Author receives different results. Asset packaging and fixture maintenance become explicit build responsibilities.
+
+The [production prose ownership audit](../guides/ai/model-prose-ownership-audit.md) records the extraction of labels, fallbacks, tool and schema descriptions and orchestration guidance, intentional data-envelope cleanup, and the distinction between instruction prose and product-catalog data.

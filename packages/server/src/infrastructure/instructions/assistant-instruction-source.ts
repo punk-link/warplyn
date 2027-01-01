@@ -203,6 +203,7 @@ function getCompositionRenderContext(input: AssistantInstructionCompositionInput
                 runtimeValues: {}
             };
         case "actionIntentVerification":
+        case "modelSystemRules":
         case "replacementVerification":
         case "alternativeTitle":
         case "alternativeOpening":

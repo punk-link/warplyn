@@ -57,8 +57,10 @@ export class AiSdkAssistantAgent implements AssistantAgent {
                 messages.push(
                     {
                         role: request.scope === "selection" ? "user" : "system",
-                        content: `${request.scope === "selection" ? "Selected Article context" : "Current Article context"}:\n` +
-                        getBoundedArticleContext(request.article) +
+                        content: this.instructionSource.render(
+                            request.scope === "selection" ? "assistant.selected-context" : "assistant.article-context",
+                            { article: getBoundedArticleContext(request.article) }
+                        ).text +
                         formatSelectionContext(request.selectionContext)
                     }
                 );

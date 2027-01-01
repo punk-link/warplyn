@@ -6,7 +6,7 @@ import { getEditorNoteGuidance } from "../../../capabilities/contracts/editor-no
 
 export function createAssistantSelectionReader(
     request: Pick<PreparedAssistantRequest, "scope" | "resolvedSkill" | "article">,
-    validate: () => unknown,
+    validate: (signal: AbortSignal) => unknown | Promise<unknown>,
 ): AssistantAgentTool[] {
     if (request.scope.kind !== "selection" || request.resolvedSkill?.execution?.capability === "manage_skills")
         return [];
@@ -15,12 +15,12 @@ export function createAssistantSelectionReader(
     return [
         {
             capability: "read_selection",
-            description: "Read the selected source and bounded read-only neighboring context only when answering requires Article text. " +
-            "Never use for greetings, general advice, or Skill management. No other Article text is available in selection scope.",
+            description: "read_selection",
             input: "none",
             execute: async (_input, signal) => {
                 signal.throwIfAborted();
-                validate();
+                await validate(signal);
+                signal.throwIfAborted();
                 const authorGuidance = getEditorNoteGuidance(request.article.editorNotes ?? [], request.article.content, scope);
 
                 return {

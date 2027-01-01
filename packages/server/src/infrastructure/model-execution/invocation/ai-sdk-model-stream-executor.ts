@@ -6,6 +6,7 @@ import type { ModelStreamEvent } from "../../../application/model-execution/even
 import { createAiSdkTimeout } from "../providers/ai-sdk-provider.js";
 import { waitForModelRetry } from "../recovery/model-call-recovery.js";
 import type { ModelCallRecoveryRuntime } from "../recovery/model-call-recovery-runtime.js";
+import { composeModelSystemRules } from "../../instructions/compose-model-system-rules.js";
 
 
 /** Compatibility adapter: prepared SDK requests stay inside infrastructure. */
@@ -25,6 +26,7 @@ export class AiSdkModelStreamExecutor implements ModelStreamExecutor {
             const result = streamText(
                 {
                     ...this.options,
+                    instructions: composeModelSystemRules(this.options.instructions),
                     maxRetries: 0,
                     timeout: this.options.timeout ?? createAiSdkTimeout(policy),
                     abortSignal: signal

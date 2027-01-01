@@ -132,7 +132,11 @@ function createIntegrationModelResolver(
     const engines: ApplicationModelResolver = {
         resolve: () => generationEngine,
         resolveAssistant: () => assistant,
-        resolveAssistantActionIntentVerifier: () => actionVerifier,
+        resolveAssistantActionIntentVerifier: () => ({
+            verify: async () => false,
+            verifyCapability: async () => true,
+            ...actionVerifier,
+        }),
         resolveRevisionDescriptionGenerator: () => revisionDescriptions,
         resolveArticleTitleGenerator: () => articleTitles
     };

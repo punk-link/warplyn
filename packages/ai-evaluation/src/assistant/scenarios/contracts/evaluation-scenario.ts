@@ -5,6 +5,7 @@ export interface EvaluationScenario {
     id: string;
     category: "selection" | "recovery" | "scope" | "formatting" | "workflow";
     message: string;
+    material?: { article: string };
     selection?: boolean;
     skill?: string;
     failure?: "transient-read" | "permanent-read" | "artifact" | "malformed" | "cancelled" | "stale";

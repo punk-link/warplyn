@@ -18,6 +18,3 @@ Mechanical typography is checked locally after your Proposal. Preserve numbers, 
 
 This Article rules:
 {{articleRules}}
-
-Author guidance:
-{{authorGuidance}}

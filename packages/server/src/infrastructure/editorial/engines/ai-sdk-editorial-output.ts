@@ -1,3 +1,4 @@
+import { AssistantInstructionSource } from "../../instructions/assistant-instruction-source.js";
 import { z } from "zod";
 import { typographyRuleId, typographyRuleLabel, type StyleProfile, type StyleReview } from "@skladno/shared";
 
@@ -6,7 +7,7 @@ import { ModelExecutionError } from "../../../application/model-execution/errors
 
 export const styleReviewSchema = z.object(
     {
-        proposal: z.string().min(1).describe("Proposed Article body Markdown only. Do not include the Article title or a title label."),
+        proposal: z.string().min(1).describe(new AssistantInstructionSource().render("editorial.schema-proposal", {}).text),
         findings: z.array(
             z.object(
                 {
@@ -21,10 +22,8 @@ export const styleReviewSchema = z.object(
 
 export const translationSchema = (targetLanguage: string) => z.object(
     {
-        translation: z.string().min(1).describe(
-            "Translated Article body only. Do not include the Article title or a title label unless present in the source body."
-        ),
-        title: z.string().describe("Translated Article title, separate from the body."),
+        translation: z.string().min(1).describe(new AssistantInstructionSource().render("editorial.schema-translation", {}).text),
+        title: z.string().describe(new AssistantInstructionSource().render("editorial.schema-title", {}).text),
         targetLanguage: z.literal(targetLanguage),
     }
 );

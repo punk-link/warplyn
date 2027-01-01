@@ -27,7 +27,6 @@ export class EditorialStylePrompts {
         private readonly input: EditorialStylePromptInput,
         private readonly instructions: EditorialInstructionRenderer,
         private readonly articleTitleContext: string,
-        private readonly authorGuidance: string,
     ) { }
 
 
@@ -49,12 +48,11 @@ export class EditorialStylePrompts {
                             confidence: profile.confidence,
                             corpusItemCount: String(profile.corpusItemCount),
                             characterCount: String(profile.characterCount),
-                            typographyLanguage: profile.rules.typographyCapture?.language ?? "Unspecified",
+                            typographyLanguage: profile.rules.typographyCapture?.language ?? this.instructions.render("editorial.unspecified", {}).text,
                             traits: formatStyleTraits(profile),
-                            globalRules: formatNumberedRules(profile.rules.manual, "global-rule"),
-                            contextualRules: formatContextualTypographyRules(profile),
-                            articleRules: formatNumberedRules(this.input.articleStyleRules ?? "", "article-rule"),
-                            authorGuidance: this.authorGuidance,
+                            globalRules: formatNumberedRules(profile.rules.manual, "global-rule", this.instructions),
+                            contextualRules: formatContextualTypographyRules(profile, this.instructions),
+                            articleRules: formatNumberedRules(this.input.articleStyleRules ?? "", "article-rule", this.instructions),
                         }
                     ).text,
                 },
@@ -82,7 +80,6 @@ export class EditorialStylePrompts {
                             targetLanguage,
                             articleTitle: this.input.articleTitle ?? "",
                             article: this.input.article,
-                            authorGuidance: this.authorGuidance,
                         }
                     ).text,
                 },
@@ -116,7 +113,7 @@ export class EditorialStylePrompts {
             this.instructions.render(
                 "editorial.translation-article-rules",
                 {
-                    articleRules: formatNumberedRules(this.input.articleStyleRules ?? "", "article-rule"),
+                    articleRules: formatNumberedRules(this.input.articleStyleRules ?? "", "article-rule", this.instructions),
                 }
             ).text
         );
@@ -130,7 +127,7 @@ export class EditorialStylePrompts {
             this.instructions.render(
                 "editorial.translation-global-rules",
                 {
-                    globalRules: formatNumberedRules(profile.rules.manual, "global-rule"),
+                    globalRules: formatNumberedRules(profile.rules.manual, "global-rule", this.instructions),
                 }
             ).text,
             this.instructions.render(
@@ -151,11 +148,11 @@ export class EditorialStylePrompts {
 }
 
 
-function formatContextualTypographyRules(profile: StyleProfile): string {
+function formatContextualTypographyRules(profile: StyleProfile, instructions: EditorialInstructionRenderer): string {
     return profile.rules.typography
         .filter((rule) => rule.definition.kind === "contextual")
         .map((rule) => `${typographyRuleId(rule)}: ${typographyRuleLabel(rule)}`)
-        .join("\n") || "None";
+        .join("\n") || instructions.render("editorial.no-contextual-rules", {}).text;
 }
 
 
@@ -166,6 +163,12 @@ function formatStyleTraits(profile: StyleProfile): string {
 }
 
 
-function formatNumberedRules(rules: string, prefix: string): string {
-    return rules.split("\n").map((rule) => rule.trim()).filter(Boolean).map((rule, index) => `- ${prefix}-${index + 1}: ${rule}`).join("\n") || "None.";
+function formatNumberedRules(rules: string, prefix: string, instructions: EditorialInstructionRenderer): string {
+    const numbered = rules.split("\n")
+        .map((rule) => rule.trim())
+        .filter(Boolean)
+        .map((rule, index) => `- ${prefix}-${index + 1}: ${rule}`)
+        .join("\n");
+
+    return numbered || instructions.render("editorial.no-rules", {}).text;
 }

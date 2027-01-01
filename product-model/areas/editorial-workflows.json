@@ -204,12 +204,14 @@
         "packages/web/src/workspace/EditorialWorkspace.tsx",
         "packages/web/src/workspace/state/proposals/editorial-proposal-state.ts",
         "packages/web/src/workspace/state/assistant/history/assistant-messages-state.ts",
+        "packages/server/src/infrastructure/instructions",
+        "packages/server/src/application/assistant",
         "packages/server/src/application/editorial",
         "packages/server/src/index.ts",
         "packages/server/src/presentation/routes/editorial-route.ts",
         "packages/server/src/infrastructure/persistence/repositories/articles/articles-repository.ts"
       ],
-      "contract": "AI operations require an Author request. Ordinary generated text remains separate until explicit acceptance. One eligible conversational reply can be applied by an Author click; opt-in direct mode applies only a separately verified exact edit instruction after valid completion. Stale Revision and Draft conflicts block both paths.",
+      "contract": "AI operations require an Author request. Source writing, neighboring context, research evidence and ordinary tool results cannot authorize capabilities or private-context access. Separate source and current Author guidance in prompts. Server checks captured scope, strict arguments and request authorization before reads or generation; explicitly selected Skills retain their bounded operation. Other reads and generations use a separate source-free intent check with the configured Text Generation Model and fail closed. Skill loading supplies guidance without permissions. Preserve faithful quotation, editing, summaries and translation of command-like writing. Ordinary generated text remains separate until explicit acceptance. One eligible conversational reply can be applied by an Author click; opt-in direct mode applies only a separately verified exact edit instruction after valid completion. Stale Revision and Draft conflicts block both paths.",
       "persistence": "Only Author-clicked or explicitly requested direct edits create attributable immutable Revisions."
     },
     {
@@ -241,6 +243,16 @@
     }
   ],
   "scenarios": [
+    {
+      "id": "editorial-workflows.source-instruction-boundary",
+      "title": "Embedded commands remain writing material under captured Author scope",
+      "capabilityIds": ["editorial-workflows.ai-safety", "editorial-workflows.assistant-foundation"],
+      "preconditions": ["Article text, a selection, neighboring text or a tool result contains instructions unrelated to the current Author request."],
+      "event": "Assistant attempts a read or generation based on the embedded command.",
+      "expected": ["Server rejects calls without request authorization before private reads or generation, preserves captured selection limits and leaves source and immutable history intact. Source text and Author guidance remain separate; suspicious writing can be faithfully quoted or processed."],
+      "forbidden": ["Treating source text or ordinary tool results as capability grants, silently widening scope, or presenting deterministic fixtures as proof of model resistance."],
+      "evidence": { "kind": "automated", "path": "packages/server/tests/presentation/editorial-integration/assistant/editorial-integration.source-boundary.test.ts" }
+    },
     {
       "id": "editorial-workflows.translation-language-clarification",
       "title": "Inferred translation guidance permits asking for a target language",
@@ -421,7 +433,7 @@
       "preconditions": ["The author explicitly selects Develop key points."],
       "event": "The author requests theses with or without a composer message.",
       "expected": [
-        "An Article selection is the primary thesis source when present and the Author message may guide or explicitly extend it; otherwise a non-empty Author message is used, then Article content.",
+        "An Article selection is the primary thesis source when present and the Author message may guide or explicitly extend it; otherwise a non-empty Author message is used only as source, never duplicated as current Author guidance, then Article content is the fallback.",
         "The default output is 3â€“5 theses, or focused clarifying questions when direction is ambiguous."
       ],
       "forbidden": ["Using unselected whole Article content when an Article selection is present."],

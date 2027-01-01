@@ -2,6 +2,14 @@ import type { AssistantAuthorizedAction } from "@skladno/shared";
 
 
 export interface AssistantActionIntentVerifier {
+    verifyCapability?(
+        message: string,
+        capability: string,
+        input: Readonly<Record<string, string>>,
+        signal: AbortSignal,
+        history?: readonly { role: "author" | "assistant"; content: string }[],
+        identity?: { skillId: string; name: string },
+    ): Promise<boolean>;
     verify(
         message: string,
         capability: AssistantAuthorizedAction,

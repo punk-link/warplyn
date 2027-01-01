@@ -5,6 +5,7 @@ import { createAiSdkGenerationOptions, type SupportingTextProviderOptions } from
 import type { z } from "zod";
 import type { TelemetryAiStage, TelemetryCaptureSource } from "@skladno/shared";
 import { runWithModelRecovery } from "../recovery/model-call-recovery.js";
+import { composeModelSystemRules } from "../../instructions/compose-model-system-rules.js";
 
 
 export class AiSdkStructuredModelExecutor implements StructuredModelExecutor {
@@ -31,7 +32,7 @@ export class AiSdkStructuredModelExecutor implements StructuredModelExecutor {
                         }
                     ),
                     prompt: request.prompt,
-                    system: request.system,
+                    instructions: composeModelSystemRules(request.system),
                     output: Output.object({ schema: request.schema }),
                 }
             ),

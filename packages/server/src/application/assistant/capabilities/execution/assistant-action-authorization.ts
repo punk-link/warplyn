@@ -15,7 +15,11 @@ export async function authorizeAssistantAction(
     history: ConversationHistory = [],
 ): Promise<ApplicationResult<void>> {
     const verifier = engines.resolveAssistantActionIntentVerifier?.();
-    if (!verifier || !await verifier.verify(request.authorMessage, action, input, signal, history))
+    if (!verifier || !await verifier.verifyCapability?.(request.authorMessage, action, {}, signal, history))
+        return failure(APPLICATION_ERROR.INVALID_REQUEST);
+
+    signal.throwIfAborted();
+    if (!await verifier.verify(request.authorMessage, action, input, signal, history))
         return failure(APPLICATION_ERROR.INVALID_REQUEST);
 
     signal.throwIfAborted();

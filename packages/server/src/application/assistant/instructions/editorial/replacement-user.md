@@ -3,6 +3,3 @@ Output format:
 
 {{articleTitleContext}}{{sourceLabel}}:
 {{article}}
-
-Author guidance:
-{{authorGuidance}}

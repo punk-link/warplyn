@@ -48,21 +48,16 @@ export class AiSdkProposalSummaryGeneratorAdapter implements ProposalSummaryGene
         const result = await this.executor.generate(
             {
                 signal,
-                prompt: this.instructionSource.render(
-                    "supporting.proposal-summary",
-                    {
-                        interfaceLocale,
-                        changes: JSON.stringify(
-                            changes.map(
-                                (change) => ({
-                                    changeId: change.id,
-                                    original: change.baseLines.join("\n").slice(0, 6000),
-                                    proposed: change.proposalLines.join("\n").slice(0, 6000),
-                                })
-                            )
-                        ),
-                    }
-                ).text,
+                system: this.instructionSource.render("supporting.proposal-summary", { interfaceLocale }).text,
+                prompt: JSON.stringify(
+                    changes.map(
+                        (change) => ({
+                            changeId: change.id,
+                            original: change.baseLines.join("\n").slice(0, 6000),
+                            proposed: change.proposalLines.join("\n").slice(0, 6000),
+                        })
+                    )
+                ),
                 schema: summariesSchema,
             }
         );

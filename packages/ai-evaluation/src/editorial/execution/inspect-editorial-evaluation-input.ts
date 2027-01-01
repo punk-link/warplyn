@@ -45,9 +45,8 @@ function getExactSourceMessageIndex(messages: readonly { role: string | undefine
                 return [];
 
             const contentStart = start + marker.length;
-            const end = message.text.indexOf("\n\nAuthor guidance:", contentStart);
 
-            return [{ index, role: message.role, source: end < 0 ? undefined : message.text.slice(contentStart, end) }];
+            return [{ index, role: message.role, source: message.text.slice(contentStart) }];
         }
     );
     const sourceInput = sourceInputs.length === 1 ? sourceInputs[0] : undefined;

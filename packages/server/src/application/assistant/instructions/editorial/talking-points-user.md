@@ -1,2 +1,2 @@
 {{sourceLabel}}:
-{{source}}{{authorGuidance}}
+{{source}}

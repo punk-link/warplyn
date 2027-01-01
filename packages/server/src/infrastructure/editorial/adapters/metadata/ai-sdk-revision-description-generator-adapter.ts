@@ -33,14 +33,13 @@ export class AiSdkRevisionDescriptionGeneratorAdapter implements RevisionDescrip
         const result = await this.executor.generate(
             {
                 signal,
-                prompt: this.instructionSource.render(
+                system: this.instructionSource.render(
                     "supporting.revision-description",
                     {
                         interfaceLocale,
-                        removed: changedContext.removed,
-                        added: changedContext.added,
                     }
                 ).text,
+                prompt: JSON.stringify({ removed: changedContext.removed, added: changedContext.added }),
             }
         );
         const punctuationPattern = /^['"“”]+|['"“”]+$/g;

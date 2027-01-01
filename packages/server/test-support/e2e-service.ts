@@ -42,6 +42,7 @@ const sessions = new EditorialSessionsRepository(database, (articleId) => Boolea
 const styleCorpus = new StyleCorpusRepository(database);
 const assistant = new AssistantRepository(database);
 const editVerifier: AssistantActionIntentVerifier = {
+    verifyCapability: async () => true,
     verify: async (message) => message === "E2E edit and apply" || message === "Change ё to е",
     verifyReplacement: async (message) => message.startsWith("E2E edit"),
 };

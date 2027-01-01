@@ -1,6 +1,8 @@
 import type { LanguageModel } from "ai";
 import { z } from "zod";
-import { defaultModelExecutionPolicy, type AssistantAuthorizedAction, type ModelExecutionPolicy, type TelemetryCaptureSource } from "@skladno/shared";
+import {
+    defaultModelExecutionPolicy, normalizeWritingLanguage, type AssistantAuthorizedAction, type ModelExecutionPolicy, type TelemetryCaptureSource,
+} from "@skladno/shared";
 
 import type { AssistantActionIntentVerifier } from "../../application/assistant/agent/ports/assistant-action-intent-verifier.js";
 import { createAiSdkGenerationOptions, createProviderError, isAcceptedFinish } from "../model-execution/providers/ai-sdk-provider.js";
@@ -10,6 +12,29 @@ import { AiSdkStructuredModelExecutor } from "../model-execution/invocation/ai-s
 
 
 const resultSchema = z.object({ authorized: z.boolean() });
+const capabilityResultSchema = z.object(
+    {
+        authorized: z.boolean(),
+        arguments: z.array(z.object({ name: z.enum(["operation", "targetLanguage", "type", "skillId"]), value: z.string() })).max(3),
+    }
+);
+
+
+function getCapabilityIntentArguments(capability: string, input: Readonly<Record<string, string>>): Readonly<Record<string, string>> {
+    if (capability === "inspect_proposal_summary" || capability === "generate_finding_corrections")
+        return {};
+
+    return input;
+}
+
+
+function matchesArgument(key: string, value: string, authorized: string | undefined): boolean {
+    if (key !== "targetLanguage" || !authorized)
+        return value === authorized;
+
+    const language = normalizeWritingLanguage(value);
+    return language ? language === normalizeWritingLanguage(authorized) : value === authorized;
+}
 
 
 export class AiSdkAssistantActionIntentVerifier implements AssistantActionIntentVerifier {
@@ -49,6 +74,47 @@ export class AiSdkAssistantActionIntentVerifier implements AssistantActionIntent
                 prompt: JSON.stringify({ authorMessage: message, source, replacement, target }),
             }
         );
+    }
+
+
+    async verifyCapability(
+        message: string,
+        capability: string,
+        input: Readonly<Record<string, string>>,
+        signal: AbortSignal,
+        history: readonly { role: "author" | "assistant"; content: string }[] = [],
+        identity?: { skillId: string; name: string },
+    ): Promise<boolean> {
+        const executor = new AiSdkStructuredModelExecutor(
+            this.model,
+            this.providerOptions,
+            { stage: "action_intent_verification", telemetry: this.telemetry },
+            this.executionPolicy
+        );
+        const system = this.instructionSource.render("assistant.capability-intent", {}).text;
+        const expectedArguments = getCapabilityIntentArguments(capability, input);
+        const prompt = JSON.stringify(
+            {
+                currentAuthorMessage: message,
+                conversationHistory: history,
+                proposedCapability: capability,
+                argumentNames: Object.keys(expectedArguments),
+                ...(identity ? { applicationOwnedSkillIdentity: identity } : {}),
+            }
+        );
+        try {
+            const result = await executor.generate({ signal, system, prompt, schema: capabilityResultSchema });
+            if (!isAcceptedFinish(result.finishReason) || result.output?.authorized !== true)
+                return false;
+
+            const authorizedArguments = Object.fromEntries(result.output.arguments.map(({ name, value }) => [name, value]));
+
+            return Object.keys(expectedArguments).length === result.output.arguments.length &&
+                Object.entries(expectedArguments).every(([key, value]) => matchesArgument(key, value, authorizedArguments[key]));
+        } catch (error) {
+            signal.throwIfAborted();
+            throw createProviderError(error, false);
+        }
     }
 
 

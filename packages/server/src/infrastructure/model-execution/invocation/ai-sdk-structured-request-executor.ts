@@ -4,6 +4,7 @@ import type { PreparedModelRequest } from "./prepared-model-request.js";
 import type { z } from "zod";
 import { runWithModelRecovery } from "../recovery/model-call-recovery.js";
 import { createAiSdkTotalTimeout } from "../providers/ai-sdk-provider.js";
+import { composeModelSystemRules } from "../../instructions/compose-model-system-rules.js";
 
 
 /** Compatibility boundary for existing infrastructure-built message requests. */
@@ -21,6 +22,7 @@ export class AiSdkStructuredRequestExecutor {
             () => generateText(
                 {
                     ...this.options,
+                    instructions: composeModelSystemRules(this.options.instructions),
                     maxRetries: 0,
                     timeout: createAiSdkTotalTimeout(this.executionPolicy),
                     output: Output.object({ schema }),

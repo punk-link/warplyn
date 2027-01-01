@@ -49,6 +49,5 @@ export function formatSelectionContext(context?: SelectionContext): string {
     if (!context)
         return "";
 
-    return "\n\nRead-only neighboring context:\n" +
-        `Preceding context:\n${JSON.stringify(context.preceding)}\nFollowing context:\n${JSON.stringify(context.following)}`;
+    return `\n\n${JSON.stringify({ readOnlyNeighboringContext: context })}`;
 }
