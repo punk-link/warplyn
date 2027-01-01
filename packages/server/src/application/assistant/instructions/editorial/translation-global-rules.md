@@ -1,2 +1,0 @@
-Global rules:
-{{globalRules}}

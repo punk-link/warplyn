@@ -1,1 +1,0 @@
-Generate three alternative titles, opening paragraphs, or closing discussion prompts for the current Article. Use for explicit requests for alternatives. Chat presents choices for explicit Author approval; never apply or rename automatically.

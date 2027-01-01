@@ -4,6 +4,8 @@ This follow-up to issue #218 audits production server prompt paths under ADR-015
 
 Static model instructions, headings, labels, fallback text, tool descriptions and schema descriptions are registered Markdown assets. TypeScript retains conditional composition, role assignment, schema structure, bounded data and authorization. Assistant orchestration passes structured Skill execution, target-language and edit-mode data to infrastructure for rendering. Skill Markdown remains canonical and is not reparsed as an instruction reference.
 
+Related small assets now share independently addressable sections: 79 IDs across 38 Markdown files. The [instruction lifecycle](instruction-asset-lifecycle.md) documents grouping, immutable hash identities, process-local snapshots and the production ESLint guard. The grouping preserves the reviewed effective request fixtures without changing Author guidance, including Talking Points, or adding calls or token-bearing content.
+
 Pure extractions preserve rendered wording and order. Effective SDK request fixtures include system roles, tools and schema descriptions. The following cleanup intentionally changes prompt formatting:
 
 - Removed obsolete Author-guidance slots, their duplicate headings and the sentence saying guidance was supplied separately. The single current Author-guidance message remains separate from source, including Talking Points composer source and selection guidance.

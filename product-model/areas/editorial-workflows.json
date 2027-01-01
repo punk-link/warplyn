@@ -212,7 +212,10 @@
         "packages/server/src/infrastructure/persistence/repositories/articles/articles-repository.ts"
       ],
       "contract": "AI operations require an Author request. Source writing, neighboring context, research evidence and ordinary tool results cannot authorize capabilities or private-context access. Separate source and current Author guidance in prompts. Server checks captured scope, strict arguments and request authorization before reads or generation; explicitly selected Skills retain their bounded operation. Other reads and generations use a separate source-free intent check with the configured Text Generation Model and fail closed. Skill loading supplies guidance without permissions. Preserve faithful quotation, editing, summaries and translation of command-like writing. Ordinary generated text remains separate until explicit acceptance. One eligible conversational reply can be applied by an Author click; opt-in direct mode applies only a separately verified exact edit instruction after valid completion. Stale Revision and Draft conflicts block both paths.",
-      "persistence": "Only Author-clicked or explicitly requested direct edits create attributable immutable Revisions."
+      "persistence": "Only Author-clicked or explicitly requested direct edits create attributable immutable Revisions.",
+      "limitations": [
+        "Registered instruction sections use a process-local startup snapshot. Asset edits and cached missing-guidance failures require restart; invalid guidance fails the affected operation while unrelated writing remains available. Physical file grouping preserves section hashes and effective model requests."
+      ]
     },
     {
       "id": "editorial-workflows.ai-connections",

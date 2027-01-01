@@ -12,6 +12,8 @@ Model-facing guidance currently spans adapters, prompt builders and Skill packag
 
 Keep static prose in versioned Markdown with its owning feature. Register stable IDs, ordered sections, typed inputs, conditions and applicable tools in code. Cover routing, chat, intent verification, editorial and supporting generations, research and any future repair. Keep Skill packages canonical. Reference their resolved version and content under [ADR-011](adr-011-assistant-skills-and-bounded-capabilities.md).
 
+Group small labels, fallbacks, tools and related workflow fragments into independently addressable Markdown sections. Keep independent policies standalone. Physical grouping must not change effective text, roles, order, tools or section version hashes. The [instruction asset lifecycle](../guides/ai/instruction-asset-lifecycle.md) defines section syntax, stable hash identities, startup indexing and reload behavior.
+
 Compose with the production builder. Preserve role boundaries and existing precedence, including selection policy after Skill guidance. Keep Article text, neighboring context and tool results separately labelled as data. Validate scope, permission and output independently in code. Avoid arbitrary template execution. Package assets deterministically for both runtimes and fail the affected operation safely on missing guidance.
 
 ## Migration and verification

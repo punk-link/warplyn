@@ -1,6 +1,3 @@
-import { readdirSync } from "node:fs";
-import { resolve } from "node:path";
-
 import { EDITORIAL_CAPABILITY } from "../../application/assistant/capabilities/definitions/editorial-capability-id.js";
 import { assistantInstructionCompositions } from "../../application/assistant/instructions/composition/assistant-instruction-compositions.js";
 import type { AssistantInstructionCompositionName } from "../../application/assistant/instructions/composition/assistant-instruction-composition-name.js";
@@ -27,7 +24,7 @@ const validToolIds = new Set(
 
 
 interface InstructionValidationContext {
-    root: string;
+    files: readonly string[];
     readContent: (id: AssistantInstructionId, file: string) => string;
     getVersionHash: (id: AssistantInstructionId) => string;
     getCompositionVersionHash: (name: AssistantInstructionCompositionName) => string;
@@ -38,27 +35,7 @@ type RegisteredInstruction = typeof assistantInstructionRegistry[number];
 
 
 export function validateAssistantInstructionAssets(context: InstructionValidationContext): string[] {
-    let files: string[];
-    try {
-        files = listMarkdownAssets(context.root).sort();
-    } catch {
-        return ["assistant instruction assets: missing_directory"];
-    }
-
-    return [...validateRegisteredAssets(files, context), ...validateRegisteredCompositions(context)];
-}
-
-
-function listMarkdownAssets(directory: string, prefix = ""): string[] {
-    return readdirSync(directory, { withFileTypes: true }).flatMap(
-        (entry) => {
-            const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name;
-            if (entry.isDirectory())
-                return listMarkdownAssets(resolve(directory, entry.name), relativePath);
-
-            return entry.isFile() && entry.name.endsWith(".md") ? [relativePath] : [];
-        }
-    );
+    return [...validateRegisteredAssets(context.files, context), ...validateRegisteredCompositions(context)];
 }
 
 
@@ -66,6 +43,8 @@ function validateRegisteredAssets(files: readonly string[], context: Instruction
     const errors: string[] = [];
     const seenIds = new Set<string>();
     const expectedFiles = new Set<string>();
+    const seenSections = new Set<string>();
+    const seenHashIdentities = new Set<string>();
     for (const definition of assistantInstructionRegistry) {
         if (seenIds.has(definition.id)) {
             errors.push(`${definition.id}: duplicate_id`);
@@ -73,6 +52,13 @@ function validateRegisteredAssets(files: readonly string[], context: Instruction
         }
 
         seenIds.add(definition.id);
+        const section = "section" in definition ? definition.section : "";
+        const sectionKey = `${definition.file}#${section}`;
+        if (seenSections.has(sectionKey) || seenHashIdentities.has(definition.hashIdentity))
+            errors.push(`${definition.id}: duplicate_asset`);
+
+        seenSections.add(sectionKey);
+        seenHashIdentities.add(definition.hashIdentity);
         errors.push(...validateRegisteredAsset(definition, expectedFiles, context));
     }
 
@@ -91,7 +77,7 @@ function validateRegisteredAsset(
     context: InstructionValidationContext,
 ): string[] {
     const errors: string[] = [];
-    if (expectedFiles.has(definition.file))
+    if (expectedFiles.has(definition.file) && !("section" in definition))
         errors.push(`${definition.id}: duplicate_asset`);
 
     expectedFiles.add(definition.file);

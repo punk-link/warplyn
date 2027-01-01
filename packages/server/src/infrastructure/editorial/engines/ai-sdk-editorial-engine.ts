@@ -183,7 +183,7 @@ export class AiSdkEditorialEngine implements EditorialEngine {
             (metadata) => getContinuationToken({ provider: this.options.provider, storeResponses: this.options.storeResponses, metadata }),
             !request.previousResponseId,
             this.options.executionPolicy
-        ).generate(styleReviewSchema);
+        ).generate(styleReviewSchema(this.instructionSource));
 
         if (!result.output || !isAcceptedFinish(result.finishReason))
             throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);
@@ -226,7 +226,7 @@ export class AiSdkEditorialEngine implements EditorialEngine {
             true,
             this.options.executionPolicy
         )
-            .generate(translationSchema(targetLanguage));
+            .generate(translationSchema(targetLanguage, this.instructionSource));
 
         if (!result.output || !isAcceptedFinish(result.finishReason) || result.output.targetLanguage.trim() !== targetLanguage)
             throw new ModelExecutionError(MODEL_EXECUTION_ERROR.INVALID_OUTPUT, MODEL_EXECUTION_ERROR.INVALID_OUTPUT);

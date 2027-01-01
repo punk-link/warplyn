@@ -152,6 +152,12 @@ export default defineConfig(
         },
     },
     {
+        files: ["packages/server/src/**/*.{ts,tsx,mts,cts}"],
+        rules: {
+            "project-style/no-hardcoded-model-prose": "error",
+        },
+    },
+    {
         files: testFiles,
         rules: {
             "@typescript-eslint/no-explicit-any": "off",
