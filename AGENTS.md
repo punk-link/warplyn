@@ -7,6 +7,7 @@ Local-first writing workspace. Electron is primary. Web supports development.
 1. Scope work to the request. Plans and reviews alone authorize no edits. Inspect the implementation and read matching references below. For broad discovery, multi-step coding, durable plans or delegation, use the [agent guide](docs/development/guides/workflow/context-efficient-agent-work.md). Use [refactoring](.codex/skills/refactoring/SKILL.md) for structural audits, file moves and reorganizations.
 2. Changing behavior or moving its owner? Run `npm run product:impact -- <affected paths>`, then `npm run product:lookup -- <IDs>` for relevant records or repeat impact with `--full`. Preserve implemented behavior unless explicitly changed. Update `product-model/areas` for capability, status, contract, persistence or visible changes. Regenerate inventories, never hand-edit them.
 3. Before push or handoff, run applicable [testing gates](docs/development/guides/testing/verification.md). UI requires browser journeys and Electron integration requires desktop journeys after packaging. Report each gate separately, including failures, skips and remaining manual checks.
+4. When preparing a PR, pushing material changes to one or reviewing it, use the [PR decision report skill](.codex/skills/warplyn-pr-decisions/SKILL.md) to write, refresh or independently verify the report.
 
 Keep lint and static checks enforced on changed code despite legacy violations. Removing, weakening, disabling or bypassing checks requires direct user approval.
 
