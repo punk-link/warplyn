@@ -1,5 +1,6 @@
 import { NARROW_NO_BREAK_SPACE, NO_BREAK_SPACE } from "../../text/unicode-characters.js";
 import type { TypographyDefinition, TypographyIssue, TypographyRule } from "../contracts/typography.js";
+import { typographyLimits } from "../contracts/typography-limits.js";
 
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -7,7 +8,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 
-function isText(value: unknown, limit = 100): value is string {
+function isText(value: unknown, limit: number = typographyLimits.maxTextLength): value is string {
     return typeof value === "string" && value.trim().length > 0 && value.length <= limit;
 }
 
@@ -24,7 +25,7 @@ function isQuoteForm(value: unknown): boolean {
 
 
 function isPunctuation(value: unknown, allowEmpty = false): value is string {
-    if (typeof value !== "string" || value.length > 30 || (!allowEmpty && value.length === 0))
+    if (typeof value !== "string" || value.length > typographyLimits.maxPunctuationLength || (!allowEmpty && value.length === 0))
         return false;
 
     const punctuationPattern = /^[\p{P}\p{Zs}]*$/u;
@@ -55,7 +56,7 @@ function isDefinition(value: unknown): value is TypographyDefinition {
         case "literal":
             return isPunctuation(value.source) && isPunctuation(value.replacement, true) && value.source !== value.replacement;
         case "contextual":
-            return isText(value.instruction, 1000);
+            return isText(value.instruction, typographyLimits.maxInstructionLength);
         default:
             return false;
     }
@@ -69,7 +70,8 @@ function isPunctuationSpacing(value: unknown): boolean {
 
 function isNonbreakingDefinition(value: Record<string, unknown>): boolean {
     const whitespacePattern = /\s/u;
-    return isText(value.left, 40) && isText(value.right, 40) && !whitespacePattern.test(value.left + value.right) &&
+    return isText(value.left, typographyLimits.maxTokenLength) && isText(value.right, typographyLimits.maxTokenLength) &&
+        !whitespacePattern.test(value.left + value.right) &&
         (value.space === NO_BREAK_SPACE || value.space === NARROW_NO_BREAK_SPACE);
 }
 
@@ -82,7 +84,7 @@ function isPunctuationMarks(value: unknown): boolean {
 
 export function isTypographyRule(value: unknown): value is TypographyRule {
     const punctuationPattern = /^[\w-]+$/u;
-    return isRecord(value) && isText(value.id, 80) && punctuationPattern.test(value.id) && isDefinition(value.definition);
+    return isRecord(value) && isText(value.id, typographyLimits.maxRuleIdLength) && punctuationPattern.test(value.id) && isDefinition(value.definition);
 }
 
 
@@ -154,7 +156,7 @@ function literalConflicts(literal: Extract<TypographyDefinition, { kind: "litera
 
 
 export function typographyIssues(value: unknown): TypographyIssue[] {
-    if (!Array.isArray(value) || value.length > 30)
+    if (!Array.isArray(value) || value.length > typographyLimits.maxRules)
         return [{ index: 0, reason: "limit" }];
 
     const issues: TypographyIssue[] = [];

@@ -1,1 +1,0 @@
-Target translation language: {{language}}

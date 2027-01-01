@@ -5,9 +5,9 @@ import { typographyRuleId, typographyRuleLabel, type StyleProfile, type StyleRev
 import { MODEL_EXECUTION_ERROR } from "../../../application/model-execution/errors/model-execution-errors.js";
 import { ModelExecutionError } from "../../../application/model-execution/errors/model-execution-error.js";
 
-export const styleReviewSchema = z.object(
+export const styleReviewSchema = (instructionSource: AssistantInstructionSource) => z.object(
     {
-        proposal: z.string().min(1).describe(new AssistantInstructionSource().render("editorial.schema-proposal", {}).text),
+        proposal: z.string().min(1).describe(instructionSource.render("editorial.schema-proposal", {}).text),
         findings: z.array(
             z.object(
                 {
@@ -20,16 +20,16 @@ export const styleReviewSchema = z.object(
     }
 );
 
-export const translationSchema = (targetLanguage: string) => z.object(
+export const translationSchema = (targetLanguage: string, instructionSource: AssistantInstructionSource) => z.object(
     {
-        translation: z.string().min(1).describe(new AssistantInstructionSource().render("editorial.schema-translation", {}).text),
-        title: z.string().describe(new AssistantInstructionSource().render("editorial.schema-title", {}).text),
+        translation: z.string().min(1).describe(instructionSource.render("editorial.schema-translation", {}).text),
+        title: z.string().describe(instructionSource.render("editorial.schema-title", {}).text),
         targetLanguage: z.literal(targetLanguage),
     }
 );
 
 
-export function mapStyleReview(value: z.infer<typeof styleReviewSchema>, profile: StyleProfile, articleRules = ""): StyleReview {
+export function mapStyleReview(value: z.infer<ReturnType<typeof styleReviewSchema>>, profile: StyleProfile, articleRules = ""): StyleReview {
     const availableTraits = new Set(
         [
             ...profile.traits.map((trait) => trait.id),

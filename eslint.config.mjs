@@ -152,6 +152,35 @@ export default defineConfig(
         },
     },
     {
+        files: ["packages/server/src/**/*.{ts,tsx,mts,cts}"],
+        rules: {
+            "project-style/no-hardcoded-model-prose": "error",
+        },
+    },
+    {
+        files: [
+            "packages/server/src/infrastructure/editorial/adapters/**/*.{ts,tsx,mts,cts}",
+            "packages/server/src/infrastructure/assistant/**/*.{ts,tsx,mts,cts}",
+            "packages/server/src/infrastructure/model-execution/budgets/**/*.{ts,tsx,mts,cts}",
+            "packages/server/src/application/assistant/capabilities/execution/**/*.{ts,tsx,mts,cts}",
+            "packages/server/src/application/editorial/proposals/services/**/*.{ts,tsx,mts,cts}",
+            "packages/server/src/application/settings/contracts/model-execution-policy*.ts",
+            "packages/server/src/application/skills/packages/skill-package-parser.ts",
+            "packages/server/src/infrastructure/skills/{packages,recovery}/**/*.{ts,tsx,mts,cts}",
+            "packages/server/src/application/articles/services/article-title-service.ts",
+            "packages/server/src/application/assistant/requests/preparation/assistant-claim-selector.ts",
+            "packages/shared/src/articles/notes/editor-notes.ts",
+            "packages/shared/src/application/desktop/contracts/desktop-spelling.ts",
+            "packages/shared/src/style/validation/typography*.ts",
+            "packages/shared/src/settings/model-execution-policy.ts",
+            "packages/web/src/settings/hooks/use-spelling-settings.ts",
+            "packages/web/src/workspace/views/typography/components/TypographyRulesBlock.tsx",
+        ],
+        rules: {
+            "project-style/no-inline-policy-limits": "error",
+        },
+    },
+    {
         files: testFiles,
         rules: {
             "@typescript-eslint/no-explicit-any": "off",

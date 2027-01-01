@@ -29,6 +29,8 @@ export const modelExecutionPolicyLimits = {
     timeoutMaximumMs: 600_000,
     retryMaximum: 5,
     retryAfterMaximumMs: 60_000,
+    maxConnectionIdLength: 200,
+    maxConnectionOverrides: 100,
 } as const;
 
 
@@ -56,7 +58,7 @@ export function normalizeModelExecutionPolicySettings(value: unknown): ModelExec
     const connectionOverrides = Object.fromEntries(
         Object.entries(rawOverrides).flatMap(
             ([connectionId, rawPolicy]) => {
-                if (!connectionId || connectionId.length > 200 || !isRecord(rawPolicy))
+                if (!connectionId || connectionId.length > modelExecutionPolicyLimits.maxConnectionIdLength || !isRecord(rawPolicy))
                     return [];
 
                 const override = Object.fromEntries(

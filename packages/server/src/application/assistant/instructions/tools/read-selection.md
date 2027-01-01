@@ -1,1 +1,0 @@
-Read the selected source and bounded read-only neighboring context only when answering requires Article text. Never use for greetings, general advice, or Skill management. No other Article text is available in selection scope.

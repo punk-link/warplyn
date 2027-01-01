@@ -1,4 +1,5 @@
 import { type LanguageModel } from "ai";
+import { assistantConversationLimits } from "../../application/assistant/agent/assistant-conversation-limits.js";
 import type { AssistantAgent } from "../../application/assistant/agent/ports/assistant-agent.js";
 import type { ModelMessage } from "../../application/model-execution/contracts/model-message.js";
 import { prepareModelRequest } from "../model-execution/invocation/prepare-model-request.js";
@@ -66,7 +67,7 @@ export class AiSdkAssistantAgent implements AssistantAgent {
                 );
 
             messages.push(
-                ...request.history.slice(-12).map(
+                ...request.history.slice(-assistantConversationLimits.maxHistoryMessages).map(
                     (turn): ModelMessage => ({
                         role: turn.role === "author" ? "user" : "assistant",
                         content: turn.content,

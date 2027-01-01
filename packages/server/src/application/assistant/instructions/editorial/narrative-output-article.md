@@ -1,1 +1,0 @@
-Full Article Markdown proposal.

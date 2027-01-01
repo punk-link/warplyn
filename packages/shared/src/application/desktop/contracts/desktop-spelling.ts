@@ -1,3 +1,6 @@
+import { desktopSpellingLimits } from "./desktop-spelling-limits.js";
+
+
 export const desktopSpellingChannel = "warplyn:desktop-spelling";
 export const desktopSpellingLanguageChannel = "warplyn:desktop-spelling-language";
 
@@ -42,7 +45,7 @@ export function isSpellingLanguage(value: unknown): value is string {
 export function isPersonalSpellingWord(value: unknown): value is string {
     const punctuationPattern = /[\p{Cc}\p{Zl}\p{Zp}]/u;
     return typeof value === "string" && value.length > 0 && value === value.trim() &&
-        Array.from(value).length <= 128 && !punctuationPattern.test(value);
+        Array.from(value).length <= desktopSpellingLimits.maxPersonalWordCodePoints && !punctuationPattern.test(value);
 }
 
 
@@ -54,13 +57,14 @@ export function isDesktopSpellingRequest(value: unknown): value is DesktopSpelli
         case "snapshot":
             return true;
         case "prepare":
-            return "languages" in value && Array.isArray(value.languages) && value.languages.length <= 100 && value.languages.every(isSpellingLanguage);
+            return "languages" in value && Array.isArray(value.languages) &&
+                value.languages.length <= desktopSpellingLimits.maxLanguages && value.languages.every(isSpellingLanguage);
         case "unload":
             return "language" in value && isSpellingLanguage(value.language);
         case "addWords":
-            return "words" in value && Array.isArray(value.words) && value.words.length <= 500 &&
-                value.words.every((word: unknown) => typeof word === "string" && word.length <= 256) &&
-                new TextEncoder().encode(value.words.join("\n")).length <= 65_536;
+            return "words" in value && Array.isArray(value.words) && value.words.length <= desktopSpellingLimits.maxWordsPerRequest &&
+                value.words.every((word: unknown) => typeof word === "string" && word.length <= desktopSpellingLimits.maxWordCodeUnits) &&
+                new TextEncoder().encode(value.words.join("\n")).length <= desktopSpellingLimits.maxInputBytes;
         case "removeWord":
             return "word" in value && isPersonalSpellingWord(value.word);
         default:

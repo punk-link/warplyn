@@ -9,6 +9,7 @@ import type { AssistantAgentRequest } from "../../application/assistant/agent/re
 import { getBoundedArticleContext } from "../model-execution/budgets/bounded-model-context.js";
 import { formatSelectionContext } from "../../application/capabilities/contracts/selection-context.js";
 import { AssistantInstructionSource } from "../instructions/assistant-instruction-source.js";
+import { skillAuthoringLimits } from "../../application/skills/contracts/index.js";
 
 type AssistantToolExecutor = (capability: string, input: Readonly<Record<string, string>>) => Promise<unknown>;
 type AssistantTool = AssistantAgentRequest["tools"][number];
@@ -186,7 +187,12 @@ function createSkillCreationTool(candidate: AssistantTool, execute: AssistantToo
     return tool(
         {
             description: candidate.description,
-            inputSchema: z.object({ skillId: z.string().min(3).max(64), skillMarkdown: z.string().min(1).max(96 * 1024) }),
+            inputSchema: z.object(
+                {
+                    skillId: z.string().min(skillAuthoringLimits.minIdLength).max(skillAuthoringLimits.maxIdLength),
+                    skillMarkdown: z.string().min(1).max(skillAuthoringLimits.maxMarkdownCodeUnits),
+                }
+            ),
             execute: ({ skillId, skillMarkdown }) => execute(candidate.capability, { skillId, skillMarkdown })
         }
     );
@@ -197,7 +203,7 @@ function createSkillLookupTool(candidate: AssistantTool, execute: AssistantToolE
     return tool(
         {
             description: candidate.description,
-            inputSchema: z.object({ skillId: z.string().min(3).max(64) }),
+            inputSchema: z.object({ skillId: z.string().min(skillAuthoringLimits.minIdLength).max(skillAuthoringLimits.maxIdLength) }),
             execute: ({ skillId }) => execute(candidate.capability, { skillId })
         }
     );
@@ -210,9 +216,9 @@ function createSkillWriteTool(candidate: AssistantTool, execute: AssistantToolEx
             description: candidate.description,
             inputSchema: z.object(
                 {
-                    skillId: z.string().min(3).max(64),
+                    skillId: z.string().min(skillAuthoringLimits.minIdLength).max(skillAuthoringLimits.maxIdLength),
                     expectedHash: z.string().length(64),
-                    skillMarkdown: z.string().min(1).max(96 * 1024)
+                    skillMarkdown: z.string().min(1).max(skillAuthoringLimits.maxMarkdownCodeUnits)
                 }
             ),
 
@@ -228,7 +234,7 @@ function createSkillRestoreTool(candidate: AssistantTool, execute: AssistantTool
             description: candidate.description,
             inputSchema: z.object(
                 {
-                    skillId: z.string().min(3).max(64),
+                    skillId: z.string().min(skillAuthoringLimits.minIdLength).max(skillAuthoringLimits.maxIdLength),
                     revisionId: z.uuid(),
                     expectedHash: z.union(
                         [z.string().length(64), z.literal("")]
@@ -246,7 +252,12 @@ function createSkillDeleteTool(candidate: AssistantTool, execute: AssistantToolE
     return tool(
         {
             description: candidate.description,
-            inputSchema: z.object({ skillId: z.string().min(3).max(64), expectedHash: z.string().length(64) }),
+            inputSchema: z.object(
+                {
+                    skillId: z.string().min(skillAuthoringLimits.minIdLength).max(skillAuthoringLimits.maxIdLength),
+                    expectedHash: z.string().length(64),
+                }
+            ),
             execute: ({ skillId, expectedHash }) => execute(candidate.capability, { skillId, expectedHash })
         }
     );
@@ -257,7 +268,12 @@ function createSkillRevisionTool(candidate: AssistantTool, execute: AssistantToo
     return tool(
         {
             description: candidate.description,
-            inputSchema: z.object({ skillId: z.string().min(3).max(64), revisionId: z.uuid() }),
+            inputSchema: z.object(
+                {
+                    skillId: z.string().min(skillAuthoringLimits.minIdLength).max(skillAuthoringLimits.maxIdLength),
+                    revisionId: z.uuid(),
+                }
+            ),
             execute: ({ skillId, revisionId }) => execute(candidate.capability, { skillId, revisionId })
         }
     );

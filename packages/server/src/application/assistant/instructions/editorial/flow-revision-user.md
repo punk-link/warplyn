@@ -1,2 +1,0 @@
-{{articleTitleContext}}{{sourceLabel}}:
-{{article}}

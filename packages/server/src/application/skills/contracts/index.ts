@@ -23,6 +23,7 @@ export * from "../packages/skill-package-issue.js";
 export * from "../packages/skill-package-metadata.js";
 export * from "../packages/results/skill-package-parse-result.js";
 export * from "../packages/skill-package-parser.js";
+export { skillAuthoringLimits } from "./skill-authoring-limits.js";
 export * from "../authoring/results/skill-write-result.js";
 export type { SkillCatalog } from "../ports/skill-catalog.js";
 export type { AuthorSkillManagement } from "../ports/author-skill-management.js";

@@ -1,3 +1,12 @@
+const editorNoteLimits = {
+    maxAnchorContextLength: 64,
+    maxIdentifierLength: 100,
+    maxTextLength: 10_000,
+    maxQuoteLength: 100_000,
+    maxPreviewLength: 100_000,
+} as const;
+
+
 export interface EditorNoteAnchor {
     quote: string;
     preview: string;
@@ -23,7 +32,12 @@ export type EditorNoteScope = { kind: "article" } | { kind: "selection"; startOf
 
 
 export function createEditorNoteAnchor(content: string, start: number, end: number, preview: string): EditorNoteAnchor {
-    return { quote: content.slice(start, end), preview, before: content.slice(Math.max(0, start - 64), start), after: content.slice(end, end + 64) };
+    return {
+        quote: content.slice(start, end),
+        preview,
+        before: content.slice(Math.max(0, start - editorNoteLimits.maxAnchorContextLength), start),
+        after: content.slice(end, end + editorNoteLimits.maxAnchorContextLength),
+    };
 }
 
 
@@ -74,7 +88,7 @@ export function getRelevantEditorNotes(
 
 export function isEditorNoteChange(value: unknown): value is EditorNoteChange {
     if (typeof value !== "object" || value === null || !("id" in value) || typeof value.id !== "string" ||
-        !value.id || value.id.length > 100 || !("expectedVersion" in value) || typeof value.expectedVersion !== "number" ||
+        !value.id || value.id.length > editorNoteLimits.maxIdentifierLength || !("expectedVersion" in value) || typeof value.expectedVersion !== "number" ||
         !Number.isSafeInteger(value.expectedVersion) || value.expectedVersion < 0 || !("kind" in value))
         return false;
 
@@ -82,14 +96,14 @@ export function isEditorNoteChange(value: unknown): value is EditorNoteChange {
         return value.expectedVersion > 0;
 
     if (value.kind !== "save" || !("text" in value) || typeof value.text !== "string" ||
-        !value.text.trim() || value.text.length > 10000 || !("anchor" in value))
+        !value.text.trim() || value.text.length > editorNoteLimits.maxTextLength || !("anchor" in value))
         return false;
 
     const anchor = value.anchor;
 
     return typeof anchor === "object" && anchor !== null &&
-        "quote" in anchor && typeof anchor.quote === "string" && anchor.quote.length > 0 && anchor.quote.length <= 100000 &&
-        "preview" in anchor && typeof anchor.preview === "string" && anchor.preview.length > 0 && anchor.preview.length <= 100000 &&
-        "before" in anchor && typeof anchor.before === "string" && anchor.before.length <= 64 &&
-        "after" in anchor && typeof anchor.after === "string" && anchor.after.length <= 64;
+        "quote" in anchor && typeof anchor.quote === "string" && anchor.quote.length > 0 && anchor.quote.length <= editorNoteLimits.maxQuoteLength &&
+        "preview" in anchor && typeof anchor.preview === "string" && anchor.preview.length > 0 && anchor.preview.length <= editorNoteLimits.maxPreviewLength &&
+        "before" in anchor && typeof anchor.before === "string" && anchor.before.length <= editorNoteLimits.maxAnchorContextLength &&
+        "after" in anchor && typeof anchor.after === "string" && anchor.after.length <= editorNoteLimits.maxAnchorContextLength;
 }

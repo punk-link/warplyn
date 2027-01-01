@@ -1,5 +1,6 @@
 import { createAssistantCapabilityTools } from "./create-assistant-capability-tools.js";
 import { defaultSkillExecution } from "@skladno/shared";
+import { assistantConversationLimits } from "../../agent/assistant-conversation-limits.js";
 
 import { ASSISTANT_AGENT_EVENT } from "../../agent/events/assistant-agent-events.js";
 import { MODEL_EXECUTION_ERROR } from "../../../model-execution/errors/model-execution-errors.js";
@@ -110,7 +111,7 @@ export class AssistantCapabilityLoop {
                 capability,
                 input,
                 readSignal,
-                this.dependencies.conversationHistory(request.articleId, 12),
+                this.dependencies.conversationHistory(request.articleId, assistantConversationLimits.maxHistoryMessages),
             ),
         );
 
@@ -151,7 +152,7 @@ export class AssistantCapabilityLoop {
                 ...(request.targetLanguage ? [{ kind: "target-language" as const, language: request.targetLanguage }] : []),
                 ...getAssistantEditModeInstructions(request.editMode),
             ],
-            history: this.dependencies.conversationHistory(request.articleId, 12),
+            history: this.dependencies.conversationHistory(request.articleId, assistantConversationLimits.maxHistoryMessages),
             skills: skills.filter(
                 (skill) => (skill.scopes ?? ["article", "selection"]).includes(request.scope.kind)
             ).map(

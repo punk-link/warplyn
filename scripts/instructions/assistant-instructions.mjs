@@ -7,6 +7,9 @@ import {
     assistantInstructionCompositions
 } from "../../packages/server/src/application/assistant/instructions/composition/assistant-instruction-compositions.ts";
 import { AssistantInstructionSource } from "../../packages/server/src/infrastructure/instructions/assistant-instruction-source.ts";
+import {
+    assistantInstructionRegistry,
+} from "../../packages/server/src/application/assistant/instructions/registry/assistant-instruction-registry.ts";
 import { createAssistantConversationPrompt } from "../../packages/server/src/infrastructure/assistant/ai-sdk-assistant.ts";
 import { createAssistantInstructions } from "../../packages/server/src/infrastructure/assistant/ai-sdk-assistant-executor.ts";
 import { getAssistantInstructionRoot } from "../../packages/electron/src/presentation/desktop-instruction-path.ts";
@@ -42,7 +45,8 @@ async function checkInstructionAssets() {
         assertMissingPackagedGuidanceIsDetected(sourceRoot, resourcesPath, appPath);
 
         const assetCount = Object.keys(source.getVersionHashes()).length;
-        console.log(`Assistant instructions checked: ${assetCount} assets; source, built server, and packaged Electron paths match.`);
+        const fileCount = new Set(assistantInstructionRegistry.map(({ file }) => file)).size;
+        console.log(`Assistant instructions checked: ${assetCount} IDs in ${fileCount} Markdown/YAML files; source, built server, and Electron paths match.`);
     } finally {
         rmSync(resourcesPath, { recursive: true, force: true });
     }

@@ -5,6 +5,7 @@ import type { ArticleStore } from "../ports/article-store.js";
 import type { ArticleGeneratedMetadataStore } from "../ports/article-generated-metadata-store.js";
 import type { ArticleTitleGenerator } from "../../editorial/metadata/ports/article-title-generator.js";
 import { protectArticleSpans } from "../../editorial/translation/translation.js";
+import { articleTitleLimits } from "../../editorial/metadata/article-title-limits.js";
 
 
 interface TitlePromotion {
@@ -69,7 +70,7 @@ export class ArticleTitleService {
             return { ...revision, titleGeneration: existing.titleGeneration };
 
         this.forget(revision.articleId);
-        const content = Array.from(revision.content).slice(0, 12000).join("");
+        const content = Array.from(revision.content).slice(0, articleTitleLimits.maxContextCodePoints).join("");
         if (!hasTitleContext(content))
             return { ...revision, titleGeneration: { status: "insufficient-context" } };
 
@@ -135,13 +136,14 @@ function hasTitleContext(content: string): boolean {
     const ideographPattern = /\p{Script=Han}|\p{Script=Hiragana}|\p{Script=Katakana}/gu;
     const ideographs = prose.match(ideographPattern) ?? [];
 
-    return letters.length >= 80 && (words.size >= 12 || ideographs.length >= 40);
+    return letters.length >= articleTitleLimits.minContextLetters &&
+        (words.size >= articleTitleLimits.minContextUniqueWords || ideographs.length >= articleTitleLimits.minContextIdeographs);
 }
 
 
 function isValidTitle(title: string, content: string): boolean {
     const lineEndingPattern = /[\r\n\p{Cc}]|\[\[SKLADNO_PROTECTED_|^```/u;
-    if (!title || Array.from(title).length > 120 || lineEndingPattern.test(title))
+    if (!title || Array.from(title).length > articleTitleLimits.maxAcceptedTitleCodePoints || lineEndingPattern.test(title))
         return false;
 
     const titleNumberPattern = /\b\d+(?:[.,]\d+)*\b/g;

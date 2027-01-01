@@ -17,10 +17,14 @@ import maxDataProperties from "./max-data-properties.mjs";
 import namedUnicodeCharacters from "./named-unicode-characters.mjs";
 import noBehaviorComments from "./no-behavior-comments.mjs";
 import sqlQueryLayout from "./sql-query-layout.mjs";
+import noHardcodedModelProse from "./no-hardcoded-model-prose.mjs";
+import noInlinePolicyLimits from "./no-inline-policy-limits.mjs";
 
 
 export default {
     rules: {
+        "no-inline-policy-limits": noInlinePolicyLimits,
+        "no-hardcoded-model-prose": noHardcodedModelProse,
         "multiline-list-layout": multilineListLayout,
         "no-inline-returned-constructor": noInlineReturnedConstructor,
         "max-interface-methods": maxInterfaceMethods,

@@ -7,6 +7,8 @@ export * from "./style/policies/resolve-typography.js";
 export { normalizeWritingLanguage, normalizeArticleLanguage } from "./cross-cutting/languages/writing-language.js";
 export { styleCorpusTypographyConfigurationPath, createArticleTypographyPath } from "./style/contracts/style.js";
 export * from "./style/validation/typography-validation.js";
+export { typographyLimits } from "./style/contracts/typography-limits.js";
+export { desktopSpellingLimits } from "./application/desktop/contracts/desktop-spelling-limits.js";
 export * from "./text/unicode-characters.js";
 
 export {

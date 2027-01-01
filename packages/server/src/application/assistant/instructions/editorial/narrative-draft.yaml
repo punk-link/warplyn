@@ -1,0 +1,12 @@
+version: 1
+templates:
+  narrative-draft-user: |-
+    Output format:
+    {{outputFormat}}
+
+    {{titleContext}}{{sourceLabel}}:
+    {{article}}{{lengthHint}}
+  narrative-size-guidance: |-
+    Advisory target for the resulting complete Article: about {{targetCharacterLimit}} characters. This is a composition hint, not a hard limit on your response.{{selectionHint}}
+  narrative-selection-size-guidance: |2-
+     The unchanged surrounding Article currently contains {{surroundingCharacterCount}} characters; size this replacement with the complete Article in mind.

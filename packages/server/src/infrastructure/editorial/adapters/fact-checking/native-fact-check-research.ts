@@ -10,6 +10,7 @@ import { ModelExecutionError } from "../../../../application/model-execution/err
 import type { FactCheckProvider } from "./fact-check-provider.js";
 import { isAcceptedFinish } from "../../../model-execution/providers/ai-sdk-provider.js";
 import { AssistantInstructionSource } from "../../../instructions/assistant-instruction-source.js";
+import { factCheckLimits } from "../../../../application/editorial/fact-checking/fact-check-limits.js";
 
 
 export function createNativeFactCheckResearch(
@@ -20,7 +21,7 @@ export function createNativeFactCheckResearch(
     instructionSource = new AssistantInstructionSource(),
 ): FactCheckProvider["researchClaims"] | undefined {
     if (provider === AI_PROVIDER.ANTHROPIC) {
-        const tool = createAnthropic({ apiKey }).tools.webSearch_20250305({ maxUses: 3 });
+        const tool = createAnthropic({ apiKey }).tools.webSearch_20250305({ maxUses: factCheckLimits.maxNativeSearchUses });
         const executor = new AiSdkTextModelExecutor(model, undefined, { tools: { web_search: tool } as ToolSet }, executionPolicy);
         return (claims, instructions, signal) => researchClaims(
             claims,

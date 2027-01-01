@@ -1,0 +1,28 @@
+version: 1
+templates:
+  claim-extraction-user: |-
+    Phase: claim extraction
+
+    Previously checked claims (include only if still stated in the Article):
+    {{previousClaims}}
+
+    Article:
+    {{article}}
+  native-research-user: |-
+    Research this claim and identify dated sources:
+    {{claim}}
+  openai-research-user: |-
+    Phase: web research
+
+    Claim:
+    {{claim}}
+  sourced-evidence-user: |-
+    Phase: evidence evaluation. Cite only URLs present in the research evidence. If evidence is insufficient, classify as unverifiable.
+
+    Research evidence:
+    {{researchEvidence}}
+  openai-evidence-user: |-
+    Phase: evidence evaluation
+
+    Research evidence:
+    {{researchEvidence}}

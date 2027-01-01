@@ -1,4 +1,4 @@
-import { type TypographyRule } from "@skladno/shared";
+import { typographyLimits, type TypographyRule } from "@skladno/shared";
 import { useId } from "react";
 import { useIntl } from "react-intl";
 import { Banner, Button } from "../../../../ui/primitives.js";
@@ -119,7 +119,7 @@ function TypographySaveActions(
             <Button
                 ref={focus.addButton}
                 variant="quiet"
-                disabled={pending || editor.draft.length >= 30}
+                disabled={pending || editor.draft.length >= typographyLimits.maxRules}
                 onClick={() => {
                     focus.focusAdded.current = true;
                     editor.add();

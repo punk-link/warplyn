@@ -12,6 +12,7 @@
         "packages/web/src/workspace/components/assistant/messages/AssistantAlternativeChoices.tsx",
         "packages/web/src/workspace/state/articles/mutations/article-alternative-application.ts",
         "packages/server/src/application/assistant/capabilities/execution/prepare-assistant-alternatives.ts",
+        "packages/server/src/application/editorial/metadata/article-title-limits.ts",
         "packages/server/src/application/articles/services/article-service.ts",
         "packages/server/src/infrastructure/editorial/adapters/metadata/article-title-generator.ts"
       ],
@@ -212,7 +213,10 @@
         "packages/server/src/infrastructure/persistence/repositories/articles/articles-repository.ts"
       ],
       "contract": "AI operations require an Author request. Source writing, neighboring context, research evidence and ordinary tool results cannot authorize capabilities or private-context access. Separate source and current Author guidance in prompts. Server checks captured scope, strict arguments and request authorization before reads or generation; explicitly selected Skills retain their bounded operation. Other reads and generations use a separate source-free intent check with the configured Text Generation Model and fail closed. Skill loading supplies guidance without permissions. Preserve faithful quotation, editing, summaries and translation of command-like writing. Ordinary generated text remains separate until explicit acceptance. One eligible conversational reply can be applied by an Author click; opt-in direct mode applies only a separately verified exact edit instruction after valid completion. Stale Revision and Draft conflicts block both paths.",
-      "persistence": "Only Author-clicked or explicitly requested direct edits create attributable immutable Revisions."
+      "persistence": "Only Author-clicked or explicitly requested direct edits create attributable immutable Revisions.",
+      "limitations": [
+        "Registered YAML fragments and standalone Markdown policies use a process-local startup snapshot. Strict schemas reject malformed or unregistered guidance. Asset edits and cached failures require restart; invalid guidance fails the affected operation while unrelated writing remains available. Physical grouping preserves asset hashes and effective model requests."
+      ]
     },
     {
       "id": "editorial-workflows.ai-connections",

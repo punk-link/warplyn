@@ -8,6 +8,9 @@ Start with the smallest check that can fail for the change. Run commands from th
 
 ## Commands
 
+The targeted `project-style/no-inline-policy-limits` rule keeps policy bounds named at their domain
+owners. Its [audit and limits](policy-limit-audit.md) describe covered callers and deliberate exceptions.
+
 Local lint and core gates select commands from `scripts/verification/verification-commands.mjs`.
 Keep paths, arguments and ordering there. Lint stops at the first failure; core attempts all static
 checks independently and runs tests only when they pass. Extra lint arguments still reach its final

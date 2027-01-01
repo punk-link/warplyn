@@ -1,4 +1,5 @@
 import type { LanguageModel } from "ai";
+import { assistantConversationLimits } from "../../application/assistant/agent/assistant-conversation-limits.js";
 import { z } from "zod";
 import {
     defaultModelExecutionPolicy, normalizeWritingLanguage, type AssistantAuthorizedAction, type ModelExecutionPolicy, type TelemetryCaptureSource,
@@ -15,7 +16,8 @@ const resultSchema = z.object({ authorized: z.boolean() });
 const capabilityResultSchema = z.object(
     {
         authorized: z.boolean(),
-        arguments: z.array(z.object({ name: z.enum(["operation", "targetLanguage", "type", "skillId"]), value: z.string() })).max(3),
+        arguments: z.array(z.object({ name: z.enum(["operation", "targetLanguage", "type", "skillId"]), value: z.string() }))
+            .max(assistantConversationLimits.maxIntentArguments),
     }
 );
 

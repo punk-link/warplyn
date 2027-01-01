@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { FACT_CHECK_STATUS } from "@skladno/shared";
+import { factCheckLimits } from "../../../../application/editorial/fact-checking/fact-check-limits.js";
 
 export const claimSchema = z.object({ claim: z.string().min(1) });
 
@@ -19,6 +20,6 @@ export const findingSchema = z.object(
                     publishedAt: z.string().nullable(),
                 }
             )
-        ).max(5),
+        ).max(factCheckLimits.maxSourcesPerFinding),
     }
 );

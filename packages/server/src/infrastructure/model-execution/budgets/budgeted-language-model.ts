@@ -1,4 +1,5 @@
 import { wrapLanguageModel, type LanguageModel } from "ai";
+import { modelOutputLimits } from "../../../application/model-execution/policies/model-output-limits.js";
 import { createModelRequestBudget, getModelRequestBudget } from "../../../application/model-execution/budgets/model-request-context.js";
 
 
@@ -11,7 +12,10 @@ export function budgetLanguageModel(model: LanguageModel): LanguageModel {
         {
             model,
             middleware: {
-                transformParams: async ({ params }) => ({ ...params, maxOutputTokens: Math.min(params.maxOutputTokens ?? 8192, 8192) }),
+                transformParams: async ({ params }) => ({
+                    ...params,
+                    maxOutputTokens: Math.min(params.maxOutputTokens ?? modelOutputLimits.maxOutputTokens, modelOutputLimits.maxOutputTokens),
+                }),
                 wrapGenerate: async ({ params, doGenerate }) => {
                     params.abortSignal?.throwIfAborted();
                     const reservation = budget.reserve(reservedTokens(params));
@@ -63,5 +67,5 @@ function totalUsage(usage: { inputTokens?: { total?: number }; outputTokens?: { 
 function reservedTokens(params: { prompt: unknown; tools?: unknown; maxOutputTokens?: number }): number {
     const promptBytes = Buffer.byteLength(JSON.stringify(params.prompt));
     const toolBytes = params.tools === undefined ? 0 : Buffer.byteLength(JSON.stringify(params.tools));
-    return promptBytes + toolBytes + (params.maxOutputTokens ?? 8192);
+    return promptBytes + toolBytes + (params.maxOutputTokens ?? modelOutputLimits.maxOutputTokens);
 }

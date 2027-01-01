@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { resolve, sep } from "node:path";
+import { resolve } from "node:path";
 
 import { assistantInstructionCompositions } from "../../application/assistant/instructions/composition/assistant-instruction-compositions.js";
 import type { AssistantInstructionAssetVariables } from "../../application/assistant/instructions/variables/assistant-instruction-asset-variables.js";
@@ -12,28 +11,35 @@ import type { AssistantInstructionId } from "../../application/assistant/instruc
 import type { AssistantInstructionVariables } from "../../application/assistant/instructions/variables/assistant-instruction-variables.js";
 import type { EditorialInstructionRenderer } from "../../application/editorial/ports/editorial-instruction-renderer.js";
 import { AssistantInstructionError } from "./assistant-instruction-error.js";
-import { isSafeAssistantInstructionAssetName } from "./assistant-instruction-asset-path.js";
 import { validateAssistantInstructionAssets } from "./assistant-instruction-validation.js";
+import { getInstructionAssetIndex, type InstructionAssetIndex } from "./instruction-asset-index.js";
 
 
 const placeholderPattern = /\{\{([A-Za-z][A-Za-z0-9]*)\}\}/g;
-const byteOrderMark = "\uFEFF";
-const windowsLineBreakPattern = /\r\n/g;
 const currentAssetSchemaVersion = 1;
 
 
 export class AssistantInstructionSource implements EditorialInstructionRenderer {
-    private readonly root: string;
+    private readonly index: InstructionAssetIndex;
 
 
-    constructor(root = process.env.WARPLYN_ASSISTANT_INSTRUCTIONS_DIR ?? resolve(import.meta.dirname, "../../application/assistant/instructions")) {
-        this.root = resolve(root);
+    constructor(root?: string) {
+        const assetRoot = root ?? process.env.WARPLYN_ASSISTANT_INSTRUCTIONS_DIR ?? resolve(import.meta.dirname, "../../application/assistant/instructions");
+        this.index = getInstructionAssetIndex(resolve(assetRoot), root === undefined);
+        this.index.validationErrors ??= validateAssistantInstructionAssets(
+            {
+                files: this.index.files,
+                readContent: (id) => this.getAsset(id).content,
+                getVersionHash: (id) => this.getVersionHash(id),
+                getCompositionVersionHash: (name) => this.getCompositionVersionHash(name),
+            }
+        );
     }
 
 
     render<Id extends AssistantInstructionId>(id: Id, variables: AssistantInstructionVariables<Id>): { text: string; versionHash: string } {
         const definition = this.getDefinition(id);
-        const content = this.readContent(id, definition.file);
+        const content = this.getAsset(id).content;
         const provided = variables && typeof variables === "object" ? variables as Record<string, unknown> : {};
         const expectedNames = [...definition.variables];
         const providedNames = Object.keys(provided);
@@ -41,12 +47,6 @@ export class AssistantInstructionSource implements EditorialInstructionRenderer 
         if (providedNames.length !== expectedNames.length || providedNames.some((name) => !expectedSet.has(name)) ||
             expectedNames.some((name) => typeof provided[name] !== "string"))
             throw new AssistantInstructionError("invalid_variables");
-
-        const placeholders = [...content.matchAll(placeholderPattern)].map((match) => match[1]!);
-        const uniquePlaceholders = new Set(placeholders);
-        if (hasInvalidTemplateMarker(content) ||
-            uniquePlaceholders.size !== expectedNames.length || expectedNames.some((name) => !uniquePlaceholders.has(name)))
-            throw new AssistantInstructionError("invalid_registration");
 
         const text = content.replace(placeholderPattern, (_match, name: string) => provided[name] as string);
 
@@ -79,34 +79,24 @@ export class AssistantInstructionSource implements EditorialInstructionRenderer 
 
 
     getVersionHash(id: AssistantInstructionId): string {
-        const definition = this.getDefinition(id);
-        const content = this.readContent(id, definition.file);
-        return hash(
-            JSON.stringify(
-                {
-                    schemaVersion: currentAssetSchemaVersion,
-                    id,
-                    file: definition.file,
-                    compositionVersion: definition.compositionVersion,
-                    variables: definition.variables,
-                    applicableTools: definition.applicableTools,
-                    content,
-                }
-            )
-        );
+        return this.getAsset(id).versionHash;
     }
 
 
     getCompositionVersionHash(name: AssistantInstructionCompositionName): string {
+        const cached = this.index.compositionHashes.get(name);
+        if (cached)
+            return cached;
+
         const composition = assistantInstructionCompositions[name];
         const separator = "separator" in composition ? composition.separator : "\n\n";
         const sections = composition.sections.map(
             (section) => section.kind === "asset"
-                ? { ...section, versionHash: this.getVersionHash(section.id) }
+                ? { ...section, versionHash: this.getCompositionAssetHash(section.id) }
                 : section
         );
 
-        return hash(
+        const versionHash = hash(
             JSON.stringify(
                 {
                     schemaVersion: currentAssetSchemaVersion,
@@ -117,6 +107,9 @@ export class AssistantInstructionSource implements EditorialInstructionRenderer 
                 }
             )
         );
+        this.index.compositionHashes.set(name, versionHash);
+
+        return versionHash;
     }
 
 
@@ -126,19 +119,12 @@ export class AssistantInstructionSource implements EditorialInstructionRenderer 
 
 
     validate(): string[] {
-        return validateAssistantInstructionAssets(
-            {
-                root: this.root,
-                readContent: (id, file) => this.readContent(id, file),
-                getVersionHash: (id) => this.getVersionHash(id),
-                getCompositionVersionHash: (name) => this.getCompositionVersionHash(name),
-            }
-        );
+        return [...this.index.errors, ...this.index.validationErrors ?? []];
     }
 
 
     private getDefinition(id: AssistantInstructionId) {
-        const definition = assistantInstructionRegistry.find((entry) => entry.id === id);
+        const definition = definitionsById.get(id);
         if (!definition)
             throw new AssistantInstructionError("invalid_registration");
 
@@ -146,33 +132,27 @@ export class AssistantInstructionSource implements EditorialInstructionRenderer 
     }
 
 
-    private readContent(id: AssistantInstructionId, file: string): string {
-        if (!isSafeAssistantInstructionAssetName(file))
+    private getAsset(id: AssistantInstructionId) {
+        const asset = this.index.assets.get(id);
+        if (!asset)
             throw new AssistantInstructionError("invalid_registration");
 
-        const assetPath = resolve(this.root, file);
-        if (!assetPath.startsWith(`${this.root}${sep}`))
-            throw new AssistantInstructionError("invalid_registration");
+        if (asset instanceof AssistantInstructionError)
+            throw asset;
 
-        let content: string;
+        return asset;
+    }
+
+
+    private getCompositionAssetHash(id: AssistantInstructionId): string {
         try {
-            content = readFileSync(assetPath, "utf8");
-        } catch {
-            throw new AssistantInstructionError("missing_asset");
+            return this.getVersionHash(id);
+        } catch (error) {
+            if (!(error instanceof AssistantInstructionError))
+                throw error;
+
+            return `unavailable:${error.code}`;
         }
-
-        const withoutByteOrderMark = content.startsWith(byteOrderMark) ? content.slice(1) : content;
-        const normalizedLineBreaks = withoutByteOrderMark.replace(windowsLineBreakPattern, "\n");
-        const canonical = normalizedLineBreaks.endsWith("\n")
-            ? normalizedLineBreaks.slice(0, -1)
-            : normalizedLineBreaks;
-        if (!canonical.trim())
-            throw new AssistantInstructionError("invalid_registration");
-
-        if (hasInvalidTemplateMarker(canonical))
-            throw new AssistantInstructionError("invalid_registration");
-
-        return canonical;
     }
 }
 
@@ -228,8 +208,6 @@ function hash(value: string): string {
 }
 
 
-function hasInvalidTemplateMarker(content: string): boolean {
-    return content.replace(placeholderPattern, "").includes("{{");
-}
+const definitionsById = new Map(assistantInstructionRegistry.map((definition) => [definition.id, definition]));
 
 

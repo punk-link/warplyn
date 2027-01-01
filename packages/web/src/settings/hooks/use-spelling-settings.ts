@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { DesktopSpellingRequest, DesktopSpellingSnapshot } from "@skladno/shared";
+import { desktopSpellingLimits } from "@skladno/shared";
 import { getDesktopSpellingClient } from "../../application/desktop-client.js";
 import type { MessageId } from "../../i18n/messages.js";
 
@@ -46,7 +47,9 @@ export function useSpellingSettings() {
     async function addWords() {
         const lineBreakPattern = /\r?\n/;
         const words = [...new Set(input.split(lineBreakPattern).map((word) => word.trim()).filter(Boolean))];
-        if (!words.length || words.length > 500 || new TextEncoder().encode(input).length > 65_536 || words.some((word) => word.length > 256)) {
+        if (!words.length || words.length > desktopSpellingLimits.maxWordsPerRequest ||
+            new TextEncoder().encode(input).length > desktopSpellingLimits.maxInputBytes ||
+            words.some((word) => word.length > desktopSpellingLimits.maxWordCodeUnits)) {
             setStatus("spelling.invalidWords");
             return;
         }

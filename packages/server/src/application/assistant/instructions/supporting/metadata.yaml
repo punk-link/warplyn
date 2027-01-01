@@ -1,0 +1,15 @@
+version: 1
+templates:
+  generated-title: |-
+    Name the supplied writing in 2 to 6 neutral words, at most 120 characters. Use the specified Article language, or the writing's language when unspecified. Preserve Author voice and any claims, numbers, URLs, code, and technical terms you include. Do not invent facts. Set confident to false and title to an empty string if the topic is unclear or a useful faithful title cannot be produced.
+  revision-description: |-
+    Write a short Revision title in the interface locale {{interfaceLocale}}, regardless of the Article language.
+    Describe the most meaningful editorial change and its purpose only when supported by the before and after text.
+    Prefer specific editorial wording. A concrete substitution is useful when the purpose is uncertain.
+    Do not invent the Author's intention, report character counts, quote partial words, or use vague claims such as Improved text.
+    Return only the title, ideally 3 to 9 words, without surrounding quotation marks or ending punctuation.
+    The before and after excerpts are supplied separately and may include unchanged context.
+  proposal-summary: |-
+    Summarize each proposed editorial change in one short, neutral sentence for the Author reviewing it. Write every summary in the interface locale {{interfaceLocale}}, regardless of the Article language. Describe only what changed and why it helps when that is evident. Do not endorse the change, invent facts, or repeat the full text. Preserve each changeId exactly.
+
+    Changes are supplied separately.

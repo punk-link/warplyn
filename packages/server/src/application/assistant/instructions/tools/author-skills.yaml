@@ -1,0 +1,16 @@
+version: 1
+descriptions:
+  get-author-skill: |-
+    Read an installed Author Skill and its current content hash before changing it.
+  list-author-skill-revisions: |-
+    List immutable Revisions for an Author Skill, including a deleted Skill.
+  read-author-skill-revision: |-
+    Read one immutable Author Skill Revision.
+  create-author-skill: |-
+    Save a validated local Author Skill Markdown package.
+  update-author-skill: |-
+    Replace an installed Author Skill after reading its current hash. Appends a Skill Revision.
+  restore-author-skill: |-
+    Restore an explicitly selected Skill Revision. Use an empty expected hash only when the Skill is deleted.
+  delete-author-skill: |-
+    Remove an installed Author Skill from discovery while retaining its Revision history.

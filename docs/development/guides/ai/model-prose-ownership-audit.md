@@ -2,7 +2,9 @@
 
 This follow-up to issue #218 audits production server prompt paths under ADR-015: Assistant routing, tool descriptions and chat; Editorial and translation; selection context and Editor Notes; application Skill orchestration; intent verification; supporting generations; Fact Check extraction, research, evidence and matching; provider adapters and output schemas.
 
-Static model instructions, headings, labels, fallback text, tool descriptions and schema descriptions are registered Markdown assets. TypeScript retains conditional composition, role assignment, schema structure, bounded data and authorization. Assistant orchestration passes structured Skill execution, target-language and edit-mode data to infrastructure for rendering. Skill Markdown remains canonical and is not reparsed as an instruction reference.
+Independent system policies remain registered Markdown assets. Headings, labels, fallbacks, templates and tool/schema descriptions use versioned domain YAML validated with strict schemas. TypeScript retains conditional composition, role assignment, schema structure, bounded data and authorization. Assistant orchestration passes structured Skill execution, target-language and edit-mode data to infrastructure for rendering. Skill Markdown remains canonical.
+
+The 79 IDs occupy 14 YAML files (67 entries) and 12 standalone Markdown policies, replacing 38 Markdown files. The custom Markdown section parser is removed. The [instruction lifecycle](instruction-asset-lifecycle.md) documents the standard format, immutable hash identities, snapshots and ESLint guard. Effective request fixtures and hashes remain unchanged, including separate Author guidance and Talking Points, with no added calls or token-bearing content.
 
 Pure extractions preserve rendered wording and order. Effective SDK request fixtures include system roles, tools and schema descriptions. The following cleanup intentionally changes prompt formatting:
 

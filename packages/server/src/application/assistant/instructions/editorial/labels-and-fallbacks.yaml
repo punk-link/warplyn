@@ -1,0 +1,26 @@
+version: 1
+fallbacks:
+  unspecified: |-
+    Unspecified
+  no-contextual-rules: |-
+    None
+  no-rules: |-
+    None.
+  no-author-guidance: |-
+    No additional author guidance was provided.
+  no-source: |-
+    No source content was provided.
+  no-article: |-
+    No Article content was provided.
+labels:
+  article-content-label: |-
+    Article content
+  article-selection-label: |-
+    Article selection
+  author-message-label: |-
+    Author's message
+  current-article-label: |-
+    Current article
+  article-title-context: |-
+    Current Article title:
+    {{articleTitle}}

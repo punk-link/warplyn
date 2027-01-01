@@ -1,2 +1,0 @@
-Current Article context:
-{{article}}
