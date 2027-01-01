@@ -1,0 +1,17 @@
+version: 1
+templates:
+  translation-typography-rules: |-
+    Supplied typography rules (use only if applicable to target language):
+    {{typographyRules}}
+  translation-global-rules: |-
+    Global rules:
+    {{globalRules}}
+  translation-learned-traits: |-
+    Learned traits (confidence: {{confidence}}):
+    {{traits}}
+  translation-phrases-to-avoid: |-
+    Phrases to avoid when applicable to target language:
+    {{phrases}}
+  translation-article-rules: |-
+    Article rules:
+    {{articleRules}}

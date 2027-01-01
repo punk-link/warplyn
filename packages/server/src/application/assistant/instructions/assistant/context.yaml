@@ -1,0 +1,16 @@
+version: 1
+templates:
+  request: |-
+    Author request:
+    {{message}}
+
+    {{context}}
+  selected-context: |-
+    Selected Article context:
+    {{article}}
+  article-context: |-
+    Current Article context:
+    {{article}}
+fallbacks:
+  unknown-skill: |-
+    Unknown Skill.

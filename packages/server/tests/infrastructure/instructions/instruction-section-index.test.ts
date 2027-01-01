@@ -13,7 +13,8 @@ import type {
     AssistantInstructionCompositionName,
 } from "../../../src/application/assistant/instructions/composition/assistant-instruction-composition-name.js";
 import { AssistantInstructionSource } from "../../../src/infrastructure/instructions/assistant-instruction-source.js";
-import { parseInstructionSections } from "../../../src/infrastructure/instructions/instruction-section-parser.js";
+import { parse, stringify } from "yaml";
+import { parseInstructionYaml } from "../../../src/infrastructure/instructions/instruction-yaml-parser.js";
 
 
 const sourceRoot = fileURLToPath(new URL("../../../src/application/assistant/instructions", import.meta.url));
@@ -28,7 +29,7 @@ test(
         const source = new AssistantInstructionSource(sourceRoot);
         assert.equal(baseline.base, "04ea5a56");
         assert.equal(assistantInstructionRegistry.length, 79);
-        assert.equal(new Set(assistantInstructionRegistry.map(({ file }) => file)).size, 38);
+        assert.equal(new Set(assistantInstructionRegistry.map(({ file }) => file)).size, 26);
         for (const definition of assistantInstructionRegistry) {
             const variables = Object.fromEntries(definition.variables.map((name) => [name, `synthetic:${name}`]));
             assert.deepEqual(source.render(definition.id, variables as never), baseline.assets[definition.id], definition.id);
@@ -62,16 +63,16 @@ test(
         syncBuiltinESMExports();
         try {
             const first = new AssistantInstructionSource();
-            assert.equal(counts.size, 38);
-            assert.deepEqual([...counts.values()], Array(38).fill(1));
+            assert.equal(counts.size, 26);
+            assert.deepEqual([...counts.values()], Array(26).fill(1));
             const second = new AssistantInstructionSource();
             assert.deepEqual(first.getVersionHashes(), second.getVersionHashes());
             assert.deepEqual(first.validate(), []);
             assert.deepEqual(second.validate(), []);
             first.render("editorial.unspecified", {});
             second.renderComposition({ name: "chatContext", kind: "no-article" });
-            assert.deepEqual([...counts.values()], Array(38).fill(1));
-            writeFileSync(join(root, "editorial/labels-and-fallbacks.md"), "broken after startup");
+            assert.deepEqual([...counts.values()], Array(26).fill(1));
+            writeFileSync(join(root, "editorial/labels-and-fallbacks.yaml"), "broken after startup");
             assert.equal(new AssistantInstructionSource().render("editorial.unspecified", {}).text, first.render("editorial.unspecified", {}).text);
             assert.throws(() => new AssistantInstructionSource(root).render("editorial.unspecified", {}), safeRegistrationError);
         } finally {
@@ -94,9 +95,11 @@ test(
         const root = copyAssets();
         try {
             const before = new AssistantInstructionSource(root);
-            const file = join(root, "editorial/labels-and-fallbacks.md");
+            const file = join(root, "editorial/labels-and-fallbacks.yaml");
             const original = readFileSync(file, "utf8");
-            const changed = original.replace("## editorial.unspecified\n\n", "## editorial.unspecified\n\nChanged sibling: ");
+            const document = parse(original);
+            document.fallbacks.unspecified = "Changed sibling";
+            const changed = stringify(document);
             assert.notEqual(original, changed);
             writeFileSync(file, changed);
             const after = new AssistantInstructionSource(root);
@@ -117,16 +120,34 @@ test(
 
 
 test(
-    "parser rejects duplicate, empty and malformed section headings without accepting outer prose",
+    "YAML rejects duplicate, unknown, missing, empty and malformed structures",
     () => {
         for (const malformed of [
-            "## example.one\n\nText.\n\n## example.one\n\nDuplicate.\n",
-            "## example.one\n\n\n",
-            "## example.one\nMissing blank separator.\n",
-            "Unregistered preface.\n\n## example.one\n\nText.\n",
-            "## example.one\n\nText.\n\n## Invalid heading\n\nText.\n",
+            "version: 1\nversion: 1\ntemplates: { example: Text }",
+            "version: 1\ntemplates: { example: Text, extra: Unknown }",
+            "version: 1\ntemplates: {}",
+            "version: 1\ntemplates: { example: '' }",
+            "version: 2\ntemplates: { example: Text }",
+            "templates: { example: Text }",
+            "version: '1'\ntemplates: { example: Text }",
+            "version: 1\ntemplates: { example: null }",
+            "version: 1\ntemplates: { example: true }",
+            "version: 1\ntemplates: { example: { text: Text } }",
+            "version: 1\ntemplates: { example: 42 }",
+            "version: 1\ntemplates: { example: [Text] }",
+            "version: 1\ntemplates: { example: &anchor Text }",
+            "version: 1\ntemplates: { example: *anchor }",
+            "version: 1\ntemplates: { example: !custom Text }",
+            "version: 1\ntemplates: { example: Text }\n---\nversion: 1",
+            "version: 1\nunknown: Text\ntemplates: { example: Text }",
+            "version: 1\ntemplates: [Text]",
+            "version: 1\ntemplates: { example: Text, example: Duplicate }",
+            "version: 1\ntemplates: { example: Text",
         ])
-            assert.throws(() => parseInstructionSections(malformed), safeRegistrationError);
+            assert.throws(
+                () => parseInstructionYaml(malformed, [{ id: "example", entry: { group: "templates", key: "example" } }]),
+                safeRegistrationError,
+            );
     }
 );
 
@@ -135,16 +156,16 @@ test(
     "missing, unregistered and invalid-variable sections fail safely while unrelated guidance stays available",
     () => {
         for (const content of [
-            "## editorial.unspecified\n\nOnly one section.\n",
-            "## unknown.section\n\nUnregistered guidance.\n",
-            "## editorial.unspecified\n\n{{unexpected}}\n",
+            "version: 1\nfallbacks: { unspecified: Only one entry }",
+            "version: 1\nunknown: Unregistered guidance",
+            readFileSync(join(sourceRoot, "editorial/labels-and-fallbacks.yaml"), "utf8").replace("Unspecified", "{{unexpected}}"),
         ]) {
             const root = copyAssets();
             try {
-                writeFileSync(join(root, "editorial/labels-and-fallbacks.md"), content);
+                writeFileSync(join(root, "editorial/labels-and-fallbacks.yaml"), content);
                 const source = new AssistantInstructionSource(root);
                 assert.ok(source.validate().length > 0);
-                assert.throws(() => source.render("editorial.no-author-guidance", {}), safeRegistrationError);
+                assert.throws(() => source.render("editorial.unspecified", {}), safeRegistrationError);
                 assert.ok(source.render("assistant.writing-fidelity", {}).text.length > 0);
             } finally {
                 rmSync(root, { recursive: true, force: true });
@@ -159,11 +180,11 @@ test(
     () => {
         const root = copyAssets();
         try {
-            const file = join(root, "chat-context.md");
+            const file = join(root, "chat-context.yaml");
             const content = readFileSync(file, "utf8");
-            const heading = "## assistant.chat.no-article\n\n";
-            assert.ok(content.includes(heading));
-            writeFileSync(file, content.slice(0, content.indexOf(heading)).slice(0, -1));
+            const document = parse(content);
+            document.fallbacks["no-article"] = "{{unexpected}}";
+            writeFileSync(file, stringify(document));
             const source = new AssistantInstructionSource(root);
             assert.ok(source.validate().some((error) => error.startsWith("assistant.chat.no-article:")));
             assert.equal(
@@ -179,13 +200,17 @@ test(
 
 
 test(
-    "unregistered Markdown files are diagnosed without blocking valid writing guidance",
+    "unregistered Markdown and YAML files are diagnosed without blocking valid writing guidance",
     () => {
         const root = copyAssets();
         try {
             writeFileSync(join(root, "unregistered.md"), "Unregistered policy.\n");
+            writeFileSync(join(root, "unregistered.yaml"), "version: 1\n");
+            writeFileSync(join(root, "unregistered.yml"), "version: 1\n");
             const source = new AssistantInstructionSource(root);
             assert.ok(source.validate().includes("unregistered.md: unregistered_asset"));
+            assert.ok(source.validate().includes("unregistered.yaml: unregistered_asset"));
+            assert.ok(source.validate().includes("unregistered.yml: unregistered_asset"));
             assert.ok(source.render("assistant.writing-fidelity", {}).text.length > 0);
         } finally {
             rmSync(root, { recursive: true, force: true });

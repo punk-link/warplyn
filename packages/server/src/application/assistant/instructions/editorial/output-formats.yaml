@@ -1,0 +1,8 @@
+version: 1
+templates:
+  output-selected-passage: |-
+    Selected-passage Markdown replacement.
+  narrative-output-article: |-
+    Full Article Markdown proposal.
+  replacement-output-article: |-
+    Full Article body Markdown proposal.

@@ -17,7 +17,7 @@ export default {
         type: "problem",
         docs: { description: "Keep static model-facing prose in registered instruction assets." },
         schema: [],
-        messages: { asset: "Move model-facing prose to a registered Markdown instruction section." },
+        messages: { asset: "Move model-facing prose to a registered YAML instruction entry or standalone Markdown policy." },
     },
     create(context) {
         const flow = createModelProseFlow(context);

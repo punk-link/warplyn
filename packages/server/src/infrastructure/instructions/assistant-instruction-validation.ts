@@ -52,7 +52,7 @@ function validateRegisteredAssets(files: readonly string[], context: Instruction
         }
 
         seenIds.add(definition.id);
-        const section = "section" in definition ? definition.section : "";
+        const section = "entry" in definition ? JSON.stringify([definition.entry.group, definition.entry.key]) : "";
         const sectionKey = `${definition.file}#${section}`;
         if (seenSections.has(sectionKey) || seenHashIdentities.has(definition.hashIdentity))
             errors.push(`${definition.id}: duplicate_asset`);
@@ -77,7 +77,7 @@ function validateRegisteredAsset(
     context: InstructionValidationContext,
 ): string[] {
     const errors: string[] = [];
-    if (expectedFiles.has(definition.file) && !("section" in definition))
+    if (expectedFiles.has(definition.file) && !("entry" in definition))
         errors.push(`${definition.id}: duplicate_asset`);
 
     expectedFiles.add(definition.file);

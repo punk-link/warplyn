@@ -1,0 +1,51 @@
+version: 1
+templates:
+  author-guidance: |-
+    Current Author guidance (separate from source material):
+    {{guidance}}
+  talking-points-user: |-
+    {{sourceLabel}}:
+    {{source}}
+  style-review-user: |-
+    {{articleTitleContext}}Current article:
+    {{article}}
+
+    Corpus confidence: {{confidence}} ({{corpusItemCount}} item(s), {{characterCount}} characters).
+
+    Typography language: {{typographyLanguage}}.
+    Use only supplied typography conventions; do not default to English for an unspecified language.
+
+    Supplied corpus traits:
+    {{traits}}
+
+    Global rules:
+    {{globalRules}}
+
+    Contextual typography rules:
+    {{contextualRules}}
+    Mechanical typography is checked locally after your Proposal. Preserve numbers, code, URLs, and quoted words. If guidance conflicts, leave disputed text unchanged and explain which supplied rules need clarification in a Finding.
+
+    This Article rules:
+    {{articleRules}}
+  translation-user: |-
+    Target language:
+    {{targetLanguage}}
+
+    Current Article title:
+    {{articleTitle}}
+
+    Current article:
+    {{article}}
+  flow-revision-system: |-
+    {{skillInstructions}}
+
+    When Author guidance requests a specific textual change, make only that change. Preserve all other wording, punctuation, and formatting exactly.
+  flow-revision-user: |-
+    {{articleTitleContext}}{{sourceLabel}}:
+    {{article}}
+  replacement-user: |-
+    Output format:
+    {{outputFormat}}
+
+    {{articleTitleContext}}{{sourceLabel}}:
+    {{article}}

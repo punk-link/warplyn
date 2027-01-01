@@ -1,38 +1,37 @@
 # Instruction asset lifecycle
 
-Authors benefit from consistent guidance across writing operations without extra model calls or extra context. Related short fragments share reviewable files; independent authority, fidelity, selection, translation and output policies remain standalone. This grouping reduces 79 Markdown files to 38 while retaining 79 independently addressable IDs. Group headings and sibling sections never reach the model.
+Authors benefit from consistent guidance across writing operations without extra model calls or extra context. The 79 IDs occupy 14 domain YAML files containing 67 fragments and 12 standalone Markdown policies, replacing 38 Markdown files. Skills remain canonical Markdown. Only requested text values reach the model; document version, group/key names and sibling values do not.
 
-## Registration and sections
+## Registration and YAML
 
-The registry under `packages/server/src/application/assistant/instructions/registry` assigns each ID its file, optional section, typed variables, composition version and applicable tools. A grouped file consists exclusively of sections with this syntax:
+The registry under `packages/server/src/application/assistant/instructions/registry` assigns each ID its file, typed YAML entry address (`group`, `key`), typed variables, composition version and applicable tools. YAML addresses are explicit fields, not parsed dotted paths. Each domain file uses standard YAML:
 
-```markdown
-## assistant.example
-
-Exact model-facing text with {{declaredVariable}}.
-
-## assistant.other-example
-
-Another independently addressable fragment.
+```yaml
+version: 1
+labels:
+  article-content: Article content
+templates:
+  request: |-
+    Exact model-facing text with {{declaredVariable}}.
 ```
 
-Section identifiers are lowercase letters, digits, dots and hyphens. Each heading has one blank line before its body; adjacent sections have one blank line between the previous body and the next heading. Files end with a newline. Internal body whitespace is significant. BOMs and CRLF are normalized as before. Reserved `## ` headings cannot appear inside a grouped body; use another heading level for model-facing headings. Standalone assets retain the previous single-final-newline normalization.
+Groups are `labels`, `fallbacks`, `templates` or `descriptions`, with meaningful named keys. Standard YAML scalar styles and chomping indicators determine the exact string: `|-` omits a final newline, `|` retains one and `|+` retains trailing blank lines. Strings may contain Markdown headings without special restrictions. Parsed YAML strings are not trimmed or otherwise rewritten. Input BOMs and CRLF normalize as before; standalone Markdown retains its previous single-final-newline normalization.
 
-The index rejects missing, duplicate, empty, malformed and unregistered sections, unknown files and undeclared or missing template variables. Duplicate registry IDs, file/section addresses, hash identities and invalid composition/tool references are diagnosed. Variable insertion is one pass: variable values are data and are never parsed as templates. Runtime values must match the registered input names and types exactly.
+The `yaml` parser rejects malformed syntax and duplicate mapping keys. Strict Zod schemas generated from each file's registry definitions require version 1, exactly the registered groups and keys, and nonblank string text. Unknown/missing keys, invalid versions, non-string structures, anchors, aliases, tags and multiple documents fail safely. Unknown `.md`, `.yaml` and `.yml` assets are diagnosed. Duplicate IDs, entry addresses, hash identities and invalid composition/tool references also fail validation. Placeholder names must exactly match registered variables; runtime insertion remains one pass and supplied values remain data.
 
 `hashIdentity` is an immutable identity token initialized to the asset's historical filename to preserve existing schema-v1 hashes. It is never resolved on disk and must not change when a file moves or gains siblings. Hashes still cover ID, static content, composition version, variables and tools. Compositions cover ordered section hashes, conditions and separators. Do not rename an identity during a move; change content or composition version for an intentional instruction change. The baseline fixture records all 79 rendered sections and their hashes plus composition hashes from `04ea5a56`.
 
 ## Startup and reload
 
-The first default `AssistantInstructionSource` construction eagerly reads each registered physical Markdown file once, parses sections, validates templates and indexes content and hashes. Registry/composition validation also completes before construction returns. Rendering and hash lookup use maps; validation returns cached diagnostics. Later default instances reuse the same process-local snapshot for the resolved root. No file watching or request-time disk reads occur.
+The first default `AssistantInstructionSource` construction eagerly reads each registered physical asset once, parses YAML through the standard parser and strict schema, validates templates and indexes content and hashes. Registry/composition validation also completes before construction returns. Rendering and hash lookup use maps; validation returns cached diagnostics. Later default instances reuse the same process-local snapshot for the resolved root. No file watching or request-time disk reads occur.
 
-The root is `WARPLYN_ASSISTANT_INSTRUCTIONS_DIR` when configured, otherwise the module-relative instruction directory. Cache entries are isolated by resolved root. Electron configures its resource root before creating the source. Built-server and packaged-Electron paths copy the same Markdown tree; section resolution needs no extra packaging mechanism.
+The root is `WARPLYN_ASSISTANT_INSTRUCTIONS_DIR` when configured, otherwise the module-relative instruction directory. Cache entries are isolated by resolved root. Electron configures its resource root before creating the source. The server build and Electron extra-resource copy preserve the complete mixed Markdown/YAML tree; discovery validates both formats and packaging checks compare every registered hash.
 
 Schema modules must remain importable before Electron configures that root. Style review and Translation create their described schemas at operation time using the engine's instruction source, including an injected alternate root. Never render an instruction in a module-level schema initializer: it can fail before the desktop startup error boundary and prevent unrelated writing from opening.
 
 Restart the server or desktop app after editing assets. A default instance continues using its startup snapshot, including cached failures, until restart. Developer tools and tests can explicitly pass a root to construct a fresh isolated snapshot; creating an explicit-root source is the supported reload mechanism. Explicit-root sources deliberately do not share snapshots, so tests and validation of changed alternate roots cannot see stale state. There is no production hot reload API.
 
-Missing or malformed guidance is retained as a safe per-asset error rather than throwing during startup. A missing section or variable mismatch disables that section; ambiguous file syntax or unregistered sections disable that file's sections. Other valid guidance and unrelated writing remain available. Existing model boundaries map the safe error to the affected operation's failure before calling a provider. Validation commands report registration IDs and safe codes; Author errors do not expose paths or instruction contents.
+Missing or malformed guidance is retained as a safe per-asset error rather than throwing during startup. A placeholder mismatch disables that entry; invalid YAML syntax or schema disables that file's entries. Other valid files and unrelated writing remain available. Existing model boundaries map the safe error to the affected operation's failure before calling a provider. Validation commands report IDs and safe codes; Author errors do not expose paths or instruction contents.
 
 An unavailable inactive conditional section does not prevent rendering a valid active section. Composition hashing uses a stable unavailable/error-code marker for an invalid member; normal composition hashes remain unchanged. Validation still reports the invalid asset, and attempting to render it fails. This marker prevents version bookkeeping from introducing a dependency on unused guidance.
 
